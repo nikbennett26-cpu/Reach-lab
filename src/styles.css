@@ -145,3 +145,5 @@ td.num{text-align:right;white-space:nowrap}
 @media(orientation:landscape) and (max-height:540px){.dock{right:auto;left:max(4px,env(safe-area-inset-left));margin:0;max-width:none;width:124px;top:auto}.tools{grid-template-columns:repeat(2,1fr)}.tb{min-height:44px}.bar.top{max-width:none;left:max(136px,env(safe-area-inset-left));right:max(4px,env(safe-area-inset-right));margin:0}}
 body.fs #status{opacity:.85;pointer-events:none;transform:none}body.fs #status .sbar[data-bar=flow]{pointer-events:auto}body.fs #status .sbar:not([data-bar=flow]),body.fs #status .lbl{display:none}body.fs.drawing #status{opacity:.55}
 body.rlNoPen #status{display:none}
+
+.ib#dryBtn.on{background:var(--acc);color:#fff}
