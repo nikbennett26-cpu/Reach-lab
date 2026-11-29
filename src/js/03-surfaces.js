@@ -25,3 +25,5 @@ function ensure(s){if(s.tile)return s;const c=document.createElement('canvas');c
  const sp=mx-mn||1;for(let k=0;k<h.length;k++)h[k]=(h[k]-mn)/sp;
  x.putImageData(im,0,0);s.tile=c;s.h=h;s.mean=m.map(v=>v/(TS*TS));s.pats={};return s}
 
+/* Glass window is held back for now (sold later as an extra): hidden from the wall picker, nothing else about it changes. Remove 'glass' here to bring it back. */
+const HIDE_SURF=new Set(['glass']);const SURF_UI=SURF.filter(s=>!HIDE_SURF.has(s.id));

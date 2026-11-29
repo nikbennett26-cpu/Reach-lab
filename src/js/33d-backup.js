@@ -22,7 +22,7 @@ function tagBlob(){const seq=recList().slice();if(!seq.length)return null;/* car
 function tagPlay(txt){let o;try{o=JSON.parse(txt)}catch(_){toast('That file isn\'t a Reach Lab tag');return}
  if(o&&o.kind==='brews'){brewRestore(txt);return}
  const seq=o&&Array.isArray(o.seq)?o.seq:null;if(!seq||!seq.length){toast('That file isn\'t a Reach Lab tag');return}
- if(o.wall&&cur&&o.wall!==cur.id){const sf=SURF.find(q=>q.id===o.wall);if(sf){try{goSurface(sf)}catch(_){}}}
+ if(o.wall&&cur&&o.wall!==cur.id){const sf=SURF_UI.find(q=>q.id===o.wall);if(sf){try{goSurface(sf)}catch(_){}}}
  setTimeout(()=>runPlaybackSeq(seq,Array.isArray(o.brews)?o.brews:null),250)}
 (()=>{const q=id=>document.getElementById(id);
  q('tagSave')&&q('tagSave').addEventListener('click',async()=>{const b=tagBlob();if(!b){toast('Write a tag on this wall first');return}
