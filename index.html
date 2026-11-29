@@ -4009,7 +4009,9 @@ function renderColors(){renderFill();renderCSheet();$('#colors').innerHTML=`<but
  $('#angleBox').style.display=pen.tip==='chisel'?'':'none';$('#angleV').innerHTML=angleArt(angle);const fb=$('#flip');fb.hidden=!pen.ends;$('#newnib').hidden=!!(pen.metal||INK[pen.ink].solid||pen.ink==='etch'&&pen.tip==='needle');$('#vsBox').hidden=!pen.adjust;if(pen.adjust){$('#vs').value=pen.vs;$('#vsV').textContent=['Trickle','Low','Medium','High','Flood'][pen.vs-1]}if(pen.ends)fb.textContent='Flip to '+pen.ends[1-(pen.end||0)].tip;showFlow();showMix();showHint()}
 function meter(id,lbl,txt,w,cls){$(id).style.width=clamp(w)*100+'%';$(id).className=cls||'';$(lbl).textContent=txt}
 function showMix(){const sb=document.querySelector('.sbar[data-bar=mix]');if(sb)sb.classList.toggle('no',!pen.shake);if(pen.shake)meter('#mixI','#mixLbl',`Mixed ${Math.round(pen.mix*100)}%`,pen.mix,pen.mix<.5?'low':'');else meter('#mixI','#mixLbl','No mixing ball',0)}
-function showFlow(){
+/* an empty pen has nothing to show: the status bars appear once it is loaded with an ink */
+function statusVis(){const st=document.querySelector('#status');if(st)st.style.display=((pen.empty||pen.fillReq)&&!pen.fill)?'none':''}
+function showFlow(){statusVis();
  if(pen.valve)meter('#flowI','#flowLbl',`Ink flow ${Math.round(pen.flow*100)}%`,pen.flow/1.5,pen.flow>1.1?'hot':pen.flow<.4?'low':'');
  else if(pen.squeeze){const sat=pen.sat??0,dm=dripMeter(),st=dm?(dm.s1==null||sat<dm.s1?'no drips':dm.s2==null||sat<dm.s2?'some drips':'full drip'):'';meter('#flowI','#flowLbl',`Squeeze ${Math.round(sat*100)}%`+(st?' · '+st:''),sat/satCap(),sat>1.15?'hot':sat<.45?'low':'');paintSq(dm)}else meter('#flowI','#flowLbl','Felt: steady flow',.66*lifeF());
  meter('#lifeI','#lifeLbl',`Ink left ${Math.round(pen.life*100)}%`,pen.life,pen.life<.15?'low':'');
@@ -4022,7 +4024,7 @@ function renderSurfs(){const box=$('#surfs');box.innerHTML='';for(const s of SUR
  const wt=wetSet.has(cur.id),wb=$('#wetBtn');$('#wetTxt').textContent=wt?'Wet':'Dry';wb.setAttribute('aria-pressed',wt);
  $('#sName').innerHTML=`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg><span class="snm">${cur.name}</span>`;$('#sName').title=`Surface ${SURF_UI.indexOf(cur)+1}/${SURF_UI.length}`}
 function renderCap(){const b=$('#capBtn');if(!b)return;b.setAttribute('aria-pressed',pen.capped);b.title=pen.capped?'Capped':'Cap off — the tip dries if left'}
-function renderTop(){renderCap();$('#penMini').innerHTML=penSVG(pen);$('#penName').textContent=`${pen.brand} ${penNm(pen)}`;$('#penTip').textContent=`${pen.w}mm ${pen.tip==='chisel'?'chisel':pen.tip==='needle'?'needle':pen.tip==='roller'?'roller':'round'} · ${(pen.inkLabel||INK[pen.ink].label).replace(/ \(.*\)/,'')}`}
+function renderTop(){statusVis();renderCap();$('#penMini').innerHTML=penSVG(pen);$('#penName').textContent=`${pen.brand} ${penNm(pen)}`;$('#penTip').textContent=`${pen.w}mm ${pen.tip==='chisel'?'chisel':pen.tip==='needle'?'needle':pen.tip==='roller'?'roller':'round'} · ${(pen.inkLabel||INK[pen.ink].label).replace(/ \(.*\)/,'')}`}
 const boards={},recent=[];
 function freeBoard(b){if(b)for(const k of [0,1,4,5,6])if(b[k]&&b[k].getContext)freeC(b[k])}
 function snap(){const c=document.createElement('canvas'),i=document.createElement('canvas');c.width=i.width=baked.c.width;c.height=i.height=baked.c.height;c.getContext('2d').drawImage(baked.c,0,0);i.getContext('2d').drawImage(idm.c,0,0);return[c,i,inkG.slice(),colG.slice(),metalOn&&metal.c.width?cloneC(metal.c):null,etchOn&&etchL.c.width?cloneC(etchL.c):null,fjOn&&fjL.c.width?cloneC(fjL.c):null,LM.slice(),satOn&&SAT?cloneC(SAT):null]}
