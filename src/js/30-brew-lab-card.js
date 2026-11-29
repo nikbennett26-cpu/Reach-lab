@@ -67,10 +67,10 @@ function showFlow(){
 var saidNib=0;
 function showHint(){const h=[];if(pen.shake)h.push('<b>Tap the pen card</b> to shake');if(pen.valve)h.push('<b>hold the tip still</b> on the board to prime');if(pen.squeeze)h.push('<b>hold still</b> to squeeze out more'+(upright&&INK[pen.ink].drip>.5?' (it drips)':''));if(pen.ends)h.push('<b>Flip</b> switches ends');if(pen.adjust)h.push('<b>Flow valve</b> below: high flow and slow strokes drip, quick strokes stay clean');if(pen.tip==='chisel')h.push('<b>twist two fingers</b> to turn the chisel');$('#hint').innerHTML=h.join(' · ')}
 function swatch(s){ensure(s);const c=document.createElement('canvas');c.width=c.height=68;const x=c.getContext('2d');x.drawImage(s.tile,0,0,TS*.3,TS*.3,0,0,68,68);const im=PHI[s.id];if(im)drawPhoto(x,im,0,0,68,68);else if(s.scene)s.scene(x,0,0,68,68);return c}
-function renderSurfs(){const box=$('#surfs');box.innerHTML='';for(const s of SURF){const b=document.createElement('button');b.className='sc';b.dataset.id=s.id;
+function renderSurfs(){const box=$('#surfs');box.innerHTML='';for(const s of SURF_UI){const b=document.createElement('button');b.className='sc';b.dataset.id=s.id;
  b.setAttribute('aria-pressed',s===cur);b.append(swatch(s),s.name);box.append(b)}
  const wt=wetSet.has(cur.id),wb=$('#wetBtn');$('#wetTxt').textContent=wt?'Wet':'Dry';wb.setAttribute('aria-pressed',wt);
- $('#sName').innerHTML=`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg><span class="snm">${cur.name}</span>`;$('#sName').title=`Surface ${SURF.indexOf(cur)+1}/${SURF.length}`}
+ $('#sName').innerHTML=`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg><span class="snm">${cur.name}</span>`;$('#sName').title=`Surface ${SURF_UI.indexOf(cur)+1}/${SURF_UI.length}`}
 function renderCap(){const b=$('#capBtn');if(!b)return;b.setAttribute('aria-pressed',pen.capped);b.title=pen.capped?'Capped':'Cap off — the tip dries if left'}
 function renderTop(){renderCap();$('#penMini').innerHTML=penSVG(pen);$('#penName').textContent=`${pen.brand} ${penNm(pen)}`;$('#penTip').textContent=`${pen.w}mm ${pen.tip==='chisel'?'chisel':pen.tip==='needle'?'needle':pen.tip==='roller'?'roller':'round'} · ${(pen.inkLabel||INK[pen.ink].label).replace(/ \(.*\)/,'')}`}
 const boards={},recent=[];
@@ -324,8 +324,8 @@ $('#newnib').addEventListener('click',()=>{if(pen.metal||INK[pen.ink].solid)retu
 $('#newpen').addEventListener('click',()=>{if((pen.empty||pen.fillReq)&&!pen.fill)return toast('Fill it with an ink first');audio();pen.life=1;pen.sw=0;pen.fray=0;pen.round=0;pen.mush=0;pen.tipDry=0;pen.dirtAmt=0;pen.capped=true;renderCap();pen.flow=.2;pen.mix=.2;showFlow();showMix();save();toast(`Fresh ${pen.brand} ${penNm(pen)} — shake and prime it`);rattle()});
 $('#snd').addEventListener('click',e=>{muted=!muted;e.currentTarget.textContent=muted?'Sound off':'Sound on';e.currentTarget.setAttribute('aria-pressed',!muted);if(!muted)audio()});
 $('#wipeT').addEventListener('click',()=>{stopPlayback(false);recClear();push();ledP={};cillReset();if(LD){const c=LD.getContext('2d');c.save();c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,LD.width,LD.height);c.restore()}if(fh){fh.fill(0);flowOn=false}fastDry=false;resetBoard();compose();dirty=false;toast('Wall wiped clean')});
-$('#surfs').addEventListener('click',e=>{const b=e.target.closest('.sc');if(!b)return;goSurface(SURF.find(s=>s.id===b.dataset.id));closeSheets()});
-const step=d=>{goSurface(SURF[(SURF.indexOf(cur)+d+SURF.length)%SURF.length]);toast(cur.name)};
+$('#surfs').addEventListener('click',e=>{const b=e.target.closest('.sc');if(!b)return;goSurface(SURF_UI.find(s=>s.id===b.dataset.id));closeSheets()});
+const step=d=>{goSurface(SURF_UI[(SURF_UI.indexOf(cur)+d+SURF_UI.length)%SURF_UI.length]);toast(cur.name)};
 $('#wetBtn').addEventListener('click',()=>{const on=!wetSet.has(cur.id);
  if(on){wetSeed=(Math.random()*1e9)>>>0;wetSet.add(cur.id)}else wetSet.delete(cur.id);bands[0].s=V(cur);renderSurfs();renderReact();save();
  if(on){spreadFromWall();wetReact()}else{wetQ.length=0;toast('Dry — the water’s gone, runs stop')}});
