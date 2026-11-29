@@ -37,7 +37,7 @@ function recEnd(){
 function updatePlaySpdBtn(){const l=$('#playLbl');if(l)l.textContent='Replaying'}
 function snapshotPlayState(){
  return {
-  wet:wetSet.has(cur.id),rain:rainSet.has(cur.id),bm:typeof buffMode!=='undefined'?buffMode:null,rc:typeof rollCol!=='undefined'?rollCol:null,
+  wet:wetSet.has(cur.id),bm:typeof buffMode!=='undefined'?buffMode:null,rc:typeof rollCol!=='undefined'?rollCol:null,
   tool,pen,color,angle,leanSet,
   sat:pen.sat,flow:pen.flow,mix:pen.mix,vs:pen.vs,life:pen.life
  };
@@ -46,7 +46,7 @@ function restorePlayState(st){
  if(!st)return;
  tool=st.tool;pen=st.pen;color=st.color;angle=st.angle;leanSet=st.leanSet;
  if(st.bm){buffMode=st.bm;rollCol=st.rc}
- if(st.wet!==undefined&&st.wet!==wetSet.has(cur.id)){if(st.wet){wetSet.add(cur.id);if(st.rain)rainSet.add(cur.id)}else{wetSet.delete(cur.id);rainSet.delete(cur.id)}try{bands[0].s=V(cur);renderSurfs();renderReact()}catch(_){}}
+ if(st.wet!==undefined&&st.wet!==wetSet.has(cur.id)){if(st.wet)wetSet.add(cur.id);else wetSet.delete(cur.id);try{bands[0].s=V(cur);renderSurfs();renderReact()}catch(_){}}
  if(st.sat!==undefined)pen.sat=st.sat;
  if(st.flow!==undefined)pen.flow=st.flow;
  if(st.mix!==undefined)pen.mix=st.mix;
@@ -153,7 +153,7 @@ function runPlaybackSeq(seq,extraBrews){
   if(s.fill&&pen.fill!==s.fill){const b=findBottle(s.fill);if(b)fillPen(pen,b,true)}
   tool=s.tool;color=s.col;angle=s.angle;leanSet=s.leanSet;
   if(s.bm){buffMode=s.bm;rollCol=s.rc||null}
-  /* the wall was wet or dry when this stroke was written */if(s.wet!==undefined&&s.wet!==wetSet.has(cur.id)){if(s.wet)wetSet.add(cur.id);else{wetSet.delete(cur.id);rainSet.delete(cur.id)}try{bands[0].s=V(cur);renderSurfs();renderReact()}catch(_){}}
+  /* the wall was wet or dry when this stroke was written */if(s.wet!==undefined&&s.wet!==wetSet.has(cur.id)){if(s.wet)wetSet.add(cur.id);else wetSet.delete(cur.id);try{bands[0].s=V(cur);renderSurfs();renderReact()}catch(_){}}
   if(pen.squeeze)pen.sat=s.sat;
   pen.flow=s.flow;pen.mix=s.mix;if(s.vs!==undefined)pen.vs=s.vs;pen.life=s.life;
  };

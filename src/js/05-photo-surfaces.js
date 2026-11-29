@@ -95,7 +95,8 @@ let ldgDrawn=null;function refreshLedge(){const L=LDG(),sp=ledgeSpan(),y0=Math.m
    and only when it reaches the front edge does it spill over and drip down the face. Kept in photo coordinates so it
    stays put if the screen resizes. */
 const CP={n:290,v:null,c:null,sp:null,in:null};let cillC=null,cillDirty=false,cillTilt=0;
-function cillReset(){CP.v=CP.c=CP.sp=CP.in=null;cillDirty=true;chanClear();SPOOL.length=0;stDirty=true}
+function cillReset(){CP.v=CP.c=CP.sp=CP.in=null;CP.mm=CP.ev=CP.hg=CP.spl=null;CP.live=0;cillDirty=true;chanClear();SPOOL.length=0;stDirty=true;
+ try{LPL.v=null;LPL.live=0;if(lplC){lplC.width=lplC.height=0}LIP=null;if(typeof falls!=='undefined')falls.length=0}catch(_){}}/* wiping clears the ledge and cill puddles, the bead at the glass joint and any drops still hanging or falling */
 /* SUBWAY STAIRS: every concrete tread is a level shelf of its own — runs from the wall hit the back of the tread, pool,
    spread and join along it, creep to the nosing, then spill over and run down the riser onto the next tread, and so on */
 const SPOOL=[];let stC=null,stDirty=false;
@@ -202,5 +203,5 @@ function ledgeHit(d,xw,col,re){const L0=LDG();if(L0.stone)return cillHit(d,xw,co
 const C=8;let GW=1,GH_=1,water=new Float32Array(1),waterOn=false;const waterCv=document.createElement('canvas'),wctx=waterCv.getContext('2d');const mist=[];
 let wg=new Float32Array(1),wt=new Float32Array(1),wgOn=false;
 function markWet(x,y,r,amt,tau){for(let gy=Math.max(0,Math.floor((y-r)/C));gy<=Math.min(GH_-1,Math.floor((y+r)/C));gy++)for(let gx=Math.max(0,Math.floor((x-r)/C));gx<=Math.min(GW-1,Math.floor((x+r)/C));gx++){if(Math.hypot(gx*C+C/2-x,gy*C+C/2-y)<r+C*.5){const i=gy*GW+gx;if(amt>=wg[i]){wg[i]=amt;wt[i]=tau}}}wgOn=true}
-let washG=new Float32Array(1),buffPass=new Float32Array(1),inkG=new Uint8Array(1),colG=[],rainLeft=new Float32Array(1);const rainSet=new Set();let rainAcc=0,rainCells=[],rainScan=0;
-function markInk(x,y,r,ti,col,fresh){for(let gy=Math.max(0,Math.floor((y-r)/C));gy<=Math.min(GH_-1,Math.floor((y+r)/C));gy++)for(let gx=Math.max(0,Math.floor((x-r)/C));gx<=Math.min(GW-1,Math.floor((x+r)/C));gx++){if(Math.hypot(gx*C+C/2-x,gy*C+C/2-y)<r+C*.5){const i=gy*GW+gx;inkG[i]=ti;colG[i]=col;if(fresh){rainLeft[i]=1;washG[i]=0}}}}
+let washG=new Float32Array(1),buffPass=new Float32Array(1),inkG=new Uint8Array(1),colG=[];
+function markInk(x,y,r,ti,col,fresh){for(let gy=Math.max(0,Math.floor((y-r)/C));gy<=Math.min(GH_-1,Math.floor((y+r)/C));gy++)for(let gx=Math.max(0,Math.floor((x-r)/C));gx<=Math.min(GW-1,Math.floor((x+r)/C));gx++){if(Math.hypot(gx*C+C/2-x,gy*C+C/2-y)<r+C*.5){const i=gy*GW+gx;inkG[i]=ti;colG[i]=col;if(fresh){washG[i]=0}}}}

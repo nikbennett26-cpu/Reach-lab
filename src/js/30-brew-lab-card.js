@@ -69,7 +69,7 @@ function showHint(){const h=[];if(pen.shake)h.push('<b>Tap the pen card</b> to s
 function swatch(s){ensure(s);const c=document.createElement('canvas');c.width=c.height=68;const x=c.getContext('2d');x.drawImage(s.tile,0,0,TS*.3,TS*.3,0,0,68,68);const im=PHI[s.id];if(im)drawPhoto(x,im,0,0,68,68);else if(s.scene)s.scene(x,0,0,68,68);return c}
 function renderSurfs(){const box=$('#surfs');box.innerHTML='';for(const s of SURF){const b=document.createElement('button');b.className='sc';b.dataset.id=s.id;
  b.setAttribute('aria-pressed',s===cur);b.append(swatch(s),s.name);box.append(b)}
- const wt=wetSet.has(cur.id),rn=wt&&rainSet.has(cur.id),wb=$('#wetBtn');$('#wetTxt').textContent=rn?'Rain':wt?'Wet':'Dry';wb.setAttribute('aria-pressed',wt);
+ const wt=wetSet.has(cur.id),wb=$('#wetBtn');$('#wetTxt').textContent=wt?'Wet':'Dry';wb.setAttribute('aria-pressed',wt);
  $('#sName').innerHTML=`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg><span class="snm">${cur.name}</span>`;$('#sName').title=`Surface ${SURF.indexOf(cur)+1}/${SURF.length}`}
 function renderCap(){const b=$('#capBtn');if(!b)return;b.setAttribute('aria-pressed',pen.capped);b.title=pen.capped?'Capped':'Cap off — the tip dries if left'}
 function renderTop(){renderCap();$('#penMini').innerHTML=penSVG(pen);$('#penName').textContent=`${pen.brand} ${penNm(pen)}`;$('#penTip').textContent=`${pen.w}mm ${pen.tip==='chisel'?'chisel':pen.tip==='needle'?'needle':pen.tip==='roller'?'roller':'round'} · ${(pen.inkLabel||INK[pen.ink].label).replace(/ \(.*\)/,'')}`;$('#shakeBtn').style.display=pen.shake?'':'none'}
@@ -114,11 +114,14 @@ function behaveHTML(){const ink=INK[pen.ink],s=cur?V(cur):null,o=[];if(!ink||!s)
  else{
   if(!ink.solid&&!pen.dauber){const cap={alcohol:'a lot',stain:'a lot',bleed:'a lot',flow:'a lot',future:'a lot',water:'quite a bit',alcpaint:'a little',oil:'only slightly',chrome:'a little'}[t]||'a little';o.push(pen.squeeze?'Hold still to squeeze out more — it blots, and on an upright wall it runs.':`Hold the tip still and the dot keeps spreading (${cap}), sags on an upright wall and lets go as a run once it's heavy.`)}
   if(pen.squeeze&&!pen.dauber)o.push('Air gets back into the bottle: now and then it burps a splat and spray, more after a pause or when it’s nearly empty.');
-  if(!ink.solid&&!ink.chrome&&(ink.drip||0)>.2&&s.absorb<.8){const dt=(TAUS[t]||1.5)*2.2*(s.wet?3:1)*(1-s.absorb*.5);o.push(`Runs wander and catch on grit, then skin over and stop with a fat bead — on this surface after roughly ${Math.round(dt*1.5)}–${Math.round(dt*2.5)} s. Heavy runs can surge ahead on a thin thread.`)}
+  if(!ink.solid&&!ink.chrome&&(ink.drip||0)>.2&&s.absorb<.8){const dt=(TAUS[t]||1.5)*2.2*(s.wet?3:1)*(1-s.absorb*.5);o.push(`A run starts where the extra paint is heavy enough to break free, slides at a speed set by how thick the brew is, leaves a thin trail and stops when it’s spent or skinned over — on this surface after roughly ${Math.round(dt*1.5)}–${Math.round(dt*2.5)} s.`)}
   
   const f=FAM(t);if(f==='dye'||f==='stain')o.push('Over dry alcohol ink it re-dissolves the old line — drags its colour along and feathers a soft halo where you cross.');
  }
- if(isGlassPhoto&&isGlassPhoto())o.push('Runs that reach the stone cill pool there, join up, creep forward and spill over the front edge — drops fall from it.');
+ if(pen.squeeze&&!pen.dauber){const dm=typeof dripMeter==='function'?dripMeter():null;if(dm&&dm.s1!=null)o.push(`On this wall it starts to drip from about ${Math.round(dm.s1*100)}% squeeze${dm.s2!=null?` and runs long from about ${Math.round(dm.s2*100)}%`:''} — the squeeze bar shows it green → amber → red.`)}
+ if(s.wet&&!ink.solid&&!ink.etch)o.push('On a wet wall the brew is watered down and separates: runs start pale and darken towards a dense bead as the heavy pigment and resin collect at the front.');
+ if(isGlassPhoto&&isGlassPhoto())o.push('Runs gather where the glass meets the frame, spill down the frame and pool on the stone cill: puddles spread, join, creep to the front edge and drop off.');
+ else if(s.id!=='stairs'&&typeof ledgeLive==='function'&&ledgeLive())o.push('Runs that reach the ledge pool along it, coat its front edge and drop off once a drop gets heavy enough.');
  if(s.id==='stairs')o.push('Runs that reach the steps pool on each tread, spill over the nosing and cascade down onto the next.');
  return o.length?`<h2 style="margin-top:14px">How it behaves</h2><ul class="notes">${o.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}
 function renderReact(){const list=bands.map(b=>b.s),ink=INK[pen.ink],pr=pen.props;
@@ -323,9 +326,8 @@ $('#snd').addEventListener('click',e=>{muted=!muted;e.currentTarget.textContent=
 $('#wipeT').addEventListener('click',()=>{stopPlayback(false);recClear();push();ledP={};cillReset();if(LD){const c=LD.getContext('2d');c.save();c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,LD.width,LD.height);c.restore()}if(fh){fh.fill(0);flowOn=false}fastDry=false;resetBoard();compose();dirty=false;toast('Wall wiped clean')});
 $('#surfs').addEventListener('click',e=>{const b=e.target.closest('.sc');if(!b)return;goSurface(SURF.find(s=>s.id===b.dataset.id));closeSheets()});
 const step=d=>{goSurface(SURF[(SURF.indexOf(cur)+d+SURF.length)%SURF.length]);toast(cur.name)};
-$('#wetBtn').addEventListener('click',()=>{const was=wetSet.has(cur.id),rain=rainSet.has(cur.id);
- rainSet.clear();
- const on=!was;if(on)wetSeed=(Math.random()*1e9)>>>0;on?wetSet.add(cur.id):(wetSet.delete(cur.id),rainSet.delete(cur.id));bands[0].s=V(cur);renderSurfs();renderReact();save();
+$('#wetBtn').addEventListener('click',()=>{const on=!wetSet.has(cur.id);
+ if(on){wetSeed=(Math.random()*1e9)>>>0;wetSet.add(cur.id)}else wetSet.delete(cur.id);bands[0].s=V(cur);renderSurfs();renderReact();save();
  if(on){spreadFromWall();wetReact()}else{wetQ.length=0;toast('Dry — the water’s gone, runs stop')}});
 $('#prevS').addEventListener('click',()=>step(-1));$('#nextS').addEventListener('click',()=>step(1));
 $('#sName').addEventListener('click',()=>openSheet('surfSheet'));

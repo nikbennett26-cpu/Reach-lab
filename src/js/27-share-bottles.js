@@ -15,7 +15,7 @@ async function shareWall(){const cap=`${cur.name} · ${fmtT(new Date().toISOStri
 /* fast-forward every drying process on the wall */
 let fastDry=false;
 function dryNow(){
- const wasWet=wetSet.has(cur.id);if(wasWet){wetSet.delete(cur.id);rainSet.delete(cur.id);bands[0].s=V(cur);renderSurfs();renderReact();save()}
+ const wasWet=wetSet.has(cur.id);if(wasWet){wetSet.delete(cur.id);bands[0].s=V(cur);renderSurfs();renderReact();save()}
  fastDry=true;dirty=true;
  toast(wasWet?'Wall drying off — speeding up ink cure…':'Fast-drying…');
 }
