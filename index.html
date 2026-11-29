@@ -2043,7 +2043,7 @@ const LPL={v:null};let lplC=null;
 function shelfHcap(rh){const lc=Math.sqrt(rh.gam/(rh.rho*9.81))*1000;return 2*lc*Math.sin(40*Math.PI/360)}/* mm: puddle height, θ≈40° for paint on a painted/stone ledge */
 function tateV(rh,rNeck){return 2*Math.PI*(rNeck*1e-3)*rh.gam/(rh.rho*9.81)*1e9}/* mm³ */
 function lplNeed(){if(!ledgeLive())return null;const L=LDG();if(L.sl||L.stone)return null;const n=Math.ceil(W/C)+1;
- if(!LPL.v||LPL.n!==n||LPL.y!==L.y)Object.assign(LPL,{n,y:L.y,h:L.h,v:new Float32Array(n),c:new Array(n),rh:new Array(n),ev:new Float32Array(n),sp:new Float32Array(n),hg:new Float32Array(n),inn:new Float32Array(n),t:0,live:0,last:0,dirty:true});return LPL}
+ if(!LPL.v||LPL.n!==n||LPL.y!==L.y)Object.assign(LPL,{n,y:L.y,h:L.h,v:new Float32Array(n),c:new Array(n),rh:new Array(n),ev:new Float32Array(n),sp:new Float32Array(n),hg:new Float32Array(n),inn:new Float32Array(n),t:0,live:0,last:0,dirty:true,seed:Math.random()*1e3,rt:null,thr:null});return LPL}
 function ledPoolAdd(d,xw,col,re){const P=lplNeed();if(!P)return false;const i=clamp(Math.floor(xw/C),0,P.n-1),V=Math.max(.3,Math.max(0,d.vol)*VK),rh=d.rh||rhFor(d.ty||pen.ink);
  const old=P.v[i];P.v[i]+=V;P.ev[i]=P.ev[i]*old/(old+V);/* fresh paint mixes into what's there */P.c[i]=(P.c[i]&&old>V*.5&&typeof col==='string'&&col[0]==='#')?mixHex(P.c[i],col,V/(old+V)):col;P.rh[i]=rh;
  P.inn[i]=Math.max(P.inn[i],Math.min(2.5,re||d.r||1));P.last=performance.now();P.live=1;P.dirty=true;dirty=true;markInk(xw,P.y,(re||1)*2,d.id,col);return true}
@@ -2094,9 +2094,16 @@ function cillArrive(CP,d,xw,col,re,L){CP.t=performance.now();CP.last=CP.t;CP.liv
  CP.in[ix]=Math.max(CP.in[ix],Math.min(2.5,re||d.r||1));const sg=Math.max(.6,(re||d.r||1)/MM/dx);let wS=0;const ws=[];for(let k=-Math.ceil(sg*2);k<=Math.ceil(sg*2);k++){const w=Math.exp(-k*k/(2*sg*sg));ws.push([k,w]);wS+=w}
  for(const [k,w] of ws){const j=ix+k;if(j<0||j>=CP.n)continue;const add=V*w/wS;if(CP.mm[j]>0)CP.ev[j]*=CP.mm[j]/(CP.mm[j]+add);CP.mm[j]+=add;if(w>.25)CP.c[j]=CP.c[j]?mixHex(CP.c[j],c0,Math.min(.6,add/(CP.mm[j]+.01))):c0}
  cillDirty=true;dirty=true;markInk(xw,L.y+2,(re||1)*2,d.id,col);return true}
-const LPL_LW=13;function lplHsh(i){const v=Math.sin(i*12.9898)*43758.5453;return v-Math.floor(v)}
+/* THE SCALLOPED EDGE: a liquid sheet hanging over a lip is Rayleigh-Taylor unstable, so its edge breaks into lobes at a spacing set
+   by the liquid (the finger spacing from capillary length and film height, same as where runs start), not at a fixed pitch. Noise picks
+   each lobe's width (±18%) and which ones win, so every pool is different: the lattice is seeded per pool (reset by a wipe, repeatable
+   in a replay), and a lobe grows deeper where more ink has spilled. */
+const _lamC=new WeakMap();
+function lplLam(P,k){const rh=P.rh[Math.max(0,Math.min(P.n-1,k))]||rhFor(pen.ink);let l=_lamC.get(rh);if(l==null){l=Math.max(10,Math.min(30,fingerGap(rh,shelfHcap(rh))*MM*.32));_lamC.set(rh,l)}return l}
+function lplH(P,n,t){const v=Math.sin((n+1)*12.9898+(P.seed||0)*78.233+t*37.719)*43758.5453;return v-Math.floor(v)}
 function lplSpS(P,k){let a=0,w=0;for(let m=-2;m<=2;m++){const kk=k+m,ww=3-Math.abs(m);a+=ww*((kk>=0&&kk<P.n)?(P.sp[kk]||0):0);w+=ww}return a/w}
-function lplLobeDepth(P,xm){const i=Math.floor(xm/LPL_LW),k=Math.max(0,Math.min(P.n-1,Math.floor((i+.5)*LPL_LW/C)));return Math.max(1.4,(1.2+lplSpS(P,k))*(.55+.9*lplHsh(i)))}
+function lplLobe(P,xm){const k=Math.max(0,Math.min(P.n-1,Math.floor(xm/C))),lam=lplLam(P,k),ph=lplH(P,0,9)*lam,bd=m=>(m+.36*(lplH(P,m,1)-.5))*lam+ph;let n=Math.floor((xm-ph)/lam);while(xm<bd(n))n--;while(xm>=bd(n+1))n++;const a=bd(n),b=bd(n+1),kc=Math.max(0,Math.min(P.n-1,Math.floor((a+b)/C/2)));return{a,b,d:Math.max(1.4,(1.2+lplSpS(P,kc))*(.45+1.1*lplH(P,n,2)))}}
+function lplLobeDepth(P,xm){return lplLobe(P,xm).d}
 /* drawing the plain-ledge pool: a bead along the top edge, the coat it leaves down the front face, and the drop gathering under it */
 function drawLplC(){const P=LPL;if(!lplC)lplC=document.createElement('canvas');const top=Math.max(0,Math.floor(P.y-24)),cw=Math.round(W*dpr),ch=Math.round(Math.min(H-top,P.h*1.3+64)*dpr);let fresh=false;if(lplC.width!==cw||lplC.height!==ch||P.top!==top){lplC.width=cw;lplC.height=ch;P.top=top;fresh=true}
  if(!P.dirty&&!fresh)return;P.dirty=false;const x=lplC.getContext('2d');x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,cw,ch);x.setTransform(dpr,0,0,dpr,0,-top*dpr);
@@ -2111,16 +2118,16 @@ function drawLplC(){const P=LPL;if(!lplC)lplC=document.createElement('canvas');c
   const spS=k=>{let a=0,w=0;for(let m=-2;m<=2;m++){const kk=k+m,ww=3-Math.abs(m);a+=ww*((kk>=j&&kk<e)?P.sp[kk]:0);w+=ww}return a/w};
   /* the coat's lower edge is a row of rounded scallops of different depths, notched between (each lobe a bead of liquid on the lip),
      like a puddle's edge on a real ledge; some lobes hang lower, and a drip only grows from one of those */
-  const LW=LPL_LW,lobeD=i=>lplLobeDepth(P,(i+.5)*LPL_LW),lobeAt=xm=>lplLobeDepth(P,xm);
-  const lobes=(ox,oy)=>{const i0=Math.floor(X0/LW),i1=Math.floor((X1-.01)/LW);x.rect(X0+ox,y0+oy-1,X1-X0,2.4);for(let i=i0;i<=i1;i++){const cx=(i+.5)*LW+ox;x.moveTo(cx+LW/2,y0+oy);x.ellipse(cx,y0+oy,LW/2,lobeD(i),0,0,Math.PI)}};
+  const lobeAt=xm=>lplLobeDepth(P,xm);
+  const lobes=(ox,oy)=>{x.rect(X0+ox,y0+oy-1,X1-X0,2.4);let pos=X0;while(pos<X1){const L=lplLobe(P,pos);x.moveTo(L.b+ox,y0+oy);x.ellipse((L.a+L.b)/2+ox,y0+oy,(L.b-L.a)/2,L.d,0,0,Math.PI);pos=L.b+.01}};
   x.save();x.beginPath();x.rect(X0,y0-3,X1-X0,400);x.clip();x.beginPath();lobes(0,0);x.fill();
-  x.globalAlpha=.3;x.strokeStyle='#ffffff';x.lineWidth=.9;x.lineCap='round';{const i0=Math.floor(X0/LW),i1=Math.floor((X1-.01)/LW);for(let i=i0;i<=i1;i++){const cx=(i+.5)*LW,d=lobeD(i);if(d<2.2)continue;x.beginPath();x.ellipse(cx,y0,LW/2-1.4,d-1.1,0,.2*Math.PI,.8*Math.PI);x.stroke()}}x.restore();
+  x.globalAlpha=.3;x.strokeStyle='#ffffff';x.lineWidth=.9;x.lineCap='round';{let pos=X0;while(pos<X1){const L=lplLobe(P,pos);if(L.d>=2.2){x.beginPath();x.ellipse((L.a+L.b)/2,y0,Math.max(1,(L.b-L.a)/2-1.4),L.d-1.1,0,.2*Math.PI,.8*Math.PI);x.stroke()}pos=L.b+.01}}x.restore();
   /* the drop gathering where it spills, growing until it falls */
   for(let k=j;k<e;k++){if(P.hg[k]<=0)continue;const rb=Math.min(2.6,Math.cbrt(3*P.hg[k]/(4*Math.PI))*MM*.75);if(rb<.6)continue;const xm=k*C+C/2,yb=y0+lobeAt(xm),rh2=P.rh[k]||rhFor(pen.ink),fr=clamp(P.hg[k]/Math.max(1e-6,tateV(rh2,1.2))),by=yb+rb*(.9+5.5*Math.pow(fr,1.6)),bw=rb*(1-.1*fr),bh=rb*(1+.5*fr),nw=rb*Math.max(.3,.8-.55*fr);/* swells into a round bead that sags and stretches on a thinning neck as it nears letting go */x.beginPath();x.moveTo(xm-rb*.9,yb-1);x.bezierCurveTo(xm-nw,yb+rb*.2,xm-nw,by-bh*.6,xm-bw*.8,by-bh*.4);x.ellipse(xm,by,bw,bh,0,Math.PI*1.12,Math.PI*-0.12,true);x.bezierCurveTo(xm+nw,by-bh*.6,xm+nw,yb+rb*.2,xm+rb*.9,yb-1);x.closePath();x.fill()}
   /* the run's foot widening into the bead while it still pours */
   for(let k=j;k<e;k++){if(P.inn[k]<=0)continue;const xm=k*C+C/2,w0=Math.max(.4,P.inn[k]*.4),w1=w0*2.6+1.2,h=Math.min(10,Math.max(3,w0*6));x.beginPath();x.moveTo(xm-w0,y0-h-hpx(k));x.bezierCurveTo(xm-w0,y0-h*.3-hpx(k),xm-w1,y0-hpx(k)*.6,xm-w1*1.3,y0);x.lineTo(xm+w1*1.3,y0);x.bezierCurveTo(xm+w1,y0-hpx(k)*.6,xm+w0,y0-h*.3-hpx(k),xm+w0,y0-h-hpx(k));x.closePath();x.fill()}
   /* wet gloss along the top, fading as it sets */
-  if(dry<.95){x.save();x.globalAlpha=.55*(1-dry);x.strokeStyle='#ffffff';x.lineWidth=1;x.beginPath();for(let k=j;k<e;k++){const xm=k*C+C/2,yy=y0-hpx(k)*.75;if(k===j)x.moveTo(xm,yy);else x.lineTo(xm,yy)}x.stroke();x.fillStyle='#ffffff';for(let k=j;k<e;k++){if(P.v[k]<.4||lplHsh(k+.5)<.45)continue;const xm=k*C+C/2+(lplHsh(k)-.5)*3;x.globalAlpha=.4*(1-dry)*lplHsh(k+.3);x.beginPath();x.ellipse(xm,y0-hpx(k)*.45,C*.3+lplHsh(k+.7)*C*.35,Math.max(.6,hpx(k)*.12),0,0,TAU);x.fill()}x.restore()}
+  if(dry<.95){x.save();x.globalAlpha=.55*(1-dry);x.strokeStyle='#ffffff';x.lineWidth=1;x.beginPath();for(let k=j;k<e;k++){const xm=k*C+C/2,yy=y0-hpx(k)*.75;if(k===j)x.moveTo(xm,yy);else x.lineTo(xm,yy)}x.stroke();x.fillStyle='#ffffff';for(let k=j;k<e;k++){if(P.v[k]<.4||lplH(P,k,3)<.45)continue;const xm=k*C+C/2+(lplH(P,k,4)-.5)*3;x.globalAlpha=.4*(1-dry)*lplH(P,k,5);x.beginPath();x.ellipse(xm,y0-hpx(k)*.45,C*.3+lplH(P,k,6)*C*.35,Math.max(.6,hpx(k)*.12),0,0,TAU);x.fill()}x.restore()}
   /* a soft contact shadow under the coat, on the face below */
   x.save();x.globalCompositeOperation='destination-over';x.globalAlpha=.25;x.fillStyle='#000';x.beginPath();x.rect(X0,y0-3,X1-X0,400);x.clip();x.beginPath();lobes(.8,1.2);x.fill();x.restore();
   j=e}}
