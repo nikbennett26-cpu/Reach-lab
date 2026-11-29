@@ -52,7 +52,7 @@ function startGuide(){guideShow(0)}
 $('#gNext').addEventListener('click',()=>guideShow(gI+1));$('#gSkip').addEventListener('click',guideDone);
 addEventListener('resize',()=>{if(gI>=0)guideShow(gI)});
 let guideAsk=!seen;$('#coachBtn').addEventListener('click',()=>{closeSheets();guideAsk=true;coach.hidden=false});
-$('#shakeBtn').addEventListener('click',()=>shake());
+$('#dryBtn').addEventListener('click',()=>dryNow());
 $('#scrim').addEventListener('click',closeSheets);
 document.addEventListener('keydown',e=>{if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1);if(e.key==='Escape')closeSheets();if(e.key==='p'||e.key==='P'){audio();pump(null)}if(e.key==='s'||e.key==='S')shake();if((e.ctrlKey||e.metaKey)&&e.key==='z'){e.preventDefault()}});
 let oriT=0;const onRot=()=>{clearTimeout(oriT);oriT=setTimeout(()=>{cvR=null;layout()},120)};addEventListener('orientationchange',onRot);try{screen.orientation&&screen.orientation.addEventListener('change',onRot)}catch(_){}const ro=new ResizeObserver(()=>{layout()});ro.observe(cv.parentElement||cv);
