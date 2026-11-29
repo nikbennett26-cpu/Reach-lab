@@ -48,7 +48,7 @@ function drawGlass3D(x){
  const P=dpr,tx=clamp((tilt&&tilt.x)||0,-1,1),ty=clamp((tilt&&tilt.y)||0,-1,1);
  const rx=(3.6+tx*6.5)*P,ry=(4.8+ty*6.5)*P;
  const sx=rx*1.48,sy=ry*1.48;
- const clipY=(ledgeOn&&isGlassPhoto())?Math.round(LDG().y*P):BH;
+ const clipY=isGlassPhoto()?Math.round((lipY()??LDG().y)*P):BH;/* light only comes through the pane: nothing is cast below its bottom edge */
  const mkC=(c,w,h)=>{if(!c)c=document.createElement('canvas');if(c.width!==w||c.height!==h){c.width=w;c.height=h}return c};
  g3Out=mkC(g3Out,BW,BH);g3Mul=mkC(g3Mul,BW,BH);
  const ox=g3Out.getContext('2d'),mx=g3Mul.getContext('2d');
@@ -91,6 +91,7 @@ function compose(){const x=dctx;x.save();x.setTransform(1,0,0,1,0,0);x.globalCom
  drawGlass3D(x);
  drawStairsLight(x);
  if(isGlassPhoto()&&CP.v){if(typeof tilt!=='undefined'&&tilt&&Math.abs((tilt.x||0)-cillTilt)>.04)cillDirty=true;{const dk=poolDry(CP);if(dk<1&&performance.now()-(CP.rt||0)>350){CP.rt=performance.now();cillDirty=true;dirty=true}}drawCill();x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.globalCompositeOperation='source-over';x.drawImage(cillC,0,0)}
+  if(LPL.v&&ledgeLive()&&!LDG().sl&&!LDG().stone){try{drawLplC();x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.globalCompositeOperation='source-over';x.drawImage(lplC,0,Math.round(LPL.top*dpr))}catch(e){if(!window.__lpErr){window.__lpErr=1;console.warn('ledge pool',e)}}}
  if(SPOOL.length&&bands[0]&&bands[0].s.id==='stairs'){for(const P of SPOOL)if(P&&poolDry(P)<1&&performance.now()-(P.rt||0)>350){P.rt=performance.now();stDirty=true;dirty=true}drawStairPools();x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.globalCompositeOperation='source-over';x.drawImage(stC,0,0)}
  if(railC&&railC.width&&ledgeLive()&&LDG().sl){x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.globalCompositeOperation='source-over';x.drawImage(railC,0,0)}
  if(stroke&&stroke.priming&&down&&last&&pen.flow<.6){x.save();x.setTransform(dpr,0,0,dpr,0,0);const r=R()+10;x.lineWidth=3;x.strokeStyle='rgba(0,0,0,.35)';x.beginPath();x.arc(last.x,last.y,r,0,TAU);x.stroke();x.strokeStyle='#ff5a1f';x.beginPath();x.arc(last.x,last.y,r,-Math.PI/2,-Math.PI/2+TAU*clamp(pen.flow/.55));x.stroke();x.restore()}
