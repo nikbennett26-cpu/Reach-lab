@@ -28,7 +28,7 @@ const RL_LAYERS=()=>({baked,idm,ghost,ghostC,smearC});
 let rlSaveT=0,rlSaveBusy=false,rlSaveAgain=false,rlRestored=false,rlWiped=false;
 const rlBlob=c=>new Promise(r=>{try{c.toBlob(b=>r(b),'image/png')}catch(_){r(null)}});
 async function rlSaveNow(force){
- if(!rlRestored||!W||!H||!cur)return;
+ if(!rlRestored||!W||!H||!cur||rlWiped)return;
  if(!force&&(down||playOn||drips.length)){rlAutoSave();return}/* reading back the wall stalls drawing: wait until it's still */
  if(rlSaveBusy){rlSaveAgain=true;return}
  rlSaveBusy=true;
@@ -37,7 +37,9 @@ async function rlSaveNow(force){
   const L=RL_LAYERS(),layers={};
   for(const k in L){const c=L[k].c;if(c&&c.width&&c.height)layers[k]=await rlBlob(c)}
   if(!layers.baked)return;
+  if(rlWiped)return;
   await RLDB.put({v:1,surf:cur.id,W,H,dpr,t:Date.now(),layers,inkG:inkG.slice(),colG:colG.slice(),washG:washG.slice()});
+  if(rlWiped)await RLDB.del();/* left or wiped while this save was running */
  }catch(e){try{console.warn('autosave',e)}catch(_){}}
  finally{rlSaveBusy=false;if(rlSaveAgain){rlSaveAgain=false;rlAutoSave()}}
 }
@@ -46,6 +48,7 @@ async function rlRestore(){
  try{
   const st=await RLDB.get();
   if(!st||st.v!==1||rlWiped)return;
+  if(!(Date.now()-st.t<6*36e5)){RLDB.del().catch(()=>{});return}/* stale: an old wall never comes back */
   if(st.surf!==cur.id||st.W!==W||st.H!==H||Math.abs(st.dpr-dpr)>1e-6||st.inkG.length!==inkG.length)return;
   const L=RL_LAYERS();
   for(const k in st.layers){const o=L[k],b=st.layers[k];if(!o||!b||!o.c.width)continue;
@@ -72,7 +75,8 @@ window.rlBack=function(){
   const co=$('#coach');if(co&&!co.hidden){co.hidden=true;return true}
   const gd=$('#guide');if(gd&&!gd.hidden){guideDone();return true}
   if(playOn||playTail){stopPlayback(false);return true}
-  if(inkG.some(v=>v)){const n=Date.now();if(n-rlBackAt>2200){rlBackAt=n;clearTimeout(rlSaveT);rlSaveNow(true);(()=>{const t=$('#toast');t.textContent='Press back again to leave — your wall is saved';t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2200)})();return true}}
+  if(inkG.some(v=>v)){const n=Date.now();if(n-rlBackAt<=2200){rlWiped=true;clearTimeout(rlSaveT);RLDB.del().catch(()=>{})}/* leaving on purpose: next launch starts clean */
+  if(n-rlBackAt>2200){rlBackAt=n;clearTimeout(rlSaveT);rlSaveNow(true);(()=>{const t=$('#toast');t.textContent='Press back again to leave — the wall will be cleared';t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2200)})();return true}}
  }catch(_){}
  return false};
 
