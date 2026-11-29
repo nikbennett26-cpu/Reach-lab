@@ -32,8 +32,27 @@ function dropFall(x,y,r,col){if(falls.length>40||!col||col[0]!=='#')return;falls
    staggered) — it doesn't start a new run down the wall below the ledge */
 function ledgeLetGo(x,y,vol,r,col){const n=vol>1.3?2:1;for(let k=0;k<n;k++){const rr=Math.min(4.2,Math.max(1.5,(r||1)*1.25+vol*(k?.5:.7))),b=falls.length;
   dropFall(x+(k?(Math.random()-.5)*7:0),y,rr,col);if(falls.length>b)falls[falls.length-1].hang+=k*(.25+Math.random()*.35)}}
-function runFalls(dt){for(let i=falls.length-1;i>=0;i--){const f=falls[i];f.t+=dt;if(f.t<f.hang)continue;const G=gDir(),gm=Math.hypot(G.x,G.y)||1;f.vy+=520*dt*(G.y/gm);f.vx+=520*dt*(G.x/gm);f.vy=Math.min(f.vy,900);/* a heavy drop peels off slowly and falls slower than free-fall at this scale */f.x+=f.vx*dt;f.y+=f.vy*dt;if(f.y>H+30||f.x<-30||f.x>W+30)falls.splice(i,1)}if(falls.length)dirty=true}
-function drawFalls(x){if(!falls.length)return;x.save();x.setTransform(dpr,0,0,dpr,0,0);for(const f of falls){const hang=f.t<f.hang,k=hang?f.t/f.hang:1,sp=Math.hypot(f.vx,f.vy),st=Math.min(5,sp*.012),r=f.r*(hang?.7+.45*k:1);
+/* A LEDGE THAT IS TOO FULL RUNS OVER: the excess spills over the lip as a continuous thread that falls clear of the wall, thinning as
+   the pool drops back to the brim (outflow ~ excess^1.5, like a weir). Once the flow is weak the thread necks and breaks into drops,
+   and those get further apart as it slows, until the last bead lets go and the ledge stops: it only drips again if more ink arrives. */
+const spills=[];
+function ledgeSpill(x,y,ex,r,col){if(!col||col[0]!=='#'||ex<=0)return;for(const s of spills)if(Math.abs(s.x-x)<9){s.ex+=ex;s.col=col;s.r=Math.max(s.r,r||1);return}if(spills.length>12)return;spills.push({x,y,ex,r:r||1.5,col,t:0,hang:.35+Math.random()*.5,acc:0,dv:.14+Math.random()*.08,head:null,on:false,w:1,reach:false})}
+function ledgeThread(x,y,q,col){for(const s of spills)if(s.ext&&Math.abs(s.x-x)<22){s.q=Math.max(q,s.q*.9);s.life=.3;if(Math.abs(s.x-x)<5){s.col=col;s.y=y}return}if(spills.length>12)return;spills.push({x,y,ext:1,q,life:.3,col,r:2,t:1,hang:0,acc:0,dv:1,ex:1,head:null,on:false,w:1,reach:false})}
+function spillDrop(s,r){const b=falls.length;dropFall(s.x+(Math.random()-.5)*1.4,s.y,r,s.col);if(falls.length>b)falls[falls.length-1].hang=.04}
+function runSpills(dt){for(let i=spills.length-1;i>=0;i--){const s=spills[i];
+  if(s.ext){s.life-=dt;if(s.life<=0){if(s.head)s.head.sp=null;spills.splice(i,1);continue}
+   if(!s.on){s.on=true;s.reach=false;const b=falls.length;dropFall(s.x,s.y,Math.min(3.6,1.6+s.q*.12),s.col);if(falls.length>b){const f=falls[falls.length-1];f.hang=.05;f.sp=s;s.head=f}}s.w=Math.min(3.4,.9+s.q*.3);continue}
+  s.t+=dt;if(s.t<s.hang)continue;
+  const Q=.65*Math.pow(Math.max(s.ex,0),1.5)+.07,q=Math.min(s.ex,Q*dt);s.ex-=q;
+  if(Q>.32){if(!s.on){s.on=true;s.reach=false;const b=falls.length;dropFall(s.x,s.y,Math.min(3.6,s.r*1.2+.9),s.col);if(falls.length>b){const f=falls[falls.length-1];f.hang=.05;f.sp=s;s.head=f}}s.w=Math.min(3.4,.9+Q*2.4)}
+  else{if(s.on){s.on=false;if(s.head)s.head.sp=null;s.head=null;s.reach=false}s.acc+=q;if(s.acc>=s.dv){spillDrop(s,Math.min(3.6,Math.max(1.4,1.3+s.acc*4.5)));s.acc-=s.dv;s.dv=.14+Math.random()*.08}}
+  if(s.ex<.015){if(!s.on&&s.acc>.05)spillDrop(s,Math.min(3,1.2+s.acc*3.5));if(s.head)s.head.sp=null;spills.splice(i,1)}}
+ if(spills.length)dirty=true}
+function drawSpills(x){for(const s of spills){x.fillStyle=s.col;
+  if(s.on){const hy=s.head?s.head.y:(s.reach?H+10:s.y),hx=s.head?s.head.x:s.x,w=s.w;if(hy>s.y){x.globalAlpha=.93;x.beginPath();x.moveTo(s.x-w*.5,s.y);x.lineTo(s.x+w*.5,s.y);x.lineTo(hx+w*.3,hy);x.lineTo(hx-w*.3,hy);x.fill();x.globalAlpha=.3;x.fillStyle='#ffffff';x.fillRect(s.x-w*.22,s.y,Math.max(.4,w*.2),Math.max(0,hy-s.y));x.fillStyle=s.col}}
+  else{const k=s.t<s.hang?s.t/s.hang:1,fr=s.t<s.hang?0:Math.min(1,s.acc/s.dv),rb=s.t<s.hang?1+(Math.min(3,s.r*1.1+.6)-1)*k:Math.min(3,1.2+fr*(s.r*.5+.9)),ry=rb*(1+.55*fr*fr);x.globalAlpha=.95;x.beginPath();x.ellipse(s.x,s.y+ry*.5,rb,ry,0,0,TAU);x.fill();x.globalAlpha=.45;x.fillStyle='#ffffff';x.beginPath();x.arc(s.x-rb*.3,s.y+ry*.3,Math.max(.4,rb*.22),0,TAU);x.fill();x.fillStyle=s.col}}}
+function runFalls(dt){runSpills(dt);for(let i=falls.length-1;i>=0;i--){const f=falls[i];f.t+=dt;if(f.t<f.hang)continue;const G=gDir(),gm=Math.hypot(G.x,G.y)||1;f.vy+=520*dt*(G.y/gm);f.vx+=520*dt*(G.x/gm);f.vy=Math.min(f.vy,900);/* a heavy drop peels off slowly and falls slower than free-fall at this scale */f.x+=f.vx*dt;f.y+=f.vy*dt;if(f.y>H+30||f.x<-30||f.x>W+30){if(f.sp){f.sp.head=null;f.sp.reach=true}falls.splice(i,1)}}if(falls.length)dirty=true}
+function drawFalls(x){if(!falls.length&&!spills.length)return;x.save();x.setTransform(dpr,0,0,dpr,0,0);drawSpills(x);for(const f of falls){const hang=f.t<f.hang,k=hang?f.t/f.hang:1,sp=Math.hypot(f.vx,f.vy),st=Math.min(5,sp*.012),r=f.r*(hang?.7+.45*k:1);
   x.fillStyle=f.col;x.globalAlpha=.95;x.beginPath();x.ellipse(f.x,f.y+(hang?r*.6*k:0),r*(hang?1:.85),r*(hang?1+.4*k:1+st*.35),0,0,TAU);x.fill();
   if(!hang&&st>.3){x.globalAlpha=.35;x.beginPath();x.ellipse(f.x,f.y-r*st*.8,r*.5,r*st,0,0,TAU);x.fill()}
   x.globalAlpha=.5;x.fillStyle='#ffffff';x.beginPath();x.arc(f.x-r*.35,f.y-r*.25,Math.max(.4,r*.25),0,TAU);x.fill()}x.restore()}
@@ -192,7 +211,7 @@ function shelfStep(V,ev,rhA,n,dx,dt,D,spill){let moved=0,j=0;
   const T=[];let Ts=0;for(let k=k0;k<=k1;k++){const xd=Math.max(0,Math.abs(k-xc)*dx-Lf/2),r=xd<R?Math.sqrt(R*R-xd*xd):0;T.push(r);Ts+=r}
   if(Ts>0){for(let k=k0;k<=k1;k++){const t=T[k-k0]/Ts*Vs,dv=(t-V[k])*f;if(Math.abs(dv)>1e-5){if(V[k]<=.01&&dv>0)ev[k]=evs;V[k]+=dv;moved+=Math.abs(dv)}}}
   /* over the front edge where it touches it */
-  if(spill&&R>=D*.98&&evs<.85){const wTouch=Math.max(dx,Lf),Q=u*SHELF_FALL*hc*wTouch*dt;let tot=0;for(let k=k0;k<=k1;k++){if(T[k-k0]>=D*.97)tot++}
+  if(spill&&R>=D*.98&&evs<.85){const wTouch=Math.max(dx,Lf),xo=Vs/(Math.PI*D*D/2*hc),hf=Math.min(4,Math.pow(Math.max(0,(xo-.9)/.6),1.3))/* the fuller it is past the brim, the harder it pours; level with the brim it barely creeps */,Q=u*SHELF_FALL*hc*wTouch*dt*hf;let tot=0;for(let k=k0;k<=k1;k++){if(T[k-k0]>=D*.97)tot++}
    if(tot){const per=Math.min(Q,Vs*.2)/tot;for(let k=k0;k<=k1;k++)if(T[k-k0]>=D*.97&&V[k]>per){V[k]-=per;spill[k]+=per;moved+=per}}}
   j=Math.max(e,k1+1)}
  return moved}
@@ -202,6 +221,7 @@ function runShelves(dt){dt=Math.min(dt,.05);
  if(P&&P.live){const dx=C/MM,rhA=j=>P.rh[j]||(P.v[j]>0?rhFor(pen.ink):null);if(!P.spl||P.spl.length!==P.n)P.spl=new Float32Array(P.n);P.spl.fill(0);let act=shelfStep(P.v,P.ev,rhA,P.n,dx,dt,LEDGE_D,P.spl);
   for(let j=0;j<P.n;j++){if(P.inn[j]>0)P.inn[j]=Math.max(0,P.inn[j]-dt*.6);/* the run's foot levels into the puddle once it stops pouring */
    if(P.spl[j]>0){P.hg[j]+=P.spl[j];P.sp[j]=Math.min(P.h*1.15,P.sp[j]+P.spl[j]*.5)}const v=P.v[j];if(v<=0&&P.hg[j]<=0)continue;if(!P.c[j])P.c[j]=P.c[j-1]||P.c[j+1];const rh=rhA(j)||rhFor(pen.ink);
+   {if(!P.rt||P.rt.length!==P.n)P.rt=new Float32Array(P.n);const sl=P.spl[j];if(sl>0){P.rt[j]=P.rt[j]*.85+.15*sl/Math.max(dt,.001)/Math.max(1e-6,tateV(rh,1.2));if(P.rt[j]>(P.thr&&P.thr[j]?1.2:1.8)&&P.c[j]&&P.c[j][0]==='#'){/* a full ledge pours over the lip as a thread, not a string of separate drops */ledgeThread(j*C+C/2,P.y+P.sp[j],P.rt[j],P.c[j]);P.hg[j]=Math.max(0,P.hg[j]-sl);if(!P.thr)P.thr=new Uint8Array(P.n);P.thr[j]=1}else if(P.thr)P.thr[j]=0}else{P.rt[j]*=.9;if(P.thr)P.thr[j]=0}}
    if(P.hg[j]>0){const vd=tateV(rh,1.2);if(P.hg[j]>=vd&&P.ev[j]<.9){P.hg[j]-=vd;const rr=Math.cbrt(3*vd/(4*Math.PI))*MM,b=falls.length;dropFall(j*C+C/2,P.y+P.sp[j]+rr,rr,P.c[j]||'#808080');if(falls.length>b)falls[falls.length-1].hang=0;act+=1}}}
   P.t+=dt;if(act>1e-3||P.t>.25){P.dirty=true;dirty=true;P.t=0}if(act<=1e-3&&performance.now()-P.last>1500)P.live=0}
  /* stone cill */
