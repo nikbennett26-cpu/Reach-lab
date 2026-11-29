@@ -189,7 +189,7 @@ const LPL={v:null};let lplC=null;
 function shelfHcap(rh){const lc=Math.sqrt(rh.gam/(rh.rho*9.81))*1000;return 2*lc*Math.sin(40*Math.PI/360)}/* mm: puddle height, θ≈40° for paint on a painted/stone ledge */
 function tateV(rh,rNeck){return 2*Math.PI*(rNeck*1e-3)*rh.gam/(rh.rho*9.81)*1e9}/* mm³ */
 function lplNeed(){if(!ledgeLive())return null;const L=LDG();if(L.sl||L.stone)return null;const n=Math.ceil(W/C)+1;
- if(!LPL.v||LPL.n!==n||LPL.y!==L.y)Object.assign(LPL,{n,y:L.y,h:L.h,v:new Float32Array(n),c:new Array(n),rh:new Array(n),ev:new Float32Array(n),sp:new Float32Array(n),hg:new Float32Array(n),inn:new Float32Array(n),t:0,live:0,last:0,dirty:true,seed:Math.random()*1e3,rt:null,thr:null});return LPL}
+ if(!LPL.v||LPL.n!==n||LPL.y!==L.y)Object.assign(LPL,{n,y:L.y,h:L.h,v:new Float32Array(n),c:new Array(n),rh:new Array(n),ev:new Float32Array(n),sp:new Float32Array(n),hg:new Float32Array(n),inn:new Float32Array(n),t:0,live:0,last:0,dirty:true,seed:Math.random()*1e3,rt:null,thr:null,coat:null});return LPL}
 function ledPoolAdd(d,xw,col,re){const P=lplNeed();if(!P)return false;const i=clamp(Math.floor(xw/C),0,P.n-1),V=Math.max(.3,Math.max(0,d.vol)*VK),rh=d.rh||rhFor(d.ty||pen.ink);
  const old=P.v[i];P.v[i]+=V;P.ev[i]=P.ev[i]*old/(old+V);/* fresh paint mixes into what's there */P.c[i]=(P.c[i]&&old>V*.5&&typeof col==='string'&&col[0]==='#')?mixHex(P.c[i],col,V/(old+V)):col;P.rh[i]=rh;
  P.inn[i]=Math.max(P.inn[i],Math.min(2.5,re||d.r||1));P.last=performance.now();P.live=1;P.dirty=true;dirty=true;markInk(xw,P.y,(re||1)*2,d.id,col);return true}
@@ -220,9 +220,17 @@ function runShelves(dt){dt=Math.min(dt,.05);
  const P=LPL.v&&ledgeLive()&&!LDG().sl&&!LDG().stone?LPL:null;
  if(P&&P.live){const dx=C/MM,rhA=j=>P.rh[j]||(P.v[j]>0?rhFor(pen.ink):null);if(!P.spl||P.spl.length!==P.n)P.spl=new Float32Array(P.n);P.spl.fill(0);let act=shelfStep(P.v,P.ev,rhA,P.n,dx,dt,LEDGE_D,P.spl);
   for(let j=0;j<P.n;j++){if(P.inn[j]>0)P.inn[j]=Math.max(0,P.inn[j]-dt*.6);/* the run's foot levels into the puddle once it stops pouring */
-   if(P.spl[j]>0){P.hg[j]+=P.spl[j];P.sp[j]=Math.min(P.h*1.15,P.sp[j]+P.spl[j]*.5)}const v=P.v[j];if(v<=0&&P.hg[j]<=0)continue;if(!P.c[j])P.c[j]=P.c[j-1]||P.c[j+1];const rh=rhA(j)||rhFor(pen.ink);
+   if(!P.coat||P.coat.length!==P.n)P.coat=new Float32Array(P.n);if(P.spl[j]>0){P.hg[j]+=P.spl[j];P.coat[j]+=P.spl[j]*.7;P.sp[j]=Math.min(P.h*1.15,P.sp[j]+P.spl[j]*.5)}const v=P.v[j];if(v<=0&&P.hg[j]<=0)continue;if(!P.c[j])P.c[j]=P.c[j-1]||P.c[j+1];const rh=rhA(j)||rhFor(pen.ink);
    {if(!P.rt||P.rt.length!==P.n)P.rt=new Float32Array(P.n);const sl=P.spl[j];if(sl>0){P.rt[j]=P.rt[j]*.85+.15*sl/Math.max(dt,.001)/Math.max(1e-6,tateV(rh,1.2));if(P.rt[j]>(P.thr&&P.thr[j]?1.2:1.8)&&P.c[j]&&P.c[j][0]==='#'){/* a full ledge pours over the lip as a thread, not a string of separate drops */ledgeThread(j*C+C/2,P.y+P.sp[j],P.rt[j],P.c[j]);P.hg[j]=Math.max(0,P.hg[j]-sl);if(!P.thr)P.thr=new Uint8Array(P.n);P.thr[j]=1}else if(P.thr)P.thr[j]=0}else{P.rt[j]*=.9;if(P.thr)P.thr[j]=0}}
+   /* GRAVITY NEVER LETS A WET BEAD STAY: the coat on the front face and the puddle behind it keep draining down into the bead (at the
+      viscous drainage rate), so it swells until its weight beats the pinning and it falls. It only stays put once its ink has set. */
+   if(P.hg[j]>0&&(P.ev[j]||0)<.9){const vd0=tateV(rh,1.2),need=vd0-P.hg[j];if(need>0){const tau=Math.max(1.5,Math.min(18,drainMs(rh,rheoEv(rh,P.ev[j]||0),4,.3)/1000));let q=Math.min(need,vd0/tau*dt);const fc=Math.min(q,P.coat[j]);P.coat[j]-=fc;let fp=0;if(q>fc){for(const jj of [j,j-1,j+1,j-2,j+2]){if(jj<0||jj>=P.n||P.v[jj]<=.01)continue;const t=Math.min(q-fc-fp,P.v[jj]*.4);P.v[jj]-=t;fp+=t;if(fp>=q-fc-1e-9)break}}if(fc+fp>0){P.hg[j]+=fc+fp;act+=.02;P.sp[j]=Math.max(0,P.sp[j]-(fc+fp)*.15)}}}
    if(P.hg[j]>0){const vd=tateV(rh,1.2);if(P.hg[j]>=vd&&P.ev[j]<.9){P.hg[j]-=vd;const rr=Math.min(2.6,Math.cbrt(3*vd/(4*Math.PI))*MM*.75),b=falls.length;dropFall((lplLobe(P,j*C+C/2).a+lplLobe(P,j*C+C/2).b)/2,P.y+lplLobeDepth(P,j*C+C/2)-1.5+rr*6.4,rr,P.c[j]||'#808080');if(falls.length>b)falls[falls.length-1].hang=0;act+=1}}}
+  /* beads on the same wet coat share their liquid: the smaller one has the higher Laplace pressure (2γ/r), so it drains into the bigger one
+     through the film joining them, which swells past the pinning limit and falls. A speck too small to hang just draws back into the coat. */
+  {const hgA=P.hg;for(let j=0;j<P.n;j++){if(!(hgA[j]>0)||(P.ev[j]||0)>=.9)continue;const rh=P.rh[j]||rhFor(pen.ink),vd0=tateV(rh,1.2);let jm=j;for(let m=-3;m<=3;m++){const q=j+m;if(q>=0&&q<P.n&&hgA[q]>hgA[jm])jm=q}
+    if(jm!==j){const tau=Math.max(2.5,Math.min(16,drainMs(rh,rheoEv(rh,P.ev[j]||0),4,.3)/1000*1.2)),t=Math.min(hgA[j],vd0/tau*dt);hgA[j]-=t;hgA[jm]+=t;act+=.02}
+    else if(hgA[j]<vd0*.12&&(P.coat[j]||0)<=0){hgA[j]=Math.max(0,hgA[j]-vd0*.5*dt);act+=.01}}}
   {const sp=P.sp,f=Math.min(.5,dt*1.5);let mv=0;for(let j=0;j<P.n;j++){if(!(sp[j]>0)&&!(sp[j-1]>0)&&!(sp[j+1]>0))continue;if((P.ev[j]||0)>.9)continue;const t=((sp[j-1]||0)+(sp[j+1]||0))*.5,dv=(t-sp[j])*f*.5;if(Math.abs(dv)>.002){sp[j]=Math.max(0,sp[j]+dv);mv+=Math.abs(dv)}}if(mv>.01)act+=mv}/* the wet coat on the front face levels out sideways: liquid doesn't hold a row of points */
   P.t+=dt;if(act>1e-3||P.t>.25){P.dirty=true;dirty=true;P.t=0}if(act<=1e-3&&performance.now()-P.last>1500)P.live=0}
  /* stone cill */
