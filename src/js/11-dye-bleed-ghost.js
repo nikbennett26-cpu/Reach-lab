@@ -7,15 +7,7 @@
    (the shadow under the letter) and the run changed colour where the layer ended. Runs are cut out of them as they're painted. */
 let runlV=0;function runCut(L){if(!L.tk||!RUNL.c.width||L.rv===runlV)return;L.rv=runlV;try{const x=L.c.getContext('2d');x.save();x.globalCompositeOperation='destination-out';x.drawImage(RUNL.c,-L.x,-L.y);x.restore()}catch(_){}}
 function flushBleed(all,full){for(const L of bleedL)runCut(L);if(!bleedL.length)return;const now=performance.now(),keep=[];for(const L of bleedL)if(L.live&&all)L.upd(L.t0+L.dur+1);for(const L of bleedL){const done=all||(L.top?now>L.t0+9000:now>L.t0+L.dur+300);if(done&&!keep.some(k=>!k.slow)){baked.x.save();baked.x.setTransform(1,0,0,1,0,0);if(L.comp)baked.x.globalCompositeOperation=L.comp;baked.x.globalAlpha=L.a*(L.slow&&all&&!full?sm(clamp((now-L.t0)/L.dur)):1);/* a slow bleed caught part-way keeps only what had come through so far; it no longer holds up the others */baked.x.drawImage(L.c,L.x,L.y);baked.x.restore();freeC(L.c);dirty=true}else keep.push(L)}bleedL.length=0;bleedL.push(...keep)}
-function runHaze(x0,y0,w,dye,s){if(!RUNL.c.width||!s||!s.wet)return;const P=dpr,h=Math.max(4,RUNL.c.height-y0);if(w<4)return;
- const sc=4,bw=Math.max(8,Math.ceil(w/sc)),bh=Math.max(8,Math.ceil(h/sc)),dc=document.createElement('canvas');dc.width=bw;dc.height=bh;const dx=dc.getContext('2d');
- try{dx.filter=`blur(${(5*P/sc*2).toFixed(1)}px)`}catch(_){}dx.drawImage(RUNL.c,x0,y0,w,h,0,0,bw,bh);dx.drawImage(RUNL.c,x0,y0,w,h,0,0,bw,bh);dx.drawImage(idm.c,x0,y0,w,h,0,0,bw,bh);dx.filter='none';
- try{const im=dx.getImageData(0,0,bw,bh),dd=im.data,rgb=hex(dye);for(let j=0;j<bh;j++)for(let i=0;i<bw;i++){const q=(j*bw+i)*4,al=dd[q+3]/255,dens=clamp((al-.18)/.6);if(dens<=0){dd[q+3]=0;continue}
-   const X=(x0+i*sc)/P,Y=(y0+j*sc)/P,wf=wetF(X,Y),pt=vnz(X/45+Y/160,7)*vnz(Y/70,13);/* patchy: how wet it is here decides how far the dye spreads */
-   const a=Math.min(1,dens*(.1+1.5*wf*wf)*(.15+1.6*pt*pt));dd[q]=rgb[0];dd[q+1]=rgb[1];dd[q+2]=rgb[2];dd[q+3]=Math.round(255*a)}dx.putImageData(im,0,0)}catch(_){freeC(dc);return}
- const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.imageSmoothingEnabled=true;x.drawImage(dc,0,0,bw,bh,0,0,w,h);freeC(dc);
- /* it sits under the black letters, not over them */x.globalCompositeOperation='destination-out';x.drawImage(idm.c,x0,y0,w,h,0,0,w,h);
- bleedL.push({c,x:x0,y:y0,t0:performance.now(),dur:3500,a:.68});dirty=true}
+/* (older runHaze removed: the one further down is the one that runs) */
 function busyHaze(x0,y0,w,h,dye,aMax,now){
  /* translucent haze pooled inside busy loops, tight turns, and overlapping strokes (fast 1/4-res density map) */
  const sc=4,bw=Math.max(8,Math.ceil(w/sc)),bh=Math.max(8,Math.ceil(h/sc)),dc=document.createElement('canvas');dc.width=bw;dc.height=bh;const dx=dc.getContext('2d');
@@ -188,39 +180,7 @@ function wetWash(s,ink,col,o){if(ink.solid||ink.fluid||ink.etch)return;const sp=
  wetDyeCurtain(s,ink,col,dcol);
  /* non-black wet inks also pool a translucent haze in busy overlapping parts */
  if(!sp){const P=dpr,pad=18,x0=Math.max(0,Math.floor((stroke.x0-pad)*P)),y0=Math.max(0,Math.floor((stroke.y0-pad)*P)),w=Math.min(stk.c.width-x0,Math.ceil((stroke.x1-stroke.x0+pad*2)*P)),h=Math.min(stk.c.height-y0,Math.ceil((stroke.y1-stroke.y0+pad*2)*P));if(w>=4&&h>=4)busyHaze(x0,y0,w,h,dcol,.36,performance.now())}
- /* walk the stroke at irregular spacing so wet patches burst with dense curtains while drier patches stay sparse */
- const baseStep=Math.max(4.5,Math.min(8,rr*.55));let t=baseStep*Math.random(),n=0,maxN=LOWGPU?74:120;
- for(let i=2;i<Pt.length&&n<maxN;i+=2){
-  const ax=Pt[i-2],ay=Pt[i-1],sl=Math.hypot(Pt[i]-ax,Pt[i+1]-ay);
-  for(;t<=sl&&n<maxN;t+=baseStep*(.65+Math.random()*.85)){
-   const k=sl?t/sl:0,px=ax+(Pt[i]-ax)*k,py=ay+(Pt[i+1]-ay)*k,wk0=wetF(px,py);
-   /* non-linear patchiness: dry zones (<0.18) barely drip, soaked zones (>0.65) pour */
-   const wk=Math.pow(wk0,1.25),pScale=.08+wk*1.35,vScale=.22+wk0*1.45;
-   const rPick=Math.random();
-   if(rPick<.16*pScale&&wk0>.28){
-    /* long skinny rain-curtain run reaching far down the wall (only in genuinely wet patches) */
-    n++;const e=tipEdge(px,py,px,py,(Math.random()-.5)*rr*1.25);
-    drip(e[0],e[1],(1.3+Math.pow(Math.random(),1.15)*3.1)*runK*vScale,{ty:pen.ink,col:dcol,r:.6+Math.random()*.75,al:sp?.9:.88,delay:60+Math.random()*1050,wash:1,w:rr});
-   }else if(rPick<.36*pScale&&wk0>.16){
-    /* chunkier real body drip hanging off the paint edge */
-    n++;const e=tipEdge(px,py,px,py,(Math.random()-.5)*rr*1.15);
-    drip(e[0],e[1],(.45+Math.random()*Math.random()*1.75)*runK*(.25+wk0*1.25),{ty:pen.ink,col:sp?mixHex(dcol,col,.25):dcol,r:Math.max(.85,Math.min(2.3,rr*(.05+Math.random()*.09))),delay:40+Math.random()*800,w:rr});
-   }else if(rPick<.76*pScale){
-    /* dense fine short-to-medium curtain drip */
-    n++;const e=tipEdge(px,py,px,py,(Math.random()-.5)*rr*1.3);
-    drip(e[0],e[1],(.18+Math.random()*.8)*runK*(.25+wk0*1.15),{ty:pen.ink,col:dcol,r:.5+Math.random()*.55,al:sp?.84:.8,delay:40+Math.random()*900,wash:1,w:rr});
-   }
-   /* Heavy ink pockets on the tag (overlaps, slow corners, heavy squeeze/dwell): pull down darker, thicker pigment runs too */
-   const ciP=inkCell(px,py),fhLoad=(fh&&fh[ciP])?fh[ciP]:0;
-   if(fhLoad>.24&&Math.random()<clamp((fhLoad-.20)*.58*(.45+wk0*.75),.06,.48)){
-    n++;const e=tipEdge(px,py,px,py,(Math.random()-.5)*rr*.9);
-    const pVol=(.42+Math.min(1.6,fhLoad*.85)+Math.random()*.75)*runK*(.45+wk0*.75);
-    const pRad=Math.max(1.15,Math.min(2.8,rr*(.065+Math.random()*.085)+fhLoad*.35));
-    drip(e[0],e[1],pVol,{ty:pen.ink,col:col,r:pRad,al:.96,thick:1,visc:1.22,pigRun:1,delay:90+Math.random()*750,w:rr});
-   }
-  }
-  t-=sl;
- }
+ /* runs on a wet wall come from the live film at the letter's edge (flowRelease), where the wall's water joins the bead */
  /* mark the stroke area wet so it dries naturally */
  markWet((stroke.x0+stroke.x1)/2,(stroke.y0+stroke.y1)/2,Math.max(12,rr*1.5),.5,TAUS[pen.wet||pen.ink]*2)}
 /* STAIN inks (OTR 070 etc.): the dark dye dries to a violet cast over the whole mark */

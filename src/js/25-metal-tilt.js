@@ -76,7 +76,7 @@ const glC=document.createElement('canvas'),glX=glC.getContext('2d');glC.width=gl
 function needGl(){if(glL.c.width!==baked.c.width||glL.c.height!==baked.c.height){glL.c.width=baked.c.width;glL.c.height=baked.c.height;glL.x.setTransform(dpr,0,0,dpr,0,0)}return glL}
 function drawGloss(x){if(!glossOn||!glL.c.width)return;const w=Math.ceil(glL.c.width/2),h=Math.ceil(glL.c.height/2);if(glC.width!==w||glC.height!==h){glC.width=w;glC.height=h;glDirty=true}
  const now=performance.now(),mv=Math.abs(tilt.x-glT.x)+Math.abs(tilt.y-glT.y)>.012;
- if((glDirty||mv)&&now-glT.t>55&&!down){paintOverheadGlare(glX,w,h,glL.c,.92);glDirty=false;glT={x:tilt.x,y:tilt.y,t:now}}
+ if((glDirty||mv)&&now-glT.t>55&&!down){paintOverheadGlare(glX,w,h,glL.c,.92,.5);glDirty=false;glT={x:tilt.x,y:tilt.y,t:now}}
  x.save();x.globalCompositeOperation='screen';x.globalAlpha=.88;x.drawImage(glC,0,0,glL.c.width,glL.c.height);x.restore()}
 /* COLOUR SHIFT: interference-pigment ink — the whole mark swings toward blue-violet as the viewing angle changes */
 const shL={c:document.createElement('canvas')};shL.x=shL.c.getContext('2d');shL.c.width=shL.c.height=0;let shiftOn=false,shDirty=true,shT2={k:-1,t:0};

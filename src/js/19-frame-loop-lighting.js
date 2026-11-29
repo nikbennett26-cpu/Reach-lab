@@ -4,16 +4,17 @@ let mixT=0,uiDirty=false,uiT=0,fricS=null,fricV=0;let lastSnapAt=0;
 /* once the tag is finished (pen off the wall ~1 s), the wet look (sheen and wet patches) dries DRYK x faster — drips keep running in real time; touching the wall again puts it straight back to real time */
 const DRYK=4.5;let DRYALL=2.8;/* all inks dry this much quicker than their base times; drips keep running at their own pace */let upT=0;
 function frameBody(now){const dt=(now-prev)/1000;prev=now;if(liftQ.length)runLiftJob();if(down){upT=now;fastDry=false}else if(!upT)upT=now;const fd=fastDry?6:1,dryDone=(!down&&!drips.length)?2.6:1,dk=(1+(DRYK-1)*clamp((now-upT-500)/500))*fd,ddt=dt*dk*dryDone;if(!down&&wgOn2)glossFade(dk*DRYALL*dryDone);let anyW=false;for(const k in WET)if(WET[k].active&&k!=='etch'){if((dryDone>1||fastDry)&&WET[k].until>now)WET[k].until-=dt*(fastDry?4500:1650);anyW=true}if(fastDry&&!down){const adv=dt*5000;for(const L of bleedL)L.t0-=adv;for(const c of chromes)c.t0-=adv;for(const p of shifts)p.t0-=adv;for(const p of etches)p.t0-=adv;if(etS)etS.e=(etS.e||0)+dt*5;for(const p of spreads)p.t0-=adv;for(const b of blooms)b.t0-=adv}if(!down&&(wgOn2||anyW)&&lightOn&&now-lAt>(LOWGPU?65:42))dirty=true;/* smoothly melt the wet sheen while drying */if(!down&&!drips.length&&now-lastSnapAt>1400&&(etches.length||shifts.length||spreads.length||chromes.length||bleedL.length)){lastSnapAt=now;prepSnap()}if(!down||((++bgTick&1)===0)){runRain(dt);if(fastDry&&!down){for(let _k=0;_k<4;_k++)flowStep(Math.min(dt,.035))}else flowStep(down?dt*2:dt);runSpreads(now);runShifts(now);runEtches(now)}stepTilt(now);
- for(const p of PENS)if(p.shake&&p.mix>.25){const heavy=['alcpaint','oil','water'].includes(p.ink)||!!p.gloss;const rate=heavy?1/210:1/360;p.mix=Math.max(.25,p.mix-dt*(down&&p===pen?rate*.15:rate))};mixT+=dt;if(mixT>.25){mixT=0;showMix()}
+ for(const p of PENS)if(p.shake&&p.mix>.25){const heavy=['alcpaint','oil','water'].includes(p.ink)||!!p.gloss;/* pigment settles out over many minutes, not seconds: a shaken pen stays usable for a good while, and writing keeps it stirred */const rate=heavy?1/1500:1/2600;p.mix=Math.max(.25,p.mix-dt*(down&&p===pen?rate*.05:rate))};mixT+=dt;if(mixT>.25){mixT=0;showMix()}
  if(down&&tool==='buff'&&last){const idleMs=now-(pad.lt||now);pad.holdT=(pad.holdT||0)+dt;if(idleMs>140){pad.holdSq=clamp((pad.holdSq||0)+dt*1.35,0,1);pad.sqAcc=(pad.sqAcc||0)+dt;if(pad.sqAcc>.19){pad.sqAcc=0;buffAt(last,{x:last.x+(Math.random()-.5)*1.5,y:last.y+(Math.random()-.5)*1.5})}}else{pad.holdSq=Math.max(0,(pad.holdSq||0)-dt*.9);pad.sqAcc=0}}
  if(waterOn){let any=false;const k=dt*(fastDry?6:1)*(bands[0]&&bands[0].s.absorb>.3?.06:.04);for(let i=0;i<water.length;i++)if(water[i]>0){water[i]=Math.max(0,water[i]-k);if(water[i]>0)any=true}
   if(!any)waterOn=false;const im=wctx.createImageData(GW,GH_);for(let i=0;i<water.length;i++){im.data[i*4+1]=8;im.data[i*4+2]=16;im.data[i*4+3]=Math.min(255,water[i]*12)}wctx.putImageData(im,0,0);dirty=true}
  if(mist.length){for(let i=mist.length-1;i>=0;i--)if(now-mist[i].t0>420)mist.splice(i,1);dirty=true}
+ if(down&&stroke&&now-lastMove<=220&&stroke.pool)stroke.pool=0;/* moving again drags the pooled paint into the stroke */ if(down&&stroke&&now-lastMove>220&&last&&upright&&tool==='draw'&&flowable()&&!stroke.ink.solid&&!pen.dauber&&stroke.s.absorb<.6){const _rh=rhFor(pen.ink),_st=rheoAt(_rh,0,stroke.s.wet);stroke.pool=(stroke.pool||0)+nibFlow(_rh,_st)*dt;const _g=beadGeo(_rh,stroke.pool,R()/MM*.5,stroke.s);if(stroke.pool>=.1*VK&&_rh.rho*9.81*gEffOf(gDir().m)*stroke.pool*1e-9>_rh.gam*(R()/MM*1e-3)*(1+Math.cos(_g.th))/* the nib still holds it through the liquid bridge: it only drops once its weight beats that too */&&slideSpeed(_rh,_st,stroke.pool,_g,gEffOf(gDir().m),stroke.s)>0){drip(last.x,last.y+R()*.5,stroke.pool/VK,{ty:pen.ink,col:curCol(),r:.6,src:1,w:R()});stroke.pool=0}}/* the pooled bead under a still nib */
  if(down&&stroke&&now-lastMove>220&&last){stroke.dwell+=dt;if(tool==='draw'&&!stroke.ink.solid&&!stroke.ink.etch&&!stroke.ink.fluid&&now-(stroke.wbT||0)>90){stroke.wbT=now;wetBleed(last.x,last.y,stroke.dwell)}if(tool==='draw'&&stroke.dwell<3){const f0=flowNow(null);if(f0>.3)flowDeposit(last.x,last.y,0,f0*1.15,surfAt(last.x,last.y),stroke.dwell)}/* BLOB WHEN YOU PAUSE: hold the nib still and ink keeps wicking out of it — the dot grows (fast at first, then slower, like
    a capillary spread ~ sqrt(time)), sags downward on an upright wall, and once it's heavy enough it lets go as a run */
 if(tool==='draw'&&!pen.squeeze&&!stroke.ink.solid&&!pen.dauber&&stroke.dwell>.25&&stroke.dwell<4.5){const f=flowNow(null);if(f>.35){const ty=pen.ink,cap=(stroke.ink.fluid?.08:pen.metal?.3:{alcohol:.95,stain:.95,bleed:.95,flow:.9,future:.85,water:.75,alcpaint:.6,oil:.38,chrome:.45,etch:.7}[ty]??.6)*Math.min(1.3,f)*(1-stroke.s.absorb*.6),g=cap*Math.sqrt(Math.min(1,(stroke.dwell-.25)/2.6)),sg=upright?R()*g*.22:0;
   tipScale=1+Math.min(g,.15);stamp(last.x,last.y,0,null);tipScale=1;if(g>.06){if(!stroke.bseed||Math.hypot(last.x-stroke.bx,last.y-stroke.by)>2){stroke.bseed=(Math.random()*1e6)|0;stroke.bx=last.x;stroke.by=last.y}const X=stk.x;X.save();X.fillStyle=inkPat(stroke.s,curCol(),0);X.beginPath();puddlePath(X,last.x,last.y+sg*.5,R()*(1+g),upright?g*.55:0,stroke.bseed,.06+g*.05,0);X.fill();X.restore()}
-  if(upright&&flowable()&&!stroke.ink.fluid&&g>.5&&stroke.s.absorb<.6&&(!stroke.bdT||stroke.dwell-stroke.bdT>1.6)){stroke.bdT=stroke.dwell;drip(last.x+(Math.random()-.5)*R()*.4,last.y+sg+R()*(1+g)*.85,.45+g*.9*(stroke.ink.drip??.6))}}}if(pen.valve){stroke.priming=1;stroke.primeAcc=(stroke.primeAcc||0)+dt;if(stroke.primeAcc>(stroke.pumped?.28:.3)){stroke.primeAcc=0;stroke.pumped=1;pump(last)}dirty=true}const s=surfAt(last.x,last.y),ink=stroke.ink,b=ink.bleed*s.absorb;
+  }}if(pen.valve){stroke.priming=1;stroke.primeAcc=(stroke.primeAcc||0)+dt;if(stroke.primeAcc>(stroke.pumped?.28:.3)){stroke.primeAcc=0;stroke.pumped=1;pump(last)}dirty=true}const s=surfAt(last.x,last.y),ink=stroke.ink,b=ink.bleed*s.absorb;
   if(b>.03&&stroke.dwell<4){bleedAt(last.x,last.y,R()*(1+b*(1.1+stroke.dwell*1.4)),b*.035,s.gx);dirty=true}
   if(ink.future)poolAt(last.x,last.y,R()*1.25,0);if(pen.squeeze&&!pen.dauber&&!stroke.bu&&stroke.dwell>.8&&Math.random()<dt*(.03+clamp(1-pen.life)*.12)){stroke.bu=1;burp(last.x,last.y,s)}if(pen.squeeze&&!demo&&pen.life>0&&stroke.dwell>.12){const lScale=.25+.75*Math.pow(clamp(pen.life),.7);pen.sat=Math.min(satCap(),(pen.sat??0)+dt*((.2+.16*clamp(pressNow/.45))+Math.max(0,pressNow-.30)*1.15)*lScale);const nowF=performance.now();if(!pen._sfT||nowF-pen._sfT>60){pen._sfT=nowF;showFlow()}}if(pen.squeeze&&stroke.dwell>.6&&stroke.dwell<2.5){blob(last.x,last.y,R()*(pen.dauber?Math.min(.45,.25+stroke.dwell*.1):ink.fluid?Math.min(.95,.6+stroke.dwell*.25):pen.w>8?.55+stroke.dwell*.35:1+stroke.dwell*1.6),s);if(!ink.fluid&&(!FLOWDRIPS||!flowable())&&Math.random()<dt*ink.drip*(.4+Math.pow(Math.max(0,pressNow-.35)/.65,1.6)*3.4))drip(last.x+(Math.random()-.5)*R(),last.y+R()*.5,.6+stroke.dwell*.5);dirty=true}}
  if(!down)for(const k in WET){const w=WET[k];if(!w.active)continue;w.acc+=ddt*DRYALL;w.until-=(dk*DRYALL-1)*dt*1000;const kk=1-Math.exp(-w.acc/(TAUS[k]*(bands[0]&&bands[0].s.wet?2.5:1)));
@@ -45,7 +46,30 @@ function perfTick(now,work){if(pfL)pfGap.push(now-pfL);pfL=now;pfW.push(work);pf
 let frErr=0,frSaid=0;function frame(now){try{const _t0=perfOn?performance.now():0;frameBody(now);frErr=0;if(perfOn)perfTick(now,performance.now()-_t0)}catch(e){frErr++;try{prev=now;console.error('FRAME',e&&e.stack)}catch(_){}
  if(frErr===4){try{drips.length=0;falls.length=0;bleedL.length=0;resetPointerState()}catch(_){}dirty=true}
  if(frErr>12){frErr=0;/* still failing after clearing the runs: rebuild the wall layers at the current size (what's drawn is kept where possible) */try{const w0=W;W=0;H=0;W=w0;H=1;doLayout()}catch(_){}dirty=true}
- if(!frSaid++)try{toast('Recovered from a glitch: '+(e&&e.message||e))}catch(_){}}requestAnimationFrame(frame)}
+ if(!frSaid++)try{toast('Recovered from a glitch: '+(e&&e.message||e))}catch(_){}}rlSchedule(now)}
+/* IDLE THROTTLE: when nothing on the wall is moving, drying or animating, the loop drops from every screen refresh to
+   5 frames a second (sim time still uses real elapsed time, so slow things like a pen tip drying out keep their pace).
+   Any touch, key, tap or a real tilt brings it straight back to full rate. */
+/* same test stepTilt() uses: only these layers follow the light */
+const rlTiltLive=()=>metalOn||fjOn||glossOn||shiftOn||(lightOn&&(satOn||wgOn2));
+let rlStill=0,rlSleeping=false,rlTO=0,rlRaf=0;
+function rlBusy(){try{
+ if(down||stroke||dirty||playOn||playTail||playRecMR||perfOn||fastDry||waterOn||flowOn||wgOn||wgOn2)return true;
+ if(drips.length||falls.length||bleedL.length||chromes.length||shifts.length||etches.length||spreads.length||blooms.length||wetQ.length||mist.length||liftQ.length||pickQ.length||pigQ.length)return true;
+ if(typeof shelfLive==='function'&&shelfLive())return true;for(const k in WET)if(WET[k].active)return true;
+ if(cur&&rainSet.has(cur.id))return true;
+ if(rlTiltLive()&&Math.abs(tilt.tx-tilt.x)+Math.abs(tilt.ty-tilt.y)>.005)return true;
+ return false}catch(_){return true}}
+function rlSchedule(now){
+ rlRaf=0;
+ if(rlBusy()){rlStill=now}
+ rlSleeping=now-rlStill>600;
+ if(rlSleeping){rlTO=setTimeout(()=>{rlTO=0;rlRaf=requestAnimationFrame(frame)},200)}
+ else rlRaf=requestAnimationFrame(frame)}
+function rlWake(){if(!rlSleeping)return;rlSleeping=false;rlStill=performance.now();if(rlTO){clearTimeout(rlTO);rlTO=0;if(!rlRaf)rlRaf=requestAnimationFrame(frame)}}
+for(const ev of ['pointerdown','pointermove','keydown','input','click','wheel'])document.addEventListener(ev,rlWake,{capture:true,passive:true});
+for(const ev of ['deviceorientation','devicemotion'])addEventListener(ev,()=>{if(rlSleeping&&rlTiltLive()&&Math.abs(tilt.tx-tilt.x)+Math.abs(tilt.ty-tilt.y)>.005)rlWake()},{passive:true});
+addEventListener('resize',rlWake);document.addEventListener('visibilitychange',()=>{if(!document.hidden)rlWake()});
 /* LIGHT & REFLECTIONS (preview): the wall sits in a street. Smooth walls mirror a soft street scene — bright sky and windows,
    dark buildings — which slides as you tilt the phone. Glossy/thick paint and chrome catch the bright parts as sharp highlights.
    A broad light falls from the upper left, so the wall is never lit flat. */
@@ -102,13 +126,13 @@ function getGlareGrain(ctx){
  }
  return ctx.createPattern(GLGRAIN,'repeat');
 }
-function paintOverheadGlare(ctx,cw,ch,maskCanvas,strength){
+function paintOverheadGlare(ctx,cw,ch,maskCanvas,strength,sc){sc=sc||1;/* sc<1: work at reduced resolution (the glare is soft; far fewer pixels to read back and shade) */
  const tx=clamp((tilt&&tilt.x)||0,-1,1),ty=clamp((tilt&&tilt.y)||0,-1,1);
- const gx=cw*(.50+tx*.82),gy=ch*(.36+ty*.72);
- const rx=cw*.15,ry=ch*.11;
+ const gx=Math.ceil(cw*sc)*(.50+tx*.82),gy=Math.ceil(ch*sc)*(.36+ty*.72);
+ const rx=Math.ceil(cw*sc)*.15,ry=Math.ceil(ch*sc)*.11;
  /* Full cw x ch height-field with tight 1.05px dome blur so thin 1-3px drips keep sharp 3D meniscus normals,
     accelerated by a coarse stride-4 bounding-box pass so blank wall pixels cost almost zero CPU */
- const nw=Math.max(16,cw),nh=Math.max(16,ch);
+ const nw=Math.max(16,Math.ceil(cw*sc)),nh=Math.max(16,Math.ceil(ch*sc));
  if(!paintOverheadGlare._h){paintOverheadGlare._h=document.createElement('canvas');paintOverheadGlare._o=document.createElement('canvas')}
  const hc=paintOverheadGlare._h,oc=paintOverheadGlare._o;
  if(hc.width!==nw||hc.height!==nh){hc.width=nw;hc.height=nh;oc.width=nw;oc.height=nh}
@@ -146,7 +170,7 @@ function paintOverheadGlare(ctx,cw,ch,maskCanvas,strength){
      if(aC<5)continue;
      const dhx=(src[idx+7]-src[idx-1])/255;
      const dhy=(src[idx+nw*4+3]-src[idx-nw*4+3])/255;
-     let nx=-dhx*4.2,ny=-dhy*4.2,nz=0.58;
+     let nx=-dhx*4.2*sc,ny=-dhy*4.2*sc,nz=0.58;
      const nLen=Math.hypot(nx,ny,nz)||1;nx/=nLen;ny/=nLen;nz/=nLen;
      const ndv=clamp(nz,0,1),fres=F0+(1-F0)*Math.pow(1-ndv,5);
      const ndh=Math.max(0,nx*hxV+ny*hyV+nz*hzV);
@@ -173,7 +197,7 @@ function paintOverheadGlare(ctx,cw,ch,maskCanvas,strength){
  ctx.globalCompositeOperation='source-over';
 }
 function lightLayers(){const P=dpr,sc=.5,cw=Math.ceil(W*P*sc),ch=Math.ceil(H*P*sc);if(!LCOMB||LCOMB.width!==cw||LCOMB.height!==ch){LCOMB=document.createElement('canvas');LCOMB.width=cw;LCOMB.height=ch;LMASK=document.createElement('canvas');LMASK.width=cw;LMASK.height=ch}
- const x=LCOMB.getContext('2d'),m=LMASK.getContext('2d'),nowL=performance.now(),gFade=(wgOn2&&GLW)?(GLW.fade??1):0;
+ const x=LCOMB.getContext('2d'),m=LMASK.getContext('2d'),nowL=performance.now(),gFade=(wgOn2&&GLW)?(GLW.fade??1):0;if(down&&nowL-(lightLayers._t||0)<250)return;/* mid-stroke: reuse the last glare (pixel read-backs stall the GPU) */lightLayers._t=nowL;
  m.setTransform(1,0,0,1,0,0);m.globalCompositeOperation='copy';m.clearRect(0,0,cw,ch);m.globalCompositeOperation='source-over';
  let maxS=0;
  if(satOn&&SAT){m.globalAlpha=1;m.drawImage(SAT,0,0,SAT.width,SAT.height,0,0,cw,ch);maxS=Math.max(maxS,1)}

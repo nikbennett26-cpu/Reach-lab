@@ -61,7 +61,7 @@ function rattleOn(ctx,t,mix,emp){
  for(let i=0;i<id.length;i++)id[i]=(Math.random()*2-1)*Math.exp(-i/(ctx.sampleRate*.009))*(i<6?0:1);cv.buffer=ir;
  const wet=ctx.createGain();wet.gain.value=.3;
  lp.connect(out);lp.connect(cv);cv.connect(wet);wet.connect(out);out.connect(ctx.destination);
- const nz=(at,dur,type,f,q,peak,atk)=>{const s=ctx.createBufferSource(),fl=ctx.createBiquadFilter(),g=ctx.createGain();s.buffer=NBUF;fl.type=type;fl.frequency.value=f;fl.Q.value=q;g.gain.setValueAtTime(.0001,at);g.gain.exponentialRampToValueAtTime(Math.max(.0002,peak),at+atk);g.gain.exponentialRampToValueAtTime(.0001,at+dur);s.connect(fl).connect(g).connect(lp);s.start(at,Math.random()*.6,dur+.02)};
+ const nz=(at,dur,type,f,q,peak,atk)=>{at=Math.max(ctx.currentTime,at||0);const s=ctx.createBufferSource(),fl=ctx.createBiquadFilter(),g=ctx.createGain();s.buffer=NBUF;fl.type=type;fl.frequency.value=f;fl.Q.value=q;g.gain.setValueAtTime(.0001,at);g.gain.exponentialRampToValueAtTime(Math.max(.0002,peak),at+atk);g.gain.exponentialRampToValueAtTime(.0001,at+dur);s.connect(fl).connect(g).connect(lp);s.start(at,Math.random()*.6,dur+.02)};
  const hollow=1+emp*.25,body=(.45+.55*mix)*(.7+.5*emp),thud=(1-emp*.7)*(1-mix*.5);
  const knock=v=>{return at=>{
   const br=.75+Math.random()*.5;
@@ -99,18 +99,10 @@ function rattle(){if(!AC||muted)return;shkLoad();const mix=clamp(pen&&pen.mix!=n
  const vol=.9*(.5+.5*mix)*(1+emp*.15);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(vol,t+.003);g.gain.setValueAtTime(vol,t+Math.max(.01,dur/src.playbackRate.value-.02));g.gain.linearRampToValueAtTime(.0001,t+dur/src.playbackRate.value);
  src.connect(pk).connect(lp).connect(g).connect(AC.destination);src.start(t,t0,dur+.02);src.stop(t+dur/src.playbackRate.value+.03)}
 const SHK_B64='@@B64:shake.m4a@@';
-function clack(){return;if(!AC||muted)return;const t=AC.currentTime;burst(t,.02,1800,3,.7);const o=AC.createOscillator(),g=AC.createGain();o.frequency.setValueAtTime(220,t);o.frequency.exponentialRampToValueAtTime(90,t+.06);g.gain.setValueAtTime(.3,t);g.gain.exponentialRampToValueAtTime(.001,t+.08);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+.1)}
+function clack(){/* off */}
 const SND={wplastic:{f:2300,q:3,g:.2,sq:.4},glass:{f:3200,q:5,g:.16,sq:.55},plastic:{f:2300,q:3,g:.2,sq:.4}};
 let fr=null;
-function friction(on,spd,s){return;if(!AC||muted)return;try{
- if(!fr){const len=AC.sampleRate*2,b=AC.createBuffer(1,len,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<len;i++)d[i]=Math.random()*2-1;
-  const src=AC.createBufferSource();src.buffer=b;src.loop=true;const f=AC.createBiquadFilter();f.type='bandpass';const g=AC.createGain();g.gain.value=0;src.connect(f).connect(g).connect(AC.destination);src.start();
-  const o=AC.createOscillator();o.type='triangle';const og=AC.createGain();og.gain.value=0;o.connect(og).connect(AC.destination);o.start();fr={f,g,o,og}}
- const p=SND[s.id]||SND.paper,t=AC.currentTime,size=Math.sqrt(R()/6),tip=pen.metal?.55:pen.ink==='alcohol'?1:pen.valve?.8:.9;
- fr.f.frequency.setTargetAtTime(p.f*(pen.metal?1.5:1)/Math.sqrt(size),t,.03);fr.f.Q.value=p.q;
- fr.g.gain.setTargetAtTime(on?p.g*tip*clamp(spd/1.2)*Math.min(1.4,size)*(s.wet?.45:1):0,t,.03);
- const sl=s.wet?0:pen.ink==='alcohol'?1:pen.valve?.35:pen.metal?0:.5,sq=on&&p.sq?p.sq*sl*clamp(spd)*(Math.random()<.55?1:.15):0;
- fr.o.frequency.setTargetAtTime(650+Math.min(spd,3)*320,t,.02);fr.og.gain.setTargetAtTime(sq*.1,t,.015)}catch(_){}}
+function friction(on,spd,s){/* off */}
 function tick(){if(muted||!AC)return;burst(AC.currentTime,.010,950+Math.random()*280,4,.22)}
 /* TAP TO PRIME: dab the nib on the same spot. Each quick tap pushes ink into the tip — the line goes solid again,
    and the spot you're dabbing bleeds a blot that grows with each tap. Valve markers pump (and flood if you overdo it). */

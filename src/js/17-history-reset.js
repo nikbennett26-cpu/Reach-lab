@@ -2,7 +2,7 @@
 const hist=[];
 const snapPool=[];function poolC(src){let c=snapPool.pop();if(!c)c=document.createElement('canvas');if(c.width!==src.width||c.height!==src.height){c.width=src.width;c.height=src.height}const x=c.getContext('2d');x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='copy';x.globalAlpha=1;x.drawImage(src,0,0);x.globalCompositeOperation='source-over';return c}
 let readySnap=null,snapT=0;const takeSnap=()=>[poolC(baked.c),poolC(idm.c),inkG.slice(),colG.slice(),metalOn&&metal.c.width?poolC(metal.c):null,etchOn&&etchL.c.width?poolC(etchL.c):null,fjOn&&fjL.c.width?poolC(fjL.c):null];
-function prepSnap(){return;clearTimeout(snapT);snapT=setTimeout(()=>{if(down)return;if(readySnap)for(const k of [0,1,4,5,6])if(readySnap[k]&&snapPool.length<12)snapPool.push(readySnap[k]);readySnap=takeSnap()},60)}
+function prepSnap(){if(typeof rlAutoSave==="function")rlAutoSave()}
 function push(){}/* undo removed */
 
 

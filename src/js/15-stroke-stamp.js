@@ -10,7 +10,7 @@ function stamp(x,y,spd,e){if(stroke){stroke.pk=Math.max(stroke.pk||0,pressNow);i
  const b=(ink.bleed+(pen.props&&pen.props.bleedAdd?pen.props.bleedAdd:0))*s.absorb+(pen.ink==='alcohol'?s.wick||0:0)+(pen.props&&pen.props.bleedAdd>.15?pen.props.bleedAdd*.18:0)+(s.wet?(1-ink.wrep)*.5:0);if(b>.03&&(stroke.n++%2===0))s.wet?bleedAt(x,y+R()*.45,R()*(1+b*1.3),b*.045,1,1.7):bleedAt(x,y,R()*(1+b*1.1),b*.05,s.gx);
  if(!FLOWDRIPS&&pen.adjust&&!demo&&f>.8&&Math.random()<.022*Math.pow(pen.vs/5,2)*(1.15-fast)*(1-s.absorb))drip(x+(Math.random()-.5)*R()*.9,y+R()*.3,.6+Math.random()*.9*(pen.vs/5));
  if(s.wet&&!demo){stroke.wp=stroke.wp||[];if(!stroke.lw||Math.hypot(x-stroke.lw.x,y-stroke.lw.y)>4){stroke.lw={x,y};if(stroke.wp.length<500)stroke.wp.push({x,y})}}
- if(false&&s.wet&&!demo&&Math.random()<.018*ink.run)drip(x+(Math.random()-.5)*R()*1.4,y+R()*.42,.25+Math.random()*Math.random()*1.3);
+
  /* smooth walls take a solid film: a flat colour fill is far cheaper on the GPU than a texture pattern */const lc=lowCol(s);stk.x.fillStyle=pen.multi?multiFill(x,y):SMOOTH(s)?lc:inkPat(s,lc,q);tipPath(0,x,y);if(!demo&&DYEINK[pen.ink]&&!pen.multi){/* fast flicks thin out to bright translucent dye; slow turns & overlaps pool deep */const vThin=clamp((spd-.45)/2.4),isDkInk=typeof lc==='string'&&lc[0]==='#'&&lum(hex(lc))<.22,dA=isDkInk?clamp(1-vThin*.14,.86,1):clamp(1-vThin*(.36-.12*clamp(f-.8,0,.6)),.56,1);stk.x.globalAlpha=dA;stk.x.fill();stk.x.globalAlpha=1;}else{stk.x.fill()}if(!demo&&pen.squeeze&&!ink.solid){const ov=Math.max(0,f-1),low=clamp((.18-(pen.life??1))/.18);if(f>1.08&&Math.random()<ov*.025)sputter(x,y,R()*curScale)}if(!demo)markTipSM(x,y);if(ink.solid&&pen.tip!=='chisel')stickDrag(x,y,s,fast);flowDeposit(x,y,spd,f,s);loadDeposit(x,y,spd,f);rewet(x,y);
  if(!demo&&DYEINK[pen.ink]){const n=stroke.sn=(stroke.sn||0)+1,ck=((x/5)|0)*4099+((y/5)|0),cm=stroke.cm||(stroke.cm=new Map()),gap=R()*2.6/Math.max(.6,pen.w*MM*.28)+10,o=cm.get(ck);if(o===undefined)cm.set(ck,n);else if(n-o>gap){tipCtx=ovl.x;ovl.x.fillStyle=inkPat(s,curCol(),q);tipPath(0,x,y);ovl.x.fill();tipCtx=null;stroke.ov=1}}if(stroke.ink.future)poolAt(x,y,R(),stroke.v);
  if(!FLOWDRIPS&&!demo&&(pen.valve||pen.squeeze)&&!FLOWDRIPS&&pressNow>.62&&f>.75&&Math.random()<.03*(pressNow-.55)*ink.drip*(1-s.absorb))drip(x+(Math.random()-.5)*R()*.8,y+R()*.35,.5+pressNow*.7);/* super-juiced nib (flow over ~95%): excess ink sheds as drips along the line, more the wetter it is */if(!FLOWDRIPS&&!demo&&!ink.solid&&pen.ink!=='fluid'&&f>.95&&Math.random()<(f-.9)*.2*(ink.drip||.6)*(1-s.absorb)*(pen.w>8?1.3:1))drip(x+(Math.random()-.5)*R()*.9,y+R()*.4,.5+(f-.9)*2.2+Math.random()*.6);if(!stroke.lp||Math.abs(x-stroke.lp.x)+Math.abs(y-stroke.lp.y)>3){stroke.lp={x,y};(stroke.pts=stroke.pts||[]).push(x,y);/* how hard and slow the nib was pressed here — where the sag will happen */(stroke.pw=stroke.pw||[]).push(clamp((pressNow-.56)/.36)*(1/(1+Math.min(3,spd||0)*1.1))+(stroke.dwell>.40?.72:0))}{const r=R()*3+6;stroke.x0=Math.min(stroke.x0,x-r);stroke.y0=Math.min(stroke.y0,y-r);stroke.x1=Math.max(stroke.x1,x+r);stroke.y1=Math.max(stroke.y1,y+r)}
@@ -233,17 +233,8 @@ function thickLook(col){if(!THICK()||demo)return;if(pen.ink==='solid'||pen.multi
  {const hk=Math.max(1,(0.7+rz*2.0+R()*.07))*P*(isGlossy?1.4:1),c=mk(),x=c.getContext('2d');src(x,0,0);x.globalCompositeOperation='destination-out';src(x,hk*.65,hk);x.globalCompositeOperation='source-in';x.fillStyle=isLt&&isFluid?'#eaf4ff':'#ffffff';x.fillRect(0,0,w,h);bleedL.push({tk:stroke,c:bl(c,isGlossy?.45*P:.6*P),x:x0,y:y0,t0:now+200,dur:1200,a:Math.min(.88,(isLt?(isFluid?.62:.42):Math.min(.82,.55+rz*.55))*(isGlossy?1.25:1))})}
  /* Tactile opaque paint texture & layered overlap depth (subtle pigment mottle, micro-drag ridges, and soft shadow cast onto strokes underneath) */
  if(isOpaqueInk(INK[penInk])&&!INK[penInk].chrome&&!INK[penInk].solid){
-  /* A. Soft overlap contact shadow ONLY over already-dried paint underneath — wet-on-wet paint coalesces into one continuous mark */
-  {const sdO=Math.max(1.4,R()*.14)*P,c=mk(),x=c.getContext('2d');
-   try{x.filter=`blur(${(1.3*P).toFixed(1)}px)`}catch(_){}
-   src(x,sdO*.45,sdO*1.05);x.filter='none';
-   x.globalCompositeOperation='destination-out';src(x,0,0);
-   x.globalCompositeOperation='destination-in';x.drawImage(idS,0,0,w,h,0,0,w,h);
-   x.globalCompositeOperation='destination-out';
-   for(const k in WET){const wk=WET[k];if(wk.active&&wk.c.width===baked.c.width)x.drawImage(wk.c,x0,y0,w,h,0,0,w,h)}
-   x.globalCompositeOperation='source-in';x.fillStyle='#0a0c10';x.fillRect(0,0,w,h);
-   bleedL.push({tk:stroke,c,x:x0,y:y0,t0:now+180,dur:950,a:isLt?.36:.26});
-  }
+  /* (no cast shadow onto paint underneath: a dried paint film is ~0.03–0.1 mm thick, far too thin to throw a visible
+     shadow at this scale — a crossing just reads as the same paint, with only the fine lip from C below at its edge) */
   /* B. Subtle organic pigment mottle & micro-blemish texture inside the thick paint body */
   {if(!thickLook._pt){
     const S=160,tc=document.createElement('canvas');tc.width=tc.height=S;const tx=tc.getContext('2d'),im=tx.createImageData(S,S),dd=im.data;
@@ -376,7 +367,7 @@ function wetBleed(x,y,dw){const nc=curCol();if(!nc||nc[0]!=='#')return;const r0=
 /* SAGGING CURTAIN: a heavy wet film doesn't just throw out drips — the whole lower edge of the stroke slides down the
    wall. The bottom edge stretches into a scalloped curtain: deep tongues where the paint was heaviest, shallow webbing
    between them, so the bars themselves morph downward and fuse with their runs (reference: heavy squeezer tags) */
-function sagCurtain(s){if(demo||!stroke||!upright||s.absorb>.5)return;const ink=INK[pen.ink];if(!ink||ink.solid||ink.etch||ink.chrome||pen.dauber)return;
+function sagCurtain(s){/* off: when a sagging film's front fingers, the excess drains into the runs (fullDrips/flowRelease) and the film between them stays at the edge — reference boards show a clean underside, not a hanging comb */return;if(demo||!stroke||!upright||s.absorb>.5)return;const ink=INK[pen.ink];if(!ink||ink.solid||ink.etch||ink.chrome||pen.dauber)return;
  const ov=pen.valve?clamp((pen.flow-.75)/.5):pen.squeeze?clamp(((pen.sat??0)-.85)/.4):clamp((flowNow(null)-.8)/.4),K=clamp((.45+.7*ov)*(ink.drip??.6)*(s.wet?1.4:1)*(WX&&WX.run||1));if(K<.1)return;
  const G=gDir();if(Math.abs(G.y)<Math.abs(G.x))return;const P=dpr,r=R(),tkSag=THICK()||pen.tip==='chisel',L=r*(tkSag?(1.2+4.6*K):(.8+3.6*K))*P,pad=2*P,X=Math.max(0,Math.floor(stroke.x0*P-pad)),Y=Math.max(0,Math.floor(stroke.y0*P-pad)),w=Math.min(stk.c.width-X,Math.ceil((stroke.x1-stroke.x0)*P+pad*2)),h=Math.min(stk.c.height-Y,Math.ceil((stroke.y1-stroke.y0)*P+pad*2));if(w<4||h<4)return;
  const H2=Math.min(stk.c.height-Y,h+Math.ceil(L)+2),sd=(Math.random()*1e5)|0,sc=Math.max(2.5,r*.75);
@@ -399,21 +390,23 @@ function sagCurtain(s){if(demo||!stroke||!upright||s.absorb>.5)return;const ink=
    if(isDyeSag&&sp>.01){wx.globalCompositeOperation='source-atop';wx.globalAlpha=sp*Math.min(1,(.95+.05*sO)*sStr);const sg=wx.createLinearGradient(0,wy0-Y,0,wy1-Y);sg.addColorStop(Math.max(0,.4-.15*sO),'rgba(0,0,0,0)');sg.addColorStop(.75-.1*sO,sDeep);sg.addColorStop(1,sDeep);wx.fillStyle=sg;wx.fillRect(0,0,w,H2)}
    wx.globalAlpha=1;wx.globalCompositeOperation='source-over';dirty=true}};
  Lr.upd(now);bleedL.push(Lr)}
-function fullDrips(ink,s){const L=stroke.lv||0,thr=(s.wet||SLICK[s.id])?.70:.86,pCtl=Math.max(clamp(((stroke.pmax||pressNow)-.52)/.38),stroke.dwell>.40?.75:0,L>1.15?clamp((L-1.15)/.35):0),w=dripLife()*clamp((L-thr)/(1-thr))*pCtl;if(demo||!upright||!w||!flowable()||pen.dauber||s.absorb>.6)return;
- const P=stroke.pts||[],r=R(),over=Math.max(0,L-1),gap=Math.max(10,r*(pen.tip==='chisel'?1.02:1.15)),pr=clamp(.85*w*(pen.metal?.75:1)*(s.wet?1.5:(pen.tip==='bullet'||pen.tip==='chisel')&&!pen.metal?1.45:1.15)*(1+over*4.5)*Math.max((ink.drip!=null&&ink.drip<.1)?ink.drip*3:.65,Math.min(1.35,ink.drip??.7))*(1-s.absorb));let len=0;for(let i=2;i<P.length;i+=2)len+=Math.hypot(P[i]-P[i-2],P[i+1]-P[i-1]);
- const cap=Math.min(42,Math.round((2+len/48)*(1+over*3.5)));let t=gap*Math.random(),n=0;/* walk the stroke at even spacing, between recorded points too (fast strokes record few) */
- const Gf=gDir(),gm=Math.hypot(Gf.x,Gf.y)||1,gx0=Gf.x/gm,gy0=Gf.y/gm;let vPool=0,vBestX=0,vBestY=-1e9,hasV=0;
- for(let i=2;i<P.length&&n<cap;i+=2){const ax=P[i-2],ay=P[i-1],dx=P[i]-ax,dy=P[i+1]-ay,sl=Math.hypot(dx,dy)||1;
-  /* horiz = how perpendicular this segment is to gravity (1 = flat horizontal bar, 0 = straight vertical stem) */
-  const horiz=Math.abs(dx*gy0-dy*gx0)/sl;
-  if(horiz<.42){/* vertical/steep stem: liquid drains inside the stroke down to its lowest tip/vertex instead of jumping off the side */
-   vPool+=sl*(1-horiz);if(P[i+1]>vBestY){vBestY=P[i+1];vBestX=P[i];hasV=1}if(ay>vBestY){vBestY=ay;vBestX=ax;hasV=1}
-   t=Math.max(0,t-sl);continue}
-  const segPr=pr*clamp((horiz-.35)/.45,0,1);
-  for(;t<=sl&&n<cap;t+=gap){if(Math.random()>segPr)continue;n++;const k=t/sl,x=ax+dx*k,y=ay+dy*k,e=tipEdge(x,y,x,y,pen.tip==='chisel'?((Math.random()<.55?1:-1)*r*(.35+Math.random()*.45)):((Math.random()-.5)*r*1.1));
-   const _rf=refRun(r,Math.max(1.15,Math.min(3.8,r*(.082+Math.random()*.14))),juiceK());drip(e[0],e[1],(.55+Math.random()*Math.random()*1.65)*(1+over*1.5)*(_rf.volK||1),{ty:pen.ink,col:curCol(),r:_rf.r,rMax:_rf.rMax,maxT:_rf.maxT,delay:(420+Math.random()*1300)*(.75+.35*clamp(fluidOf(pen.ink).mu,.4,2.2)),src:1,w:r,st0:stroke.dryT0||performance.now()})}t-=sl}
- /* release pooled vertical-stem ink cleanly from the bottom tip/vertex */
- if(hasV&&vPool>r*1.4&&n<cap&&Math.random()<clamp(pr*1.15,0,1)){const e=tipEdge(vBestX,vBestY,vBestX,vBestY,(Math.random()-.5)*r*.45);const _rv=refRun(r,Math.max(1.3,Math.min(4.0,r*(.095+Math.random()*.13))),juiceK());drip(e[0],e[1],Math.min(2.6,(.75+vPool/140)*(1+over*1.4))*(1+.5*juiceK()),{ty:pen.ink,col:curCol(),r:_rv.r*1.1,rMax:_rv.rMax&&_rv.rMax*1.15,delay:(520+Math.random()*900)*(.75+.35*clamp(fluidOf(pen.ink).mu,.4,2.2)),src:1,w:r,st0:stroke.dryT0||performance.now()})}}
+function fullDrips(ink,s){if(demo||!upright||!flowable()||pen.dauber||s.absorb>.6||!stroke)return;if(s.wet&&!demo&&!ink.solid&&!ink.fluid&&!ink.etch)return;/* on a wet wall the ink's excess drains with the water film: wetWash releases it */
+ const rh=rhFor(pen.ink),st=rheoAt(rh,0,s.wet),L=stroke.lv||0,r=R(),wMm=2*r/MM,G=gDir(),gEff=gEffOf(G.m);
+ /* film the nib laid: the pinned thickness at a normal (100%) load, thickening steeply once the felt is saturated (flow through a
+    soaked nib climbs much faster than the load does); pressing harder pushes more out */
+ const hPin=FPIN*HK,hMm=hPin*(L<=1?L:1+3*(L-1))*(.75+.5*clamp(stroke.pmax||pressNow)),hStay=Math.max(hPin,st.ty/(rh.rho*9.81)*1000);
+ if(hMm<=hStay)return;
+ const lam=fingerGap(rh,hMm),gap=lam*MM,ex=hMm-hStay,wait=drainMs(rh,st,wMm,hMm),_dryFirst=wait>rh.tev*1000*1.5,P=stroke.pts||[],gm=Math.hypot(G.x,G.y)||1,gx0=G.x/gm,gy0=G.y/gm;
+ if(_dryFirst)return;/* the film skins over before it can drain to the edge: it sags in place, no runs */let t=gap*.5,n=0,vPool=0,vBestX=0,vBestY=-1e9,hasV=0;
+ const go=(x,y,V)=>{V=Math.min(40,V);/* a bigger bead splits as it goes */const e=tipEdge(x,y,x,y,0);/* a finger already hanging within a wavelength drains this strip too: its paint joins that run instead of starting a new one */for(const d of drips){if(d.soft||d.wash||d.et||d.done)continue;const sx=d.sx??d.x,sy=d.y0s??d.y;if(Math.abs(sx-e[0])<gap*.9&&Math.abs(sy-e[1])<r*2.5){d.vol+=V/VK;if(d.v0!==undefined)d.v0+=V/VK;return}}const geo=beadGeo(rh,V,.3,s);if(slideSpeed(rh,st,V,geo,gEff,s)<=0)return;
+  drip(e[0],e[1],V/VK,{ty:pen.ink,col:curCol(),r:.6,delay:wait,src:1,w:r,st0:stroke.dryT0||performance.now()});n++;
+  /* that strip's excess has gone into this run: the flow model doesn't release it a second time */
+  if(fh){const cx=Math.floor(e[0]/C),cy=Math.floor(e[1]/C),hf=Math.round(lam*MM/C/2);for(let oy=-2;oy<=1;oy++)for(let ox=-hf;ox<=hf;ox++){const x2=cx+ox,y2=cy+oy;if(x2>=0&&y2>=0&&x2<GW&&y2<GH_){const j=y2*GW+x2;if(fh[j]>FPIN)fh[j]=FPIN}}}};
+ for(let i=2;i<P.length&&n<60;i+=2){const ax=P[i-2],ay=P[i-1],dx=P[i]-ax,dy=P[i+1]-ay,sl=Math.hypot(dx,dy)||1,horiz=Math.abs(dx*gy0-dy*gx0)/sl;
+  if(horiz<.42){vPool+=sl*(1-horiz);if(P[i+1]>vBestY){vBestY=P[i+1];vBestX=P[i];hasV=1}if(ay>vBestY){vBestY=ay;vBestX=ax;hasV=1}t=Math.max(0,t-sl);continue}
+  for(;t<=sl;t+=gap){const k=t/sl;go(ax+dx*k,ay+dy*k,ex*wMm*lam*horiz)}t-=sl}
+ /* a steep stem drains inside the stroke to its lowest point and lets go from there */
+ if(hasV&&vPool>0)go(vBestX,vBestY,ex*wMm*(vPool/MM))}
 /* OVERLAP: paint that isn't fully opaque lets the layer underneath count — where a new stroke crosses paint already
    on the wall the two films stack, so the crossing comes out a little darker (more so the more see-through the paint) */
 function overlapDark(){const ink=INK[pen.ink];if(demo||!stroke||!DYEINK[pen.ink]||ink.chrome||ink.solid||ink.etch||ink.comp==='multiply')return null;const op=inkAlpha(ink,stroke.s),k=Math.max(.14,Math.min(.45,(1-op)*3.2));/* see-through inks read darker where they double up; an opaque paint going over itself just blends in — no line shows */

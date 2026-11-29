@@ -33,7 +33,7 @@ function rollerAt(a0,b){const now=performance.now(),a=rollerAt.p&&now-rollerAt.t
 
 function solventAt(a,b){if((solventAt.n=(solventAt.n||0)+1)%2)return;/* solvent re-dissolves the dye: it lifts further, smears wider and runs more */const ty=inkAt(b.x,b.y);if(!ty)return;stripSheen(b,36);smearDir(baked,a,b,.3,28,false);restoreBg(b,(GHOST[ty]?.1:.22),20);
  const c=colG[inkCell(b.x,b.y)];if(typeof c==='string'&&c[0]==='#'){const bx=baked.x,rr=70;bx.save();bx.globalCompositeOperation='multiply';bx.globalAlpha=.07;try{bx.drawImage(feather(washTint(c)),b.x-rr,b.y-rr*.7,rr*2,rr*1.4)}catch(_){}bx.restore();
-  if(Math.random()<.5)drip(b.x+(Math.random()-.5)*40,b.y+10,.5+Math.random()*.6,{ty,col:c,wash:1,soft:1,al:.26,r:.6+Math.random()*.9,delay:120})}dirty=true}
+  if(Math.random()<.5)drip(b.x+(Math.random()-.5)*40,b.y+10,.5+Math.random()*.6,{ty,col:c,wash:1,soft:1,al:.26,r:.6+Math.random()*.9,delay:120,rh:solventRh()})}dirty=true}
 function toolMove(a,b){toolAcc+=Math.hypot(b.x-a.x,b.y-a.y);const fing=tool==='smudge';if(toolAcc<(tool==='buff'&&!fing?14:3))return;toolAcc=0;if(tool==='buff')liveRunHit(a,b,buffMode);if(tool==='buff'&&!fing){const _bt=performance.now();if(_bt-(toolMove._bt||0)<24)return;toolMove._bt=_bt;buffAt(a,b);return}if(chromes.length)ruinChrome(b);
   const wet=wetAt(b.x,b.y),s=surfAt(b.x,b.y);
   if(fing){const tyF=inkAt(b.x,b.y),isSkin=tyF==='oil'||tyF==='alcpaint'||tyF==='fluid'||!!(pen&&pen.props&&pen.props.skinOver);if(wet<.05){if(!saidDry++)toast('Dry — nothing moves under your finger');return}

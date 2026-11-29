@@ -206,7 +206,7 @@ function buffAt(a,b){
   const rr=Math.random();
   const dr=stall?.7+rr*.45:.75+rr*rr*.9+pSq*.2;
   const vol=stall?.4+Math.random()*.5:.9+Math.random()*.9+pSq*.4;
-  drip(ex,ey,Math.max(.3,vol*(.6+.4*clamp(pad.load,0,1.15))),{ty:ty||'stain',col:dripCol,al:dripAl,r:dr,soft:1,wash:1,pickUp:1,delay:60+Math.random()*260});
+  drip(ex,ey,Math.max(.12,vol*(.6+.4*clamp(pad.load,0,1.15))*.25)/* a pressed rag lets go of a few mm³ of solvent per streak (more the longer it stays put) */,{ty:ty||'stain',col:dripCol,al:dripAl,r:dr,soft:1,wash:1,pickUp:1,delay:60+Math.random()*260,rh:solventRh()});
  }
 
  /* 5. Leave the scrubbed patch damp with solvent — harder press squeezes more cleaning agent onto the wall */

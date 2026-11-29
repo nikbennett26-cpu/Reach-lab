@@ -7,7 +7,7 @@ function rngSeed(s){_rngS=(s>>>0)||1}function rngFresh(){return((_rngNative()*42
 {const P=CanvasRenderingContext2D.prototype,d0=P.drawImage;P.drawImage=function(im){if(im&&(im instanceof HTMLCanvasElement||(typeof OffscreenCanvas!=='undefined'&&im instanceof OffscreenCanvas))&&(!im.width||!im.height))return;return d0.apply(this,arguments)};
  const cp0=P.createPattern;P.createPattern=function(im,r){if(im&&im instanceof HTMLCanvasElement&&(!im.width||!im.height))return null;return cp0.call(this,im,r)}}
 {
-const MM=4, TAU=Math.PI*2, LOWGPU=/Android/i.test(navigator.userAgent),dpr=Math.max(1,Math.min(2,window.devicePixelRatio||1,Math.sqrt((LOWGPU?.75e6:1.35e6)/Math.max(1,innerWidth*innerHeight)))), TS=Math.round(256*dpr);
+const MM=4, TAU=Math.PI*2, LOWGPU=/Android/i.test(navigator.userAgent)&&!((navigator.deviceMemory||0)>=8&&(navigator.hardwareConcurrency||0)>=8),dpr=Math.max(1,Math.min(2,window.devicePixelRatio||1,Math.sqrt((LOWGPU?.75e6:1.35e6)/Math.max(1,innerWidth*innerHeight)))), TS=Math.round(256*dpr);
 const $=s=>document.querySelector(s);
 const clamp=(v,a=0,b=1)=>v<a?a:v>b?b:v;
 const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
