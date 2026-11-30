@@ -38,8 +38,13 @@ let shineDirty=true,shT={x:9,y:9,t:0};
 function buildShine(){const w=shC.width,h=shC.height,sx=shX,a=.62,ux=Math.cos(a),uy=Math.sin(a),L=w*ux+h*uy,c=L*(.5+tilt.x*.55+tilt.y*.3);
  const band=(half)=>{const g=sx.createLinearGradient(0,0,ux*L,uy*L),per=L*.42,sd=half*.55;for(let i=0;i<=60;i++){const pos=i/60*L;let a=0;for(let k=-3;k<=3;k++){const d=pos-(c+k*per);a=Math.max(a,Math.exp(-d*d/(2*sd*sd))*(k?.75:1))}g.addColorStop(i/60,`rgba(0,0,0,${Math.min(1,a+.08).toFixed(3)})`)}return g};
  sx.save();sx.setTransform(1,0,0,1,0,0);gX.setTransform(1,0,0,1,0,0);gX.globalCompositeOperation='source-over';gX.globalAlpha=1;gX.clearRect(0,0,w,h);
- /* broad sheen in the metal's own hue */
- sx.globalCompositeOperation='source-over';sx.globalAlpha=1;sx.clearRect(0,0,w,h);sx.drawImage(metal.c,0,0,w,h);sx.globalCompositeOperation='destination-in';sx.fillStyle=band(L*.14);sx.fillRect(0,0,w,h);
+ /* broad sheen, brightened toward white rather than left in the metal's own hue: a same-hue patch just drawn
+    brighter on a gold (or any warm-coloured) ink reads as "more of the base colour", not a highlight — it melts
+    into the base instead of catching the eye as a glint. Lightening it first keeps every metal's own warm/cool
+    cast (silver stays silvery, gold stays gold-ish) but gives it the tonal separation a highlight needs. */
+ sx.globalCompositeOperation='source-over';sx.globalAlpha=1;sx.clearRect(0,0,w,h);sx.drawImage(metal.c,0,0,w,h);
+ sx.globalCompositeOperation='source-atop';sx.fillStyle='rgba(255,255,255,.55)';sx.fillRect(0,0,w,h);
+ sx.globalCompositeOperation='destination-in';sx.fillStyle=band(L*.14);sx.fillRect(0,0,w,h);
  gX.globalCompositeOperation='lighter';gX.globalAlpha=.2;gX.drawImage(shC,0,0);
  /* tight specular streak */
  sx.globalCompositeOperation='source-over';sx.clearRect(0,0,w,h);sx.drawImage(metal.c,0,0,w,h);sx.globalCompositeOperation='source-in';sx.fillStyle='#fff';sx.fillRect(0,0,w,h);sx.globalCompositeOperation='destination-in';sx.fillStyle=band(L*.035);sx.fillRect(0,0,w,h);
