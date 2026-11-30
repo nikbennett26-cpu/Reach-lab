@@ -350,7 +350,9 @@ function runDrips(dt){exRead=0;runFalls(dt);runLedFeed();runLip(dt);try{runShelv
     for(let k=1;k<=lim;k++)if(onP(d.x-ux*k,d.y-uy*k)){f=k;break}
     if(f<0){d.dead=1;continue}
     d.x-=ux*f;d.y-=uy*f}}}
-  const s=surfAt(d.x,d.y),_smP=TS*.5/dpr,gr=(s.id==='stairs'&&(((d.y%_smP)<3.2)||((d.x%_smP)<2.2))),G=gDir(),still=G.m<.18;
+  const s=surfAt(d.x,d.y),_smP=TS*.5/dpr,_tlP=TS/dpr/(s.tileN||5),
+   tileJH=s.id==='tile'&&(d.y%_tlP)<2.6,/* run is crossing a horizontal grout line right now */
+   gr=(s.id==='stairs'&&(((d.y%_smP)<3.2)||((d.x%_smP)<2.2)))||(s.id==='tile'&&(tileJH||((d.x%_tlP)<2.6))),G=gDir(),still=G.m<.18;
   /* Smooth, fluid motion (not a sped-up timelapse): gentle ease-in as surface tension gives way at the edge, steady natural
      flow, and smooth deceleration as the bead runs out of paint — with vol decay scaled to match so total run length stays true */
   const fl=fluidOf(d.ty),vr=clamp(d.vol/(d.v0||1)),easeIn=d.em?(.26+.74*sm(clamp((d.tr||0)/10))):.85,easeOut=.20+.80*Math.pow(vr,.48),
@@ -367,7 +369,8 @@ function runDrips(dt){exRead=0;runFalls(dt);runLedFeed();runLip(dt);try{runShelv
   if(skin>=1&&d.em&&!d.sk){d.sk=1;d.skv=clamp(d.vol/(d.v0||1));d.vol=0}
   const chBoost=1+.85*(d.inCh||0)/* a run on a track that is already wet has no contact-angle lag to overcome: it travels much faster than on a dry wall */,pinBurst=(d.pin&&d.pin<1)?(1.85+.75*Math.sin(d.pin*Math.PI)):1;/* STOP-START: a run that's losing ink catches on the wall, stalls while its head swells, then lets go and lurches on - leaving a bulge where it waited. Gritty walls and paints with body catch more; a run fed from above lets go sooner */
   const _tk=DYEINK[d.ty]?0:clamp((fl.mu-1.1)/.8)*.6+clamp((fl.ty-.15)/.3)*.4+(d.thick?.2:0);/* how much body the ink has: thick paint stutters all the way down, thin dye mostly near the end */
-  if(d.em&&!d.soft&&!d.et&&!d.wash&&!d.led&&!d.sk&&!still&&!pz&&!d.stl&&(d.inCh||0)<.5&&vr<(.8+.18*_tk)&&vr>.06&&(d.tr||0)>d.r*6+8&&nowT>(d.stlN||0)&&vnz((d.tr||0)/6,(d.ph*331)|0)>.985-s.rough*.25-_tk*.04){d.stl=nowT+260+vnz((d.tr||0)/3,(d.ph*97)|0)*(500+700*Math.min(1.6,fl.mu));d.rS=d.r;d.stk=_tk}
+  const _jIdx=tileJH?Math.floor(d.y/_tlP):null,_atNewJoint=tileJH&&d.jIdx!==_jIdx;
+  if(d.em&&!d.soft&&!d.et&&!d.wash&&!d.led&&!d.sk&&!still&&!pz&&!d.stl&&(d.inCh||0)<.5&&vr<(.8+.18*_tk)&&vr>.06&&(d.tr||0)>d.r*6+8&&nowT>(d.stlN||0)&&(_atNewJoint||vnz((d.tr||0)/6,(d.ph*331)|0)>.985-s.rough*.25-_tk*.04)){d.stl=nowT+260+vnz((d.tr||0)/3,(d.ph*97)|0)*(500+700*Math.min(1.6,fl.mu));d.rS=d.r;d.stk=_atNewJoint?Math.max(_tk,.55):_tk;if(_atNewJoint)d.jIdx=_jIdx}
   let stalled=false;if(d.stl){if(nowT<d.stl){stalled=true;d.r=Math.min(d.rS*(1.32+.22*(d.stk||0))+.25,d.r+dt*(.5+.3*fl.gamma+.8*(d.stk||0)))}else{d.stl=0;/* lets go with a surge, and leaves the swollen bead where it waited */d.spd=Math.max(d.spd||0,vTerm*(1.55+.5*(d.stk||0)));d.rBk=d.rS;if(d.stk>.35&&Math.random()<.5)d.bdq={x:d.x,y:d.y,r:d.r};d.stlN=nowT+900+vnz((d.tr||0)/4,(d.ph*53)|0)*1400}}
   if(d.rBk){d.r=Math.max(d.rBk,d.r-dt*1.6);if(d.r<=d.rBk)d.rBk=0}
   const vGoal=(still||stalled?0:(pz?vTerm*.22:vTerm))*pinBurst*(1-skin*skin*.92)*chBoost;const resp=2.2+3.6/Math.max(.35,muApp);d.spd+=(vGoal-(d.spd||0))*Math.min(1,dt*resp);const sp2=d.spd;/* inertia-weighted gravity steering: heavy paints curve in wider arcs on tilt, thin inks turn sharply */const steer=Math.min(1,dt*(1.9+2.6/Math.max(.4,fl.mu)));d.gx+=(G.x-d.gx)*steer;d.gy+=(G.y-d.gy)*steer;const gm2=Math.hypot(d.gx,d.gy)||1;if(gm2>.01){d.gx/=gm2;d.gy/=gm2}d.x+=d.gx*sp2*dt;d.y+=d.gy*sp2*dt;

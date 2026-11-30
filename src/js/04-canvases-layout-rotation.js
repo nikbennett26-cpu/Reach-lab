@@ -43,7 +43,7 @@ function doLayout(){
   old=cp(baked);
   if(old){
    try{if(aged)throw 0;
-    const ww=old.width,hh=old.height,ox=old.getContext('2d',{willReadFrequently:true}),bgx=bg.x,strip=Math.max(32,Math.min(128,hh));let lbTop=1e9;try{if(typeof ledgeOn!=='undefined'&&ledgeOn&&!ledgeSlope()&&!isGlassPhoto())lbTop=Math.round((ledgeSpan().y0-30)*dpr)}catch(_){}/* paint pooled on the ledge goes to the new ledge, so it doesn't count toward the tag's size */
+    const ww=old.width,hh=old.height,ox=old.getContext('2d',{willReadFrequently:true}),bgx=bg.x,strip=Math.max(32,Math.min(128,hh));let lbTop=1e9;try{if(typeof ledgeOn!=='undefined'&&ledgeOn&&!ledgeSlope()&&!isGlassPhoto()&&!noLedgeSurf())lbTop=Math.round((ledgeSpan().y0-30)*dpr)}catch(_){}/* paint pooled on the ledge goes to the new ledge, so it doesn't count toward the tag's size */
     for(let y0=0;y0<hh;y0+=strip){
      const sh=Math.min(strip,hh-y0),a=ox.getImageData(0,y0,ww,sh),bgd=bgx.getImageData(0,y0,ww,sh).data,d=a.data;
      for(let p=0,i=0;i<d.length;i+=4,p++){
@@ -60,7 +60,7 @@ function doLayout(){
      }
      ox.putImageData(a,0,y0);
     }
-    if(typeof ledgeOn!=='undefined'&&ledgeOn&&!ledgeSlope()&&!isGlassPhoto()){const oS=ledgeSpan(),top=oS.y0-30,y0=Math.max(0,Math.round(top*dpr)),lh=Math.min(old.height-y0,Math.round((oS.y1-top+40)*dpr));if(lh>0){const bd=document.createElement('canvas');bd.width=ww;bd.height=lh;const bdx=bd.getContext('2d');bdx.drawImage(old,0,y0,ww,lh,0,0,ww,lh);const bi=document.createElement('canvas');bi.width=ww;bi.height=lh;bi.getContext('2d').drawImage(idm.c,0,y0,ww,lh,0,0,ww,lh);ox.clearRect(0,y0,ww,lh);ldBand={c:bd,i:bi,oy0:oS.y0,top,y0px:y0,lh}}}
+    if(typeof ledgeOn!=='undefined'&&ledgeOn&&!ledgeSlope()&&!isGlassPhoto()&&!noLedgeSurf()){const oS=ledgeSpan(),top=oS.y0-30,y0=Math.max(0,Math.round(top*dpr)),lh=Math.min(old.height-y0,Math.round((oS.y1-top+40)*dpr));if(lh>0){const bd=document.createElement('canvas');bd.width=ww;bd.height=lh;const bdx=bd.getContext('2d');bdx.drawImage(old,0,y0,ww,lh,0,0,ww,lh);const bi=document.createElement('canvas');bi.width=ww;bi.height=lh;bi.getContext('2d').drawImage(idm.c,0,y0,ww,lh,0,0,ww,lh);ox.clearRect(0,y0,ww,lh);ldBand={c:bd,i:bi,oy0:oS.y0,top,y0px:y0,lh}}}
    }catch(_){try{const m=old.getContext('2d');m.globalCompositeOperation='destination-in';m.drawImage(idm.c,0,0)}catch(__){}}
   }
   const idmC=cp(idm);if(ldBand&&idmC)idmC.getContext('2d').clearRect(0,ldBand.y0px,idmC.width,ldBand.lh);
