@@ -254,7 +254,7 @@ body.rlNoPen #status{display:none}
   <div style="margin:-4px 0 10px"><label class="lbl" for="traceA">Guide strength — <span id="traceAV">35%</span></label><input type="range" id="traceA" min="5" max="80" value="35" style="width:100%" disabled></div>
   <span class="lbl sg">Share &amp; app</span><div class="row"><button class="btn pri" id="playBtn">Replay tag</button><button class="btn pri" id="playRecShareBtn">Record video</button><button class="btn" id="wallShare">Share wall</button><button class="btn" id="fsBtn">Full screen</button><button class="btn" id="dlApp" hidden>Download app (HTML)</button><button class="btn" id="snd" aria-pressed="true">Sound on</button><button class="btn" id="brewSave">Back up brews</button><button class="btn" id="brewLoad">Load brews</button><input type="file" id="brewFile" accept="application/json,.json" hidden><button class="btn" id="tagSave">Save tag recording</button><button class="btn" id="tagLoad">Play a tag recording</button><input type="file" id="tagFile" accept="application/json,.json" hidden><button class="btn" id="coachBtn">Quick start</button><button class="btn" id="getAppBtn">Get the app</button></div>
   <div id="tipsBox"><div class="row" style="justify-content:space-between;align-items:center"><span class="lbl">Tips <span style="opacity:.6;text-transform:none">· red dot = new</span></span><button class="btn" id="tipsClear">Clear</button></div><ol id="tipsList" class="small" style="margin:0 0 12px;padding-left:20px;max-height:180px;overflow:auto;line-height:1.45"><li style="opacity:.6">Tips from your drawing show up here.</li></ol></div>
-  <div class="small" id="buildTag" style="width:100%;text-align:center;opacity:.6;margin-top:6px">Version 7.99.30 · 30 Nov · added a Bathroom tile wall — square ceramic tile with grout joints that drips actually catch and bead on as they cross</div>
+  <div class="small" id="buildTag" style="width:100%;text-align:center;opacity:.6;margin-top:6px">Version 7.99.31 · 30 Nov · tile wall: narrower grout, a subtle glazed sheen, and drips now bead and seep sideways right at each joint instead of just slowing down</div>
   <p class="small">A simulation built on published fluid physics — thin-film flow, contact-line pinning, capillary and gravity spreading, drying — worked in real units and checked against real drip footage. Pens are modelled on real ones, dry times are sped up, and surface values are estimates rather than lab measurements.</p>
  </section>
 
@@ -368,15 +368,19 @@ const SURF=[
      different in shade/gloss (real tile is never perfectly uniform), grout a shade darker with a soft
      bevel so it reads as a recessed line rather than a painted stripe. runDrips() snaps its seam-catch
      to this same TILE_N so drips actually pause/pool right at the joints, the way they do in a real tag. */
-  gen(u,v){const N=5,tu=u*N,tv=v*N,fu=tu-Math.floor(tu),fv=tv-Math.floor(tv),gw=.07,
+  gen(u,v){const N=5,tu=u*N,tv=v*N,fu=tu-Math.floor(tu),fv=tv-Math.floor(tv),gw=.035,
     onJoint=fu<gw||fu>1-gw||fv<gw||fv>1-gw;
-   if(onJoint){const lit=fu<gw||fv<gw,b=lit?150:116;return[.05,b,b,b-2]}
+   if(onJoint){const lit=fu<gw||fv<gw,b=lit?146:120;return[.05,b,b-1,b-3]}
    const shade=n(N,N,u,v),fine=n(96,96,u,v),b=216+16*shade+5*fine;return[.55+.18*fine,b,b-1,b-5]},
   scene(x,X,Y,W,H){let r=19;const Q=()=>(r=(Math.imul(r,1103515245)+12345)>>>0)/4294967296;x.save();
    const g=x.createLinearGradient(X,Y,X,Y+H);g.addColorStop(0,'rgba(255,255,252,.14)');g.addColorStop(.4,'rgba(255,255,252,.02)');g.addColorStop(1,'rgba(0,0,0,.1)');x.fillStyle=g;x.fillRect(X,Y,W,H);
    /* a few tiles catch more light than their neighbours, like real glazed ceramic under one light source */
    for(let i=0;i<10;i++){const cx=X+Q()*W,cy=Y+Q()*H,rr=Math.min(W,H)*(.05+Q()*.1),rg=x.createRadialGradient(cx,cy,0,cx,cy,rr);
     rg.addColorStop(0,'rgba(255,255,250,.22)');rg.addColorStop(1,'rgba(255,255,250,0)');x.fillStyle=rg;x.fillRect(cx-rr,cy-rr,2*rr,2*rr)}
+   /* subtle glazed sheen: one soft diagonal sweep of light, like a window's reflection skimming the glaze —
+      kept faint (screen blend, low alpha) so it reads as gloss, not as a second light source */
+   x.globalCompositeOperation='screen';for(let i=0;i<2;i++){const sx=X+Q()*W*1.1,wd=W*(.22+Q()*.2);x.globalAlpha=.05+Q()*.04;x.fillStyle='#fff';x.beginPath();x.moveTo(sx,Y);x.lineTo(sx+wd,Y);x.lineTo(sx+wd-H*.4,Y+H);x.lineTo(sx-H*.4,Y+H);x.fill()}
+   x.globalCompositeOperation='source-over';
    x.restore()}},
  {id:'stairs',name:'Subway stairwell',absorb:.06,rough:.28,repel:.15,flex:0,gx:1,
   /* ribbed grey panel lining an underground stairwell: fine vertical ribs, panel seams, grime that's been rubbed and rained on */
@@ -2234,7 +2238,8 @@ function runDrips(dt){exRead=0;runFalls(dt);runLedFeed();runLip(dt);try{runShelv
     if(f<0){d.dead=1;continue}
     d.x-=ux*f;d.y-=uy*f}}}
   const s=surfAt(d.x,d.y),_smP=TS*.5/dpr,_tlP=TS/dpr/(s.tileN||5),
-   gr=(s.id==='stairs'&&(((d.y%_smP)<3.2)||((d.x%_smP)<2.2)))||(s.id==='tile'&&(((d.y%_tlP)<3.4)||((d.x%_tlP)<3.4))),G=gDir(),still=G.m<.18;
+   tileJH=s.id==='tile'&&(d.y%_tlP)<2.6,/* run is crossing a horizontal grout line right now */
+   gr=(s.id==='stairs'&&(((d.y%_smP)<3.2)||((d.x%_smP)<2.2)))||(s.id==='tile'&&(tileJH||((d.x%_tlP)<2.6))),G=gDir(),still=G.m<.18;
   /* Smooth, fluid motion (not a sped-up timelapse): gentle ease-in as surface tension gives way at the edge, steady natural
      flow, and smooth deceleration as the bead runs out of paint — with vol decay scaled to match so total run length stays true */
   const fl=fluidOf(d.ty),vr=clamp(d.vol/(d.v0||1)),easeIn=d.em?(.26+.74*sm(clamp((d.tr||0)/10))):.85,easeOut=.20+.80*Math.pow(vr,.48),
@@ -2251,7 +2256,8 @@ function runDrips(dt){exRead=0;runFalls(dt);runLedFeed();runLip(dt);try{runShelv
   if(skin>=1&&d.em&&!d.sk){d.sk=1;d.skv=clamp(d.vol/(d.v0||1));d.vol=0}
   const chBoost=1+.85*(d.inCh||0)/* a run on a track that is already wet has no contact-angle lag to overcome: it travels much faster than on a dry wall */,pinBurst=(d.pin&&d.pin<1)?(1.85+.75*Math.sin(d.pin*Math.PI)):1;/* STOP-START: a run that's losing ink catches on the wall, stalls while its head swells, then lets go and lurches on - leaving a bulge where it waited. Gritty walls and paints with body catch more; a run fed from above lets go sooner */
   const _tk=DYEINK[d.ty]?0:clamp((fl.mu-1.1)/.8)*.6+clamp((fl.ty-.15)/.3)*.4+(d.thick?.2:0);/* how much body the ink has: thick paint stutters all the way down, thin dye mostly near the end */
-  if(d.em&&!d.soft&&!d.et&&!d.wash&&!d.led&&!d.sk&&!still&&!pz&&!d.stl&&(d.inCh||0)<.5&&vr<(.8+.18*_tk)&&vr>.06&&(d.tr||0)>d.r*6+8&&nowT>(d.stlN||0)&&vnz((d.tr||0)/6,(d.ph*331)|0)>.985-s.rough*.25-_tk*.04){d.stl=nowT+260+vnz((d.tr||0)/3,(d.ph*97)|0)*(500+700*Math.min(1.6,fl.mu));d.rS=d.r;d.stk=_tk}
+  const _jIdx=tileJH?Math.floor(d.y/_tlP):null,_atNewJoint=tileJH&&d.jIdx!==_jIdx;
+  if(d.em&&!d.soft&&!d.et&&!d.wash&&!d.led&&!d.sk&&!still&&!pz&&!d.stl&&(d.inCh||0)<.5&&vr<(.8+.18*_tk)&&vr>.06&&(d.tr||0)>d.r*6+8&&nowT>(d.stlN||0)&&(_atNewJoint||vnz((d.tr||0)/6,(d.ph*331)|0)>.985-s.rough*.25-_tk*.04)){d.stl=nowT+260+vnz((d.tr||0)/3,(d.ph*97)|0)*(500+700*Math.min(1.6,fl.mu));d.rS=d.r;d.stk=_atNewJoint?Math.max(_tk,.55):_tk;if(_atNewJoint)d.jIdx=_jIdx}
   let stalled=false;if(d.stl){if(nowT<d.stl){stalled=true;d.r=Math.min(d.rS*(1.32+.22*(d.stk||0))+.25,d.r+dt*(.5+.3*fl.gamma+.8*(d.stk||0)))}else{d.stl=0;/* lets go with a surge, and leaves the swollen bead where it waited */d.spd=Math.max(d.spd||0,vTerm*(1.55+.5*(d.stk||0)));d.rBk=d.rS;if(d.stk>.35&&Math.random()<.5)d.bdq={x:d.x,y:d.y,r:d.r};d.stlN=nowT+900+vnz((d.tr||0)/4,(d.ph*53)|0)*1400}}
   if(d.rBk){d.r=Math.max(d.rBk,d.r-dt*1.6);if(d.r<=d.rBk)d.rBk=0}
   const vGoal=(still||stalled?0:(pz?vTerm*.22:vTerm))*pinBurst*(1-skin*skin*.92)*chBoost;const resp=2.2+3.6/Math.max(.35,muApp);d.spd+=(vGoal-(d.spd||0))*Math.min(1,dt*resp);const sp2=d.spd;/* inertia-weighted gravity steering: heavy paints curve in wider arcs on tilt, thin inks turn sharply */const steer=Math.min(1,dt*(1.9+2.6/Math.max(.4,fl.mu)));d.gx+=(G.x-d.gx)*steer;d.gy+=(G.y-d.gy)*steer;const gm2=Math.hypot(d.gx,d.gy)||1;if(gm2>.01){d.gx/=gm2;d.gy/=gm2}d.x+=d.gx*sp2*dt;d.y+=d.gy*sp2*dt;

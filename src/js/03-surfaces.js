@@ -14,15 +14,19 @@ const SURF=[
      different in shade/gloss (real tile is never perfectly uniform), grout a shade darker with a soft
      bevel so it reads as a recessed line rather than a painted stripe. runDrips() snaps its seam-catch
      to this same TILE_N so drips actually pause/pool right at the joints, the way they do in a real tag. */
-  gen(u,v){const N=5,tu=u*N,tv=v*N,fu=tu-Math.floor(tu),fv=tv-Math.floor(tv),gw=.07,
+  gen(u,v){const N=5,tu=u*N,tv=v*N,fu=tu-Math.floor(tu),fv=tv-Math.floor(tv),gw=.035,
     onJoint=fu<gw||fu>1-gw||fv<gw||fv>1-gw;
-   if(onJoint){const lit=fu<gw||fv<gw,b=lit?150:116;return[.05,b,b,b-2]}
+   if(onJoint){const lit=fu<gw||fv<gw,b=lit?146:120;return[.05,b,b-1,b-3]}
    const shade=n(N,N,u,v),fine=n(96,96,u,v),b=216+16*shade+5*fine;return[.55+.18*fine,b,b-1,b-5]},
   scene(x,X,Y,W,H){let r=19;const Q=()=>(r=(Math.imul(r,1103515245)+12345)>>>0)/4294967296;x.save();
    const g=x.createLinearGradient(X,Y,X,Y+H);g.addColorStop(0,'rgba(255,255,252,.14)');g.addColorStop(.4,'rgba(255,255,252,.02)');g.addColorStop(1,'rgba(0,0,0,.1)');x.fillStyle=g;x.fillRect(X,Y,W,H);
    /* a few tiles catch more light than their neighbours, like real glazed ceramic under one light source */
    for(let i=0;i<10;i++){const cx=X+Q()*W,cy=Y+Q()*H,rr=Math.min(W,H)*(.05+Q()*.1),rg=x.createRadialGradient(cx,cy,0,cx,cy,rr);
     rg.addColorStop(0,'rgba(255,255,250,.22)');rg.addColorStop(1,'rgba(255,255,250,0)');x.fillStyle=rg;x.fillRect(cx-rr,cy-rr,2*rr,2*rr)}
+   /* subtle glazed sheen: one soft diagonal sweep of light, like a window's reflection skimming the glaze —
+      kept faint (screen blend, low alpha) so it reads as gloss, not as a second light source */
+   x.globalCompositeOperation='screen';for(let i=0;i<2;i++){const sx=X+Q()*W*1.1,wd=W*(.22+Q()*.2);x.globalAlpha=.05+Q()*.04;x.fillStyle='#fff';x.beginPath();x.moveTo(sx,Y);x.lineTo(sx+wd,Y);x.lineTo(sx+wd-H*.4,Y+H);x.lineTo(sx-H*.4,Y+H);x.fill()}
+   x.globalCompositeOperation='source-over';
    x.restore()}},
  {id:'stairs',name:'Subway stairwell',absorb:.06,rough:.28,repel:.15,flex:0,gx:1,
   /* ribbed grey panel lining an underground stairwell: fine vertical ribs, panel seams, grime that's been rubbed and rained on */
