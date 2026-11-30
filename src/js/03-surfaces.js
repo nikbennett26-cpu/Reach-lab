@@ -20,26 +20,39 @@ const SURF=[
      same TILE_N so drips actually pause/pool right at the joints, the way they do in a real tag. */
   gen(u,v){const N=5,tu=u*N,tv=v*N,fu=tu-Math.floor(tu),fv=tv-Math.floor(tv),gw=.035,
     onJoint=fu<gw||fu>1-gw||fv<gw||fv>1-gw,
+    /* each physical tile is its own fired bit of ceramic, so each one catches a window/light reflection
+       differently — some matte, some throwing a hard, near-white streak. Hashed per-tile index (not plain
+       noise, so the streak doesn't drift continuously from tile to tile), and fu/fv are already local to
+       THIS tile (0..1, grout handled above), so the streak clips hard at the grout line automatically,
+       exactly like the reference photo's individually-glossy tiles rather than one wall-wide sheen. */
+    ti=Math.floor(tu),tj=Math.floor(tv),
+    h1=((Math.sin(ti*12.9898+tj*78.233)*43758.5453)%1+1)%1,
+    h2=((Math.sin(ti*39.3468+tj*11.135)*24634.6345)%1+1)%1,
+    h3=((Math.sin(ti*4.898+tj*7.23)*53758.5453)%1+1)%1,
+    h4=((Math.sin(ti*93.989+tj*67.345)*12934.8415)%1+1)%1,
+    /* most tiles are matte/duller — only a handful per view are flush enough to throw a hard streak,
+       like the reference swatch (a couple of glossy tiles among a run of duller ones), each with its
+       own streak angle/width/position so they don't all look like the same shape pasted around */
+    gloss=Math.pow(h1,4),streakPos=-.15+h2*1.3,streakW=.1+h3*.14,aF=.3+h4*.75,
+    diag=fu*aF+fv*(1-aF)*1.3,streak=gloss*Math.pow(Math.max(0,1-Math.abs(diag-streakPos)/streakW),2),
+    /* a duller tile also sits a hair lower (like a batch that wasn't perfectly flush when set) — only
+       the proud, flush tiles catch the light. The dip shows as a soft shadow along its own top-left
+       edges (consistent with light from upper-left), not a symmetric vignette all the way round */
+    sunk=1-gloss,cornerD=Math.min(fu,fv),
+    innerShadow=Math.pow(Math.max(0,1-cornerD/.14),1.4)*sunk*.8,
     grime=n(3,3,u,v),gr2=n(7,7,u,v),dirt=Math.pow(grime,1.3)*.6+gr2*.4,
     du=Math.min(fu,1-fu),dv=Math.min(fv,1-fv),edgeD=Math.min(du,dv),bleed=Math.pow(Math.max(0,1-edgeD/.12),1.5);
    if(onJoint){const lit=fu<gw||fv<gw,b=(lit?146:120)-42*dirt;return[.05,b+4*dirt,b-7-9*dirt,b-15-15*dirt]}
-   const shade=n(N,N,u,v),fine=n(96,96,u,v),rtint=9*dirt+7*bleed,
-    b=214+14*shade+5*fine-36*dirt-20*bleed;
-   return[.5+.16*fine-.3*dirt,b+rtint*.35,b-2,b-6-rtint]},
+   const shade=n(N,N,u,v),fine=n(96,96,u,v),dim=1-.55*streak,rtint=(9*dirt+7*bleed)*dim,
+    b=214+14*shade+5*fine-(36*dirt+20*bleed)*dim-16*innerShadow-6*sunk;
+   return[.5+.16*fine-.3*dirt*dim-.3*streak-.1*sunk,b+rtint*.35+62*streak,b-2+72*streak-6*innerShadow,b-6-rtint+88*streak-10*innerShadow]},
   scene(x,X,Y,W,H){let r=19;const Q=()=>(r=(Math.imul(r,1103515245)+12345)>>>0)/4294967296;x.save();
    const g=x.createLinearGradient(X,Y,X,Y+H);g.addColorStop(0,'rgba(255,255,252,.14)');g.addColorStop(.4,'rgba(255,255,252,.02)');g.addColorStop(1,'rgba(0,0,0,.1)');x.fillStyle=g;x.fillRect(X,Y,W,H);
    /* broader grime/water-stain blotches, rust-brown, multiplied in so they read as dirt sitting
-      on the glaze rather than a flat colour change */
+      on the glaze rather than a flat colour change. the per-tile gloss streaks themselves are baked
+      into gen() above (so they clip hard at the grout, tile by tile) rather than drawn here. */
    x.globalCompositeOperation='multiply';for(let i=0;i<7;i++){const cx=X+Q()*W,cy=Y+Q()*H,rr=Math.min(W,H)*(.08+Q()*.16),rg=x.createRadialGradient(cx,cy,0,cx,cy,rr);
     rg.addColorStop(0,`rgba(168,146,118,${.1+Q()*.12})`);rg.addColorStop(1,'rgba(168,146,118,0)');x.fillStyle=rg;x.fillRect(cx-rr,cy-rr,2*rr,2*rr)}
-   x.globalCompositeOperation='source-over';
-   /* a few tiles still catch more light than their neighbours, like real glazed ceramic under one light source */
-   for(let i=0;i<10;i++){const cx=X+Q()*W,cy=Y+Q()*H,rr=Math.min(W,H)*(.05+Q()*.1),rg=x.createRadialGradient(cx,cy,0,cx,cy,rr);
-    rg.addColorStop(0,'rgba(255,255,250,.2)');rg.addColorStop(1,'rgba(255,255,250,0)');x.fillStyle=rg;x.fillRect(cx-rr,cy-rr,2*rr,2*rr)}
-   /* glazed sheen: a soft diagonal sweep of light, like a window's reflection skimming the glaze —
-      a touch stronger than before so the shine reads through the grime, but still a screen blend
-      at low alpha so it stays gloss rather than a second light source */
-   x.globalCompositeOperation='screen';for(let i=0;i<2;i++){const sx=X+Q()*W*1.1,wd=W*(.22+Q()*.2);x.globalAlpha=.08+Q()*.06;x.fillStyle='#fff';x.beginPath();x.moveTo(sx,Y);x.lineTo(sx+wd,Y);x.lineTo(sx+wd-H*.4,Y+H);x.lineTo(sx-H*.4,Y+H);x.fill()}
    x.globalCompositeOperation='source-over';
    x.restore()}},
  {id:'stairs',name:'Subway stairwell',absorb:.06,rough:.28,repel:.15,flex:0,gx:1,
