@@ -77,7 +77,14 @@ function buildShine(){const w=shC.width,h=shC.height,sx=shX,a=.62,ux=Math.cos(a)
     let cv=nx*vx+ny*vy+nz*vz;if(cv<0)cv=0;const t=1-cv,t2=t*t,fr=F0+(1-F0)*t2*t2*t;
     let nh=nx*hx+ny*hy+nz*hz;if(nh<0)nh=0;const sp=.5*Math.pow(nh,80)+.07*Math.pow(nh,9);
     let u=.5+(2*cv*ny-vy)*.9+tyT;u=u<0?0:u>1?1:u;u=u*u*(3-2*u);
-    const k=fr*.3,rr=(.6+.37*u)*k+sp,gg=(.74+.23*u)*k+sp,bb=(.93+.06*u)*k+sp;
+    /* this reflection's face-on colour was a fixed cool blue-silver tint (.6/.74/.93) for every metal ink —
+       right for silver/chrome, but gold's own reflectance is warm, so the fixed cool tint washed gold toward
+       the same silvery-blue look as it dried: "gold dries silver". Pull the face-on tint toward the ink's own
+       hue (normalised so overall brightness doesn't change); grazing angles still brighten toward white the
+       same way for every metal, which is the physically correct, colour-independent part of the effect. */
+    const ir=Mc[i*4]/255,ig=Mc[i*4+1]/255,ib=Mc[i*4+2]/255,imx=Math.max(ir,ig,ib,.08),nr=ir/imx,ng=ig/imx,nb=ib/imx,tw=.6,
+     baseR=.6*(1-tw)+nr*tw,baseG=.74*(1-tw)+ng*tw,baseB=.93*(1-tw)+nb*tw,
+     k=fr*.3,rr=(baseR+(.97-baseR)*u)*k+sp,gg=(baseG+(.97-baseG)*u)*k+sp,bb=(baseB+(.99-baseB)*u)*k+sp;
     O[i*4]=rr>1?255:rr*255;O[i*4+1]=gg>1?255:gg*255;O[i*4+2]=bb>1?255:bb*255;O[i*4+3]=m}}
    co.putImageData(img,0,0);gX.save();gX.imageSmoothingEnabled=true;gX.globalAlpha=.8;gX.drawImage(chQ.o,0,0,w,h);gX.restore()}
   /* 3. pinhole bubbles & settled speckle on the thick middle of the ink */

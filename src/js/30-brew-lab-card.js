@@ -99,7 +99,7 @@ function notes(s){const ink=INK[pen.ink],o=[buffTxt(buffOf(pen.ink,pen.props))+'
  if(ink.bleed*s.absorb>.3)o.push(`Absorbent: ink wicks into the ${s.gx>1.5?'grain and spreads along it':'fibres and feathers'}. Hold still and watch it spread.`);
  if(s.rough>.5)o.push('Rough texture: the tip skips over low spots — slow down or re-prime for solid cover.');
  if(s.wet)o.unshift(INK[pen.ink].wrep>.4?'Wet surface: water repels this paint — it skips over the beads and thins out.':'Wet surface: the ink mixes with the water, thins and runs.');
- if(INK[pen.ink].chrome){const q=CHQ[s.id]??.3;o.unshift(q>.8?'Smooth, non-porous: the pigments align into a mirror as the solvent evaporates.':'Texture or porosity breaks the pigment alignment — expect dull silver, not chrome.');o.push('One even pass: overlaps go dull, and touching it before it dries ruins the mirror.')}
+ if(INK[pen.ink].chrome){const q=CHQ[s.id]??.3;o.unshift(q>.8?'Smooth, non-porous: the pigments align into a mirror as the solvent evaporates.':'Texture or porosity breaks the pigment alignment — expect a dull flat metallic, not a mirror.');o.push('One even pass: overlaps go dull, and touching it before it dries ruins the mirror.')}
  if(pen.ink==='stain')o.push('Hard-staining dye: it soaks in — scrubbing leaves a heavy ghost and it bleeds back up through paint as a purple-brown shadow.');
  if(pen.ink==='bleed')o.push('Bleed Thru ink: paint over it (especially oil paint) and it resurfaces through the coat.');
  if(pen.ink==='alcpaint')o.push('Alcohol-based paint: opaque like a paint marker but touch-dry in seconds.');
