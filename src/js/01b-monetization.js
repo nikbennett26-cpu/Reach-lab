@@ -2,7 +2,8 @@
    Gating structure only — no real store billing wired in yet. "Unlock" is a stub: it grants the
    pack locally and persists it, so the UI, lock badges, and flow are all real; swap ownPack's body
    for a Google Play Billing purchase call (and verify server-side) when the app is store-ready.
-   Core drawing/writing stays free forever. Packs only gate extra Brew Lab additives and walls. */
+   Core drawing/writing stays free forever. Packs only gate extra Brew Lab additives, walls, and a
+   couple of specialty pens. */
 const PACKS=[
  {id:'pack_bite_stain',name:'Bite & Stain Pack',price:'£1.49',
   desc:'The hard-staining and metal-biting additives: violet & blue boosters, brake fluid, acid bite, rust etch, silver darkener and Garvey ink.',
@@ -15,7 +16,10 @@ const PACKS=[
   add:['uv','shift','etch']},
  {id:'pack_extra_walls',name:'Extra Walls Pack',price:'£0.99',
   desc:'Extra wall surfaces to tag on, starting with the glass window.',
-  surf:['glass']}
+  surf:['glass']},
+ {id:'pack_correction_pen',name:'Correction Pen',price:'£0.99',
+  desc:'The fine 1 mm correction pen — thick white solvent fluid for clean-up lines and highlights.',
+  pen:['tippex']}
 ];
 let OWNED=new Set();
 try{OWNED=new Set(JSON.parse(localStorage.getItem('rlOwnedPacks')||'[]'))}catch(_){}
@@ -23,10 +27,12 @@ function isPackOwned(id){return OWNED.has(id)}
 function packFor(kind,id){for(const p of PACKS)if(p[kind]&&p[kind].includes(id))return p;return null}
 function isAddLocked(id){const p=packFor('add',id);return p&&!isPackOwned(p.id)?p:null}
 function isSurfLocked(id){const p=packFor('surf',id);return p&&!isPackOwned(p.id)?p:null}
+function isPenLocked(id){const p=packFor('pen',id);return p&&!isPackOwned(p.id)?p:null}
 function ownPack(id){if(OWNED.has(id))return;OWNED.add(id);try{localStorage.setItem('rlOwnedPacks',JSON.stringify([...OWNED]))}catch(_){}
  const p=PACKS.find(q=>q.id===id);if(typeof toast==='function')toast(p?`${p.name} unlocked`:'Unlocked');
  if(typeof renderSurfs==='function')try{renderSurfs()}catch(_){}
  if(typeof renderMix==='function')try{renderMix()}catch(_){}
+ if(typeof renderRack==='function')try{renderRack()}catch(_){}
 }
 function showUnlockModal(pack){
  if(!pack)return;
