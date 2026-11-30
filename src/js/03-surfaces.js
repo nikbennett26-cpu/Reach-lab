@@ -11,6 +11,14 @@ function tileHash3(ti,tj){
   h4=((Math.sin(ti*93.989+tj*67.345)*12934.8415)%1+1)%1;
  return{gloss:Math.pow(h1,4),streakW:.1+h3*.14,aF:.3+h4*.75,seed:h2};
 }
+/* real handmade tile is never an even NxN grid: rows and columns vary a little in width, not a uniform
+   repeat. Shared boundary positions (as fractions of the texture, 0..1) so the baked texture, the grout
+   mask and the gloss overlay all line up on the same irregular grid instead of drifting apart. */
+let _tgbN=-1,_tgb=null;
+function tileGridB(N){if(_tgb&&_tgbN===N)return _tgb;_tgbN=N;const jit=.3,
+  pos=(i,seed)=>{if(i<=0)return 0;if(i>=N)return 1;const h=((Math.sin(i*12.9898+seed)*43758.5453)%1+1)%1-.5;return i/N+h*jit/N};
+ const colB=[],rowB=[];for(let i=0;i<=N;i++){colB.push(pos(i,3.1));rowB.push(pos(i,47.7))}
+ return _tgb={colB,rowB}}
 const SURF=[
  {id:'glass',name:'Glass window',absorb:0,rough:0,repel:.8,flex:0,gx:1,gen(u,v){const k=n(32,32,u,v),f=n(128,128,u,v);return[k,104+6*f,110+6*f,114+6*f]},
   scene(x,X,Y,W,H){let r=11;const Q=()=>(r=(Math.imul(r,1103515245)+12345)>>>0)/4294967296;x.save();
@@ -30,18 +38,27 @@ const SURF=[
      out from the grout line onto the tile face, like mildew/damp creeping from the joint — both read
      clearly against the reference photo of grimy real tile. runDrips() snaps its seam-catch to this
      same TILE_N so drips actually pause/pool right at the joints, the way they do in a real tag. */
-  gen(u,v){const N=5,tu=u*N,tv=v*N,fu=tu-Math.floor(tu),fv=tv-Math.floor(tv),gw=.035,
+  gen(u,v){const N=5,{colB,rowB}=tileGridB(N);
+    let ti=0;while(ti<N-1&&u>=colB[ti+1])ti++;let tj=0;while(tj<N-1&&v>=rowB[tj+1])tj++;
+    const fu0=(u-colB[ti])/(colB[ti+1]-colB[ti]),fv0=(v-rowB[tj])/(rowB[tj+1]-rowB[tj]),gw=.04,
+    /* a sine wobble along the joint's length read as a literal wavy squiggle rather than "less even" —
+       the irregular tile sizing from tileGridB (uneven colB/rowB spacing) is what actually gives the
+       "movement in the vertices" look; keep the joint itself a plain straight line */
+    fu=fu0,fv=fv0,
     onJoint=fu<gw||fu>1-gw||fv<gw||fv>1-gw,
-    ti=Math.floor(tu),tj=Math.floor(tv),
     /* which tiles are flush (glossy) vs a hair lower (matte) is a FIXED physical trait of each tile —
        baked here as a sunk depth + soft shadow. The actual bright streak itself is drawn live, over the
        top, by the tilt-reactive overlay below (buildTileGloss/compose), so the glint moves with the
        phone instead of being painted on; gen() only needs to know whether this tile is a candidate. */
     gloss=tileHash3(ti,tj).gloss,
-    sunk=1-gloss,cornerD=Math.min(fu,fv),
+    sunk=1-gloss,cornerD=Math.min(fu0,fv0),
     innerShadow=Math.pow(Math.max(0,1-cornerD/.14),1.4)*sunk*.8,
-    grime=n(3,3,u,v),gr2=n(7,7,u,v),dirt=Math.pow(grime,1.3)*.6+gr2*.4,
-    du=Math.min(fu,1-fu),dv=Math.min(fv,1-fv),edgeD=Math.min(du,dv),bleed=Math.pow(Math.max(0,1-edgeD/.12),1.5);
+    /* grottiness: a smooth low wash, a sharper higher-contrast octave, and each tile's own random grime
+       bias — real grime collects unevenly, some tiles noticeably worse than the one next to them, not a
+       smooth gradient drifting across the whole wall */
+    grime=n(3,3,u,v),gr2=n(7,7,u,v),gr3=n(17,17,u,v),tileGrime=tileHash3(ti,tj).seed,
+    dirt=clamp(Math.pow(grime,1.15)*.38+gr2*.28+Math.pow(gr3,1.7)*.32+(tileGrime-.4)*.5,0,1.3),
+    du=Math.min(fu0,1-fu0),dv=Math.min(fv0,1-fv0),edgeD=Math.min(du,dv),bleed=Math.pow(Math.max(0,1-edgeD/.12),1.5);
    /* the grout line is recessed and darker, but it's still a flat, fully-reachable groove — a nib or
       spray gets ink into it just as easily as the glazed face (more easily, being porous), so its height
       sits in the same working range as the tile face rather than the near-zero "unreachable pit" value
@@ -57,9 +74,11 @@ const SURF=[
    const g=x.createLinearGradient(X,Y,X,Y+H);g.addColorStop(0,'rgba(255,255,252,.14)');g.addColorStop(.4,'rgba(255,255,252,.02)');g.addColorStop(1,'rgba(0,0,0,.1)');x.fillStyle=g;x.fillRect(X,Y,W,H);
    /* broader grime/water-stain blotches, rust-brown, multiplied in so they read as dirt sitting
       on the glaze rather than a flat colour change. the glossy streaks themselves are a tilt-reactive
-      overlay (see buildTileGloss/compose), not drawn here. */
-   x.globalCompositeOperation='multiply';for(let i=0;i<7;i++){const cx=X+Q()*W,cy=Y+Q()*H,rr=Math.min(W,H)*(.08+Q()*.16),rg=x.createRadialGradient(cx,cy,0,cx,cy,rr);
-    rg.addColorStop(0,`rgba(152,146,134,${.1+Q()*.12})`);rg.addColorStop(1,'rgba(152,146,134,0)');x.fillStyle=rg;x.fillRect(cx-rr,cy-rr,2*rr,2*rr)}
+      overlay (see buildTileGloss/compose), not drawn here. Mixed sizes and a few sharper, darker spots
+      (not just the same soft wash repeated) reads as real patchy grime rather than one even tint. */
+   x.globalCompositeOperation='multiply';for(let i=0;i<12;i++){const cx=X+Q()*W,cy=Y+Q()*H,sharp=Q()<.3,
+     rr=Math.min(W,H)*(sharp?.03+Q()*.07:.07+Q()*.2),rg=x.createRadialGradient(cx,cy,0,cx,cy,rr);
+    rg.addColorStop(0,`rgba(${sharp?'126,104,86':'152,146,134'},${(sharp?.16:.08)+Q()*.14})`);rg.addColorStop(1,'rgba(152,146,134,0)');x.fillStyle=rg;x.fillRect(cx-rr,cy-rr,2*rr,2*rr)}
    x.globalCompositeOperation='source-over';
    x.restore()}},
  {id:'stairs',name:'Subway stairwell',absorb:.06,rough:.28,repel:.15,flex:0,gx:1,
@@ -80,12 +99,12 @@ function ensure(s){if(s.tile)return s;const c=document.createElement('canvas');c
 
 /* ---------- Bathroom tile wall: tilt-reactive glint + ink-in-the-grout staining ----------
    Both read the same grid/hash as gen() above (tileN, tileHash3) so they line up with the baked texture. */
-function tileJointMaskC(s){if(s.jointC)return s.jointC;const N=s.tileN||5,cell=TS/N,gw=.035,bw=Math.max(1,gw*cell),
+function tileJointMaskC(s){if(s.jointC)return s.jointC;const N=s.tileN||5,{colB,rowB}=tileGridB(N),cell=TS/N,gw=.04,bw=Math.max(1,gw*cell),
   c=document.createElement('canvas');c.width=c.height=TS;const x=c.getContext('2d');x.fillStyle='#000';
- for(let i=0;i<=N;i++){const p=i*cell;for(const off of[-TS,0,TS]){x.fillRect(p-bw+off,0,2*bw,TS);x.fillRect(0,p-bw+off,TS,2*bw)}}
+ for(let i=0;i<=N;i++){const p=colB[i]*TS,q=rowB[i]*TS;for(const off of[-TS,0,TS]){x.fillRect(p-bw+off,0,2*bw,TS);x.fillRect(0,q-bw+off,TS,2*bw)}}
  return s.jointC=c}
 let _tgCv=null,_tgTilt=[9,9],_tgPat=null;
-function tileGlossPattern(s){const N=s.tileN||5,cell=TS/N,
+function tileGlossPattern(s){const N=s.tileN||5,{colB,rowB}=tileGridB(N),cell=TS/N,
   changed=!_tgPat||Math.abs((tileTilt.x||0)-_tgTilt[0])+Math.abs((tileTilt.y||0)-_tgTilt[1])>.004;
  if(!changed)return _tgPat;
  _tgTilt=[tileTilt.x||0,tileTilt.y||0];
@@ -96,11 +115,12 @@ function tileGlossPattern(s){const N=s.tileN||5,cell=TS/N,
   /* reference photos of real glazed tile show a broad, soft wash of sheen across the face — not a thin
      glinting line — that slides a little within the tile and holds wherever you tilt to (tileTilt, not the
      chrome-ink tilt, which keeps re-centring to whatever angle you're currently holding) */
-  const dx=(aF-.5)*2,dy=(.5-aF)*2*1.2,
-   px=cell*.5+dx*cell*.2+(tileTilt.x||0)*cell*.62,py=cell*.5+dy*cell*.2+(tileTilt.y||0)*cell*.62,
+  const tx0=colB[ti]*TS,ty0=rowB[tj]*TS,tw=(colB[ti+1]-colB[ti])*TS,th=(rowB[tj+1]-rowB[tj])*TS,
+   dx=(aF-.5)*2,dy=(.5-aF)*2*1.2,
+   px=tw*.5+dx*cell*.2+(tileTilt.x||0)*cell*.62,py=th*.5+dy*cell*.2+(tileTilt.y||0)*cell*.62,
    rx=cell*(.58+streakW*.55),ry=rx*(.64+aF*.3),peak=Math.min(.8,gloss*.95);
-  x.save();x.beginPath();x.rect(ti*cell,tj*cell,cell,cell);x.clip();
-  x.translate(ti*cell+px,tj*cell+py);x.scale(1,ry/rx);
+  x.save();x.beginPath();x.rect(tx0,ty0,tw,th);x.clip();
+  x.translate(tx0+px,ty0+py);x.scale(1,ry/rx);
   const rg=x.createRadialGradient(0,0,0,0,0,rx);
   rg.addColorStop(0,`rgba(255,255,255,${peak})`);rg.addColorStop(.55,`rgba(255,255,255,${peak*.4})`);rg.addColorStop(1,'rgba(255,255,255,0)');
   x.fillStyle=rg;x.beginPath();x.arc(0,0,rx,0,TAU);x.fill();x.restore()}

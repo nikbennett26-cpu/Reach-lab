@@ -254,7 +254,7 @@ body.rlNoPen #status{display:none}
   <div style="margin:-4px 0 10px"><label class="lbl" for="traceA">Guide strength — <span id="traceAV">35%</span></label><input type="range" id="traceA" min="5" max="80" value="35" style="width:100%" disabled></div>
   <span class="lbl sg">Share &amp; app</span><div class="row"><button class="btn pri" id="playBtn">Replay tag</button><button class="btn pri" id="playRecShareBtn">Record video</button><button class="btn" id="wallShare">Share wall</button><button class="btn" id="fsBtn">Full screen</button><button class="btn" id="dlApp" hidden>Download app (HTML)</button><button class="btn" id="snd" aria-pressed="true">Sound on</button><button class="btn" id="brewSave">Back up brews</button><button class="btn" id="brewLoad">Load brews</button><input type="file" id="brewFile" accept="application/json,.json" hidden><button class="btn" id="tagSave">Save tag recording</button><button class="btn" id="tagLoad">Play a tag recording</button><input type="file" id="tagFile" accept="application/json,.json" hidden><button class="btn" id="coachBtn">Quick start</button><button class="btn" id="getAppBtn">Get the app</button></div>
   <div id="tipsBox"><div class="row" style="justify-content:space-between;align-items:center"><span class="lbl">Tips <span style="opacity:.6;text-transform:none">· red dot = new</span></span><button class="btn" id="tipsClear">Clear</button></div><ol id="tipsList" class="small" style="margin:0 0 12px;padding-left:20px;max-height:180px;overflow:auto;line-height:1.45"><li style="opacity:.6">Tips from your drawing show up here.</li></ol></div>
-  <div class="small" id="buildTag" style="width:100%;text-align:center;opacity:.6;margin-top:6px">Version 7.99.42 · 30 Nov · found the real cause of gold drying silver: the chrome ink's whole letter body was painted with a fixed silver gradient, not just its highlight — now tinted to the ink's actual colour</div>
+  <div class="small" id="buildTag" style="width:100%;text-align:center;opacity:.6;margin-top:6px">Version 7.99.45 · 30 Nov · crossing a dry line of a different colour now mixes it properly (true pigment blend), not just the flatter multiply it got before</div>
   <p class="small">A simulation built on published fluid physics — thin-film flow, contact-line pinning, capillary and gravity spreading, drying — worked in real units and checked against real drip footage. Pens are modelled on real ones, dry times are sped up, and surface values are estimates rather than lab measurements.</p>
  </section>
 
@@ -365,6 +365,14 @@ function tileHash3(ti,tj){
   h4=((Math.sin(ti*93.989+tj*67.345)*12934.8415)%1+1)%1;
  return{gloss:Math.pow(h1,4),streakW:.1+h3*.14,aF:.3+h4*.75,seed:h2};
 }
+/* real handmade tile is never an even NxN grid: rows and columns vary a little in width, not a uniform
+   repeat. Shared boundary positions (as fractions of the texture, 0..1) so the baked texture, the grout
+   mask and the gloss overlay all line up on the same irregular grid instead of drifting apart. */
+let _tgbN=-1,_tgb=null;
+function tileGridB(N){if(_tgb&&_tgbN===N)return _tgb;_tgbN=N;const jit=.3,
+  pos=(i,seed)=>{if(i<=0)return 0;if(i>=N)return 1;const h=((Math.sin(i*12.9898+seed)*43758.5453)%1+1)%1-.5;return i/N+h*jit/N};
+ const colB=[],rowB=[];for(let i=0;i<=N;i++){colB.push(pos(i,3.1));rowB.push(pos(i,47.7))}
+ return _tgb={colB,rowB}}
 const SURF=[
  {id:'glass',name:'Glass window',absorb:0,rough:0,repel:.8,flex:0,gx:1,gen(u,v){const k=n(32,32,u,v),f=n(128,128,u,v);return[k,104+6*f,110+6*f,114+6*f]},
   scene(x,X,Y,W,H){let r=11;const Q=()=>(r=(Math.imul(r,1103515245)+12345)>>>0)/4294967296;x.save();
@@ -384,18 +392,27 @@ const SURF=[
      out from the grout line onto the tile face, like mildew/damp creeping from the joint — both read
      clearly against the reference photo of grimy real tile. runDrips() snaps its seam-catch to this
      same TILE_N so drips actually pause/pool right at the joints, the way they do in a real tag. */
-  gen(u,v){const N=5,tu=u*N,tv=v*N,fu=tu-Math.floor(tu),fv=tv-Math.floor(tv),gw=.035,
+  gen(u,v){const N=5,{colB,rowB}=tileGridB(N);
+    let ti=0;while(ti<N-1&&u>=colB[ti+1])ti++;let tj=0;while(tj<N-1&&v>=rowB[tj+1])tj++;
+    const fu0=(u-colB[ti])/(colB[ti+1]-colB[ti]),fv0=(v-rowB[tj])/(rowB[tj+1]-rowB[tj]),gw=.04,
+    /* a sine wobble along the joint's length read as a literal wavy squiggle rather than "less even" —
+       the irregular tile sizing from tileGridB (uneven colB/rowB spacing) is what actually gives the
+       "movement in the vertices" look; keep the joint itself a plain straight line */
+    fu=fu0,fv=fv0,
     onJoint=fu<gw||fu>1-gw||fv<gw||fv>1-gw,
-    ti=Math.floor(tu),tj=Math.floor(tv),
     /* which tiles are flush (glossy) vs a hair lower (matte) is a FIXED physical trait of each tile —
        baked here as a sunk depth + soft shadow. The actual bright streak itself is drawn live, over the
        top, by the tilt-reactive overlay below (buildTileGloss/compose), so the glint moves with the
        phone instead of being painted on; gen() only needs to know whether this tile is a candidate. */
     gloss=tileHash3(ti,tj).gloss,
-    sunk=1-gloss,cornerD=Math.min(fu,fv),
+    sunk=1-gloss,cornerD=Math.min(fu0,fv0),
     innerShadow=Math.pow(Math.max(0,1-cornerD/.14),1.4)*sunk*.8,
-    grime=n(3,3,u,v),gr2=n(7,7,u,v),dirt=Math.pow(grime,1.3)*.6+gr2*.4,
-    du=Math.min(fu,1-fu),dv=Math.min(fv,1-fv),edgeD=Math.min(du,dv),bleed=Math.pow(Math.max(0,1-edgeD/.12),1.5);
+    /* grottiness: a smooth low wash, a sharper higher-contrast octave, and each tile's own random grime
+       bias — real grime collects unevenly, some tiles noticeably worse than the one next to them, not a
+       smooth gradient drifting across the whole wall */
+    grime=n(3,3,u,v),gr2=n(7,7,u,v),gr3=n(17,17,u,v),tileGrime=tileHash3(ti,tj).seed,
+    dirt=clamp(Math.pow(grime,1.15)*.38+gr2*.28+Math.pow(gr3,1.7)*.32+(tileGrime-.4)*.5,0,1.3),
+    du=Math.min(fu0,1-fu0),dv=Math.min(fv0,1-fv0),edgeD=Math.min(du,dv),bleed=Math.pow(Math.max(0,1-edgeD/.12),1.5);
    /* the grout line is recessed and darker, but it's still a flat, fully-reachable groove — a nib or
       spray gets ink into it just as easily as the glazed face (more easily, being porous), so its height
       sits in the same working range as the tile face rather than the near-zero "unreachable pit" value
@@ -411,9 +428,11 @@ const SURF=[
    const g=x.createLinearGradient(X,Y,X,Y+H);g.addColorStop(0,'rgba(255,255,252,.14)');g.addColorStop(.4,'rgba(255,255,252,.02)');g.addColorStop(1,'rgba(0,0,0,.1)');x.fillStyle=g;x.fillRect(X,Y,W,H);
    /* broader grime/water-stain blotches, rust-brown, multiplied in so they read as dirt sitting
       on the glaze rather than a flat colour change. the glossy streaks themselves are a tilt-reactive
-      overlay (see buildTileGloss/compose), not drawn here. */
-   x.globalCompositeOperation='multiply';for(let i=0;i<7;i++){const cx=X+Q()*W,cy=Y+Q()*H,rr=Math.min(W,H)*(.08+Q()*.16),rg=x.createRadialGradient(cx,cy,0,cx,cy,rr);
-    rg.addColorStop(0,`rgba(152,146,134,${.1+Q()*.12})`);rg.addColorStop(1,'rgba(152,146,134,0)');x.fillStyle=rg;x.fillRect(cx-rr,cy-rr,2*rr,2*rr)}
+      overlay (see buildTileGloss/compose), not drawn here. Mixed sizes and a few sharper, darker spots
+      (not just the same soft wash repeated) reads as real patchy grime rather than one even tint. */
+   x.globalCompositeOperation='multiply';for(let i=0;i<12;i++){const cx=X+Q()*W,cy=Y+Q()*H,sharp=Q()<.3,
+     rr=Math.min(W,H)*(sharp?.03+Q()*.07:.07+Q()*.2),rg=x.createRadialGradient(cx,cy,0,cx,cy,rr);
+    rg.addColorStop(0,`rgba(${sharp?'126,104,86':'152,146,134'},${(sharp?.16:.08)+Q()*.14})`);rg.addColorStop(1,'rgba(152,146,134,0)');x.fillStyle=rg;x.fillRect(cx-rr,cy-rr,2*rr,2*rr)}
    x.globalCompositeOperation='source-over';
    x.restore()}},
  {id:'stairs',name:'Subway stairwell',absorb:.06,rough:.28,repel:.15,flex:0,gx:1,
@@ -434,12 +453,12 @@ function ensure(s){if(s.tile)return s;const c=document.createElement('canvas');c
 
 /* ---------- Bathroom tile wall: tilt-reactive glint + ink-in-the-grout staining ----------
    Both read the same grid/hash as gen() above (tileN, tileHash3) so they line up with the baked texture. */
-function tileJointMaskC(s){if(s.jointC)return s.jointC;const N=s.tileN||5,cell=TS/N,gw=.035,bw=Math.max(1,gw*cell),
+function tileJointMaskC(s){if(s.jointC)return s.jointC;const N=s.tileN||5,{colB,rowB}=tileGridB(N),cell=TS/N,gw=.04,bw=Math.max(1,gw*cell),
   c=document.createElement('canvas');c.width=c.height=TS;const x=c.getContext('2d');x.fillStyle='#000';
- for(let i=0;i<=N;i++){const p=i*cell;for(const off of[-TS,0,TS]){x.fillRect(p-bw+off,0,2*bw,TS);x.fillRect(0,p-bw+off,TS,2*bw)}}
+ for(let i=0;i<=N;i++){const p=colB[i]*TS,q=rowB[i]*TS;for(const off of[-TS,0,TS]){x.fillRect(p-bw+off,0,2*bw,TS);x.fillRect(0,q-bw+off,TS,2*bw)}}
  return s.jointC=c}
 let _tgCv=null,_tgTilt=[9,9],_tgPat=null;
-function tileGlossPattern(s){const N=s.tileN||5,cell=TS/N,
+function tileGlossPattern(s){const N=s.tileN||5,{colB,rowB}=tileGridB(N),cell=TS/N,
   changed=!_tgPat||Math.abs((tileTilt.x||0)-_tgTilt[0])+Math.abs((tileTilt.y||0)-_tgTilt[1])>.004;
  if(!changed)return _tgPat;
  _tgTilt=[tileTilt.x||0,tileTilt.y||0];
@@ -450,11 +469,12 @@ function tileGlossPattern(s){const N=s.tileN||5,cell=TS/N,
   /* reference photos of real glazed tile show a broad, soft wash of sheen across the face — not a thin
      glinting line — that slides a little within the tile and holds wherever you tilt to (tileTilt, not the
      chrome-ink tilt, which keeps re-centring to whatever angle you're currently holding) */
-  const dx=(aF-.5)*2,dy=(.5-aF)*2*1.2,
-   px=cell*.5+dx*cell*.2+(tileTilt.x||0)*cell*.62,py=cell*.5+dy*cell*.2+(tileTilt.y||0)*cell*.62,
+  const tx0=colB[ti]*TS,ty0=rowB[tj]*TS,tw=(colB[ti+1]-colB[ti])*TS,th=(rowB[tj+1]-rowB[tj])*TS,
+   dx=(aF-.5)*2,dy=(.5-aF)*2*1.2,
+   px=tw*.5+dx*cell*.2+(tileTilt.x||0)*cell*.62,py=th*.5+dy*cell*.2+(tileTilt.y||0)*cell*.62,
    rx=cell*(.58+streakW*.55),ry=rx*(.64+aF*.3),peak=Math.min(.8,gloss*.95);
-  x.save();x.beginPath();x.rect(ti*cell,tj*cell,cell,cell);x.clip();
-  x.translate(ti*cell+px,tj*cell+py);x.scale(1,ry/rx);
+  x.save();x.beginPath();x.rect(tx0,ty0,tw,th);x.clip();
+  x.translate(tx0+px,ty0+py);x.scale(1,ry/rx);
   const rg=x.createRadialGradient(0,0,0,0,0,rx);
   rg.addColorStop(0,`rgba(255,255,255,${peak})`);rg.addColorStop(.55,`rgba(255,255,255,${peak*.4})`);rg.addColorStop(1,'rgba(255,255,255,0)');
   x.fillStyle=rg;x.beginPath();x.arc(0,0,rx,0,TAU);x.fill();x.restore()}
@@ -2391,7 +2411,15 @@ function runDrips(dt){exRead=0;runFalls(dt);runLedFeed();runLip(dt);try{runShelv
    xw=d.x-d.gy*wob,yw=d.y+d.gx*wob,px0=d.lx!==undefined?d.lx:x0-d.gy*wob,py0=d.ly!==undefined?d.ly:y0+d.gx*wob,done=d.vol<=0||d.y>H+16||d.y<-16||d.x<-16||d.x>W+16;
   if(d.oy0===undefined){d.oy0=yw;d.out=0}if(!d.out&&!lmOwn(xw|0,yw|0,d.sid)&&!smAt(xw|0,yw|0)){d.out=1;d.outY=yw}if(d.out===1&&Math.abs(yw-d.outY)>d.r*2+5)d.out=2;/* it has left its own letter */const hitWetSame=d.em&&d.out===2&&!d.soft&&!d.et&&!d.wash&&!!lmAt(xw|0,yw|0)&&(wetAt(xw,yw)>.12||(fh&&(()=>{const _c=clamp(Math.floor(xw/C),0,GW-1)+clamp(Math.floor(yw/C),0,GH_-1)*GW;return fh[_c]>.05&&fw[_c]>.15})()))/* still liquid in the film model counts as wet, sheen or not */&&(()=>{const hc=colG[inkCell(xw,yw)]||colG[inkCell(xw,yw+(d.r||1)*2+3)];return !hc||hc===d.col||(lmOwn(xw|0,yw|0,d.sid)&&!(typeof d.col==='string'&&d.col[0]==='#'&&hc[0]==='#'&&!hex(hc).every((v,k)=>Math.abs(v-hex(d.col)[k])<28)))})();if(hitWetSame){/* wet run meets wet ink of the same tag: blend cleanly at the top edge & transfer volume into the lower bar's fluid grid */const jCol=dcolNow(d,trav,false),bx=baked.x;if(typeof jCol==='string'&&jCol[0]==='#'){bx.save();if(d.ink&&d.ink.comp==='multiply')bx.globalCompositeOperation='multiply';bx.globalAlpha=inkAlpha(d.ink,s);bx.fillStyle=jCol;let ey=yw,k=0;for(;k<12&&lmAt(xw|0,(ey-1)|0);k++)ey-=1;if(k<12){const hc2=colG[inkCell(xw,ey+d.r+2)];if(hc2&&hc2[0]==='#'&&!hex(hc2).every((v,q)=>Math.abs(v-hex(jCol)[q])<28)){/* meeting a different colour: the run melts into the line, its colour feathering into the line's instead of sitting on it as a blob */bx.globalCompositeOperation='source-over';const mc=typeof kmMix==='function'?kmMix([{c:hc2,ts:.55},{c:jCol,ts:.45}]):mixHex(hc2,jCol,.45),g=bx.createRadialGradient(xw,ey+d.r*.4,0,xw,ey+d.r*.4,d.r*2.6);g.addColorStop(0,mc);g.addColorStop(.55,rgbaOf(mc,.55));g.addColorStop(1,rgbaOf(mc,0));bx.globalAlpha=.85;bx.fillStyle=g;bx.beginPath();bx.ellipse(xw,ey+d.r*.4,d.r*2.6,d.r*2.2,0,0,TAU);bx.fill()}else{bx.beginPath();bx.ellipse(xw,ey-d.r*.25,d.r*1.35,d.r*.95,0,0,TAU);bx.fill()}}bx.restore()}if(fh){const gx=clamp(Math.floor(xw/C),0,GW-1),gy=clamp(Math.floor((yw+d.r*1.5)/C),0,GH_-1),fi=gy*GW+gx;fh[fi]+=d.rh?Math.min(14,Math.max(0,d.vol)*VK/(HK*(C/MM)*(C/MM))):Math.min(1.8,.35+d.vol*.95);/* physical runs: all the paint it carried joins the stroke's film (volume kept) */fw[fi]=Math.max(fw[fi]||0,.95);ft[fi]=ft[fi]||(TAUS[d.ty]||1.5);fid[fi]=fid[fi]||d.id;fcol[fi]=fcol[fi]||d.col;fRad[fi]=fRad[fi]||d.w||R();fk[fi]=d.thick?1:0;flowOn=true}if(!d.settled){d.settled=1;dripSettle(d,s,xw,yw,0,1)}d.vol=-1;drips.splice(i,1);continue}const mergeIn=false;
    const under=mergeIn||(d.em?(lmOwn(xw|0,yw|0,d.sid)&&lmOwn(d.x|0,d.y|0,d.sid)&&lmOwn(px0|0,py0|0,d.sid))||!!smAt(xw|0,yw|0):true)||(ledgeLive()&&LDG().sl>0&&yw>ledgeY(xw)-1.5&&yw<ledgeY(xw)+LDG().h+1.5);
-  if(typeof d.col==='string'&&d.col[0]==='#'&&!d.et){const lc=colG[inkCell(xw,yw)];if(lc&&lc[0]==='#'&&lc!==d.col){const wv=wetAt(xw,yw);if(under||wv>.3){const k=Math.min(.5,(under?.05+.3*wv:.2*wv)*dt*20);if(k>.002){if(d.mlc!==lc){d.mlc=lc;d.c0=d.col;d.mx=0}d.mx+=k;const cap=lum(hex(d.c0))<lum(hex(lc))?.4:.65;d.col=mixHex(d.c0,lc,Math.min(cap,d.mx));if(d.pg&&d.wall)d.pg={lite:d.col,deep:d.col,root:d.pg.root}}}}}
+  if(typeof d.col==='string'&&d.col[0]==='#'&&!d.et){const lc=colG[inkCell(xw,yw)];if(lc&&lc[0]==='#'&&lc!==d.col){const wv=wetAt(xw,yw);if(under||wv>.3){const k=Math.min(.5,(under?.05+.3*wv:.2*wv)*dt*20);if(k>.002){if(d.mlc!==lc){d.mlc=lc;d.c0=d.col;d.mx=0;
+     /* HITTING ANOTHER WET LINE: a drip crossing someone else's still-wet paint shouldn't just tint and fall
+        straight through it — gravity pulls it into that wet paint for a beat (it pools there, picking up the
+        other line's fluid) before it lets go and carries on, now with a bit more momentum, the way wet meets
+        wet in the reference footage rather than two colours just overlapping untouched. Reuses the same
+        stall-and-surge the pen's own paint already uses when it pauses at a joint, so the release (bead
+        swell, speed surge on let-go) is the same well-tested mechanic, not a new one. */
+     if(!d.soft&&!d.led&&!d.wash&&wv>.4&&!d.stl){d.stl=nowT+90+Math.random()*90;d.rS=d.r;d.stk=0}}
+    d.mx+=k;const cap=lum(hex(d.c0))<lum(hex(lc))?.4:.65;d.col=mixHex(d.c0,lc,Math.min(cap,d.mx));if(d.pg&&d.wall)d.pg={lite:d.col,deep:d.col,root:d.pg.root}}}}}
   if(!LOWGPU&&!under&&!d.et&&!d.soft&&(((d.ty==='stain'||d.ty==='bleed')&&s.absorb>.3)||d.wet||(pen&&pen.props&&((pen.props.bleedAdd||0)>=.15||(pen.props.ghostBoost||0)>=.18)))){if(!d.hz)d.hz=[px0,py0];if(Math.hypot(xw-d.hz[0],yw-d.hz[1])>28){const dCol=(pen&&pen.props&&pen.props.ghostCol)||((typeof d.col==='string'&&d.col[0]==='#'&&lum(hex(d.col))<.22&&(d.wet||s.absorb>.3))?'#5a35a6':(typeof d.col==='string'&&d.col[0]==='#'?d.col:'#5a3aa8'));const dAl=d.wet?(d.wash?.24:.38*(d.cL===undefined?1:clamp(.55+(1-d.cL)*1.1,.55,1.5))):.18;runHaze(d.hz[0],d.hz[1],xw,yw,re,dAl,dCol);d.hz=[xw,yw]}}
   let skip=false,dot=false;if(!under&&!done&&!d.soft&&!d.wash&&!d.et&&d.v0>0){const _slk=SLICK[s.id]||.4,_bkThr=clamp((.11+.11*(fl.gamma/Math.max(.55,fl.mu))+.08*_slk)*(d.thick?.42:1),.06,.32),_bkMaxR=d.thick?.95:1.15+.32*_slk;if(d.r<_bkMaxR&&d.vol/d.v0<_bkThr){d.bk=(d.bk||0)+Math.hypot(xw-px0,yw-py0);if(d.bk<2.8+d.r*(4.4+fl.gamma*.9))skip=true;else{d.bk=0;dot=true}}}
   if(d.gapB&&trav<d.gapB&&!done&&!under){skip=true;dot=false;if(!d.gapM&&d.pts){d.gapM=1;d.pts.push(xw,yw,-1)}}/* no ink is laid across the break */
@@ -2723,9 +2751,14 @@ function wetSoak(){if(demo||!stroke||!DYEINK[pen.ink]||carrier()==='alcohol')ret
 function wetMerge(s){if(demo||!stroke)return;const ink=INK[pen.ink];if(!ink||ink.etch||ink.chrome||ink.solid||pen.multi||s.absorb>.55)return;
  const P0=stroke.pts||[],r=R(),newC=curCol();if(P0.length<6||typeof newC!=='string'||newC[0]!=='#')return;
  const hits=[];let lastI=-1;
+ /* a translucent dye crossing a DRY line of a different colour still deserves a true Kubelka-Munk mix, the
+    same as a wet crossing gets — right now the base stroke only lays a flat canvas 'multiply' over it, which
+    reads duller/muddier on complementary hues than real ink does. Quieter than the wet case: no drag streaks
+    or re-dissolve fringe (nothing is actually wet to disturb), just a softer true-mixed patch at the crossing. */
+ const dyeCross=!!DYEINK[pen.ink];
  for(let k=2;k<P0.length-2;k+=2){const x=P0[k],y=P0[k+1],gx=Math.floor(x/C),gy=Math.floor(y/C);if(gx<0||gy<0||gx>=GW||gy>=GH_)continue;const i=gy*GW+gx;if(i===lastI)continue;lastI=i;
-  /* the wet grid dries fast once the pen is up, so anything still above a few % is visibly wet */const w=clamp((wg[i]||0)/.16),oc=colG[i];if(w<.2||!inkG[i]||typeof oc!=='string'||oc[0]!=='#'||oc===newC)continue;
-  const dx=P0[k+2]-P0[k-2],dy=P0[k+3]-P0[k-1],dl=Math.hypot(dx,dy)||1;hits.push({x,y,oc,w,ux:dx/dl,uy:dy/dl})}
+  /* the wet grid dries fast once the pen is up, so anything still above a few % is visibly wet */const wet=clamp((wg[i]||0)/.16),dry=wet<.2&&dyeCross,w=dry?.42:wet,oc=colG[i];if(w<.2||!inkG[i]||typeof oc!=='string'||oc[0]!=='#'||oc===newC)continue;
+  const dx=P0[k+2]-P0[k-2],dy=P0[k+3]-P0[k-1],dl=Math.hypot(dx,dy)||1;hits.push({x,y,oc,w,dry,ux:dx/dl,uy:dy/dl})}
  if(!hits.length)return;
  const P=dpr,b=sBox(),X=b[0],Y=b[1],W=Math.min(b[2],stk.c.width-X),H=Math.min(b[3],stk.c.height-Y);if(W<4||H<4)return;
  const snap=document.createElement('canvas');snap.width=W;snap.height=H;snap.getContext('2d').drawImage(stk.c,X,Y,W,H,0,0,W,H);const snapRaw=document.createElement('canvas');snapRaw.width=W;snapRaw.height=H;snapRaw.getContext('2d').drawImage(snap,0,0);
@@ -2736,7 +2769,8 @@ function wetMerge(s){if(demo||!stroke)return;const ink=INK[pen.ink];if(!ink||ink
  liftJob(()=>{const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.setTransform(P,0,0,P,-X,-Y);x.lineCap='round';
   for(const h of hits){const mix=kmMix([{c:h.oc,ts:1},{c:newC,ts:1}]),len=r*(drag?(oily?2.2+3*h.w:1.6+2.4*h.w):.9+.8*h.w);
    /* the blended body of the crossing */
-   x.globalAlpha=(drag?.5:.22)*h.w;x.fillStyle=mix;x.beginPath();x.arc(h.x,h.y,r*.95,0,TAU);x.fill();
+   x.globalAlpha=(h.dry?.4:(drag?.5:.22))*h.w;x.fillStyle=mix;x.beginPath();x.arc(h.x,h.y,r*.95,0,TAU);x.fill();
+   if(h.dry)continue;/* nothing's actually wet to drag into streaks or lift a fringe off — just the quiet true-mixed patch above */
    /* streaks of the wet ink underneath, dragged along the direction the nib was travelling */
    const n=drag?(oily?4:3)+Math.round(Math.random()*3):2;
    for(let j=0;j<n;j++){const off=(Math.random()-.5)*r*1.5,px=-h.uy*off,py=h.ux*off,l=len*(.45+Math.random()*.7);
@@ -2746,7 +2780,7 @@ function wetMerge(s){if(demo||!stroke)return;const ink=INK[pen.ink];if(!ink||ink
   /* soften, then keep it inside the new stroke */
   const o=document.createElement('canvas');o.width=W;o.height=H;const ox=o.getContext('2d');try{ox.filter=`blur(${((drag?.5:1.1)*P).toFixed(1)}px)`}catch(_){}ox.drawImage(c,0,0);ox.filter='none';ox.globalCompositeOperation='destination-in';ox.drawImage(snap,0,0);
   freeC(c);freeC(snap);bleedL.push({sid:st,c:o,x:X,y:Y,t0:performance.now(),dur:drag?260:700,a:1});
-  if(idS){/* the lifted fringe: a ring just outside the new stroke, only on the old wet line */const f=document.createElement('canvas');f.width=W;f.height=H;const fx=f.getContext('2d');fx.setTransform(P,0,0,P,-X,-Y);fx.strokeStyle=wall;for(const h of hits){fx.globalAlpha=.3*h.w;fx.lineWidth=r*.45;fx.beginPath();for(let a=0;a<=TAU+.01;a+=TAU/14){const rr=r*(1.18+Math.random()*.18),px=h.x+Math.cos(a)*rr,py=h.y+Math.sin(a)*rr;a?fx.lineTo(px,py):fx.moveTo(px,py)}fx.stroke()}fx.setTransform(1,0,0,1,0,0);fx.globalAlpha=1;try{fx.filter=`blur(${(.8*P).toFixed(1)}px)`}catch(_){}fx.globalCompositeOperation='destination-in';fx.drawImage(idS,0,0);fx.filter='none';fx.globalCompositeOperation='destination-out';fx.drawImage(snapRaw,0,0);freeC(idS);freeC(snapRaw);bleedL.push({sid:st,c:f,x:X,y:Y,t0:performance.now(),dur:500,a:1})}else freeC(snapRaw)});
+  if(idS){/* the lifted fringe: a ring just outside the new stroke, only on the old wet line */const f=document.createElement('canvas');f.width=W;f.height=H;const fx=f.getContext('2d');fx.setTransform(P,0,0,P,-X,-Y);fx.strokeStyle=wall;for(const h of hits){if(h.dry)continue;fx.globalAlpha=.3*h.w;fx.lineWidth=r*.45;fx.beginPath();for(let a=0;a<=TAU+.01;a+=TAU/14){const rr=r*(1.18+Math.random()*.18),px=h.x+Math.cos(a)*rr,py=h.y+Math.sin(a)*rr;a?fx.lineTo(px,py):fx.moveTo(px,py)}fx.stroke()}fx.setTransform(1,0,0,1,0,0);fx.globalAlpha=1;try{fx.filter=`blur(${(.8*P).toFixed(1)}px)`}catch(_){}fx.globalCompositeOperation='destination-in';fx.drawImage(idS,0,0);fx.filter='none';fx.globalCompositeOperation='destination-out';fx.drawImage(snapRaw,0,0);freeC(idS);freeC(snapRaw);bleedL.push({sid:st,c:f,x:X,y:Y,t0:performance.now(),dur:500,a:1})}else freeC(snapRaw)});
 }
 function rimEdge(ink,s){/* an etch tag is one even frost — and opaque paint merges seamlessly with no overlap rim */if(INK[pen.ink]&&INK[pen.ink].etch&&ETCHABLE[s.id])return;if(ink.chrome||isOpaqueInk(ink))return;if(DYEINK[pen.ink]&&stroke&&stroke.sagF)return;if(pen.ink==='solid'||pen.multi)return;if(s.absorb>.3)return;const d=Math.max(1,Math.round(1.4*dpr));
  for(const o of [rimA,rimB]){o.x.save();o.x.setTransform(1,0,0,1,0,0);sClip(o.x);o.x.globalCompositeOperation='copy';o.x.drawImage(stk.c,0,0);o.x.restore()}
