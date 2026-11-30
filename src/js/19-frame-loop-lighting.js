@@ -3,7 +3,7 @@ let prev=performance.now(),bgTick=0;
 let mixT=0,uiDirty=false,uiT=0,fricS=null,fricV=0;let lastSnapAt=0;
 /* once the tag is finished (pen off the wall ~1 s), the wet look (sheen and wet patches) dries DRYK x faster — drips keep running in real time; touching the wall again puts it straight back to real time */
 const DRYK=4.5;let DRYALL=2.8;/* all inks dry this much quicker than their base times; drips keep running at their own pace */let upT=0;
-function frameBody(now){const dt=(now-prev)/1000;prev=now;fluidFrame(dt);{const _l=fastDry||now<dryHold;if(_l!==dryLit){dryLit=_l;const _b=document.getElementById('dryBtn');if(_b){_b.classList.toggle('on',dryLit);_b.setAttribute('aria-pressed',dryLit?'true':'false')}}}if(liftQ.length)runLiftJob();if(down){upT=now;fastDry=false}else if(!upT)upT=now;const fd=fastDry?6:1,dryDone=(!down&&!drips.length)?2.6:1,dk=(1+(DRYK-1)*clamp((now-upT-500)/500))*fd,ddt=dt*dk*dryDone;if(!down&&wgOn2)glossFade(dk*DRYALL*dryDone);let anyW=false;for(const k in WET)if(WET[k].active&&k!=='etch'){if((dryDone>1||fastDry)&&WET[k].until>now)WET[k].until-=dt*(fastDry?4500:1650);anyW=true}if(fastDry&&!down){const adv=dt*5000;for(const L of bleedL)L.t0-=adv;for(const c of chromes)c.t0-=adv;for(const p of shifts)p.t0-=adv;for(const p of etches)p.t0-=adv;if(etS)etS.e=(etS.e||0)+dt*5;for(const p of spreads)p.t0-=adv;for(const b of blooms)b.t0-=adv}if(!down&&(wgOn2||anyW)&&lightOn&&now-lAt>(LOWGPU?65:42))dirty=true;/* smoothly melt the wet sheen while drying */if(!down&&!drips.length&&now-lastSnapAt>1400&&(etches.length||shifts.length||spreads.length||chromes.length||bleedL.length)){lastSnapAt=now;prepSnap()}if(!down||((++bgTick&1)===0)){if(fastDry&&!down){for(let _k=0;_k<4;_k++)flowStep(Math.min(dt,.035))}else flowStep(down?dt*2:dt);runSpreads(now);runShifts(now);runEtches(now)}stepTilt(now);
+function frameBody(now){const dt=(now-prev)/1000;prev=now;{const _l=fastDry||now<dryHold;if(_l!==dryLit){dryLit=_l;const _b=document.getElementById('dryBtn');if(_b){_b.classList.toggle('on',dryLit);_b.setAttribute('aria-pressed',dryLit?'true':'false')}}}if(liftQ.length)runLiftJob();if(down){upT=now;fastDry=false}else if(!upT)upT=now;const fd=fastDry?6:1,dryDone=(!down&&!drips.length)?2.6:1,dk=(1+(DRYK-1)*clamp((now-upT-500)/500))*fd,ddt=dt*dk*dryDone;if(!down&&wgOn2)glossFade(dk*DRYALL*dryDone);let anyW=false;for(const k in WET)if(WET[k].active&&k!=='etch'){if((dryDone>1||fastDry)&&WET[k].until>now)WET[k].until-=dt*(fastDry?4500:1650);anyW=true}if(fastDry&&!down){const adv=dt*5000;for(const L of bleedL)L.t0-=adv;for(const c of chromes)c.t0-=adv;for(const p of shifts)p.t0-=adv;for(const p of etches)p.t0-=adv;if(etS)etS.e=(etS.e||0)+dt*5;for(const p of spreads)p.t0-=adv;for(const b of blooms)b.t0-=adv}if(!down&&(wgOn2||anyW)&&lightOn&&now-lAt>(LOWGPU?65:42))dirty=true;/* smoothly melt the wet sheen while drying */if(!down&&!drips.length&&now-lastSnapAt>1400&&(etches.length||shifts.length||spreads.length||chromes.length||bleedL.length)){lastSnapAt=now;prepSnap()}if(!down||((++bgTick&1)===0)){if(fastDry&&!down){for(let _k=0;_k<4;_k++)flowStep(Math.min(dt,.035))}else flowStep(down?dt*2:dt);runSpreads(now);runShifts(now);runEtches(now)}stepTilt(now);
  for(const p of PENS)if(p.shake&&p.mix>.25){const heavy=['alcpaint','oil','water'].includes(p.ink)||!!p.gloss;/* pigment settles out over many minutes, not seconds: a shaken pen stays usable for a good while, and writing keeps it stirred */const rate=heavy?1/1500:1/2600;p.mix=Math.max(.25,p.mix-dt*(down&&p===pen?rate*.05:rate))};mixT+=dt;if(mixT>.25){mixT=0;showMix()}
  if(down&&tool==='buff'&&last){const idleMs=now-(pad.lt||now);pad.holdT=(pad.holdT||0)+dt;if(idleMs>140){pad.holdSq=clamp((pad.holdSq||0)+dt*1.35,0,1);pad.sqAcc=(pad.sqAcc||0)+dt;if(pad.sqAcc>.19){pad.sqAcc=0;buffAt(last,{x:last.x+(Math.random()-.5)*1.5,y:last.y+(Math.random()-.5)*1.5})}}else{pad.holdSq=Math.max(0,(pad.holdSq||0)-dt*.9);pad.sqAcc=0}}
  if(waterOn){let any=false;const k=dt*(fastDry?6:1)*(bands[0]&&bands[0].s.absorb>.3?.06:.04);for(let i=0;i<water.length;i++)if(water[i]>0){water[i]=Math.max(0,water[i]-k);if(water[i]>0)any=true}
@@ -54,7 +54,7 @@ let frErr=0,frSaid=0;function frame(now){try{const _t0=perfOn?performance.now():
 const rlTiltLive=()=>metalOn||fjOn||glossOn||shiftOn||(lightOn&&(satOn||wgOn2));
 let rlStill=0,rlSleeping=false,rlTO=0,rlRaf=0;
 function rlBusy(){try{
- if(fluidBusy()||down||stroke||dirty||playOn||playTail||playRecMR||perfOn||fastDry||waterOn||flowOn||wgOn||wgOn2)return true;
+ if(down||stroke||dirty||playOn||playTail||playRecMR||perfOn||fastDry||waterOn||flowOn||wgOn||wgOn2)return true;
  if(drips.length||falls.length||bleedL.length||chromes.length||shifts.length||etches.length||spreads.length||blooms.length||wetQ.length||mist.length||liftQ.length||pickQ.length||pigQ.length)return true;
  if(typeof shelfLive==='function'&&shelfLive())return true;for(const k in WET)if(WET[k].active)return true;
  if(rlTiltLive()&&Math.abs(tilt.tx-tilt.x)+Math.abs(tilt.ty-tilt.y)>.005)return true;
@@ -96,6 +96,13 @@ const _glScr=[null,null];function glScr(k,w,h){let c=_glScr[k];if(!c){c=_glScr[k
 function glossAdd(){if(INK[pen.ink]&&INK[pen.ink].etch)return;const pts=stroke&&stroke.pts,rad=R(),kSheen=(SHEEN[pen.ink]||0)*(pen.gloss?1.25:1)*(1-.85*clamp((stroke&&stroke.s&&stroke.s.absorb)||0));if(kSheen>0&&!demo){const c=satC().getContext('2d'),tmpS=glScr(0,stk.c.width,stk.c.height);const tx=tmpS.getContext('2d');tx.save();tx.setTransform(1,0,0,1,0,0);sClip(tx);stampFlowSheen(tx,Math.min(1,kSheen*(INK[pen.ink].gloss?1:.9)),pts,rad);tx.setTransform(1,0,0,1,0,0);tx.globalCompositeOperation='destination-in';tx.drawImage(stk.c,0,0);tx.restore();c.save();c.setTransform(1,0,0,1,0,0);sClip(c);c.globalCompositeOperation='destination-out';c.drawImage(stk.c,0,0);c.globalCompositeOperation='source-over';c.globalAlpha=1;c.drawImage(tmpS,0,0);c.restore();satOn=true}if(!lightOn)return;const BW=baked.c.width,BH=baked.c.height;if(!GLW||GLW.width!==BW||GLW.height!==BH){GLW=document.createElement('canvas');GLW.width=BW;GLW.height=BH}const g=GLW.getContext('2d'),tmpG=glScr(1,BW,BH);const gx=tmpG.getContext('2d');gx.save();gx.setTransform(1,0,0,1,0,0);sClip(gx);stampFlowSheen(gx,1,pts,rad);gx.setTransform(1,0,0,1,0,0);gx.globalCompositeOperation='destination-in';gx.drawImage(stk.c,0,0);gx.restore();g.save();g.setTransform(1,0,0,1,0,0);sClip(g);g.globalCompositeOperation='destination-out';g.globalAlpha=1;g.drawImage(stk.c,0,0);g.globalCompositeOperation='source-over';g.drawImage(tmpG,0,0);g.restore();wgT2=performance.now();GLW.age=0;GLW.fade=1;GLW.tau=(.9+(TAUS[pen.ink]||1.5)*.7)*(CURE[pen.ink]||1);wgOn2=true;lForce=true;slForce=true}
 function wetEnv(w,now){if(!w||!w.active)return 0;const dur=Math.max(400,(w.until||now)-(w.t0||now-1000)),rem=clamp(((w.until||now)-now)/dur,0,1);return rem>=.45?1:sm(rem/.45)}
 function glossFade(rate){if(!wgOn2||!GLW)return;const now=performance.now(),dt=(now-wgT2)/1000;if(dt<.016)return;wgT2=now;const r=rate||DRYALL,ddt=dt*r,tau=GLW.tau||((.9+(TAUS[pen.ink]||1.5)*.7)*(CURE[pen.ink]||1)),maxAge=tau*4.2;GLW.age=(GLW.age||0)+ddt;const t=clamp(GLW.age/maxAge,0,1);GLW.fade=Math.exp(-GLW.age/(tau*1.15))*(1-sm(clamp((t-.55)/.45,0,1)));const g=GLW.getContext('2d'),k=1-Math.exp(-ddt/(tau*1.4));if(k>.035){g.globalCompositeOperation='destination-out';g.globalAlpha=Math.min(.5,k);g.fillRect(0,0,GLW.width,GLW.height);g.globalAlpha=1;g.globalCompositeOperation='source-over'}if(GLW.fade<.008||GLW.age>=maxAge){g.clearRect(0,0,GLW.width,GLW.height);GLW.fade=0;wgOn2=false}}
+/* INK OPTICS: how each paint family treats light. n = refractive index (sets the Fresnel reflectance F0=((n-1)/(n+1))^2 at normal incidence;
+   a metal is modelled as a very high index), ab = Beer-Lambert absorption strength (thicker film = deeper colour), sss = how much light scatters
+   inside a thin or edge film and comes out tinted with the ink's own colour. */
+function inkOptics(ink){if(!ink)return{n:1.5,ab:.3,sss:0};if(ink.chrome)return{n:6,ab:.08,sss:0,metal:1};
+ if(ink===INK.alcohol||ink===INK.flow||ink===INK.future)return{n:1.36,ab:.7,sss:.7};if(ink===INK.stain||ink===INK.bleed)return{n:1.4,ab:.6,sss:.5};
+ if(isOpaqueInk(ink))return{n:1.5,ab:.16,sss:0};return{n:1.45,ab:.4,sss:.3}}
+let glareOpt={n:1.5,ab:.3,sss:0},LABS=null,LSSS=null;
 let LCOMB=null,LMASK=null,lAt=0,lTilt=[9,9],lForce=true;
 /* one combined light layer at half resolution: wall reflection + catch-lights, added in one draw */
 let GLGRAIN=null;
@@ -137,9 +144,12 @@ function paintOverheadGlare(ctx,cw,ch,maskCanvas,strength,sc){sc=sc||1;/* sc<1: 
  if(hc.width!==nw||hc.height!==nh){hc.width=nw;hc.height=nh;oc.width=nw;oc.height=nh}
  const hx=hc.getContext('2d',{willReadFrequently:true}),ox2=oc.getContext('2d');
  hx.setTransform(1,0,0,1,0,0);hx.globalCompositeOperation='copy';hx.clearRect(0,0,nw,nh);
- try{hx.filter='blur(1.05px)'}catch(_){}
+ /* film thickness: a tight blur keeps thin runs' sharp meniscus edge, a broad blur rounds a wide stroke into a dome (a fat letter is a tube, not a flat sticker) */
+ hx.globalAlpha=.56;try{hx.filter='blur(1.05px)'}catch(_){}
  hx.drawImage(maskCanvas,0,0,maskCanvas.width,maskCanvas.height,0,0,nw,nh);
- hx.filter='none';
+ hx.globalCompositeOperation='lighter';hx.globalAlpha=.44;try{hx.filter='blur(3.4px)'}catch(_){}
+ hx.drawImage(maskCanvas,0,0,maskCanvas.width,maskCanvas.height,0,0,nw,nh);
+ hx.filter='none';hx.globalAlpha=1;hx.globalCompositeOperation='source-over';
  ox2.setTransform(1,0,0,1,0,0);ox2.clearRect(0,0,nw,nh);
  /* Overhead light direction vector L driven by phone tilt + view vector V=(0,0,1) -> half-vector H */
  let lx=-tx*1.35+.12,ly=-ty*1.35-.42,lz=1.0;
@@ -161,7 +171,7 @@ function paintOverheadGlare(ctx,cw,ch,maskCanvas,strength,sc){sc=sc||1;/* sc<1: 
    xMax=Math.min(nw-2,xMax+4);yMax=Math.min(nh-2,yMax+4);
    const bw=xMax-xMin+1,bh=yMax-yMin+1;
    const out=ox2.createImageData(bw,bh),od=out.data;
-   const F0=0.04; /* physical dielectric Fresnel reflectance for liquid ink/resin */
+   const F0=Math.pow((glareOpt.n-1)/(glareOpt.n+1),2),metalK=glareOpt.metal?1:0; /* Fresnel reflectance at normal incidence from this ink's refractive index */
    for(let y=yMin;y<=yMax;y++){
     const row=y*nw,oRow=(y-yMin)*bw;
     for(let x=xMin;x<=xMax;x++){
@@ -169,14 +179,15 @@ function paintOverheadGlare(ctx,cw,ch,maskCanvas,strength,sc){sc=sc||1;/* sc<1: 
      if(aC<5)continue;
      const dhx=(src[idx+7]-src[idx-1])/255;
      const dhy=(src[idx+nw*4+3]-src[idx-nw*4+3])/255;
-     let nx=-dhx*4.2*sc,ny=-dhy*4.2*sc,nz=0.58;
+     let nx=-dhx*5.2*sc,ny=-dhy*5.2*sc,nz=0.58;
      const nLen=Math.hypot(nx,ny,nz)||1;nx/=nLen;ny/=nLen;nz/=nLen;
      const ndv=clamp(nz,0,1),fres=F0+(1-F0)*Math.pow(1-ndv,5);
      const ndh=Math.max(0,nx*hxV+ny*hyV+nz*hzV);
-     const spec=Math.pow(ndh,26);
+     /* drying: a fresh, fully wet film is a sharp mirror; as the solvent leaves (mask fades) the highlight broadens and weakens to satin, then matte */
+     const gl=clamp((aC/255-.2)/.75,0,1),spec=Math.pow(ndh,10+64*gl+metalK*30)*(.3+.7*gl)*(1+metalK*.5);
      const dxL=(x-gx)*invRx,dyL=(y-gy)*invRy,d2=dxL*dxL+dyL*dyL;
      const fall=d2<2.2?Math.exp(-d2*1.45):0;
-     const val=clamp((spec*.96+fres*.72)*(0.26+0.96*fall)*strength*Math.min(1,(aC/255)*1.25),0,1);
+     const val=clamp((spec*.96+fres*(.45+.27*gl+metalK*.5))*(0.26+0.96*fall)*strength*Math.min(1,(aC/255)*1.25),0,1);
      if(val>.012){
       const oIdx=(oRow+(x-xMin))*4;
       od[oIdx]=248;od[oIdx+1]=251;od[oIdx+2]=255;od[oIdx+3]=Math.round(val*255);
@@ -203,10 +214,23 @@ function lightLayers(){const P=dpr,sc=.5,cw=Math.ceil(W*P*sc),ch=Math.ceil(H*P*s
  if(gFade>.005){m.globalAlpha=gFade;m.drawImage(GLW,0,0,GLW.width,GLW.height,0,0,cw,ch);maxS=Math.max(maxS,gFade)}
  for(const k in WET){const wk=WET[k];if(k==='etch')continue;if(wk.active){const env=wetEnv(wk,nowL);if(env>.005){m.globalAlpha=.85*env;m.drawImage(wk.c,0,0,wk.c.width,wk.c.height,0,0,cw,ch);maxS=Math.max(maxS,env)}}}
  m.globalAlpha=1;
- if(maxS>.005){paintOverheadGlare(x,cw,ch,LMASK,Math.min(1,.95*maxS))}
- else{x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,cw,ch)}
+ glareOpt=inkOptics(pen&&INK[pen.ink]);
+ if(maxS>.005){paintOverheadGlare(x,cw,ch,LMASK,Math.min(1,.95*maxS));opticsLayers(cw,ch,Math.min(1,maxS))}
+ else{x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,cw,ch);LABS=LSSS=null}
  x.globalCompositeOperation='source-over'}
+/* BEER-LAMBERT + SUBSURFACE: transmittance falls off exponentially with film thickness (T=e^-kh), so pools and bulbs look deeper and more saturated than
+   thin runs - done by multiplying the ink by itself where the wet film is thick. Light that scatters inside a thin film re-emerges tinted with the
+   ink's colour: a soft glow of the ink around edges and thin spots (translucent inks only). Thickness = the same height-field the glare uses. */
+function opticsLayers(cw,ch,k){const H=paintOverheadGlare._h;if(!H||!baked||!baked.c)return;const o=glareOpt,nw=H.width,nh=H.height;
+ if(!LABS||LABS.width!==nw||LABS.height!==nh){LABS=document.createElement('canvas');LABS.width=nw;LABS.height=nh;LSSS=document.createElement('canvas');LSSS.width=nw;LSSS.height=nh}
+ const a=LABS.getContext('2d');a.setTransform(1,0,0,1,0,0);a.globalCompositeOperation='copy';a.globalAlpha=1;a.drawImage(baked.c,0,0,baked.c.width,baked.c.height,0,0,nw,nh);
+ a.globalCompositeOperation='destination-in';a.globalAlpha=clamp(1-Math.exp(-o.ab*1.6),0,.6)*k;a.drawImage(H,0,0);a.globalAlpha=1;a.globalCompositeOperation='source-over';
+ const q=LSSS.getContext('2d');q.setTransform(1,0,0,1,0,0);q.globalCompositeOperation='copy';q.globalAlpha=1;
+ if(o.sss>0){try{q.filter='blur(2px)'}catch(_){}q.drawImage(baked.c,0,0,baked.c.width,baked.c.height,0,0,nw,nh);q.filter='none';
+  q.globalCompositeOperation='destination-in';q.globalAlpha=.5*o.sss*k;q.drawImage(H,0,0);
+  q.globalCompositeOperation='destination-out';q.globalAlpha=.8;q.drawImage(H,0,0);q.globalAlpha=1;q.globalCompositeOperation='source-over'}
+ else q.clearRect(0,0,nw,nh)}
 function drawLight(x){if(!W||!lightOn)return;const k=W+'x'+H;if(litKey!==k){litKey=k;freeC(ENV);freeC(ENVB);freeC(LIT);ENV=ENVB=LIT=null;lForce=true;slForce=true}if(!ENV)buildEnv();if(!LIT)buildLit();
  const now=performance.now(),tv=[tilt.x||0,tilt.y||0],moved=Math.abs(tv[0]-lTilt[0])+Math.abs(tv[1]-lTilt[1])>.01,busy=wgOn2||Object.values(WET).some(w=>w.active);
  /* never rebuild mid-stroke (keeps drawing smooth); while ink dries, refresh smoothly so wet sheen melts away */const lInt=(moved||busy)?(LOWGPU?50:33):(LOWGPU?220:140);if(!down&&(lForce||(now-lAt>lInt&&(moved||busy)))){lightLayers();lAt=now;lTilt=tv;lForce=false}
- const P=dpr;x.save();x.imageSmoothingEnabled=true;x.globalCompositeOperation='screen';x.drawImage(LCOMB,0,0,W*P,H*P);x.restore()}
+ const P=dpr;x.save();x.imageSmoothingEnabled=true;if(LABS){x.globalCompositeOperation='multiply';x.drawImage(LABS,0,0,W*P,H*P)}if(LSSS&&glareOpt.sss>0){x.globalCompositeOperation='screen';x.drawImage(LSSS,0,0,W*P,H*P)}x.globalCompositeOperation='screen';x.drawImage(LCOMB,0,0,W*P,H*P);x.restore()}
