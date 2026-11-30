@@ -102,10 +102,20 @@ function buffAt(a,b){
  /* staining dyes hold their dark core on the early passes: ghost (stain) and hold (bite) resist the lift, easy-lift inks still wipe clean */
  const early=clamp((2.6-layerN)/1.6,0,1),resist=bm?clamp(1-(bm.ghost*.45+bm.hold*.35)*early,.25,1):1;
  let lift=clamp(baseLift*passCurve*resist*(.86+.30*pSq)*(1-.42*skate),0,.88);if(!isFinite(lift))lift=.3;
+ let idmSrc=null;
  if(lift>0){
   const T=tcan(D,'ragB'),tx=T.x;
   tx.globalCompositeOperation='copy';tx.drawImage(bg.c,X0,Y0,D,D,0,0,D,D);
   tx.globalCompositeOperation='destination-in';tx.drawImage(M.c,0,0);tx.globalCompositeOperation='source-over';
+  if(s.id==='tile'||s.base==='tile'){
+   /* a rag wipes the glazed face clean but can't fully reach into a recessed grout line: ink lifts there
+      much more slowly, so repeated buffing leaves the joints visibly dirtier than the tile faces around them */
+   const gg=tcan(D,'ragGG'),gx=gg.x;gx.setTransform(dpr,0,0,dpr,-X0,-Y0);
+   const gp=gx.createPattern(tileJointMaskC(s),'repeat');gp.setTransform(new DOMMatrix([1/dpr,0,0,1/dpr,0,0]));
+   gx.fillStyle=gp;gx.fillRect(X0/dpr-4,Y0/dpr-4,D/dpr+8,D/dpr+8);gx.setTransform(1,0,0,1,0,0);
+   tx.globalCompositeOperation='destination-out';tx.globalAlpha=.72;tx.drawImage(gg.c,0,0);tx.globalAlpha=1;tx.globalCompositeOperation='source-over';
+   const M2=tcan(D,'ragM2'),mx2=M2.x;mx2.globalCompositeOperation='copy';mx2.drawImage(M.c,0,0);mx2.globalCompositeOperation='destination-out';mx2.globalAlpha=.72;mx2.drawImage(gg.c,0,0);mx2.globalAlpha=1;mx2.globalCompositeOperation='source-over';idmSrc=M2.c;
+  }
   band(baked.x,'source-over',lift,T.c);
   /* pass 1: keep strokes deep, rich chromatic colour; later passes: lighten into a clean pale shade of the ink */
   const tintSrc=hitCol||pad.col;
@@ -120,7 +130,7 @@ function buffAt(a,b){
    tx2.globalCompositeOperation='source-over';
    band(baked.x,s.id==='plastic'?'source-over':'multiply',clamp(.26+.30*firstK,.14,.56),TC2.c);
   }
-  band(idm.x,'destination-out',Math.min(.72,lift*(firstK>.2?.78:1.12)));
+  band(idm.x,'destination-out',Math.min(.72,lift*(firstK>.2?.78:1.12)),idmSrc);
  }
 
  /* 2. LAYERED GHOST EVOLUTION: early buff passes drive/soften dissolved dye into the ghost; later passes gradually erode & shift it */

@@ -1,23 +1,31 @@
 /* ---------- metallic shine: silver / gold / chrome catch a light that moves with the phone ---------- */
 const METAL={'#b9bdc2':'silver','#c4c8cc':'silver','#c9a24a':'gold','#a3a8ad':'silver'};
 let metalOn=false;const tilt={x:0,y:0,tx:0,ty:0};let gyro=false,gyroAsked=false,flakeC=null;
+/* the glazed tile glint wants a true mirror, not the chrome-ink light: chrome's tilt (above) is zeroed to
+   whatever angle you're CURRENTLY holding every few seconds (oriB.g+=...*.008), so a phone held at a steady
+   tilt slowly reads as "flat" again — right for ignoring a resting hand angle, wrong for a glaze that should
+   hold its glint wherever you tilt to. tileTilt is zeroed once, at the very first reading, and never re-centres. */
+const tileOriB={g:null,b:null},tileTilt={x:0,y:0,tx:0,ty:0};
 function cloneC(c){const k=document.createElement('canvas');k.width=c.width;k.height=c.height;k.getContext('2d').drawImage(c,0,0);return k}
 function putMetal(c){shineDirty=true;if(!c&&!metal.c.width)return;if(c)need(metal);const x=metal.x;x.save();x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,metal.c.width,metal.c.height);if(c)x.drawImage(c,0,0);x.restore();metalOn=!!c;dirty=true}
-const oriB={g:null,b:null};addEventListener('orientationchange',()=>{oriB.g=null;motB.x=null;grav.live=false;gCal.k=-1});try{screen.orientation&&screen.orientation.addEventListener('change',()=>{oriB.g=null;motB.x=null;grav.live=false;gCal.k=-1})}catch(e){}addEventListener('deviceorientation',e=>{if(e.gamma==null&&e.beta==null)return;gyro=true;sensorAt=performance.now();const g=e.gamma||0,b=e.beta||0;if(oriB.g===null){oriB.g=g;oriB.b=b}oriB.g+=(g-oriB.g)*.008;oriB.b+=(b-oriB.b)*.008;{const r=scrRot((g-oriB.g)/18,(b-oriB.b)/18);tilt.tx=Math.max(-1.5,Math.min(1.5,r.x));tilt.ty=Math.max(-1.5,Math.min(1.5,r.y))}});
+const oriB={g:null,b:null};addEventListener('orientationchange',()=>{oriB.g=null;motB.x=null;tileOriB.g=null;grav.live=false;gCal.k=-1});try{screen.orientation&&screen.orientation.addEventListener('change',()=>{oriB.g=null;motB.x=null;tileOriB.g=null;grav.live=false;gCal.k=-1})}catch(e){}addEventListener('deviceorientation',e=>{if(e.gamma==null&&e.beta==null)return;gyro=true;sensorAt=performance.now();const g=e.gamma||0,b=e.beta||0;if(oriB.g===null){oriB.g=g;oriB.b=b}oriB.g+=(g-oriB.g)*.008;oriB.b+=(b-oriB.b)*.008;{const r=scrRot((g-oriB.g)/18,(b-oriB.b)/18);tilt.tx=Math.max(-1.5,Math.min(1.5,r.x));tilt.ty=Math.max(-1.5,Math.min(1.5,r.y))}
+ if(tileOriB.g===null){tileOriB.g=g;tileOriB.b=b}{const r=scrRot((g-tileOriB.g)/18,(b-tileOriB.b)/18);tileTilt.tx=Math.max(-1.5,Math.min(1.5,r.x));tileTilt.ty=Math.max(-1.5,Math.min(1.5,r.y))}});
 let motionOK=false,sensorAt=0,toldNoSensor=0;
 function askGyro(){if(motionOK)return;try{const D=window.DeviceOrientationEvent,M=window.DeviceMotionEvent;
  if(D&&typeof D.requestPermission==='function')D.requestPermission().then(r=>{if(r==='granted')motionOK=true}).catch(()=>{});
  if(M&&typeof M.requestPermission==='function')M.requestPermission().then(r=>{if(r==='granted')motionOK=true}).catch(()=>{});
  else if(!(D&&typeof D.requestPermission==='function'))motionOK=true}catch(_){}}
 for(const ev of ['click','touchend'])addEventListener(ev,askGyro,{capture:true,passive:true});
-const motB={x:null,y:null};addEventListener('devicemotion',e=>{const a=e.accelerationIncludingGravity;if(!a||a.x==null)return;sensorAt=performance.now();if(gyro)return;
+const motB={x:null,y:null},tileMotB={x:null,y:null};addEventListener('devicemotion',e=>{const a=e.accelerationIncludingGravity;if(!a||a.x==null)return;sensorAt=performance.now();if(gyro)return;
  const gx=a.x/9.81*90,gy=a.y/9.81*90;if(motB.x===null){motB.x=gx;motB.y=gy}motB.x+=(gx-motB.x)*.008;motB.y+=(gy-motB.y)*.008;
- {const r=scrRot(-(gx-motB.x)/18,(gy-motB.y)/18);tilt.tx=Math.max(-1.5,Math.min(1.5,r.x));tilt.ty=Math.max(-1.5,Math.min(1.5,r.y))}tilt.live=true});
+ {const r=scrRot(-(gx-motB.x)/18,(gy-motB.y)/18);tilt.tx=Math.max(-1.5,Math.min(1.5,r.x));tilt.ty=Math.max(-1.5,Math.min(1.5,r.y))}tilt.live=true;
+ if(tileMotB.x===null){tileMotB.x=gx;tileMotB.y=gy}{const r=scrRot(-(gx-tileMotB.x)/18,(gy-tileMotB.y)/18);tileTilt.tx=Math.max(-1.5,Math.min(1.5,r.x));tileTilt.ty=Math.max(-1.5,Math.min(1.5,r.y))}});
 addEventListener('pointermove',e=>{if(gyro||tilt.live||down)return;/* the light holds still while you're writing: no shine rebuilds mid-stroke */tilt.tx=(e.clientX/innerWidth-.5)*1.6;tilt.ty=(e.clientY/innerHeight-.5)*1.2},{passive:true});
 function flakes(){if(flakeC)return flakeC;const S=96,c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d');let r=987654321;const rnd=()=>(r=(Math.imul(r,1103515245)+12345)>>>0)/4294967296;
  for(let i=0;i<260;i++){x.fillStyle=`rgba(255,255,255,${.25+.75*rnd()})`;const z=.6+rnd()*1.4;x.fillRect(rnd()*S,rnd()*S,z,z)}return flakeC=c}
 function stepTilt(now){if(!metalOn&&!fjOn&&!glossOn&&!shiftOn&&!(lightOn&&(satOn||wgOn2))&&!isTileSurf())return;let tx=tilt.tx,ty=tilt.ty;if(!gyro&&!tilt.live&&!toldNoSensor&&(metalOn||fjOn)&&performance.now()>9000){toldNoSensor=1;toast('Tilt isn’t reaching Reach Lab here — drag to move the light, or open it in Safari/Chrome to use your phone’s motion')}
- const nx=tilt.x+(tx-tilt.x)*.16,ny=tilt.y+(ty-tilt.y)*.16;if(Math.abs(nx-tilt.x)+Math.abs(ny-tilt.y)>.0006){tilt.x=nx;tilt.y=ny;dirty=true}}
+ const nx=tilt.x+(tx-tilt.x)*.16,ny=tilt.y+(ty-tilt.y)*.16;if(Math.abs(nx-tilt.x)+Math.abs(ny-tilt.y)>.0006){tilt.x=nx;tilt.y=ny;dirty=true}
+ if(isTileSurf()){const tnx=tileTilt.x+(tileTilt.tx-tileTilt.x)*.18,tny=tileTilt.y+(tileTilt.ty-tileTilt.y)*.18;if(Math.abs(tnx-tileTilt.x)+Math.abs(tny-tileTilt.y)>.0006){tileTilt.x=tnx;tileTilt.y=tny;dirty=true}}}
 let fjCol='#a9b03c';
 /* Future Juice is dichroic: face-on it reads violet-blue; change the viewing angle and the whole tag flips to yellow-green */
 function drawFJ(x){if(!fjOn)return;need(shine);need(fjL);const t=Math.hypot(tilt.x,tilt.y),k=sm(clamp((t-.12)/.45));if(k<.02)return;const w=shine.c.width,h=shine.c.height,sx=shine.x;sx.save();sx.setTransform(1,0,0,1,0,0);sx.globalCompositeOperation='source-over';sx.globalAlpha=1;sx.clearRect(0,0,w,h);sx.drawImage(fjL.c,0,0);sx.globalCompositeOperation='source-in';
@@ -30,8 +38,13 @@ let shineDirty=true,shT={x:9,y:9,t:0};
 function buildShine(){const w=shC.width,h=shC.height,sx=shX,a=.62,ux=Math.cos(a),uy=Math.sin(a),L=w*ux+h*uy,c=L*(.5+tilt.x*.55+tilt.y*.3);
  const band=(half)=>{const g=sx.createLinearGradient(0,0,ux*L,uy*L),per=L*.42,sd=half*.55;for(let i=0;i<=60;i++){const pos=i/60*L;let a=0;for(let k=-3;k<=3;k++){const d=pos-(c+k*per);a=Math.max(a,Math.exp(-d*d/(2*sd*sd))*(k?.75:1))}g.addColorStop(i/60,`rgba(0,0,0,${Math.min(1,a+.08).toFixed(3)})`)}return g};
  sx.save();sx.setTransform(1,0,0,1,0,0);gX.setTransform(1,0,0,1,0,0);gX.globalCompositeOperation='source-over';gX.globalAlpha=1;gX.clearRect(0,0,w,h);
- /* broad sheen in the metal's own hue */
- sx.globalCompositeOperation='source-over';sx.globalAlpha=1;sx.clearRect(0,0,w,h);sx.drawImage(metal.c,0,0,w,h);sx.globalCompositeOperation='destination-in';sx.fillStyle=band(L*.14);sx.fillRect(0,0,w,h);
+ /* broad sheen, brightened toward white rather than left in the metal's own hue: a same-hue patch just drawn
+    brighter on a gold (or any warm-coloured) ink reads as "more of the base colour", not a highlight — it melts
+    into the base instead of catching the eye as a glint. Lightening it first keeps every metal's own warm/cool
+    cast (silver stays silvery, gold stays gold-ish) but gives it the tonal separation a highlight needs. */
+ sx.globalCompositeOperation='source-over';sx.globalAlpha=1;sx.clearRect(0,0,w,h);sx.drawImage(metal.c,0,0,w,h);
+ sx.globalCompositeOperation='source-atop';sx.fillStyle='rgba(255,255,255,.55)';sx.fillRect(0,0,w,h);
+ sx.globalCompositeOperation='destination-in';sx.fillStyle=band(L*.14);sx.fillRect(0,0,w,h);
  gX.globalCompositeOperation='lighter';gX.globalAlpha=.2;gX.drawImage(shC,0,0);
  /* tight specular streak */
  sx.globalCompositeOperation='source-over';sx.clearRect(0,0,w,h);sx.drawImage(metal.c,0,0,w,h);sx.globalCompositeOperation='source-in';sx.fillStyle='#fff';sx.fillRect(0,0,w,h);sx.globalCompositeOperation='destination-in';sx.fillStyle=band(L*.035);sx.fillRect(0,0,w,h);

@@ -58,6 +58,10 @@ function rlBusy(){try{
  if(drips.length||falls.length||bleedL.length||chromes.length||shifts.length||etches.length||spreads.length||blooms.length||wetQ.length||mist.length||liftQ.length||pickQ.length||pigQ.length)return true;
  if(typeof shelfLive==='function'&&shelfLive())return true;for(const k in WET)if(WET[k].active)return true;
  if(rlTiltLive()&&Math.abs(tilt.tx-tilt.x)+Math.abs(tilt.ty-tilt.y)>.005)return true;
+ /* unconditional, not gated by how much tilt has changed: a slow, gentle hold is a real motion too, and the
+    glazed glint should track it continuously rather than only catching up in bursts when something else
+    (a tap, a pen change) happens to force a frame */
+ if(isTileSurf())return true;
  return false}catch(_){return true}}
 function rlSchedule(now){
  rlRaf=0;
@@ -67,7 +71,7 @@ function rlSchedule(now){
  else rlRaf=requestAnimationFrame(frame)}
 function rlWake(){if(!rlSleeping)return;rlSleeping=false;rlStill=performance.now();if(rlTO){clearTimeout(rlTO);rlTO=0;if(!rlRaf)rlRaf=requestAnimationFrame(frame)}}
 for(const ev of ['pointerdown','pointermove','keydown','input','click','wheel'])document.addEventListener(ev,rlWake,{capture:true,passive:true});
-for(const ev of ['deviceorientation','devicemotion'])addEventListener(ev,()=>{if(rlSleeping&&rlTiltLive()&&Math.abs(tilt.tx-tilt.x)+Math.abs(tilt.ty-tilt.y)>.005)rlWake()},{passive:true});
+for(const ev of ['deviceorientation','devicemotion'])addEventListener(ev,()=>{if(rlSleeping&&(isTileSurf()||(rlTiltLive()&&Math.abs(tilt.tx-tilt.x)+Math.abs(tilt.ty-tilt.y)>.005)))rlWake()},{passive:true});
 addEventListener('resize',rlWake);document.addEventListener('visibilitychange',()=>{if(!document.hidden)rlWake()});
 /* LIGHT & REFLECTIONS (preview): the wall sits in a street. Smooth walls mirror a soft street scene — bright sky and windows,
    dark buildings — which slides as you tilt the phone. Glossy/thick paint and chrome catch the bright parts as sharp highlights.

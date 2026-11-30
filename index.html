@@ -254,7 +254,7 @@ body.rlNoPen #status{display:none}
   <div style="margin:-4px 0 10px"><label class="lbl" for="traceA">Guide strength — <span id="traceAV">35%</span></label><input type="range" id="traceA" min="5" max="80" value="35" style="width:100%" disabled></div>
   <span class="lbl sg">Share &amp; app</span><div class="row"><button class="btn pri" id="playBtn">Replay tag</button><button class="btn pri" id="playRecShareBtn">Record video</button><button class="btn" id="wallShare">Share wall</button><button class="btn" id="fsBtn">Full screen</button><button class="btn" id="dlApp" hidden>Download app (HTML)</button><button class="btn" id="snd" aria-pressed="true">Sound on</button><button class="btn" id="brewSave">Back up brews</button><button class="btn" id="brewLoad">Load brews</button><input type="file" id="brewFile" accept="application/json,.json" hidden><button class="btn" id="tagSave">Save tag recording</button><button class="btn" id="tagLoad">Play a tag recording</button><input type="file" id="tagFile" accept="application/json,.json" hidden><button class="btn" id="coachBtn">Quick start</button><button class="btn" id="getAppBtn">Get the app</button></div>
   <div id="tipsBox"><div class="row" style="justify-content:space-between;align-items:center"><span class="lbl">Tips <span style="opacity:.6;text-transform:none">· red dot = new</span></span><button class="btn" id="tipsClear">Clear</button></div><ol id="tipsList" class="small" style="margin:0 0 12px;padding-left:20px;max-height:180px;overflow:auto;line-height:1.45"><li style="opacity:.6">Tips from your drawing show up here.</li></ol></div>
-  <div class="small" id="buildTag" style="width:100%;text-align:center;opacity:.6;margin-top:6px">Version 7.99.37 · 30 Nov · paused drips now dry into varied, lopsided bulbs instead of the same round teardrop stamped over and over</div>
+  <div class="small" id="buildTag" style="width:100%;text-align:center;opacity:.6;margin-top:6px">Version 7.99.39 · 30 Nov · paused drips now dry into varied, lopsided bulbs instead of the same round teardrop stamped over and over; metallic ink's glint (and the overloaded-pigment "bronzing" sheen) is now brightened/hue-shifted instead of staying in the ink's own colour, so gold and other warm metals actually catch a highlight instead of just looking like more gold</div>
   <p class="small">A simulation built on published fluid physics — thin-film flow, contact-line pinning, capillary and gravity spreading, drying — worked in real units and checked against real drip footage. Pens are modelled on real ones, dry times are sped up, and surface values are estimates rather than lab measurements.</p>
  </section>
 
@@ -402,17 +402,18 @@ const SURF=[
       used elsewhere for things like rough concrete bumps. That old near-zero value was rejecting ink
       almost entirely (inkPat() skips depositing colour below a per-stroke height threshold), which is
       why painted letters showed clean, unpainted grout lines cutting through solid colour. */
-   if(onJoint){const lit=fu<gw||fv<gw,b=(lit?146:120)-42*dirt;return[.42-.08*dirt,b+4*dirt,b-7-9*dirt,b-15-15*dirt]}
-   const shade=n(N,N,u,v),fine=n(96,96,u,v),rtint=9*dirt+7*bleed,
+   if(onJoint){const lit=fu<gw||fv<gw,b=(lit?146:120)-42*dirt;/* grimy grout reads as dirty/mildewed (a flat, slightly cool dark grey), not warm amber — kept well clear of golds and
+      other warm ink colours so a gold or brass drip doesn't melt into a similarly-toned "rust" stain */return[.42-.08*dirt,b-2*dirt,b-4-6*dirt,b-5-7*dirt]}
+   const shade=n(N,N,u,v),fine=n(96,96,u,v),rtint=9*dirt+7*bleed,/* kept close to neutral grey rather than warm amber, for the same reason as the grout above */
     b=214+14*shade+5*fine-(36*dirt+20*bleed)-16*innerShadow-6*sunk;
-   return[.5+.16*fine-.3*dirt-.1*sunk,b+rtint*.35,b-2-6*innerShadow,b-6-rtint-10*innerShadow]},
+   return[.5+.16*fine-.3*dirt-.1*sunk,b+rtint*.12,b-2-6*innerShadow,b-4-rtint*.4-10*innerShadow]},
   scene(x,X,Y,W,H){let r=19;const Q=()=>(r=(Math.imul(r,1103515245)+12345)>>>0)/4294967296;x.save();
    const g=x.createLinearGradient(X,Y,X,Y+H);g.addColorStop(0,'rgba(255,255,252,.14)');g.addColorStop(.4,'rgba(255,255,252,.02)');g.addColorStop(1,'rgba(0,0,0,.1)');x.fillStyle=g;x.fillRect(X,Y,W,H);
    /* broader grime/water-stain blotches, rust-brown, multiplied in so they read as dirt sitting
       on the glaze rather than a flat colour change. the glossy streaks themselves are a tilt-reactive
       overlay (see buildTileGloss/compose), not drawn here. */
    x.globalCompositeOperation='multiply';for(let i=0;i<7;i++){const cx=X+Q()*W,cy=Y+Q()*H,rr=Math.min(W,H)*(.08+Q()*.16),rg=x.createRadialGradient(cx,cy,0,cx,cy,rr);
-    rg.addColorStop(0,`rgba(168,146,118,${.1+Q()*.12})`);rg.addColorStop(1,'rgba(168,146,118,0)');x.fillStyle=rg;x.fillRect(cx-rr,cy-rr,2*rr,2*rr)}
+    rg.addColorStop(0,`rgba(152,146,134,${.1+Q()*.12})`);rg.addColorStop(1,'rgba(152,146,134,0)');x.fillStyle=rg;x.fillRect(cx-rr,cy-rr,2*rr,2*rr)}
    x.globalCompositeOperation='source-over';
    x.restore()}},
  {id:'stairs',name:'Subway stairwell',absorb:.06,rough:.28,repel:.15,flex:0,gx:1,
@@ -439,25 +440,24 @@ function tileJointMaskC(s){if(s.jointC)return s.jointC;const N=s.tileN||5,cell=T
  return s.jointC=c}
 let _tgCv=null,_tgTilt=[9,9],_tgPat=null;
 function tileGlossPattern(s){const N=s.tileN||5,cell=TS/N,
-  changed=!_tgPat||Math.abs((tilt.x||0)-_tgTilt[0])+Math.abs((tilt.y||0)-_tgTilt[1])>.004;
+  changed=!_tgPat||Math.abs((tileTilt.x||0)-_tgTilt[0])+Math.abs((tileTilt.y||0)-_tgTilt[1])>.004;
  if(!changed)return _tgPat;
- _tgTilt=[tilt.x||0,tilt.y||0];
+ _tgTilt=[tileTilt.x||0,tileTilt.y||0];
  if(!_tgCv){_tgCv=document.createElement('canvas');_tgCv.width=_tgCv.height=TS}
  const x=_tgCv.getContext('2d');x.clearRect(0,0,TS,TS);
  for(let tj=0;tj<N;tj++)for(let ti=0;ti<N;ti++){
-  const{gloss,streakW,aF}=tileHash3(ti,tj);if(gloss<.12)continue;
-  /* the streak slides back and forth along its own fixed axis as the phone tilts, like a window's
-     reflection sliding across real glaze — not a different tile lighting up, the same one sliding */
-  const dx=aF,dy=(1-aF)*1.3,dl=Math.hypot(dx,dy)||1,ux=dx/dl,uy=dy/dl,centerDiag=(dx+dy)*.5,
-   pos=centerDiag+((tilt.x||0)*ux+(tilt.y||0)*uy)*1.1,pxPerDiag=cell/dl,
-   peakPx=(pos-centerDiag)*pxPerDiag,half=Math.max(2,streakW*2*pxPerDiag),
-   cx=ti*cell+cell*.5+ux*peakPx,cy=tj*cell+cell*.5+uy*peakPx,
-   ax=cx-ux*half,ay=cy-uy*half,bx=cx+ux*half,by=cy+uy*half;
+  const{gloss,streakW,aF}=tileHash3(ti,tj);if(gloss<.1)continue;
+  /* reference photos of real glazed tile show a broad, soft wash of sheen across the face — not a thin
+     glinting line — that slides a little within the tile and holds wherever you tilt to (tileTilt, not the
+     chrome-ink tilt, which keeps re-centring to whatever angle you're currently holding) */
+  const dx=(aF-.5)*2,dy=(.5-aF)*2*1.2,
+   px=cell*.5+dx*cell*.2+(tileTilt.x||0)*cell*.62,py=cell*.5+dy*cell*.2+(tileTilt.y||0)*cell*.62,
+   rx=cell*(.58+streakW*.55),ry=rx*(.64+aF*.3),peak=Math.min(.8,gloss*.95);
   x.save();x.beginPath();x.rect(ti*cell,tj*cell,cell,cell);x.clip();
-  const lg=x.createLinearGradient(ax,ay,bx,by),peak=Math.min(1,gloss*1.1);
-  lg.addColorStop(0,'rgba(255,255,255,0)');lg.addColorStop(.42,'rgba(255,255,255,0)');
-  lg.addColorStop(.5,`rgba(255,255,255,${peak})`);lg.addColorStop(.58,'rgba(255,255,255,0)');lg.addColorStop(1,'rgba(255,255,255,0)');
-  x.fillStyle=lg;x.fillRect(ti*cell,tj*cell,cell,cell);x.restore()}
+  x.translate(ti*cell+px,tj*cell+py);x.scale(1,ry/rx);
+  const rg=x.createRadialGradient(0,0,0,0,0,rx);
+  rg.addColorStop(0,`rgba(255,255,255,${peak})`);rg.addColorStop(.55,`rgba(255,255,255,${peak*.4})`);rg.addColorStop(1,'rgba(255,255,255,0)');
+  x.fillStyle=rg;x.beginPath();x.arc(0,0,rx,0,TAU);x.fill();x.restore()}
  _tgPat=dctx.createPattern(_tgCv,'repeat');_tgPat.setTransform(new DOMMatrix([1/dpr,0,0,1/dpr,0,0]));return _tgPat}
 function drawTileWallFX(x){if(!bands||!bands.length)return;let any=false;
  for(const b of bands){const s=b.s;if(!s||(s.id!=='tile'&&s.base!=='tile'))continue;any=true;
@@ -1851,10 +1851,20 @@ function buffAt(a,b){
  /* staining dyes hold their dark core on the early passes: ghost (stain) and hold (bite) resist the lift, easy-lift inks still wipe clean */
  const early=clamp((2.6-layerN)/1.6,0,1),resist=bm?clamp(1-(bm.ghost*.45+bm.hold*.35)*early,.25,1):1;
  let lift=clamp(baseLift*passCurve*resist*(.86+.30*pSq)*(1-.42*skate),0,.88);if(!isFinite(lift))lift=.3;
+ let idmSrc=null;
  if(lift>0){
   const T=tcan(D,'ragB'),tx=T.x;
   tx.globalCompositeOperation='copy';tx.drawImage(bg.c,X0,Y0,D,D,0,0,D,D);
   tx.globalCompositeOperation='destination-in';tx.drawImage(M.c,0,0);tx.globalCompositeOperation='source-over';
+  if(s.id==='tile'||s.base==='tile'){
+   /* a rag wipes the glazed face clean but can't fully reach into a recessed grout line: ink lifts there
+      much more slowly, so repeated buffing leaves the joints visibly dirtier than the tile faces around them */
+   const gg=tcan(D,'ragGG'),gx=gg.x;gx.setTransform(dpr,0,0,dpr,-X0,-Y0);
+   const gp=gx.createPattern(tileJointMaskC(s),'repeat');gp.setTransform(new DOMMatrix([1/dpr,0,0,1/dpr,0,0]));
+   gx.fillStyle=gp;gx.fillRect(X0/dpr-4,Y0/dpr-4,D/dpr+8,D/dpr+8);gx.setTransform(1,0,0,1,0,0);
+   tx.globalCompositeOperation='destination-out';tx.globalAlpha=.72;tx.drawImage(gg.c,0,0);tx.globalAlpha=1;tx.globalCompositeOperation='source-over';
+   const M2=tcan(D,'ragM2'),mx2=M2.x;mx2.globalCompositeOperation='copy';mx2.drawImage(M.c,0,0);mx2.globalCompositeOperation='destination-out';mx2.globalAlpha=.72;mx2.drawImage(gg.c,0,0);mx2.globalAlpha=1;mx2.globalCompositeOperation='source-over';idmSrc=M2.c;
+  }
   band(baked.x,'source-over',lift,T.c);
   /* pass 1: keep strokes deep, rich chromatic colour; later passes: lighten into a clean pale shade of the ink */
   const tintSrc=hitCol||pad.col;
@@ -1869,7 +1879,7 @@ function buffAt(a,b){
    tx2.globalCompositeOperation='source-over';
    band(baked.x,s.id==='plastic'?'source-over':'multiply',clamp(.26+.30*firstK,.14,.56),TC2.c);
   }
-  band(idm.x,'destination-out',Math.min(.72,lift*(firstK>.2?.78:1.12)));
+  band(idm.x,'destination-out',Math.min(.72,lift*(firstK>.2?.78:1.12)),idmSrc);
  }
 
  /* 2. LAYERED GHOST EVOLUTION: early buff passes drive/soften dissolved dye into the ghost; later passes gradually erode & shift it */
@@ -3003,8 +3013,12 @@ function texPass(s,ink){if(demo||!stroke)return;const pr=pen.props&&pen.props.te
  const layer=(fn,t0,dur)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d'),im=g.createImageData(w,h),d=im.data;let any=false;for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x,r=fn(i,x,y);if(r&&r[3]>.004){const q=i*4;d[q]=r[0];d[q+1]=r[1];d[q+2]=r[2];d[q+3]=Math.round(255*Math.min(1,r[3]));any=true}}if(!any){freeC(c);return null}g.putImageData(im,0,0);bleedL.push({sid:stroke,c,x:X,y:Y,t0,dur,a:1,tex:1});return c};
  const pts=stroke.pts||[],polyOff=(g,off)=>{g.beginPath();for(let i=0;i+1<pts.length;i+=2){const j=Math.max(0,i-2),k=Math.min(pts.length-2,i+2),dx=pts[k]-pts[j],dy=pts[k+1]-pts[j+1],L=Math.hypot(dx,dy)||1,x=(pts[i]-dx/L*0-dy/L*off)*P-X,y=(pts[i+1]+dx/L*off)*P-Y;i?g.lineTo(x,y):g.moveTo(x,y)}};
  const pathLayer=(draw,t0,dur,blur)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.lineCap='round';g.lineJoin='round';if(blur){try{g.filter=`blur(${blur}px)`}catch(_){}}draw(g);g.filter='none';const mk=document.createElement('canvas');mk.width=w;mk.height=h;const mg=mk.getContext('2d'),mi=mg.createImageData(w,h);for(let i=0;i<N;i++)mi.data[i*4+3]=Md[i*4+3];mg.putImageData(mi,0,0);g.globalCompositeOperation='destination-in';g.drawImage(mk,0,0);freeC(mk);bleedL.push({sid:stroke,c,x:X,y:Y,t0,dur,a:1,tex:1})};
- /* BRONZING: an overloaded dye dries with a metallic green-gold sheen where it sits thickest */
- if(T.bronze){const bz=lum(ic)<.25?[132,128,62]:[Math.min(255,ic[0]*.5+110),Math.min(255,ic[1]*.5+100),Math.min(255,ic[2]*.3+40)];layer((i,x,y)=>{if(m[i]<.3)return null;const core=sm(clamp((bl[i]-.7)/.25)),pt=sm(clamp((nz(x,y,26*P)-.38)/.3)),fine=.75+.5*ageHash((x+X)>>1,(y+Y)>>1);return[bz[0],bz[1],bz[2],T.bronze*.7*core*pt*fine*m[i]]},now+dry*.8,dry*2.2)}
+ /* BRONZING: an overloaded dye dries with a metallic green-gold sheen where it sits thickest. The old formula
+    leaned the sheen toward warm amber/gold regardless of the ink's own colour, so a gold or brass ink bronzed
+    into a near-identical gold — the "overloaded" highlight disappeared into the base instead of reading as a
+    sheen. Weighting green higher than red keeps the sheen a true green-gold/olive instead of a second gold,
+    so it stays visible as a highlight on any base colour, gold included. */
+ if(T.bronze){const bz=lum(ic)<.25?[132,128,62]:[Math.min(255,ic[0]*.35+90),Math.min(255,ic[1]*.45+105),Math.min(255,ic[2]*.25+50)];layer((i,x,y)=>{if(m[i]<.3)return null;const core=sm(clamp((bl[i]-.7)/.25)),pt=sm(clamp((nz(x,y,26*P)-.38)/.3)),fine=.75+.5*ageHash((x+X)>>1,(y+Y)>>1);return[bz[0],bz[1],bz[2],T.bronze*.7*core*pt*fine*m[i]]},now+dry*.8,dry*2.2)}
  /* PIGMENT FLOATING: a strong pigment in white separates and rides up in streaks */
  if(T.float&&pts.length>4){const fc=T.float;pathLayer(g=>{g.lineWidth=Rc*.32*P;g.globalAlpha=.42;g.strokeStyle=fc;for(const o of [-.45,.05,.5]){polyOff(g,o*Rc*(.8+Math.random()*.4));g.stroke()}g.globalAlpha=1},now+300,dry*1.5,1.6*P)}
  /* PINE ROSIN: a glassy amber varnish, brightest along the upper edge */
@@ -3305,6 +3319,10 @@ function rlBusy(){try{
  if(drips.length||falls.length||bleedL.length||chromes.length||shifts.length||etches.length||spreads.length||blooms.length||wetQ.length||mist.length||liftQ.length||pickQ.length||pigQ.length)return true;
  if(typeof shelfLive==='function'&&shelfLive())return true;for(const k in WET)if(WET[k].active)return true;
  if(rlTiltLive()&&Math.abs(tilt.tx-tilt.x)+Math.abs(tilt.ty-tilt.y)>.005)return true;
+ /* unconditional, not gated by how much tilt has changed: a slow, gentle hold is a real motion too, and the
+    glazed glint should track it continuously rather than only catching up in bursts when something else
+    (a tap, a pen change) happens to force a frame */
+ if(isTileSurf())return true;
  return false}catch(_){return true}}
 function rlSchedule(now){
  rlRaf=0;
@@ -3314,7 +3332,7 @@ function rlSchedule(now){
  else rlRaf=requestAnimationFrame(frame)}
 function rlWake(){if(!rlSleeping)return;rlSleeping=false;rlStill=performance.now();if(rlTO){clearTimeout(rlTO);rlTO=0;if(!rlRaf)rlRaf=requestAnimationFrame(frame)}}
 for(const ev of ['pointerdown','pointermove','keydown','input','click','wheel'])document.addEventListener(ev,rlWake,{capture:true,passive:true});
-for(const ev of ['deviceorientation','devicemotion'])addEventListener(ev,()=>{if(rlSleeping&&rlTiltLive()&&Math.abs(tilt.tx-tilt.x)+Math.abs(tilt.ty-tilt.y)>.005)rlWake()},{passive:true});
+for(const ev of ['deviceorientation','devicemotion'])addEventListener(ev,()=>{if(rlSleeping&&(isTileSurf()||(rlTiltLive()&&Math.abs(tilt.tx-tilt.x)+Math.abs(tilt.ty-tilt.y)>.005)))rlWake()},{passive:true});
 addEventListener('resize',rlWake);document.addEventListener('visibilitychange',()=>{if(!document.hidden)rlWake()});
 /* LIGHT & REFLECTIONS (preview): the wall sits in a street. Smooth walls mirror a soft street scene — bright sky and windows,
    dark buildings — which slides as you tilt the phone. Glossy/thick paint and chrome catch the bright parts as sharp highlights.
@@ -3850,23 +3868,31 @@ function tideLine(p){const sc=p.sc||1,r=Math.sqrt(4*p.D*p.T),x=p.c.getContext('2
 /* ---------- metallic shine: silver / gold / chrome catch a light that moves with the phone ---------- */
 const METAL={'#b9bdc2':'silver','#c4c8cc':'silver','#c9a24a':'gold','#a3a8ad':'silver'};
 let metalOn=false;const tilt={x:0,y:0,tx:0,ty:0};let gyro=false,gyroAsked=false,flakeC=null;
+/* the glazed tile glint wants a true mirror, not the chrome-ink light: chrome's tilt (above) is zeroed to
+   whatever angle you're CURRENTLY holding every few seconds (oriB.g+=...*.008), so a phone held at a steady
+   tilt slowly reads as "flat" again — right for ignoring a resting hand angle, wrong for a glaze that should
+   hold its glint wherever you tilt to. tileTilt is zeroed once, at the very first reading, and never re-centres. */
+const tileOriB={g:null,b:null},tileTilt={x:0,y:0,tx:0,ty:0};
 function cloneC(c){const k=document.createElement('canvas');k.width=c.width;k.height=c.height;k.getContext('2d').drawImage(c,0,0);return k}
 function putMetal(c){shineDirty=true;if(!c&&!metal.c.width)return;if(c)need(metal);const x=metal.x;x.save();x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,metal.c.width,metal.c.height);if(c)x.drawImage(c,0,0);x.restore();metalOn=!!c;dirty=true}
-const oriB={g:null,b:null};addEventListener('orientationchange',()=>{oriB.g=null;motB.x=null;grav.live=false;gCal.k=-1});try{screen.orientation&&screen.orientation.addEventListener('change',()=>{oriB.g=null;motB.x=null;grav.live=false;gCal.k=-1})}catch(e){}addEventListener('deviceorientation',e=>{if(e.gamma==null&&e.beta==null)return;gyro=true;sensorAt=performance.now();const g=e.gamma||0,b=e.beta||0;if(oriB.g===null){oriB.g=g;oriB.b=b}oriB.g+=(g-oriB.g)*.008;oriB.b+=(b-oriB.b)*.008;{const r=scrRot((g-oriB.g)/18,(b-oriB.b)/18);tilt.tx=Math.max(-1.5,Math.min(1.5,r.x));tilt.ty=Math.max(-1.5,Math.min(1.5,r.y))}});
+const oriB={g:null,b:null};addEventListener('orientationchange',()=>{oriB.g=null;motB.x=null;tileOriB.g=null;grav.live=false;gCal.k=-1});try{screen.orientation&&screen.orientation.addEventListener('change',()=>{oriB.g=null;motB.x=null;tileOriB.g=null;grav.live=false;gCal.k=-1})}catch(e){}addEventListener('deviceorientation',e=>{if(e.gamma==null&&e.beta==null)return;gyro=true;sensorAt=performance.now();const g=e.gamma||0,b=e.beta||0;if(oriB.g===null){oriB.g=g;oriB.b=b}oriB.g+=(g-oriB.g)*.008;oriB.b+=(b-oriB.b)*.008;{const r=scrRot((g-oriB.g)/18,(b-oriB.b)/18);tilt.tx=Math.max(-1.5,Math.min(1.5,r.x));tilt.ty=Math.max(-1.5,Math.min(1.5,r.y))}
+ if(tileOriB.g===null){tileOriB.g=g;tileOriB.b=b}{const r=scrRot((g-tileOriB.g)/18,(b-tileOriB.b)/18);tileTilt.tx=Math.max(-1.5,Math.min(1.5,r.x));tileTilt.ty=Math.max(-1.5,Math.min(1.5,r.y))}});
 let motionOK=false,sensorAt=0,toldNoSensor=0;
 function askGyro(){if(motionOK)return;try{const D=window.DeviceOrientationEvent,M=window.DeviceMotionEvent;
  if(D&&typeof D.requestPermission==='function')D.requestPermission().then(r=>{if(r==='granted')motionOK=true}).catch(()=>{});
  if(M&&typeof M.requestPermission==='function')M.requestPermission().then(r=>{if(r==='granted')motionOK=true}).catch(()=>{});
  else if(!(D&&typeof D.requestPermission==='function'))motionOK=true}catch(_){}}
 for(const ev of ['click','touchend'])addEventListener(ev,askGyro,{capture:true,passive:true});
-const motB={x:null,y:null};addEventListener('devicemotion',e=>{const a=e.accelerationIncludingGravity;if(!a||a.x==null)return;sensorAt=performance.now();if(gyro)return;
+const motB={x:null,y:null},tileMotB={x:null,y:null};addEventListener('devicemotion',e=>{const a=e.accelerationIncludingGravity;if(!a||a.x==null)return;sensorAt=performance.now();if(gyro)return;
  const gx=a.x/9.81*90,gy=a.y/9.81*90;if(motB.x===null){motB.x=gx;motB.y=gy}motB.x+=(gx-motB.x)*.008;motB.y+=(gy-motB.y)*.008;
- {const r=scrRot(-(gx-motB.x)/18,(gy-motB.y)/18);tilt.tx=Math.max(-1.5,Math.min(1.5,r.x));tilt.ty=Math.max(-1.5,Math.min(1.5,r.y))}tilt.live=true});
+ {const r=scrRot(-(gx-motB.x)/18,(gy-motB.y)/18);tilt.tx=Math.max(-1.5,Math.min(1.5,r.x));tilt.ty=Math.max(-1.5,Math.min(1.5,r.y))}tilt.live=true;
+ if(tileMotB.x===null){tileMotB.x=gx;tileMotB.y=gy}{const r=scrRot(-(gx-tileMotB.x)/18,(gy-tileMotB.y)/18);tileTilt.tx=Math.max(-1.5,Math.min(1.5,r.x));tileTilt.ty=Math.max(-1.5,Math.min(1.5,r.y))}});
 addEventListener('pointermove',e=>{if(gyro||tilt.live||down)return;/* the light holds still while you're writing: no shine rebuilds mid-stroke */tilt.tx=(e.clientX/innerWidth-.5)*1.6;tilt.ty=(e.clientY/innerHeight-.5)*1.2},{passive:true});
 function flakes(){if(flakeC)return flakeC;const S=96,c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d');let r=987654321;const rnd=()=>(r=(Math.imul(r,1103515245)+12345)>>>0)/4294967296;
  for(let i=0;i<260;i++){x.fillStyle=`rgba(255,255,255,${.25+.75*rnd()})`;const z=.6+rnd()*1.4;x.fillRect(rnd()*S,rnd()*S,z,z)}return flakeC=c}
 function stepTilt(now){if(!metalOn&&!fjOn&&!glossOn&&!shiftOn&&!(lightOn&&(satOn||wgOn2))&&!isTileSurf())return;let tx=tilt.tx,ty=tilt.ty;if(!gyro&&!tilt.live&&!toldNoSensor&&(metalOn||fjOn)&&performance.now()>9000){toldNoSensor=1;toast('Tilt isn’t reaching Reach Lab here — drag to move the light, or open it in Safari/Chrome to use your phone’s motion')}
- const nx=tilt.x+(tx-tilt.x)*.16,ny=tilt.y+(ty-tilt.y)*.16;if(Math.abs(nx-tilt.x)+Math.abs(ny-tilt.y)>.0006){tilt.x=nx;tilt.y=ny;dirty=true}}
+ const nx=tilt.x+(tx-tilt.x)*.16,ny=tilt.y+(ty-tilt.y)*.16;if(Math.abs(nx-tilt.x)+Math.abs(ny-tilt.y)>.0006){tilt.x=nx;tilt.y=ny;dirty=true}
+ if(isTileSurf()){const tnx=tileTilt.x+(tileTilt.tx-tileTilt.x)*.18,tny=tileTilt.y+(tileTilt.ty-tileTilt.y)*.18;if(Math.abs(tnx-tileTilt.x)+Math.abs(tny-tileTilt.y)>.0006){tileTilt.x=tnx;tileTilt.y=tny;dirty=true}}}
 let fjCol='#a9b03c';
 /* Future Juice is dichroic: face-on it reads violet-blue; change the viewing angle and the whole tag flips to yellow-green */
 function drawFJ(x){if(!fjOn)return;need(shine);need(fjL);const t=Math.hypot(tilt.x,tilt.y),k=sm(clamp((t-.12)/.45));if(k<.02)return;const w=shine.c.width,h=shine.c.height,sx=shine.x;sx.save();sx.setTransform(1,0,0,1,0,0);sx.globalCompositeOperation='source-over';sx.globalAlpha=1;sx.clearRect(0,0,w,h);sx.drawImage(fjL.c,0,0);sx.globalCompositeOperation='source-in';
@@ -3879,8 +3905,13 @@ let shineDirty=true,shT={x:9,y:9,t:0};
 function buildShine(){const w=shC.width,h=shC.height,sx=shX,a=.62,ux=Math.cos(a),uy=Math.sin(a),L=w*ux+h*uy,c=L*(.5+tilt.x*.55+tilt.y*.3);
  const band=(half)=>{const g=sx.createLinearGradient(0,0,ux*L,uy*L),per=L*.42,sd=half*.55;for(let i=0;i<=60;i++){const pos=i/60*L;let a=0;for(let k=-3;k<=3;k++){const d=pos-(c+k*per);a=Math.max(a,Math.exp(-d*d/(2*sd*sd))*(k?.75:1))}g.addColorStop(i/60,`rgba(0,0,0,${Math.min(1,a+.08).toFixed(3)})`)}return g};
  sx.save();sx.setTransform(1,0,0,1,0,0);gX.setTransform(1,0,0,1,0,0);gX.globalCompositeOperation='source-over';gX.globalAlpha=1;gX.clearRect(0,0,w,h);
- /* broad sheen in the metal's own hue */
- sx.globalCompositeOperation='source-over';sx.globalAlpha=1;sx.clearRect(0,0,w,h);sx.drawImage(metal.c,0,0,w,h);sx.globalCompositeOperation='destination-in';sx.fillStyle=band(L*.14);sx.fillRect(0,0,w,h);
+ /* broad sheen, brightened toward white rather than left in the metal's own hue: a same-hue patch just drawn
+    brighter on a gold (or any warm-coloured) ink reads as "more of the base colour", not a highlight — it melts
+    into the base instead of catching the eye as a glint. Lightening it first keeps every metal's own warm/cool
+    cast (silver stays silvery, gold stays gold-ish) but gives it the tonal separation a highlight needs. */
+ sx.globalCompositeOperation='source-over';sx.globalAlpha=1;sx.clearRect(0,0,w,h);sx.drawImage(metal.c,0,0,w,h);
+ sx.globalCompositeOperation='source-atop';sx.fillStyle='rgba(255,255,255,.55)';sx.fillRect(0,0,w,h);
+ sx.globalCompositeOperation='destination-in';sx.fillStyle=band(L*.14);sx.fillRect(0,0,w,h);
  gX.globalCompositeOperation='lighter';gX.globalAlpha=.2;gX.drawImage(shC,0,0);
  /* tight specular streak */
  sx.globalCompositeOperation='source-over';sx.clearRect(0,0,w,h);sx.drawImage(metal.c,0,0,w,h);sx.globalCompositeOperation='source-in';sx.fillStyle='#fff';sx.fillRect(0,0,w,h);sx.globalCompositeOperation='destination-in';sx.fillStyle=band(L*.035);sx.fillRect(0,0,w,h);
