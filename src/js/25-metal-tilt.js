@@ -67,9 +67,9 @@ function buildShine(){const w=shC.width,h=shC.height,sx=shX,a=.62,ux=Math.cos(a)
   if(!specC){const S=170,c=document.createElement('canvas');c.width=c.height=S;const q=c.getContext('2d');let r=424242;const rnd=()=>(r=(Math.imul(r,1103515245)+12345)>>>0)/4294967296;
    /* oil-based chrome dries as a crystalline, sugar-frosted crust rather than a smooth mirror: pack in far more glints at
       every size, most tiny and near-white, a few with a faint cool-blue or warm-silver cast like frost catching different light */
-   for(let i=0;i<90;i++){const x=rnd()*S,y=rnd()*S,rr=.6+rnd()*rnd()*2.9,warm=rnd()<.5,tint=warm?'255,250,240':'235,245,255';q.fillStyle=`rgba(${tint},${.4+rnd()*.5})`;q.beginPath();q.arc(x,y,rr,0,6.283);q.fill();if(rr>1.4){q.strokeStyle=`rgba(${tint},.75)`;q.lineWidth=.6;q.beginPath();q.arc(x-rr*.25,y-rr*.25,rr*.55,3.4,4.9);q.stroke()}}
-   for(let i=0;i<620;i++){q.fillStyle=`rgba(255,255,255,${.16+rnd()*.34})`;q.fillRect(rnd()*S,rnd()*S,.6+rnd()*.5,.6+rnd()*.5)}
-   for(let i=0;i<70;i++){const x=rnd()*S,y=rnd()*S;q.fillStyle=`rgba(255,255,255,${.75+rnd()*.25})`;q.fillRect(x,y,.55,.55)}specC=c}
+   for(let i=0;i<48;i++){const x=rnd()*S,y=rnd()*S,rr=.5+rnd()*rnd()*1.7,warm=rnd()<.5,tint=warm?'255,250,240':'235,245,255';q.fillStyle=`rgba(${tint},${.35+rnd()*.45})`;q.beginPath();q.arc(x,y,rr,0,6.283);q.fill();if(rr>1.3){q.strokeStyle=`rgba(${tint},.65)`;q.lineWidth=.55;q.beginPath();q.arc(x-rr*.25,y-rr*.25,rr*.55,3.4,4.9);q.stroke()}}
+   for(let i=0;i<340;i++){q.fillStyle=`rgba(255,255,255,${.14+rnd()*.3})`;q.fillRect(rnd()*S,rnd()*S,.5+rnd()*.4,.5+rnd()*.4)}
+   for(let i=0;i<32;i++){const x=rnd()*S,y=rnd()*S;q.fillStyle=`rgba(255,255,255,${.7+rnd()*.25})`;q.fillRect(x,y,.5,.5)}specC=c}
   sx.globalCompositeOperation='source-over';sx.clearRect(0,0,w,h);sx.drawImage(metal.c,0,0,w,h);sx.globalCompositeOperation='destination-in';sx.save();sx.translate(tilt.x*9,tilt.y*9);sx.fillStyle=sx.createPattern(specC,'repeat');sx.fillRect(-60,-60,w+120,h+120);sx.restore();sx.globalCompositeOperation='destination-in';sx.drawImage(shC2,0,0);sx.drawImage(shC2,0,0);
   gX.globalAlpha=.85;gX.drawImage(shC,0,0);gX.globalAlpha=1}
  sx.restore()}
