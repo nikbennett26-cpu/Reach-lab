@@ -254,7 +254,7 @@ body.rlNoPen #status{display:none}
   <div style="margin:-4px 0 10px"><label class="lbl" for="traceA">Guide strength — <span id="traceAV">35%</span></label><input type="range" id="traceA" min="5" max="80" value="35" style="width:100%" disabled></div>
   <span class="lbl sg">Share &amp; app</span><div class="row"><button class="btn pri" id="playBtn">Replay tag</button><button class="btn pri" id="playRecShareBtn">Record video</button><button class="btn" id="wallShare">Share wall</button><button class="btn" id="fsBtn">Full screen</button><button class="btn" id="dlApp" hidden>Download app (HTML)</button><button class="btn" id="snd" aria-pressed="true">Sound on</button><button class="btn" id="brewSave">Back up brews</button><button class="btn" id="brewLoad">Load brews</button><input type="file" id="brewFile" accept="application/json,.json" hidden><button class="btn" id="tagSave">Save tag recording</button><button class="btn" id="tagLoad">Play a tag recording</button><input type="file" id="tagFile" accept="application/json,.json" hidden><button class="btn" id="coachBtn">Quick start</button><button class="btn" id="getAppBtn">Get the app</button></div>
   <div id="tipsBox"><div class="row" style="justify-content:space-between;align-items:center"><span class="lbl">Tips <span style="opacity:.6;text-transform:none">· red dot = new</span></span><button class="btn" id="tipsClear">Clear</button></div><ol id="tipsList" class="small" style="margin:0 0 12px;padding-left:20px;max-height:180px;overflow:auto;line-height:1.45"><li style="opacity:.6">Tips from your drawing show up here.</li></ol></div>
-  <div class="small" id="buildTag" style="width:100%;text-align:center;opacity:.6;margin-top:6px">Version 7.99.23 · 30 Nov · reverted the ink-optics pass (IOR Fresnel/Beer-Lambert/SSS/drying gloss) and the Fluid paint mode removal</div>
+  <div class="small" id="buildTag" style="width:100%;text-align:center;opacity:.6;margin-top:6px">Version 7.99.30 · 30 Nov · added a Bathroom tile wall — square ceramic tile with grout joints that drips actually catch and bead on as they cross</div>
   <p class="small">A simulation built on published fluid physics — thin-film flow, contact-line pinning, capillary and gravity spreading, drying — worked in real units and checked against real drip footage. Pens are modelled on real ones, dry times are sped up, and surface values are estimates rather than lab measurements.</p>
  </section>
 
@@ -363,6 +363,21 @@ const SURF=[
    x.globalAlpha=.35;const e=x.createLinearGradient(X,Y,X,Y+H*.06);e.addColorStop(0,'rgba(255,255,255,.5)');e.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=e;x.fillRect(X,Y,W,H*.06);x.restore()}},
  {id:'plastic',name:'Black plastic',absorb:0,rough:.02,repel:.7,flex:.2,gx:1,gen(u,v){const k=n(128,128,u,v);return[n(20,20,u,v),38+5*k,40+5*k,45+5*k]}},
  {id:'wplastic',name:'White plastic',absorb:0,rough:.02,repel:.7,flex:.2,gx:1,gen(u,v){const k=n(128,128,u,v),m=n(16,16,u,v);return[n(20,20,u,v),238+6*k-4*m,238+6*k-4*m,234+6*k-4*m]}},
+ {id:'tile',name:'Bathroom tile',absorb:.04,rough:.05,repel:.6,flex:0,gx:1,tileN:5,
+  /* square ceramic tile with recessed grout joints: TILE_N tiles per texture repeat, each tile a touch
+     different in shade/gloss (real tile is never perfectly uniform), grout a shade darker with a soft
+     bevel so it reads as a recessed line rather than a painted stripe. runDrips() snaps its seam-catch
+     to this same TILE_N so drips actually pause/pool right at the joints, the way they do in a real tag. */
+  gen(u,v){const N=5,tu=u*N,tv=v*N,fu=tu-Math.floor(tu),fv=tv-Math.floor(tv),gw=.07,
+    onJoint=fu<gw||fu>1-gw||fv<gw||fv>1-gw;
+   if(onJoint){const lit=fu<gw||fv<gw,b=lit?150:116;return[.05,b,b,b-2]}
+   const shade=n(N,N,u,v),fine=n(96,96,u,v),b=216+16*shade+5*fine;return[.55+.18*fine,b,b-1,b-5]},
+  scene(x,X,Y,W,H){let r=19;const Q=()=>(r=(Math.imul(r,1103515245)+12345)>>>0)/4294967296;x.save();
+   const g=x.createLinearGradient(X,Y,X,Y+H);g.addColorStop(0,'rgba(255,255,252,.14)');g.addColorStop(.4,'rgba(255,255,252,.02)');g.addColorStop(1,'rgba(0,0,0,.1)');x.fillStyle=g;x.fillRect(X,Y,W,H);
+   /* a few tiles catch more light than their neighbours, like real glazed ceramic under one light source */
+   for(let i=0;i<10;i++){const cx=X+Q()*W,cy=Y+Q()*H,rr=Math.min(W,H)*(.05+Q()*.1),rg=x.createRadialGradient(cx,cy,0,cx,cy,rr);
+    rg.addColorStop(0,'rgba(255,255,250,.22)');rg.addColorStop(1,'rgba(255,255,250,0)');x.fillStyle=rg;x.fillRect(cx-rr,cy-rr,2*rr,2*rr)}
+   x.restore()}},
  {id:'stairs',name:'Subway stairwell',absorb:.06,rough:.28,repel:.15,flex:0,gx:1,
   /* ribbed grey panel lining an underground stairwell: fine vertical ribs, panel seams, grime that's been rubbed and rained on */
   gen(u,v){const rib=.5+.5*Math.cos(u*40*TAU+Math.sin(v*3*TAU)*.15),seam=(u*2%1)<.01||(v*2%1)<.008,g1=n(6,6,u,v),g2=n(24,48,u,v),f=n(128,128,u,v),dirt=Math.pow(g1,1.6)*.7+g2*.3,
@@ -2218,7 +2233,8 @@ function runDrips(dt){exRead=0;runFalls(dt);runLedFeed();runLip(dt);try{runShelv
     for(let k=1;k<=lim;k++)if(onP(d.x-ux*k,d.y-uy*k)){f=k;break}
     if(f<0){d.dead=1;continue}
     d.x-=ux*f;d.y-=uy*f}}}
-  const s=surfAt(d.x,d.y),_smP=TS*.5/dpr,gr=(s.id==='stairs'&&(((d.y%_smP)<3.2)||((d.x%_smP)<2.2))),G=gDir(),still=G.m<.18;
+  const s=surfAt(d.x,d.y),_smP=TS*.5/dpr,_tlP=TS/dpr/(s.tileN||5),
+   gr=(s.id==='stairs'&&(((d.y%_smP)<3.2)||((d.x%_smP)<2.2)))||(s.id==='tile'&&(((d.y%_tlP)<3.4)||((d.x%_tlP)<3.4))),G=gDir(),still=G.m<.18;
   /* Smooth, fluid motion (not a sped-up timelapse): gentle ease-in as surface tension gives way at the edge, steady natural
      flow, and smooth deceleration as the bead runs out of paint — with vol decay scaled to match so total run length stays true */
   const fl=fluidOf(d.ty),vr=clamp(d.vol/(d.v0||1)),easeIn=d.em?(.26+.74*sm(clamp((d.tr||0)/10))):.85,easeOut=.20+.80*Math.pow(vr,.48),

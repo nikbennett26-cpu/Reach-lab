@@ -9,6 +9,21 @@ const SURF=[
    x.globalAlpha=.35;const e=x.createLinearGradient(X,Y,X,Y+H*.06);e.addColorStop(0,'rgba(255,255,255,.5)');e.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=e;x.fillRect(X,Y,W,H*.06);x.restore()}},
  {id:'plastic',name:'Black plastic',absorb:0,rough:.02,repel:.7,flex:.2,gx:1,gen(u,v){const k=n(128,128,u,v);return[n(20,20,u,v),38+5*k,40+5*k,45+5*k]}},
  {id:'wplastic',name:'White plastic',absorb:0,rough:.02,repel:.7,flex:.2,gx:1,gen(u,v){const k=n(128,128,u,v),m=n(16,16,u,v);return[n(20,20,u,v),238+6*k-4*m,238+6*k-4*m,234+6*k-4*m]}},
+ {id:'tile',name:'Bathroom tile',absorb:.04,rough:.05,repel:.6,flex:0,gx:1,tileN:5,
+  /* square ceramic tile with recessed grout joints: TILE_N tiles per texture repeat, each tile a touch
+     different in shade/gloss (real tile is never perfectly uniform), grout a shade darker with a soft
+     bevel so it reads as a recessed line rather than a painted stripe. runDrips() snaps its seam-catch
+     to this same TILE_N so drips actually pause/pool right at the joints, the way they do in a real tag. */
+  gen(u,v){const N=5,tu=u*N,tv=v*N,fu=tu-Math.floor(tu),fv=tv-Math.floor(tv),gw=.07,
+    onJoint=fu<gw||fu>1-gw||fv<gw||fv>1-gw;
+   if(onJoint){const lit=fu<gw||fv<gw,b=lit?150:116;return[.05,b,b,b-2]}
+   const shade=n(N,N,u,v),fine=n(96,96,u,v),b=216+16*shade+5*fine;return[.55+.18*fine,b,b-1,b-5]},
+  scene(x,X,Y,W,H){let r=19;const Q=()=>(r=(Math.imul(r,1103515245)+12345)>>>0)/4294967296;x.save();
+   const g=x.createLinearGradient(X,Y,X,Y+H);g.addColorStop(0,'rgba(255,255,252,.14)');g.addColorStop(.4,'rgba(255,255,252,.02)');g.addColorStop(1,'rgba(0,0,0,.1)');x.fillStyle=g;x.fillRect(X,Y,W,H);
+   /* a few tiles catch more light than their neighbours, like real glazed ceramic under one light source */
+   for(let i=0;i<10;i++){const cx=X+Q()*W,cy=Y+Q()*H,rr=Math.min(W,H)*(.05+Q()*.1),rg=x.createRadialGradient(cx,cy,0,cx,cy,rr);
+    rg.addColorStop(0,'rgba(255,255,250,.22)');rg.addColorStop(1,'rgba(255,255,250,0)');x.fillStyle=rg;x.fillRect(cx-rr,cy-rr,2*rr,2*rr)}
+   x.restore()}},
  {id:'stairs',name:'Subway stairwell',absorb:.06,rough:.28,repel:.15,flex:0,gx:1,
   /* ribbed grey panel lining an underground stairwell: fine vertical ribs, panel seams, grime that's been rubbed and rained on */
   gen(u,v){const rib=.5+.5*Math.cos(u*40*TAU+Math.sin(v*3*TAU)*.15),seam=(u*2%1)<.01||(v*2%1)<.008,g1=n(6,6,u,v),g2=n(24,48,u,v),f=n(128,128,u,v),dirt=Math.pow(g1,1.6)*.7+g2*.3,

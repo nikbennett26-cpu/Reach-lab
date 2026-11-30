@@ -350,7 +350,8 @@ function runDrips(dt){exRead=0;runFalls(dt);runLedFeed();runLip(dt);try{runShelv
     for(let k=1;k<=lim;k++)if(onP(d.x-ux*k,d.y-uy*k)){f=k;break}
     if(f<0){d.dead=1;continue}
     d.x-=ux*f;d.y-=uy*f}}}
-  const s=surfAt(d.x,d.y),_smP=TS*.5/dpr,gr=(s.id==='stairs'&&(((d.y%_smP)<3.2)||((d.x%_smP)<2.2))),G=gDir(),still=G.m<.18;
+  const s=surfAt(d.x,d.y),_smP=TS*.5/dpr,_tlP=TS/dpr/(s.tileN||5),
+   gr=(s.id==='stairs'&&(((d.y%_smP)<3.2)||((d.x%_smP)<2.2)))||(s.id==='tile'&&(((d.y%_tlP)<3.4)||((d.x%_tlP)<3.4))),G=gDir(),still=G.m<.18;
   /* Smooth, fluid motion (not a sped-up timelapse): gentle ease-in as surface tension gives way at the edge, steady natural
      flow, and smooth deceleration as the bead runs out of paint — with vol decay scaled to match so total run length stays true */
   const fl=fluidOf(d.ty),vr=clamp(d.vol/(d.v0||1)),easeIn=d.em?(.26+.74*sm(clamp((d.tr||0)/10))):.85,easeOut=.20+.80*Math.pow(vr,.48),
