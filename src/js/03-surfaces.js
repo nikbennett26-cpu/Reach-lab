@@ -153,8 +153,13 @@ function drawTileWallFX(x){if(!bands||!bands.length)return;let any=false;
   tx.setTransform(1,0,0,1,0,0);tx.globalAlpha=1;tx.globalCompositeOperation='destination-in';tx.drawImage(idm.c,0,0);
   tx.restore();
   x.save();x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='multiply';x.globalAlpha=1;x.drawImage(tmp.c,0,0);x.restore();
-  /* the glazed glint itself, tied to the phone's tilt */
-  const gp=tileGlossPattern(s);x.save();x.setTransform(dpr,0,0,dpr,0,0);x.globalCompositeOperation='screen';x.globalAlpha=.85;x.fillStyle=gp;x.fillRect(b.x,b.y,b.w,b.h);x.restore()}
+  /* the glazed glint itself, tied to the phone's tilt — only on bare tile. Painted over ink unmasked, this
+     'screen' highlight was lightening straight through the letter wherever it crossed, washing a gold tag
+     pale/whitish right where the glint sat — the ink's own tilt-reactive highlight (its chrome lighting)
+     already owns the look on top of ink; the bare tile's gloss has no business bleeding through it too. */
+  need(tmp);const gx=tmp.x;gx.save();gx.setTransform(dpr,0,0,dpr,0,0);gx.clearRect(0,0,b.w,b.h);gx.globalCompositeOperation='source-over';gx.globalAlpha=1;gx.fillStyle=tileGlossPattern(s);gx.fillRect(b.x,b.y,b.w,b.h);
+  gx.setTransform(1,0,0,1,0,0);gx.globalCompositeOperation='destination-out';gx.drawImage(idm.c,0,0);gx.restore();
+  x.save();x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='screen';x.globalAlpha=.85;x.drawImage(tmp.c,0,0);x.restore()}
  if(any)x.setTransform(1,0,0,1,0,0)}
 
 /* Glass window is held back for now (sold later as an extra): hidden from the wall picker, nothing else about it changes. Remove 'glass' here to bring it back. */
