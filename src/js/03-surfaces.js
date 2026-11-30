@@ -1,4 +1,16 @@
 /* ---------- surfaces ---------- */
+/* shared per-tile hash for the Bathroom tile wall: which of the NxN tiles in one texture repeat are
+   flush/glossy enough to throw a hard streak, and that streak's own angle/width. Hashed off the tile's
+   own grid index (not continuous noise) so it's identical whether read once while baking the static
+   texture (sunk/shadow for the matte tiles) or read every frame by the tilt-reactive gloss overlay
+   (the moving highlight on the flush ones) — both need the exact same "which tiles are glossy" answer. */
+function tileHash3(ti,tj){
+ const h1=((Math.sin(ti*12.9898+tj*78.233)*43758.5453)%1+1)%1,
+  h2=((Math.sin(ti*39.3468+tj*11.135)*24634.6345)%1+1)%1,
+  h3=((Math.sin(ti*4.898+tj*7.23)*53758.5453)%1+1)%1,
+  h4=((Math.sin(ti*93.989+tj*67.345)*12934.8415)%1+1)%1;
+ return{gloss:Math.pow(h1,4),streakW:.1+h3*.14,aF:.3+h4*.75,seed:h2};
+}
 const SURF=[
  {id:'glass',name:'Glass window',absorb:0,rough:0,repel:.8,flex:0,gx:1,gen(u,v){const k=n(32,32,u,v),f=n(128,128,u,v);return[k,104+6*f,110+6*f,114+6*f]},
   scene(x,X,Y,W,H){let r=11;const Q=()=>(r=(Math.imul(r,1103515245)+12345)>>>0)/4294967296;x.save();
@@ -20,37 +32,31 @@ const SURF=[
      same TILE_N so drips actually pause/pool right at the joints, the way they do in a real tag. */
   gen(u,v){const N=5,tu=u*N,tv=v*N,fu=tu-Math.floor(tu),fv=tv-Math.floor(tv),gw=.035,
     onJoint=fu<gw||fu>1-gw||fv<gw||fv>1-gw,
-    /* each physical tile is its own fired bit of ceramic, so each one catches a window/light reflection
-       differently — some matte, some throwing a hard, near-white streak. Hashed per-tile index (not plain
-       noise, so the streak doesn't drift continuously from tile to tile), and fu/fv are already local to
-       THIS tile (0..1, grout handled above), so the streak clips hard at the grout line automatically,
-       exactly like the reference photo's individually-glossy tiles rather than one wall-wide sheen. */
     ti=Math.floor(tu),tj=Math.floor(tv),
-    h1=((Math.sin(ti*12.9898+tj*78.233)*43758.5453)%1+1)%1,
-    h2=((Math.sin(ti*39.3468+tj*11.135)*24634.6345)%1+1)%1,
-    h3=((Math.sin(ti*4.898+tj*7.23)*53758.5453)%1+1)%1,
-    h4=((Math.sin(ti*93.989+tj*67.345)*12934.8415)%1+1)%1,
-    /* most tiles are matte/duller — only a handful per view are flush enough to throw a hard streak,
-       like the reference swatch (a couple of glossy tiles among a run of duller ones), each with its
-       own streak angle/width/position so they don't all look like the same shape pasted around */
-    gloss=Math.pow(h1,4),streakPos=-.15+h2*1.3,streakW=.1+h3*.14,aF=.3+h4*.75,
-    diag=fu*aF+fv*(1-aF)*1.3,streak=gloss*Math.pow(Math.max(0,1-Math.abs(diag-streakPos)/streakW),2),
-    /* a duller tile also sits a hair lower (like a batch that wasn't perfectly flush when set) — only
-       the proud, flush tiles catch the light. The dip shows as a soft shadow along its own top-left
-       edges (consistent with light from upper-left), not a symmetric vignette all the way round */
+    /* which tiles are flush (glossy) vs a hair lower (matte) is a FIXED physical trait of each tile —
+       baked here as a sunk depth + soft shadow. The actual bright streak itself is drawn live, over the
+       top, by the tilt-reactive overlay below (buildTileGloss/compose), so the glint moves with the
+       phone instead of being painted on; gen() only needs to know whether this tile is a candidate. */
+    gloss=tileHash3(ti,tj).gloss,
     sunk=1-gloss,cornerD=Math.min(fu,fv),
     innerShadow=Math.pow(Math.max(0,1-cornerD/.14),1.4)*sunk*.8,
     grime=n(3,3,u,v),gr2=n(7,7,u,v),dirt=Math.pow(grime,1.3)*.6+gr2*.4,
     du=Math.min(fu,1-fu),dv=Math.min(fv,1-fv),edgeD=Math.min(du,dv),bleed=Math.pow(Math.max(0,1-edgeD/.12),1.5);
-   if(onJoint){const lit=fu<gw||fv<gw,b=(lit?146:120)-42*dirt;return[.05,b+4*dirt,b-7-9*dirt,b-15-15*dirt]}
-   const shade=n(N,N,u,v),fine=n(96,96,u,v),dim=1-.55*streak,rtint=(9*dirt+7*bleed)*dim,
-    b=214+14*shade+5*fine-(36*dirt+20*bleed)*dim-16*innerShadow-6*sunk;
-   return[.5+.16*fine-.3*dirt*dim-.3*streak-.1*sunk,b+rtint*.35+62*streak,b-2+72*streak-6*innerShadow,b-6-rtint+88*streak-10*innerShadow]},
+   /* the grout line is recessed and darker, but it's still a flat, fully-reachable groove — a nib or
+      spray gets ink into it just as easily as the glazed face (more easily, being porous), so its height
+      sits in the same working range as the tile face rather than the near-zero "unreachable pit" value
+      used elsewhere for things like rough concrete bumps. That old near-zero value was rejecting ink
+      almost entirely (inkPat() skips depositing colour below a per-stroke height threshold), which is
+      why painted letters showed clean, unpainted grout lines cutting through solid colour. */
+   if(onJoint){const lit=fu<gw||fv<gw,b=(lit?146:120)-42*dirt;return[.42-.08*dirt,b+4*dirt,b-7-9*dirt,b-15-15*dirt]}
+   const shade=n(N,N,u,v),fine=n(96,96,u,v),rtint=9*dirt+7*bleed,
+    b=214+14*shade+5*fine-(36*dirt+20*bleed)-16*innerShadow-6*sunk;
+   return[.5+.16*fine-.3*dirt-.1*sunk,b+rtint*.35,b-2-6*innerShadow,b-6-rtint-10*innerShadow]},
   scene(x,X,Y,W,H){let r=19;const Q=()=>(r=(Math.imul(r,1103515245)+12345)>>>0)/4294967296;x.save();
    const g=x.createLinearGradient(X,Y,X,Y+H);g.addColorStop(0,'rgba(255,255,252,.14)');g.addColorStop(.4,'rgba(255,255,252,.02)');g.addColorStop(1,'rgba(0,0,0,.1)');x.fillStyle=g;x.fillRect(X,Y,W,H);
    /* broader grime/water-stain blotches, rust-brown, multiplied in so they read as dirt sitting
-      on the glaze rather than a flat colour change. the per-tile gloss streaks themselves are baked
-      into gen() above (so they clip hard at the grout, tile by tile) rather than drawn here. */
+      on the glaze rather than a flat colour change. the glossy streaks themselves are a tilt-reactive
+      overlay (see buildTileGloss/compose), not drawn here. */
    x.globalCompositeOperation='multiply';for(let i=0;i<7;i++){const cx=X+Q()*W,cy=Y+Q()*H,rr=Math.min(W,H)*(.08+Q()*.16),rg=x.createRadialGradient(cx,cy,0,cx,cy,rr);
     rg.addColorStop(0,`rgba(168,146,118,${.1+Q()*.12})`);rg.addColorStop(1,'rgba(168,146,118,0)');x.fillStyle=rg;x.fillRect(cx-rr,cy-rr,2*rr,2*rr)}
    x.globalCompositeOperation='source-over';
@@ -70,6 +76,48 @@ function ensure(s){if(s.tile)return s;const c=document.createElement('canvas');c
   im.data[k*4]=r[1];im.data[k*4+1]=r[2];im.data[k*4+2]=r[3];im.data[k*4+3]=255;m[0]+=r[1];m[1]+=r[2];m[2]+=r[3]}
  const sp=mx-mn||1;for(let k=0;k<h.length;k++)h[k]=(h[k]-mn)/sp;
  x.putImageData(im,0,0);s.tile=c;s.h=h;s.mean=m.map(v=>v/(TS*TS));s.pats={};return s}
+
+/* ---------- Bathroom tile wall: tilt-reactive glint + ink-in-the-grout staining ----------
+   Both read the same grid/hash as gen() above (tileN, tileHash3) so they line up with the baked texture. */
+function tileJointMaskC(s){if(s.jointC)return s.jointC;const N=s.tileN||5,cell=TS/N,gw=.035,bw=Math.max(1,gw*cell),
+  c=document.createElement('canvas');c.width=c.height=TS;const x=c.getContext('2d');x.fillStyle='#000';
+ for(let i=0;i<=N;i++){const p=i*cell;for(const off of[-TS,0,TS]){x.fillRect(p-bw+off,0,2*bw,TS);x.fillRect(0,p-bw+off,TS,2*bw)}}
+ return s.jointC=c}
+let _tgCv=null,_tgTilt=[9,9],_tgPat=null;
+function tileGlossPattern(s){const N=s.tileN||5,cell=TS/N,
+  changed=!_tgPat||Math.abs((tilt.x||0)-_tgTilt[0])+Math.abs((tilt.y||0)-_tgTilt[1])>.004;
+ if(!changed)return _tgPat;
+ _tgTilt=[tilt.x||0,tilt.y||0];
+ if(!_tgCv){_tgCv=document.createElement('canvas');_tgCv.width=_tgCv.height=TS}
+ const x=_tgCv.getContext('2d');x.clearRect(0,0,TS,TS);
+ for(let tj=0;tj<N;tj++)for(let ti=0;ti<N;ti++){
+  const{gloss,streakW,aF}=tileHash3(ti,tj);if(gloss<.12)continue;
+  /* the streak slides back and forth along its own fixed axis as the phone tilts, like a window's
+     reflection sliding across real glaze — not a different tile lighting up, the same one sliding */
+  const dx=aF,dy=(1-aF)*1.3,dl=Math.hypot(dx,dy)||1,ux=dx/dl,uy=dy/dl,centerDiag=(dx+dy)*.5,
+   pos=centerDiag+((tilt.x||0)*ux+(tilt.y||0)*uy)*1.1,pxPerDiag=cell/dl,
+   peakPx=(pos-centerDiag)*pxPerDiag,half=Math.max(2,streakW*2*pxPerDiag),
+   cx=ti*cell+cell*.5+ux*peakPx,cy=tj*cell+cell*.5+uy*peakPx,
+   ax=cx-ux*half,ay=cy-uy*half,bx=cx+ux*half,by=cy+uy*half;
+  x.save();x.beginPath();x.rect(ti*cell,tj*cell,cell,cell);x.clip();
+  const lg=x.createLinearGradient(ax,ay,bx,by),peak=Math.min(1,gloss*1.1);
+  lg.addColorStop(0,'rgba(255,255,255,0)');lg.addColorStop(.42,'rgba(255,255,255,0)');
+  lg.addColorStop(.5,`rgba(255,255,255,${peak})`);lg.addColorStop(.58,'rgba(255,255,255,0)');lg.addColorStop(1,'rgba(255,255,255,0)');
+  x.fillStyle=lg;x.fillRect(ti*cell,tj*cell,cell,cell);x.restore()}
+ _tgPat=dctx.createPattern(_tgCv,'repeat');_tgPat.setTransform(new DOMMatrix([1/dpr,0,0,1/dpr,0,0]));return _tgPat}
+function drawTileWallFX(x){if(!bands||!bands.length)return;let any=false;
+ for(const b of bands){const s=b.s;if(!s||(s.id!=='tile'&&s.base!=='tile'))continue;any=true;
+  /* stain the grout darker wherever ink actually sits on it (idm.c is the live "where's ink" mask) —
+     recomputed fresh every frame from current ink, so there's no risk of it darkening further each frame */
+  need(tmp);const tx=tmp.x;tx.save();tx.setTransform(dpr,0,0,dpr,0,0);tx.clearRect(0,0,b.w,b.h);
+  const jp=tx.createPattern(tileJointMaskC(s),'repeat');jp.setTransform(new DOMMatrix([1/dpr,0,0,1/dpr,0,0]));
+  tx.fillStyle=jp;tx.globalAlpha=.6;tx.fillRect(b.x,b.y,b.w,b.h);
+  tx.setTransform(1,0,0,1,0,0);tx.globalAlpha=1;tx.globalCompositeOperation='destination-in';tx.drawImage(idm.c,0,0);
+  tx.restore();
+  x.save();x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='multiply';x.globalAlpha=1;x.drawImage(tmp.c,0,0);x.restore();
+  /* the glazed glint itself, tied to the phone's tilt */
+  const gp=tileGlossPattern(s);x.save();x.setTransform(dpr,0,0,dpr,0,0);x.globalCompositeOperation='screen';x.globalAlpha=.85;x.fillStyle=gp;x.fillRect(b.x,b.y,b.w,b.h);x.restore()}
+ if(any)x.setTransform(1,0,0,1,0,0)}
 
 /* Glass window is held back for now (sold later as an extra): hidden from the wall picker, nothing else about it changes. Remove 'glass' here to bring it back. */
 const HIDE_SURF=new Set(['glass']);const SURF_UI=SURF.filter(s=>!HIDE_SURF.has(s.id));
