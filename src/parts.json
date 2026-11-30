@@ -4,6 +4,7 @@
  "body.html",
  "js/00-start.js",
  "js/01-inks-pens.js",
+ "js/01b-monetization.js",
  "js/02-noise.js",
  "js/03-surfaces.js",
  "js/04-canvases-layout-rotation.js",
