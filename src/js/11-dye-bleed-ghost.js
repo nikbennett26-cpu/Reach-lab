@@ -238,7 +238,7 @@ function organicBloom(s,col){
  x.globalAlpha=1;
  /* tint with the ink's real chemical undertone */
  const isDk=typeof col==='string'&&col[0]==='#'&&lum(hex(col))<.22;
- const tint=pr.ghostCol||(isDk&&(pen.ink==='stain'||pen.ink==='bleed')?'#5a35a6':col);
+ const tint=pr.ghostCol||(isDk&&(pen.ink==='stain'||pen.ink==='bleed')&&(s.wet||s.absorb>.3)?'#5a35a6':col);
  x.globalCompositeOperation='source-in';x.fillStyle=tint;x.fillRect(0,0,w,h);
  /* organic feathery edge breakup using randomized tile offset per stroke */
  x.save();x.globalCompositeOperation='destination-in';
@@ -252,7 +252,7 @@ function organicBloom(s,col){
  bleedL.push({sid:stroke,c,x:x0,y:y0,t0:performance.now()+120,dur:s.wet?1700:2600,a:al,comp:'multiply'});
 }
 function stainDry(){/* new ink covers the violet cast still forming underneath, so overlaps don't double up */for(const L of bleedL)if(L.stain){const x=L.c.getContext('2d');x.save();x.globalCompositeOperation='destination-out';x.drawImage(stk.c,-L.x,-L.y);x.restore()}
- if(!(pen.ink==='stain'||pen.ink==='bleed')||lum(hex(color))>.3||(stroke&&stroke.split))return;
+ if(!(pen.ink==='stain'||pen.ink==='bleed')||lum(hex(color))>.3||(stroke&&stroke.split)||(stroke&&stroke.s&&!(stroke.s.wet||stroke.s.absorb>.3)))return;/* the violet cast is dye soaking into a porous or wet wall: on dry plastic it has nowhere to go */
  const P=dpr,pad=Math.ceil(4*P),x0=Math.max(0,Math.floor(stroke.x0*P)-pad),y0=Math.max(0,Math.floor(stroke.y0*P)-pad),w=Math.min(stk.c.width-x0,Math.ceil((stroke.x1-stroke.x0)*P)+pad*2),h=Math.min(stk.c.height-y0,Math.ceil((stroke.y1-stroke.y0)*P)+pad*2);if(w<2||h<2)return;
  const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');try{x.filter=`blur(${.8*P}px)`}catch(_){}x.drawImage(stk.c,x0,y0,w,h,0,0,w,h);x.filter='none';x.globalCompositeOperation='source-in';x.fillStyle=pen.ink==='bleed'?'#4a2f90':'#3b2a7c';x.fillRect(0,0,w,h);
  bleedL.push({c,x:x0,y:y0,t0:performance.now()+TAUS[pen.ink]*1400,dur:5000,a:.16,stain:1})}

@@ -23,10 +23,20 @@ function mixHex(a,b,t){const A=hex(a),B=hex(b);return '#'+A.map((v,i)=>Math.roun
    dyes. Fresh and thick they read black; where the film is thin (edges, runs, buff washes) or after the yellow-brown part
    fades, the undertone shows. Staining/buff-proof blacks lean on crystal/methyl violet -> violet; general alcohol dye blacks
    -> blue-black; pigment paints (carbon black in oil/acrylic/paint sticks) don't shift at all. */
-const CAST=(ty,col)=>{if(!col||col[0]!=='#'||lum(hex(col))>.22)return null;if(ty==='stain'||ty==='bleed')return '#4a3592';if(ty==='alcohol'||ty==='flow'||ty==='future')return '#2c3d84';return null};
+const CAST=(ty,col)=>{if(!col||col[0]!=='#'||lum(hex(col))>.22)return null;if(ty==='stain'||ty==='bleed')return (!stroke||!stroke.s||stroke.s.wet||stroke.s.absorb>.3)?'#4a3592':null;/* the violet undertone only shows where the dye can spread: a wet or porous wall, never dry plastic */if(ty==='alcohol'||ty==='flow'||ty==='future')return '#2c3d84';return null};
 const thinCol=(ty,col,k)=>{const c=CAST(ty,col);return c?mixHex(col,c,k):col};
 /* a nib that picked up another wet colour writes a mix of the two (pigment mixing, so yellow + blue goes green, not grey), clearing as it writes on */
 const _ccK={k:'',v:''};const curCol=()=>{if(!(pen.dirtAmt>.05))return color;const t=Math.round(pen.dirtAmt*10)/10,k=color+pen.dirtCol+t;if(_ccK.k!==k){_ccK.k=k;try{_ccK.v=kmMix([{c:color,ts:1-t},{c:pen.dirtCol,ts:t}])}catch(_){_ccK.v=mixHex(color,pen.dirtCol,t)}}return _ccK.v};
+/* CHISEL AS A SWEPT SHAPE: the edge is not a row of separate rectangles - the nib drags its whole flat face along the path, so each step
+   fills the convex hull of the nib at its last position and its new one. Edges stay straight and crisp, turns and twists sweep smoothly. */
+function chiselSweep(x,y){if(!stroke)return;const ctx=tipCtx||stk.x,fr=pen.metal?0:pen.fray,sc=curScale,rd=pen.round||0,a=angle*Math.PI/180,w=pen.w*MM*(1+fr*.15)*sc*(1+rd*.1)*(1-leanNow*.28),t=pen.th*MM*(1+fr*.5)*Math.max(.35,sc)*(1+rd*.8)*(1-leanNow*.6),rr=rd>.05?Math.min(t,w)/2*rd:0,hw=w/2-rr*.3,ht=t/2-rr*.3,c=Math.cos(a),n=Math.sin(a),P=stroke.cs;
+ stroke.cs={x,y,hw,ht,c,n};if(!P)return;const dd=Math.hypot(x-P.x,y-P.y);if(dd<.05||dd>Math.max(w,t)*2.2)return;
+ const pts=[];for(const Q of [P,stroke.cs])for(const[u,v]of[[-1,-1],[1,-1],[1,1],[-1,1]])pts.push([Q.x+Q.c*u*Q.hw-Q.n*v*Q.ht,Q.y+Q.n*u*Q.hw+Q.c*v*Q.ht]);
+ pts.sort((p,q)=>p[0]-q[0]||p[1]-q[1]);const cr=(o,p,q)=>(p[0]-o[0])*(q[1]-o[1])-(p[1]-o[1])*(q[0]-o[0]),lo=[],up=[];
+ for(const p of pts){while(lo.length>1&&cr(lo[lo.length-2],lo[lo.length-1],p)<=0)lo.pop();lo.push(p)}
+ for(let i=pts.length-1;i>=0;i--){const p=pts[i];while(up.length>1&&cr(up[up.length-2],up[up.length-1],p)<=0)up.pop();up.push(p)}
+ lo.pop();up.pop();let h=lo.concat(up);if(h.length<3)return;let ar=0;for(let i=0;i<h.length;i++){const p=h[i],q=h[(i+1)%h.length];ar+=p[0]*q[1]-q[0]*p[1]}if(ar<0)h.reverse();/* same winding as the nib rectangle so the union never cancels */
+ ctx.moveTo(h[0][0],h[0][1]);for(let i=1;i<h.length;i++)ctx.lineTo(h[i][0],h[i][1]);ctx.closePath()}
 function tipPath(x,c,y){const ctx=tipCtx||stk.x,fr=pen.metal?0:pen.fray,sc=curScale;ctx.beginPath();
  if(pen.tip==='chisel'){const rd=pen.round||0,a=angle*Math.PI/180,w=pen.w*MM*(1+fr*.15)*sc*(1+rd*.1)*(1-leanNow*.28),t=pen.th*MM*(1+fr*.5)*Math.max(.35,sc)*(1+rd*.8)*(1-leanNow*.6);ctx.save();ctx.translate(c,y);ctx.rotate(a);if(rd>.05&&ctx.roundRect)ctx.roundRect(-w/2,-t/2,w,t,Math.min(t,w)/2*rd);else ctx.rect(-w/2,-t/2,w,t);
   if(fr>.4&&Math.random()<(fr-.4)*.35){/* a loose fibre on a wrecked nib: the odd fleck right at the edge, not a spray */const u=(Math.random()-.5)*w,v=(Math.random()<.5?-1:1)*(t/2+Math.random()*fr*1.6),rr=.4+fr*.6;ctx.moveTo(u+rr,v);ctx.arc(u,v,rr,0,TAU)}ctx.restore()}
