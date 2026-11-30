@@ -25,8 +25,10 @@ function tileGridB(N){if(_tgb&&_tgbN===N)return _tgb;_tgbN=N;const jit=.3,
    just off one of tileGridB's own joint positions so it reads as leaking from that joint. */
 let _rustB=null,_rustBN=-1;
 function rustBands(N,colB){if(_rustB&&_rustBN===N)return _rustB;_rustBN=N;const bands=[],hs=(k,seed)=>((Math.sin(k*12.9898+seed)*43758.5453)%1+1)%1;
- for(let k=0;k<3;k++){const j=1+Math.floor(hs(k,7.7)*(N-1)),side=hs(k,19.3)<.5?-1:1,jit=hs(k,31.1)-.5,
-   xc=clamp(colB[j]+side*.022+jit*.018,.02,.98),w=.032+hs(k,41.9)*.034,seed=k*53.7+9.1;
+ /* cream-white tile reference: a couple of faint, short water-stain trickles, not a bold rust bleed
+    down every joint — narrower and shorter-lived than the earlier rust-wall version */
+ for(let k=0;k<2;k++){const j=1+Math.floor(hs(k,7.7)*(N-1)),side=hs(k,19.3)<.5?-1:1,jit=hs(k,31.1)-.5,
+   xc=clamp(colB[j]+side*.018+jit*.014,.02,.98),w=.016+hs(k,41.9)*.018,seed=k*53.7+9.1;
   bands.push({xc,w,seed})}
  return _rustB=bands}
 const SURF=[
@@ -43,11 +45,12 @@ const SURF=[
   /* tile runs floor to ceiling in the reference photos — no sill/shelf across it, so drips just run out past the bottom of the view */
   /* square ceramic tile with recessed grout joints: TILE_N tiles per texture repeat, each tile a touch
      different in shade/gloss (real tile is never perfectly uniform), grout a shade darker with a soft
-     bevel so it reads as a recessed line rather than a painted stripe. Grime is layered in two ways:
-     low-frequency blotches across whole tiles (never fully clean) and a rust-brown stain that bleeds
-     out from the grout line onto the tile face, like mildew/damp creeping from the joint — both read
-     clearly against the reference photo of grimy real tile. runDrips() snaps its seam-catch to this
-     same TILE_N so drips actually pause/pool right at the joints, the way they do in a real tag. */
+     bevel so it reads as a recessed line rather than a painted stripe. Matched against the cream-white
+     bathroom-tile reference photo: tile faces stay close to clean off-white (the grime there is mild),
+     while the grout itself carries most of the dirt — fine black specks baked into the recessed line
+     (mineral/mould grit that never fully washes out) plus a couple of faint, patchy tan water-stains
+     bleeding a short way down from a joint, not a bold rust bleed. runDrips() snaps its seam-catch to
+     this same TILE_N so drips actually pause/pool right at the joints, the way they do in a real tag. */
   gen(u,v){const N=5,{colB,rowB}=tileGridB(N);
     let ti=0;while(ti<N-1&&u>=colB[ti+1])ti++;let tj=0;while(tj<N-1&&v>=rowB[tj+1])tj++;
     const fu0=(u-colB[ti])/(colB[ti+1]-colB[ti]),fv0=(v-rowB[tj])/(rowB[tj+1]-rowB[tj]),gw=.04,
@@ -79,14 +82,20 @@ const SURF=[
       used elsewhere for things like rough concrete bumps. That old near-zero value was rejecting ink
       almost entirely (inkPat() skips depositing colour below a per-stroke height threshold), which is
       why painted letters showed clean, unpainted grout lines cutting through solid colour. */
-   /* the rust streak itself is a warm brown tint pulled in over whatever's already there — kept distinct
-      from gold ink's own bright metallic look (that's a live chrome render, this is a flat matte stain),
-      so a gold drip crossing one still reads as gold, just sitting on a rust-streaked tile */
-   const rustTint=(r,g,b)=>rust<=0?[r,g,b]:[r+(118-r)*rust*.8,g+(70-g)*rust*.85,b+(42-b)*rust*.88];
-   if(onJoint){const lit=fu<gw||fv<gw,b=(lit?146:120)-42*dirt;/* grimy grout reads as dirty/mildewed (a flat, slightly cool dark grey), not warm amber — kept well clear of golds and
+   /* a short, pale tan trickle — not the earlier saturated rust bleed — pulled in over whatever's
+      already there; kept distinct from gold ink's own bright metallic look (that's a live chrome
+      render, this is a flat matte stain), so a gold drip crossing one still reads as gold */
+   const rustTint=(r,g,b)=>rust<=0?[r,g,b]:[r+(176-r)*rust*.6,g+(150-g)*rust*.62,b+(120-b)*rust*.65];
+   /* fine black grit baked into the recessed line — the mineral/mould speckling that collects in real
+      grout and never fully washes out, read against the cream-tile reference photo. High-frequency
+      noise pushed through a steep power reads as sparse dark flecks rather than a smooth gradient */
+   const fleck=Math.pow(n(64,58,u+3.1,v+7.4),7)*.85+Math.pow(n(23,21,u+11.2,v+2.6),5)*.3;
+   if(onJoint){const lit=fu<gw||fv<gw,b=(lit?162:134)-42*dirt-72*fleck;/* grimy grout reads as dirty/mildewed (a flat, slightly cool dark grey), not warm amber — kept well clear of golds and
       other warm ink colours so a gold or brass drip doesn't melt into a similarly-toned "rust" stain */const[jr,jg,jb]=rustTint(b-2*dirt,b-4-6*dirt,b-5-7*dirt);return[.42-.08*dirt,jr,jg,jb]}
    const shade=n(N,N,u,v),fine=n(96,96,u,v),rtint=9*dirt+7*bleed,/* kept close to neutral grey rather than warm amber, for the same reason as the grout above */
-    b=214+14*shade+5*fine-(36*dirt+20*bleed)-16*innerShadow-6*sunk,[fr,fg,fb]=rustTint(b+rtint*.12,b-2-6*innerShadow,b-4-rtint*.4-10*innerShadow);
+    /* cream-white tile reference: a lighter, warmer base than the old grey ceramic, with a touch less
+       all-over dirt on the face since the grime here collects mostly in the grout, not the glaze */
+    b=228+14*shade+5*fine-(22*dirt+12*bleed)-16*innerShadow-6*sunk,[fr,fg,fb]=rustTint(b+rtint*.1+5,b-1-6*innerShadow+1,b-5-rtint*.45-10*innerShadow-6);
    return[.5+.16*fine-.3*dirt-.1*sunk,fr,fg,fb]},
   scene(x,X,Y,W,H){let r=19;const Q=()=>(r=(Math.imul(r,1103515245)+12345)>>>0)/4294967296;x.save();
    const g=x.createLinearGradient(X,Y,X,Y+H);g.addColorStop(0,'rgba(255,255,252,.14)');g.addColorStop(.4,'rgba(255,255,252,.02)');g.addColorStop(1,'rgba(0,0,0,.1)');x.fillStyle=g;x.fillRect(X,Y,W,H);
