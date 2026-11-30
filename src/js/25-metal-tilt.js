@@ -20,10 +20,14 @@ const motB={x:null,y:null},tileMotB={x:null,y:null};addEventListener('devicemoti
  const gx=a.x/9.81*90,gy=a.y/9.81*90;if(motB.x===null){motB.x=gx;motB.y=gy}motB.x+=(gx-motB.x)*.008;motB.y+=(gy-motB.y)*.008;
  {const r=scrRot(-(gx-motB.x)/18,(gy-motB.y)/18);tilt.tx=Math.max(-1.5,Math.min(1.5,r.x));tilt.ty=Math.max(-1.5,Math.min(1.5,r.y))}tilt.live=true;
  if(tileMotB.x===null){tileMotB.x=gx;tileMotB.y=gy}{const r=scrRot(-(gx-tileMotB.x)/18,(gy-tileMotB.y)/18);tileTilt.tx=Math.max(-1.5,Math.min(1.5,r.x));tileTilt.ty=Math.max(-1.5,Math.min(1.5,r.y))}});
-addEventListener('pointermove',e=>{if(gyro||tilt.live||down)return;/* the light holds still while you're writing: no shine rebuilds mid-stroke */tilt.tx=(e.clientX/innerWidth-.5)*1.6;tilt.ty=(e.clientY/innerHeight-.5)*1.2},{passive:true});
+addEventListener('pointermove',e=>{if(gyro||tilt.live||down)return;/* the light holds still while you're writing: no shine rebuilds mid-stroke */tilt.tx=(e.clientX/innerWidth-.5)*1.6;tilt.ty=(e.clientY/innerHeight-.5)*1.2;
+ /* the tile wall had no fallback at all when the phone's motion never reaches the page: dragging moved the
+    tag's light but left tileTilt frozen at its initial (0,0) reading forever, so the glaze's glint just sat
+    still with nothing you could do about it. Give it the same drag-to-move-the-light fallback the tag has. */
+ if(!gyro&&isTileSurf()){tileTilt.tx=(e.clientX/innerWidth-.5)*1.6;tileTilt.ty=(e.clientY/innerHeight-.5)*1.2}},{passive:true});
 function flakes(){if(flakeC)return flakeC;const S=96,c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d');let r=987654321;const rnd=()=>(r=(Math.imul(r,1103515245)+12345)>>>0)/4294967296;
  for(let i=0;i<260;i++){x.fillStyle=`rgba(255,255,255,${.25+.75*rnd()})`;const z=.6+rnd()*1.4;x.fillRect(rnd()*S,rnd()*S,z,z)}return flakeC=c}
-function stepTilt(now){if(!metalOn&&!fjOn&&!glossOn&&!shiftOn&&!(lightOn&&(satOn||wgOn2))&&!isTileSurf())return;let tx=tilt.tx,ty=tilt.ty;if(!gyro&&!tilt.live&&!toldNoSensor&&(metalOn||fjOn)&&performance.now()>9000){toldNoSensor=1;toast('Tilt isn’t reaching Reach Lab here — drag to move the light, or open it in Safari/Chrome to use your phone’s motion')}
+function stepTilt(now){if(!metalOn&&!fjOn&&!glossOn&&!shiftOn&&!(lightOn&&(satOn||wgOn2))&&!isTileSurf())return;let tx=tilt.tx,ty=tilt.ty;if(!gyro&&!tilt.live&&!toldNoSensor&&(metalOn||fjOn||isTileSurf())&&performance.now()>9000){toldNoSensor=1;toast('Tilt isn’t reaching Reach Lab here — drag to move the light, or open it in Safari/Chrome to use your phone’s motion')}
  const nx=tilt.x+(tx-tilt.x)*.16,ny=tilt.y+(ty-tilt.y)*.16;if(Math.abs(nx-tilt.x)+Math.abs(ny-tilt.y)>.0006){tilt.x=nx;tilt.y=ny;dirty=true}
  if(isTileSurf()){const tnx=tileTilt.x+(tileTilt.tx-tileTilt.x)*.18,tny=tileTilt.y+(tileTilt.ty-tileTilt.y)*.18;if(Math.abs(tnx-tileTilt.x)+Math.abs(tny-tileTilt.y)>.0006){tileTilt.x=tnx;tileTilt.y=tny;dirty=true}}}
 let fjCol='#a9b03c';
