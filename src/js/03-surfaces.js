@@ -41,11 +41,10 @@ const SURF=[
   gen(u,v){const N=5,{colB,rowB}=tileGridB(N);
     let ti=0;while(ti<N-1&&u>=colB[ti+1])ti++;let tj=0;while(tj<N-1&&v>=rowB[tj+1])tj++;
     const fu0=(u-colB[ti])/(colB[ti+1]-colB[ti]),fv0=(v-rowB[tj])/(rowB[tj+1]-rowB[tj]),gw=.04,
-    /* the joint itself wanders a little along its own length too (seeded per-tile, and zero exactly at
-       each tile's own corners so neighbouring tiles still meet cleanly) rather than running dead straight */
-    wob=.012+.01*tileHash3(ti,tj).seed,
-    fu=fu0+Math.sin(fv0*TAU*2+ti*11.3+tj*4.1)*wob,
-    fv=fv0+Math.sin(fu0*TAU*2+tj*7.9+ti*2.3)*wob,
+    /* a sine wobble along the joint's length read as a literal wavy squiggle rather than "less even" —
+       the irregular tile sizing from tileGridB (uneven colB/rowB spacing) is what actually gives the
+       "movement in the vertices" look; keep the joint itself a plain straight line */
+    fu=fu0,fv=fv0,
     onJoint=fu<gw||fu>1-gw||fv<gw||fv>1-gw,
     /* which tiles are flush (glossy) vs a hair lower (matte) is a FIXED physical trait of each tile —
        baked here as a sunk depth + soft shadow. The actual bright streak itself is drawn live, over the
