@@ -1,6 +1,6 @@
 /* ---------- inks & pens ---------- */
 const INK={
- oil:{label:'Oil-based paint (valve)',opacity:.97,bead:.12,bleed:.25,tau:5,raise:.28,comp:'source-over',rem:[.03,0],drip:.4},
+ oil:{label:'Oil-based paint (valve)',opacity:.97,bead:.12,bleed:.25,tau:5,raise:.28,comp:'source-over',rem:[.03,0],drip:.95},
  water:{label:'Water-based pigment paint (valve)',opacity:.9,bead:.45,bleed:.45,tau:3,raise:.12,comp:'source-over',rem:[.45,.04],drip:.6},
  alcohol:{label:'Alcohol-based dye ink (felt)',opacity:.92,bead:.25,bleed:1,tau:.8,raise:0,comp:'multiply',rem:[.12,.01],drip:1},
  fluid:{fluid:1,label:'Solvent correction fluid (squeeze)',opacity:1,bead:.05,bleed:.02,tau:4,raise:.5,comp:'source-over',rem:[.25,.06],drip:.04},
