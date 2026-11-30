@@ -254,7 +254,7 @@ body.rlNoPen #status{display:none}
   <div style="margin:-4px 0 10px"><label class="lbl" for="traceA">Guide strength — <span id="traceAV">35%</span></label><input type="range" id="traceA" min="5" max="80" value="35" style="width:100%" disabled></div>
   <span class="lbl sg">Share &amp; app</span><div class="row"><button class="btn pri" id="playBtn">Replay tag</button><button class="btn pri" id="playRecShareBtn">Record video</button><button class="btn" id="wallShare">Share wall</button><button class="btn" id="fsBtn">Full screen</button><button class="btn" id="dlApp" hidden>Download app (HTML)</button><button class="btn" id="snd" aria-pressed="true">Sound on</button><button class="btn" id="brewSave">Back up brews</button><button class="btn" id="brewLoad">Load brews</button><input type="file" id="brewFile" accept="application/json,.json" hidden><button class="btn" id="tagSave">Save tag recording</button><button class="btn" id="tagLoad">Play a tag recording</button><input type="file" id="tagFile" accept="application/json,.json" hidden><button class="btn" id="coachBtn">Quick start</button><button class="btn" id="getAppBtn">Get the app</button></div>
   <div id="tipsBox"><div class="row" style="justify-content:space-between;align-items:center"><span class="lbl">Tips <span style="opacity:.6;text-transform:none">· red dot = new</span></span><button class="btn" id="tipsClear">Clear</button></div><ol id="tipsList" class="small" style="margin:0 0 12px;padding-left:20px;max-height:180px;overflow:auto;line-height:1.45"><li style="opacity:.6">Tips from your drawing show up here.</li></ol></div>
-  <div class="small" id="buildTag" style="width:100%;text-align:center;opacity:.6;margin-top:6px">Version 7.99.32 · 30 Nov · tile wall now a lot grottier — water-stain blotches, rust bleeding from the grout lines, and a slightly stronger glaze shine</div>
+  <div class="small" id="buildTag" style="width:100%;text-align:center;opacity:.6;margin-top:6px">Version 7.99.33 · 30 Nov · bathroom tile now runs floor to ceiling — removed the shelf/ledge at the bottom of that wall</div>
   <p class="small">A simulation built on published fluid physics — thin-film flow, contact-line pinning, capillary and gravity spreading, drying — worked in real units and checked against real drip footage. Pens are modelled on real ones, dry times are sped up, and surface values are estimates rather than lab measurements.</p>
  </section>
 
@@ -363,7 +363,8 @@ const SURF=[
    x.globalAlpha=.35;const e=x.createLinearGradient(X,Y,X,Y+H*.06);e.addColorStop(0,'rgba(255,255,255,.5)');e.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=e;x.fillRect(X,Y,W,H*.06);x.restore()}},
  {id:'plastic',name:'Black plastic',absorb:0,rough:.02,repel:.7,flex:.2,gx:1,gen(u,v){const k=n(128,128,u,v);return[n(20,20,u,v),38+5*k,40+5*k,45+5*k]}},
  {id:'wplastic',name:'White plastic',absorb:0,rough:.02,repel:.7,flex:.2,gx:1,gen(u,v){const k=n(128,128,u,v),m=n(16,16,u,v);return[n(20,20,u,v),238+6*k-4*m,238+6*k-4*m,234+6*k-4*m]}},
- {id:'tile',name:'Bathroom tile',absorb:.04,rough:.08,repel:.6,flex:0,gx:1,tileN:5,
+ {id:'tile',name:'Bathroom tile',absorb:.04,rough:.08,repel:.6,flex:0,gx:1,tileN:5,noLedge:1,
+  /* tile runs floor to ceiling in the reference photos — no sill/shelf across it, so drips just run out past the bottom of the view */
   /* square ceramic tile with recessed grout joints: TILE_N tiles per texture repeat, each tile a touch
      different in shade/gloss (real tile is never perfectly uniform), grout a shade darker with a soft
      bevel so it reads as a recessed line rather than a painted stripe. Grime is layered in two ways:
@@ -458,7 +459,7 @@ function doLayout(){
   old=cp(baked);
   if(old){
    try{if(aged)throw 0;
-    const ww=old.width,hh=old.height,ox=old.getContext('2d',{willReadFrequently:true}),bgx=bg.x,strip=Math.max(32,Math.min(128,hh));let lbTop=1e9;try{if(typeof ledgeOn!=='undefined'&&ledgeOn&&!ledgeSlope()&&!isGlassPhoto())lbTop=Math.round((ledgeSpan().y0-30)*dpr)}catch(_){}/* paint pooled on the ledge goes to the new ledge, so it doesn't count toward the tag's size */
+    const ww=old.width,hh=old.height,ox=old.getContext('2d',{willReadFrequently:true}),bgx=bg.x,strip=Math.max(32,Math.min(128,hh));let lbTop=1e9;try{if(typeof ledgeOn!=='undefined'&&ledgeOn&&!ledgeSlope()&&!isGlassPhoto()&&!noLedgeSurf())lbTop=Math.round((ledgeSpan().y0-30)*dpr)}catch(_){}/* paint pooled on the ledge goes to the new ledge, so it doesn't count toward the tag's size */
     for(let y0=0;y0<hh;y0+=strip){
      const sh=Math.min(strip,hh-y0),a=ox.getImageData(0,y0,ww,sh),bgd=bgx.getImageData(0,y0,ww,sh).data,d=a.data;
      for(let p=0,i=0;i<d.length;i+=4,p++){
@@ -475,7 +476,7 @@ function doLayout(){
      }
      ox.putImageData(a,0,y0);
     }
-    if(typeof ledgeOn!=='undefined'&&ledgeOn&&!ledgeSlope()&&!isGlassPhoto()){const oS=ledgeSpan(),top=oS.y0-30,y0=Math.max(0,Math.round(top*dpr)),lh=Math.min(old.height-y0,Math.round((oS.y1-top+40)*dpr));if(lh>0){const bd=document.createElement('canvas');bd.width=ww;bd.height=lh;const bdx=bd.getContext('2d');bdx.drawImage(old,0,y0,ww,lh,0,0,ww,lh);const bi=document.createElement('canvas');bi.width=ww;bi.height=lh;bi.getContext('2d').drawImage(idm.c,0,y0,ww,lh,0,0,ww,lh);ox.clearRect(0,y0,ww,lh);ldBand={c:bd,i:bi,oy0:oS.y0,top,y0px:y0,lh}}}
+    if(typeof ledgeOn!=='undefined'&&ledgeOn&&!ledgeSlope()&&!isGlassPhoto()&&!noLedgeSurf()){const oS=ledgeSpan(),top=oS.y0-30,y0=Math.max(0,Math.round(top*dpr)),lh=Math.min(old.height-y0,Math.round((oS.y1-top+40)*dpr));if(lh>0){const bd=document.createElement('canvas');bd.width=ww;bd.height=lh;const bdx=bd.getContext('2d');bdx.drawImage(old,0,y0,ww,lh,0,0,ww,lh);const bi=document.createElement('canvas');bi.width=ww;bi.height=lh;bi.getContext('2d').drawImage(idm.c,0,y0,ww,lh,0,0,ww,lh);ox.clearRect(0,y0,ww,lh);ldBand={c:bd,i:bi,oy0:oS.y0,top,y0px:y0,lh}}}
    }catch(_){try{const m=old.getContext('2d');m.globalCompositeOperation='destination-in';m.drawImage(idm.c,0,0)}catch(__){}}
   }
   const idmC=cp(idm);if(ldBand&&idmC)idmC.getContext('2d').clearRect(0,ldBand.y0px,idmC.width,ldBand.lh);
@@ -1062,7 +1063,9 @@ let upright=true;const drips=[];
    once enough has collected at a spot it spills over and carries on below with a fresh fat root */
 const FLOWDRIPS=true;
 let ledgeOn=(()=>{try{return localStorage.getItem('rlLedge')!=='0'}catch(e){return true}})(),ledP={};
-const ledgeLive=()=>ledgeOn&&(typeof gMode==='undefined'||gMode==='auto'||gMode==='down');/* sits just above the dock (surface switcher + tools); measured when the board is laid out, kept when the dock hides in full screen */
+const ledgeLive=()=>ledgeOn&&!noLedgeSurf()&&(typeof gMode==='undefined'||gMode==='auto'||gMode==='down');/* sits just above the dock (surface switcher + tools); measured when the board is laid out, kept when the dock hides in full screen */
+/* some walls read as floor-to-ceiling (a tiled wall, say) and shouldn't ever grow a sill/shelf across them */
+function noLedgeSurf(){try{const sf=bands&&bands[0]&&bands[0].s;return !!(sf&&(sf.noLedge||sf.base&&SURF.find(q=>q.id===sf.base)?.noLedge))}catch(_){return false}}
 /* WEATHER: heat and wind dry ink fast and cut runs short; cold and damp keep it wet and running */
 const WXS={mild:{k:'mild',n:'Weather: mild',dry:1,run:1},hot:{k:'hot',n:'Weather: hot & windy',dry:1.9,run:.55},cold:{k:'cold',n:'Weather: cold & damp',dry:.5,run:1.55}};const WX=WXS.mild;
 let ldgY=null;function measureLdg(){ldgY=null;try{const d=document.querySelector('.dock'),r=d&&d.getBoundingClientRect();if(r&&r.height>20&&r.width>innerWidth*.5&&getComputedStyle(d).display!=='none'&&getComputedStyle(d).visibility!=='hidden'){const top=cv.getBoundingClientRect().top;ldgY=Math.round(r.top-top-16-10)}}catch(e){}}

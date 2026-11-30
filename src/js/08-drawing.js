@@ -141,7 +141,9 @@ let upright=true;const drips=[];
    once enough has collected at a spot it spills over and carries on below with a fresh fat root */
 const FLOWDRIPS=true;
 let ledgeOn=(()=>{try{return localStorage.getItem('rlLedge')!=='0'}catch(e){return true}})(),ledP={};
-const ledgeLive=()=>ledgeOn&&(typeof gMode==='undefined'||gMode==='auto'||gMode==='down');/* sits just above the dock (surface switcher + tools); measured when the board is laid out, kept when the dock hides in full screen */
+const ledgeLive=()=>ledgeOn&&!noLedgeSurf()&&(typeof gMode==='undefined'||gMode==='auto'||gMode==='down');/* sits just above the dock (surface switcher + tools); measured when the board is laid out, kept when the dock hides in full screen */
+/* some walls read as floor-to-ceiling (a tiled wall, say) and shouldn't ever grow a sill/shelf across them */
+function noLedgeSurf(){try{const sf=bands&&bands[0]&&bands[0].s;return !!(sf&&(sf.noLedge||sf.base&&SURF.find(q=>q.id===sf.base)?.noLedge))}catch(_){return false}}
 /* WEATHER: heat and wind dry ink fast and cut runs short; cold and damp keep it wet and running */
 const WXS={mild:{k:'mild',n:'Weather: mild',dry:1,run:1},hot:{k:'hot',n:'Weather: hot & windy',dry:1.9,run:.55},cold:{k:'cold',n:'Weather: cold & damp',dry:.5,run:1.55}};const WX=WXS.mild;
 let ldgY=null;function measureLdg(){ldgY=null;try{const d=document.querySelector('.dock'),r=d&&d.getBoundingClientRect();if(r&&r.height>20&&r.width>innerWidth*.5&&getComputedStyle(d).display!=='none'&&getComputedStyle(d).visibility!=='hidden'){const top=cv.getBoundingClientRect().top;ldgY=Math.round(r.top-top-16-10)}}catch(e){}}
