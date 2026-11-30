@@ -19,6 +19,16 @@ function tileGridB(N){if(_tgb&&_tgbN===N)return _tgb;_tgbN=N;const jit=.3,
   pos=(i,seed)=>{if(i<=0)return 0;if(i>=N)return 1;const h=((Math.sin(i*12.9898+seed)*43758.5453)%1+1)%1-.5;return i/N+h*jit/N};
  const colB=[],rowB=[];for(let i=0;i<=N;i++){colB.push(pos(i,3.1));rowB.push(pos(i,47.7))}
  return _tgb={colB,rowB}}
+/* RUST STREAKS (reference photo of real grotty tile): rust bleeds out of a vertical grout joint and runs
+   straight down for several tiles, fading and thickening unevenly along its length — a thin streaky band
+   hugging one joint, not a blotch spread across the whole face. A handful of fixed bands, each anchored
+   just off one of tileGridB's own joint positions so it reads as leaking from that joint. */
+let _rustB=null,_rustBN=-1;
+function rustBands(N,colB){if(_rustB&&_rustBN===N)return _rustB;_rustBN=N;const bands=[],hs=(k,seed)=>((Math.sin(k*12.9898+seed)*43758.5453)%1+1)%1;
+ for(let k=0;k<3;k++){const j=1+Math.floor(hs(k,7.7)*(N-1)),side=hs(k,19.3)<.5?-1:1,jit=hs(k,31.1)-.5,
+   xc=clamp(colB[j]+side*.022+jit*.018,.02,.98),w=.032+hs(k,41.9)*.034,seed=k*53.7+9.1;
+  bands.push({xc,w,seed})}
+ return _rustB=bands}
 const SURF=[
  {id:'glass',name:'Glass window',absorb:0,rough:0,repel:.8,flex:0,gx:1,gen(u,v){const k=n(32,32,u,v),f=n(128,128,u,v);return[k,104+6*f,110+6*f,114+6*f]},
   scene(x,X,Y,W,H){let r=11;const Q=()=>(r=(Math.imul(r,1103515245)+12345)>>>0)/4294967296;x.save();
@@ -58,18 +68,26 @@ const SURF=[
        smooth gradient drifting across the whole wall */
     grime=n(3,3,u,v),gr2=n(7,7,u,v),gr3=n(17,17,u,v),tileGrime=tileHash3(ti,tj).seed,
     dirt=clamp(Math.pow(grime,1.15)*.38+gr2*.28+Math.pow(gr3,1.7)*.32+(tileGrime-.4)*.5,0,1.3),
-    du=Math.min(fu0,1-fu0),dv=Math.min(fv0,1-fv0),edgeD=Math.min(du,dv),bleed=Math.pow(Math.max(0,1-edgeD/.12),1.5);
+    du=Math.min(fu0,1-fu0),dv=Math.min(fv0,1-fv0),edgeD=Math.min(du,dv),bleed=Math.pow(Math.max(0,1-edgeD/.12),1.5),
+    /* a rust streak's own strength: near-zero off its band, uneven (never flat) along its length, and a
+       little heavier right under each joint it crosses before thinning on its way to the next one */
+    rust=(()=>{let r=0;for(const bnd of rustBands(N,colB)){const d=Math.min(Math.abs(u-bnd.xc),Math.abs(u-bnd.xc+1),Math.abs(u-bnd.xc-1)),f=Math.max(0,1-d/bnd.w);if(f<=0)continue;
+     const along=.55+.55*n(1,26,.5,v*5+bnd.seed),joint=.6+.4*Math.pow(1-fv0,1.8);r=Math.max(r,Math.pow(f,1.3)*along*joint)}return clamp(r)})();
    /* the grout line is recessed and darker, but it's still a flat, fully-reachable groove — a nib or
       spray gets ink into it just as easily as the glazed face (more easily, being porous), so its height
       sits in the same working range as the tile face rather than the near-zero "unreachable pit" value
       used elsewhere for things like rough concrete bumps. That old near-zero value was rejecting ink
       almost entirely (inkPat() skips depositing colour below a per-stroke height threshold), which is
       why painted letters showed clean, unpainted grout lines cutting through solid colour. */
+   /* the rust streak itself is a warm brown tint pulled in over whatever's already there — kept distinct
+      from gold ink's own bright metallic look (that's a live chrome render, this is a flat matte stain),
+      so a gold drip crossing one still reads as gold, just sitting on a rust-streaked tile */
+   const rustTint=(r,g,b)=>rust<=0?[r,g,b]:[r+(118-r)*rust*.8,g+(70-g)*rust*.85,b+(42-b)*rust*.88];
    if(onJoint){const lit=fu<gw||fv<gw,b=(lit?146:120)-42*dirt;/* grimy grout reads as dirty/mildewed (a flat, slightly cool dark grey), not warm amber — kept well clear of golds and
-      other warm ink colours so a gold or brass drip doesn't melt into a similarly-toned "rust" stain */return[.42-.08*dirt,b-2*dirt,b-4-6*dirt,b-5-7*dirt]}
+      other warm ink colours so a gold or brass drip doesn't melt into a similarly-toned "rust" stain */const[jr,jg,jb]=rustTint(b-2*dirt,b-4-6*dirt,b-5-7*dirt);return[.42-.08*dirt,jr,jg,jb]}
    const shade=n(N,N,u,v),fine=n(96,96,u,v),rtint=9*dirt+7*bleed,/* kept close to neutral grey rather than warm amber, for the same reason as the grout above */
-    b=214+14*shade+5*fine-(36*dirt+20*bleed)-16*innerShadow-6*sunk;
-   return[.5+.16*fine-.3*dirt-.1*sunk,b+rtint*.12,b-2-6*innerShadow,b-4-rtint*.4-10*innerShadow]},
+    b=214+14*shade+5*fine-(36*dirt+20*bleed)-16*innerShadow-6*sunk,[fr,fg,fb]=rustTint(b+rtint*.12,b-2-6*innerShadow,b-4-rtint*.4-10*innerShadow);
+   return[.5+.16*fine-.3*dirt-.1*sunk,fr,fg,fb]},
   scene(x,X,Y,W,H){let r=19;const Q=()=>(r=(Math.imul(r,1103515245)+12345)>>>0)/4294967296;x.save();
    const g=x.createLinearGradient(X,Y,X,Y+H);g.addColorStop(0,'rgba(255,255,252,.14)');g.addColorStop(.4,'rgba(255,255,252,.02)');g.addColorStop(1,'rgba(0,0,0,.1)');x.fillStyle=g;x.fillRect(X,Y,W,H);
    /* broader grime/water-stain blotches, rust-brown, multiplied in so they read as dirt sitting
