@@ -108,7 +108,16 @@ function seg(a,b,e,dt){const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);if(d<.01)
 const chromes=[],CHQ={glass:1,plastic:.95,wplastic:.95};
 function makeChrome(s){const pad=4,x0=Math.max(0,Math.floor((stroke.x0-pad)*dpr)),y0=Math.max(0,Math.floor((stroke.y0-pad)*dpr)),x1=Math.min(stk.c.width,Math.ceil((stroke.x1+pad)*dpr)),y1=Math.min(stk.c.height,Math.ceil((stroke.y1+pad)*dpr)),w=x1-x0,h=y1-y0;if(w<2||h<2)return;
  const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.drawImage(stk.c,x0,y0,w,h,0,0,w,h);
- x.globalCompositeOperation='source-in';const gw=baked.c.width,gh=baked.c.height,shX=(tilt&&tilt.x?clamp(tilt.x,-.6,.6):grav.live?clamp(grav.x,-.5,.5):0)*gw*.12,shY=(tilt&&tilt.y?clamp(tilt.y,-.6,.6):grav.live?clamp(grav.y-1,-.5,.5):0)*gh*.14,g=x.createLinearGradient(-x0+shX,-y0+shY,gw*.14-x0+shX,gh-y0+shY);[[0,'#f3f7fa'],[.22,'#d5dde5'],[.42,'#9fa8b2'],[.485,'#f7f9fb'],[.515,'#3c424a'],[.58,'#555d66'],[.74,'#9aa2ab'],[.88,'#e3e8ed'],[1,'#7c838b']].forEach(([o,k])=>g.addColorStop(o,k));x.fillStyle=g;x.fillRect(0,0,w,h);
+ x.globalCompositeOperation='source-in';const gw=baked.c.width,gh=baked.c.height,shX=(tilt&&tilt.x?clamp(tilt.x,-.6,.6):grav.live?clamp(grav.x,-.5,.5):0)*gw*.12,shY=(tilt&&tilt.y?clamp(tilt.y,-.6,.6):grav.live?clamp(grav.y-1,-.5,.5):0)*gh*.14,g=x.createLinearGradient(-x0+shX,-y0+shY,gw*.14-x0+shX,gh-y0+shY);
+ /* this gradient IS the stroke's body colour (source-in replaces the whole stamped shape with it), and it was
+    a fixed neutral grey/blue "mercury" palette for every chrome-kind ink — the actual root of "gold dries
+    silver": a gold brew's drips kept their colour (different code path) but the letter body itself was never
+    anything but silver. Tint each stop toward the ink's own hue (normalised so the light/dark mirror banding
+    that makes it read as chrome is unchanged) so gold reads gold and silver still reads silver. */
+ const icRaw=typeof curCol==='function'?curCol():color,ic=icRaw&&icRaw[0]==='#'?hex(icRaw):[180,186,194],
+  mxI=Math.max(ic[0],ic[1],ic[2],24),trI=ic[0]/mxI,tgI=ic[1]/mxI,tbI=ic[2]/mxI,twI=.55,
+  tint=h=>{const v=hex(h);return '#'+[v[0]*((1-twI)+trI*twI),v[1]*((1-twI)+tgI*twI),v[2]*((1-twI)+tbI*twI)].map(n=>Math.max(0,Math.min(255,Math.round(n))).toString(16).padStart(2,'0')).join('')};
+ [[0,'#f3f7fa'],[.22,'#d5dde5'],[.42,'#9fa8b2'],[.485,'#f7f9fb'],[.515,'#3c424a'],[.58,'#555d66'],[.74,'#9aa2ab'],[.88,'#e3e8ed'],[1,'#7c838b']].forEach(([o,k])=>g.addColorStop(o,tint(k)));x.fillStyle=g;x.fillRect(0,0,w,h);
  const t=document.createElement('canvas');t.width=w;t.height=h;const tx=t.getContext('2d'),d=Math.max(2,Math.round(2*dpr));
  const layer=(fill,al,mask)=>{x.globalCompositeOperation='source-atop';x.globalAlpha=al;try{x.filter=`blur(${dpr}px)`}catch(_){}x.drawImage(t,0,0);x.filter='none';x.globalAlpha=1};
  const inv=(dx,dy,col)=>{tx.globalCompositeOperation='source-over';tx.clearRect(0,0,w,h);tx.fillStyle=col;tx.fillRect(0,0,w,h);tx.globalCompositeOperation='destination-out';tx.drawImage(stk.c,x0,y0,w,h,dx,dy,w,h)};
