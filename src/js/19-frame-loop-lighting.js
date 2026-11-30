@@ -51,7 +51,7 @@ let frErr=0,frSaid=0;function frame(now){try{const _t0=perfOn?performance.now():
    5 frames a second (sim time still uses real elapsed time, so slow things like a pen tip drying out keep their pace).
    Any touch, key, tap or a real tilt brings it straight back to full rate. */
 /* same test stepTilt() uses: only these layers follow the light */
-const rlTiltLive=()=>metalOn||fjOn||glossOn||shiftOn||(lightOn&&(satOn||wgOn2));
+const rlTiltLive=()=>metalOn||fjOn||glossOn||shiftOn||(lightOn&&(satOn||wgOn2))||isTileSurf();
 let rlStill=0,rlSleeping=false,rlTO=0,rlRaf=0;
 function rlBusy(){try{
  if(fluidBusy()||down||stroke||dirty||playOn||playTail||playRecMR||perfOn||fastDry||waterOn||flowOn||wgOn||wgOn2)return true;
