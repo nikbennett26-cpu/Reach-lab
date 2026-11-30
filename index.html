@@ -254,7 +254,7 @@ body.rlNoPen #status{display:none}
   <div style="margin:-4px 0 10px"><label class="lbl" for="traceA">Guide strength — <span id="traceAV">35%</span></label><input type="range" id="traceA" min="5" max="80" value="35" style="width:100%" disabled></div>
   <span class="lbl sg">Share &amp; app</span><div class="row"><button class="btn pri" id="playBtn">Replay tag</button><button class="btn pri" id="playRecShareBtn">Record video</button><button class="btn" id="wallShare">Share wall</button><button class="btn" id="fsBtn">Full screen</button><button class="btn" id="dlApp" hidden>Download app (HTML)</button><button class="btn" id="snd" aria-pressed="true">Sound on</button><button class="btn" id="brewSave">Back up brews</button><button class="btn" id="brewLoad">Load brews</button><input type="file" id="brewFile" accept="application/json,.json" hidden><button class="btn" id="tagSave">Save tag recording</button><button class="btn" id="tagLoad">Play a tag recording</button><input type="file" id="tagFile" accept="application/json,.json" hidden><button class="btn" id="coachBtn">Quick start</button><button class="btn" id="getAppBtn">Get the app</button></div>
   <div id="tipsBox"><div class="row" style="justify-content:space-between;align-items:center"><span class="lbl">Tips <span style="opacity:.6;text-transform:none">· red dot = new</span></span><button class="btn" id="tipsClear">Clear</button></div><ol id="tipsList" class="small" style="margin:0 0 12px;padding-left:20px;max-height:180px;overflow:auto;line-height:1.45"><li style="opacity:.6">Tips from your drawing show up here.</li></ol></div>
-  <div class="small" id="buildTag" style="width:100%;text-align:center;opacity:.6;margin-top:6px">Version 7.99.44 · 30 Nov · tile grout lines are straight again (no more squiggle), just irregular; and a drip crossing someone else's wet line now pools into it for a beat before carrying on, instead of just tinting and passing straight through</div>
+  <div class="small" id="buildTag" style="width:100%;text-align:center;opacity:.6;margin-top:6px">Version 7.99.45 · 30 Nov · crossing a dry line of a different colour now mixes it properly (true pigment blend), not just the flatter multiply it got before</div>
   <p class="small">A simulation built on published fluid physics — thin-film flow, contact-line pinning, capillary and gravity spreading, drying — worked in real units and checked against real drip footage. Pens are modelled on real ones, dry times are sped up, and surface values are estimates rather than lab measurements.</p>
  </section>
 
@@ -2751,9 +2751,14 @@ function wetSoak(){if(demo||!stroke||!DYEINK[pen.ink]||carrier()==='alcohol')ret
 function wetMerge(s){if(demo||!stroke)return;const ink=INK[pen.ink];if(!ink||ink.etch||ink.chrome||ink.solid||pen.multi||s.absorb>.55)return;
  const P0=stroke.pts||[],r=R(),newC=curCol();if(P0.length<6||typeof newC!=='string'||newC[0]!=='#')return;
  const hits=[];let lastI=-1;
+ /* a translucent dye crossing a DRY line of a different colour still deserves a true Kubelka-Munk mix, the
+    same as a wet crossing gets — right now the base stroke only lays a flat canvas 'multiply' over it, which
+    reads duller/muddier on complementary hues than real ink does. Quieter than the wet case: no drag streaks
+    or re-dissolve fringe (nothing is actually wet to disturb), just a softer true-mixed patch at the crossing. */
+ const dyeCross=!!DYEINK[pen.ink];
  for(let k=2;k<P0.length-2;k+=2){const x=P0[k],y=P0[k+1],gx=Math.floor(x/C),gy=Math.floor(y/C);if(gx<0||gy<0||gx>=GW||gy>=GH_)continue;const i=gy*GW+gx;if(i===lastI)continue;lastI=i;
-  /* the wet grid dries fast once the pen is up, so anything still above a few % is visibly wet */const w=clamp((wg[i]||0)/.16),oc=colG[i];if(w<.2||!inkG[i]||typeof oc!=='string'||oc[0]!=='#'||oc===newC)continue;
-  const dx=P0[k+2]-P0[k-2],dy=P0[k+3]-P0[k-1],dl=Math.hypot(dx,dy)||1;hits.push({x,y,oc,w,ux:dx/dl,uy:dy/dl})}
+  /* the wet grid dries fast once the pen is up, so anything still above a few % is visibly wet */const wet=clamp((wg[i]||0)/.16),dry=wet<.2&&dyeCross,w=dry?.42:wet,oc=colG[i];if(w<.2||!inkG[i]||typeof oc!=='string'||oc[0]!=='#'||oc===newC)continue;
+  const dx=P0[k+2]-P0[k-2],dy=P0[k+3]-P0[k-1],dl=Math.hypot(dx,dy)||1;hits.push({x,y,oc,w,dry,ux:dx/dl,uy:dy/dl})}
  if(!hits.length)return;
  const P=dpr,b=sBox(),X=b[0],Y=b[1],W=Math.min(b[2],stk.c.width-X),H=Math.min(b[3],stk.c.height-Y);if(W<4||H<4)return;
  const snap=document.createElement('canvas');snap.width=W;snap.height=H;snap.getContext('2d').drawImage(stk.c,X,Y,W,H,0,0,W,H);const snapRaw=document.createElement('canvas');snapRaw.width=W;snapRaw.height=H;snapRaw.getContext('2d').drawImage(snap,0,0);
@@ -2764,7 +2769,8 @@ function wetMerge(s){if(demo||!stroke)return;const ink=INK[pen.ink];if(!ink||ink
  liftJob(()=>{const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.setTransform(P,0,0,P,-X,-Y);x.lineCap='round';
   for(const h of hits){const mix=kmMix([{c:h.oc,ts:1},{c:newC,ts:1}]),len=r*(drag?(oily?2.2+3*h.w:1.6+2.4*h.w):.9+.8*h.w);
    /* the blended body of the crossing */
-   x.globalAlpha=(drag?.5:.22)*h.w;x.fillStyle=mix;x.beginPath();x.arc(h.x,h.y,r*.95,0,TAU);x.fill();
+   x.globalAlpha=(h.dry?.4:(drag?.5:.22))*h.w;x.fillStyle=mix;x.beginPath();x.arc(h.x,h.y,r*.95,0,TAU);x.fill();
+   if(h.dry)continue;/* nothing's actually wet to drag into streaks or lift a fringe off — just the quiet true-mixed patch above */
    /* streaks of the wet ink underneath, dragged along the direction the nib was travelling */
    const n=drag?(oily?4:3)+Math.round(Math.random()*3):2;
    for(let j=0;j<n;j++){const off=(Math.random()-.5)*r*1.5,px=-h.uy*off,py=h.ux*off,l=len*(.45+Math.random()*.7);
@@ -2774,7 +2780,7 @@ function wetMerge(s){if(demo||!stroke)return;const ink=INK[pen.ink];if(!ink||ink
   /* soften, then keep it inside the new stroke */
   const o=document.createElement('canvas');o.width=W;o.height=H;const ox=o.getContext('2d');try{ox.filter=`blur(${((drag?.5:1.1)*P).toFixed(1)}px)`}catch(_){}ox.drawImage(c,0,0);ox.filter='none';ox.globalCompositeOperation='destination-in';ox.drawImage(snap,0,0);
   freeC(c);freeC(snap);bleedL.push({sid:st,c:o,x:X,y:Y,t0:performance.now(),dur:drag?260:700,a:1});
-  if(idS){/* the lifted fringe: a ring just outside the new stroke, only on the old wet line */const f=document.createElement('canvas');f.width=W;f.height=H;const fx=f.getContext('2d');fx.setTransform(P,0,0,P,-X,-Y);fx.strokeStyle=wall;for(const h of hits){fx.globalAlpha=.3*h.w;fx.lineWidth=r*.45;fx.beginPath();for(let a=0;a<=TAU+.01;a+=TAU/14){const rr=r*(1.18+Math.random()*.18),px=h.x+Math.cos(a)*rr,py=h.y+Math.sin(a)*rr;a?fx.lineTo(px,py):fx.moveTo(px,py)}fx.stroke()}fx.setTransform(1,0,0,1,0,0);fx.globalAlpha=1;try{fx.filter=`blur(${(.8*P).toFixed(1)}px)`}catch(_){}fx.globalCompositeOperation='destination-in';fx.drawImage(idS,0,0);fx.filter='none';fx.globalCompositeOperation='destination-out';fx.drawImage(snapRaw,0,0);freeC(idS);freeC(snapRaw);bleedL.push({sid:st,c:f,x:X,y:Y,t0:performance.now(),dur:500,a:1})}else freeC(snapRaw)});
+  if(idS){/* the lifted fringe: a ring just outside the new stroke, only on the old wet line */const f=document.createElement('canvas');f.width=W;f.height=H;const fx=f.getContext('2d');fx.setTransform(P,0,0,P,-X,-Y);fx.strokeStyle=wall;for(const h of hits){if(h.dry)continue;fx.globalAlpha=.3*h.w;fx.lineWidth=r*.45;fx.beginPath();for(let a=0;a<=TAU+.01;a+=TAU/14){const rr=r*(1.18+Math.random()*.18),px=h.x+Math.cos(a)*rr,py=h.y+Math.sin(a)*rr;a?fx.lineTo(px,py):fx.moveTo(px,py)}fx.stroke()}fx.setTransform(1,0,0,1,0,0);fx.globalAlpha=1;try{fx.filter=`blur(${(.8*P).toFixed(1)}px)`}catch(_){}fx.globalCompositeOperation='destination-in';fx.drawImage(idS,0,0);fx.filter='none';fx.globalCompositeOperation='destination-out';fx.drawImage(snapRaw,0,0);freeC(idS);freeC(snapRaw);bleedL.push({sid:st,c:f,x:X,y:Y,t0:performance.now(),dur:500,a:1})}else freeC(snapRaw)});
 }
 function rimEdge(ink,s){/* an etch tag is one even frost — and opaque paint merges seamlessly with no overlap rim */if(INK[pen.ink]&&INK[pen.ink].etch&&ETCHABLE[s.id])return;if(ink.chrome||isOpaqueInk(ink))return;if(DYEINK[pen.ink]&&stroke&&stroke.sagF)return;if(pen.ink==='solid'||pen.multi)return;if(s.absorb>.3)return;const d=Math.max(1,Math.round(1.4*dpr));
  for(const o of [rimA,rimB]){o.x.save();o.x.setTransform(1,0,0,1,0,0);sClip(o.x);o.x.globalCompositeOperation='copy';o.x.drawImage(stk.c,0,0);o.x.restore()}
