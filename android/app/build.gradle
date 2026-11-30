@@ -7,7 +7,7 @@ android {
     minSdk 24
     targetSdk 36
     versionCode 186
-    versionName '7.99.22'
+    versionName '7.99.23'
   }
   signingConfigs {
     release {
