@@ -4360,7 +4360,7 @@ function kmMix(items){if(!items||!items.length)return '#d8dce0';let key='';for(c
    for(let i=0;i<KM_N;i++)K[i]+=p.K[i]*w;S+=p.S*w;for(let c=0;c<3;c++)fx[c]+=p.fix[c]*w;wS+=w}
   if(!wS)return '#d8dce0';const R=K.map(k=>{const ks=k/S;return clamp(1+ks-Math.sqrt(ks*ks+2*ks),.002,1)}),rgb=kmRGB(R);
   out='#'+rgb.map((v,c)=>clamp(Math.round(Math.pow(clamp(v*Math.exp(fx[c]/wS),0,1),1/2.2)*255),0,255).toString(16).padStart(2,'0')).join('')}
- catch(err){out=kmMixRGB(items)}
+ catch(err){console.warn('kmMix: spectral mix failed, falling back to per-channel K/S',err);out=kmMixRGB(items)}
  if(_kmmC.size>2000)_kmmC.clear();_kmmC.set(key,out);return out}
 function kmMixRGB(items){/* True Kubelka-Munk (K/S) pigment/dye mixing weighted by real tinting strength */let ksR=0,ksG=0,ksB=0,wSum=0;const toLin=v=>Math.pow(clamp(v/255,.015,.985),2.2);const toKS=R=>(1-R)*(1-R)/(2*R);const fromKS=ks=>clamp(1+ks-Math.sqrt(ks*ks+2*ks),0,1);const toSRGB=v=>clamp(Math.round(Math.pow(v,1/2.2)*255),0,255);for(const it of items){const [r,g,b]=hex(it.c),w=it.ts||1;ksR+=toKS(toLin(r))*w;ksG+=toKS(toLin(g))*w;ksB+=toKS(toLin(b))*w;wSum+=w}if(!wSum)return '#d8dce0';return '#'+[toSRGB(fromKS(ksR/wSum)),toSRGB(fromKS(ksG/wSum)),toSRGB(fromKS(ksB/wSum))].map(v=>v.toString(16).padStart(2,'0')).join('')}
 /* COLOUR MIXING — two-constant Kubelka-Munk. Every colourant ABSORBS (K) and solid paints also SCATTER (S); dyes are
