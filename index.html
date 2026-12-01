@@ -254,7 +254,7 @@ body.rlNoPen #status{display:none}
   <div style="margin:-4px 0 10px"><label class="lbl" for="traceA">Guide strength — <span id="traceAV">35%</span></label><input type="range" id="traceA" min="5" max="80" value="35" style="width:100%" disabled></div>
   <span class="lbl sg">Share &amp; app</span><div class="row"><button class="btn pri" id="playBtn">Replay tag</button><button class="btn pri" id="playRecShareBtn">Record video</button><button class="btn" id="wallShare">Share wall</button><button class="btn" id="fsBtn">Full screen</button><button class="btn" id="dlApp" hidden>Download app (HTML)</button><button class="btn" id="snd" aria-pressed="true">Sound on</button><button class="btn" id="brewSave">Back up brews</button><button class="btn" id="brewLoad">Load brews</button><input type="file" id="brewFile" accept="application/json,.json" hidden><button class="btn" id="tagSave">Save tag recording</button><button class="btn" id="tagLoad">Play a tag recording</button><input type="file" id="tagFile" accept="application/json,.json" hidden><button class="btn" id="coachBtn">Quick start</button><button class="btn" id="getAppBtn">Get the app</button></div>
   <div id="tipsBox"><div class="row" style="justify-content:space-between;align-items:center"><span class="lbl">Tips <span style="opacity:.6;text-transform:none">· red dot = new</span></span><button class="btn" id="tipsClear">Clear</button></div><ol id="tipsList" class="small" style="margin:0 0 12px;padding-left:20px;max-height:180px;overflow:auto;line-height:1.45"><li style="opacity:.6">Tips from your drawing show up here.</li></ol></div>
-  <div class="small" id="buildTag" style="width:100%;text-align:center;opacity:.6;margin-top:6px">Version 7.99.45 · 30 Nov · crossing a dry line of a different colour now mixes it properly (true pigment blend), not just the flatter multiply it got before</div>
+  <div class="small" id="buildTag" style="width:100%;text-align:center;opacity:.6;margin-top:6px">Version 7.99.47 · 30 Nov · the tile wall's own gloss glint no longer bleeds through a tag painted over it — it was washing gold pale wherever the highlight crossed the letters</div>
   <p class="small">A simulation built on published fluid physics — thin-film flow, contact-line pinning, capillary and gravity spreading, drying — worked in real units and checked against real drip footage. Pens are modelled on real ones, dry times are sped up, and surface values are estimates rather than lab measurements.</p>
  </section>
 
@@ -373,6 +373,16 @@ function tileGridB(N){if(_tgb&&_tgbN===N)return _tgb;_tgbN=N;const jit=.3,
   pos=(i,seed)=>{if(i<=0)return 0;if(i>=N)return 1;const h=((Math.sin(i*12.9898+seed)*43758.5453)%1+1)%1-.5;return i/N+h*jit/N};
  const colB=[],rowB=[];for(let i=0;i<=N;i++){colB.push(pos(i,3.1));rowB.push(pos(i,47.7))}
  return _tgb={colB,rowB}}
+/* RUST STREAKS (reference photo of real grotty tile): rust bleeds out of a vertical grout joint and runs
+   straight down for several tiles, fading and thickening unevenly along its length — a thin streaky band
+   hugging one joint, not a blotch spread across the whole face. A handful of fixed bands, each anchored
+   just off one of tileGridB's own joint positions so it reads as leaking from that joint. */
+let _rustB=null,_rustBN=-1;
+function rustBands(N,colB){if(_rustB&&_rustBN===N)return _rustB;_rustBN=N;const bands=[],hs=(k,seed)=>((Math.sin(k*12.9898+seed)*43758.5453)%1+1)%1;
+ for(let k=0;k<3;k++){const j=1+Math.floor(hs(k,7.7)*(N-1)),side=hs(k,19.3)<.5?-1:1,jit=hs(k,31.1)-.5,
+   xc=clamp(colB[j]+side*.022+jit*.018,.02,.98),w=.032+hs(k,41.9)*.034,seed=k*53.7+9.1;
+  bands.push({xc,w,seed})}
+ return _rustB=bands}
 const SURF=[
  {id:'glass',name:'Glass window',absorb:0,rough:0,repel:.8,flex:0,gx:1,gen(u,v){const k=n(32,32,u,v),f=n(128,128,u,v);return[k,104+6*f,110+6*f,114+6*f]},
   scene(x,X,Y,W,H){let r=11;const Q=()=>(r=(Math.imul(r,1103515245)+12345)>>>0)/4294967296;x.save();
@@ -412,18 +422,26 @@ const SURF=[
        smooth gradient drifting across the whole wall */
     grime=n(3,3,u,v),gr2=n(7,7,u,v),gr3=n(17,17,u,v),tileGrime=tileHash3(ti,tj).seed,
     dirt=clamp(Math.pow(grime,1.15)*.38+gr2*.28+Math.pow(gr3,1.7)*.32+(tileGrime-.4)*.5,0,1.3),
-    du=Math.min(fu0,1-fu0),dv=Math.min(fv0,1-fv0),edgeD=Math.min(du,dv),bleed=Math.pow(Math.max(0,1-edgeD/.12),1.5);
+    du=Math.min(fu0,1-fu0),dv=Math.min(fv0,1-fv0),edgeD=Math.min(du,dv),bleed=Math.pow(Math.max(0,1-edgeD/.12),1.5),
+    /* a rust streak's own strength: near-zero off its band, uneven (never flat) along its length, and a
+       little heavier right under each joint it crosses before thinning on its way to the next one */
+    rust=(()=>{let r=0;for(const bnd of rustBands(N,colB)){const d=Math.min(Math.abs(u-bnd.xc),Math.abs(u-bnd.xc+1),Math.abs(u-bnd.xc-1)),f=Math.max(0,1-d/bnd.w);if(f<=0)continue;
+     const along=.55+.55*n(1,26,.5,v*5+bnd.seed),joint=.6+.4*Math.pow(1-fv0,1.8);r=Math.max(r,Math.pow(f,1.3)*along*joint)}return clamp(r)})();
    /* the grout line is recessed and darker, but it's still a flat, fully-reachable groove — a nib or
       spray gets ink into it just as easily as the glazed face (more easily, being porous), so its height
       sits in the same working range as the tile face rather than the near-zero "unreachable pit" value
       used elsewhere for things like rough concrete bumps. That old near-zero value was rejecting ink
       almost entirely (inkPat() skips depositing colour below a per-stroke height threshold), which is
       why painted letters showed clean, unpainted grout lines cutting through solid colour. */
+   /* the rust streak itself is a warm brown tint pulled in over whatever's already there — kept distinct
+      from gold ink's own bright metallic look (that's a live chrome render, this is a flat matte stain),
+      so a gold drip crossing one still reads as gold, just sitting on a rust-streaked tile */
+   const rustTint=(r,g,b)=>rust<=0?[r,g,b]:[r+(118-r)*rust*.8,g+(70-g)*rust*.85,b+(42-b)*rust*.88];
    if(onJoint){const lit=fu<gw||fv<gw,b=(lit?146:120)-42*dirt;/* grimy grout reads as dirty/mildewed (a flat, slightly cool dark grey), not warm amber — kept well clear of golds and
-      other warm ink colours so a gold or brass drip doesn't melt into a similarly-toned "rust" stain */return[.42-.08*dirt,b-2*dirt,b-4-6*dirt,b-5-7*dirt]}
+      other warm ink colours so a gold or brass drip doesn't melt into a similarly-toned "rust" stain */const[jr,jg,jb]=rustTint(b-2*dirt,b-4-6*dirt,b-5-7*dirt);return[.42-.08*dirt,jr,jg,jb]}
    const shade=n(N,N,u,v),fine=n(96,96,u,v),rtint=9*dirt+7*bleed,/* kept close to neutral grey rather than warm amber, for the same reason as the grout above */
-    b=214+14*shade+5*fine-(36*dirt+20*bleed)-16*innerShadow-6*sunk;
-   return[.5+.16*fine-.3*dirt-.1*sunk,b+rtint*.12,b-2-6*innerShadow,b-4-rtint*.4-10*innerShadow]},
+    b=214+14*shade+5*fine-(36*dirt+20*bleed)-16*innerShadow-6*sunk,[fr,fg,fb]=rustTint(b+rtint*.12,b-2-6*innerShadow,b-4-rtint*.4-10*innerShadow);
+   return[.5+.16*fine-.3*dirt-.1*sunk,fr,fg,fb]},
   scene(x,X,Y,W,H){let r=19;const Q=()=>(r=(Math.imul(r,1103515245)+12345)>>>0)/4294967296;x.save();
    const g=x.createLinearGradient(X,Y,X,Y+H);g.addColorStop(0,'rgba(255,255,252,.14)');g.addColorStop(.4,'rgba(255,255,252,.02)');g.addColorStop(1,'rgba(0,0,0,.1)');x.fillStyle=g;x.fillRect(X,Y,W,H);
    /* broader grime/water-stain blotches, rust-brown, multiplied in so they read as dirt sitting
@@ -489,8 +507,13 @@ function drawTileWallFX(x){if(!bands||!bands.length)return;let any=false;
   tx.setTransform(1,0,0,1,0,0);tx.globalAlpha=1;tx.globalCompositeOperation='destination-in';tx.drawImage(idm.c,0,0);
   tx.restore();
   x.save();x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='multiply';x.globalAlpha=1;x.drawImage(tmp.c,0,0);x.restore();
-  /* the glazed glint itself, tied to the phone's tilt */
-  const gp=tileGlossPattern(s);x.save();x.setTransform(dpr,0,0,dpr,0,0);x.globalCompositeOperation='screen';x.globalAlpha=.85;x.fillStyle=gp;x.fillRect(b.x,b.y,b.w,b.h);x.restore()}
+  /* the glazed glint itself, tied to the phone's tilt — only on bare tile. Painted over ink unmasked, this
+     'screen' highlight was lightening straight through the letter wherever it crossed, washing a gold tag
+     pale/whitish right where the glint sat — the ink's own tilt-reactive highlight (its chrome lighting)
+     already owns the look on top of ink; the bare tile's gloss has no business bleeding through it too. */
+  need(tmp);const gx=tmp.x;gx.save();gx.setTransform(dpr,0,0,dpr,0,0);gx.clearRect(0,0,b.w,b.h);gx.globalCompositeOperation='source-over';gx.globalAlpha=1;gx.fillStyle=tileGlossPattern(s);gx.fillRect(b.x,b.y,b.w,b.h);
+  gx.setTransform(1,0,0,1,0,0);gx.globalCompositeOperation='destination-out';gx.drawImage(idm.c,0,0);gx.restore();
+  x.save();x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='screen';x.globalAlpha=.85;x.drawImage(tmp.c,0,0);x.restore()}
  if(any)x.setTransform(1,0,0,1,0,0)}
 
 /* Glass window is held back for now (sold later as an extra): hidden from the wall picker, nothing else about it changes. Remove 'glass' here to bring it back. */
