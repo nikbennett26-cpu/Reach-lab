@@ -253,7 +253,7 @@ body.rlNoPen #status{display:none}
   <div style="margin:-4px 0 10px"><label class="lbl" for="traceA">Guide strength — <span id="traceAV">35%</span></label><input type="range" id="traceA" min="5" max="80" value="35" style="width:100%" disabled></div>
   <span class="lbl sg">Share &amp; app</span><div class="row"><button class="btn pri" id="playBtn">Replay tag</button><button class="btn pri" id="playRecShareBtn">Record video</button><button class="btn" id="wallShare">Share wall</button><button class="btn" id="fsBtn">Full screen</button><button class="btn" id="dlApp" hidden>Download app (HTML)</button><button class="btn" id="snd" aria-pressed="true">Sound on</button><button class="btn" id="brewSave">Back up brews</button><button class="btn" id="brewLoad">Load brews</button><input type="file" id="brewFile" accept="application/json,.json" hidden><button class="btn" id="tagSave">Save tag recording</button><button class="btn" id="tagLoad">Play a tag recording</button><input type="file" id="tagFile" accept="application/json,.json" hidden><button class="btn" id="coachBtn">Quick start</button><button class="btn" id="getAppBtn">Get the app</button></div>
   <div id="tipsBox"><div class="row" style="justify-content:space-between;align-items:center"><span class="lbl">Tips <span style="opacity:.6;text-transform:none">· red dot = new</span></span><button class="btn" id="tipsClear">Clear</button></div><ol id="tipsList" class="small" style="margin:0 0 12px;padding-left:20px;max-height:180px;overflow:auto;line-height:1.45"><li style="opacity:.6">Tips from your drawing show up here.</li></ol></div>
-  <div class="small" id="buildTag" style="width:100%;text-align:center;opacity:.6;margin-top:6px">Version 7.99.53 · 1 Dec · drips now reach further from a spot you actually flooded with ink and less far off a grabby patch of wall, instead of a dice roll; wet walls get a faint broad wash hanging under every stroke and runs wander toward the wetter tracks of the water film; wall colour-mixing switched to full spectral chemistry; quick guide and the "How Reach Lab works" card are shorter</div>
+  <div class="small" id="buildTag" style="width:100%;text-align:center;opacity:.6;margin-top:6px">Version 7.99.54 · 1 Dec · fixed the wet-wall wash piling up into a solid green blob instead of staying a faint haze</div>
   <p class="small">A simulation built on published fluid physics — thin-film flow, contact-line pinning, capillary and gravity spreading, drying — worked in real units and checked against real drip footage. Pens are modelled on real ones, dry times are sped up, and surface values are estimates rather than lab measurements.</p>
  </section>
 
@@ -1519,7 +1519,13 @@ function wetDyeCurtain(s,ink,col,dcol){
  const c=document.createElement('canvas');c.width=cw;c.height=ch;const x=c.getContext('2d');
  const now=performance.now(),totalDur=strands.concat(sheets).reduce((m,q)=>Math.max(m,q.dly+q.dur),0)+120,isDkSurf=s.id==='plastic';
  const baseCol=dcol||col,paleCol=washTint(baseCol);
- let cutA=null,cutB=null;
+ let cutA=null,cutB=null,shC=null,shX=null;
+ /* the sheet wash is hundreds of translucent strands by design (so the wash can be dense in places and sparse in
+    others), and that many overlapping strokes stack their alpha until the overlap itself goes solid — the strand
+    density is what should vary, not the ceiling on how dark the wash can ever get. So they're drawn on their own
+    layer, where they're free to pile up on each other, and that whole layer is then composited onto the curtain
+    at one fixed, modest opacity — "faint" regardless of how many strands happen to cross the same patch of wall. */
+ const SHEET_CAP=.15;
  const L={
   sid:stroke,c,x:X0,y:Y0,t0:now,dur:totalDur,a:isDkSurf?.86:.92,
   comp:isDkSurf?'source-over':'multiply',live:1,lastT:0,
@@ -1528,12 +1534,15 @@ function wetDyeCurtain(s,ink,col,dcol){
    this.lastT=tNow;
    x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,cw,ch);
    x.setTransform(P,0,0,P,-X0,-Y0);
-   x.lineCap='butt';x.lineJoin='round';x.strokeStyle=paleCol;
-   for(const st of sheets){const el=tNow-(now+st.dly);if(el<=0)continue;
-    const u=clamp(el/st.dur,0,1),prog=u<.06?u*u/.12:1-Math.pow(1-u,1.45)*.97,nP=st.pts.length/2,mS=(nP-1)*prog,full=Math.floor(mS),fr=mS-full;
-    for(let j=0;j<=full&&j<nP-1;j++){const f0=j/Math.max(1,nP-1),k1=j<full?1:fr;if(k1<=.02)break;
-     x.globalAlpha=st.al*(1-f0*.75);x.lineWidth=st.w*(1-f0*.3);x.beginPath();x.moveTo(st.pts[j*2],st.pts[j*2+1]);
-     x.lineTo(st.pts[j*2]+(st.pts[(j+1)*2]-st.pts[j*2])*k1,st.pts[j*2+1]+(st.pts[(j+1)*2+1]-st.pts[j*2+1])*k1);x.stroke()}}
+   if(sheets.length){if(!shC){shC=document.createElement('canvas');shC.width=cw;shC.height=ch;shX=shC.getContext('2d')}
+    shX.setTransform(1,0,0,1,0,0);shX.clearRect(0,0,cw,ch);shX.setTransform(P,0,0,P,-X0,-Y0);
+    shX.lineCap='butt';shX.lineJoin='round';shX.strokeStyle=paleCol;
+    for(const st of sheets){const el=tNow-(now+st.dly);if(el<=0)continue;
+     const u=clamp(el/st.dur,0,1),prog=u<.06?u*u/.12:1-Math.pow(1-u,1.45)*.97,nP=st.pts.length/2,mS=(nP-1)*prog,full=Math.floor(mS),fr=mS-full;
+     for(let j=0;j<=full&&j<nP-1;j++){const f0=j/Math.max(1,nP-1),k1=j<full?1:fr;if(k1<=.02)break;
+      shX.globalAlpha=st.al*(1-f0*.75);shX.lineWidth=st.w*(1-f0*.3);shX.beginPath();shX.moveTo(st.pts[j*2],st.pts[j*2+1]);
+      shX.lineTo(st.pts[j*2]+(st.pts[(j+1)*2]-st.pts[j*2])*k1,st.pts[j*2+1]+(st.pts[(j+1)*2+1]-st.pts[j*2+1])*k1);shX.stroke()}}
+    x.setTransform(1,0,0,1,0,0);x.globalAlpha=SHEET_CAP;x.drawImage(shC,0,0);x.globalAlpha=1;x.setTransform(P,0,0,P,-X0,-Y0)}
    x.lineCap='round';x.lineJoin='round';
    for(let si=0;si<strands.length;si++){
     const st=strands[si],el=tNow-(now+st.dly);
