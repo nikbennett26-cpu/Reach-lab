@@ -4,8 +4,13 @@ function stamp(x,y,spd,e){if(stroke){stroke.pk=Math.max(stroke.pk||0,pressNow);i
  curScale=tipScale*(pen.metal||ink.solid||pen.squeeze?1:1-clamp(spd/3)*.08)*(pen.adjust?.9+clamp(f-.5,0,.8)*.22:1)*(pen.ink==='alcohol'&&!pen.squeeze?1-fast*.12:1)*(pen.dauber?.38+pressNow*.55:!pen.metal?.85+pressNow*.43:1)*(spd<.12&&f>.7&&s.absorb<.3&&!pen.metal?1.05:1)*(1+(pen.mush||0)*.35)*(ink.solid?.42+.58*Math.sqrt(pen.sw||0):1)*(pen.ink==='fluid'||(pen.metal&&pen.squeeze)?(stroke?(stroke.fw=(stroke.fw||1.15)*.94+(1.32-.72*clamp(((stroke.v||0)*.7+Math.min(spd,3)*.3-.06)/.9))*.06):1.15):1);
  /* the nib catches the recessed grout line the same way a drip does (same TS/tileN period as the drip's
     seam-catch in 14-rain-runs-ledge.js) — a brief fattening right as the tag crosses a joint, as if the
-    tip dipped into the groove and left a touch more ink there, not just the live colour-darkening stain */
- if(!ink.solid&&s.id==='tile'){const _g=groutAt(x,y,s),inH=Math.abs(_g.dy)<_g.hw+1,inV=Math.abs(_g.dx)<_g.hw+1;if(!pen.metal&&(inH||inV))curScale*=1.22;/* a felt nib dips into the groove; a steel ball rolls over it */
+    tip dipped into the groove and left a touch more ink there, not just the live colour-darkening stain.
+    How much extra ink a groove can hold doesn't scale with how wide the nib is — a fat squeeze tip and a
+    fine needle both only pick up a small, fixed dab from the same groove — so the catch is sized as a small
+    fixed addition to the nib's radius, not a percentage of it. Left as a flat 22% for every nib, a wide nib's
+    catch became huge (and with the tile grout this dense, strokes cross a joint every centimetre or so, so
+    that stacked into the whole edge looking wavy rather than the odd little nick it's meant to be). */
+ if(!ink.solid&&s.id==='tile'){const _g=groutAt(x,y,s),inH=Math.abs(_g.dy)<_g.hw+1,inV=Math.abs(_g.dx)<_g.hw+1;if(!pen.metal&&(inH||inV))curScale*=1+Math.min(.22,1/pen.w);/* a felt nib dips into the groove; a steel ball rolls over it */
   /* a deep joint fills: wet ink (from any tip) runs into the groove under the nib and soaks a little way along it, once per joint the stroke crosses */
   if(stroke&&!demo&&flowable()&&f>.45){const key=inH?'h'+_g.jr:inV?'v'+_g.jc:null;if(key&&!(stroke.gw||(stroke.gw=new Set())).has(key)){stroke.gw.add(key);
    const fl=fluidOf(pen.ink),run=1/Math.sqrt(Math.max(.4,fl.mu)),L=R()*clamp((f-.4)*2.2,0,1.6)*run*(1.1+GROUT_DEPTH*.35)*(1-s.absorb*.5);
