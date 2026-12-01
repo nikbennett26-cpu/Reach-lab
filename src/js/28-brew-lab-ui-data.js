@@ -13,7 +13,6 @@ const PIGS={
  pgrn:{n:'Emerald green',c:'#187538',k:'paint',s:.3,ts:6.0,d:'Solid deep emerald green.'},
  hansa:{n:'Yellow',c:'#f2c80f',k:'paint',s:.1,ts:1.8,d:'Solid bright yellow. Add blue for a solid green.'},
  alu:{n:'Silver flake',c:'#bcc2c8',k:'metal',s:.05,ts:1.2,d:'Mirror chrome flake. Shake it well.'},
- bronze:{n:'Gold flake',c:'#c28538',k:'metal',s:.05,ts:1.3,d:'Gold-bronze metal flake.'},
  pruss:{n:'Prussian blue',c:'#0d265c',k:'dye',s:.2,ts:7.2,d:'Inky dark blue. Darkens a mix a lot but hardly stains on its own.'},
  malg:{n:'Green dye',c:'#0d6e4e',k:'dye',s:.92,ts:6.8,d:'Teal-green. Stains very hard and leaves a green ghost.'},
  indg:{n:'Indigo dye',c:'#1c1866',k:'dye',s:.55,ts:6.5,d:'Deep blue-purple. Stains best in a water mix, weaker in alcohol.'},

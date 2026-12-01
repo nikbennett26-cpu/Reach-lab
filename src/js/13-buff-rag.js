@@ -1,4 +1,7 @@
 let buffMark=new Int32Array(1),buffGain=new Float32Array(1);
+/* share of the rag's lift a recessed grout joint is shielded from, per hit (one pass hits a spot ~15 times); and how much of the
+   dissolved ink the rag carries soaks into the joints it passes over, per hit */
+const GROUT_KEEP=.96,GROUT_STAIN=0;
 function buffAt(a,b){
  const _nowB=performance.now();
  if(_nowB-_bfT>140){_bfT=_nowB;lForce=true;g3Dirty=true;slForce=true}
@@ -113,8 +116,10 @@ function buffAt(a,b){
    const gg=tcan(D,'ragGG'),gx=gg.x;gx.setTransform(dpr,0,0,dpr,-X0,-Y0);
    const gp=gx.createPattern(tileJointMaskC(s),'repeat');gp.setTransform(new DOMMatrix([1/dpr,0,0,1/dpr,0,0]));
    gx.fillStyle=gp;gx.fillRect(X0/dpr-4,Y0/dpr-4,D/dpr+8,D/dpr+8);gx.setTransform(1,0,0,1,0,0);
-   tx.globalCompositeOperation='destination-out';tx.globalAlpha=.72;tx.drawImage(gg.c,0,0);tx.globalAlpha=1;tx.globalCompositeOperation='source-over';
-   const M2=tcan(D,'ragM2'),mx2=M2.x;mx2.globalCompositeOperation='copy';mx2.drawImage(M.c,0,0);mx2.globalCompositeOperation='destination-out';mx2.globalAlpha=.72;mx2.drawImage(gg.c,0,0);mx2.globalAlpha=1;mx2.globalCompositeOperation='source-over';idmSrc=M2.c;
+   tx.globalCompositeOperation='destination-out';tx.globalAlpha=GROUT_KEEP;tx.drawImage(gg.c,0,0);tx.globalAlpha=1;tx.globalCompositeOperation='source-over';
+   const M2=tcan(D,'ragM2'),mx2=M2.x;mx2.globalCompositeOperation='copy';mx2.drawImage(M.c,0,0);mx2.globalCompositeOperation='destination-out';mx2.globalAlpha=GROUT_KEEP;mx2.drawImage(gg.c,0,0);mx2.globalAlpha=1;mx2.globalCompositeOperation='source-over';idmSrc=M2.c;
+   /* the solvent the rag is pushing around runs into the porous grout and stains it with whatever ink it's carrying */
+   if(GROUT_STAIN>0&&pad.col&&pad.col[0]==='#'&&(pad.load||0)>.05){/* reuses the joint mask's own canvas (done with it now): no new scratch canvas */gx.globalCompositeOperation='destination-in';gx.drawImage(M.c,0,0);gx.globalCompositeOperation='source-in';gx.fillStyle=washTint(pad.col);gx.fillRect(0,0,D,D);gx.globalCompositeOperation='source-over';band(ghostC.x,'source-over',clamp(GROUT_STAIN*pad.load,0,GROUT_STAIN*1.6),gg.c)}
   }
   band(baked.x,'source-over',lift,T.c);
   /* pass 1: keep strokes deep, rich chromatic colour; later passes: lighten into a clean pale shade of the ink */
@@ -124,7 +129,7 @@ function buffAt(a,b){
    const paleCol=mixHex(washTint(tintSrc),'#ffffff',.16);
    const strokeTint=firstK>.05?mixHex(paleCol,deepCol,.82*firstK):paleCol;
    const TC2=tcan(D,'ragT'),tx2=TC2.x;
-   tx2.globalCompositeOperation='copy';tx2.drawImage(M.c,0,0);
+   tx2.globalCompositeOperation='copy';tx2.drawImage(idmSrc||M.c,0,0);
    tx2.globalCompositeOperation='destination-in';tx2.drawImage(idm.c,X0,Y0,D,D,0,0,D,D);
    tx2.globalCompositeOperation='source-in';tx2.fillStyle=strokeTint;tx2.fillRect(0,0,D,D);
    tx2.globalCompositeOperation='source-over';
@@ -149,7 +154,7 @@ function buffAt(a,b){
  /* progressive ghost erosion that ramps up on deeper layers, modulated by porosity & chemical hold/bite */
  const erScale=layerN<1.6?.45:layerN<3.2?.85:1.15;
  const gErode=clamp(surfGhostErode(s)*erScale*(1-(bm?bm.hold*.82:0))*(1-(smooth&&bm?.68*bm.bite:0)),.012,.65);
- band(ghostC.x,'destination-out',gErode);
+ band(ghostC.x,'destination-out',gErode,idmSrc||undefined);
 
  /* 3. SMOOTH, LAYERED CLOUDY CHEMICAL WASH ON smearC:
     First solvent contact smears a darker, concentrated dissolved-ink layer; subsequent passes smear lighter

@@ -1,13 +1,17 @@
-function stamp(x,y,spd,e){if(fluidOn&&fluidStamp(x,y,spd,e))return;if(stroke){stroke.pk=Math.max(stroke.pk||0,pressNow);if(!stroke.p0t)stroke.p0t=performance.now()}if(stroke&&stroke.air&&performance.now()<stroke.air&&Math.random()<.65)return;if(!demo&&pen.props&&pen.props.clog>0&&Math.random()<pen.props.clog*.32){if(!stamp._clogT++){toast('Thick/incompatible mix is clogging the nib — thin it out or shake hard')}return}if(!demo&&pen.props&&pen.props.curdle>0&&Math.random()<pen.props.curdle*.26){if(Math.random()<.35)sputter(x,y,R()*.65);return}if(pen.multi&&stroke)stroke.mDist=(stroke.mDist||0)+1;const s=surfAt(x,y),ink=INK[pen.ink];
+function stamp(x,y,spd,e){if(stroke){stroke.pk=Math.max(stroke.pk||0,pressNow);if(!stroke.p0t)stroke.p0t=performance.now()}if(stroke&&stroke.air&&performance.now()<stroke.air&&Math.random()<.65)return;if(!demo&&pen.props&&pen.props.clog>0&&Math.random()<pen.props.clog*.32){if(!stamp._clogT++){toast('Thick/incompatible mix is clogging the nib — thin it out or shake hard')}return}if(!demo&&pen.props&&pen.props.curdle>0&&Math.random()<pen.props.curdle*.26){if(Math.random()<.35)sputter(x,y,R()*.65);return}if(pen.multi&&stroke)stroke.mDist=(stroke.mDist||0)+1;const s=surfAt(x,y),ink=INK[pen.ink];
  /* a new paint stick is shaped to a bullet point: thin line at first, wearing to a flat circle the full stick width */
  const f=flowNow(e),starve=clamp((.55-f)*1.8+pen.tipDry*.95+(ink.solid?s.rough*1.2:0)+(pen.metal||ink.solid||pen.squeeze?0:Math.pow(clamp(spd/3),2)*.25*clamp((1.05-f)/.4))),fast=clamp(spd/3);/* a fast stroke outruns the nib's flow: thinner and a little starved */
  curScale=tipScale*(pen.metal||ink.solid||pen.squeeze?1:1-clamp(spd/3)*.08)*(pen.adjust?.9+clamp(f-.5,0,.8)*.22:1)*(pen.ink==='alcohol'&&!pen.squeeze?1-fast*.12:1)*(pen.dauber?.38+pressNow*.55:!pen.metal?.85+pressNow*.43:1)*(spd<.12&&f>.7&&s.absorb<.3&&!pen.metal?1.05:1)*(1+(pen.mush||0)*.35)*(ink.solid?.42+.58*Math.sqrt(pen.sw||0):1)*(pen.ink==='fluid'||(pen.metal&&pen.squeeze)?(stroke?(stroke.fw=(stroke.fw||1.15)*.94+(1.32-.72*clamp(((stroke.v||0)*.7+Math.min(spd,3)*.3-.06)/.9))*.06):1.15):1);
  /* the nib catches the recessed grout line the same way a drip does (same TS/tileN period as the drip's
     seam-catch in 14-rain-runs-ledge.js) — a brief fattening right as the tag crosses a joint, as if the
     tip dipped into the groove and left a touch more ink there, not just the live colour-darkening stain */
- if(!pen.metal&&!ink.solid&&s.id==='tile'){const _tlP=TS/dpr/(s.tileN||5);if((y%_tlP)<2.6||(x%_tlP)<2.6)curScale*=1.22}
+ if(!ink.solid&&s.id==='tile'){const _g=groutAt(x,y,s),inH=Math.abs(_g.dy)<_g.hw+1,inV=Math.abs(_g.dx)<_g.hw+1;if(!pen.metal&&(inH||inV))curScale*=1.22;/* a felt nib dips into the groove; a steel ball rolls over it */
+  /* a deep joint fills: wet ink (from any tip) runs into the groove under the nib and soaks a little way along it, once per joint the stroke crosses */
+  if(stroke&&!demo&&flowable()&&f>.45){const key=inH?'h'+_g.jr:inV?'v'+_g.jc:null;if(key&&!(stroke.gw||(stroke.gw=new Set())).has(key)){stroke.gw.add(key);
+   const fl=fluidOf(pen.ink),run=1/Math.sqrt(Math.max(.4,fl.mu)),L=R()*clamp((f-.4)*2.2,0,1.6)*run*(1.1+GROUT_DEPTH*.35)*(1-s.absorb*.5);
+   groutWick(tipCtx||stk.x,inH?x:_g.xj,inH?_g.yj:y,inH,R()+L,_g.hw*1.8,curCol(),.82)}}}
  if(!demo&&!pen.metal&&!ink.solid&&pressNow>.72){const m0=pen.mush||0;pen.mush=Math.min(1,m0+(pressNow-.72)*.0011*(1+s.rough));if(m0<.3&&pen.mush>=.3&&!saidMush++)toast('Pressing hard has mushed the nib down — lines stay fatter now')}
- if(!demo&&pen.squeeze&&!pen.dauber&&pressNow>.9&&!stroke.sunk&&performance.now()-downT>250){stroke.sunk=performance.now();blob(x,y,R()*1.7,s);if(!saidSunk++)toast('Pressed too hard — the nib sank into the body: a blot, then it starves')}
+ if(!demo&&pen.squeeze&&!pen.dauber&&!stroke.sunk){const _fg=lastPT!=='pen',_now=performance.now();/* a held, deliberate press: a finger's pressure is only a contact-patch estimate, so it must be held longer and harder */if(pressNow>(_fg?.97:.92)&&_now-downT>250){if(!stroke.hard0)stroke.hard0=_now}else stroke.hard0=0;if(stroke.hard0&&_now-stroke.hard0>(_fg?700:450)){stroke.sunk=_now;blob(x,y,R()*1.3,s);if(!saidSunk++)toast('Pressed too hard — the nib sank into the body: a blot, then it starves')}}
  let t=pen.ink==='fluid'?Math.round(clamp((spd-1.8)*.15)*4)/4:leanNow*(pen.metal?.05:.2)+s.rough*(pen.ruff?.3:1)*(starve*.42+leanNow*.3)/* Ruff Stuff grips rough walls */+(pen.ink==='alcohol'?s.rough*Math.min(spd/2,1)*.08:0);
  const q=SMOOTH(s)||(pen.tip==='bullet'&&!pen.metal&&f>=.98)?0:Math.min(.95,Math.round(t*12)/12);
  if(starve>.35)stroke.low=1;
@@ -321,6 +325,8 @@ function settle(col,s){if(demo||!upright||s.absorb>.5)return;const ink=INK[pen.i
  {const c=mk(),x=c.getContext('2d');x.drawImage(stk.c,x0,y0,w,h,0,0,w,h);x.globalCompositeOperation='source-in';x.fillStyle=dyeDeep(col,1.6+((dark?.72:.55)+.25*O)*.9+.7*wk);x.fillRect(0,0,w,h);x.globalCompositeOperation='destination-in';const m=x.createLinearGradient(GS.sx,GS.sy,GS.ex,GS.ey);m.addColorStop(.4-.15*O-.1*wk,'rgba(0,0,0,0)');m.addColorStop(.75-.1*O,`rgba(0,0,0,${(.85+.15*O).toFixed(2)})`);m.addColorStop(1,'rgba(0,0,0,1)');x.fillStyle=m;x.fillRect(0,0,w,h);stroke.settleL={sid:stroke,c,x:x0,y:y0,t0:now+500,dur:8600,a:Math.min(1,(.95+.05*O)*str)}}}
 
 /* DRIP SETTLING: dye runs go through the exact same drying & heavy-pigment settling stages as the main tag */
+/* a run's travel direction as a unit vector; 0 is a real value here (a run going exactly sideways), so no `||` fallbacks */
+function runDir(d){const gx=d.gx??0,gy=d.gy??1,m=Math.hypot(gx,gy);return m>1e-6?[gx/m,gy/m]:[0,1]}
 function dripSettle(d,s,ex,ey,rb,hd){
  if(demo||!upright||!d||!d.pts||d.pts.length<2||d.soft||d.et||d.wash||d.wet||s.absorb>.5)return;
  if(!d.ink||d.ink.solid||d.ink.etch)return;const dye=!!DYEINK[d.ty],chr=!!d.ink.chrome;
@@ -339,7 +345,7 @@ function dripSettle(d,s,ex,ey,rb,hd){
   x.beginPath();x.moveTo(pts[i-3],pts[i-2]);x.lineTo(pts[i],pts[i+1]);x.stroke();
  }
  if(rb){
-  const an=Math.atan2(d.gy||1,d.gx||0),bxC=ex+(d.gx||0)*rb*.28,byC=ey+(d.gy||1)*rb*.28;
+  const [dgx,dgy]=runDir(d),an=Math.atan2(dgy,dgx),bxC=ex+dgx*rb*.28,byC=ey+dgy*rb*.28;
   x.beginPath();x.ellipse(bxC,byC,rb*(hd||1.15),rb*(hd||1.15)*1.38,an-Math.PI/2,0,TAU);x.fill();
  }
  x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-in';

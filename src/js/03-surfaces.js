@@ -15,6 +15,21 @@ function tileHash3(ti,tj){
    repeat. Shared boundary positions (as fractions of the texture, 0..1) so the baked texture, the grout
    mask and the gloss overlay all line up on the same irregular grid instead of drifting apart. */
 let _tgbN=-1,_tgb=null;
+/* GROUT: exact joint geometry — the same lines gen() draws: one texture repeat is TS/dpr CSS px, tiles are uneven
+   (tileGridB), and each joint is GROUT_HW of a tile wide on each side. dx/dy: signed distance (px) from the nearest
+   vertical/horizontal joint's centre line; xj/yj: that line; hw: half the joint's width; jr/jc: which joint it is */
+const GROUT_HW=.04,GROUT_DEPTH=1.5/* mm: a recessed bathroom grout line */;
+function groutAt(x,y,s){const N=(s&&s.tileN)||5,{colB,rowB}=tileGridB(N),P=TS/dpr,u=x/P,v=y/P,fu=u-Math.floor(u),fv=v-Math.floor(v);
+ let dx=1e9,dy=1e9,jr=0,jc=0;
+ for(let i=0;i<=N;i++){const a=(fu-colB[i])*P,b=(fv-rowB[i])*P;
+  if(Math.abs(a)<Math.abs(dx)){dx=a;jc=(Math.floor(u)+(i===N?1:0))*N+(i%N)}
+  if(Math.abs(b)<Math.abs(dy)){dy=b;jr=(Math.floor(v)+(i===N?1:0))*N+(i%N)}}
+ return {dx,dy,xj:x-dx,yj:y-dy,hw:GROUT_HW*P/N,jr,jc}}
+/* ink soaking along a groove: capillary wicking goes as sqrt(surface tension / viscosity), so runny ink travels further */
+function groutWick(ctx,x0,y0,horiz,L,w,col,a){if(L<1.5||!ctx||typeof col!=='string'||col[0]!=='#')return;ctx.save();
+ const g=horiz?ctx.createLinearGradient(x0-L,0,x0+L,0):ctx.createLinearGradient(0,y0-L,0,y0+L),c0=rgbaOf(col,0),c1=rgbaOf(col,a);
+ g.addColorStop(0,c0);g.addColorStop(.3,c1);g.addColorStop(.5,c1);g.addColorStop(.7,c1);g.addColorStop(1,c0);ctx.fillStyle=g;ctx.globalCompositeOperation='source-over';
+ ctx.beginPath();if(horiz)ctx.rect(x0-L,y0-w/2,2*L,w);else ctx.rect(x0-w/2,y0-L,w,2*L);ctx.fill();ctx.restore()}
 function tileGridB(N){if(_tgb&&_tgbN===N)return _tgb;_tgbN=N;const jit=.3,
   pos=(i,seed)=>{if(i<=0)return 0;if(i>=N)return 1;const h=((Math.sin(i*12.9898+seed)*43758.5453)%1+1)%1-.5;return i/N+h*jit/N};
  const colB=[],rowB=[];for(let i=0;i<=N;i++){colB.push(pos(i,3.1));rowB.push(pos(i,47.7))}
@@ -160,6 +175,7 @@ function drawTileWallFX(x){if(!bands||!bands.length)return;let any=false;
   const jp=tx.createPattern(tileJointMaskC(s),'repeat');jp.setTransform(new DOMMatrix([1/dpr,0,0,1/dpr,0,0]));
   tx.fillStyle=jp;tx.globalAlpha=.6;tx.fillRect(b.x,b.y,b.w,b.h);
   tx.setTransform(1,0,0,1,0,0);tx.globalAlpha=1;tx.globalCompositeOperation='destination-in';tx.drawImage(idm.c,0,0);
+  /* soaked grout is a deeper shade of the ink in it: multiply the inked joint by its own colour instead of by black */tx.globalCompositeOperation='source-in';tx.drawImage(baked.c,0,0);
   tx.restore();
   x.save();x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='multiply';x.globalAlpha=1;x.drawImage(tmp.c,0,0);x.restore();
   /* the glazed glint itself, tied to the phone's tilt — only on bare tile. Painted over ink unmasked, this
