@@ -164,10 +164,16 @@ function drawTileWallFX(x){if(!bands||!bands.length)return;let any=false;
   x.save();x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='multiply';x.globalAlpha=1;x.drawImage(tmp.c,0,0);x.restore();
   /* the glazed glint itself, tied to the phone's tilt — only on bare tile. Painted over ink unmasked, this
      'screen' highlight was lightening straight through the letter wherever it crossed, washing a gold tag
-     pale/whitish right where the glint sat — the ink's own tilt-reactive highlight (its chrome lighting)
-     already owns the look on top of ink; the bare tile's gloss has no business bleeding through it too. */
+     pale/whitish right where the glint sat — glossy ink (glL, 25-metal-tilt.js) already carries its own
+     tilt-reactive wet-look highlight, so it's cut fully there to avoid two highlights stacking into one
+     blown-out spot. But a flat/matte ink has no highlight of its own to hand off to, and real matte paint
+     over a glazed tile still isn't a perfect light-sink — a thin layer reads a touch uneven/sheeny right
+     where the glaze underneath is brightest, rather than a crisp cutout. So matte ink only dims the glint
+     by just over half instead of blanking it outright. */
   need(tmp);const gx=tmp.x;gx.save();gx.setTransform(dpr,0,0,dpr,0,0);gx.clearRect(0,0,b.w,b.h);gx.globalCompositeOperation='source-over';gx.globalAlpha=1;gx.fillStyle=tileGlossPattern(s);gx.fillRect(b.x,b.y,b.w,b.h);
-  gx.setTransform(1,0,0,1,0,0);gx.globalCompositeOperation='destination-out';gx.drawImage(idm.c,0,0);gx.restore();
+  gx.setTransform(1,0,0,1,0,0);gx.globalCompositeOperation='destination-out';
+  if(glL.c.width){gx.globalAlpha=1;gx.drawImage(glL.c,0,0)}
+  gx.globalAlpha=.55;gx.drawImage(idm.c,0,0);gx.restore();
   x.save();x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='screen';x.globalAlpha=.85;x.drawImage(tmp.c,0,0);x.restore()}
  if(any)x.setTransform(1,0,0,1,0,0)}
 
