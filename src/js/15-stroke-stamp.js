@@ -2,6 +2,10 @@ function stamp(x,y,spd,e){if(fluidOn&&fluidStamp(x,y,spd,e))return;if(stroke){st
  /* a new paint stick is shaped to a bullet point: thin line at first, wearing to a flat circle the full stick width */
  const f=flowNow(e),starve=clamp((.55-f)*1.8+pen.tipDry*.95+(ink.solid?s.rough*1.2:0)+(pen.metal||ink.solid||pen.squeeze?0:Math.pow(clamp(spd/3),2)*.25*clamp((1.05-f)/.4))),fast=clamp(spd/3);/* a fast stroke outruns the nib's flow: thinner and a little starved */
  curScale=tipScale*(pen.metal||ink.solid||pen.squeeze?1:1-clamp(spd/3)*.08)*(pen.adjust?.9+clamp(f-.5,0,.8)*.22:1)*(pen.ink==='alcohol'&&!pen.squeeze?1-fast*.12:1)*(pen.dauber?.38+pressNow*.55:!pen.metal?.85+pressNow*.43:1)*(spd<.12&&f>.7&&s.absorb<.3&&!pen.metal?1.05:1)*(1+(pen.mush||0)*.35)*(ink.solid?.42+.58*Math.sqrt(pen.sw||0):1)*(pen.ink==='fluid'||(pen.metal&&pen.squeeze)?(stroke?(stroke.fw=(stroke.fw||1.15)*.94+(1.32-.72*clamp(((stroke.v||0)*.7+Math.min(spd,3)*.3-.06)/.9))*.06):1.15):1);
+ /* the nib catches the recessed grout line the same way a drip does (same TS/tileN period as the drip's
+    seam-catch in 14-rain-runs-ledge.js) — a brief fattening right as the tag crosses a joint, as if the
+    tip dipped into the groove and left a touch more ink there, not just the live colour-darkening stain */
+ if(!pen.metal&&!ink.solid&&s.id==='tile'){const _tlP=TS/dpr/(s.tileN||5);if((y%_tlP)<2.6||(x%_tlP)<2.6)curScale*=1.22}
  if(!demo&&!pen.metal&&!ink.solid&&pressNow>.72){const m0=pen.mush||0;pen.mush=Math.min(1,m0+(pressNow-.72)*.0011*(1+s.rough));if(m0<.3&&pen.mush>=.3&&!saidMush++)toast('Pressing hard has mushed the nib down — lines stay fatter now')}
  if(!demo&&pen.squeeze&&!pen.dauber&&pressNow>.9&&!stroke.sunk&&performance.now()-downT>250){stroke.sunk=performance.now();blob(x,y,R()*1.7,s);if(!saidSunk++)toast('Pressed too hard — the nib sank into the body: a blot, then it starves')}
  let t=pen.ink==='fluid'?Math.round(clamp((spd-1.8)*.15)*4)/4:leanNow*(pen.metal?.05:.2)+s.rough*(pen.ruff?.3:1)*(starve*.42+leanNow*.3)/* Ruff Stuff grips rough walls */+(pen.ink==='alcohol'?s.rough*Math.min(spd/2,1)*.08:0);
