@@ -346,6 +346,8 @@ function flowRelease(i,gx,gy,ldx,ldy,ty,s,gEff,pin){
   _fr={V,cells,lam:lamU,rh:rhR,f,take};return true}
  return false}
 
+/* how strongly runs on a wet wall follow the wetter tracks of the water film (0 = off) */
+const WET_WANDER=1;
 function runDrips(dt){exRead=0;runFalls(dt);runLedFeed();runLip(dt);try{runShelves(dt)}catch(e){if(!window.__shErr){window.__shErr=1;console.warn('shelves',e)}LPL.live=0;CP.live=0}if(!drips.length)return;mergeRuns(dt);
  for(let i=drips.length-1;i>=0;i--){const d=drips[i];if(d.dead){drips.splice(i,1);continue}if(d.t0&&performance.now()<d.t0)continue;if(d.srcCell>=0&&fh&&d.vol<d.v0*1.65){/* 3x3 coupled meniscus basin: drip pulls live fluid volume from the wet bead above its neck */
  let pulled=0;const sc0=d.srcCell,sx0=sc0%GW,sy0=(sc0/GW)|0; for(let oy=-1;oy<=1;oy++)for(let ox=-1;ox<=1;ox++){  const nx=sx0+ox,ny=sy0+oy;if(nx<0||nx>=GW||ny<0||ny>=GH_)continue;  const ni=ny*GW+nx,hN=fh[ni];if(hN>.07){const wN=(ox===0&&oy===0)?.24:.08,pN=Math.min(hN*wN,dt*.36*wN*3.5);fh[ni]-=pN;pulled+=pN} } if(pulled>0){d.vol+=pulled*HK*(C/MM)*(C/MM)/VK;d.r=Math.min(d.thick?2.6:2.0,d.r+pulled*.08)}}
@@ -392,7 +394,10 @@ function runDrips(dt){exRead=0;runFalls(dt);runLedFeed();runLip(dt);try{runShelv
   }
   if(d.em&&!d.soft&&!d.onStep&&!d.led&&s.id!=='stairs'){const stp=sp2*dt,tv=(d.tr||0),A=((d.rh?.01:.07)+s.rough*.6+s.absorb*.2)*(d.wet?.55:1)*(1+18/(sp2+12))*(d.thick?.8:1),
     lat=(vnz(tv/26,(d.ph*997)|0)-.5)*2*A*stp*.55;let kick=0;if(d.kq>0){const q=Math.min(d.kq,stp*.6);kick=q*d.kqd;d.kq-=q}else if(Math.random()<stp*((d.rh?0:.006)+s.rough*.03)){/* grit only kicks a run sideways on a wall that has grit */d.kq=.6+Math.random()*(1.2+s.rough*2);d.kqd=Math.random()<.5?-1:1;d.spd*=.55}
-    const nx=-d.gy,ny=d.gx;d.x+=nx*(lat+kick);d.y+=ny*(lat+kick)}
+    const nx=-d.gy,ny=d.gx;let wDr=0;
+    /* no dry edge pins a run on a wet wall: it's drawn sideways toward the wetter tracks of the water film (the gradient of the wetness field) */
+    if(d.wet&&typeof wetF==='function'&&WET_WANDER>0){const h=6,gw=(wetF(d.x+nx*h,d.y+ny*h)-wetF(d.x-nx*h,d.y-ny*h))/(2*h);wDr=clamp(gw*WET_WANDER*stp*9,-.5,.5)}
+    d.x+=nx*(lat+kick+wDr);d.y+=ny*(lat+kick+wDr)}
   /* BRANCHING: a fat run meeting a bump or rib on a rough wall can split around it - part of the bead goes one way, part the other. Never on glass or smooth plastic */
   if(d.em&&!d.soft&&!d.et&&!d.wash&&!d.led&&!d.onStep&&!stalled&&!d.brn&&d.r>1.35&&d.vol>.45&&vr>.3&&drips.length<220&&(s.rough>.08||s.id==='stairs')){const hg=s.h?surfGrad(s,d.x,d.y):{gx:0,gy:0},bump=Math.hypot(hg.gx,hg.gy),pB=sp2*dt*.0035*(s.rough*2.2+(s.id==='stairs'?.6:0))*(1+bump*6)*clamp((d.r-1.2)/1.4)*(fl.mu>1.4?.6:1);
    if(Math.random()<pB){d.brn=1;const side=Math.random()<.5?-1:1,nx=-d.gy,ny=d.gx,sh=.42+Math.random()*.16,kid=Object.assign({},d,{x:d.x+nx*side*d.r*.9,y:d.y+ny*side*d.r*.9,lx:d.x,ly:d.y,vol:d.vol*sh,v0:d.v0*sh,r:Math.max(.6,d.r*.78),rT:0,rS:0,rBk:0,stl:0,pts:[],uid:0,hz:null,brn:1,kq:1.4+Math.random()*2.2,kqd:side,spd:(d.spd||0)*.8,gx:d.gx+nx*side*.35,gy:d.gy+ny*side*.35,pg:d.pg?Object.assign({},d.pg):null,settled:0});

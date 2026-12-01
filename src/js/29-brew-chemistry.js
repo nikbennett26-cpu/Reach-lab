@@ -24,7 +24,40 @@ function stainModel(m){const a=m.add,P=k=>a.has(k)?1:0,sh=pShares(m),base=m.base
  const hold=clamp(ghost*.5+Pn*.25*ghost+bite*.35+.35*P('agno3')+.2*P('fecl')+.1*P('bitu')+(base==='oil'?.06:0),0,.95);
  return {S,C,P:Pn,L,ghost,hold,bite,dom,undis,sh}}
 function mixKind(m){const sh=pShares(m);let p=0,mt=0;for(const id in sh){const g=PIGS[id];if(g.k==='paint')p+=sh[id];else if(g.k==='metal')mt+=sh[id]}/* a dash of opaque pigment tints a dye; it takes about a quarter of the colourant to make it an opaque paint */return m.base==='paint'||p>=.25?'paint':mt>=.5?'metal':'dye'}
-function kmMix(items){/* True Kubelka-Munk (K/S) pigment/dye mixing weighted by real tinting strength */let ksR=0,ksG=0,ksB=0,wSum=0;const toLin=v=>Math.pow(clamp(v/255,.015,.985),2.2);const toKS=R=>(1-R)*(1-R)/(2*R);const fromKS=ks=>clamp(1+ks-Math.sqrt(ks*ks+2*ks),0,1);const toSRGB=v=>clamp(Math.round(Math.pow(v,1/2.2)*255),0,255);for(const it of items){const [r,g,b]=hex(it.c),w=it.ts||1;ksR+=toKS(toLin(r))*w;ksG+=toKS(toLin(g))*w;ksB+=toKS(toLin(b))*w;wSum+=w}if(!wSum)return '#d8dce0';return '#'+[toSRGB(fromKS(ksR/wSum)),toSRGB(fromKS(ksG/wSum)),toSRGB(fromKS(ksB/wSum))].map(v=>v.toString(16).padStart(2,'0')).join('')}
+/* ON-WALL MIXING (smears, merging runs, wet-on-wet, nib dirt). Spectral two-constant Kubelka-Munk, the same physics as the
+   mix screen: each colour becomes an 18-band reflectance spectrum, gets an absorption K and a scattering S per band, the
+   K's and S's are summed by weight, and the result goes back to a colour through the CIE matching functions. Light, greyish
+   colours are treated as white-loaded paint that scatters hard, so white really lightens (blue + white = pastel blue) and
+   red + blue goes a dull violet instead of a neutral grey. Each colour's absorption is calibrated so a colour mixed with
+   itself comes back unchanged. Falls back to the per-channel mixer if the spectral tables aren't ready. */
+const _kmwC=new Map(),_kmmC=new Map();let _kmSW=null;
+/* Smits' yellow basis already reflects strongly at ~465 nm, so blue + yellow overlap in the cyan and mix teal. Real yellow
+   pigments cut off near 500 nm, so the wall mixer uses a sharper yellow edge. Each colour is calibrated back to itself
+   afterwards, so this changes only how colours mix, never a colour on its own. */
+function kmSpecW(rgb){if(!_kmSW){const y=[0,0,.02,.3,.95,1,.9996,.9586,.9685,.984];_kmSW=Object.assign({},KM_SMB,{y:KM_L.map(l=>kmSmAt(y,l))})}
+ const [r,g,b]=rgb,S=_kmSW;let o=new Array(KM_N).fill(0);const add=(k,v)=>{if(v>0)for(let i=0;i<KM_N;i++)o[i]+=S[k][i]*v};
+ if(r<=g&&r<=b){add('w',r);if(g<=b){add('c',g-r);add('b',b-g)}else{add('c',b-r);add('g',g-b)}}
+ else if(g<=r&&g<=b){add('w',g);if(r<=b){add('m',r-g);add('b',b-r)}else{add('m',b-g);add('r',r-b)}}
+ else{add('w',b);if(r<=g){add('y',r-b);add('g',g-r)}else{add('y',g-b);add('r',r-g)}}
+ return o.map(v=>clamp(v,.003,.995))}
+function kmWallParts(hx){let e=_kmwC.get(hx);if(e)return e;const t=hex(hx).map(v=>clamp(Math.pow(v/255,2.2),.004,.985));
+ const R=kmSpecW(t),wh=Math.min(t[0],t[1],t[2]),S=.38+2.0*Math.pow(wh,1.6);/* white pigment scatters ~6x a coloured one */
+ const K=R.map(r=>S*(1-r)*(1-r)/(2*r)),W=kmBandW(),ks=v=>(1-v)*(1-v)/(2*v),inf=k=>{const q=k/S;return 1+q-Math.sqrt(q*q+2*q)};
+ /* calibrate K band by band (as kmParts does) so this colour on its own comes back as itself - then every mix containing it
+    is corrected in proportion, instead of patching the mixed colour afterwards (which blows up in pale or dark mixes) */
+ for(let it=0;it<6;it++){const one=kmRGB(K.map(inf)).map(v=>clamp(v,1e-4,.999)),f=[0,1,2].map(c=>clamp(ks(t[c])/ks(one[c]),.2,5));
+  for(let i=0;i<KM_N;i++)K[i]*=Math.pow(f[0],W[i][0])*Math.pow(f[1],W[i][1])*Math.pow(f[2],W[i][2])}
+ /* what calibration can't reach (bands feed several channels) is a small leftover, blended by weight at the end */
+ const fin=kmRGB(K.map(inf)).map(v=>clamp(v,1e-4,1));e={K,S,fix:t.map((v,c)=>clamp(Math.log(v/fin[c]),-.7,.7))};if(_kmwC.size>600)_kmwC.clear();_kmwC.set(hx,e);return e}
+function kmMix(items){if(!items||!items.length)return '#d8dce0';let key='';for(const it of items)key+=it.c+(it.ts||1).toFixed(3);const hit=_kmmC.get(key);if(hit)return hit;
+ let out;try{const K=new Array(KM_N).fill(0),fx=[0,0,0];let S=0,wS=0;
+  for(const it of items){if(typeof it.c!=='string'||it.c[0]!=='#')continue;const w=it.ts||1,p=kmWallParts(it.c.length===4?'#'+[1,2,3].map(i=>it.c[i]+it.c[i]).join(''):it.c.slice(0,7));
+   for(let i=0;i<KM_N;i++)K[i]+=p.K[i]*w;S+=p.S*w;for(let c=0;c<3;c++)fx[c]+=p.fix[c]*w;wS+=w}
+  if(!wS)return '#d8dce0';const R=K.map(k=>{const ks=k/S;return clamp(1+ks-Math.sqrt(ks*ks+2*ks),.002,1)}),rgb=kmRGB(R);
+  out='#'+rgb.map((v,c)=>clamp(Math.round(Math.pow(clamp(v*Math.exp(fx[c]/wS),0,1),1/2.2)*255),0,255).toString(16).padStart(2,'0')).join('')}
+ catch(err){out=kmMixRGB(items)}
+ if(_kmmC.size>2000)_kmmC.clear();_kmmC.set(key,out);return out}
+function kmMixRGB(items){/* True Kubelka-Munk (K/S) pigment/dye mixing weighted by real tinting strength */let ksR=0,ksG=0,ksB=0,wSum=0;const toLin=v=>Math.pow(clamp(v/255,.015,.985),2.2);const toKS=R=>(1-R)*(1-R)/(2*R);const fromKS=ks=>clamp(1+ks-Math.sqrt(ks*ks+2*ks),0,1);const toSRGB=v=>clamp(Math.round(Math.pow(v,1/2.2)*255),0,255);for(const it of items){const [r,g,b]=hex(it.c),w=it.ts||1;ksR+=toKS(toLin(r))*w;ksG+=toKS(toLin(g))*w;ksB+=toKS(toLin(b))*w;wSum+=w}if(!wSum)return '#d8dce0';return '#'+[toSRGB(fromKS(ksR/wSum)),toSRGB(fromKS(ksG/wSum)),toSRGB(fromKS(ksB/wSum))].map(v=>v.toString(16).padStart(2,'0')).join('')}
 /* COLOUR MIXING — two-constant Kubelka-Munk. Every colourant ABSORBS (K) and solid paints also SCATTER (S); dyes are
    see-through and only absorb. A mix's K and S are the sums of each colourant's K and S times how much of it is in
    (its parts x the load), and the colour is a film of that mix over a white wall. So white really lightens (it

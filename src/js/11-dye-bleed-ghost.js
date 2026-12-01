@@ -34,7 +34,7 @@ function busyHaze(x0,y0,w,h,dye,aMax,now){
  /* the haze sits in the wet wall round the ink — never painted over letters already there */x.globalCompositeOperation='destination-out';x.drawImage(idm.c,x0,y0,w,h,0,0,w,h);
  bleedL.push({sid:stroke,c,x:x0,y:y0,t0:now+150,dur:1700,a:aMax});
 }
-function dyeSplit(s,col){const cast=CAST(pen.ink,col);if(!cast||demo||!upright)return false;buildWetField();
+function dyeSplit(s,col){const cast=CAST(pen.ink,col)||CAST(pen.ink,color);/* a dirty nib writes paler, but the ink's dye is still in it */if(!cast||demo||!upright)return false;buildWetField();
  /* reference wet tag: crisp black letter body on top, tight edge seep, translucent violet haze in busy overlapping parts, and patchy curtain of crisp runs */
  const wm=s.mean||[140,140,140],wl=(wm[0]*.3+wm[1]*.59+wm[2]*.11)/255,dye0=pen.ink==='stain'||pen.ink==='bleed'?'#6438b8':'#364ea8',dye=mixHex(dye0,'#000000',Math.max(0,.18-wl*.25)),P=dpr,pad=22,x0=Math.max(0,Math.floor((stroke.x0-pad)*P)),y0=Math.max(0,Math.floor((stroke.y0-pad)*P)),w=Math.min(stk.c.width-x0,Math.ceil((stroke.x1-stroke.x0+pad*2)*P)),h=Math.min(stk.c.height-y0,Math.ceil((stroke.y1-stroke.y0+pad*2)*P));if(w<4||h<4)return false;
  const now=performance.now();
@@ -54,6 +54,12 @@ function dyeSplit(s,col){const cast=CAST(pen.ink,col);if(!cast||demo||!upright)r
   bleedL.push({c,x:x0,y:y0,t0:now,dur:1,a:1,top:1})}
  {const tops=bleedL.filter(q=>q.top),rest=bleedL.filter(q=>!q.top);bleedL.length=0;bleedL.push(...rest,...tops)}
  stroke.split=1;return true}
+/* strength of the broad sheet wash under wet strokes (0 = off) */
+const WET_SHEET=2.5;
+/* how far (CSS px) the curtain's cut-out is pulled in from the edge of letters and runs, so no bare wall shows round them */
+const CUT_SHRINK=1.2;
+/* how much curtain the driest patches of a wet wall still get (0 = none, 1 = same as the wettest) */
+const WET_FLOOR=.35;
 function wetDyeCurtain(s,ink,col,dcol){
  if(demo||!stroke||!upright||!s||!s.wet||ink.solid||ink.fluid||ink.etch)return;
  const Pt=stroke.pts||[],rr=R();if(Pt.length<4)return;
@@ -105,9 +111,26 @@ function wetDyeCurtain(s,ink,col,dcol){
   }
   t-=sl;
  }
+ /* SHEET WASH: the water film takes the dissolved dye down as a faint continuous curtain hanging from the whole stroke (its top traces the letters), breaking into broad
+    translucent ribbons where the film is thicker (real wet tags: a pale curtain hangs under every stroke, the thin
+    tendrils above are only its strongest threads). Strength and reach follow the wall's own wetness field. */
+ const sheets=[];
+ if(WET_SHEET>0){let ts=0;const sStep=Math.max(2,rr*.3),maxSh=LOWGPU?220:460;
+  for(let i=2;i<Pt.length&&sheets.length<maxSh;i+=2){const ax=Pt[i-2],ay=Pt[i-1],sl=Math.hypot(Pt[i]-ax,Pt[i+1]-ay);
+   for(;ts<=sl&&sheets.length<maxSh;ts+=sStep*(.7+Math.random()*.6)){const k=sl?ts/sl:0,px=ax+(Pt[i]-ax)*k,py=ay+(Pt[i+1]-ay)*k,wk0=WET_FLOOR+(1-WET_FLOOR)*wetF(px,py);/* the whole tag is on a wet wall: drier patches give a shorter, fainter curtain, never none */
+    if(Math.random()<.06)continue;
+    const ci=inkCell(px,py),fhLoad=(fh&&fh[ci])?clamp(fh[ci],0,2.2):0,e=[px,py],
+     len=clamp((55+Math.random()*90+Math.random()*Math.random()*170)*(.45+wk0*.75)*flowK*Math.min(1.2,solK)*(.6+fhLoad*.4),14,H*.7),segs=Math.max(3,Math.min(12,Math.ceil(len/22))),
+     w=Math.max(sStep*2.6,rr*1.3)*(.8+Math.random()*.5),al=WET_SHEET*(.016+Math.random()*.03)*Math.min(1.2,solK)*(.6+wk0*.6),pts=[e[0],e[1]];
+    let cx=e[0],cy=e[1];const ph=Math.random()*TAU;
+    for(let j=1;j<=segs;j++){const f=j/segs,st=len/segs,dr=Math.sin(f*4+ph)*.15*(.3+f);cx+=gx*st+nx*dr;cy+=gy*st+ny*dr;pts.push(cx,cy)}
+    const vS=(13+Math.random()*13)*(.7+wk0*.5)*Math.min(1.3,flowK);
+    sheets.push({pts,w,al,dly:500+Math.random()*1500,dur:Math.max(900,len/vS*1000)})}
+   ts-=sl}}
  /* the dye curtain runs in the wall's water film and stops at the ledge: cut each tendril where it meets it */
  if(ledgeLive()&&!LDG().sl){for(let k=strands.length-1;k>=0;k--){const p=strands[k].pts;let j=0;for(;j<p.length;j+=2)if(p[j+1]>ledgeY(p[j])-1)break;if(j<p.length){if(j<4){strands.splice(k,1);continue}strands[k].pts=p.slice(0,j)}}}
- if(!strands.length)return;
+ if(ledgeLive()&&!LDG().sl){for(let k=sheets.length-1;k>=0;k--){const p=sheets[k].pts;let j=0;for(;j<p.length;j+=2)if(p[j+1]>ledgeY(p[j])-1)break;if(j<p.length){if(j<4){sheets.splice(k,1);continue}sheets[k].pts=p.slice(0,j)}}}
+ if(!strands.length&&!sheets.length)return;
  /* Compute tight bounding box for the curtain canvas */
  let minX=1e9,minY=1e9,maxX=-1e9,maxY=-1e9;
  for(const st of strands){
@@ -116,12 +139,14 @@ function wetDyeCurtain(s,ink,col,dcol){
    if(vx<minX)minX=vx;if(vx>maxX)maxX=vx;if(vy<minY)minY=vy;if(vy>maxY)maxY=vy;
   }
  }
+ for(const st of sheets)for(let j=0;j<st.pts.length;j+=2){const vx=st.pts[j],vy=st.pts[j+1],hw=st.w/2;if(vx-hw<minX)minX=vx-hw;if(vx+hw>maxX)maxX=vx+hw;if(vy<minY)minY=vy;if(vy>maxY)maxY=vy}
  const P=dpr,pad=12,X0=Math.max(0,Math.floor((minX-pad)*P)),Y0=Math.max(0,Math.floor((minY-pad)*P));
  const X1=Math.min(baked.c.width,Math.ceil((maxX+pad)*P)),Y1=Math.min(baked.c.height,Math.ceil((maxY+pad)*P));
  const cw=X1-X0,ch=Y1-Y0;if(cw<4||ch<4)return;
  const c=document.createElement('canvas');c.width=cw;c.height=ch;const x=c.getContext('2d');
- const now=performance.now(),totalDur=strands.reduce((m,q)=>Math.max(m,q.dly+q.dur),0)+120,isDkSurf=s.id==='plastic';
+ const now=performance.now(),totalDur=strands.concat(sheets).reduce((m,q)=>Math.max(m,q.dly+q.dur),0)+120,isDkSurf=s.id==='plastic';
  const baseCol=dcol||col,paleCol=washTint(baseCol);
+ let cutA=null,cutB=null;
  const L={
   sid:stroke,c,x:X0,y:Y0,t0:now,dur:totalDur,a:isDkSurf?.86:.92,
   comp:isDkSurf?'source-over':'multiply',live:1,lastT:0,
@@ -130,6 +155,12 @@ function wetDyeCurtain(s,ink,col,dcol){
    this.lastT=tNow;
    x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,cw,ch);
    x.setTransform(P,0,0,P,-X0,-Y0);
+   x.lineCap='butt';x.lineJoin='round';x.strokeStyle=paleCol;
+   for(const st of sheets){const el=tNow-(now+st.dly);if(el<=0)continue;
+    const u=clamp(el/st.dur,0,1),prog=u<.06?u*u/.12:1-Math.pow(1-u,1.45)*.97,nP=st.pts.length/2,mS=(nP-1)*prog,full=Math.floor(mS),fr=mS-full;
+    for(let j=0;j<=full&&j<nP-1;j++){const f0=j/Math.max(1,nP-1),k1=j<full?1:fr;if(k1<=.02)break;
+     x.globalAlpha=st.al*(1-f0*.75);x.lineWidth=st.w*(1-f0*.3);x.beginPath();x.moveTo(st.pts[j*2],st.pts[j*2+1]);
+     x.lineTo(st.pts[j*2]+(st.pts[(j+1)*2]-st.pts[j*2])*k1,st.pts[j*2+1]+(st.pts[(j+1)*2+1]-st.pts[j*2+1])*k1);x.stroke()}}
    x.lineCap='round';x.lineJoin='round';
    for(let si=0;si<strands.length;si++){
     const st=strands[si],el=tNow-(now+st.dly);
@@ -164,7 +195,13 @@ function wetDyeCurtain(s,ink,col,dcol){
    }
    /* Cut out the crisp dark letter body so letters always sit razor-sharp on top of the weeping dye curtain */
    x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.globalCompositeOperation='destination-out';
-   x.drawImage(idm.c,X0,Y0,cw,ch,0,0,cw,ch);
+   if(CUT_SHRINK>0){const k=Math.max(1,Math.round(P*CUT_SHRINK));
+    if(!cutA){cutA=document.createElement('canvas');cutA.width=cw;cutA.height=ch;cutB=document.createElement('canvas');cutB.width=cw;cutB.height=ch}
+    const ca=cutA.getContext('2d'),cb=cutB.getContext('2d');ca.globalCompositeOperation='copy';ca.drawImage(idm.c,X0,Y0,cw,ch,0,0,cw,ch);
+    cb.globalCompositeOperation='copy';cb.drawImage(cutA,0,0);cb.globalCompositeOperation='destination-in';
+    for(const [ox,oy] of [[k,0],[-k,0],[0,k],[0,-k]])cb.drawImage(cutA,ox,oy);
+    x.drawImage(cutB,0,0)}
+   else x.drawImage(idm.c,X0,Y0,cw,ch,0,0,cw,ch);
    x.globalCompositeOperation='source-over';
   }
  };
