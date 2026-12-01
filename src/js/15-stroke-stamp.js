@@ -444,7 +444,9 @@ function overlapDark(){const ink=INK[pen.ink];if(demo||!stroke||!DYEINK[pen.ink]
  return {c,x:X,y:Y,t0:performance.now()+60,dur:500,a:wetX?k*.65:k}}
 /* FADEBOMB two-tone: the metallic flake stays in the stroke as sparkly grain, the coloured dye wicks out to the edge
    as a thin outline (and shows most where the film is thinnest) */
-const FB2={'#16130e':['#c9a24a','Gold/Black'],'#a3121c':['#c9a24a','Gold/Red'],'#1f3fb0':['#c9a24a','Gold/Blue'],'#1f7a3a':['#c9a24a','Gold/Green'],'#121418':['#c4c8cc','Silver/Black'],'#b0141f':['#c4c8cc','Silver/Red'],'#2a48c0':['#c4c8cc','Silver/Blue']};
+/* gold fade-combos removed as an option — gold kept rendering wrong (washed pale/silvery) across too many
+   code paths to make good on, so it's off the table rather than left half-working */
+const FB2={'#121418':['#c4c8cc','Silver/Black'],'#b0141f':['#c4c8cc','Silver/Red'],'#2a48c0':['#c4c8cc','Silver/Blue']};
 function fadeLook(){const F=pen.fb2&&FB2[curCol()];if(!F||demo||!stroke)return;const P=dpr,pad=4,X=Math.max(0,Math.floor((stroke.x0-pad)*P)),Y=Math.max(0,Math.floor((stroke.y0-pad)*P)),w=Math.min(stk.c.width-X,Math.ceil((stroke.x1-stroke.x0+2*pad)*P)),h=Math.min(stk.c.height-Y,Math.ceil((stroke.y1-stroke.y0+2*pad)*P));if(w<3||h<3)return;
  let S,B;try{S=stk.x.getImageData(X,Y,w,h);const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');try{x.filter=`blur(${1.5*P}px)`}catch(_){}x.drawImage(stk.c,X,Y,w,h,0,0,w,h);B=x.getImageData(0,0,w,h).data;freeC(c)}catch(_){return}
  const d=S.data,m=hex(F[0]),dy=hex(curCol()),g=Math.max(1,Math.round(.9*P)),hs=(i,j)=>{let n=(i*374761393+j*668265263)>>>0;n=Math.imul(n^(n>>>13),1274126177)>>>0;return((n^(n>>>16))>>>0)/4294967296};
