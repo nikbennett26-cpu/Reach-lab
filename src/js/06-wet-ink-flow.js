@@ -88,6 +88,14 @@ function landRun(S){
  {const _rh=rhFor(pen.ink),_st=rheoAt(_rh,0,S.s&&S.s.wet),_s=S.s||surfAt(S.p0.x,S.p0.y),_V=Math.min(1.6,.5+.8*S.land)*VK,_g=beadGeo(_rh,_V,R()/MM*.5,_s);if(slideSpeed(_rh,_st,_V,_g,gEffOf(gDir().m),_s)<=0)return}/* the touch-down pool only runs if it's heavy enough to beat the pinning */
  if(drips.some(d=>d.sid===S.sid&&!d.soft&&!d.wash))return;
  drip(S.p0.x,S.p0.y+R()*.4,Math.min(1.6,.5+.8*S.land))}
+/* film bookkeeping for moving ink q from cell i to j (colour, ink type, nib size and drying travel with it) */
+function fMove(i,j,q,kw){const wasE=fh[j]<=0;fh[i]-=q;fh[j]+=q;fw[j]=Math.max(fw[j],fw[i]*kw);ft[j]=ft[i];fid[j]=wasE?fid[i]:(fid[j]||fid[i]);fcol[j]=wasE?fcol[i]:(fcol[j]||fcol[i]);fRad[j]=wasE?fRad[i]:(fRad[j]||fRad[i]);fk[j]=wasE?fk[i]:(fk[j]||fk[i])}
+/* capillary length squared (mm^2) of an ink: l_c^2 = gamma/(rho*g) */
+function capL2(ty){const rh=rhFor(ty);return rh._lc2??(rh._lc2=rh.gam/(rh.rho*9.81)*1e6)}
+/* film curvature (discrete Laplacian of film height) with no-flux edges: the letter's outline holds the film in */
+function lapF(x,y){const k=y*GW+x,h0=fh[k];let L=0,n;
+ if(x>0){n=k-1;if(inkG[n]||fh[n]>0)L+=fh[n]-h0}if(x<GW-1){n=k+1;if(inkG[n]||fh[n]>0)L+=fh[n]-h0}
+ if(y>0){n=k-GW;if(inkG[n]||fh[n]>0)L+=fh[n]-h0}if(y<GH_-1){n=k+GW;if(inkG[n]||fh[n]>0)L+=fh[n]-h0}return L}
 function flowStep(dt){if(!flowOn||!fh)return;dt=Math.min(dt,.05);const G=gDir(),vert=Math.abs(G.y)>=Math.abs(G.x),ddx=vert?0:Math.sign(G.x),ddy=vert?Math.sign(G.y):0,ldx=-ddy,ldy=ddx,keys=Object.keys(INK),now=performance.now();let any=false;
  /* Navier-Stokes thin-film lubrication solver: flux Q ~ (rho*g*h^3)/(3*mu_eff) + lateral pressure-gradient spreading */
  const ys=ddy>0?[GH_-1,-1,-1]:[0,GH_,1],xs=ddx>0?[GW-1,-1,-1]:[0,GW,1];
@@ -106,9 +114,14 @@ function flowStep(dt){if(!flowOn||!fh)return;dt=Math.min(dt,.05);const G=gDir(),
   /* cubic thin-film scaling (h^3) from Poiseuille/Navier-Stokes wall boundary condition */
   const hEff=Math.min(2.2,ex+.18),gEff=gEffOf(G.m),flux=(fl.rho*gEff*hEff*hEff*hEff)/(3*muEff)*(1-s.absorb*.82)*(1-s.rough*.52);
   const noFall=flux<.008;
-  /* lateral pressure equalization inside wet letters (dP ~ rho*dh) */
-  if(ex>.16){for(const sd of [-1,1]){const lx=gx+ldx*sd,ly=gy+ldy*sd;if(lx>=0&&lx<GW&&ly>=0&&ly<GH_){const lj=ly*GW+lx;if(inkG[lj]&&fh[i]-fh[lj]>.12){const ql=(fh[i]-fh[lj])*Math.min(.22,(.42/muEff)*dt*(1-s.rough*.4));const wasE=fh[lj]<=0;fh[i]-=ql;fh[lj]+=ql;fw[lj]=Math.max(fw[lj],fw[i]*.96);ft[lj]=ft[i];fid[lj]=wasE?fid[i]:(fid[lj]||fid[i]);fcol[lj]=wasE?fcol[i]:(fcol[lj]||fcol[i]);fRad[lj]=wasE?fRad[i]:(fRad[lj]||fRad[i]);fk[lj]=wasE?fk[i]:(fk[lj]||fk[i])}}}}
-  if(noFall){if(fpl[i]>0)fpl[i]=Math.max(0,fpl[i]-dt);continue}const nx=gx+ddx,ny=gy+ddy;if(nx<0||ny<0||nx>=GW||ny>=GH_){fh[i]=pin;continue}const j=ny*GW+nx;let q=ex*Math.min(1,flux*8.8*dt);
+  /* SURFACE TENSION: capillary pressure p = -gamma*lap(h) pushes film from bumps into hollows across the letter. Measured against
+     gravity with the ink's own capillary length: (dp/dx)/(rho*g) = l_c^2 * HK * d(lap h) / dx^3, dx = one cell in mm */
+  const capR=capL2(ty)*HK/((C/MM)*(C/MM)*(C/MM)),lapI=lapF(gx,gy);
+  for(const sd of [-1,1]){const lx=gx+ldx*sd,ly=gy+ldy*sd;if(lx<0||lx>=GW||ly<0||ly>=GH_)continue;const lj=ly*GW+lx;if(!(inkG[lj]||fh[lj]>0))continue;
+   const dr=capR*(lapF(lx,ly)-lapI);if(dr<=0)continue;const hm=Math.min(2.2,.5*(fh[i]+fh[lj])+.18),
+    ql=ex*Math.min(.25,fl.rho*hm*hm*hm/(3*muEff)*dr*8.8*dt*(1-s.rough*.4));if(ql>1e-5)fMove(i,lj,ql,.96)}
+  const ex2=fh[i]-pin;/* what's left to sag after levelling */
+  if(noFall){if(fpl[i]>0)fpl[i]=Math.max(0,fpl[i]-dt);continue}const nx=gx+ddx,ny=gy+ddy;if(nx<0||ny<0||nx>=GW||ny>=GH_){fh[i]=pin;continue}const j=ny*GW+nx,capG=(inkG[j]||fh[j]>0)?clamp(1+capR*(lapF(nx,ny)-lapI)/Math.max(.05,gEff),0,2):1;/* a bead swelling below pushes back; a hollow below pulls the film on */if(ex2<=0)continue;let q=ex2*Math.min(1,flux*capG*8.8*dt);
   /* DIAGONAL TILT: gravity has a sideways part too. Hand that share of the sag to the neighbour on the other axis (only while it's still inside the letter) */
   {const gd=vert?Math.abs(G.y):Math.abs(G.x),gs=vert?Math.abs(G.x):Math.abs(G.y);if(gs>.12){const sh=gs/(gd+gs),n2x=gx+(vert?(G.x>0?1:-1):0),n2y=gy+(vert?0:(G.y>0?1:-1));if(n2x>=0&&n2y>=0&&n2x<GW&&n2y<GH_){const j2=n2y*GW+n2x;if(inkG[j2]||fh[j2]>0){const q2=q*sh,wasE2=fh[j2]<=0;fh[i]-=q2;fh[j2]+=q2;fw[j2]=Math.max(fw[j2],fw[i]*.98);ft[j2]=ft[i];fid[j2]=wasE2?fid[i]:(fid[j2]||fid[i]);fcol[j2]=wasE2?fcol[i]:(fcol[j2]||fcol[i]);fRad[j2]=wasE2?fRad[i]:(fRad[j2]||fRad[i]);fk[j2]=wasE2?fk[i]:(fk[j2]||fk[i]);q*=1-sh}}}}
   if(!(inkG[j]||fh[j]>0)&&edgeSlide(i,gx,gy,ddx,ddy,ldx,ldy,ty,s,gEff,pin,q))continue;
@@ -117,7 +130,7 @@ function flowStep(dt){if(!flowOn||!fh)return;dt=Math.min(dt,.05);const G=gDir(),
   /* POOL FIRST, THEN RUN: surplus that reaches the letter's lower edge doesn't fall the instant it arrives. It gathers into a swelling
      bead held by surface tension, and only lets go once it has sat there long enough to get heavy: a heavier overload goes sooner,
      thick or syrupy ink hangs on longer, and while it waits more ink sags down into it, so the run that finally drops is a fuller one */
-  else if(now>fcd[i]&&(frt[i]>0||lmAt(gx*C+C/2,gy*C+C/2))&&flowRelease(i,gx,gy,ldx,ldy,ty,s,gEff,pin)){const F0=_fr;let ox=gx*C+C/2-ddx*C*.45,oy=gy*C+C/2-ddy*C*.45;if(frt[i]>0){ox=fax[i];oy=fay[i]}/* the next finger forms about a wavelength from one that has just left */const gapPx=F0.lam*MM*.9;let tooClose=false;for(let q=drips.length-1;q>=0;q--){const dq=drips[q];if(!dq.soft&&!dq.wash&&Math.hypot((dq.sx??dq.x)-ox,(dq.y0s??dq.y)-oy)<gapPx){tooClose=true;break}}if(tooClose){fcd[i]=now+220;continue}let _sid=0;for(let k=0;k<=8&&!_sid;k+=2)_sid=lmAt((ox-ddx*k)|0,(oy-ddy*k)|0);drip(ox,oy,F0.V/VK,{sid:_sid||undefined,ty,col:fcol[i]||curCol(),r:.6,thick:!!fk[i],visc:.35+.65*fw[i],src:1,pool:1,srcCell:i,w:fRad[i],rh:F0.rh,al:F0.f>.05?1-.35*F0.f:undefined});/* an ordinary run of diluted ink (paler), not a solvent wash: it fingers and merges like any run */for(const k of F0.cells)fh[k]=Math.min(fh[k],pin);fcd[i]=now+300}}
+  else if(now>fcd[i]&&(frt[i]>0||lmAt(gx*C+C/2,gy*C+C/2))&&flowRelease(i,gx,gy,ldx,ldy,ty,s,gEff,pin)){const F0=_fr;let ox=gx*C+C/2-ddx*C*.45,oy=gy*C+C/2-ddy*C*.45;if(frt[i]>0){ox=fax[i];oy=fay[i]}/* the next finger forms about a wavelength from one that has just left */const gapPx=F0.lam*MM*.9;let tooClose=false;for(let q=drips.length-1;q>=0;q--){const dq=drips[q];if(!dq.soft&&!dq.wash&&Math.hypot((dq.sx??dq.x)-ox,(dq.y0s??dq.y)-oy)<gapPx){tooClose=true;break}}if(tooClose){fcd[i]=now+220;continue}let _sid=0;for(let k=0;k<=8&&!_sid;k+=2)_sid=lmAt((ox-ddx*k)|0,(oy-ddy*k)|0);drip(ox,oy,F0.V/VK,{sid:_sid||undefined,ty,col:fcol[i]||curCol(),r:.6,thick:!!fk[i],visc:.35+.65*fw[i],src:1,pool:1,srcCell:i,w:fRad[i],rh:F0.rh,al:F0.f>.05?1-.35*F0.f:undefined});/* an ordinary run of diluted ink (paler), not a solvent wash: it fingers and merges like any run */if(dripTook){/* only the ink the run actually carried leaves the film: an over-size bead leaves the rest behind to go as the next run */for(const k of F0.cells)if(fh[k]>pin)fh[k]=pin+(fh[k]-pin)*(1-F0.take)}fcd[i]=now+300}}
  flowOn=any}
 let LM=new Uint16Array(1),LMW=1,LMH=1,lmSeq=1;
 function lmAlloc(){LMW=Math.ceil(W/2)+1;LMH=Math.ceil(H/2)+1;LM=new Uint16Array(LMW*LMH);SM=new Uint8Array(LMW*LMH)}
