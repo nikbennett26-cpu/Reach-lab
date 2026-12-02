@@ -4,7 +4,7 @@ let buffMark=new Int32Array(1),buffGain=new Float32Array(1);
 const GROUT_KEEP=.96,GROUT_STAIN=0;
 function buffAt(a,b){
  const _nowB=performance.now();
- if(_nowB-_bfT>140){_bfT=_nowB;lForce=true;g3Dirty=true;slForce=true}
+ if(_nowB-_bfT>1000){_bfT=_nowB;lForce=true;g3Dirty=true;slForce=true}/* glare, glass and subway light read back from the GPU: once a second mid-buff, fully when the rag lifts */
  const R2=36,dx=b.x-a.x,dy=b.y-a.y,L=Math.hypot(dx,dy),s=surfAt(b.x,b.y);
  {const r=30;for(let cy=Math.max(0,(b.y-r)>>1);cy<=Math.min(LMH-1,(b.y+r)>>1);cy++)for(let cx=Math.max(0,(b.x-r)>>1);cx<=Math.min(LMW-1,(b.x+r)>>1);cx++)if((cx*2-b.x)**2+(cy*2-b.y)**2<r*r)LM[cy*LMW+cx]=0}
  if(bleedL.length)flushBleed(true);

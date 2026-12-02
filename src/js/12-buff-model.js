@@ -168,7 +168,7 @@ function stampGhost(s,ink){
  gx.globalCompositeOperation='source-over';gx.globalAlpha=op;
  gx.drawImage(c,x0,y0);gx.restore();freeC(c);})
 }
-function stripSheen(b,r){if(satOn&&SAT){erase({x:SAT.getContext('2d')},b,1,r)}if(wgOn2&&GLW){erase({x:GLW.getContext('2d')},b,1,r)}for(const k in WET)if(WET[k].active)erase(WET[k],b,1,r);if(glL.c.width){erase(glL,b,1,r);glDirty=true}if(shL.c.width){erase(shL,b,1,r);shDirty=true}if(metal.c.width){erase(metal,b,1,r);shineDirty=true}if(fjL.c.width)erase(fjL,b,1,r);lForce=true;slForce=true;g3Dirty=true}
+function stripSheen(b,r){if(satOn&&SAT){erase({x:SAT.getContext('2d')},b,1,r)}if(wgOn2&&GLW){erase({x:GLW.getContext('2d')},b,1,r)}for(const k in WET)if(WET[k].active)erase(WET[k],b,1,r);if(glL.c.width){erase(glL,b,1,r);glDirty=true}if(shL.c.width){erase(shL,b,1,r);shDirty=true}if(metal.c.width){erase(metal,b,1,r);shineDirty=true}if(fjL.c.width)erase(fjL,b,1,r);if(!down){lForce=true;slForce=true;g3Dirty=true}}
 let _bfT=0;
 function sampleSmearRGB(bx,by,r){
  const P=dpr,cx=Math.round(bx*P),cy=Math.round(by*P),rp=Math.max(4,Math.round(r*P));

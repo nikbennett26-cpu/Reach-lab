@@ -50,8 +50,14 @@ function bleedAt(x,y,r,al,gx,gy=1){const ctx=stk.x,g=ctx.createRadialGradient(0,
 function puddlePath(X,x,y,r,sag,seed,irr,crown){const N=36,G=gDir(),gm=Math.hypot(G.x,G.y)||1,gx=G.x/gm,gy=G.y/gm,pts=[];
  for(let i=0;i<N;i++){const a=i/N*TAU,ca=Math.cos(a),sa=Math.sin(a),nz=(vnz(i/N*6,seed)-.5)*2*.6+(vnz(i/N*13,seed+7)-.5)*2*.4,dn=ca*gx+sa*gy,k=1+irr*nz+(dn>0?sag*dn*dn:0)+(crown&&vnz(i*1.7,seed+3)>.78?crown:0);pts.push([x+ca*r*k,y+sa*r*k])}
  X.moveTo((pts[0][0]+pts[N-1][0])/2,(pts[0][1]+pts[N-1][1])/2);for(let i=0;i<N;i++){const p=pts[i],q=pts[(i+1)%N];X.quadraticCurveTo(p[0],p[1],(p[0]+q[0])/2,(p[1]+q[1])/2)}X.closePath()}
-function blob(x,y,r,s){const ctx=stk.x;ctx.fillStyle=inkPat(s,color,0);ctx.beginPath();
- for(let i=0;i<7;i++){const a=i/7*TAU+Math.random(),d=r*.45*Math.random();ctx.moveTo(x+Math.cos(a)*d+r*.6,y+Math.sin(a)*d);ctx.arc(x+Math.cos(a)*d,y+Math.sin(a)*d,r*(.55+.35*Math.random()),0,TAU)}ctx.fill()}
+/* seconds a nib has to sit off the wall before its first touch blots (ink pooled in the felt) */
+const SIT_BLOT_S=30;
+function blob(x,y,r,s){g3Mark(x,y,x,y,Math.max(r,R())*1.8+8);const ctx=stk.x;ctx.fillStyle=inkPat(s,color,0);ctx.beginPath();
+ /* a chisel pools along its own edge: a slanted, spread-out dab of the nib's shape, not a circle */
+ if(pen.tip==='chisel'){const k=Math.max(.6,r/Math.max(.1,R())),a=angle*Math.PI/180,w=pen.w*MM*(1+(k-1)*.35),t=pen.th*MM*(1+Math.max(0,k-.6)*1.6);
+  ctx.save();ctx.translate(x,y);ctx.rotate(a);for(let i=0;i<4;i++){const ox=(Math.random()-.5)*w*.08,oy=(Math.random()-.5)*t*.25,ww=w*(.9+Math.random()*.1),tt=t*(.85+Math.random()*.15);if(ctx.roundRect)ctx.roundRect(ox-ww/2,oy-tt/2,ww,tt,tt*.45);else ctx.rect(ox-ww/2,oy-tt/2,ww,tt)}
+  ctx.restore();ctx.fill();return}
+ const n=14,ph=Math.random()*TAU;for(let i=0;i<n;i++){const a=i/n*TAU,rr=r*(.95+.05*Math.sin(a*3+ph)+.03*Math.random()),px=x+Math.cos(a)*rr,py=y+Math.sin(a)*rr;i?ctx.lineTo(px,py):ctx.moveTo(px,py)}ctx.closePath();ctx.fill()}
 let AC=null,muted=false;
 function audio(){if(muted)return;try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();setTimeout(()=>{try{shkLoad()}catch(_){}},60)}catch(e){}}
 function burst(t,dur,fq,q,gain){const b=AC.createBuffer(1,Math.ceil(AC.sampleRate*dur),AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,3);
@@ -113,7 +119,6 @@ function clack(){/* off */}
 const SND={wplastic:{f:2300,q:3,g:.2,sq:.4},glass:{f:3200,q:5,g:.16,sq:.55},plastic:{f:2300,q:3,g:.2,sq:.4}};
 let fr=null;
 function friction(on,spd,s){/* off */}
-function tick(){if(muted||!AC)return;burst(AC.currentTime,.010,950+Math.random()*280,4,.22)}
 /* TAP TO PRIME: dab the nib on the same spot. Each quick tap pushes ink into the tip — the line goes solid again,
    and the spot you're dabbing bleeds a blot that grows with each tap. Valve markers pump (and flood if you overdo it). */
 const tapS={x:0,y:0,t:0,n:0};let saidTap=0;
@@ -127,7 +132,7 @@ function tapPrime(){if(tool!=='draw'||!stroke||!stroke.p0||!last)return;const no
  if(!saidTap++)toast('Priming — dab the tip to push ink in. The line runs solid again');uiDirty=true}
 function pump(p){if(!pen.valve)return;const lf=lifeF();if(lf<=0){toast('Empty — nothing left to prime. Grab a new pen');return}
  const was=pen.flow;pen.flow=Math.min(1.5,pen.flow+.14*lf);clack();
- if(p&&stroke){if(pen.flow>1.15){blob(p.x,p.y,R()*(.9+(pen.flow-1.1)*4),surfAt(p.x,p.y));drip(p.x,p.y+R()*.6,1.4*INK[pen.ink].drip);pen.flow=Math.max(1.05,pen.flow-.12);if(!stroke.flooded){stroke.flooded=1;toast('Flooding — lift the tip')}}
+ if(p&&stroke){if(pen.flow>1.15){blob(p.x,p.y,R()*(1+Math.min(.2,(pen.flow-1.1)*.6)),surfAt(p.x,p.y));drip(p.x,p.y+R()*.6,1.4*INK[pen.ink].drip);pen.flow=Math.max(1.05,pen.flow-.12);if(!stroke.flooded){stroke.flooded=1;toast('Flooding — lift the tip')}}
   else{if(pen.flow>=.55)stamp(p.x,p.y,0,null);if(was<.55&&pen.flow>=.55)toast('Valve open — ink is flowing')}}
  else if(pen.flow>1.1)toast('Flooded — the next touch will blob');showFlow();dirty=true}
 let motionAsked=0;

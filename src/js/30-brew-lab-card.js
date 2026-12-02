@@ -138,8 +138,11 @@ function renderReact(){const list=bands.map(b=>b.s),ink=INK[pen.ink],pr=pen.prop
 
 $('#rack').addEventListener('click',e=>{const b=e.target.closest('.pen');if(!b)return;if(b.dataset.id===pen.id){shake();return}pen=PENS.find(p=>p.id===b.dataset.id);color=pen.colors[0];renderRack();renderColors();renderReact();renderTop();save();if((pen.empty||pen.fillReq)&&(!pen.fill||pen.life<=0)){showRefills(`${pen.brand} ${penNm(pen)} is empty — pick an ink to fill it`);return}closeSheets();toast(`${pen.brand} ${penNm(pen)}`+(pen.shake&&pen.mix<.6?' — shake it first':''))});
 const fsOn=on=>{document.body.classList.toggle('fs',on);const el=document.documentElement;try{if(on&&!document.fullscreenElement&&el.requestFullscreen)el.requestFullscreen({navigationUI:'hide'}).catch(()=>{});else if(!on&&document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(_){}if(on)(()=>{try{if(localStorage.getItem('rlFsTip'))return;localStorage.setItem('rlFsTip','1')}catch(_){}toast('Full screen — tap the corner button to bring the tools back')})()/* said once, the first time only */};
-$('#fsBtn').addEventListener('click',()=>{closeSheets();fsOn(true)});$('#fsTop').addEventListener('click',()=>fsOn(true));const fsToolsOff=()=>{document.body.classList.remove('fs-tools');const b=$('#fsTools');b.textContent='Tools ▲';b.setAttribute('aria-expanded','false');document.body.style.removeProperty('--fstB')};
-$('#fsTools').addEventListener('click',e=>{e.stopPropagation();const on=!document.body.classList.contains('fs-tools');if(!on){fsToolsOff();return}document.body.classList.add('fs-tools');const b=$('#fsTools');b.textContent='Hide ▼';b.setAttribute('aria-expanded','true');const d=document.querySelector('.dock');const hh=d?Math.ceil(d.getBoundingClientRect().height):0;const bm=d?Math.max(0,innerHeight-d.getBoundingClientRect().bottom):0;document.body.style.setProperty('--fstB',(hh+bm+8)+'px')});
+$('#fsBtn').addEventListener('click',()=>{closeSheets();fsOn(true)});$('#fsTop').addEventListener('click',()=>fsOn(true));const fsToolsOff=()=>{document.body.classList.remove('fs-tools');const b=$('#fsTools');clearTimeout(b._t);b.dataset.arm='';b.classList.remove('arm');b.textContent='Wipe';document.body.style.removeProperty('--fstB')};
+/* full screen keeps one tool: a quick wipe. First tap arms it, a second tap within 2.5 s wipes (wiping can't be undone) */
+$('#fsTools').addEventListener('click',e=>{e.stopPropagation();const b=e.currentTarget;
+ if(b.dataset.arm==='1'){clearTimeout(b._t);b.dataset.arm='';b.classList.remove('arm');b.textContent='Wipe';$('#wipeT').click();return}
+ b.dataset.arm='1';b.classList.add('arm');b.textContent='Tap again to wipe';b._t=setTimeout(()=>{b.dataset.arm='';b.classList.remove('arm');b.textContent='Wipe'},2500)});
 $('#fsExit').addEventListener('click',()=>{fsToolsOff();fsOn(false)});
 cv.addEventListener('pointerdown',()=>{if(document.body.classList.contains('fs-tools'))fsToolsOff()},true);
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&document.body.classList.contains('fs')){document.body.classList.remove('fs');fsToolsOff()}});
@@ -181,14 +184,19 @@ async function nativeSave(blob,filename,mime,wantShare){
  rlSaving=true;
  try{
   toast(wantShare?'Preparing to share…':'Saving to phone…');
-  if(B.begin(n,m)!=='1'){toast('Couldn’t start saving on this phone');return false}
+  /* the app's bridge: begin() gives a job id ("" if it can't), append/cancel take that id, finish(id,share) saves in the
+     background and reports back through window.__rlSaveDone(ok,message). An older app build answered "1" and kept one job */
+  const id=String(B.begin(n,m)??''),old=id==='1';
+  if(!id){toast('Couldn’t start saving on this phone');return false}
   for(let o=0;o<blob.size;o+=CH){
    const b64=await blobToB64(blob.slice(o,o+CH));
-   if(!B.append(b64)){B.cancel();toast('Saving failed — phone storage may be full');return false}
+   if(!(old?B.append(b64):B.append(id,b64))){try{old?B.cancel():B.cancel(id)}catch(_){}toast('Saving failed — phone storage may be full');return false}
   }
-  const r=String(B.finish(!!wantShare)||'0Couldn’t save');
-  const ok=r.charAt(0)==='1',msg=r.slice(1).replace(/\//g,' › ');
-  if(msg)toast(msg);
+  if(old){const r=String(B.finish(!!wantShare)||'0Couldn’t save');const ok=r.charAt(0)==='1',msg=r.slice(1).replace(/\//g,' › ');if(msg)toast(msg);return ok}
+  const [ok,msg]=await new Promise(res=>{let t=0;const fin=(a,b)=>{clearTimeout(t);if(window.__rlSaveDone===cb)window.__rlSaveDone=null;res([!!a,String(b||'')])},cb=(a,b)=>fin(a,b);
+   window.__rlSaveDone=cb;t=setTimeout(()=>fin(false,'The phone didn’t confirm the save — check your Gallery'),180000);/* a storage-permission prompt can sit open a while */
+   try{B.finish(id,!!wantShare)}catch(e){fin(false,'Couldn’t save — '+(e&&e.message||e))}});
+  if(msg)toast(msg.replace(/\//g,' › '));else if(ok&&!wantShare)toast('Saved to phone');
   return ok;
  }finally{rlSaving=false}
 }

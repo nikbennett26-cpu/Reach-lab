@@ -146,13 +146,7 @@ function wetDyeCurtain(s,ink,col,dcol){
  const c=document.createElement('canvas');c.width=cw;c.height=ch;const x=c.getContext('2d');
  const now=performance.now(),totalDur=strands.concat(sheets).reduce((m,q)=>Math.max(m,q.dly+q.dur),0)+120,isDkSurf=s.id==='plastic';
  const baseCol=dcol||col,paleCol=washTint(baseCol);
- let cutA=null,cutB=null,shC=null,shX=null;
- /* the sheet wash is hundreds of translucent strands by design (so the wash can be dense in places and sparse in
-    others), and that many overlapping strokes stack their alpha until the overlap itself goes solid — the strand
-    density is what should vary, not the ceiling on how dark the wash can ever get. So they're drawn on their own
-    layer, where they're free to pile up on each other, and that whole layer is then composited onto the curtain
-    at one fixed, modest opacity — "faint" regardless of how many strands happen to cross the same patch of wall. */
- const SHEET_CAP=.15;
+ let cutA=null,cutB=null;
  const L={
   sid:stroke,c,x:X0,y:Y0,t0:now,dur:totalDur,a:isDkSurf?.86:.92,
   comp:isDkSurf?'source-over':'multiply',live:1,lastT:0,
@@ -161,15 +155,12 @@ function wetDyeCurtain(s,ink,col,dcol){
    this.lastT=tNow;
    x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,cw,ch);
    x.setTransform(P,0,0,P,-X0,-Y0);
-   if(sheets.length){if(!shC){shC=document.createElement('canvas');shC.width=cw;shC.height=ch;shX=shC.getContext('2d')}
-    shX.setTransform(1,0,0,1,0,0);shX.clearRect(0,0,cw,ch);shX.setTransform(P,0,0,P,-X0,-Y0);
-    shX.lineCap='butt';shX.lineJoin='round';shX.strokeStyle=paleCol;
-    for(const st of sheets){const el=tNow-(now+st.dly);if(el<=0)continue;
-     const u=clamp(el/st.dur,0,1),prog=u<.06?u*u/.12:1-Math.pow(1-u,1.45)*.97,nP=st.pts.length/2,mS=(nP-1)*prog,full=Math.floor(mS),fr=mS-full;
-     for(let j=0;j<=full&&j<nP-1;j++){const f0=j/Math.max(1,nP-1),k1=j<full?1:fr;if(k1<=.02)break;
-      shX.globalAlpha=st.al*(1-f0*.75);shX.lineWidth=st.w*(1-f0*.3);shX.beginPath();shX.moveTo(st.pts[j*2],st.pts[j*2+1]);
-      shX.lineTo(st.pts[j*2]+(st.pts[(j+1)*2]-st.pts[j*2])*k1,st.pts[j*2+1]+(st.pts[(j+1)*2+1]-st.pts[j*2+1])*k1);shX.stroke()}}
-    x.setTransform(1,0,0,1,0,0);x.globalAlpha=SHEET_CAP;x.drawImage(shC,0,0);x.globalAlpha=1;x.setTransform(P,0,0,P,-X0,-Y0)}
+   x.lineCap='butt';x.lineJoin='round';x.strokeStyle=paleCol;
+   for(const st of sheets){const el=tNow-(now+st.dly);if(el<=0)continue;
+    const u=clamp(el/st.dur,0,1),prog=u<.06?u*u/.12:1-Math.pow(1-u,1.45)*.97,nP=st.pts.length/2,mS=(nP-1)*prog,full=Math.floor(mS),fr=mS-full;
+    for(let j=0;j<=full&&j<nP-1;j++){const f0=j/Math.max(1,nP-1),k1=j<full?1:fr;if(k1<=.02)break;
+     x.globalAlpha=st.al*(1-f0*.75);x.lineWidth=st.w*(1-f0*.3);x.beginPath();x.moveTo(st.pts[j*2],st.pts[j*2+1]);
+     x.lineTo(st.pts[j*2]+(st.pts[(j+1)*2]-st.pts[j*2])*k1,st.pts[j*2+1]+(st.pts[(j+1)*2+1]-st.pts[j*2+1])*k1);x.stroke()}}
    x.lineCap='round';x.lineJoin='round';
    for(let si=0;si<strands.length;si++){
     const st=strands[si],el=tNow-(now+st.dly);

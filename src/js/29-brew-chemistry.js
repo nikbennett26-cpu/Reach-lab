@@ -30,7 +30,7 @@ function mixKind(m){const sh=pShares(m);let p=0,mt=0;for(const id in sh){const g
    colours are treated as white-loaded paint that scatters hard, so white really lightens (blue + white = pastel blue) and
    red + blue goes a dull violet instead of a neutral grey. Each colour's absorption is calibrated so a colour mixed with
    itself comes back unchanged. Falls back to the per-channel mixer if the spectral tables aren't ready. */
-const _kmwC=new Map();let _kmSW=null;
+const _kmwC=new Map(),_kmmC=new Map();let _kmSW=null;
 /* Smits' yellow basis already reflects strongly at ~465 nm, so blue + yellow overlap in the cyan and mix teal. Real yellow
    pigments cut off near 500 nm, so the wall mixer uses a sharper yellow edge. Each colour is calibrated back to itself
    afterwards, so this changes only how colours mix, never a colour on its own. */
@@ -49,17 +49,14 @@ function kmWallParts(hx){let e=_kmwC.get(hx);if(e)return e;const t=hex(hx).map(v
   for(let i=0;i<KM_N;i++)K[i]*=Math.pow(f[0],W[i][0])*Math.pow(f[1],W[i][1])*Math.pow(f[2],W[i][2])}
  /* what calibration can't reach (bands feed several channels) is a small leftover, blended by weight at the end */
  const fin=kmRGB(K.map(inf)).map(v=>clamp(v,1e-4,1));e={K,S,fix:t.map((v,c)=>clamp(Math.log(v/fin[c]),-.7,.7))};if(_kmwC.size>600)_kmwC.clear();_kmwC.set(hx,e);return e}
-/* No result-level cache here on purpose: callers mostly pass a continuously-varying blend weight (merge
-   progress, drag fraction), so a cache keyed on the exact inputs would almost always miss anyway, and paying
-   to build+store a key on every call would cost more than the mix itself — the actual expensive part (fitting
-   a colour's 18-band curve) is already cached per colour in kmWallParts, which is the cache worth having. */
-function kmMix(items){if(!items||!items.length)return '#d8dce0';
- try{const K=new Array(KM_N).fill(0),fx=[0,0,0];let S=0,wS=0;
+function kmMix(items){if(!items||!items.length)return '#d8dce0';let key='';for(const it of items)key+=it.c+(it.ts||1).toFixed(3);const hit=_kmmC.get(key);if(hit)return hit;
+ let out;try{const K=new Array(KM_N).fill(0),fx=[0,0,0];let S=0,wS=0;
   for(const it of items){if(typeof it.c!=='string'||it.c[0]!=='#')continue;const w=it.ts||1,p=kmWallParts(it.c.length===4?'#'+[1,2,3].map(i=>it.c[i]+it.c[i]).join(''):it.c.slice(0,7));
    for(let i=0;i<KM_N;i++)K[i]+=p.K[i]*w;S+=p.S*w;for(let c=0;c<3;c++)fx[c]+=p.fix[c]*w;wS+=w}
   if(!wS)return '#d8dce0';const R=K.map(k=>{const ks=k/S;return clamp(1+ks-Math.sqrt(ks*ks+2*ks),.002,1)}),rgb=kmRGB(R);
-  return '#'+rgb.map((v,c)=>clamp(Math.round(Math.pow(clamp(v*Math.exp(fx[c]/wS),0,1),1/2.2)*255),0,255).toString(16).padStart(2,'0')).join('')}
- catch(err){console.warn('kmMix: spectral mix failed, falling back to per-channel K/S',err);return kmMixRGB(items)}}
+  out='#'+rgb.map((v,c)=>clamp(Math.round(Math.pow(clamp(v*Math.exp(fx[c]/wS),0,1),1/2.2)*255),0,255).toString(16).padStart(2,'0')).join('')}
+ catch(err){out=kmMixRGB(items)}
+ if(_kmmC.size>2000)_kmmC.clear();_kmmC.set(key,out);return out}
 function kmMixRGB(items){/* True Kubelka-Munk (K/S) pigment/dye mixing weighted by real tinting strength */let ksR=0,ksG=0,ksB=0,wSum=0;const toLin=v=>Math.pow(clamp(v/255,.015,.985),2.2);const toKS=R=>(1-R)*(1-R)/(2*R);const fromKS=ks=>clamp(1+ks-Math.sqrt(ks*ks+2*ks),0,1);const toSRGB=v=>clamp(Math.round(Math.pow(v,1/2.2)*255),0,255);for(const it of items){const [r,g,b]=hex(it.c),w=it.ts||1;ksR+=toKS(toLin(r))*w;ksG+=toKS(toLin(g))*w;ksB+=toKS(toLin(b))*w;wSum+=w}if(!wSum)return '#d8dce0';return '#'+[toSRGB(fromKS(ksR/wSum)),toSRGB(fromKS(ksG/wSum)),toSRGB(fromKS(ksB/wSum))].map(v=>v.toString(16).padStart(2,'0')).join('')}
 /* COLOUR MIXING — two-constant Kubelka-Munk. Every colourant ABSORBS (K) and solid paints also SCATTER (S); dyes are
    see-through and only absorb. A mix's K and S are the sums of each colourant's K and S times how much of it is in
