@@ -202,4 +202,5 @@ function drawTileWallFX(x){if(!bands||!bands.length)return;
  x.setTransform(1,0,0,1,0,0)}
 
 /* Glass window is held back for now (sold later as an extra): hidden from the wall picker, nothing else about it changes. Remove 'glass' here to bring it back. */
-const HIDE_SURF=new Set(['glass']);const SURF_UI=SURF.filter(s=>!HIDE_SURF.has(s.id));
+const HIDE_SURF=new Set(['glass','tile','stairs']);/* tile & subway stairwell pulled from the wall picker for now — plain black/white plastic only */
+const SURF_UI=SURF.filter(s=>!HIDE_SURF.has(s.id));
