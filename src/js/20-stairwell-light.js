@@ -120,6 +120,7 @@ function drawStairsFixture(x,g){
  x.globalCompositeOperation='screen';x.globalAlpha=.10;x.drawImage(slFCore,TX,TY);
  x.restore();
 }
+let slBB=null;
 function drawStairsLight(x){
  if(!W||!lightOn||!(bands[0]&&bands[0].s.id==='stairs'&&PHI.stairs))return;
  const g=stairsRailGeom(),F=stairsFixtureGeom(g),P=dpr,w=Math.max(8,Math.ceil(W/2)),h=Math.max(8,Math.ceil(H/2)),k=w+'x'+h;
@@ -141,7 +142,7 @@ function drawStairsLight(x){
  }
  const now=performance.now();
  if(slForce||(!down&&drips.length>0&&now-slAt>(LOWGPU?140:100))){
-  slAt=now;slForce=false;
+  const slBy=slForce;slAt=now;slForce=false;
   const sx=slC.getContext('2d');
   const lx=(g.ox+g.w*.56)/2,ly=(g.oy+g.h_im*.23)/2,lr=Math.max(w,h)*.58;
   /* Directional overhead shadow falloff + ribbed concrete bump masked to painted tags (idm.c) */
@@ -154,10 +155,13 @@ function drawStairsLight(x){
   if(pat){sx.globalCompositeOperation='source-atop';sx.fillStyle=pat;sx.fillRect(0,0,w,h)}
   /* keep concrete ribs off the metal light fixture */
   sx.clearRect(F.fx0/2,F.fy0/2,F.fw/2,F.fh/2);
+  /* it's masked to the ink, so it's empty almost everywhere: find where it isn't when ink is added or removed (stroke end,
+     buff, load); while runs fall, just grow that box over them - no GPU readback */
+  if(slBy||!slBB)slBB=contentBox([slC],2);else for(const d of drips){const qx=d.x/2,qy=d.y/2,pq=8;const B=slBB,nx=Math.max(0,Math.min(B.x,qx-pq)),ny=Math.max(0,Math.min(B.y,qy-pq));slBB={x:nx,y:ny,w:Math.min(w,Math.max(B.x+B.w,qx+pq))-nx,h:Math.min(h,Math.max(B.y+B.h,qy+pq))-ny}}
  }
  x.save();x.setTransform(1,0,0,1,0,0);x.imageSmoothingEnabled=true;
  /* apply directional shadow + rib bump over the painted wall ink */
- x.globalCompositeOperation='source-over';x.globalAlpha=1;x.drawImage(slC,0,0,W*P,H*P);
+ x.globalCompositeOperation='source-over';x.globalAlpha=1;if(slBB){const fx=W*P/slC.width,fy=H*P/slC.height;x.drawImage(slC,slBB.x,slBB.y,slBB.w,slBB.h,slBB.x*fx,slBB.y*fy,slBB.w*fx,slBB.h*fy)}
  x.restore();
  /* apply 3D bezel relief + backlit colour-tinted light shining through any ink on the fixture (works live mid-stroke too) */
  drawStairsFixture(x,g);

@@ -4,8 +4,8 @@
 <div id="intro" role="dialog" aria-label="Reach Lab"><div class="in">
  <img id="introPen" alt="Reach Lab marker" src="@@DATAURI:image/jpeg:intro-pen.jpg@@">
  
- <p class="tg">Handstyle practice with ink that behaves like the real thing — drips and runs come from what you actually mix.</p>
- <ol class="steps"><li><b>Mix your ink.</b> Grab a pen and build a brew in Brew Lab from pigments, bases and extras.</li><li><b>Write.</b> Flow, drips and stains follow your brew. The squeeze bar goes green → amber → red as it nears dripping.</li><li><b>Play with it.</b> Switch walls, wet them, tilt your phone, then buff and see how it ghosts.</li></ol>
+ <p class="tg">Handstyle practice with physically modelled ink and paint — every drip worked out from your brew, in real units.</p>
+ <ol class="steps"><li><b>Pick a pen &amp; Brew Lab.</b> Grab a marker or squeezer and mix your own ink from raw pigments, bases and additives in <b>Brew Lab</b>.</li><li><b>Shake, squeeze, write.</b> Flow, runs, blooms and stains follow the brew you mixed. The squeeze bar turns green → amber → red as you near the point where it drips.</li><li><b>Switch walls, wet, tilt, buff.</b> Runs slide, thin and stop on their own, pool on ledges and drop off; wet walls water your brew down. Buff to see how it ghosts back.</li></ol>
  <button class="btn pri" id="introGo">Start writing</button>
 </div></div>
 <div class="app">
@@ -96,7 +96,7 @@
   <div style="margin:-4px 0 10px"><label class="lbl" for="traceA">Guide strength — <span id="traceAV">35%</span></label><input type="range" id="traceA" min="5" max="80" value="35" style="width:100%" disabled></div>
   <span class="lbl sg">Share &amp; app</span><div class="row"><button class="btn pri" id="playBtn">Replay tag</button><button class="btn pri" id="playRecShareBtn">Record video</button><button class="btn" id="wallShare">Share wall</button><button class="btn" id="fsBtn">Full screen</button><button class="btn" id="dlApp" hidden>Download app (HTML)</button><button class="btn" id="snd" aria-pressed="true">Sound on</button><button class="btn" id="brewSave">Back up brews</button><button class="btn" id="brewLoad">Load brews</button><input type="file" id="brewFile" accept="application/json,.json" hidden><button class="btn" id="tagSave">Save tag recording</button><button class="btn" id="tagLoad">Play a tag recording</button><input type="file" id="tagFile" accept="application/json,.json" hidden><button class="btn" id="coachBtn">Quick start</button><button class="btn" id="getAppBtn">Get the app</button></div>
   <div id="tipsBox"><div class="row" style="justify-content:space-between;align-items:center"><span class="lbl">Tips <span style="opacity:.6;text-transform:none">· red dot = new</span></span><button class="btn" id="tipsClear">Clear</button></div><ol id="tipsList" class="small" style="margin:0 0 12px;padding-left:20px;max-height:180px;overflow:auto;line-height:1.45"><li style="opacity:.6">Tips from your drawing show up here.</li></ol></div>
-  <div class="small" id="buildTag" style="width:100%;text-align:center;opacity:.6;margin-top:6px">Version 7.99.53 · 1 Dec · drips now reach further from a spot you actually flooded with ink and less far off a grabby patch of wall, instead of a dice roll; wet walls get a faint broad wash hanging under every stroke and runs wander toward the wetter tracks of the water film; wall colour-mixing switched to full spectral chemistry; quick guide and the "How Reach Lab works" card are shorter</div>
+  <div class="small" id="buildTag" style="width:100%;text-align:center;opacity:.6;margin-top:6px">Version 7.99.51 · 1 Dec · the tag now catches the grout line the way a drip does — a brief fattening right where the nib crosses a joint, not just the colour darkening</div>
   <p class="small">A simulation built on published fluid physics — thin-film flow, contact-line pinning, capillary and gravity spreading, drying — worked in real units and checked against real drip footage. Pens are modelled on real ones, dry times are sped up, and surface values are estimates rather than lab measurements.</p>
  </section>
 
@@ -105,7 +105,7 @@
   <div class="panel" id="react"></div>
  </section>
 
- <button class="fst" id="fsTools" type="button" aria-expanded="false" aria-label="Show tools">Tools ▲</button>
+ <button class="fst" id="fsTools" type="button" aria-label="Wipe wall clean">Wipe</button>
  <button class="fsx" id="fsExit" aria-label="Exit full screen"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></button>
  <div class="shv" id="shareView" hidden><div class="shc"><img id="shareImg" alt="Your wall, ready to save"><p>Save to phone or share directly with friends.</p><div class="row" style="justify-content:center"><button class="btn pri" id="shareSend">Share</button><button class="btn" id="shareDl">Save to phone</button><button class="btn" id="shareClose">Done</button></div></div></div>
  <div class="shv" id="vidView" hidden><div class="shc"><video id="vidPrev" controls playsinline loop style="max-width:100%;max-height:66dvh;border-radius:10px;background:#000"></video><p id="vidNote">Replay video ready — share with friends or save to phone storage.</p><div class="row" style="justify-content:center"><button class="btn pri" id="vidShareBtn">Share video</button><button class="btn" id="vidSaveBtn">Save to phone</button><button class="btn" id="vidClose">Done</button></div></div></div>
@@ -121,14 +121,14 @@
  <div class="coach" id="coach" hidden><div class="card">
   <h2>How Reach Lab works</h2>
   <ol>
-   <li><b>Brew your ink.</b> Pick an empty pen, open <b>Brew Lab</b>, and mix a base, colour and extras from scratch.</li>
-   <li><b>Bad mixes misbehave.</b> Oil or tar in water, or tar with no thinner — it'll separate, spit or clog the nib.</li>
-   <li><b>Shake, squeeze, prime.</b> Tap the pen to shake it, or drag the <b>Mixed</b> bar. Press harder on a squeezer to juice it — the squeeze bar goes <b>green</b>, <b>amber</b>, then <b>red</b> as it nears dripping.</li>
-   <li><b>Drips &amp; runs.</b> They start once there's enough paint to break free, move at a speed set by how thick the brew is, and pool or drop off at ledges.</li>
-   <li><b>Tilt it.</b> Steer drips and swing the light across wet ink and glass.</li>
-   <li><b>Walls &amp; weather.</b> Switch surfaces and wet them down — staining inks bloom and darken as pigment collects.</li>
-   <li><b>Buff.</b> Test how hard your brew stains — strong ones ghost back through a wipe.</li>
-   <li><b>Nib control.</b> Twist two fingers for a chisel nib, change the lean, cap your pen when you're done.</li>
+   <li><b>Brew your own ink:</b> Pick an empty marker top-left and open <b>Brew Lab</b> to build a batch from scratch — choose a base (Alcohol, Water, Oil, or Paint), mix your own colour from dyes and paints, and add extras like brake fluid, tar or penetrant.</li>
+   <li><b>Watch the chemistry:</b> Mixes that don’t go together (like oil or tar in water, or tar with no thinner) separate, spit or clog the nib, like real life.</li>
+   <li><b>Shake, squeeze &amp; prime:</b> Tap the pen card to shake paint &amp; correction pens, or drag the <b>Mixed</b> bar to set how well it is mixed. The <b>drop button</b> in the top bar dries the wall and cures the ink quickly. Hold the tip still or press harder to juice a squeezer; low Squeeze % streaks instead of fading grey. The squeeze bar shows when it will drip for this brew and wall: <b>green</b> stays put, <b>amber</b> some drips, <b>red</b> full drip.</li>
+   <li><b>Drips:</b> A run only starts where there’s enough extra paint for its weight to break free. It slides at a speed set by how thick the brew is, leaves a thin trail, and stops when it’s spent or skins over. Runs that reach a ledge pool there, spread, join up and drop off the edge.</li>
+   <li><b>Tilt physics &amp; glare:</b> Tilt the phone to steer drips and move the light across wet ink, gloss and glass.</li>
+   <li><b>Surfaces &amp; weather:</b> Use <b>‹ ›</b> to switch walls. Tap <b>Dry / Wet</b> — wet walls water your brew down and make staining inks bloom; runs start pale and darken as the heavy pigment collects in the bead. Very juicy penetrant mixes seep even on dry walls.</li>
+   <li><b>Buff &amp; ghosting:</b> Use <b>Buff</b> (a solvent rag) to test how hard your brew stains. Strong stains smear into the wall and ghost back through wipes.</li>
+   <li><b>Nib control:</b> Twist two fingers to turn chisel nibs, change the lean for edge drag, and cap markers when you’re not using them.</li>
   </ol>
   <button class="btn pri" id="coachOk">Got it</button>
  </div><div id="coachBar" hidden><i></i></div></div>

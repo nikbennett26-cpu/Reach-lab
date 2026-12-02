@@ -167,31 +167,39 @@ function tileGlossPattern(s){const N=s.tileN||5,{colB,rowB}=tileGridB(N),cell=TS
   rg.addColorStop(0,`rgba(255,255,255,${peak})`);rg.addColorStop(.55,`rgba(255,255,255,${peak*.4})`);rg.addColorStop(1,'rgba(255,255,255,0)');
   x.fillStyle=rg;x.beginPath();x.arc(0,0,rx,0,TAU);x.fill();x.restore()}
  _tgPat=dctx.createPattern(_tgCv,'repeat');_tgPat.setTransform(new DOMMatrix([1/dpr,0,0,1/dpr,0,0]));return _tgPat}
-function drawTileWallFX(x){if(!bands||!bands.length)return;let any=false;
- for(const b of bands){const s=b.s;if(!s||(s.id!=='tile'&&s.base!=='tile'))continue;any=true;
-  /* stain the grout darker wherever ink actually sits on it (idm.c is the live "where's ink" mask) —
-     recomputed fresh every frame from current ink, so there's no risk of it darkening further each frame */
-  need(tmp);const tx=tmp.x;tx.save();tx.setTransform(dpr,0,0,dpr,0,0);tx.clearRect(0,0,b.w,b.h);
-  const jp=tx.createPattern(tileJointMaskC(s),'repeat');jp.setTransform(new DOMMatrix([1/dpr,0,0,1/dpr,0,0]));
-  tx.fillStyle=jp;tx.globalAlpha=.6;tx.fillRect(b.x,b.y,b.w,b.h);
+/* tile grout stain + glaze glint, kept between frames: the stain follows the committed ink (idm/baked), so it's rebuilt
+   at most every 90 ms (a catch-up frame is scheduled when one is skipped); the glint also follows the tilt */
+let tfxS=null,tfxG=null,tfxAt=-1e9,tfxKey='',tfxGT=null,tfxTO=0;
+function drawTileWallFX(x){if(!bands||!bands.length)return;
+ const tb=bands.filter(b=>b.s&&(b.s.id==='tile'||b.s.base==='tile'));if(!tb.length)return;
+ const BW=baked.c.width,BH=baked.c.height;if(!BW||!BH)return;
+ const now=performance.now(),key=BW+'x'+BH+'|'+tb.map(b=>[b.x,b.y,b.w,b.h,b.s.id].join(',')).join(';');
+ const mk=c=>{if(!c)c=document.createElement('canvas');if(c.width!==BW||c.height!==BH){c.width=BW;c.height=BH}return c};
+ const fresh=!tfxS||!tfxG||key!==tfxKey,ink=fresh||now-tfxAt>=90;
+ const tl=[tileTilt.x||0,tileTilt.y||0],tiltCh=!tfxGT||Math.abs(tl[0]-tfxGT[0])+Math.abs(tl[1]-tfxGT[1])>.004;
+ if(!ink&&!tfxTO)tfxTO=setTimeout(()=>{tfxTO=0;dirty=true},95);
+ tfxS=mk(tfxS);tfxG=mk(tfxG);
+ if(ink){tfxKey=key;tfxAt=now;
+  /* stain the grout darker wherever ink actually sits on it (idm.c is the "where's ink" mask) — rebuilt from the current
+     ink each time, so there's no risk of it darkening further each frame */
+  const tx=tfxS.getContext('2d');tx.save();tx.setTransform(1,0,0,1,0,0);tx.globalCompositeOperation='source-over';tx.globalAlpha=1;tx.clearRect(0,0,BW,BH);
+  tx.setTransform(dpr,0,0,dpr,0,0);
+  for(const b of tb){const jp=tx.createPattern(tileJointMaskC(b.s),'repeat');jp.setTransform(new DOMMatrix([1/dpr,0,0,1/dpr,0,0]));tx.fillStyle=jp;tx.globalAlpha=.6;tx.fillRect(b.x,b.y,b.w,b.h)}
   tx.setTransform(1,0,0,1,0,0);tx.globalAlpha=1;tx.globalCompositeOperation='destination-in';tx.drawImage(idm.c,0,0);
   /* soaked grout is a deeper shade of the ink in it: multiply the inked joint by its own colour instead of by black */tx.globalCompositeOperation='source-in';tx.drawImage(baked.c,0,0);
-  tx.restore();
-  x.save();x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='multiply';x.globalAlpha=1;x.drawImage(tmp.c,0,0);x.restore();
-  /* the glazed glint itself, tied to the phone's tilt — only on bare tile. Painted over ink unmasked, this
-     'screen' highlight was lightening straight through the letter wherever it crossed, washing a gold tag
-     pale/whitish right where the glint sat — glossy ink (glL, 25-metal-tilt.js) already carries its own
-     tilt-reactive wet-look highlight, so it's cut fully there to avoid two highlights stacking into one
-     blown-out spot. But a flat/matte ink has no highlight of its own to hand off to, and real matte paint
-     over a glazed tile still isn't a perfect light-sink — a thin layer reads a touch uneven/sheeny right
-     where the glaze underneath is brightest, rather than a crisp cutout. So matte ink only dims the glint
-     by just over half instead of blanking it outright. */
-  need(tmp);const gx=tmp.x;gx.save();gx.setTransform(dpr,0,0,dpr,0,0);gx.clearRect(0,0,b.w,b.h);gx.globalCompositeOperation='source-over';gx.globalAlpha=1;gx.fillStyle=tileGlossPattern(s);gx.fillRect(b.x,b.y,b.w,b.h);
+  tx.restore()}
+ if(ink||tiltCh){tfxGT=tl;
+  /* the glazed glint itself, tied to the phone's tilt — only on bare tile: cut fully under glossy ink (which carries its
+     own wet-look highlight) and by just over half under matte ink, which still reads a touch sheeny over bright glaze */
+  const gx=tfxG.getContext('2d');gx.save();gx.setTransform(1,0,0,1,0,0);gx.globalCompositeOperation='source-over';gx.globalAlpha=1;gx.clearRect(0,0,BW,BH);
+  gx.setTransform(dpr,0,0,dpr,0,0);
+  for(const b of tb){gx.fillStyle=tileGlossPattern(b.s);gx.fillRect(b.x,b.y,b.w,b.h)}
   gx.setTransform(1,0,0,1,0,0);gx.globalCompositeOperation='destination-out';
   if(glL.c.width){gx.globalAlpha=1;gx.drawImage(glL.c,0,0)}
-  gx.globalAlpha=.55;gx.drawImage(idm.c,0,0);gx.restore();
-  x.save();x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='screen';x.globalAlpha=.85;x.drawImage(tmp.c,0,0);x.restore()}
- if(any)x.setTransform(1,0,0,1,0,0)}
+  gx.globalAlpha=.55;gx.drawImage(idm.c,0,0);gx.restore()}
+ x.save();x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='multiply';x.globalAlpha=1;x.drawImage(tfxS,0,0);
+ x.globalCompositeOperation='screen';x.globalAlpha=.85;x.drawImage(tfxG,0,0);x.restore();
+ x.setTransform(1,0,0,1,0,0)}
 
 /* Glass window is held back for now (sold later as an extra): hidden from the wall picker, nothing else about it changes. Remove 'glass' here to bring it back. */
 const HIDE_SURF=new Set(['glass']);const SURF_UI=SURF.filter(s=>!HIDE_SURF.has(s.id));
