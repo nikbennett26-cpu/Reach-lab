@@ -11,7 +11,7 @@ function stamp(x,y,spd,e){g3Mark(x,y,x,y,R()*1.8+8);if(stroke){stroke.pk=Math.ma
    const _a=angle*Math.PI/180,_ux=Math.cos(_a),_uy=Math.sin(_a),_hl=pen.w*MM*(1+(pen.fray||0)*.15)*curScale*(1+(pen.round||0)*.1)*(1-leanNow*.28)/2;let _sh=0,_n=0;
    for(const _sg of [1,-1]){const _e=groutAt(x+_ux*_hl*_sg,y+_uy*_hl*_sg,s);if(Math.abs(_e.dx)<_e.hw+1||Math.abs(_e.dy)<_e.hw+1){_sh+=_sg;_n++}}
    if(_n===2)curScale*=1.22;else if(_n===1){curScale*=1.11;x+=_ux*_hl*.11*_sh;y+=_uy*_hl*.11*_sh}}
-  else if(inH||inV)curScale*=1.22}/* a felt nib dips into the groove; a steel ball rolls over it *//* a felt nib dips into the groove; a steel ball rolls over it */
+  else if(inH||inV)curScale*=1+Math.min(.22,1/pen.w)}/* a felt nib dips into the groove; a steel ball rolls over it: capped as a small fixed addition to the nib's radius, not a flat percentage, so a wide squeeze nib doesn't read as wavy along the whole line */
   /* a deep joint fills: wet ink (from any tip) runs into the groove under the nib and soaks a little way along it, once per joint the stroke crosses */
   if(stroke&&!demo&&flowable()&&f>.45){const key=inH?'h'+_g.jr:inV?'v'+_g.jc:null;if(key&&!(stroke.gw||(stroke.gw=new Set())).has(key)){stroke.gw.add(key);
    const fl=fluidOf(pen.ink),run=1/Math.sqrt(Math.max(.4,fl.mu)),L=R()*clamp((f-.4)*2.2,0,1.6)*run*(1.1+GROUT_DEPTH*.35)*(1-s.absorb*.5);
