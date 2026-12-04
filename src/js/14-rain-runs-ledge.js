@@ -94,6 +94,8 @@ const RHD={alcohol:['alcohol',40,10,60,0,0],stain:['alcohol',55,20,55,0,0],bleed
  alcpaint:['alcohol',55,30,45,1,0],oil:['oil',60,35,45,1,0],water:['water',55,30,45,1,0],fluid:['paint',85,30,30,1,6],chrome:['alcohol',30,15,60,1,0],etch:['water',10,5,70,0,0],solid:['oil',90,95,5,1,400]};
 const VK=16;/* mm³ of ink per unit of run volume (calibrated against reference footage: squeezed paint runs leave at ~15 mm/s, thin mop ink at ~60–80 mm/s) */
 const tyPart=phi=>3*Math.pow(phi/.62,2)/Math.max(.05,1-phi/.62);/* pigment network yield stress, Pa */
+/* thick, binder-rich paint holds on the wall: fewer drips start. 1 for stock pens and light mixes, down to about .35 for a heavy-binder, low-thinner mix */
+function bindDripK(){const r=penRecipe();if(!r)return 1;const b=clamp(((r.bind??25)-28)/60),t=clamp(((r.thin??35)-55)/-45);return Math.max(.35,1-.6*b*(.75+.25*t)-.1*t*b)}
 function penRecipe(){try{const b=pen&&pen.fill&&BOTTLES.find(q=>q.id===pen.fill);return b&&b.recipe?b.recipe:null}catch(_){return null}}
 function rheoFor(ty,props,rec){
  const d=RHD[ty]||RHD.alcpaint;let base=d[0],P=d[1],B=d[2],T=d[3],part=d[4],tyX=d[5],addV=1;
