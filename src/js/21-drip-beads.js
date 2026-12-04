@@ -40,7 +40,7 @@ function drawLiveDrips(x){
    const gxL=W*(.50+tx*.82),gyL=H*(.36+ty*.72),dxL=(bx-gxL)/Math.max(1,W*.275),dyL=(by-gyL)/Math.max(1,H*.198),d2L=dxL*dxL+dyL*dyL;
    const fallL=d2L<2.6?Math.exp(-d2L*1.1):0;
    let lxL=-tx*1.35+.12,lyL=-ty*1.35-.42,lzL=1.0;const lML=Math.hypot(lxL,lyL,lzL)||1;lxL/=lML;lyL/=lML;lzL/=lML;
-   const lAng=Math.atan2(lyL,lxL),fRim=clamp((.24+.76*fallL)*(d.thick?.85:.68),0,.95);
+   const lAng=Math.atan2(lyL,lxL),fRim=clamp((.24+.76*fallL)*(d.thick?.85:.68)*clamp(1.1-lv*1.3,.25,1)/* bright neon paint: a full-strength white glint makes the bead glow far brighter than the ink */,0,.95);
    x.globalCompositeOperation='screen';
    /* Grazing Schlick Fresnel rim wrapping the light-facing curved edge of the teardrop meniscus */
    x.globalAlpha=fRim*.48;x.strokeStyle='rgba(245,250,255,1)';x.lineWidth=Math.max(.55,rb*.22);x.lineCap='round';
