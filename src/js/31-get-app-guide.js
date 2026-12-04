@@ -23,12 +23,12 @@ setTimeout(maybeGetApp,2500);
 /* FIRST-RUN GUIDE: one small callout at a time, pointing at a real button. A step finishes when that button is used (or Next);
    once every step is done or skipped it never shows again (Quick start in More replays it). */
 const GSTEPS=[
- ['#penBtn','Pick a pen','Tap to choose a marker or squeezer. Empty ones need ink from the Brew Lab.'],
- ['#brewBtn','Brew your own ink','Mix a bottle from bases, pigments and additives, then fill an empty pen with it.'],
- ['#status','Pen gauges','Mixed, flow, ink left and tip wear. Tap to open them; drag the flow bar to squeeze harder.'],
- ['#cv','Write on the wall','Draw with your finger. Tilt the phone to steer the drips.'],
- ['#wipeT','Wipe','Clears the wall when you want a fresh start.'],
- ['#moreBtn','More','Replay your tag, record a video, age the wall, full screen and settings.']
+ ['#penBtn','Step 1: Pick a pen','Tap here to choose a pen. Then fill it with ink.'],
+ ['#brewBtn','Step 2: Make ink','Tap Brew. Mix a colour, then fill your pen.'],
+ ['#status','Step 3: Watch the gauges','Shows ink left and flow. Drag the flow bar to squeeze harder.'],
+ ['#cv','Step 4: Write','Draw with your finger. Tilt the phone to steer drips.'],
+ ['#wipeT','Step 5: Wipe','Clears the wall to start again.'],
+ ['#moreBtn','Step 6: More','Replay, record video, settings and help.']
 ];
 let gI=-1,gOff=null,gT=0;
 function guideDone(){try{localStorage.setItem('rlGuide','1')}catch(_){}gI=-1;clearTimeout(gT);if(gOff){gOff();gOff=null}$('#guide').hidden=true;$('#gRing').hidden=true}
