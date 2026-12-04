@@ -8,7 +8,7 @@ function stamp(x,y,spd,e){g3Mark(x,y,x,y,R()*1.8+8);if(stroke){stroke.pk=Math.ma
  if(!ink.solid&&s.id==='tile'){const _g=groutAt(x,y,s),inH=Math.abs(_g.dy)<_g.hw+1,inV=Math.abs(_g.dx)<_g.hw+1;if(!pen.metal){if(pen.tip==='chisel'){
    /* a chisel is slanted: check each END of the nib, and grow only the end that's over a joint (lengthen by .22 of a
       half-length = scale x1.11 and slide the centre toward that end), so the nick lands on the joint itself */
-   const _a=angle*Math.PI/180,_ux=Math.cos(_a),_uy=Math.sin(_a),_hl=pen.w*MM*(1+(pen.fray||0)*.15)*curScale*(1+(pen.round||0)*.1)*(1-leanNow*.28)/2;let _sh=0,_n=0;
+   const _a=angle*Math.PI/180,_ux=Math.cos(_a),_uy=Math.sin(_a),_hl=pen.w*MM*(1+(pen.fray||0)*.22)*curScale*(1+(pen.round||0)*.1)*(1-leanNow*.28)/2;let _sh=0,_n=0;
    for(const _sg of [1,-1]){const _e=groutAt(x+_ux*_hl*_sg,y+_uy*_hl*_sg,s);if(Math.abs(_e.dx)<_e.hw+1||Math.abs(_e.dy)<_e.hw+1){_sh+=_sg;_n++}}
    if(_n===2)curScale*=1.22;else if(_n===1){curScale*=1.11;x+=_ux*_hl*.11*_sh;y+=_uy*_hl*.11*_sh}}
   else if(inH||inV)curScale*=1+Math.min(.22,1/pen.w)}/* a felt nib dips into the groove; a steel ball rolls over it: capped as a small fixed addition to the nib's radius, not a flat percentage, so a wide squeeze nib doesn't read as wavy along the whole line */
@@ -40,7 +40,7 @@ let lastUpT=0,saidBurp=0;
 function splatBurst(x,y,s,k){const X=stk.x,r=R()*(1+.45*k)*(pen.squeeze?1.15:1)*(.65+.4*clamp(flowNow(null))),col=curCol();if(stroke){const e=r*(4.2+2.8*k)+4;stroke.x0=Math.min(stroke.x0,x-e);stroke.y0=Math.min(stroke.y0,y-e);stroke.x1=Math.max(stroke.x1,x+e);stroke.y1=Math.max(stroke.y1,y+e)}X.save();X.fillStyle=inkPat(s,col,0);
  X.beginPath();puddlePath(X,x,y,r,upright?.2:0,(Math.random()*1e6)|0,.2,.18);X.fill();
  const ns=4+Math.round(Math.random()*4*(1+k));for(let i=0;i<ns;i++){const a=Math.random()*TAU,ca=Math.cos(a),sa=Math.sin(a),l0=r*.85,l1=r*(1.25+Math.random()*.9*(1+k)),wd=Math.max(.4,r*(.035+Math.random()*.045));X.beginPath();X.moveTo(x+ca*l0-sa*wd*1.6,y+sa*l0+ca*wd*1.6);X.quadraticCurveTo(x+ca*(l1-wd*2),y+sa*(l1-wd*2),x+ca*l1,y+sa*l1);X.quadraticCurveTo(x+ca*(l1-wd*2),y+sa*(l1-wd*2),x+ca*l0+sa*wd*1.6,y+sa*l0-ca*wd*1.6);X.fill();X.beginPath();X.arc(x+ca*l1,y+sa*l1,wd*1.3,0,TAU);X.fill()}
- const nd=Math.round((14+Math.random()*20)*(.6+k));X.beginPath();for(let i=0;i<nd;i++){const a=Math.random()*TAU,d=r*(1.15+Math.pow(Math.random(),.8)*(2+1.6*k)),h=Math.max(.3,r*(.025+Math.random()*Math.random()*.075)*(1.4-d/(r*6))),el=1+Math.min(1.6,d/r*.28),cx=x+Math.cos(a)*d,cy=y+Math.sin(a)*d;X.moveTo(cx+Math.cos(a)*h*el,cy+Math.sin(a)*h*el);X.ellipse(cx,cy,h*el,h/Math.sqrt(el),a,0,TAU)}X.fill();X.restore();
+ const nd=Math.round((14+Math.random()*20)*(.6+k));X.beginPath();for(let i=0;i<nd;i++){const a=Math.random()*TAU,d=r*(1.15+Math.pow(Math.random(),.8)*(2+1.6*k)),h=Math.max(.3,r*(.025+Math.random()*Math.random()*.075)*(1.4-d/(r*6))*(Math.random()<.09?2.4:1)),el=1+Math.min(1.6,d/r*.28),cx=x+Math.cos(a)*d,cy=y+Math.sin(a)*d+(upright?d*.2:0)/* flung drops sag downwards and a few are big */;X.moveTo(cx+Math.cos(a)*h*el,cy+Math.sin(a)*h*el);X.ellipse(cx,cy,h*el,h/Math.sqrt(el),a,0,TAU)}X.fill();X.restore();
  if(upright&&flowable()&&s.absorb<.6){const n=1+Math.round(Math.random()*2+k*2);for(let i=0;i<n;i++)drip(x+(Math.random()-.5)*r*1.2,y+r*.8,.5+Math.random()*.8+k*.6)}
  if(!splatBurst.said++)toast('Splat — a hard tap bursts the ink');dirty=true}
 splatBurst.said=0;
@@ -117,7 +117,7 @@ function seg(a,b,e,dt){const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);if(d<.01)
  if(!demo){const s=surfAt(b.x,b.y),use=d*Math.sqrt(R()/6)*(.5+s.absorb*1.4)*(1+s.rough*.5);
   if(pen.valve){pen.flow=Math.max(0,pen.flow-use*.0004);{/* the valve only tops the tip up slowly while you write: flow runs down and you pump to bring it back */const tg=(pen.adjust?.4+pen.vs*.13:.6)+(pressNow-.35)*.4;if(pen.flow<tg)pen.flow+=(tg-pen.flow)*Math.min(1,d*.003)*lifeF();else if(pen.adjust&&pen.flow>tg)pen.flow=Math.max(tg,pen.flow-d*.002)}}
   const L0=pen.life;pen.life=Math.max(0,pen.life-use/(7500*(pen.cap||10)));if(L0>.15&&pen.life<=.15)toast('Running low — the barrel is nearly empty');if(L0>0&&pen.life===0)toast('Empty. Time for a new pen');
-  if(!pen.metal){const F0=pen.fray;pen.fray=Math.min(1,pen.fray+d*s.rough*s.rough*Math.min(spd,3)/2600+d*(1+Math.min(spd,3)*.25)*(DYEINK[pen.ink]?6e-6:pen.dauber?2.5e-6:pen.squeeze?3e-6:4e-6)*(1+pressNow*.6));if(F0<.3&&pen.fray>=.3)toast('The tip is starting to fray');if(F0<.7&&pen.fray>=.7)toast('Tip badly frayed — lines go ragged')}}
+  if(!pen.metal){const F0=pen.fray;pen.fray=Math.min(1,pen.fray+d*s.rough*s.rough*Math.min(spd,3)/2000+d*(1+Math.min(spd,3)*.25)*(DYEINK[pen.ink]?6e-6:pen.dauber?2.5e-6:pen.squeeze?3e-6:4e-6)*(1+pressNow*.6));if(F0<.3&&pen.fray>=.3)toast('The tip is starting to fray');if(F0<.7&&pen.fray>=.7)toast('Tip badly frayed — lines go ragged')}}
  dirty=true}
 const chromes=[],CHQ={glass:1,plastic:.95,wplastic:.95};
 function makeChrome(s){const pad=4,x0=Math.max(0,Math.floor((stroke.x0-pad)*dpr)),y0=Math.max(0,Math.floor((stroke.y0-pad)*dpr)),x1=Math.min(stk.c.width,Math.ceil((stroke.x1+pad)*dpr)),y1=Math.min(stk.c.height,Math.ceil((stroke.y1+pad)*dpr)),w=x1-x0,h=y1-y0;if(w<2||h<2)return;
