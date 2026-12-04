@@ -142,6 +142,7 @@ function doLayout(){
  }
  if(old){baked.x.drawImage(old,dx0,dy0,dw0,dh0);freeC(old);old=null}
  if(olds){for(const [o,c] of olds){if(c){o.x.drawImage(c,dx0,dy0,dw0,dh0);freeC(c)}}olds=null}
+ try{ldgDrawn=null}catch(_){}/* the wall was rebuilt: the ledge is wherever it was just drawn, so a later move must not erase or restamp at the old spot */
  if(ldBand){try{const yy=ldNewY0-(ldBand.oy0-ldBand.top)*sc,hh=ldBand.lh/dpr*sc;baked.x.drawImage(ldBand.c,dx0,yy,dw0,hh);idm.x.drawImage(ldBand.i,dx0,yy,dw0,hh)}catch(_){}freeC(ldBand.c);freeC(ldBand.i);ldBand=null}
  cillDirty=true;stDirty=true;dirty=true;lForce=true;g3Dirty=true;slForce=true;
 }
