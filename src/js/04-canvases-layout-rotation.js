@@ -19,15 +19,15 @@ const save=()=>{try{localStorage.setItem('mtb',JSON.stringify({wet:[...wetSet],p
 /* RESIZE: switching apps, the app switcher, bars showing/hiding and rotation all resize the page. Nothing is touched
    while the page is hidden or mid-transition; a real resize carries EVERYTHING on the wall across — the ink, buff
    smudges and washes, the stored ghost, and the maps that say where ink is (so a later buff still finds the tag) */
-let rotS=1,rotMin0=0;let layT=0,layPend=false;function layout(){if(!W)return doLayout();if(document.hidden){layPend=true;return}clearTimeout(layT);layT=setTimeout(doLayout,280)}
+let rotS=1,rotMin0=0;let layT=0,layPend=false,layForce=false;function layout(f){if(f)layForce=true;if(!W)return doLayout();if(document.hidden){layPend=true;return}clearTimeout(layT);layT=setTimeout(doLayout,280)}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&layPend){layPend=false;layout()}});
 function doLayout(){
  cvR=null;const r=(cv.parentElement||cv).getBoundingClientRect();const w=Math.round(r.width),h=Math.round(r.height);if(w<10||h<10)return;
  /* the viewer's own bars/banners coming and going only nudge the height: keep the wall exactly as it is (pin the canvas
     to its size) rather than rebuilding it — rebuilding is only for a real change (rotation, new window width) */
- if(W&&w===W&&Math.abs(h-H)<H*.22){if(h!==H){cv.style.height=H+'px';cv.style.bottom='auto'}else{cv.style.height='';cv.style.bottom=''}cvR=null;return}
+ const _lf=layForce;layForce=false;if(!_lf&&W&&w===W&&Math.abs(h-H)<H*.22){if(h!==H){cv.style.height=H+'px';cv.style.bottom='auto'}else{cv.style.height='';cv.style.bottom=''}cvR=null;return}
  cv.style.height='';cv.style.bottom='';
- const keep=W&&(w===W&&h===H);if(keep)return;if(down)resetPointerState();
+ const keep=!_lf&&W&&(w===W&&h===H);if(keep)return;if(down)resetPointerState();
  /* an aged wall is rebuilt from its un-aged state, then aged again at the same setting — otherwise the whole-wall wear gets carried over as a box */
  const aged=typeof ageSnap!=='undefined'&&!!ageSnap;if(aged)ageDrop();/* an aged wall's whole-surface wear isn't carried as a box: only the (aged) paint moves across */
  try{flushBleed(true)}catch(_){}
