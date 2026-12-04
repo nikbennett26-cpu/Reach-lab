@@ -196,6 +196,19 @@ body.rlNoPen #status{display:none}
 
 /* the page itself never scrolls or rubber-bands under the pen */
 html,body{position:fixed;inset:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none}
+
+/* FULL SCREEN, minimal: a thin squeeze strip down the right edge, a tools dot and a Wipe button in the corner. Nothing else. */
+body.fs #status{display:none!important}
+.fsx{width:44px;height:44px;top:max(14px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right));background:rgba(24,24,24,.82);border:0;color:#fff;opacity:.9}
+.fsx .i-x,body.fs-tools .fsx .i-m{display:none}body.fs-tools .fsx .i-x{display:block}
+body.drawing .fsx{opacity:.25}
+.fst{left:auto;transform:none;bottom:auto;top:calc(max(14px,env(safe-area-inset-top)) + 56px);right:max(14px,env(safe-area-inset-right));height:44px;min-width:44px;padding:0 16px;border:0;border-radius:22px;background:rgba(24,24,24,.82);color:#fff;font:700 14px 'Barlow Condensed',sans-serif;letter-spacing:.06em;text-transform:uppercase;opacity:.9}
+body.drawing .fst{opacity:.25;pointer-events:none}
+#fsStrip{position:fixed;z-index:8;right:max(14px,env(safe-area-inset-right));top:50%;width:8px;height:min(360px,60vh);margin-top:calc(min(360px,60vh)/-2);border-radius:4px;display:none;pointer-events:none;transition:opacity .2s}
+body.fs #fsStrip.on{display:block}body.fs.drawing #fsStrip{opacity:.85}
+#fsStrip .z{position:absolute;inset:0;border-radius:4px;overflow:hidden}#fsStrip .cv{position:absolute;left:0;right:0;top:0;border-radius:4px 4px 0 0;background:rgba(236,235,230,.8)}
+#fsStrip .k{position:absolute;left:-4px;right:-4px;height:4px;border-radius:2px;background:#161616;box-shadow:0 0 0 1px rgba(255,255,255,.7)}
+#fsStrip .p{position:absolute;right:20px;transform:translateY(-50%);padding:3px 9px;border-radius:12px;background:rgba(24,24,24,.82);color:#fff;font:700 18px/1.1 'Barlow Condensed',sans-serif;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -308,7 +321,7 @@ html,body{position:fixed;inset:0;width:100%;height:100%;overflow:hidden;overscro
   <span class="lbl sg">App &amp; help</span><div class="row"><button class="btn" id="fsBtn">Full screen</button><button class="btn" id="snd" aria-pressed="true">Sound on</button><button class="btn" id="coachBtn">Quick start</button><button class="btn" id="getAppBtn">Get the app</button><button class="btn" id="dlApp" hidden>Download app (HTML)</button></div>
   <div id="tipsBox"><div class="row" style="justify-content:space-between;align-items:center"><span class="lbl">Tips <span style="opacity:.6;text-transform:none">· red dot = new</span></span><button class="btn" id="tipsClear">Clear</button></div><ol id="tipsList" class="small" style="margin:0 0 12px;padding-left:20px;max-height:180px;overflow:auto;line-height:1.45"><li style="opacity:.6">Tips from your drawing show up here.</li></ol></div>
   <div class="small" style="width:100%;text-align:center;opacity:.5;margin-top:4px">Fonts: Barlow, Barlow Condensed, Archivo Black and Poppins, used under the SIL Open Font License 1.1.</div>
-  <div class="small" id="buildTag" style="width:100%;text-align:center;opacity:.6;margin-top:6px">Reach Lab by RSM · version 7.99.105</div>
+  <div class="small" id="buildTag" style="width:100%;text-align:center;opacity:.6;margin-top:6px">Reach Lab by RSM · version 7.99.106</div>
   <p class="small">Built on published fluid physics (thin-film flow, contact-line pinning, capillary and gravity spreading, drying), worked in real units and checked against real drip footage. Pens are modelled on real ones. Dry times are sped up, and surface values are estimates, not lab measurements.</p>
  </section>
 
@@ -318,7 +331,8 @@ html,body{position:fixed;inset:0;width:100%;height:100%;overflow:hidden;overscro
  </section>
 
  <button class="fst" id="fsTools" type="button" aria-label="Wipe wall clean">Wipe</button>
- <button class="fsx" id="fsExit" aria-label="Exit full screen"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></button>
+ <button class="fsx" id="fsExit" aria-label="Tools"><svg class="ico i-m" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h.01M12 12h.01M18 12h.01" stroke-width="3"/></svg><svg class="ico i-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></button>
+ <div id="fsStrip" aria-hidden="true"><div class="z"></div><div class="cv"></div><i class="k"></i><b class="p"></b></div>
  <div class="shv" id="shareView" hidden><div class="shc"><img id="shareImg" alt="Your wall, ready to save"><p>Save to phone or share directly with friends.</p><div class="row" style="justify-content:center"><button class="btn pri" id="shareSend">Share</button><button class="btn" id="shareDl">Save to phone</button><button class="btn" id="shareClose">Done</button></div></div></div>
  <div class="shv" id="vidView" hidden><div class="shc"><video id="vidPrev" controls playsinline loop style="max-width:100%;max-height:66dvh;border-radius:10px;background:#000"></video><p id="vidNote">Replay video ready — share with friends or save to phone storage.</p><div class="row" style="justify-content:center"><button class="btn pri" id="vidShareBtn">Share video</button><button class="btn" id="vidSaveBtn">Save to phone</button><button class="btn" id="vidClose">Done</button></div></div></div>
  <div id="cal" hidden style="position:fixed;inset:0;z-index:60;background:rgba(10,10,12,.88);touch-action:none"><div id="calTxt" style="position:absolute;left:0;right:0;top:18%;text-align:center;color:#eee;font:600 17px/1.4 Barlow,system-ui,sans-serif;padding:0 24px"></div><div id="calDot" style="position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;border:2px solid #ff3d1f;pointer-events:none"><div style="position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px;border-radius:50%;background:#ff3d1f"></div></div><button class="btn" id="calReset" style="position:absolute;left:50%;bottom:8%;transform:translateX(-50%)">Reset to none</button></div>
@@ -4697,10 +4711,16 @@ function showMix(){const sb=document.querySelector('.sbar[data-bar=mix]');if(sb)
 function statusVis(){const st=document.querySelector('#status');if(st)st.style.display=((pen.empty||pen.fillReq)&&!pen.fill)?'none':''}
 function showFlow(){statusVis();
  if(pen.valve)meter('#flowI','#flowLbl',`Ink flow ${Math.round(pen.flow*100)}%`,pen.flow/1.5,pen.flow>1.1?'hot':pen.flow<.4?'low':'');
- else if(pen.squeeze){const sat=pen.sat??0,dm=dripMeter(),st=dm?(dm.s1==null||sat<dm.s1?'no drips':dm.s2==null||sat<dm.s2?'some drips':'full drip'):'';meter('#flowI','#flowLbl',`Squeeze ${Math.round(sat*100)}%`+(st?' · '+st:''),fineSq()?Math.pow(sat/satCap(),1/1.6):sat/satCap(),sat>1.15?'hot':sat<.45?'low':'');paintSq(dm)}else meter('#flowI','#flowLbl','Felt: steady flow',.66*lifeF());
+ else if(pen.squeeze){const sat=pen.sat??0,dm=dripMeter(),st=dm?(dm.s1==null||sat<dm.s1?'no drips':dm.s2==null||sat<dm.s2?'some drips':'full drip'):'';meter('#flowI','#flowLbl',`Squeeze ${Math.round(sat*100)}%`+(st?' · '+st:''),fineSq()?Math.pow(sat/satCap(),1/1.6):sat/satCap(),sat>1.15?'hot':sat<.45?'low':'');paintSq(dm);paintFsStrip(dm,sat)}else{meter('#flowI','#flowLbl','Felt: steady flow',.66*lifeF());paintFsStrip(null)}
  meter('#lifeI','#lifeLbl',`Ink left ${Math.round(pen.life*100)}%`,pen.life,pen.life<.15?'low':'');
  if(pen.tipDry>.2)meter('#frayI','#frayLbl',pen.tipDry>.7?'Tip: dried out':'Tip: drying',1-pen.tipDry,'low');else if(pen.metal)meter('#frayI','#frayLbl','Tip: metal, no wear',1);else if(INK[pen.ink].solid){const w=pen.sw||0;meter('#frayI','#frayLbl',w<.12?'Tip: bullet point':w<.55?'Tip: wearing flat':w<.97?'Tip: nearly flat':'Tip: flat face',1-w*.6,'')}else if((pen.mush||0)>.3)meter('#frayI','#frayLbl','Tip: mushed down',1-pen.mush*.7,pen.mush>.6?'low':'');else if((pen.round||0)>.3&&pen.fray<.3)meter('#frayI','#frayLbl','Tip: corners rounded',1-pen.round*.6,pen.round>.7?'low':'');else{if(pen.fray>.7&&!saidNib++)toast('Nib\u2019s wrecked \u2014 Pens \u203a New nib swaps it');meter('#frayI','#frayLbl',pen.fray<.05?'Tip: fresh':pen.fray<.3?'Tip: bedded in':pen.fray<.7?'Tip: fraying':'Tip: wrecked',1-pen.fray,pen.fray>.3?'low':'')}}
 var saidNib=0;
+/* the full-screen squeeze strip: the same zones and scale as the Squeeze bar, upright and thin */
+function paintFsStrip(dm,sat){try{const el=document.getElementById('fsStrip');if(!el)return;if(!dm||!pen.squeeze){el.classList.remove('on');return}el.classList.add('on');if(!document.body.classList.contains('fs'))return;
+ const ez=x=>fineSq()?Math.pow(clamp(x),1/1.6):x,p1=dm.s1==null?100:ez(dm.s1/dm.cap)*100,p2=dm.s2==null?100:ez(dm.s2/dm.cap)*100,G='#3fbf6f',A='#f2b233',Rr='#e5483b';
+ el.querySelector('.z').style.background=`linear-gradient(0deg,${G} 0%,${G} ${Math.max(0,p1-2).toFixed(1)}%,${A} ${p1.toFixed(1)}%,${A} ${Math.max(p1,p2-2).toFixed(1)}%,${Rr} ${p2.toFixed(1)}%,${Rr} 100%)`;
+ const w=clamp(ez(sat/dm.cap))*100;el.querySelector('.cv').style.height=(100-w).toFixed(1)+'%';el.querySelector('.k').style.top=`calc(${(100-w).toFixed(1)}% - 2px)`;
+ const lb=el.querySelector('.p');lb.style.top=(100-w).toFixed(1)+'%';lb.textContent=Math.round(sat*100)+'%'}catch(_){}}
 function showHint(){const h=[];if(pen.shake)h.push('<b>Tap the pen card</b> to shake');if(pen.valve)h.push('<b>hold the tip still</b> on the board to prime');if(pen.squeeze)h.push('<b>hold still</b> to squeeze out more'+(upright&&INK[pen.ink].drip>.5?' (it drips)':''));if(pen.ends)h.push('<b>Flip</b> switches ends');if(pen.adjust)h.push('<b>Flow valve</b> below: high flow and slow strokes drip, quick strokes stay clean');if(pen.tip==='chisel')h.push('<b>twist two fingers</b> to turn the chisel');$('#hint').innerHTML=h.join(' · ')}
 function swatch(s){ensure(s);const c=document.createElement('canvas');c.width=c.height=68;const x=c.getContext('2d');x.drawImage(s.tile,0,0,TS*.3,TS*.3,0,0,68,68);const im=PHI[s.id];if(im)drawPhoto(x,im,0,0,68,68);else if(s.scene)s.scene(x,0,0,68,68);return c}
 function renderSurfs(){const box=$('#surfs');box.innerHTML='';for(const s of SURF_UI){const b=document.createElement('button');b.className='sc';b.dataset.id=s.id;
@@ -4776,12 +4796,12 @@ $('#rack').addEventListener('click',e=>{const b=e.target.closest('.pen');if(!b)r
 function fsGapFill(){try{const par=cv.parentElement;if(!par)return;if(!document.body.classList.contains('fs')){par.style.removeProperty('background-color');return}const gap=par.getBoundingClientRect().height-H;if(gap<2){par.style.removeProperty('background-color');return}const d=dctx.getImageData(Math.round(W*dpr*.5),Math.max(0,Math.round((H-2)*dpr)),1,1).data;par.style.backgroundColor=`rgb(${d[0]},${d[1]},${d[2]})`}catch(_){}}
 function fsGapSoon(){fsGapFill();setTimeout(fsGapFill,250);setTimeout(fsGapFill,900);setTimeout(fsGapFill,2000)}
 const fsOn=on=>{document.body.classList.toggle('fs',on);fsLedge();fsGapSoon();const el=document.documentElement;try{if(on&&!document.fullscreenElement&&el.requestFullscreen)el.requestFullscreen({navigationUI:'hide'}).catch(()=>{});else if(!on&&document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(_){}if(on)(()=>{try{if(localStorage.getItem('rlFsTip'))return;localStorage.setItem('rlFsTip','1')}catch(_){}toast('Full screen — tap the corner button to bring the tools back')})()/* said once, the first time only */};
-$('#fsBtn').addEventListener('click',()=>{closeSheets();fsOn(true)});$('#fsTop').addEventListener('click',()=>fsOn(true));const fsToolsOff=()=>{document.body.classList.remove('fs-tools');const b=$('#fsTools');clearTimeout(b._t);b.dataset.arm='';b.classList.remove('arm');b.textContent='Wipe';document.body.style.removeProperty('--fstB')};
+$('#fsBtn').addEventListener('click',()=>{closeSheets();fsOn(true)});$('#fsTop').addEventListener('click',()=>fsOn(true));const fsToolsOff=()=>{document.body.classList.remove('fs-tools');$('#fsExit').setAttribute('aria-label','Tools');const b=$('#fsTools');clearTimeout(b._t);b.dataset.arm='';b.classList.remove('arm');b.textContent='Wipe';document.body.style.removeProperty('--fstB')};
 /* full screen keeps one tool: a quick wipe. First tap arms it, a second tap within 2.5 s wipes (wiping can't be undone) */
 $('#fsTools').addEventListener('click',e=>{e.stopPropagation();const b=e.currentTarget;
  if(b.dataset.arm==='1'){clearTimeout(b._t);b.dataset.arm='';b.classList.remove('arm');b.textContent='Wipe';$('#wipeT').click();return}
  b.dataset.arm='1';b.classList.add('arm');b.textContent='Tap again to wipe';b._t=setTimeout(()=>{b.dataset.arm='';b.classList.remove('arm');b.textContent='Wipe'},2500)});
-$('#fsExit').addEventListener('click',()=>{fsToolsOff();fsOn(false)});
+$('#fsExit').addEventListener('click',()=>{const b=document.body;if(!b.classList.contains('fs-tools')){b.classList.add('fs-tools');$('#fsExit').setAttribute('aria-label','Leave full screen');return}fsToolsOff();fsOn(false)});/* first tap opens the tools (the dot becomes the leave button), the next leaves full screen */
 cv.addEventListener('pointerdown',()=>{if(document.body.classList.contains('fs-tools'))fsToolsOff()},true);
 document.addEventListener('fullscreenchange',()=>{fsGapSoon();if(!document.fullscreenElement&&document.body.classList.contains('fs')){document.body.classList.remove('fs');fsToolsOff();fsLedge();}});
 $('#dryNow').addEventListener('click',()=>{closeSheets();dryNow()});
