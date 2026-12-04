@@ -96,7 +96,7 @@ function stopPlayVideo(){
  const vb=$('#playVidBtn');if(vb)vb.textContent='Rec video';
 }
 function startPlayVideo(){
- if(!cv.captureStream||typeof MediaRecorder==='undefined'){toast('Video recording not supported in this browser');return false}
+ if(!cv.captureStream||typeof MediaRecorder==='undefined'){toast('This browser can’t record video');return false}
  if(playRecMR&&playRecMR.state==='recording'){stopPlayVideo();return false}
  try{
   const stream=cv.captureStream(24);
@@ -119,7 +119,7 @@ function startPlayVideo(){
   const vb=$('#playVidBtn');if(vb)vb.textContent='Stop rec';
   toast('Recording replay video…');
   return true;
- }catch(_){toast('Could not start video capture on this device');return false}
+ }catch(_){toast('Couldn’t start recording on this device');return false}
 }
 function stopPlayback(showMsg){
  if(playTail&&!playOn){const sv=playTail;playTail=false;if(sv&&sv!==true)restorePlayState(sv);prepSnap();dirty=true;const h=$('#playHud');if(h)h.classList.remove('on');hudFade(false);return}
@@ -136,7 +136,7 @@ function stopPlayback(showMsg){
  if(showMsg)toast('Playback stopped');
 }
 function runPlaybackSeq(seq,extraBrews){
- if(!seq||!seq.length){toast('Nothing recorded on this wall yet — draw a tag first');return}
+ if(!seq||!seq.length){toast('Nothing recorded on this wall yet. Draw a tag first');return}
  if(playOn||playTail)stopPlayback(false);
  closeSheets();
  playSaved=snapshotPlayState();

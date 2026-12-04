@@ -4,7 +4,7 @@
 <div id="intro" role="dialog" aria-label="Reach Lab"><div class="in">
  <img id="introPen" alt="Reach Lab marker" src="@@DATAURI:image/jpeg:intro-pen.jpg@@">
  
- <p class="tg">Handstyle practice with physically modelled ink and paint — every drip worked out from your brew, in real units.</p>
+ <p class="tg">Handstyle practice with ink and paint that behaves like the real thing. Every drip is worked out from your brew, in real units.</p>
  <ol class="steps"><li><b>Pick a pen &amp; Brew Lab.</b> Grab a marker or squeezer and mix your own ink from raw pigments, bases and additives in <b>Brew Lab</b>.</li><li><b>Shake, squeeze, write.</b> Flow, runs, blooms and stains follow the brew you mixed. The squeeze bar turns green → amber → red as you near the point where it drips.</li><li><b>Switch walls, wet, tilt, buff.</b> Runs slide, thin and stop on their own, pool on ledges and drop off; wet walls water your brew down. Buff to see how it ghosts back.</li></ol>
  <button class="btn pri" id="introGo">Start writing</button>
 </div></div>
@@ -48,7 +48,7 @@
 
  <section class="sheet" id="mixSheet" aria-label="Brew Lab"><div class="grab"></div>
   <h2>Brew Lab</h2>
-  <p class="small" style="margin:0 0 10px">Mix a bottle from the ingredient types writers use, see how it'll behave, then fill an empty with it. A simulation — not a recipe.</p>
+  <p class="small" style="margin:0 0 10px">Mix a bottle from the ingredients writers actually use, see how it behaves, then fill an empty pen with it. It's a simulation, not a recipe.</p>
   <span class="lbl">Base</span><div class="row" id="mxBase"><button class="btn" data-v="alcohol">Alcohol</button><button class="btn" data-v="water">Water</button><button class="btn" data-v="oil">Oil</button><button class="btn" data-v="paint">Paint</button></div>
   
   <div class="row" style="flex-direction:column;align-items:stretch;gap:10px">
@@ -97,7 +97,7 @@
   <span class="lbl sg">Share &amp; app</span><div class="row"><button class="btn pri" id="playBtn">Replay tag</button><button class="btn pri" id="playRecShareBtn">Record video</button><button class="btn" id="wallShare">Share wall</button><button class="btn" id="fsBtn">Full screen</button><button class="btn" id="dlApp" hidden>Download app (HTML)</button><button class="btn" id="snd" aria-pressed="true">Sound on</button><button class="btn" id="brewSave">Back up brews</button><button class="btn" id="brewLoad">Load brews</button><input type="file" id="brewFile" accept="application/json,.json" hidden><button class="btn" id="tagSave">Save tag recording</button><button class="btn" id="tagLoad">Play a tag recording</button><input type="file" id="tagFile" accept="application/json,.json" hidden><button class="btn" id="coachBtn">Quick start</button><button class="btn" id="getAppBtn">Get the app</button></div>
   <div id="tipsBox"><div class="row" style="justify-content:space-between;align-items:center"><span class="lbl">Tips <span style="opacity:.6;text-transform:none">· red dot = new</span></span><button class="btn" id="tipsClear">Clear</button></div><ol id="tipsList" class="small" style="margin:0 0 12px;padding-left:20px;max-height:180px;overflow:auto;line-height:1.45"><li style="opacity:.6">Tips from your drawing show up here.</li></ol></div>
   <div class="small" id="buildTag" style="width:100%;text-align:center;opacity:.6;margin-top:6px">Version 7.99.51 · 1 Dec · the tag now catches the grout line the way a drip does — a brief fattening right where the nib crosses a joint, not just the colour darkening</div>
-  <p class="small">A simulation built on published fluid physics — thin-film flow, contact-line pinning, capillary and gravity spreading, drying — worked in real units and checked against real drip footage. Pens are modelled on real ones, dry times are sped up, and surface values are estimates rather than lab measurements.</p>
+  <p class="small">Built on published fluid physics (thin-film flow, contact-line pinning, capillary and gravity spreading, drying), worked in real units and checked against real drip footage. Pens are modelled on real ones. Dry times are sped up, and surface values are estimates, not lab measurements.</p>
  </section>
 
  <section class="sheet" id="infoSheet" aria-label="Pen info"><div class="grab"></div>
@@ -112,7 +112,7 @@
  <div id="cal" hidden style="position:fixed;inset:0;z-index:60;background:rgba(10,10,12,.88);touch-action:none"><div id="calTxt" style="position:absolute;left:0;right:0;top:18%;text-align:center;color:#eee;font:600 17px/1.4 Barlow,system-ui,sans-serif;padding:0 24px"></div><div id="calDot" style="position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;border:2px solid #ff3d1f;pointer-events:none"><div style="position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px;border-radius:50%;background:#ff3d1f"></div></div><button class="btn" id="calReset" style="position:absolute;left:50%;bottom:8%;transform:translateX(-50%)">Reset to none</button></div>
  <div class="coach" id="getApp" hidden role="dialog" aria-labelledby="gaT"><div class="card">
   <div style="display:flex;gap:14px;align-items:center;margin:0 0 12px"><img src="@@DATAURI:image/png:get-app-icon.png@@" width="56" height="56" alt="Reach Lab" style="display:block;border-radius:16px"><div><h2 id="gaT" style="margin:0">Get the app</h2><div class="small" style="margin-top:4px">Full screen, no browser bars, your icon on the Home Screen.</div></div></div>
-  <div id="gaInstall" hidden><p style="margin:0 0 14px">Install Reach Lab on this device — it opens like any other app.</p></div>
+  <div id="gaInstall" hidden><p style="margin:0 0 14px">Install Reach Lab on this device and it opens like any other app.</p></div>
   <ol id="gaIOS" hidden><li>Tap <b>Share</b> <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><path d="M12 3v12M8 7l4-4 4 4M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7"/></svg> in the browser bar.</li><li>Scroll and tap <b>Add to Home Screen</b>.</li><li>Tap <b>Add</b>. Reach Lab is now on your Home Screen.</li></ol>
   <ol id="gaOther" hidden><li>Open the browser menu <b>⋮</b>.</li><li>Tap <b>Install app</b> or <b>Add to Home screen</b>.</li></ol>
   <div id="gaClaude" hidden><p style="margin:0 0 10px">To put it on a Home Screen, open the public link in Safari or Chrome, then add it from there. Send the same link to your friends.</p><p class="small" style="margin:0 0 12px;word-break:break-all"><a id="gaLink" target="_blank" rel="noopener" style="color:#ddd"></a></p></div>
@@ -121,12 +121,12 @@
  <div class="coach" id="coach" hidden><div class="card">
   <h2>How Reach Lab works</h2>
   <ol>
-   <li><b>Brew your own ink:</b> Pick an empty marker top-left and open <b>Brew Lab</b> to build a batch from scratch — choose a base (Alcohol, Water, Oil, or Paint), mix your own colour from dyes and paints, and add extras like brake fluid, tar or penetrant.</li>
-   <li><b>Watch the chemistry:</b> Mixes that don’t go together (like oil or tar in water, or tar with no thinner) separate, spit or clog the nib, like real life.</li>
-   <li><b>Shake, squeeze &amp; prime:</b> Tap the pen card to shake paint &amp; correction pens, or drag the <b>Mixed</b> bar to set how well it is mixed. The <b>drop button</b> in the top bar dries the wall and cures the ink quickly. Hold the tip still or press harder to juice a squeezer; low Squeeze % streaks instead of fading grey. The squeeze bar shows when it will drip for this brew and wall: <b>green</b> stays put, <b>amber</b> some drips, <b>red</b> full drip.</li>
-   <li><b>Drips:</b> A run only starts where there’s enough extra paint for its weight to break free. It slides at a speed set by how thick the brew is, leaves a thin trail, and stops when it’s spent or skins over. Runs that reach a ledge pool there, spread, join up and drop off the edge.</li>
+   <li><b>Brew your own ink:</b> Pick an empty marker top-left and open <b>Brew Lab</b> to build a batch from scratch. Choose a base (alcohol, water, oil or paint), mix a colour from dyes and paints, and add extras like brake fluid, tar or penetrant.</li>
+   <li><b>Watch the chemistry:</b> Mixes that don’t go together (oil or tar in water, tar with no thinner) separate, spit or clog the nib, as they would for real.</li>
+   <li><b>Shake, squeeze &amp; prime:</b> Tap the pen card to shake paint &amp; correction pens, or drag the <b>Mixed</b> bar to set how well it’s mixed. The <b>drop button</b> in the top bar dries the wall and cures the ink quickly. Hold the tip still or press harder to juice a squeezer; low Squeeze % streaks instead of fading grey. The squeeze bar shows whether this brew will drip on this wall: <b>green</b> stays put, <b>amber</b> drips a little, <b>red</b> drips fully.</li>
+   <li><b>Drips:</b> A run only starts where there’s enough extra paint for its weight to break free. Its speed depends on how thick the brew is, it leaves a thin trail, and it stops when it’s spent or skins over. Runs that reach a ledge pool there, spread, join up and drop off the edge.</li>
    <li><b>Tilt physics &amp; glare:</b> Tilt the phone to steer drips and move the light across wet ink, gloss and glass.</li>
-   <li><b>Surfaces &amp; weather:</b> Use <b>‹ ›</b> to switch walls. Tap <b>Dry / Wet</b> — wet walls water your brew down and make staining inks bloom; runs start pale and darken as the heavy pigment collects in the bead. Very juicy penetrant mixes seep even on dry walls.</li>
+   <li><b>Surfaces &amp; weather:</b> Use <b>‹ ›</b> to switch walls. Tap <b>Dry / Wet</b>: wet walls water your brew down and make staining inks bloom, and runs start pale and darken as the heavy pigment collects in the bead. Very juicy penetrant mixes seep even on dry walls.</li>
    <li><b>Buff &amp; ghosting:</b> Use <b>Buff</b> (a solvent rag) to test how hard your brew stains. Strong stains smear into the wall and ghost back through wipes.</li>
    <li><b>Nib control:</b> Twist two fingers to turn chisel nibs, change the lean for edge drag, and cap markers when you’re not using them.</li>
   </ol>
