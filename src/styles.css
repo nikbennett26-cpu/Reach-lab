@@ -242,3 +242,10 @@ body.fs #fsMix.on{display:block}body.fs.drawing #fsMix{opacity:.85}
 /* start-up: the title card appears once its image is ready (no pop-in); fonts are inline, so hold text for a blink instead of swapping it */
 #intro:not(.rdy) .in{animation:none;opacity:0}
 #intro{will-change:opacity}
+
+/* smaller values and knobs: side-bar labels, and the pen sliders in the status bar */
+#fsStrip .p,#fsMix .p{font-size:13px;padding:2px 8px;border-radius:10px}
+#fsStrip .p{right:22px}#fsMix .p{left:22px}
+#fsStrip .k,#fsMix .k{width:22px;height:22px;margin-left:-11px}
+.meter{height:4px}.sbar[data-bar="flow"] .meter,.sbar[data-bar="mix"] .meter{height:5px}
+.sbar[data-bar="flow"] .meter i::after,.sbar[data-bar="mix"] .meter i::after{right:-6px;width:11px;height:11px;box-shadow:0 1px 3px rgba(0,0,0,.55),0 0 0 1px rgba(0,0,0,.12)}
