@@ -86,6 +86,7 @@ function openVidModal(blob,name){
 function closeVidModal(){
  const vv=$('#vidView');if(vv)vv.hidden=true;
  const vp=$('#vidPrev');if(vp){try{vp.pause()}catch(_){}vp.removeAttribute('src');vp.load()}
+ if(lastVidUrl){try{URL.revokeObjectURL(lastVidUrl)}catch(_){}lastVidUrl=''}
 }
 bindTap($('#vidClose'),closeVidModal);
 bindTap($('#vidShareBtn'),async()=>{if(lastVidBlob)await saveOrShareBlob(lastVidBlob,lastVidName,true)});
@@ -161,7 +162,8 @@ function runPlaybackSeq(seq,extraBrews){
   if(q.length>=8){const m=q[7];playGrav={x:q[5],y:q[6],m,flat:m<.18?1:0}}
   else playGrav=null;
  };
- const step=()=>{
+ const step=()=>{try{stepIn()}catch(err){console.warn(err);try{stopPlayback(false)}catch(_){}}};
+ const stepIn=()=>{
   if(!playOn)return;
   const now=performance.now();
   if(si>=seq.length){

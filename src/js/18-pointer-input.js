@@ -5,7 +5,7 @@ let touchOff={x:0,y:0};try{const o=JSON.parse(localStorage.getItem('rlTouchOff')
 let cvR=null;const cvRect=()=>cvR||(cvR=cv.getBoundingClientRect());addEventListener('resize',()=>{cvR=null});addEventListener('scroll',()=>{cvR=null},true);
 const pt=e=>{const r=cvRect(),t=e.pointerType==='touch';return{x:e.clientX-r.left+(t?touchOff.x:0),y:e.clientY-r.top+(t?touchOff.y:0),t:e.timeStamp}};
 let hudT=0;function hudFade(on){clearTimeout(hudT);if(on){document.body.classList.add('drawing')}else{hudT=setTimeout(()=>{if(!down)document.body.classList.remove('drawing')},360)}}
-function resetPointerState(){clearTimeout(hudT);try{if(stroke)abortStroke()}catch(_){}down=false;downId=null;twist=null;ptrs.clear();livePt=predPt=null;document.body.classList.remove('drawing')}
+function resetPointerState(){clearTimeout(hudT);try{if(stroke)abortStroke()}catch(_){}try{recCur=null}catch(_){}down=false;downId=null;twist=null;ptrs.clear();livePt=predPt=null;document.body.classList.remove('drawing')}
 function abortStroke(){recCur=null;hudFade(false);clearSM();friction(false,0,cur);stk.x.save();stk.x.setTransform(1,0,0,1,0,0);stk.x.clearRect(0,0,stk.c.width,stk.c.height);stk.x.restore();stroke=null;hist.pop();dirty=true}
 /* the chisel angle and lean are shown as pictures, not degrees: the nib's footprint turning on the wall, and the
    pen leaning onto the wall with the edge that drags lit up */
@@ -22,7 +22,7 @@ cv.addEventListener('pointerdown',e=>{try{e.preventDefault();/* a palm or finger
  if(ptrs.size>2){ptrs.clear();twist=null;down=false;if(stroke)abortStroke();ptrs.set(e.pointerId,pt(e))}/* stale touches left by a rotation must never block a new tag */
  if(playOn||playTail){stopPlayback(true);return}if(tool==='draw'&&(pen.empty||pen.fillReq)&&(!pen.fill||pen.life<=0)){showRefills(pen.fill?'Out of ink — refill it':'This marker is empty — pick an ink to fill it');return}hudFade(true);down=true;downId=e.pointerId;saidDry=0;saidSpray=0;push();last=pt(e);recStart(last);if(tool==='draw'){begin(last,e);feed(last,e);if(stroke&&!(pen.valve&&pen.flow<.35)){stamp(last.x,last.y,0,e);compose();dirty=false}}else if(tool==='buff'){ageDrop();pad.load=0;pad.col=null;pad.stk=null;pad.sb=null;pad.passId=(pad.passId||0)+1;pad.pool=0;pad.ptT=0;pad.runX=null;pad.holdT=0;pad.holdSq=0;pad.sqAcc=0;buffAt(last,last)}}catch(err){try{resetPointerState()}catch(_){}toast('Touch problem: '+(err&&err.message||err))}});
 const RAW='onpointerrawupdate' in window;let livePt=null,predPt=null,lastC=0;
-const mv=e=>{if(e.type==='pointermove'&&RAW&&down&&e.pointerId===downId&&tool==='draw'&&!twist){if(ptrs.has(e.pointerId))ptrs.set(e.pointerId,pt(e));return}if(ptrs.has(e.pointerId))ptrs.set(e.pointerId,pt(e));
+const mv=e=>{if(e.type==='pointermove'&&RAW&&down&&e.pointerId===downId&&!twist){if(ptrs.has(e.pointerId))ptrs.set(e.pointerId,pt(e));return}if(ptrs.has(e.pointerId))ptrs.set(e.pointerId,pt(e));
  if(twist&&ptrs.size===2){const [p,q]=[...ptrs.values()],d=Math.atan2(q.y-p.y,q.x-p.x)-twist.a0;setAngle(twist.base+d*180/Math.PI);twist.mid={x:(p.x+q.x)/2,y:(p.y+q.y)/2};dirty=true;return}
  if(!down||e.pointerId!==downId)return;const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];
  const EV=evs.length?evs:[e],t0=last&&last.t<e.timeStamp?last.t:e.timeStamp-16,nE=EV.length;let kE=0;
@@ -30,8 +30,8 @@ const mv=e=>{if(e.type==='pointermove'&&RAW&&down&&e.pointerId===downId&&tool===
  if(tool==='draw'&&stroke){livePt=last;predPt=null;try{const pe=e.getPredictedEvents&&e.getPredictedEvents();if(pe&&pe.length){const q=pt(pe[pe.length-1]);if(Math.hypot(q.x-last.x,q.y-last.y)<36)predPt=q}}catch(_){}uiDirty=true;/* compose once per display frame (frameBody), never per pointer event: per-event composes made the ink fall behind the pen */dirty=true}};
 cv.addEventListener('pointermove',mv);if(RAW)cv.addEventListener('pointerrawupdate',mv);
 const up=e=>{livePt=predPt=null;ptrs.delete(e.pointerId);if(twist&&ptrs.size<2){twist=null;dirty=true;return}
- if(!down||e.pointerId!==downId)return;down=false;hudFade(false);friction(false,0,cur);if(tool==='draw'){if(stroke&&!demo)feedEnd();if(stroke&&last&&!demo&&INK[pen.ink].fluid){tapPrime();const tap=stroke.x1-stroke.x0<4&&stroke.y1-stroke.y0<4;tipScale=tap?1.45:1.15;stamp(last.x,last.y,0,null);tipScale=1}
- else if(stroke&&last&&!demo){tapPrime();if(performance.now()-lastMove>450&&!pen.metal&&!INK[pen.ink].solid&&flowNow(null)>.45){tipScale=1.05;stamp(last.x,last.y,0,null);tipScale=1}flick()}end();save()}else if(tool==='buff'){lForce=true;g3Dirty=true;slForce=true;dirty=true}recEnd();prepSnap()};
+ if(!down||e.pointerId!==downId)return;down=false;hudFade(false);friction(false,0,cur);if(tool==='draw'){if(stroke&&!demo)feedEnd();if(stroke&&last&&!demo&&INK[pen.ink].fluid){tapPrime();const tp=R()*6+16,tap=stroke.x1-stroke.x0<tp&&stroke.y1-stroke.y0<tp;/* the stamp box already includes its own pad, so a tap is a box barely bigger than that */tipScale=tap?1.45:1.15;stamp(last.x,last.y,0,null);tipScale=1}
+ else if(stroke&&last&&!demo){tapPrime();if(performance.now()-lastMove>450&&!pen.metal&&!INK[pen.ink].solid&&flowNow(null)>.45){tipScale=1.05;stamp(last.x,last.y,0,null);tipScale=1}flick()}try{end()}catch(err){console.warn(err);try{stk.x.setTransform(1,0,0,1,0,0);stk.x.clearRect(0,0,stk.c.width,stk.c.height)}catch(_){}stroke=null}save()}else if(tool==='buff'){lForce=true;g3Dirty=true;slForce=true;dirty=true}recEnd();prepSnap()};
 function flick(){const v=stroke.v;if(v<.45||performance.now()-lastMove>70)return;
  /* lifting off while moving: a short, blunt, dry tail — the nib leaves the wall fast, it doesn't draw a needle */
  const len=Math.min(R()*1.6+6,v*9),ux=stroke.vx/v,uy=stroke.vy/v,n=Math.ceil(len/1.2);

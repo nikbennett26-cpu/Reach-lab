@@ -684,10 +684,13 @@ function doLayout(){
     if(d.lx!==undefined){d.lx=dx0+d.lx*sc;d.ly=dy0+d.ly*sc}
     if(d.alx!==undefined){d.alx=dx0+d.alx*sc;d.aly=dy0+d.aly*sc}
     if(d.sy!==undefined)d.sy=dy0+d.sy*sc;
+    /* the run's exit point, haze origin and film-grid cell are positions too: left alone, a turn made a mid-flight run think it had travelled a screen's width (or none) */
+    if(d.ex!=null){d.ex=dx0+d.ex*sc;d.ey=dy0+d.ey*sc}if(d.xx!==undefined){d.xx=dx0+d.xx*sc;d.xy=dy0+d.xy*sc}if(d.hz)d.hz=[dx0+d.hz[0]*sc,dy0+d.hz[1]*sc];if(d.y0s!==undefined)d.y0s=dy0+d.y0s*sc;d.srcCell=-1;
     d.onStep=0;
    }
   }
   if(typeof wetQ!=='undefined'&&wetQ.length){for(const q of wetQ){q.x=dx0+q.x*sc;q.y=dy0+q.y*sc}}
+  try{ledFeed.length=0;spills.length=0;blooms.length=0}catch(_){}
   if(typeof falls!=='undefined')falls.length=0;/* drops already falling clear of the wall don't survive the turn */
   try{chanClear()}catch(_){}
   if(typeof ewRuns!=='undefined'&&ewRuns.length){for(const e of ewRuns){if(e.x!==undefined){e.x=dx0+e.x*sc;e.y=dy0+e.y*sc}}}
@@ -1394,7 +1397,7 @@ function drawWetField(x){buildWetField();const c=document.createElement('canvas'
    leaving the letter. Those layers sit on top of the wall, so they must never be laid over a run: that greyed the top of every run
    (the shadow under the letter) and the run changed colour where the layer ended. Runs are cut out of them as they're painted. */
 let runlV=0;function runCut(L){if(!L.tk||!RUNL.c.width||L.rv===runlV)return;L.rv=runlV;try{const x=L.c.getContext('2d');x.save();x.globalCompositeOperation='destination-out';x.drawImage(RUNL.c,-L.x,-L.y);x.restore()}catch(_){}}
-function flushBleed(all,full){for(const L of bleedL)runCut(L);if(!bleedL.length)return;const now=performance.now(),keep=[];for(const L of bleedL)if(L.live&&all)L.upd(L.t0+L.dur+1);for(const L of bleedL){const done=all||(L.top?now>L.t0+9000:now>L.t0+L.dur+300);if(done&&!keep.some(k=>!k.slow)){baked.x.save();baked.x.setTransform(1,0,0,1,0,0);if(L.comp)baked.x.globalCompositeOperation=L.comp;baked.x.globalAlpha=L.a*(L.slow&&all&&!full?sm(clamp((now-L.t0)/L.dur)):1);/* a slow bleed caught part-way keeps only what had come through so far; it no longer holds up the others */baked.x.drawImage(L.c,L.x,L.y);baked.x.restore();freeC(L.c);dirty=true}else keep.push(L)}bleedL.length=0;bleedL.push(...keep)}
+function flushBleed(all,full){for(const L of bleedL)runCut(L);if(!bleedL.length)return;const now=performance.now(),keep=[];for(const L of bleedL)if(L.live&&all)L.upd(L.t0+L.dur+1);for(const L of bleedL){const done=all||(L.top?now>L.t0+9000:now>L.t0+L.dur+300);if(done&&!keep.some(k=>!k.slow)){baked.x.save();baked.x.setTransform(1,0,0,1,0,0);if(L.comp)baked.x.globalCompositeOperation=L.comp;baked.x.globalAlpha=L.a*(L.slow&&all&&!full?sm(clamp((now-L.t0)/L.dur)):1);/* a slow bleed caught part-way keeps only what had come through so far; it no longer holds up the others */baked.x.drawImage(L.c,L.x,L.y);baked.x.restore();freeC(L.c);if(L.free)L.free();dirty=true}else keep.push(L)}bleedL.length=0;bleedL.push(...keep)}
 /* (older runHaze removed: the one further down is the one that runs) */
 function busyHaze(x0,y0,w,h,dye,aMax,now){
  /* translucent haze pooled inside busy loops, tight turns, and overlapping strokes (fast 1/4-res density map) */
@@ -1542,7 +1545,7 @@ function wetDyeCurtain(s,ink,col,dcol){
     at one fixed, modest opacity — "faint" regardless of how many strands happen to cross the same patch of wall. */
  const SHEET_CAP=.15;
  const L={
-  sid:stroke,c,x:X0,y:Y0,t0:now,dur:totalDur,a:isDkSurf?.86:.92,
+  free:()=>{freeC(shC);freeC(cutA);freeC(cutB);shC=cutA=cutB=null},sid:stroke,c,x:X0,y:Y0,t0:now,dur:totalDur,a:isDkSurf?.86:.92,
   comp:isDkSurf?'source-over':'multiply',live:1,lastT:0,
   upd(tNow){
    if(tNow-this.lastT<80&&tNow<this.t0+this.dur)return;
@@ -2212,7 +2215,8 @@ function drawFalls(x){if(!falls.length&&!spills.length)return;x.save();x.setTran
 const RCH=new Map();let rchN=0,rchId=0;
 /* each track point remembers when it was laid and how long that ink stays wet: a run is only drawn into a track that is still wet
    (a dried run is just a ridge), and the wetter the track the harder it pulls, the faster it slides and the fatter the run gets */
-function chanAdd(x,y,id,life){if(rchN>24000)return;const b=Math.floor(y/8);let a=RCH.get(b);if(!a)RCH.set(b,a=[]);const l=a[a.length-1];if(l&&l[1]===id&&Math.abs(l[0]-x)<1){l[2]=performance.now();return}a.push([x,id,performance.now(),life||9000]);rchN++}
+let _chP=0;function chanPrune(){const now=performance.now();_chP=now;for(const [b,a] of RCH){const k=a.filter(e=>now-(e[2]||0)<(e[3]||9000));rchN-=a.length-k.length;if(k.length)RCH.set(b,k);else RCH.delete(b)}}
+function chanAdd(x,y,id,life){if(rchN>24000){if(performance.now()-_chP>1500)chanPrune();if(rchN>24000)return}const b=Math.floor(y/8);let a=RCH.get(b);if(!a)RCH.set(b,a=[]);const l=a[a.length-1];if(l&&l[1]===id&&Math.abs(l[0]-x)<1){l[2]=performance.now();return}a.push([x,id,performance.now(),life||9000]);rchN++}
 /* RAISED BEAD: a bulb or bead of ink stands up off the wall, so it catches the light on its upper side and shades on its lower
    side, unlike the flat run beside it. Glossy inks get a crisp glint, matte ones only the shading. */
 function beadLight(ctx,x,y,r,fs,d,an){if(r<1.2||typeof fs!=='string'||fs[0]!=='#'||DYEINK[d.ty]||d.wash)return;const lv=lum(hex(fs)),sh=SHEEN[d.ty]??.4;ctx.save();ctx.lineCap='round';
@@ -2270,7 +2274,7 @@ function trailFilm(rh,st,u,geo){const Ca=st.mu*(u/1000)/rh.gam;return Math.min(g
    λ-wide strip into a bead, and the bead only lets go once its weight beats the pinning at its edge (same balance as a run).
    The wait before it lets go is the time the film takes to drain across the stroke: t ≈ 3μ·w / (ρ·g·h²). */
 const HK=.3;/* mm of film per unit of the flow model's film height (pinned film FPIN ≈ 0.1 mm) */
-const _rhC={};function rhFor(ty){const rec=(pen&&ty===pen.ink)?penRecipe():null,k=ty+'|'+(rec?pen.fill:'');return _rhC[k]||(_rhC[k]=rheoFor(ty,(pen&&ty===pen.ink)?pen.props:null,rec))}
+const _rhC={};function rhFor(ty){const rec=(pen&&ty===pen.ink)?penRecipe():null,k=ty+'|'+(rec?pen.fill+'|'+(rec.pot||0)+'|'+(rec.bind||0)+'|'+(rec.thin||0):'')+((pen&&ty===pen.ink&&pen.props)?'|'+(pen.props.tauMul||0)+'|'+(pen.props.bleedAdd||0)+'|'+(pen.props.viscMul||0):'');return _rhC[k]||(_rhC[k]=rheoFor(ty,(pen&&ty===pen.ink)?pen.props:null,rec))}
 function fingerGap(rh,hMm){const lc=Math.sqrt(rh.gam/(rh.rho*9.81))*1000;return 14*Math.cbrt(Math.max(.005,hMm)*lc*lc)}/* mm */
 function drainMs(rh,st,wMm,hMm){const h=Math.max(1e-6,hMm*1e-3);return clamp(3*st.mu*(wMm*1e-3)/(rh.rho*9.81*h*h)*1000,60,60000)}
 let _fr=null;
@@ -3400,7 +3404,7 @@ function clearWet(){if(wg)wg.fill(0);for(const k in WET){const w=WET[k];w.x.save
 function resetBoard(){/* every ink layer below gets cleared on a new wall (a removed experimental paint layer was once the exception: its
    height-field data and canvas were never reset here, so a drawing made with it on one surface kept showing
    through on top of whatever you drew next, on any surface, looking like a leftover tag from somewhere else. */
- FLK.length=0;ledFeed.length=0;if(RZ){RZ.width=RZ.height=0}slFixTouched=false;slFixDirty=true;if(shL.c.width){shL.x.save();shL.x.setTransform(1,0,0,1,0,0);shL.x.clearRect(0,0,shL.c.width,shL.c.height);shL.x.restore();shiftOn=false;shDirty=true}if(glL.c.width){glL.x.save();glL.x.setTransform(1,0,0,1,0,0);glL.x.clearRect(0,0,glL.c.width,glL.c.height);glL.x.restore();glossOn=false;glDirty=true}if(washG)washG.fill(0);if(typeof putFJ==='function')putFJ(null);setTimeout(prepSnap,0);drips.length=0;if(typeof usedPens!=='undefined')usedPens.clear();if(typeof etches!=='undefined'){etches.length=0;putEtch(null)}if(EWET.c.width){EWET.x.save();EWET.x.setTransform(1,0,0,1,0,0);EWET.x.clearRect(0,0,EWET.c.width,EWET.c.height);EWET.x.restore()}if(EMASK.c.width){EMASK.x.save();EMASK.x.setTransform(1,0,0,1,0,0);EMASK.x.clearRect(0,0,EMASK.c.width,EMASK.c.height);EMASK.x.restore()}etS=null;etBB=null;etvDirty=true;ewOn=false;ewRuns.length=0;if(typeof shifts!=='undefined')shifts.length=0;putMetal(null);if(typeof spreads!=='undefined')spreads.length=0;if(inkG)inkG.fill(0);if(buffPass)buffPass.fill(0);if(typeof bleedL!=='undefined')bleedL.length=0;pad.load=0;pad.col=null;pad.th=0;pad.str=null;pad.stick=0;pad.lp=null;pad.fib=null;gvAll();if(BM)for(const q of BM.m)q.x.clearRect(0,0,BM.w,BM.h);for(const gc of [ghost,ghostC,ghostV,smearC]){gc.x.save();gc.x.setTransform(1,0,0,1,0,0);gc.x.clearRect(0,0,gc.c.width,gc.c.height);gc.x.restore()}if(typeof bleedQ!=='undefined'){bleedQ.length=0;ghostSeen.clear()}if(typeof blooms!=='undefined')blooms.length=0;if(water)water.fill(0);waterOn=false;if(typeof wetQ!=='undefined')wetQ.length=0;chromes.length=0;buildBands();renderBg();baked.x.save();baked.x.setTransform(1,0,0,1,0,0);baked.x.clearRect(0,0,baked.c.width,baked.c.height);baked.x.drawImage(bg.c,0,0);baked.x.restore();
+ for(const p of spreads){freeC(p.c);freeC(p.o);if(p.src!==p.c)freeC(p.src)}spreads.length=0;try{resetPointerState()}catch(_){}try{liftQ.length=0;pickQ.length=0;pen.dirtAmt=0}catch(_){}FLK.length=0;ledFeed.length=0;if(RZ){RZ.width=RZ.height=0}slFixTouched=false;slFixDirty=true;if(shL.c.width){shL.x.save();shL.x.setTransform(1,0,0,1,0,0);shL.x.clearRect(0,0,shL.c.width,shL.c.height);shL.x.restore();shiftOn=false;shDirty=true}if(glL.c.width){glL.x.save();glL.x.setTransform(1,0,0,1,0,0);glL.x.clearRect(0,0,glL.c.width,glL.c.height);glL.x.restore();glossOn=false;glDirty=true}if(washG)washG.fill(0);if(typeof putFJ==='function')putFJ(null);setTimeout(prepSnap,0);drips.length=0;if(typeof usedPens!=='undefined')usedPens.clear();if(typeof etches!=='undefined'){etches.length=0;putEtch(null)}if(EWET.c.width){EWET.x.save();EWET.x.setTransform(1,0,0,1,0,0);EWET.x.clearRect(0,0,EWET.c.width,EWET.c.height);EWET.x.restore()}if(EMASK.c.width){EMASK.x.save();EMASK.x.setTransform(1,0,0,1,0,0);EMASK.x.clearRect(0,0,EMASK.c.width,EMASK.c.height);EMASK.x.restore()}etS=null;etBB=null;etvDirty=true;ewOn=false;ewRuns.length=0;if(typeof shifts!=='undefined')shifts.length=0;putMetal(null);if(typeof spreads!=='undefined')spreads.length=0;if(inkG)inkG.fill(0);if(buffPass)buffPass.fill(0);if(typeof bleedL!=='undefined')bleedL.length=0;pad.load=0;pad.col=null;pad.th=0;pad.str=null;pad.stick=0;pad.lp=null;pad.fib=null;gvAll();if(BM)for(const q of BM.m)q.x.clearRect(0,0,BM.w,BM.h);for(const gc of [ghost,ghostC,ghostV,smearC]){gc.x.save();gc.x.setTransform(1,0,0,1,0,0);gc.x.clearRect(0,0,gc.c.width,gc.c.height);gc.x.restore()}if(typeof bleedQ!=='undefined'){bleedQ.length=0;ghostSeen.clear()}if(typeof blooms!=='undefined')blooms.length=0;if(water)water.fill(0);waterOn=false;if(typeof wetQ!=='undefined')wetQ.length=0;chromes.length=0;buildBands();renderBg();baked.x.save();baked.x.setTransform(1,0,0,1,0,0);baked.x.clearRect(0,0,baked.c.width,baked.c.height);baked.x.drawImage(bg.c,0,0);baked.x.restore();
  idm.x.save();idm.x.setTransform(1,0,0,1,0,0);idm.x.clearRect(0,0,idm.c.width,idm.c.height);idm.x.restore();if(SAT){const c=SAT.getContext('2d');c.save();c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,SAT.width,SAT.height);c.restore();satOn=false}clearWet();/* a new wall starts with no wet gloss, no wet film still waiting to run and no buff load map from the last wall */try{if(GLW){const g=GLW.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,GLW.width,GLW.height)}wgOn2=false;lForce=true;g3Dirty=true;slForce=true}catch(_){}if(colG)colG.fill(null);if(wg){wg.fill(0);wgOn=false}ledP={};cillReset();if(RUNL.c.width){RUNL.x.save();RUNL.x.setTransform(1,0,0,1,0,0);RUNL.x.clearRect(0,0,RUNL.c.width,RUNL.c.height);RUNL.x.restore()}if(pool.c.width){pool.x.save();pool.x.setTransform(1,0,0,1,0,0);pool.x.clearRect(0,0,pool.c.width,pool.c.height);pool.x.restore()}if(typeof ageSnap!=='undefined'&&ageSnap)ageDrop();if(typeof LD!=='undefined'&&LD){const c=LD.getContext('2d');c.save();c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,LD.width,LD.height);c.restore()}if(fh){fh.fill(0);fw.fill(0);fid.fill(0);fcol.fill(null);fRad.fill(0);fk.fill(0);frt.fill(0);flowOn=false}if(typeof falls!=='undefined')falls.length=0;if(typeof spills!=='undefined')spills.length=0;for(const c of [LCOMB,LMASK,g3Out,g3All,g3Opq,g3Dye]){if(c&&c.width){const x=c.getContext('2d');x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,c.width,c.height)}}g3Key='';g3Dirty=true;lForce=true;slForce=true;for(const o of [stk,shine])if(o&&o.c&&o.c.width){o.x.save();o.x.setTransform(1,0,0,1,0,0);o.x.clearRect(0,0,o.c.width,o.c.height);o.x.restore()}shineDirty=true;for(const o of [ovl,rimA,rimB])if(o.c.width){o.x.save();o.x.setTransform(1,0,0,1,0,0);o.x.clearRect(0,0,o.c.width,o.c.height);o.x.restore()}if(fh){fh.fill(0);fw.fill(0);ft.fill(3);fid.fill(0);fcol.fill(null);fRad.fill(0);fk.fill(0);fcd.fill(0);fax.fill(0);fay.fill(0);frt.fill(0);flowOn=false}if(LD){const c=LD.getContext('2d');c.save();c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,LD.width,LD.height);c.restore()}mist.length=0;LM.fill(0);hist.length=0;dirty=true}
 
 /* ---------- pointer: draw, two-finger twist ---------- */
@@ -3410,7 +3414,7 @@ let touchOff={x:0,y:0};try{const o=JSON.parse(localStorage.getItem('rlTouchOff')
 let cvR=null;const cvRect=()=>cvR||(cvR=cv.getBoundingClientRect());addEventListener('resize',()=>{cvR=null});addEventListener('scroll',()=>{cvR=null},true);
 const pt=e=>{const r=cvRect(),t=e.pointerType==='touch';return{x:e.clientX-r.left+(t?touchOff.x:0),y:e.clientY-r.top+(t?touchOff.y:0),t:e.timeStamp}};
 let hudT=0;function hudFade(on){clearTimeout(hudT);if(on){document.body.classList.add('drawing')}else{hudT=setTimeout(()=>{if(!down)document.body.classList.remove('drawing')},360)}}
-function resetPointerState(){clearTimeout(hudT);try{if(stroke)abortStroke()}catch(_){}down=false;downId=null;twist=null;ptrs.clear();livePt=predPt=null;document.body.classList.remove('drawing')}
+function resetPointerState(){clearTimeout(hudT);try{if(stroke)abortStroke()}catch(_){}try{recCur=null}catch(_){}down=false;downId=null;twist=null;ptrs.clear();livePt=predPt=null;document.body.classList.remove('drawing')}
 function abortStroke(){recCur=null;hudFade(false);clearSM();friction(false,0,cur);stk.x.save();stk.x.setTransform(1,0,0,1,0,0);stk.x.clearRect(0,0,stk.c.width,stk.c.height);stk.x.restore();stroke=null;hist.pop();dirty=true}
 /* the chisel angle and lean are shown as pictures, not degrees: the nib's footprint turning on the wall, and the
    pen leaning onto the wall with the edge that drags lit up */
@@ -3427,7 +3431,7 @@ cv.addEventListener('pointerdown',e=>{try{e.preventDefault();/* a palm or finger
  if(ptrs.size>2){ptrs.clear();twist=null;down=false;if(stroke)abortStroke();ptrs.set(e.pointerId,pt(e))}/* stale touches left by a rotation must never block a new tag */
  if(playOn||playTail){stopPlayback(true);return}if(tool==='draw'&&(pen.empty||pen.fillReq)&&(!pen.fill||pen.life<=0)){showRefills(pen.fill?'Out of ink — refill it':'This marker is empty — pick an ink to fill it');return}hudFade(true);down=true;downId=e.pointerId;saidDry=0;saidSpray=0;push();last=pt(e);recStart(last);if(tool==='draw'){begin(last,e);feed(last,e);if(stroke&&!(pen.valve&&pen.flow<.35)){stamp(last.x,last.y,0,e);compose();dirty=false}}else if(tool==='buff'){ageDrop();pad.load=0;pad.col=null;pad.stk=null;pad.sb=null;pad.passId=(pad.passId||0)+1;pad.pool=0;pad.ptT=0;pad.runX=null;pad.holdT=0;pad.holdSq=0;pad.sqAcc=0;buffAt(last,last)}}catch(err){try{resetPointerState()}catch(_){}toast('Touch problem: '+(err&&err.message||err))}});
 const RAW='onpointerrawupdate' in window;let livePt=null,predPt=null,lastC=0;
-const mv=e=>{if(e.type==='pointermove'&&RAW&&down&&e.pointerId===downId&&tool==='draw'&&!twist){if(ptrs.has(e.pointerId))ptrs.set(e.pointerId,pt(e));return}if(ptrs.has(e.pointerId))ptrs.set(e.pointerId,pt(e));
+const mv=e=>{if(e.type==='pointermove'&&RAW&&down&&e.pointerId===downId&&!twist){if(ptrs.has(e.pointerId))ptrs.set(e.pointerId,pt(e));return}if(ptrs.has(e.pointerId))ptrs.set(e.pointerId,pt(e));
  if(twist&&ptrs.size===2){const [p,q]=[...ptrs.values()],d=Math.atan2(q.y-p.y,q.x-p.x)-twist.a0;setAngle(twist.base+d*180/Math.PI);twist.mid={x:(p.x+q.x)/2,y:(p.y+q.y)/2};dirty=true;return}
  if(!down||e.pointerId!==downId)return;const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];
  const EV=evs.length?evs:[e],t0=last&&last.t<e.timeStamp?last.t:e.timeStamp-16,nE=EV.length;let kE=0;
@@ -3435,8 +3439,8 @@ const mv=e=>{if(e.type==='pointermove'&&RAW&&down&&e.pointerId===downId&&tool===
  if(tool==='draw'&&stroke){livePt=last;predPt=null;try{const pe=e.getPredictedEvents&&e.getPredictedEvents();if(pe&&pe.length){const q=pt(pe[pe.length-1]);if(Math.hypot(q.x-last.x,q.y-last.y)<36)predPt=q}}catch(_){}uiDirty=true;/* compose once per display frame (frameBody), never per pointer event: per-event composes made the ink fall behind the pen */dirty=true}};
 cv.addEventListener('pointermove',mv);if(RAW)cv.addEventListener('pointerrawupdate',mv);
 const up=e=>{livePt=predPt=null;ptrs.delete(e.pointerId);if(twist&&ptrs.size<2){twist=null;dirty=true;return}
- if(!down||e.pointerId!==downId)return;down=false;hudFade(false);friction(false,0,cur);if(tool==='draw'){if(stroke&&!demo)feedEnd();if(stroke&&last&&!demo&&INK[pen.ink].fluid){tapPrime();const tap=stroke.x1-stroke.x0<4&&stroke.y1-stroke.y0<4;tipScale=tap?1.45:1.15;stamp(last.x,last.y,0,null);tipScale=1}
- else if(stroke&&last&&!demo){tapPrime();if(performance.now()-lastMove>450&&!pen.metal&&!INK[pen.ink].solid&&flowNow(null)>.45){tipScale=1.05;stamp(last.x,last.y,0,null);tipScale=1}flick()}end();save()}else if(tool==='buff'){lForce=true;g3Dirty=true;slForce=true;dirty=true}recEnd();prepSnap()};
+ if(!down||e.pointerId!==downId)return;down=false;hudFade(false);friction(false,0,cur);if(tool==='draw'){if(stroke&&!demo)feedEnd();if(stroke&&last&&!demo&&INK[pen.ink].fluid){tapPrime();const tp=R()*6+16,tap=stroke.x1-stroke.x0<tp&&stroke.y1-stroke.y0<tp;/* the stamp box already includes its own pad, so a tap is a box barely bigger than that */tipScale=tap?1.45:1.15;stamp(last.x,last.y,0,null);tipScale=1}
+ else if(stroke&&last&&!demo){tapPrime();if(performance.now()-lastMove>450&&!pen.metal&&!INK[pen.ink].solid&&flowNow(null)>.45){tipScale=1.05;stamp(last.x,last.y,0,null);tipScale=1}flick()}try{end()}catch(err){console.warn(err);try{stk.x.setTransform(1,0,0,1,0,0);stk.x.clearRect(0,0,stk.c.width,stk.c.height)}catch(_){}stroke=null}save()}else if(tool==='buff'){lForce=true;g3Dirty=true;slForce=true;dirty=true}recEnd();prepSnap()};
 function flick(){const v=stroke.v;if(v<.45||performance.now()-lastMove>70)return;
  /* lifting off while moving: a short, blunt, dry tail — the nib leaves the wall fast, it doesn't draw a needle */
  const len=Math.min(R()*1.6+6,v*9),ux=stroke.vx/v,uy=stroke.vy/v,n=Math.ceil(len/1.2);
@@ -3461,7 +3465,7 @@ function frameBody(now){const dt=(now-prev)/1000;prev=now;{const _l=fastDry||now
  for(const p of PENS)if(p.shake&&p.mix>.25){const heavy=['alcpaint','oil','water'].includes(p.ink)||!!p.gloss;/* pigment settles out over many minutes, not seconds: a shaken pen stays usable for a good while, and writing keeps it stirred */const rate=heavy?1/1500:1/2600;p.mix=Math.max(.25,p.mix-dt*(down&&p===pen?rate*.05:rate))};mixT+=dt;if(mixT>.25){mixT=0;showMix()}
  if(down&&tool==='buff'&&last){const idleMs=now-(pad.lt||now);pad.holdT=(pad.holdT||0)+dt;if(idleMs>140){pad.holdSq=clamp((pad.holdSq||0)+dt*1.35,0,1);pad.sqAcc=(pad.sqAcc||0)+dt;if(pad.sqAcc>.19){pad.sqAcc=0;buffAt(last,{x:last.x+(Math.random()-.5)*1.5,y:last.y+(Math.random()-.5)*1.5})}}else{pad.holdSq=Math.max(0,(pad.holdSq||0)-dt*.9);pad.sqAcc=0}}
  if(waterOn){let any=false;const k=dt*(fastDry?6:1)*(bands[0]&&bands[0].s.absorb>.3?.06:.04);for(let i=0;i<water.length;i++)if(water[i]>0){water[i]=Math.max(0,water[i]-k);if(water[i]>0)any=true}
-  if(!any)waterOn=false;const im=wctx.createImageData(GW,GH_);for(let i=0;i<water.length;i++){im.data[i*4+1]=8;im.data[i*4+2]=16;im.data[i*4+3]=Math.min(255,water[i]*12)}wctx.putImageData(im,0,0);dirty=true}
+  if(!any)waterOn=false;const im=(water._im&&water._im.width===GW&&water._im.height===GH_)?water._im:(water._im=wctx.createImageData(GW,GH_));for(let i=0;i<water.length;i++){im.data[i*4+1]=8;im.data[i*4+2]=16;im.data[i*4+3]=Math.min(255,water[i]*12)}wctx.putImageData(im,0,0);dirty=true}
  if(mist.length){for(let i=mist.length-1;i>=0;i--)if(now-mist[i].t0>420)mist.splice(i,1);dirty=true}
  if(down&&stroke&&now-lastMove<=220&&stroke.pool)stroke.pool=0;/* moving again drags the pooled paint into the stroke */ if(down&&stroke&&now-lastMove>220&&last&&upright&&tool==='draw'&&flowable()&&!stroke.ink.solid&&!pen.dauber&&stroke.s.absorb<.6){const _rh=rhFor(pen.ink),_st=rheoAt(_rh,0,stroke.s.wet);stroke.pool=(stroke.pool||0)+nibFlow(_rh,_st)*dt;const _g=beadGeo(_rh,stroke.pool,R()/MM*.5,stroke.s);if(stroke.pool>=.1*VK&&_rh.rho*9.81*gEffOf(gDir().m)*stroke.pool*1e-9>_rh.gam*(R()/MM*1e-3)*(1+Math.cos(_g.th))/* the nib still holds it through the liquid bridge: it only drops once its weight beats that too */&&slideSpeed(_rh,_st,stroke.pool,_g,gEffOf(gDir().m),stroke.s)>0){drip(last.x,last.y+R()*.5,stroke.pool/VK,{ty:pen.ink,col:curCol(),r:.6,src:1,w:R()});stroke.pool=0}}/* the pooled bead under a still nib */
  if(down&&stroke&&now-lastMove>220&&last){stroke.dwell+=dt;if(tool==='draw'&&!stroke.ink.solid&&!stroke.ink.etch&&!stroke.ink.fluid&&now-(stroke.wbT||0)>90){stroke.wbT=now;wetBleed(last.x,last.y,stroke.dwell)}if(tool==='draw'&&stroke.dwell<3){const f0=flowNow(null);if(f0>.3)flowDeposit(last.x,last.y,0,f0*1.15,surfAt(last.x,last.y),stroke.dwell)}/* BLOB WHEN YOU PAUSE: hold the nib still and ink keeps wicking out of it — the dot grows (fast at first, then slower, like
@@ -3476,7 +3480,7 @@ if(tool==='draw'&&!pen.squeeze&&!stroke.ink.solid&&!pen.dauber&&stroke.dwell>.25
   if(now>w.until){/* the last of the wet sheen fades out over half a second rather than vanishing */w.fo=(w.fo||0)+1;w.x.save();w.x.setTransform(1,0,0,1,0,0);w.x.globalCompositeOperation='destination-out';w.x.globalAlpha=.14;w.x.fillRect(0,0,w.c.width,w.c.height);w.x.restore();dirty=true;if(w.fo>=30){w.fo=0;w.c.width=w.c.height=1;w.active=false}}else w.fo=0}
  if(wgOn){let any=false;for(let i=0;i<wg.length;i++){if(wg[i]>0){wg[i]*=Math.exp(-ddt*DRYALL/wt[i]);if(wg[i]<.02)wg[i]=0;else any=true}}wgOn=any}
  if(uiDirty&&now-uiT>140){uiDirty=false;uiT=now;showFlow()}if(down&&stroke&&fricS)friction(true,fricV,fricS);
- for(let i=bleedL.length-1;i>=0;i--){const L=bleedL[i];if(now-L.t0>=L.dur&&!(L.top&&(now-L.t0<9000||bleedL.some(q=>!q.top)))){const g=baked.x;g.save();g.setTransform(1,0,0,1,0,0);g.globalAlpha=L.a;g.drawImage(L.c,L.x,L.y);g.restore();bleedL.splice(i,1);freeC(L.c)}dirty=true}
+ for(let i=bleedL.length-1;i>=0;i--){const L=bleedL[i];if(now-L.t0>=L.dur&&!(L.top&&(now-L.t0<9000||bleedL.some(q=>!q.top)))){const g=baked.x;g.save();g.setTransform(1,0,0,1,0,0);g.globalAlpha=L.a;g.drawImage(L.c,L.x,L.y);g.restore();bleedL.splice(i,1);freeC(L.c);if(L.free)L.free()}dirty=true}
  if(pickQ.length&&!stroke&&!down&&!bleedL.some(L=>!L.top&&!L.slow))layPick();if(!down||(bgTick&1)===0){if(fastDry&&!down){const _ds=Math.min(dt,.03);for(let _k=0;_k<5;_k++){runDrips(_ds);wetStep()}runBlooms(now);runBleed(now)}else{runDrips(Math.min(down?dt*2:dt,.05));wetStep();runBlooms(now);runBleed(now)}}if(fastDry&&!down&&!drips.length&&!flowOn&&!wgOn&&!wgOn2&&!anyW&&!bleedL.length&&!chromes.length&&!shifts.length&&!etches.length&&!spreads.length&&!blooms.length&&!wetQ.length&&!waterOn){fastDry=false;prepSnap();dirty=true;toast('Ink set — fully dry')}
  for(const p of PENS){if(p.drain&&!(down&&p===pen))p.drain=Math.max(0,p.drain-dt*900)}for(const p of PENS)if(!p.capped&&!(down&&p===pen)){p.idle=(p.idle||0)+dt;if(p.idle>8){const heavyP=['alcpaint','oil','water','fluid'].includes(p.ink)||!!p.gloss;p.tipDry=Math.min(1,p.tipDry+dt*(p.humect?.35:1)*(heavyP?1.4:1)/(p.metal?450:p.squeeze?65:55))}}if(FLK.length&&(Math.abs(tilt.x-flkTx)>.004||Math.abs(tilt.y-flkTy)>.004))dirty=true;for(let i=chromes.length-1;i>=0;i--){if(now-chromes[i].t0>=chromes[i].dur){finChrome(chromes[i]);chromes.splice(i,1)}dirty=true}if(dirty){compose();dirty=false}}
 /* ROTATION CHECK: Android can quietly drop a canvas's drawing surface under memory pressure (no error is raised — the wall
@@ -3857,7 +3861,7 @@ function drawLiveDrips(x){
   const bx=d.lx+gx*rb*.34,by=d.ly+gy*rb*.34;
   const nx=-gy,ny=gx,lv=lum(hex(col));
   /* 1. Soft contact shadow under the swollen liquid head */
-  x.globalAlpha=.24;x.fillStyle='#080a0e';
+  x.globalCompositeOperation='source-over';x.globalAlpha=.24;x.fillStyle='#080a0e';
   x.beginPath();x.ellipse(bx+1.1+tx*1.2,by+1.5+ty*1.2,rb*1.04,rb*1.32,an-Math.PI/2,0,TAU);x.fill();
   /* 2. Plump gravity-elongated liquid teardrop meniscus */
   const liveMul=d.ink&&d.ink.comp==='multiply';  x.globalCompositeOperation=liveMul?'multiply':'source-over';  x.globalAlpha=d.ink?Math.min(1,d.ink.opacity+.04):1;x.fillStyle=col;
@@ -4085,12 +4089,12 @@ function blurDraw(dx,src,r,w,h){ if(canFilter===null){try{const c=document.creat
  if(canFilter){dx.filter=`blur(${r.toFixed(1)}px)`;dx.drawImage(src,0,0,w,h);dx.filter='none';return}
  const f=Math.max(1,r/1.4),sw=Math.max(1,Math.round(w/f)),sh=Math.max(1,Math.round(h/f)),t=tcan(Math.max(sw,sh),'bl');t.x.imageSmoothingEnabled=true;t.x.drawImage(src,0,0,w,h,0,0,sw,sh);dx.imageSmoothingEnabled=true;dx.drawImage(t.c,0,0,sw,sh,0,0,w,h)}
 function addSpread(src,x,y,w,h,ty,s,mass){const D=(SPD[ty]||10)*(.45+s.absorb*1.1),vis=SVIS[ty]||.5,T=Math.min(5,1.4+TAUS[ty]*.9)*(s.absorb>.3?.8:1.2);
- if(D<1.5)return;const c=document.createElement('canvas');c.width=w;c.height=h;const o=document.createElement('canvas');o.width=w;o.height=h;
- spreads.push({src,c,x,y,w,h,ty,s,D,T,g:(1-s.absorb)*(1-vis)*22,mass:mass*(1-vis*.6),t0:performance.now(),lr:0,ld:0,ox:Math.random()*128,oy:Math.random()*128,o})}
+ if(D<1.5)return null;const c=document.createElement('canvas');c.width=w;c.height=h;const o=document.createElement('canvas');o.width=w;o.height=h;
+ const sp={src,c,x,y,w,h,ty,s,D,T,g:(1-s.absorb)*(1-vis)*22,mass:mass*(1-vis*.6),t0:performance.now(),lr:0,ld:0,ox:Math.random()*128,oy:Math.random()*128,o};spreads.push(sp);return sp}
 
 function spreadFromWall(){const s=bands[0].s;for(const k in WET){if(!WET[k].active||!SPD[k])continue;const sc=.5,w=Math.ceil(W*sc),h=Math.ceil(H*sc),c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');
   x.drawImage(baked.c,0,0,w,h);x.globalCompositeOperation='destination-in';x.drawImage(WET[k].c,0,0,w,h);x.drawImage(idm.c,0,0,w,h);
-  const sp=(addSpread(c,0,0,w,h,k,s,.28),spreads[spreads.length-1]);if(sp){sp.sc=sc;sp.D*=.6}}}
+  const sp=addSpread(c,0,0,w,h,k,s,.28);if(sp){sp.sc=sc;sp.D*=.6}else freeC(c)}}
 function runSpreads(now){if(!spreads.length)return;const bx=baked.x;
  for(let i=spreads.length-1;i>=0;i--){const p=spreads[i],t=(now-p.t0)/1000,sc=p.sc||1;
   if(t>p.T){tideLine(p);spreads.splice(i,1);freeC(p.c);freeC(p.o);if(p.src!==p.c)freeC(p.src);continue}
@@ -4569,7 +4573,7 @@ function snap(){const c=document.createElement('canvas'),i=document.createElemen
 const bkey=()=>cur.id;
 window.__rlSel=(id,sid)=>{if(id){pen=PENS.find(p=>p.id===id);color=pen.colors[0];pen.life=1;pen.mix=1;pen.flow=1;pen.capped=false;pen.tipDry=0;renderTop()}if(sid)goSurface(SURF.find(q=>q.id===sid))};
 function goSurface(a,b,c){ageDrop();const r=goSurfaceInner(a,b,c);prepSnap();return r}
-function goSurfaceInner(s){if(s===cur)return;for(const L of bleedL){const g=baked.x;g.save();g.setTransform(1,0,0,1,0,0);g.globalAlpha=L.a*(L.slow?sm(clamp((performance.now()-L.t0)/L.dur)):1);g.drawImage(L.c,L.x,L.y);g.restore();freeC(L.c)}bleedL.length=0;wetQ.length=0;chromes.forEach(finChrome);chromes.length=0;const k0=bkey();freeBoard(boards[k0]);boards[k0]=snap();recent.unshift(k0);for(const id of recent.splice(6))if(!recent.includes(id))delete boards[id];
+function goSurfaceInner(s){if(s===cur)return;for(const L of bleedL){const g=baked.x;g.save();g.setTransform(1,0,0,1,0,0);g.globalAlpha=L.a*(L.slow?sm(clamp((performance.now()-L.t0)/L.dur)):1);g.drawImage(L.c,L.x,L.y);g.restore();freeC(L.c);if(L.free)L.free()}bleedL.length=0;wetQ.length=0;chromes.forEach(finChrome);chromes.length=0;const k0=bkey();freeBoard(boards[k0]);boards[k0]=snap();recent.unshift(k0);for(const id of recent.splice(6))if(!recent.includes(id))delete boards[id];
 cur=s;resetBoard();const b=boards[bkey()];if(b){for(const [o,c] of [[baked,b[0]],[idm,b[1]]]){o.x.save();o.x.setTransform(1,0,0,1,0,0);o.x.drawImage(c,0,0);o.x.restore()}if(b[2]&&b[2].length===inkG.length){inkG.set(b[2]);colG=b[3]}if(b[7]&&b[7].length===LM.length)LM.set(b[7]);if(b[8]){const c=satC().getContext('2d');c.save();c.setTransform(1,0,0,1,0,0);c.drawImage(b[8],0,0);c.restore();satOn=true}putMetal(b[4]);putFJ(b[6]);putEtch(b[5])}
  renderSurfs();renderReact();save();compose();dirty=false}
 const sheets=['penSheet','surfSheet','moreSheet','infoSheet','colorSheet','mixSheet'];
@@ -5043,6 +5047,7 @@ function openVidModal(blob,name){
 function closeVidModal(){
  const vv=$('#vidView');if(vv)vv.hidden=true;
  const vp=$('#vidPrev');if(vp){try{vp.pause()}catch(_){}vp.removeAttribute('src');vp.load()}
+ if(lastVidUrl){try{URL.revokeObjectURL(lastVidUrl)}catch(_){}lastVidUrl=''}
 }
 bindTap($('#vidClose'),closeVidModal);
 bindTap($('#vidShareBtn'),async()=>{if(lastVidBlob)await saveOrShareBlob(lastVidBlob,lastVidName,true)});
@@ -5118,7 +5123,8 @@ function runPlaybackSeq(seq,extraBrews){
   if(q.length>=8){const m=q[7];playGrav={x:q[5],y:q[6],m,flat:m<.18?1:0}}
   else playGrav=null;
  };
- const step=()=>{
+ const step=()=>{try{stepIn()}catch(err){console.warn(err);try{stopPlayback(false)}catch(_){}}};
+ const stepIn=()=>{
   if(!playOn)return;
   const now=performance.now();
   if(si>=seq.length){
@@ -5248,8 +5254,8 @@ function brewRestore(txt){let o;try{o=JSON.parse(txt)}catch(_){toast('That file 
  const L=Array.isArray(o)?o:(o&&Array.isArray(o.brews)?o.brews:null);if(!L){toast('That file isn\'t a Reach Lab backup');return}
  let mx=[];try{mx=JSON.parse(localStorage.getItem('rlMixes')||'[]')}catch(_){}let added=0;
  for(const b0 of L){const b=cleanBrew(b0);if(!b)continue;if(mx.some(m=>m.id===b.id)||BOTTLES.some(q=>q.id===b.id))continue;if(mx.length>=20)break;mx.push(b);BOTTLES.unshift(b);added++}
- try{localStorage.setItem('rlMixes',JSON.stringify(mx))}catch(_){}try{mixMigrate()}catch(_){}try{renderMine();renderFill();renderCSheet()}catch(_){}
- toast(added?`${added} brew${added>1?'s':''} loaded`:'Those brews are already here')}
+ let saved=true;try{localStorage.setItem('rlMixes',JSON.stringify(mx))}catch(_){saved=false}try{mixMigrate()}catch(_){}try{renderMine();renderFill();renderCSheet()}catch(_){}
+ if(added&&!saved){toast('Brews loaded, but there was no room to keep them after a restart');return}toast(added?`${added} brew${added>1?'s':''} loaded`:'Those brews are already here')}
 (()=>{const q=id=>document.getElementById(id);
  q('brewSave')&&q('brewSave').addEventListener('click',async()=>{const n=(()=>{try{return JSON.parse(localStorage.getItem('rlMixes')||'[]').length}catch(_){return 0}})();if(!n){toast('No brews to back up yet');return}
   const d=new Date(),stamp=d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0');await saveOrShareBlob(brewBackupBlob(),`reachlab-brews-${stamp}.json`,false)});

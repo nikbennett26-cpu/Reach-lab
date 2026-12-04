@@ -6,7 +6,7 @@
    leaving the letter. Those layers sit on top of the wall, so they must never be laid over a run: that greyed the top of every run
    (the shadow under the letter) and the run changed colour where the layer ended. Runs are cut out of them as they're painted. */
 let runlV=0;function runCut(L){if(!L.tk||!RUNL.c.width||L.rv===runlV)return;L.rv=runlV;try{const x=L.c.getContext('2d');x.save();x.globalCompositeOperation='destination-out';x.drawImage(RUNL.c,-L.x,-L.y);x.restore()}catch(_){}}
-function flushBleed(all,full){for(const L of bleedL)runCut(L);if(!bleedL.length)return;const now=performance.now(),keep=[];for(const L of bleedL)if(L.live&&all)L.upd(L.t0+L.dur+1);for(const L of bleedL){const done=all||(L.top?now>L.t0+9000:now>L.t0+L.dur+300);if(done&&!keep.some(k=>!k.slow)){baked.x.save();baked.x.setTransform(1,0,0,1,0,0);if(L.comp)baked.x.globalCompositeOperation=L.comp;baked.x.globalAlpha=L.a*(L.slow&&all&&!full?sm(clamp((now-L.t0)/L.dur)):1);/* a slow bleed caught part-way keeps only what had come through so far; it no longer holds up the others */baked.x.drawImage(L.c,L.x,L.y);baked.x.restore();freeC(L.c);dirty=true}else keep.push(L)}bleedL.length=0;bleedL.push(...keep)}
+function flushBleed(all,full){for(const L of bleedL)runCut(L);if(!bleedL.length)return;const now=performance.now(),keep=[];for(const L of bleedL)if(L.live&&all)L.upd(L.t0+L.dur+1);for(const L of bleedL){const done=all||(L.top?now>L.t0+9000:now>L.t0+L.dur+300);if(done&&!keep.some(k=>!k.slow)){baked.x.save();baked.x.setTransform(1,0,0,1,0,0);if(L.comp)baked.x.globalCompositeOperation=L.comp;baked.x.globalAlpha=L.a*(L.slow&&all&&!full?sm(clamp((now-L.t0)/L.dur)):1);/* a slow bleed caught part-way keeps only what had come through so far; it no longer holds up the others */baked.x.drawImage(L.c,L.x,L.y);baked.x.restore();freeC(L.c);if(L.free)L.free();dirty=true}else keep.push(L)}bleedL.length=0;bleedL.push(...keep)}
 /* (older runHaze removed: the one further down is the one that runs) */
 function busyHaze(x0,y0,w,h,dye,aMax,now){
  /* translucent haze pooled inside busy loops, tight turns, and overlapping strokes (fast 1/4-res density map) */
@@ -154,7 +154,7 @@ function wetDyeCurtain(s,ink,col,dcol){
     at one fixed, modest opacity — "faint" regardless of how many strands happen to cross the same patch of wall. */
  const SHEET_CAP=.15;
  const L={
-  sid:stroke,c,x:X0,y:Y0,t0:now,dur:totalDur,a:isDkSurf?.86:.92,
+  free:()=>{freeC(shC);freeC(cutA);freeC(cutB);shC=cutA=cutB=null},sid:stroke,c,x:X0,y:Y0,t0:now,dur:totalDur,a:isDkSurf?.86:.92,
   comp:isDkSurf?'source-over':'multiply',live:1,lastT:0,
   upd(tNow){
    if(tNow-this.lastT<80&&tNow<this.t0+this.dur)return;

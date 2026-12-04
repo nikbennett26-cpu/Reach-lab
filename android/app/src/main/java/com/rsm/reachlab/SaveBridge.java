@@ -39,7 +39,7 @@ public class SaveBridge {
     static final int REQ_WRITE = 4711;
 
     private static final class Job {
-        final String name, mime; final File tmp; OutputStream out;
+        final String name, mime; final File tmp; OutputStream out; long bytes;
         Job(String name, String mime, File tmp, OutputStream out) { this.name = name; this.mime = mime; this.tmp = tmp; this.out = out; }
     }
 
@@ -48,7 +48,13 @@ public class SaveBridge {
     private final Map<String, Job> jobs = new HashMap<>();
     private Job pendingPermJob;
 
-    public SaveBridge(Activity act, WebView web) { this.act = act; this.web = web; }
+    private static final long MAX_BYTES = 200L * 1024 * 1024;
+
+    public SaveBridge(Activity act, WebView web) {
+        this.act = act; this.web = web;
+        // leftovers from an export that was interrupted (app killed mid-save) would otherwise sit in the cache forever
+        try { File[] left = new File(act.getCacheDir(), "rl_out").listFiles(); if (left != null) for (File f : left) f.delete(); } catch (Exception ignored) {}
+    }
 
     @JavascriptInterface
     public synchronized String begin(String name, String mime) {
@@ -66,7 +72,11 @@ public class SaveBridge {
     public synchronized boolean append(String id, String b64) {
         Job j = jobs.get(id);
         if (j == null || j.out == null) return false;
-        try { j.out.write(Base64.decode(b64, Base64.DEFAULT)); return true; }
+        try {
+            byte[] buf = Base64.decode(b64, Base64.DEFAULT);
+            if (j.bytes + buf.length > MAX_BYTES) { closeQuiet(j.out); j.out = null; j.tmp.delete(); return false; }
+            j.out.write(buf); j.bytes += buf.length; return true;
+        }
         catch (Exception e) { return false; }
     }
 
@@ -150,8 +160,10 @@ public class SaveBridge {
     private void doShare(Job j) {
         try {
             File dir = new File(act.getCacheDir(), "rl_share");
+            // the share target may still be reading the previous file, so only clear out files over an hour old
             File[] old = dir.listFiles();
-            if (old != null) for (File f : old) f.delete();
+            long cutoff = System.currentTimeMillis() - 3600_000L;
+            if (old != null) for (File f : old) if (f.lastModified() < cutoff) f.delete();
             if (!dir.exists() && !dir.mkdirs()) throw new Exception("cache error");
             File dst = new File(dir, j.name);
             if (!j.tmp.renameTo(dst)) {
