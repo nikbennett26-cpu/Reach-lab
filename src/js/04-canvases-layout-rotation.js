@@ -25,7 +25,7 @@ function doLayout(){
  cvR=null;const r=(cv.parentElement||cv).getBoundingClientRect();const w=Math.round(r.width),h=Math.round(r.height);if(w<10||h<10)return;
  /* the viewer's own bars/banners coming and going only nudge the height: keep the wall exactly as it is (pin the canvas
     to its size) rather than rebuilding it — rebuilding is only for a real change (rotation, new window width) */
- if(W&&w===W&&Math.abs(h-H)<H*.22){if(h!==H){cv.style.height=H+'px';cv.style.bottom='auto'}else{cv.style.height='';cv.style.bottom=''}cvR=null;return}
+ if(W&&w===W&&Math.abs(h-H)<H*.22){if(h!==H){cv.style.height=H+'px';cv.style.bottom='auto'}else{cv.style.height='';cv.style.bottom=''}cvR=null;try{fsGapFill()}catch(_){}return}
  cv.style.height='';cv.style.bottom='';
  const keep=W&&(w===W&&h===H);if(keep)return;if(down)resetPointerState();
  /* an aged wall is rebuilt from its un-aged state, then aged again at the same setting — otherwise the whole-wall wear gets carried over as a box */

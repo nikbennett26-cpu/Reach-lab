@@ -45,5 +45,9 @@ addEventListener('pointerup',e=>{if(e.target!==cv)up(e)},true);addEventListener(
 cv.addEventListener('lostpointercapture',e=>{if(down&&e.pointerId===downId&&e.pointerType==='touch')setTimeout(()=>{if(down&&e.pointerId===downId&&!ptrs.has(e.pointerId))up(e)},60)});
 addEventListener('pointercancel',e=>{if(down&&e.pointerId===downId)resetPointerState()});addEventListener('blur',()=>{if(down)resetPointerState()});
 addEventListener('orientationchange',()=>{resetPointerState();cv.style.height='';cv.style.bottom='';cvR=null;clearTimeout(layT);layT=setTimeout(()=>{doLayout();layT=setTimeout(doLayout,300)},180)});
+/* iPad: landscape only. A web page can't lock the screen there, so upright it shows a "turn sideways" card over everything and stops the pen */
+{const isIpad=/iPad/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),rn=document.getElementById('rotNote');
+ if(isIpad&&rn){const chk=()=>{const up=innerHeight>innerWidth;if(up&&rn.hidden){try{resetPointerState()}catch(_){}}rn.hidden=!up};try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})}catch(_){}
+  addEventListener('resize',chk);addEventListener('orientationchange',()=>setTimeout(chk,150));chk()}}
 cv.addEventListener('wheel',e=>{if(pen.tip!=='chisel')return;e.preventDefault();setAngle(angle+(e.deltaY>0?5:-5))},{passive:false});
 

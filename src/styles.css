@@ -183,3 +183,5 @@ body.rlNoPen #status{display:none}
 #mixSheet .mxbar{flex-wrap:wrap}#mixSheet .mxtip{flex:1 0 100%;order:-1;font-size:13px;line-height:1.4;color:#e8e8e8;background:#1d1d1d;border:1px solid var(--line);border-radius:10px;padding:8px 10px}#mixSheet .mxtip[hidden]{display:none}
 
 .pen.locked,.sc.locked{opacity:.6;position:relative}.lockb{position:absolute;top:6px;right:8px;font-style:normal;font-size:14px;line-height:1}.paylist{margin:6px 0 10px 18px;padding:0;font-size:16px;line-height:1.7}#paySheet #payBuy{width:100%;min-height:52px;font-size:17px}
+
+#rotNote{position:fixed;inset:0;z-index:90;display:grid;place-items:center;background:#111;color:#fff;text-align:center;font-family:Poppins,Barlow,sans-serif;padding:24px;touch-action:none}#rotNote[hidden]{display:none}#rotNote div{display:grid;gap:12px;justify-items:center;max-width:300px}#rotNote b{font-size:22px}#rotNote span{font-size:15px;opacity:.8}
