@@ -23,7 +23,7 @@ setTimeout(maybeGetApp,2500);
 /* FIRST-RUN GUIDE: one small callout at a time, pointing at a real button. A step finishes when that button is used (or Next);
    once every step is done or skipped it never shows again (Quick start in More replays it). */
 const GSTEPS=[
- ['#penBtn','Step 1: Pick a pen','Tap here to choose a pen. Then fill it with ink.'],
+ ['#penBtn','Step 1: Pick a pen','Tap here to choose a pen, then pick an ink to fill it.'],
  ['#brewBtn','Step 2: Make ink','Tap Brew. Mix a colour, then fill your pen.'],
  ['#status','Step 3: Watch the gauges','Shows ink left and flow. Drag the flow bar to squeeze harder.'],
  ['#cv','Step 4: Write','Draw with your finger. Tilt the phone to steer drips.'],
@@ -31,14 +31,15 @@ const GSTEPS=[
  ['#moreBtn','Step 6: More','Replay, record video, settings and help.']
 ];
 let gI=-1,gOff=null,gT=0;
+/* free users have no Brew Lab, so its step is skipped for them */function gSteps(){return proOn()?GSTEPS:GSTEPS.filter(s=>s[0]!=='#brewBtn')}
 function guideDone(){try{localStorage.setItem('rlGuide','1')}catch(_){}gI=-1;clearTimeout(gT);if(gOff){gOff();gOff=null}$('#guide').hidden=true;$('#gRing').hidden=true}
 function guideShow(i){
  clearTimeout(gT);if(gOff){gOff();gOff=null}
- if(i>=GSTEPS.length){guideDone();return}
- gI=i;const [sel,t,b]=GSTEPS[i],el=document.querySelector(sel),g=$('#guide'),ring=$('#gRing');
+ if(i>=gSteps().length){guideDone();return}
+ gI=i;let [sel,t,b]=gSteps()[i];t=t.replace(/^Step \d+/,'Step '+(i+1));const el=document.querySelector(sel),g=$('#guide'),ring=$('#gRing');
  if(!el||el.offsetParent===null&&sel!=='#cv'){guideShow(i+1);return}
  if(document.querySelector('.sheet.open,.coach:not([hidden])')){g.classList.add('off');ring.hidden=true;gT=setTimeout(()=>guideShow(i),400);return}
- $('#gT').textContent=t;$('#gB').textContent=b;$('#gN').textContent=(i+1)+' / '+GSTEPS.length;$('#gNext').textContent=i===GSTEPS.length-1?'Done':'Next';
+ $('#gT').textContent=t;$('#gB').textContent=b;$('#gN').textContent=(i+1)+' / '+gSteps().length;$('#gNext').textContent=i===gSteps().length-1?'Done':'Next';
  g.hidden=false;g.classList.remove('off');
  const r=sel==='#cv'?{left:innerWidth*.2,top:innerHeight*.38,width:innerWidth*.6,height:innerHeight*.2}:el.getBoundingClientRect();
  ring.hidden=false;Object.assign(ring.style,{left:r.left-4+'px',top:r.top-4+'px',width:r.width+8+'px',height:r.height+8+'px'});

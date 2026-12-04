@@ -26,6 +26,7 @@ public class MainActivity extends Activity {
     private static long lastGone = -100000;
     private static final int PICK = 0x52;
     private SaveBridge bridge;
+    private BillingBridge billing;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -52,6 +53,9 @@ public class MainActivity extends Activity {
         // NEW: native save/share bridge -> window.AndroidBridge
         bridge = new SaveBridge(this, web);
         web.addJavascriptInterface(bridge, "AndroidBridge");
+        // one-time Pro unlock (Google Play Billing) -> window.RLBilling
+        billing = new BillingBridge(this, web);
+        web.addJavascriptInterface(billing, "RLBilling");
 
         web.setWebViewClient(new WebViewClient() {
             @Override
@@ -136,6 +140,7 @@ public class MainActivity extends Activity {
                 web.destroy();
             }
         } catch (Exception ignored) {}
+        if (billing != null) billing.close();
         super.onDestroy();
     }
     @Override protected void onPause() { super.onPause(); web.onPause(); }

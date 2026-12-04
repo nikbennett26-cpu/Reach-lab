@@ -187,6 +187,8 @@ body.rlNoPen #status{display:none}
 #moreSheet .lbl.sg{margin-top:18px}
 
 #mixSheet .mxbar{flex-wrap:wrap}#mixSheet .mxtip{flex:1 0 100%;order:-1;font-size:13px;line-height:1.4;color:#e8e8e8;background:#1d1d1d;border:1px solid var(--line);border-radius:10px;padding:8px 10px}#mixSheet .mxtip[hidden]{display:none}
+
+.pen.locked,.sc.locked{opacity:.6;position:relative}.lockb{position:absolute;top:6px;right:8px;font-style:normal;font-size:14px;line-height:1}.paylist{margin:6px 0 10px 18px;padding:0;font-size:16px;line-height:1.7}#paySheet #payBuy{width:100%;min-height:52px;font-size:17px}
 </style>
 </head>
 <body>
@@ -254,6 +256,15 @@ body.rlNoPen #status{display:none}
   <div id="mxMine"></div>
   <div class="mxbar"><div class="mxtip" id="mxTip" hidden></div><span id="mxDot" aria-hidden="true"></span><div class="mxbtns"><button class="btn" id="mxCancel">Cancel</button><button class="btn pri" id="mxBottle">Bottle it</button></div></div>
  </section>
+ <section class="sheet" id="paySheet" aria-label="Unlock ReachLab"><div class="grab"></div>
+  <h2>Unlock ReachLab</h2>
+  <p class="small" id="payWhy"></p>
+  <ul class="paylist"><li>Every pen and size</li><li>Brew Lab: mix any colour and ink</li></ul>
+  <p class="small">One payment. No subscription. Yours for good.</p>
+  <div class="row"><button class="btn pri" id="payBuy">Unlock</button></div>
+  <div class="row"><button class="btn" id="payRestore">Restore purchase</button><button class="btn" id="payNo">Not now</button></div>
+  <p class="small" style="opacity:.7">Free for good: 8 mm marker, 5 mm squeezer, black and white ink, black and white plastic walls.</p>
+ </section>
  <section class="sheet" id="penSheet" aria-label="Pens"><div class="grab"></div>
   <h2>Pens</h2>
   <div class="chips" id="ptypes" role="group" aria-label="Type" style="margin:0 -4px 6px;padding:2px 4px"></div><div class="chips" id="brands" role="group" aria-label="Brand" style="margin:0 -4px 10px;padding:2px 4px"></div>
@@ -289,7 +300,7 @@ body.rlNoPen #status{display:none}
   <span class="lbl sg">App &amp; help</span><div class="row"><button class="btn" id="fsBtn">Full screen</button><button class="btn" id="snd" aria-pressed="true">Sound on</button><button class="btn" id="coachBtn">Quick start</button><button class="btn" id="getAppBtn">Get the app</button><button class="btn" id="dlApp" hidden>Download app (HTML)</button></div>
   <div id="tipsBox"><div class="row" style="justify-content:space-between;align-items:center"><span class="lbl">Tips <span style="opacity:.6;text-transform:none">· red dot = new</span></span><button class="btn" id="tipsClear">Clear</button></div><ol id="tipsList" class="small" style="margin:0 0 12px;padding-left:20px;max-height:180px;overflow:auto;line-height:1.45"><li style="opacity:.6">Tips from your drawing show up here.</li></ol></div>
   <div class="small" style="width:100%;text-align:center;opacity:.5;margin-top:4px">Fonts: Barlow, Barlow Condensed, Archivo Black and Poppins, used under the SIL Open Font License 1.1.</div>
-  <div class="small" id="buildTag" style="width:100%;text-align:center;opacity:.6;margin-top:6px">Reach Lab by RSM · version 7.99.88</div>
+  <div class="small" id="buildTag" style="width:100%;text-align:center;opacity:.6;margin-top:6px">Reach Lab by RSM · version 7.99.89</div>
   <p class="small">Built on published fluid physics (thin-film flow, contact-line pinning, capillary and gravity spreading, drying), worked in real units and checked against real drip footage. Pens are modelled on real ones. Dry times are sped up, and surface values are estimates, not lab measurements.</p>
  </section>
 
@@ -613,7 +624,7 @@ const WET={};for(const k in TAUS){WET[k]={...mk(),active:false,acc:0,until:0};WE
 function wetC(k){const w=WET[k];if(w.c.width!==baked.c.width||w.c.height!==baked.c.height){w.c.width=baked.c.width;w.c.height=baked.c.height;w.x.setTransform(dpr,0,0,dpr,0,0)}return w}
 let W=0,H=0,bands=[],compare=false,cur=SURF.find(s=>s.id==='wplastic')||SURF.find(s=>s.id==='glass'),cmpSet=['wplastic'];
 let pen=PENS.find(p=>p.id==='gdl04')||PENS.find(p=>p.id==='ept10')||PENS[0],color=pen.colors[0],tool='draw',angle=40;
-try{const st=JSON.parse(localStorage.getItem('mtb')||'{}');/* new defaults (4 mm ball squeezer on white plastic): applied once, then your own last pen/wall is remembered again */if(!localStorage.getItem('rlDef46')){delete st.pen;delete st.color;delete st.cur;delete st.cmp}if(Array.isArray(st.wet))wetSet=new Set(st.wet);if(st.pen)pen=PENS.find(p=>p.id===st.pen)||pen;color=pen.colors.includes(st.color)?st.color:pen.colors[0];if(st.cmp){const cs=st.cmp.filter(i=>!HIDE_SURF.has(i));cmpSet=cs.length?cs:['wplastic']}if(st.cur)cur=SURF_UI.find(s=>s.id===st.cur)||cur;if(st.wear)for(const p of PENS){const w=st.wear[p.id];if(w){p.life=w[0];p.fray=w[1];p.round=w[2]||0;p.mush=w[3]||0}}}catch(e){}
+try{const st=JSON.parse(localStorage.getItem('mtb')||'{}');/* new defaults (4 mm ball squeezer on white plastic): applied once, then your own last pen/wall is remembered again */if(!localStorage.getItem('rlDef46')){delete st.pen;delete st.color;delete st.cur;delete st.cmp}if(Array.isArray(st.wet))wetSet=new Set(st.wet);if(st.pen)pen=PENS.find(p=>p.id===st.pen)||pen;color=pen.colors.includes(st.color)?st.color:pen.colors[0];if(st.cmp){const cs=st.cmp.filter(i=>!HIDE_SURF.has(i));cmpSet=cs.length?cs:['wplastic']}if(st.cur)cur=SURF_UI.find(s=>s.id===st.cur)||cur;if(!proOn()){if(!freePenId(pen.id)){pen=PENS.find(p=>p.id==='eptm05')||pen;color=pen.colors[0]}if(!freeSurfId(cur.id))cur=SURF_UI.find(s=>s.id==='wplastic')||cur;cmpSet=cmpSet.filter(i=>freeSurfId(i));if(!cmpSet.length)cmpSet=['wplastic']}if(st.wear)for(const p of PENS){const w=st.wear[p.id];if(w){p.life=w[0];p.fray=w[1];p.round=w[2]||0;p.mush=w[3]||0}}}catch(e){}
 const save=()=>{try{localStorage.setItem('mtb',JSON.stringify({wet:[...wetSet],pen:pen.id,color,cmp:cmpSet,cur:cur.id,compare,fills:Object.fromEntries(PENS.filter(p=>p.fill).map(p=>[p.id,p.fill])),wear:Object.fromEntries(PENS.map(p=>[p.id,[+p.life.toFixed(3),+p.fray.toFixed(3),+(p.round||0).toFixed(3),+(p.mush||0).toFixed(3)]]))}))}catch(e){}};
 
 /* RESIZE: switching apps, the app switcher, bars showing/hiding and rotation all resize the page. Nothing is touched
@@ -4577,6 +4588,30 @@ function mixProps(m){const a=m.add,cm=mixCompat(m);const tauMul=+((m.base==='oil
 function mixType(m){if(m.add.has('etch'))return 'etch';const kd=mixKind(m);if(kd==='metal')return 'chrome';if(kd==='paint')return m.base==='oil'?'oil':m.base==='water'?'water':'alcpaint';
  /* the base decides first: a water brew stays a water ink however strong the dye; in solvent bases the stain model picks the dye-ink type */
  if(m.base==='water')return 'water';const sm=stainModel(m);if(sm.ghost>=.55)return (sm.P>=.85&&(m.bind??25)<40&&(m.thin??35)>=50)?'bleed':'stain';if((m.pot||0)>=60&&sm.ghost>=.35)return (m.bind??25)>=45?'stain':'bleed';return (m.bind??25)>=60?'flow':'alcohol'}
+/* PAYWALL. Free for everyone: the 8 mm bullet marker, the 5 mm squeezer, the black and white plastic walls, a standard black and a standard white ink,
+   plus wipe, buff, dry, share and record. Everything else (other pens, other walls, the Brew Lab) is one one-time Pro unlock.
+   The purchase itself runs in the Android app (window.RLBilling, see BillingBridge.java). */
+const RL_DEV_UNLOCK=true;/* test unlock: tap the version line in More 7 times. Set to false for the Play release. */
+function proOn(){try{return localStorage.getItem('rlPro')==='1'}catch(_){return false}}
+function freePenId(id){return id==='otr4001e'||id==='eptm05'}
+function freeSurfId(id){return id==='plastic'||id==='wplastic'}
+function penLocked(p){return !proOn()&&!freePenId(p.id)}
+function surfLocked(s){return !proOn()&&!freeSurfId(s.id)}
+function proSet(on){try{on?localStorage.setItem('rlPro','1'):localStorage.removeItem('rlPro')}catch(_){}
+ if(!on){/* locked again: fall back to the free pen and wall */if(!freePenId(pen.id)){pen=PENS.find(p=>p.id==='eptm05')||pen;color=pen.colors[0]}if(!freeSurfId(cur.id)){const w=SURF_UI.find(s=>s.id==='wplastic');if(w)goSurface(w)}}
+ try{renderRack();renderSurfs();renderFill();renderColors();renderTop();renderReact();save()}catch(_){}}
+let _std=false;
+/* the two standard inks everybody gets: plain black and plain white, mixed the same way as a Brew Lab batch */
+function ensureStd(){if(_std)return;_std=true;for(const[id,name,pig]of[['std-black','Black ink','nig'],['std-white','White ink','tio2']]){try{const m={base:'alcohol',pot:65,bind:25,thin:35,pigs:new Set([pig]),add:new Set(),amt:{}},r=mixRead(m);
+ BOTTLES.push({id,brand:'Standard',name,ink:r.t,colors:[r.mc],props:r.pr,humect:0,gloss:0,shift:0,shake:r.kd==='paint'?1:0,juice:+r.juice.toFixed(2),label:name+' — standard mix',note:'Standard mix',recipe:{base:'alcohol',pot:65,bind:25,thin:35,pigs:[pig],amt:{[pig]:1},add:[]}})}catch(e){}}}
+function showPay(why){const w=$('#payWhy');if(w)w.textContent=why||'';let pr='';try{pr=window.RLBilling&&window.RLBilling.price?String(window.RLBilling.price()||''):''}catch(_){}$('#payBuy').textContent=pr?'Unlock for '+pr:'Unlock';closeSheets();openSheet('paySheet')}
+function payBuy(){const B=window.RLBilling;if(!B){toast('Buying is not available in this build.');return}try{B.buy()}catch(_){toast('Could not start the purchase.')}}
+function payRestore(){const B=window.RLBilling;if(!B){toast('Restoring is not available in this build.');return}try{B.restore()}catch(_){toast('Could not check for a purchase.')}}
+/* called by the Android app */
+window.rlProResult=(ok,msg)=>{if(ok){proSet(true);closeSheets();toast('ReachLab unlocked. Thank you!')}else if(msg)toast(msg)};
+window.rlProSync=on=>{if(!!on!==proOn())proSet(!!on)};
+$('#payBuy').addEventListener('click',payBuy);$('#payRestore').addEventListener('click',payRestore);$('#payNo').addEventListener('click',closeSheets);
+{let n=0,t=0;const bt=$('#buildTag');if(bt)bt.addEventListener('click',()=>{if(!RL_DEV_UNLOCK)return;const now=Date.now();n=now-t<1500?n+1:1;t=now;if(n>=7){n=0;proSet(!proOn());toast(proOn()?'Pro test unlock ON':'Pro test unlock OFF')}})}
 function mixRead(m){const t=mixType(m),I=INK[t],kd=mixKind(m),juice=Math.max(0,(m.thin-m.bind*.5)/100)+(m.add.has('surf')?.25:0)+(m.add.has('methl')?.24:0)+(m.add.has('garvey')?.18:0)+(m.add.has('ret')?.12:0)+(m.add.has('dot3')?.14:0)+(m.add.has('pen')?.12:0)+(m.add.has('fish')?.08:0)-(m.add.has('bitu')?.1:0)-(m.add.has('silica')?.26:0)-(m.add.has('wax')?.18:0);const SM=stainModel(m),stain=SM.ghost,stWhy=(SM.dom?PIGS[SM.dom].n.split(' /')[0].toLowerCase():'no dye')+' in '+m.base+' · '+(SM.P>=.75?'deep':SM.P>=.45?'medium':'shallow')+' penetration'+(SM.L>=.3?' · binder locks it in':'');const bar=v=>'▮'.repeat(Math.round(clamp(v)*5))+'▯'.repeat(5-Math.round(clamp(v)*5));const mc=mixColor(m),pr=mixProps(m);const dryTxt=pr.tauMul<=.65?'flash-dry (evaporates mid-run)':pr.tauMul>=1.7?'very slow (stays wet & tacky)':pr.tauMul>=1.25?'slow — runs longer':m.base==='paint'?'medium (opaque paint)':m.base==='water'?'medium, re-wets in water':'fast (alcohol)';const viscTxt=pr.viscMul>=1.4?'thick & syrupy':pr.viscMul<=.75?'thin & runny':'balanced';const ingTxt=[...m.pigs].map(id=>PIGS[id]?.n).filter(Boolean).join(' + ')||'No pigment (clear base)';return {t,juice,mc,pr,kd,html:`<div style="display:flex;align-items:center;gap:10px;margin-bottom:6px"><i style="width:28px;height:28px;border-radius:50%;flex:none;background:${mc};border:2px solid #555"></i><div><b style="font-size:15px">${kd==='dye'&&m.base!=='alcohol'&&/alcohol/i.test(I.label)?I.label.replace(/alcohol/i,m.base==='oil'?'oil':m.base):I.label}</b><div style="opacity:.75;font-size:12px">${ingTxt} · ${viscTxt}</div></div></div>
  Stain&nbsp;&nbsp; ${bar(stain)} &nbsp;${stain>=.55?'hard — bites deep':stain>=.3?'medium':'light'} <span style="opacity:.6">(${stWhy})</span><br>
  Cover&nbsp;&nbsp; ${bar(kd==='paint'||kd==='metal'?.65+m.pot/250:I.opacity*.7)}<br>
@@ -4592,7 +4627,7 @@ function renderMine(){const mine=BOTTLES.filter(b=>b.brand==='Brew Lab'||b.brand
  el.innerHTML=mine.length?'<span class="lbl">Your inks</span>'+mine.map(b=>`<div class="row" style="align-items:center;justify-content:space-between;gap:10px;margin:0 0 6px"><span style="display:flex;align-items:center;gap:10px;min-width:0"><i style="width:22px;height:22px;border-radius:50%;flex:none;background:${esc(b.colors[0])};border:1px solid #444"></i><span class="small" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(b.name)}</span></span><span style="display:flex;gap:6px">${b.recipe?`<button class="btn" data-edit="${esc(b.id)}">Edit</button>`:''}<button class="btn" data-del="${esc(b.id)}" aria-label="Delete ${esc(b.name)}">Delete</button></span></div>`).join(''):''}
 function delMix(id){const i=BOTTLES.findIndex(b=>b.id===id);if(i<0)return;const n=BOTTLES[i].name;BOTTLES.splice(i,1);try{const mx=JSON.parse(localStorage.getItem('rlMixes')||'[]').filter(m=>m.id!==id);localStorage.setItem('rlMixes',JSON.stringify(mx))}catch(_){}
  renderMine();renderFill();toast(`${n} deleted — pens already filled with it keep the ink until they run dry`)}
-function openMix(){renderMix();renderMine();openSheet('mixSheet')}
+function openMix(){if(!proOn()){showPay('The Brew Lab lets you mix any colour and ink. Black and white ink are free.');return}renderMix();renderMine();openSheet('mixSheet')}
 /* PARTS: how much of each colourant goes in — drives the colour, the stain and the buff, not just which ones are ticked */
 function renderAmt(){const el=$('#mxAmt');if(!el)return;const ids=[...MX.pigs].filter(id=>PIGS[id]);if(ids.length<1){el.innerHTML='';return}const sh=pShares(MX);
  el.innerHTML='<span class="lbl" style="display:block;margin:2px 0 4px">Amounts (parts)</span>'+ids.map(id=>{const g=PIGS[id],v=Math.round((MX.amt[id]||1));return `<div class="amtR"><i style="background:${g.c}"></i><span>${g.n}</span><input type="range" min="1" max="10" step="1" value="${v}" data-amt="${id}" aria-label="${g.n} parts"><b data-amtv="${id}">${v} · ${Math.round((sh[id]||0)*100)}%</b></div>`}).join('')}
@@ -4605,8 +4640,8 @@ function bottleMix(){const r=mixRead(MX),n=($('#mxName').value||'').trim()||'My 
  if(pen.empty||pen.fillReq){fillPen(pen,B);toast(`${n} bottled and loaded into the ${penNm(pen)}`)}else toast(`${n} bottled — pick an empty marker to fill it`);
  closeSheets();if(pen.empty||pen.fillReq)setTimeout(()=>{renderFill()},0)}
 function renderFill(){const box=$('#fillBox');if(!box)return;box.hidden=!(pen.empty||pen.fillReq);if(!(pen.empty||pen.fillReq))return;
- const el=$('#bottles');if(!BOTTLES.length){el.innerHTML=`<div class="small" style="opacity:.75;padding:6px 0">No store refills — mix a custom batch in the <b>Brew Lab</b> to fill this pen.</div>`;return}
- el.innerHTML=BOTTLES.map(b=>`<button class="bt" data-bt="${esc(b.id)}" aria-pressed="${pen.fill===b.id}"><i style="background:${esc(b.colors[0])}"></i><b>${esc(b.brand)} ${esc(b.name)}</b><span>${esc(b.note)}</span></button>`).join('')}
+ ensureStd();const _mo=$('#mixOpen');if(_mo)_mo.textContent=proOn()?'Brew a batch':'Brew a batch · Pro';const _bl=proOn()?BOTTLES:BOTTLES.filter(b=>b.brand==='Standard'),el=$('#bottles');if(!_bl.length){el.innerHTML=`<div class="small" style="opacity:.75;padding:6px 0">No store refills — mix a custom batch in the <b>Brew Lab</b> to fill this pen.</div>`;return}
+ el.innerHTML=_bl.map(b=>`<button class="bt" data-bt="${esc(b.id)}" aria-pressed="${pen.fill===b.id}"><i style="background:${esc(b.colors[0])}"></i><b>${esc(b.brand)} ${esc(b.name)}</b><span>${esc(b.note)}</span></button>`).join('')}
 /* Future Juice: thin, fast ink dries to a surface-dependent colour; pooled ink stays violet-blue */
 const FJ={glass:['#b8ae4e','#bab6df'],wplastic:['#b3aa4c','#b6b2dc'],plastic:['#a9a24c','#a9a5d2']};
 const futDry=s=>FJ[s.id]||FJ.glass;const shifts=[];
@@ -4619,7 +4654,7 @@ function runShifts(now){for(let i=shifts.length-1;i>=0;i--){const p=shifts[i],pr
 const PTYPES=[['marker','Markers'],['squeeze','Squeezers'],['mop','Mops & daubers'],['stick','Paint sticks']];let typeF='all';
 function ptype(p){const k=penKind(p);if(k==='stick')return'stick';if(k==='mop')return'mop';if(k==='squeeze'||k==='needle')return'squeeze';return'marker'}
 function renderTypes(){$('#ptypes').innerHTML=[['all','All types'],...PTYPES].filter(([k])=>k==='all'||PENS.some(p=>ptype(p)===k)).map(([k,n])=>`<button class="t solo bf" data-pt="${k}" aria-pressed="${k===typeF}">${n}</button>`).join('')}
-function renderRack(){const card=p=>`<button class="pen" data-id="${p.id}" aria-pressed="${p===pen}">${penSVG(p)}<b>${p.brand} ${penNm(p).replace(/^Empty\s+/i,'').replace(/^./,c=>c.toUpperCase())}</b><span>${p.w} mm ${p.tip} · ${(p.inkLabel||INK[p.ink].label).replace(/ \(.*\)/,'')}</span>${p.metal?'<i class="gh own">Metal tip</i>':''}${(()=>{const g=ghostTag(p),d=drippyTag(p);return(g||d)?`<span class="tags">${d}${g}</span>`:''})()}</button>`;
+function renderRack(){const card=p=>`<button class="pen${penLocked(p)?' locked':''}" data-id="${p.id}" aria-pressed="${p===pen}">${penLocked(p)?'<em class="lockb" aria-label="Locked">🔒</em>':''}${penSVG(p)}<b>${p.brand} ${penNm(p).replace(/^Empty\s+/i,'').replace(/^./,c=>c.toUpperCase())}</b><span>${p.w} mm ${p.tip} · ${(p.inkLabel||INK[p.ink].label).replace(/ \(.*\)/,'')}</span>${p.metal?'<i class="gh own">Metal tip</i>':''}${(()=>{const g=ghostTag(p),d=drippyTag(p);return(g||d)?`<span class="tags">${d}${g}</span>`:''})()}</button>`;
  const list=PENS.filter(p=>(brandF==='All'||p.brand===brandF)&&(typeF==='all'||ptype(p)===typeF)).sort((a,b)=>a.brand.localeCompare(b.brand)||a.w-b.w);
  if(typeF!=='all'){$('#rack').innerHTML=list.map(card).join('')||'<p class="hint">Nothing of that kind from this brand.</p>';return}
  $('#rack').innerHTML=PTYPES.map(([k,n])=>{const g=list.filter(p=>ptype(p)===k);return g.length?`<h3 class="rackH">${n} <small>${g.length}</small></h3>`+g.map(card).join(''):''}).join('')}
@@ -4636,7 +4671,7 @@ function cname(c){if(pen.fb2&&FB2[c])return FB2[c][1];if(pen.ink==='chrome')retu
 function renderCSheet(){const html=pen.colors.map(c=>`<button class="cs" data-c="${c}" aria-pressed="${c===color}"><i style="background:${pen.fb2&&FB2[c]?`linear-gradient(135deg,${FB2[c][0]} 50%,${c} 50%)`:c}"></i>${cname(c)}${METAL[c]?' · metallic':''}</button>`).join('');
  $('#cgrid').innerHTML=html;$('#colTitle').textContent='Colours';$('#colHint').textContent=`${pen.brand} ${penNm(pen)} — ${pen.colors.length} colour${pen.colors.length>1?'s':''}`+((pen.empty||pen.fillReq)&&!pen.fill?'. Fill it with an ink first.':'');const _cd=$('#colDot');if(_cd)_cd.style.background=color}
 /* FIRST TIME: an empty pen can't draw, so say so plainly and put the one action that fixes it under the thumb */
-function emptyCta(on){let e=document.getElementById('emptyCta');if(!e){e=document.createElement('div');e.id='emptyCta';e.innerHTML='<b>This pen is empty</b><span>Mix an ink in Brew Lab to fill it.</span><button class="btn pri" id="emptyGo">Brew your first ink</button>';document.body.appendChild(e);e.querySelector('#emptyGo').addEventListener('click',()=>{e.hidden=true;openMix()})}const intro=document.getElementById('intro');const up=intro&&intro.offsetParent!==null;e.hidden=!on||up||(typeof down!=='undefined'&&down)}
+function emptyCta(on){let e=document.getElementById('emptyCta');if(!e){e=document.createElement('div');e.id='emptyCta';e.innerHTML='<b>This pen is empty</b><span id="emptyTx"></span><button class="btn pri" id="emptyGo"></button>';document.body.appendChild(e);e.querySelector('#emptyGo').addEventListener('click',()=>{e.hidden=true;if(proOn())openMix();else showRefills('Pick black or white ink to fill this pen')})}{const tx=e.querySelector('#emptyTx'),go=e.querySelector('#emptyGo');if(tx)tx.textContent=proOn()?'Mix an ink in Brew Lab to fill it.':'Pick black or white ink to fill it.';if(go)go.textContent=proOn()?'Brew your first ink':'Choose an ink'}const intro=document.getElementById('intro');const up=intro&&intro.offsetParent!==null;e.hidden=!on||up||(typeof down!=='undefined'&&down)}
 function renderColors(){renderFill();renderCSheet();/* a pen with nothing brewed into it has no colour yet, so no swatch until the Brew Lab has made one */const _noCol=(pen.empty||pen.fillReq)&&!pen.fill;try{emptyCta(_noCol)}catch(_){}$('#colors').innerHTML=_noCol?'':`<button class="sw" style="background:${esc(color)}" data-c="${esc(color)}" aria-label="Colour: ${cname(color)} — change" aria-pressed="true"></button>${pen.colors.length>1?`<span class="ccount">${pen.colors.length}</span>`:''}`;
  $('#angleBox').style.display=pen.tip==='chisel'?'':'none';$('#angleV').innerHTML=angleArt(angle);const fb=$('#flip');fb.hidden=!pen.ends;$('#newnib').hidden=!!(pen.metal||INK[pen.ink].solid||pen.ink==='etch'&&pen.tip==='needle');$('#vsBox').hidden=!pen.adjust;if(pen.adjust){$('#vs').value=pen.vs;$('#vsV').textContent=['Trickle','Low','Medium','High','Flood'][pen.vs-1]}if(pen.ends)fb.textContent='Flip to '+pen.ends[1-(pen.end||0)].tip;showFlow();showMix();showHint()}
 function meter(id,lbl,txt,w,cls){$(id).style.width=clamp(w)*100+'%';$(id).className=cls||'';$(lbl).textContent=txt}
@@ -4652,7 +4687,7 @@ var saidNib=0;
 function showHint(){const h=[];if(pen.shake)h.push('<b>Tap the pen card</b> to shake');if(pen.valve)h.push('<b>hold the tip still</b> on the board to prime');if(pen.squeeze)h.push('<b>hold still</b> to squeeze out more'+(upright&&INK[pen.ink].drip>.5?' (it drips)':''));if(pen.ends)h.push('<b>Flip</b> switches ends');if(pen.adjust)h.push('<b>Flow valve</b> below: high flow and slow strokes drip, quick strokes stay clean');if(pen.tip==='chisel')h.push('<b>twist two fingers</b> to turn the chisel');$('#hint').innerHTML=h.join(' · ')}
 function swatch(s){ensure(s);const c=document.createElement('canvas');c.width=c.height=68;const x=c.getContext('2d');x.drawImage(s.tile,0,0,TS*.3,TS*.3,0,0,68,68);const im=PHI[s.id];if(im)drawPhoto(x,im,0,0,68,68);else if(s.scene)s.scene(x,0,0,68,68);return c}
 function renderSurfs(){const box=$('#surfs');box.innerHTML='';for(const s of SURF_UI){const b=document.createElement('button');b.className='sc';b.dataset.id=s.id;
- b.setAttribute('aria-pressed',s===cur);b.append(swatch(s),s.name);box.append(b)}
+ b.setAttribute('aria-pressed',s===cur);if(surfLocked(s)){b.classList.add('locked');b.insertAdjacentHTML('beforeend','<em class="lockb" aria-label="Locked">🔒</em>')}b.append(swatch(s),s.name);box.append(b)}
  const wt=wetSet.has(cur.id),wb=$('#wetBtn');$('#wetTxt').textContent=wt?'Wet':'Dry';wb.setAttribute('aria-pressed',wt);
  $('#sName').innerHTML=`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg><span class="snm">Surface</span>`;$('#sName').title=`Surface: ${cur.name}`;$('#sName').setAttribute('aria-label',`Choose surface (now ${cur.name})`);const sh=$('#surfHint');if(sh)sh.textContent=`Now on ${cur.name}. Each surface keeps its own work while you switch.`}
 function renderCap(){const b=$('#capBtn');if(!b)return;b.setAttribute('aria-pressed',pen.capped);b.title=pen.capped?'Capped':'Cap off — the tip dries if left'}
@@ -4666,7 +4701,7 @@ function goSurface(a,b,c){ageDrop();const r=goSurfaceInner(a,b,c);prepSnap();ret
 function goSurfaceInner(s){if(s===cur)return;for(const L of bleedL){const g=baked.x;g.save();g.setTransform(1,0,0,1,0,0);g.globalAlpha=L.a*(L.slow?sm(clamp((performance.now()-L.t0)/L.dur)):1);g.drawImage(L.c,L.x,L.y);g.restore();freeC(L.c);if(L.free)L.free()}bleedL.length=0;wetQ.length=0;chromes.forEach(finChrome);chromes.length=0;const k0=bkey();freeBoard(boards[k0]);boards[k0]=snap();recent.unshift(k0);for(const id of recent.splice(6))if(!recent.includes(id))delete boards[id];
 cur=s;resetBoard();const b=boards[bkey()];if(b){for(const [o,c] of [[baked,b[0]],[idm,b[1]]]){o.x.save();o.x.setTransform(1,0,0,1,0,0);o.x.drawImage(c,0,0);o.x.restore()}if(b[2]&&b[2].length===inkG.length){inkG.set(b[2]);colG=b[3]}if(b[7]&&b[7].length===LM.length)LM.set(b[7]);if(b[8]){const c=satC().getContext('2d');c.save();c.setTransform(1,0,0,1,0,0);c.drawImage(b[8],0,0);c.restore();satOn=true}putMetal(b[4]);putFJ(b[6]);putEtch(b[5])}
  renderSurfs();renderReact();save();compose();dirty=false}
-const sheets=['penSheet','surfSheet','moreSheet','infoSheet','colorSheet','mixSheet'];
+const sheets=['penSheet','surfSheet','moreSheet','infoSheet','colorSheet','mixSheet','paySheet'];
 function openSheet(id){$('#'+id).scrollTop=0;for(const x of sheets)$('#'+x).classList.toggle('open',x===id);$('#scrim').classList.add('on')}
 (()=>{let y0=null,el=null;document.addEventListener('touchstart',e=>{const sh=e.target.closest&&e.target.closest('.sheet.open');if(!sh||sh.scrollTop>0){y0=null;return}el=sh;y0=e.touches[0].clientY},{passive:true});document.addEventListener('touchmove',e=>{if(y0===null||!el)return;const d=e.touches[0].clientY-y0;if(d>0&&el.scrollTop<=0){el.style.transition='none';el.style.transform=`translateY(${d}px)`}},{passive:true});document.addEventListener('touchend',e=>{if(y0===null||!el)return;const d=(e.changedTouches[0]||{}).clientY-y0;el.style.transition='';el.style.transform='';if(d>90)closeSheets();y0=null;el=null})})();
 function closeSheets(){for(const x of sheets)$('#'+x).classList.remove('open');$('#scrim').classList.remove('on')}
@@ -4718,7 +4753,7 @@ function renderReact(){const list=bands.map(b=>b.s),ink=INK[pen.ink],pr=pen.prop
  const nt=[...new Set(list.flatMap(notes))].slice(0,5);
  $('#react').innerHTML=`<h2>How this brew reacts</h2><p class="lbl">${penNm(pen)} on ${cur.name.toLowerCase()}</p><table><thead><tr><th>Surface</th><th>Shows</th><th>Holds dry</th><th>Bleed</th><th>Skips</th><th class="num">Dry*</th></tr></thead><tbody>${rows}</tbody></table><p class="lbl">*Simulated touch-dry time (scaled by your base, additives &amp; weather).</p><ul class="notes">${nt.map(t=>`<li>${t}</li>`).join('')}</ul>`}
 
-$('#rack').addEventListener('click',e=>{const b=e.target.closest('.pen');if(!b)return;if(b.dataset.id===pen.id){shake();return}pen=PENS.find(p=>p.id===b.dataset.id);color=pen.colors[0];renderRack();renderColors();renderReact();renderTop();save();if((pen.empty||pen.fillReq)&&(!pen.fill||pen.life<=0)){showRefills(`${pen.brand} ${penNm(pen)} is empty — pick an ink to fill it`);return}closeSheets();toast(`${pen.brand} ${penNm(pen)}`+(pen.shake&&pen.mix<.6?' — shake it first':''))});
+$('#rack').addEventListener('click',e=>{const b=e.target.closest('.pen');if(!b)return;if(b.dataset.id===pen.id){shake();return}{const _p=PENS.find(p=>p.id===b.dataset.id);if(_p&&penLocked(_p)){showPay('This pen is part of the full app. The 8 mm marker and 5 mm squeezer are free.');return}}pen=PENS.find(p=>p.id===b.dataset.id);color=pen.colors[0];renderRack();renderColors();renderReact();renderTop();save();if((pen.empty||pen.fillReq)&&(!pen.fill||pen.life<=0)){showRefills(`${pen.brand} ${penNm(pen)} is empty — pick an ink to fill it`);return}closeSheets();toast(`${pen.brand} ${penNm(pen)}`+(pen.shake&&pen.mix<.6?' — shake it first':''))});
 const fsOn=on=>{document.body.classList.toggle('fs',on);const el=document.documentElement;try{if(on&&!document.fullscreenElement&&el.requestFullscreen)el.requestFullscreen({navigationUI:'hide'}).catch(()=>{});else if(!on&&document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(_){}if(on)(()=>{try{if(localStorage.getItem('rlFsTip'))return;localStorage.setItem('rlFsTip','1')}catch(_){}toast('Full screen — tap the corner button to bring the tools back')})()/* said once, the first time only */};
 $('#fsBtn').addEventListener('click',()=>{closeSheets();fsOn(true)});$('#fsTop').addEventListener('click',()=>fsOn(true));const fsToolsOff=()=>{document.body.classList.remove('fs-tools');const b=$('#fsTools');clearTimeout(b._t);b.dataset.arm='';b.classList.remove('arm');b.textContent='Wipe';document.body.style.removeProperty('--fstB')};
 /* full screen keeps one tool: a quick wipe. First tap arms it, a second tap within 2.5 s wipes (wiping can't be undone) */
@@ -4916,7 +4951,7 @@ $('#newnib').addEventListener('click',()=>{if(pen.metal||INK[pen.ink].solid)retu
 $('#newpen').addEventListener('click',()=>{if((pen.empty||pen.fillReq)&&!pen.fill)return toast('Fill it with an ink first');audio();pen.life=1;pen.sw=0;pen.fray=0;pen.round=0;pen.mush=0;pen.tipDry=0;pen.dirtAmt=0;pen.capped=true;renderCap();pen.flow=.2;pen.mix=.2;showFlow();showMix();save();toast(`Fresh ${pen.brand} ${penNm(pen)} — shake and prime it`);rattle()});
 $('#snd').addEventListener('click',e=>{muted=!muted;e.currentTarget.textContent=muted?'Sound off':'Sound on';e.currentTarget.setAttribute('aria-pressed',!muted);if(!muted)audio()});
 $('#wipeT').addEventListener('click',()=>{stopPlayback(false);recClear();push();ledP={};cillReset();if(LD){const c=LD.getContext('2d');c.save();c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,LD.width,LD.height);c.restore()}if(fh){fh.fill(0);flowOn=false}fastDry=false;resetBoard();compose();dirty=false;toast('Wall wiped clean')});
-$('#surfs').addEventListener('click',e=>{const b=e.target.closest('.sc');if(!b)return;goSurface(SURF_UI.find(s=>s.id===b.dataset.id));closeSheets()});
+$('#surfs').addEventListener('click',e=>{const b=e.target.closest('.sc');if(!b)return;const _s=SURF_UI.find(s=>s.id===b.dataset.id);if(_s&&surfLocked(_s)){showPay('This wall is part of the full app. Black and white plastic are free.');return}goSurface(_s);closeSheets()});
 const step=d=>{goSurface(SURF_UI[(SURF_UI.indexOf(cur)+d+SURF_UI.length)%SURF_UI.length]);toast(cur.name)};
 $('#wetBtn').addEventListener('click',()=>{const on=!wetSet.has(cur.id);
  if(on){wetSeed=(Math.random()*1e9)>>>0;wetSet.add(cur.id)}else wetSet.delete(cur.id);bands[0].s=V(cur);renderSurfs();renderReact();save();
@@ -4988,7 +5023,7 @@ setTimeout(maybeGetApp,2500);
 /* FIRST-RUN GUIDE: one small callout at a time, pointing at a real button. A step finishes when that button is used (or Next);
    once every step is done or skipped it never shows again (Quick start in More replays it). */
 const GSTEPS=[
- ['#penBtn','Step 1: Pick a pen','Tap here to choose a pen. Then fill it with ink.'],
+ ['#penBtn','Step 1: Pick a pen','Tap here to choose a pen, then pick an ink to fill it.'],
  ['#brewBtn','Step 2: Make ink','Tap Brew. Mix a colour, then fill your pen.'],
  ['#status','Step 3: Watch the gauges','Shows ink left and flow. Drag the flow bar to squeeze harder.'],
  ['#cv','Step 4: Write','Draw with your finger. Tilt the phone to steer drips.'],
@@ -4996,14 +5031,15 @@ const GSTEPS=[
  ['#moreBtn','Step 6: More','Replay, record video, settings and help.']
 ];
 let gI=-1,gOff=null,gT=0;
+/* free users have no Brew Lab, so its step is skipped for them */function gSteps(){return proOn()?GSTEPS:GSTEPS.filter(s=>s[0]!=='#brewBtn')}
 function guideDone(){try{localStorage.setItem('rlGuide','1')}catch(_){}gI=-1;clearTimeout(gT);if(gOff){gOff();gOff=null}$('#guide').hidden=true;$('#gRing').hidden=true}
 function guideShow(i){
  clearTimeout(gT);if(gOff){gOff();gOff=null}
- if(i>=GSTEPS.length){guideDone();return}
- gI=i;const [sel,t,b]=GSTEPS[i],el=document.querySelector(sel),g=$('#guide'),ring=$('#gRing');
+ if(i>=gSteps().length){guideDone();return}
+ gI=i;let [sel,t,b]=gSteps()[i];t=t.replace(/^Step \d+/,'Step '+(i+1));const el=document.querySelector(sel),g=$('#guide'),ring=$('#gRing');
  if(!el||el.offsetParent===null&&sel!=='#cv'){guideShow(i+1);return}
  if(document.querySelector('.sheet.open,.coach:not([hidden])')){g.classList.add('off');ring.hidden=true;gT=setTimeout(()=>guideShow(i),400);return}
- $('#gT').textContent=t;$('#gB').textContent=b;$('#gN').textContent=(i+1)+' / '+GSTEPS.length;$('#gNext').textContent=i===GSTEPS.length-1?'Done':'Next';
+ $('#gT').textContent=t;$('#gB').textContent=b;$('#gN').textContent=(i+1)+' / '+gSteps().length;$('#gNext').textContent=i===gSteps().length-1?'Done':'Next';
  g.hidden=false;g.classList.remove('off');
  const r=sel==='#cv'?{left:innerWidth*.2,top:innerHeight*.38,width:innerWidth*.6,height:innerHeight*.2}:el.getBoundingClientRect();
  ring.hidden=false;Object.assign(ring.style,{left:r.left-4+'px',top:r.top-4+'px',width:r.width+8+'px',height:r.height+8+'px'});
@@ -5042,6 +5078,7 @@ function mixMigrate(){const AN={hum:'glycerin',surf:'flow agent',ret:'retarder',
  if(ch)try{const mx=JSON.parse(localStorage.getItem('rlMixes')||'[]');for(const m of mx){const B=BOTTLES.find(b=>b.id===m.id);if(B&&B.recipe){m.recipe=B.recipe;m.ink=B.ink;m.props=B.props;m.note=B.note;m.label=B.label;m.colors=B.colors;for(const k of ['juice','shake','gloss'])if(B[k]!==undefined)m[k]=B[k]}else if(B&&B.props)m.props=B.props}localStorage.setItem('rlMixes',JSON.stringify(mx))}catch(_){}}
 try{mixMigrate()}catch(_){}
 /* ---------- boot ---------- */
+try{ensureStd()}catch(_){}
 try{const st=JSON.parse(localStorage.getItem('mtb')||'{}');for(const p of PENS)if(p.empty||p.fillReq){const b=st.fills&&BOTTLES.find(q=>q.id===st.fills[p.id]);if(b)fillPen(p,b,true);else p.life=0}if(pen.fill)color=pen.colors.includes(st.color)?st.color:pen.colors[0]}catch(e){}
 try{localStorage.setItem('rlDef46','1')}catch(_){}
 
