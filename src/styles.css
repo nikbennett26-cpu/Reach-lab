@@ -179,3 +179,5 @@ body.rlNoPen #status{display:none}
 #mixSheet .mxbtns .btn.pri{flex:1}
 #moreSheet .btn,#mixSheet .row .btn{min-height:46px}
 #moreSheet .lbl.sg{margin-top:18px}
+
+#mixSheet .mxbar{flex-wrap:wrap}#mixSheet .mxtip{flex:1 0 100%;order:-1;font-size:13px;line-height:1.4;color:#e8e8e8;background:#1d1d1d;border:1px solid var(--line);border-radius:10px;padding:8px 10px}#mixSheet .mxtip[hidden]{display:none}
