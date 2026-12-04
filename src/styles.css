@@ -190,3 +190,16 @@ body.rlNoPen #status{display:none}
 
 /* the page itself never scrolls or rubber-bands under the pen */
 html,body{position:fixed;inset:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none}
+
+/* FULL SCREEN, minimal: a thin squeeze strip down the right edge, a tools dot and a Wipe button in the corner. Nothing else. */
+body.fs #status{display:none!important}
+.fsx{width:44px;height:44px;top:max(14px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right));background:rgba(24,24,24,.82);border:0;color:#fff;opacity:.9}
+.fsx .i-x,body.fs-tools .fsx .i-m{display:none}body.fs-tools .fsx .i-x{display:block}
+body.drawing .fsx{opacity:.25}
+.fst{left:auto;transform:none;bottom:auto;top:calc(max(14px,env(safe-area-inset-top)) + 56px);right:max(14px,env(safe-area-inset-right));height:44px;min-width:44px;padding:0 16px;border:0;border-radius:22px;background:rgba(24,24,24,.82);color:#fff;font:700 14px 'Barlow Condensed',sans-serif;letter-spacing:.06em;text-transform:uppercase;opacity:.9}
+body.drawing .fst{opacity:.25;pointer-events:none}
+#fsStrip{position:fixed;z-index:8;right:max(14px,env(safe-area-inset-right));top:50%;width:8px;height:min(360px,60vh);margin-top:calc(min(360px,60vh)/-2);border-radius:4px;display:none;pointer-events:none;transition:opacity .2s}
+body.fs #fsStrip.on{display:block}body.fs.drawing #fsStrip{opacity:.85}
+#fsStrip .z{position:absolute;inset:0;border-radius:4px;overflow:hidden}#fsStrip .cv{position:absolute;left:0;right:0;top:0;border-radius:4px 4px 0 0;background:rgba(236,235,230,.8)}
+#fsStrip .k{position:absolute;left:-4px;right:-4px;height:4px;border-radius:2px;background:#161616;box-shadow:0 0 0 1px rgba(255,255,255,.7)}
+#fsStrip .p{position:absolute;right:20px;transform:translateY(-50%);padding:3px 9px;border-radius:12px;background:rgba(24,24,24,.82);color:#fff;font:700 18px/1.1 'Barlow Condensed',sans-serif;white-space:nowrap}
