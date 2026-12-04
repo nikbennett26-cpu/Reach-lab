@@ -158,3 +158,13 @@ body.fs #status{opacity:.85;pointer-events:none;transform:none}body.fs #status .
 body.rlNoPen #status{display:none}
 
 .ib#dryBtn.on{background:var(--acc);color:#fff}
+
+/* ergonomics: every top-bar button is at least 48 px wide and tall */
+.bar.top .ib{min-width:48px;min-height:48px}
+/* empty pen: a calm card in the thumb zone, just above the toolbar */
+#emptyCta{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 118px);max-width:420px;margin:0 auto;z-index:20;display:grid;gap:6px;padding:16px 18px 18px;border-radius:14px;background:var(--pn);border:1px solid var(--line);color:var(--ink);box-shadow:0 10px 30px rgba(0,0,0,.35)}
+#emptyCta[hidden],body:has(.sheet.open) #emptyCta,body:has(#coach:not([hidden])) #emptyCta{display:none}
+#emptyCta b{font:700 22px/1.1 'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.01em}
+#emptyCta span{font-size:15px;line-height:1.35;color:var(--mute);margin-bottom:6px}
+#emptyCta .btn{min-height:52px;font-size:17px;width:100%}
+#coachOk{width:100%;min-height:52px;font-size:17px;margin-top:6px}
