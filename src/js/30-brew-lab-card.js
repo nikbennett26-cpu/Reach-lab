@@ -337,7 +337,7 @@ $('#newnib').addEventListener('click',()=>{if(pen.metal||INK[pen.ink].solid)retu
 $('#newpen').addEventListener('click',()=>{if((pen.empty||pen.fillReq)&&!pen.fill)return toast('Fill it with an ink first');audio();pen.life=1;pen.sw=0;pen.fray=0;pen.round=0;pen.mush=0;pen.tipDry=0;pen.dirtAmt=0;pen.capped=true;renderCap();pen.flow=.2;pen.mix=.2;showFlow();showMix();save();toast(`Fresh ${pen.brand} ${penNm(pen)} — shake and prime it`);rattle()});
 $('#snd').addEventListener('click',e=>{muted=!muted;e.currentTarget.textContent=muted?'Sound off':'Sound on';e.currentTarget.setAttribute('aria-pressed',!muted);if(!muted)audio()});
 $('#wipeT').addEventListener('click',()=>{stopPlayback(false);recClear();push();ledP={};cillReset();if(LD){const c=LD.getContext('2d');c.save();c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,LD.width,LD.height);c.restore()}if(fh){fh.fill(0);flowOn=false}fastDry=false;resetBoard();compose();dirty=false;toast('Wall wiped clean')});
-$('#surfs').addEventListener('click',e=>{const b=e.target.closest('.sc');if(!b)return;const _s=SURF_UI.find(s=>s.id===b.dataset.id);goSurface(_s);closeSheets()});
+$('#surfs').addEventListener('click',e=>{const b=e.target.closest('.sc');if(!b)return;const _s=SURF_UI.find(s=>s.id===b.dataset.id);if(_s&&surfLocked(_s)){showPay('Unlock to use every surface. Black and white plastic are free.');return}goSurface(_s);closeSheets()});
 const step=d=>{goSurface(SURF_UI[(SURF_UI.indexOf(cur)+d+SURF_UI.length)%SURF_UI.length]);toast(cur.name)};
 $('#wetBtn').addEventListener('click',()=>{const on=!wetSet.has(cur.id);
  if(on){wetSeed=(Math.random()*1e9)>>>0;wetSet.add(cur.id)}else wetSet.delete(cur.id);bands[0].s=V(cur);renderSurfs();renderReact();save();
