@@ -32,6 +32,7 @@
     "js/27-share-bottles.js",
     "js/28-brew-lab-ui-data.js",
     "js/29-brew-chemistry.js",
+    "js/29c-paywall.js",
     "js/30-brew-lab-card.js",
     "js/31-get-app-guide.js",
     "js/32-boot.js",
