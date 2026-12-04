@@ -248,6 +248,13 @@ body.fs #fsMix.on{display:block}body.fs.drawing #fsMix{opacity:.85}
 /* start-up: the title card appears once its image is ready (no pop-in); fonts are inline, so hold text for a blink instead of swapping it */
 #intro:not(.rdy) .in{animation:none;opacity:0}
 #intro{will-change:opacity}
+
+/* smaller values and knobs: side-bar labels, and the pen sliders in the status bar */
+#fsStrip .p,#fsMix .p{font-size:13px;padding:2px 8px;border-radius:10px}
+#fsStrip .p{right:22px}#fsMix .p{left:22px}
+#fsStrip .k,#fsMix .k{width:22px;height:22px;margin-left:-11px}
+.meter{height:4px}.sbar[data-bar="flow"] .meter,.sbar[data-bar="mix"] .meter{height:5px}
+.sbar[data-bar="flow"] .meter i::after,.sbar[data-bar="mix"] .meter i::after{right:-6px;width:11px;height:11px;box-shadow:0 1px 3px rgba(0,0,0,.55),0 0 0 1px rgba(0,0,0,.12)}
 </style>
 </head>
 <body>
@@ -360,7 +367,7 @@ body.fs #fsMix.on{display:block}body.fs.drawing #fsMix{opacity:.85}
   <span class="lbl sg">App &amp; help</span><div class="row"><button class="btn" id="fsBtn">Full screen</button><button class="btn" id="snd" aria-pressed="true">Sound on</button><button class="btn" id="coachBtn">Quick start</button><button class="btn" id="getAppBtn">Get the app</button><button class="btn" id="dlApp" hidden>Download app (HTML)</button></div>
   <div id="tipsBox"><div class="row" style="justify-content:space-between;align-items:center"><span class="lbl">Tips <span style="opacity:.6;text-transform:none">· red dot = new</span></span><button class="btn" id="tipsClear">Clear</button></div><ol id="tipsList" class="small" style="margin:0 0 12px;padding-left:20px;max-height:180px;overflow:auto;line-height:1.45"><li style="opacity:.6">Tips from your drawing show up here.</li></ol></div>
   <div class="small" style="width:100%;text-align:center;opacity:.5;margin-top:4px">Fonts: Barlow, Barlow Condensed, Archivo Black and Poppins, used under the SIL Open Font License 1.1.</div>
-  <div class="small" id="buildTag" style="width:100%;text-align:center;opacity:.6;margin-top:6px">Reach Lab by RSM · version 7.99.114</div>
+  <div class="small" id="buildTag" style="width:100%;text-align:center;opacity:.6;margin-top:6px">Reach Lab by RSM · version 7.99.115</div>
   <p class="small">Built on published fluid physics (thin-film flow, contact-line pinning, capillary and gravity spreading, drying), worked in real units and checked against real drip footage. Pens are modelled on real ones. Dry times are sped up, and surface values are estimates, not lab measurements.</p>
  </section>
 
@@ -369,7 +376,7 @@ body.fs #fsMix.on{display:block}body.fs.drawing #fsMix{opacity:.85}
   <div class="panel" id="react"></div>
  </section>
 
- <button class="fst" id="fsTools" type="button" aria-label="Wipe wall clean"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17l9-9 6 6-6 6H8z"/><path d="M10 11l6 6M13 20h8"/></svg></button>
+ <button class="fst" id="fsTools" type="button" aria-label="Wipe wall clean"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><g transform="translate(-.5 -2)"><path d="M4 17l9-9 6 6-6 6H8z"/><path d="M10 11l6 6M13 20h8"/></g></svg></button>
  <button class="fsx" id="fsExit" aria-label="Tools"><svg class="ico i-m" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h.01M12 12h.01M18 12h.01" stroke-width="3"/></svg><svg class="ico i-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></button>
  <div id="fsMix" aria-hidden="true"><div class="z"></div><div class="cv"></div><i class="k"></i><b class="p"></b></div>
  <div id="fsStrip" aria-hidden="true"><div class="z"></div><div class="cv"></div><i class="k"></i><b class="p"></b></div>
