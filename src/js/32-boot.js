@@ -3,6 +3,6 @@ try{const st=JSON.parse(localStorage.getItem('mtb')||'{}');for(const p of PENS)i
 try{localStorage.setItem('rlDef46','1')}catch(_){}
 
 renderTypes();renderBrands();renderRack();renderColors();renderSurfs();renderTop();doLayout();renderReact();
-try{$('#perfBtn').addEventListener('click',()=>perfToggle(!perfOn));if(localStorage.getItem('rlPerf')==='1')perfToggle(true)}catch(_){}
+try{localStorage.removeItem('rlPerf')}catch(_){}/* the frame-time readout was a test: gone, and a saved 'on' setting is cleared */
 
 
