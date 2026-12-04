@@ -168,3 +168,14 @@ body.rlNoPen #status{display:none}
 #emptyCta span{font-size:15px;line-height:1.35;color:var(--mute);margin-bottom:6px}
 #emptyCta .btn{min-height:52px;font-size:17px;width:100%}
 #coachOk{width:100%;min-height:52px;font-size:17px;margin-top:6px}
+
+/* Brew Lab: numbered steps and an action bar that stays in thumb reach */
+#mixSheet .lbl.step{display:block;margin:18px 0 8px;font-size:15px;letter-spacing:.02em;color:var(--ink)}
+#mixSheet .lbl.step .hint{display:block;margin-top:2px;font:400 13px/1.35 'Barlow',sans-serif;letter-spacing:0;text-transform:none;color:var(--mute)}
+#mixSheet .mxbar{position:sticky;bottom:0;z-index:5;display:flex;align-items:center;gap:14px;margin:8px -16px 0;padding:12px 16px calc(env(safe-area-inset-bottom,0px) + 12px);background:linear-gradient(to top,#111 78%,rgba(17,17,17,0));border-top:1px solid var(--line)}
+#mixSheet #mxDot{flex:0 0 auto;width:48px;height:48px;border-radius:50%;background:#444;border:2px solid var(--ink);box-shadow:0 0 0 3px rgba(0,0,0,.4)}
+#mixSheet .mxbtns{flex:1;display:flex;gap:10px;justify-content:flex-end}
+#mixSheet .mxbtns .btn{min-height:52px;font-size:17px}
+#mixSheet .mxbtns .btn.pri{flex:1}
+#moreSheet .btn,#mixSheet .row .btn{min-height:46px}
+#moreSheet .lbl.sg{margin-top:18px}

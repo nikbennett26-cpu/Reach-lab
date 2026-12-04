@@ -174,6 +174,17 @@ body.rlNoPen #status{display:none}
 #emptyCta span{font-size:15px;line-height:1.35;color:var(--mute);margin-bottom:6px}
 #emptyCta .btn{min-height:52px;font-size:17px;width:100%}
 #coachOk{width:100%;min-height:52px;font-size:17px;margin-top:6px}
+
+/* Brew Lab: numbered steps and an action bar that stays in thumb reach */
+#mixSheet .lbl.step{display:block;margin:18px 0 8px;font-size:15px;letter-spacing:.02em;color:var(--ink)}
+#mixSheet .lbl.step .hint{display:block;margin-top:2px;font:400 13px/1.35 'Barlow',sans-serif;letter-spacing:0;text-transform:none;color:var(--mute)}
+#mixSheet .mxbar{position:sticky;bottom:0;z-index:5;display:flex;align-items:center;gap:14px;margin:8px -16px 0;padding:12px 16px calc(env(safe-area-inset-bottom,0px) + 12px);background:linear-gradient(to top,#111 78%,rgba(17,17,17,0));border-top:1px solid var(--line)}
+#mixSheet #mxDot{flex:0 0 auto;width:48px;height:48px;border-radius:50%;background:#444;border:2px solid var(--ink);box-shadow:0 0 0 3px rgba(0,0,0,.4)}
+#mixSheet .mxbtns{flex:1;display:flex;gap:10px;justify-content:flex-end}
+#mixSheet .mxbtns .btn{min-height:52px;font-size:17px}
+#mixSheet .mxbtns .btn.pri{flex:1}
+#moreSheet .btn,#mixSheet .row .btn{min-height:46px}
+#moreSheet .lbl.sg{margin-top:18px}
 </style>
 </head>
 <body>
@@ -224,21 +235,22 @@ body.rlNoPen #status{display:none}
 
  <section class="sheet" id="mixSheet" aria-label="Brew Lab"><div class="grab"></div>
   <h2>Brew Lab</h2>
-  <p class="small" style="margin:0 0 10px">Mix a bottle from the ingredients writers actually use, see how it behaves, then fill an empty pen with it. It's a simulation, not a recipe.</p>
-  <span class="lbl">Base</span><div class="row" id="mxBase"><button class="btn" data-v="alcohol">Alcohol</button><button class="btn" data-v="water">Water</button><button class="btn" data-v="oil">Oil</button><button class="btn" data-v="paint">Paint</button></div>
-  
+  <p class="small" style="margin:0 0 12px">Mix an ink, then fill a pen with it. It is a simulation, not a recipe.</p>
+<span class="lbl step">1 · Pick a base</span><div class="row" id="mxBase"><button class="btn" data-v="alcohol">Alcohol</button><button class="btn" data-v="water">Water</button><button class="btn" data-v="oil">Oil</button><button class="btn" data-v="paint">Paint</button></div>
+
+  <span class="lbl step">2 · Pick colours <span class="hint">Tap one or more to mix</span></span><div class="row" id="mxSw" style="flex-wrap:wrap"></div><p class="small" id="mxPigTxt" style="margin:-4px 0 10px;opacity:.8"></p><div id="mxAmt"></div>
+<span class="lbl step">3 · Set the thickness</span>
   <div class="row" style="flex-direction:column;align-items:stretch;gap:10px">
    <label class="small">Pigment load <b id="mxPotV"></b><input type="range" id="mxPot" min="0" max="100" value="60" style="width:100%"></label>
    <label class="small">Binder <b id="mxBindV"></b><input type="range" id="mxBind" min="0" max="100" value="25" style="width:100%"></label>
    <label class="small">Thinner <b id="mxThinV"></b><input type="range" id="mxThin" min="0" max="100" value="35" style="width:100%"></label>
   </div>
-  <span class="lbl">Additives</span><span class="small" style="margin-left:8px;opacity:.7;text-transform:none">✦ = leaves a visible texture · red = clashes with your mix</span><div id="mxAdd"><span class="lbl sg2">Flow</span><div class="row" style="margin:4px 0 8px"><button class="btn" data-v="hum">Glycerin</button><button class="btn tx" data-v="surf">Flow agent</button><button class="btn" data-v="ret">Retarder</button><button class="btn tx" data-v="methl">Methanol</button><button class="btn" data-v="pen">Penetrant</button></div><span class="lbl sg2">Bite &amp; stain</span><div class="row" style="margin:4px 0 8px"><button class="btn" data-v="vio">Violet booster</button><button class="btn" data-v="oil">Oil stain</button><button class="btn" data-v="dot3">Brake fluid</button><button class="btn" data-v="meth">Blue booster</button><button class="btn tx" data-v="xylene">Xylene</button><button class="btn tx" data-v="mek">Acetone</button><button class="btn" data-v="acid">Acid bite</button><button class="btn" data-v="fecl">Rust etch</button><button class="btn" data-v="agno3">Silver darkener</button><button class="btn" data-v="garvey">Garvey ink</button></div><span class="lbl sg2">Body &amp; finish</span><div class="row" style="margin:4px 0 8px"><button class="btn tx" data-v="bitu">Tar</button><button class="btn tx" data-v="rosin">Rosin</button><button class="btn" data-v="fish">Penetrol</button><button class="btn" data-v="silica">Gel thickener</button><button class="btn" data-v="wax">Beeswax</button><button class="btn" data-v="silic">Silicone</button></div><span class="lbl sg2">Special</span><div class="row" style="margin:4px 0 8px"><button class="btn" data-v="uv">UV brightener</button><button class="btn" data-v="shift">Colour shift</button><button class="btn" data-v="etch">Glass etch</button></div></div>
+  <span class="lbl step">4 · Add extras <span class="hint">Optional. ✦ leaves texture. Red clashes with your mix.</span></span><div id="mxAdd"><span class="lbl sg2">Flow</span><div class="row" style="margin:4px 0 8px"><button class="btn" data-v="hum">Glycerin</button><button class="btn tx" data-v="surf">Flow agent</button><button class="btn" data-v="ret">Retarder</button><button class="btn tx" data-v="methl">Methanol</button><button class="btn" data-v="pen">Penetrant</button></div><span class="lbl sg2">Bite &amp; stain</span><div class="row" style="margin:4px 0 8px"><button class="btn" data-v="vio">Violet booster</button><button class="btn" data-v="oil">Oil stain</button><button class="btn" data-v="dot3">Brake fluid</button><button class="btn" data-v="meth">Blue booster</button><button class="btn tx" data-v="xylene">Xylene</button><button class="btn tx" data-v="mek">Acetone</button><button class="btn" data-v="acid">Acid bite</button><button class="btn" data-v="fecl">Rust etch</button><button class="btn" data-v="agno3">Silver darkener</button><button class="btn" data-v="garvey">Garvey ink</button></div><span class="lbl sg2">Body &amp; finish</span><div class="row" style="margin:4px 0 8px"><button class="btn tx" data-v="bitu">Tar</button><button class="btn tx" data-v="rosin">Rosin</button><button class="btn" data-v="fish">Penetrol</button><button class="btn" data-v="silica">Gel thickener</button><button class="btn" data-v="wax">Beeswax</button><button class="btn" data-v="silic">Silicone</button></div><span class="lbl sg2">Special</span><div class="row" style="margin:4px 0 8px"><button class="btn" data-v="uv">UV brightener</button><button class="btn" data-v="shift">Colour shift</button><button class="btn" data-v="etch">Glass etch</button></div></div>
   <p class="small" id="mxAddTxt" style="margin:-4px 0 10px;opacity:.8"></p>
-  <span class="lbl">Colours — tap to mix</span><div class="row" id="mxSw" style="flex-wrap:wrap"></div><p class="small" id="mxPigTxt" style="margin:-4px 0 10px;opacity:.8"></p><div id="mxAmt"></div>
-  <div class="row"><label class="small" style="flex:1">Name<input id="mxName" maxlength="24" placeholder="My mix" style="width:100%;margin-top:4px;padding:10px;border-radius:10px;border:1px solid #333;background:#111;color:#eee"></label></div>
+  <div class="row"><label class="small" style="flex:1"><span class="lbl step" style="display:block">5 · Name it</span><input id="mxName" maxlength="24" placeholder="My mix" style="width:100%;margin-top:4px;padding:10px;border-radius:10px;border:1px solid #333;background:#111;color:#eee"></label></div>
   <div id="mxOut" class="small" style="background:#151517;border-radius:12px;padding:12px 14px;margin:6px 0 12px;line-height:1.55"></div>
   <div id="mxMine"></div>
-  <div class="row" style="justify-content:flex-end"><button class="btn" id="mxCancel">Cancel</button><button class="btn pri" id="mxBottle">Bottle it</button></div>
+  <div class="mxbar"><span id="mxDot" aria-hidden="true"></span><div class="mxbtns"><button class="btn" id="mxCancel">Cancel</button><button class="btn pri" id="mxBottle">Bottle it</button></div></div>
  </section>
  <section class="sheet" id="penSheet" aria-label="Pens"><div class="grab"></div>
   <h2>Pens</h2>
@@ -265,15 +277,17 @@ body.rlNoPen #status{display:none}
 
  <section class="sheet" id="moreSheet" aria-label="Settings"><div class="grab"></div>
   <h2>Settings</h2>
-  <span class="lbl sg">Wall</span><div class="row"><button class="btn pri" id="dryNow">Dry it now</button><button class="btn" id="ledgeBtn" aria-pressed="true">Ledge: on</button><button class="btn" id="lightBtn" aria-pressed="true">Light &amp; reflections: on</button></div>
+  <span class="lbl sg">Wall</span><div class="row"><button class="btn pri" id="dryNow">Dry the wall now</button><button class="btn" id="ledgeBtn" aria-pressed="true">Ledge: on</button><button class="btn" id="lightBtn" aria-pressed="true">Reflections: on</button></div>
   <div style="margin:-4px 0 10px"><div style="width:100%"><label class="lbl" for="ageR">Age the wall — <span id="ageV">fresh</span></label><input type="range" id="ageR" min="0" max="100" value="0" style="width:100%"></div></div>
-  <span class="lbl sg">Physics</span><div class="row"><button class="btn" id="upright" aria-pressed="true">Drips: on</button><button class="btn" id="calBtn">Calibrate finger</button></div>
+  <span class="lbl sg">Drips &amp; touch</span><div class="row"><button class="btn" id="upright" aria-pressed="true">Drips: on</button><button class="btn" id="calBtn">Calibrate touch</button></div>
   <span class="lbl sg">Practice</span><div class="row"><button class="btn pri" id="traceWall">Trace this tag</button><button class="btn" id="traceToggle" aria-pressed="false" disabled>Guide: none</button><button class="btn" id="traceClear" disabled>Remove guide</button></div>
   <div style="margin:-4px 0 10px"><label class="lbl" for="traceA">Guide strength — <span id="traceAV">35%</span></label><input type="range" id="traceA" min="5" max="80" value="35" style="width:100%" disabled></div>
-  <span class="lbl sg">Share &amp; app</span><div class="row"><button class="btn pri" id="playBtn">Replay tag</button><button class="btn pri" id="playRecShareBtn">Record video</button><button class="btn" id="wallShare">Share wall</button><button class="btn" id="fsBtn">Full screen</button><button class="btn" id="dlApp" hidden>Download app (HTML)</button><button class="btn" id="snd" aria-pressed="true">Sound on</button><button class="btn" id="brewSave">Back up brews</button><button class="btn" id="brewLoad">Load brews</button><input type="file" id="brewFile" accept="application/json,.json" hidden><button class="btn" id="tagSave">Save tag recording</button><button class="btn" id="tagLoad">Play a tag recording</button><input type="file" id="tagFile" accept="application/json,.json" hidden><button class="btn" id="coachBtn">Quick start</button><button class="btn" id="getAppBtn">Get the app</button></div>
+  <span class="lbl sg">Share &amp; record</span><div class="row"><button class="btn pri" id="playBtn">Replay tag</button><button class="btn pri" id="playRecShareBtn">Record video</button><button class="btn" id="wallShare">Share wall</button></div>
+  <span class="lbl sg">Save &amp; restore</span><div class="row"><button class="btn" id="brewSave">Back up brews</button><button class="btn" id="brewLoad">Load brews</button><input type="file" id="brewFile" accept="application/json,.json" hidden><button class="btn" id="tagSave">Save tag recording</button><button class="btn" id="tagLoad">Play a tag recording</button><input type="file" id="tagFile" accept="application/json,.json" hidden></div>
+  <span class="lbl sg">App &amp; help</span><div class="row"><button class="btn" id="fsBtn">Full screen</button><button class="btn" id="snd" aria-pressed="true">Sound on</button><button class="btn" id="coachBtn">Quick start</button><button class="btn" id="getAppBtn">Get the app</button><button class="btn" id="dlApp" hidden>Download app (HTML)</button></div>
   <div id="tipsBox"><div class="row" style="justify-content:space-between;align-items:center"><span class="lbl">Tips <span style="opacity:.6;text-transform:none">· red dot = new</span></span><button class="btn" id="tipsClear">Clear</button></div><ol id="tipsList" class="small" style="margin:0 0 12px;padding-left:20px;max-height:180px;overflow:auto;line-height:1.45"><li style="opacity:.6">Tips from your drawing show up here.</li></ol></div>
   <div class="small" style="width:100%;text-align:center;opacity:.5;margin-top:4px">Fonts: Barlow, Barlow Condensed, Archivo Black and Poppins, used under the SIL Open Font License 1.1.</div>
-  <div class="small" id="buildTag" style="width:100%;text-align:center;opacity:.6;margin-top:6px">Reach Lab by RSM · version 7.99.83</div>
+  <div class="small" id="buildTag" style="width:100%;text-align:center;opacity:.6;margin-top:6px">Reach Lab by RSM · version 7.99.84</div>
   <p class="small">Built on published fluid physics (thin-film flow, contact-line pinning, capillary and gravity spreading, drying), worked in real units and checked against real drip footage. Pens are modelled on real ones. Dry times are sped up, and surface values are estimates, not lab measurements.</p>
  </section>
 
@@ -4569,7 +4583,7 @@ function renderMix(){for(const b of document.querySelectorAll('#mxBase .btn'))b.
  $('#mxPotV').textContent=MX.pot+'%';$('#mxBindV').textContent=MX.bind+'%';$('#mxThinV').textContent=MX.thin+'%';
  $('#mxSw').innerHTML=Object.entries(PIGS).map(([id,g])=>`<button class="btn" data-p="${id}" aria-pressed="${MX.pigs.has(id)}" style="display:inline-flex;align-items:center;gap:6px"><i style="width:12px;height:12px;border-radius:50%;background:${g.c};border:1px solid #666;flex:none"></i>${g.n}</button>`).join('');
  const pt=$('#mxPigTxt');if(pt)pt.innerHTML=[...MX.pigs].filter(id=>PIGS[id]).map(id=>'<b>'+PIGS[id].n+':</b> '+PIGS[id].d).join('<br>')||'Tap one or more raw colourants/pigments to mix your colour from scratch.';
- renderAmt();$('#mxOut').innerHTML=mixRead(MX).html}
+ renderAmt();{const _r=mixRead(MX);$('#mxOut').innerHTML=_r.html;mxDotSet(_r)}}
 function renderMine(){const mine=BOTTLES.filter(b=>b.brand==='Brew Lab'||b.brand==='Ink bench'),el=$('#mxMine');if(!el)return;
  el.innerHTML=mine.length?'<span class="lbl">Your inks</span>'+mine.map(b=>`<div class="row" style="align-items:center;justify-content:space-between;gap:10px;margin:0 0 6px"><span style="display:flex;align-items:center;gap:10px;min-width:0"><i style="width:22px;height:22px;border-radius:50%;flex:none;background:${esc(b.colors[0])};border:1px solid #444"></i><span class="small" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(b.name)}</span></span><span style="display:flex;gap:6px">${b.recipe?`<button class="btn" data-edit="${esc(b.id)}">Edit</button>`:''}<button class="btn" data-del="${esc(b.id)}" aria-label="Delete ${esc(b.name)}">Delete</button></span></div>`).join(''):''}
 function delMix(id){const i=BOTTLES.findIndex(b=>b.id===id);if(i<0)return;const n=BOTTLES[i].name;BOTTLES.splice(i,1);try{const mx=JSON.parse(localStorage.getItem('rlMixes')||'[]').filter(m=>m.id!==id);localStorage.setItem('rlMixes',JSON.stringify(mx))}catch(_){}
@@ -4578,6 +4592,7 @@ function openMix(){renderMix();renderMine();openSheet('mixSheet')}
 /* PARTS: how much of each colourant goes in — drives the colour, the stain and the buff, not just which ones are ticked */
 function renderAmt(){const el=$('#mxAmt');if(!el)return;const ids=[...MX.pigs].filter(id=>PIGS[id]);if(ids.length<1){el.innerHTML='';return}const sh=pShares(MX);
  el.innerHTML='<span class="lbl" style="display:block;margin:2px 0 4px">Amounts (parts)</span>'+ids.map(id=>{const g=PIGS[id],v=Math.round((MX.amt[id]||1));return `<div class="amtR"><i style="background:${g.c}"></i><span>${g.n}</span><input type="range" min="1" max="10" step="1" value="${v}" data-amt="${id}" aria-label="${g.n} parts"><b data-amtv="${id}">${v} · ${Math.round((sh[id]||0)*100)}%</b></div>`}).join('')}
+/* the bar that stays on screen shows the colour you are mixing, so you never have to scroll to see what you are making */function mxDotSet(r){try{const d=document.getElementById('mxDot');if(d&&r&&r.mc)d.style.background=r.mc}catch(_){}}
 function amtLabels(){const sh=pShares(MX);for(const b of document.querySelectorAll('#mxAmt [data-amtv]')){const id=b.dataset.amtv;b.textContent=`${Math.round(MX.amt[id]||1)} · ${Math.round((sh[id]||0)*100)}%`}}
 function bottleMix(){const r=mixRead(MX),n=($('#mxName').value||'').trim()||'My mix '+(BOTTLES.filter(b=>b.brand==='Brew Lab'||b.brand==='Ink bench').length+1);
  const _pp=[...MX.pigs].filter(id=>PIGS[id]),_eq=_pp.every(id=>(MX.amt[id]||1)===(MX.amt[_pp[0]]||1)),pList=_pp.map(id=>PIGS[id].n+(!_eq?' ×'+(MX.amt[id]||1):'')).join(' + ')||'clear base';
@@ -4914,7 +4929,7 @@ for(const [id,k] of [['#mxPot','pot'],['#mxBind','bind'],['#mxThin','thin']])$(i
 $('#mxMine').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(b){delMix(b.dataset.del);return}const ed=e.target.closest('[data-edit]');if(ed){const B=BOTTLES.find(x=>x.id===ed.dataset.edit),R=B&&B.recipe;if(!R)return;MX.base=R.base;MX.pot=R.pot;MX.bind=R.bind;MX.thin=R.thin;MX.pigs=new Set(R.pigs);MX.amt=Object.assign({},R.amt||{});MX.add=new Set(R.add);for(const [id,k] of [['#mxPot','pot'],['#mxBind','bind'],['#mxThin','thin']]){const el=$(id);if(el)el.value=MX[k]}const nm=$('#mxName');if(nm)nm.value=B.name;renderMix();toast('Loaded '+B.name+' — change it and bottle it again');try{$('#mixSheet').scrollTo({top:0,behavior:'smooth'})}catch(_){}}});
 $('#mxAdd').addEventListener('click',e=>{const b=e.target.closest('.btn');if(!b)return;const v=b.dataset.v;MX.add.has(v)?MX.add.delete(v):MX.add.add(v);renderMix()});
 $('#mxSw').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;const v=b.dataset.p;if(MX.pigs.has(v)){MX.pigs.delete(v);delete MX.amt[v]}else{MX.pigs.add(v);MX.amt[v]=MX.amt[v]||1}renderMix()});
- $('#mxAmt').addEventListener('input',e=>{const r=e.target.closest('[data-amt]');if(!r)return;MX.amt[r.dataset.amt]=+r.value;amtLabels();$('#mxOut').innerHTML=mixRead(MX).html});
+ $('#mxAmt').addEventListener('input',e=>{const r=e.target.closest('[data-amt]');if(!r)return;MX.amt[r.dataset.amt]=+r.value;amtLabels();{const _r=mixRead(MX);$('#mxOut').innerHTML=_r.html;mxDotSet(_r)}});
 {const C=$('#cal'),D=$('#calDot'),T=$('#calTxt');const spots=[[.3,.42],[.7,.58],[.5,.75]];let k=0,acc=[];
  const show=()=>{const [u,v]=spots[k];D.style.left=(u*innerWidth)+'px';D.style.top=(v*innerHeight)+'px';T.textContent=`Tap the centre of the dot with your finger, the way you'd start a tag (${k+1} of 3)`};
  $('#calBtn').addEventListener('click',()=>{closeSheets();k=0;acc=[];C.hidden=false;show()});
