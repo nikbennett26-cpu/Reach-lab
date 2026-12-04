@@ -338,13 +338,13 @@ function edgeSlide(i,gx,gy,ddx,ddy,ldx,ldy,ty,s,gEff,pin,q){
 /* narrowest strip a bead can gather from, as a share of the film's fingering wavelength (measured against photos of real tags) */
 const SPC_MIN=.35;
 function flowRelease(i,gx,gy,ldx,ldy,ty,s,gEff,pin){
- const rh=rhFor(ty),st=rheoAt(rh,-Math.log(Math.max(.02,fw[i]))*rh.tev,s.wet),hMm=fh[i]*HK,lam=fingerGap(rh,hMm),hMax=Math.max(0,Math.round(lam*MM/C/2)),hMin=Math.min(hMax,Math.max(0,Math.round(lam*SPC_MIN*MM/C/2))),cA=(C/MM)*(C/MM);
+ const rh=rhFor(ty),st=rheoAt(rh,-Math.log(Math.max(.02,fw[i]))*rh.tev,s.wet),hMm=fh[i]*HK,lam=fingerGap(rh,hMm),hMax=Math.max(0,Math.round(lam*MM/C/2)),sqP=fsq?fsq[i]:0,sqT=sqP>1.2?Math.pow(clamp((sqP-1.2)/.3),1.3):0,sqG=1/(1+4*sqT),sqF=1+3*sqT,/* a pencil squeezed past 120% hangs its runs closer: by 150% the narrowest strip is a fifth as wide */hMin=Math.min(hMax,Math.max(0,Math.round(lam*SPC_MIN*sqG*MM/C/2))),cA=(C/MM)*(C/MM);
  /* ADAPTIVE SPACING: the bead gathers from the narrowest strip of edge that makes it heavy enough to slide. Flooded or
     runny ink gets there from a narrow strip (a dense comb of runs); thick or lean paint has to gather from further
     along the edge (sparse runs); if even the widest strip can't, nothing drips yet and the film keeps draining in */
  for(let half=hMin;half<=hMax;half++){
   let V=0;const cells=[];
-  for(let k=-half;k<=half;k++){const x=gx+ldx*k,y=gy+ldy*k;if(x<0||y<0||x>=GW||y>=GH_)continue;const j=y*GW+x,e=fh[j]-pin;if(e>0&&fid[j]===fid[i]){V+=e*HK*cA;cells.push(j)}}
+  for(let k=-half;k<=half;k++){const x=gx+ldx*k,y=gy+ldy*k;if(x<0||y<0||x>=GW||y>=GH_)continue;const j=y*GW+x,e=fh[j]-pin;if(e>0&&fid[j]===fid[i]){V+=e*HK*cA*sqF;cells.push(j)}}
   const take=V>40?40/V:1;V=Math.min(40,V);/* a bigger bead splits as it goes */if(V<.1*VK)continue;/* too little here: gather from further along */const lamU=(2*half+1)*C/MM;let rhR=rh,stR=st,f=0;if(s.wet){const hW=.08*wetF(gx*C+C/2,gy*C+C/2);/* a wet (not streaming) wall holds a thin water film, ~0.05–0.1 mm */if(hW>.02){V+=(hW-.02)*(C/MM)*lamU;f=hW/(hMm+hW);rhR=dilute(rh,f);stR=rheoEv(rhR,0)}}/* a wet wall's water film joins the bead and thins the ink */
   V=Math.min(40,V);const geo=beadGeo(rhR,V,.3,s);if(slideSpeed(rhR,stR,V,geo,gEff,s)<=0)continue;
   _fr={V,cells,lam:lamU,rh:rhR,f,take};return true}
