@@ -300,7 +300,7 @@ body.rlNoPen #status{display:none}
   <span class="lbl sg">App &amp; help</span><div class="row"><button class="btn" id="fsBtn">Full screen</button><button class="btn" id="snd" aria-pressed="true">Sound on</button><button class="btn" id="coachBtn">Quick start</button><button class="btn" id="getAppBtn">Get the app</button><button class="btn" id="dlApp" hidden>Download app (HTML)</button></div>
   <div id="tipsBox"><div class="row" style="justify-content:space-between;align-items:center"><span class="lbl">Tips <span style="opacity:.6;text-transform:none">· red dot = new</span></span><button class="btn" id="tipsClear">Clear</button></div><ol id="tipsList" class="small" style="margin:0 0 12px;padding-left:20px;max-height:180px;overflow:auto;line-height:1.45"><li style="opacity:.6">Tips from your drawing show up here.</li></ol></div>
   <div class="small" style="width:100%;text-align:center;opacity:.5;margin-top:4px">Fonts: Barlow, Barlow Condensed, Archivo Black and Poppins, used under the SIL Open Font License 1.1.</div>
-  <div class="small" id="buildTag" style="width:100%;text-align:center;opacity:.6;margin-top:6px">Reach Lab by RSM · version 7.99.97</div>
+  <div class="small" id="buildTag" style="width:100%;text-align:center;opacity:.6;margin-top:6px">Reach Lab by RSM · version 7.99.98</div>
   <p class="small">Built on published fluid physics (thin-film flow, contact-line pinning, capillary and gravity spreading, drying), worked in real units and checked against real drip footage. Pens are modelled on real ones. Dry times are sped up, and surface values are estimates, not lab measurements.</p>
  </section>
 
@@ -630,15 +630,15 @@ const save=()=>{try{localStorage.setItem('mtb',JSON.stringify({wet:[...wetSet],p
 /* RESIZE: switching apps, the app switcher, bars showing/hiding and rotation all resize the page. Nothing is touched
    while the page is hidden or mid-transition; a real resize carries EVERYTHING on the wall across — the ink, buff
    smudges and washes, the stored ghost, and the maps that say where ink is (so a later buff still finds the tag) */
-let rotS=1,rotMin0=0;let layT=0,layPend=false,layForce=false;function layout(f){if(f)layForce=true;if(!W)return doLayout();if(document.hidden){layPend=true;return}clearTimeout(layT);layT=setTimeout(doLayout,280)}
+let rotS=1,rotMin0=0;let layT=0,layPend=false;function layout(){if(!W)return doLayout();if(document.hidden){layPend=true;return}clearTimeout(layT);layT=setTimeout(doLayout,280)}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&layPend){layPend=false;layout()}});
 function doLayout(){
  cvR=null;const r=(cv.parentElement||cv).getBoundingClientRect();const w=Math.round(r.width),h=Math.round(r.height);if(w<10||h<10)return;
  /* the viewer's own bars/banners coming and going only nudge the height: keep the wall exactly as it is (pin the canvas
     to its size) rather than rebuilding it — rebuilding is only for a real change (rotation, new window width) */
- const _lf=layForce;layForce=false;if(!_lf&&W&&w===W&&Math.abs(h-H)<H*.22){if(h!==H){cv.style.height=H+'px';cv.style.bottom='auto'}else{cv.style.height='';cv.style.bottom=''}cvR=null;return}
+ if(W&&w===W&&Math.abs(h-H)<H*.22){if(h!==H){cv.style.height=H+'px';cv.style.bottom='auto'}else{cv.style.height='';cv.style.bottom=''}cvR=null;return}
  cv.style.height='';cv.style.bottom='';
- const keep=!_lf&&W&&(w===W&&h===H);if(keep)return;if(down)resetPointerState();
+ const keep=W&&(w===W&&h===H);if(keep)return;if(down)resetPointerState();
  /* an aged wall is rebuilt from its un-aged state, then aged again at the same setting — otherwise the whole-wall wear gets carried over as a box */
  const aged=typeof ageSnap!=='undefined'&&!!ageSnap;if(aged)ageDrop();/* an aged wall's whole-surface wear isn't carried as a box: only the (aged) paint moves across */
  try{flushBleed(true)}catch(_){}
@@ -3980,7 +3980,7 @@ function drawLiveDrips(x){
    const gxL=W*(.50+tx*.82),gyL=H*(.36+ty*.72),dxL=(bx-gxL)/Math.max(1,W*.275),dyL=(by-gyL)/Math.max(1,H*.198),d2L=dxL*dxL+dyL*dyL;
    const fallL=d2L<2.6?Math.exp(-d2L*1.1):0;
    let lxL=-tx*1.35+.12,lyL=-ty*1.35-.42,lzL=1.0;const lML=Math.hypot(lxL,lyL,lzL)||1;lxL/=lML;lyL/=lML;lzL/=lML;
-   const lAng=Math.atan2(lyL,lxL),fRim=clamp((.24+.76*fallL)*(d.thick?.85:.68),0,.95);
+   const lAng=Math.atan2(lyL,lxL),fRim=clamp((.24+.76*fallL)*(d.thick?.85:.68)*clamp(1.1-lv*1.3,.25,1)/* bright neon paint: a full-strength white glint makes the bead glow far brighter than the ink */,0,.95);
    x.globalCompositeOperation='screen';
    /* Grazing Schlick Fresnel rim wrapping the light-facing curved edge of the teardrop meniscus */
    x.globalAlpha=fRim*.48;x.strokeStyle='rgba(245,250,255,1)';x.lineWidth=Math.max(.55,rb*.22);x.lineCap='round';
@@ -4755,7 +4755,8 @@ function renderReact(){const list=bands.map(b=>b.s),ink=INK[pen.ink],pr=pen.prop
  $('#react').innerHTML=`<h2>How this brew reacts</h2><p class="lbl">${penNm(pen)} on ${cur.name.toLowerCase()}</p><table><thead><tr><th>Surface</th><th>Shows</th><th>Holds dry</th><th>Bleed</th><th>Skips</th><th class="num">Dry*</th></tr></thead><tbody>${rows}</tbody></table><p class="lbl">*Simulated touch-dry time (scaled by your base, additives &amp; weather).</p><ul class="notes">${nt.map(t=>`<li>${t}</li>`).join('')}</ul>`}
 
 $('#rack').addEventListener('click',e=>{const b=e.target.closest('.pen');if(!b)return;if(b.dataset.id===pen.id){shake();return}{const _p=PENS.find(p=>p.id===b.dataset.id);if(_p&&penLocked(_p)){showPay('Unlock to use every pen. The 8 mm marker and 5 mm squeezer are free.');return}}pen=PENS.find(p=>p.id===b.dataset.id);color=pen.colors[0];renderRack();renderColors();renderReact();renderTop();save();if((pen.empty||pen.fillReq)&&(!pen.fill||pen.life<=0)){showRefills(`${pen.brand} ${penNm(pen)} is empty — pick an ink to fill it`);return}closeSheets();toast(`${pen.brand} ${penNm(pen)}`+(pen.shake&&pen.mix<.6?' — shake it first':''))});
-const fsOn=on=>{document.body.classList.toggle('fs',on);try{layout(1)}catch(_){}const el=document.documentElement;try{if(on&&!document.fullscreenElement&&el.requestFullscreen)el.requestFullscreen({navigationUI:'hide'}).catch(()=>{});else if(!on&&document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(_){}if(on)(()=>{try{if(localStorage.getItem('rlFsTip'))return;localStorage.setItem('rlFsTip','1')}catch(_){}toast('Full screen — tap the corner button to bring the tools back')})()/* said once, the first time only */};
+/* full screen hides the tool bar: move the ledge down to the bottom edge. Only the wall's backdrop is redrawn, never the painted work (a full re-layout rebuilds and loses it) */function fsLedge(){try{if(ldgDrawn==null)ldgDrawn=Math.max(0,ledgeSpan().y0-4);measureLdg();refreshLedge();dirty=true}catch(_){}}
+const fsOn=on=>{document.body.classList.toggle('fs',on);fsLedge();const el=document.documentElement;try{if(on&&!document.fullscreenElement&&el.requestFullscreen)el.requestFullscreen({navigationUI:'hide'}).catch(()=>{});else if(!on&&document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(_){}if(on)(()=>{try{if(localStorage.getItem('rlFsTip'))return;localStorage.setItem('rlFsTip','1')}catch(_){}toast('Full screen — tap the corner button to bring the tools back')})()/* said once, the first time only */};
 $('#fsBtn').addEventListener('click',()=>{closeSheets();fsOn(true)});$('#fsTop').addEventListener('click',()=>fsOn(true));const fsToolsOff=()=>{document.body.classList.remove('fs-tools');const b=$('#fsTools');clearTimeout(b._t);b.dataset.arm='';b.classList.remove('arm');b.textContent='Wipe';document.body.style.removeProperty('--fstB')};
 /* full screen keeps one tool: a quick wipe. First tap arms it, a second tap within 2.5 s wipes (wiping can't be undone) */
 $('#fsTools').addEventListener('click',e=>{e.stopPropagation();const b=e.currentTarget;
@@ -4763,7 +4764,7 @@ $('#fsTools').addEventListener('click',e=>{e.stopPropagation();const b=e.current
  b.dataset.arm='1';b.classList.add('arm');b.textContent='Tap again to wipe';b._t=setTimeout(()=>{b.dataset.arm='';b.classList.remove('arm');b.textContent='Wipe'},2500)});
 $('#fsExit').addEventListener('click',()=>{fsToolsOff();fsOn(false)});
 cv.addEventListener('pointerdown',()=>{if(document.body.classList.contains('fs-tools'))fsToolsOff()},true);
-document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&document.body.classList.contains('fs')){document.body.classList.remove('fs');fsToolsOff();try{layout(1)}catch(_){}}});
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&document.body.classList.contains('fs')){document.body.classList.remove('fs');fsToolsOff();fsLedge();}});
 $('#dryNow').addEventListener('click',()=>{closeSheets();dryNow()});
 (async()=>{for(let i=0;i<40&&dlNS===null;i++)await new Promise(r=>setTimeout(r,250));if(dlNS&&!document.documentElement.classList.contains('inapp')&&!(typeof isStandalone==='function'&&isStandalone()))$('#dlApp').hidden=false})();
 $('#dlApp').addEventListener('click',async()=>{if(!dlNS)return;let html=null;try{const r=await fetch(location.href,{cache:'no-store'});const t=await r.text();if(/^\s*<!DOCTYPE html>/i.test(t)&&t.includes('Reach Lab'))html=t}catch(_){}
