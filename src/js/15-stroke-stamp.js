@@ -432,6 +432,20 @@ function passDrips(rh,st,r,G,L){if(!lyG||!stroke||!stroke.pts)return;const P=str
  const sp=Math.max(r*2.6,6*MM),used=[],LOAD=pen.squeeze?Math.max(stroke.lv||0,pen.sat||0):1,V=clamp(4+5*LOAD,3,16);
  for(const k of idx){if(used.length>=passes)break;const x=P[2*k],y=P[2*k+1];if(used.some(u=>Math.hypot(u[0]-x,u[1]-y)<sp))continue;used.push([x,y]);/* a run already hanging from an earlier pass here counts towards the total */if(drips.some(d=>!d.done&&!d.soft&&!d.wash&&!d.et&&Math.abs((d.sx??d.x)-x)<sp&&Math.abs((d.y0s??d.y)-y)<sp*1.5))continue;
   const e=tipEdge(x,y,x,y,0);drip(e[0],e[1],V*(.8+Math.random()*.4)/VK,{ty:pen.ink,col:curCol(),r:.6,delay:500+Math.random()*1500,src:1,w:r,st0:stroke.dryT0||performance.now()})}}
+/* TOOTH & EDGE: a real line is never a clean vector shape. Paint can't fill every pit of the wall, so its edge breaks up where the grain is
+   coarse, and it wicks out a little into hollows. Rough walls let more of the wall show through the ink; smooth walls barely change. The
+   edge is the part that changes most, so the outline loses its even, computer-drawn look. */
+function toothEdge(){const ink=stroke&&stroke.ink,s=stroke&&stroke.s;if(demo||!stroke||!ink||!s||ink.chrome||ink.etch||ink.solid||pen.multi||pen.fb2||pen.dauber)return;
+ const P=dpr,pad=4,X=Math.max(0,Math.floor((stroke.x0-pad)*P)),Y=Math.max(0,Math.floor((stroke.y0-pad)*P)),w=Math.min(stk.c.width-X,Math.ceil((stroke.x1-stroke.x0+2*pad)*P)),h=Math.min(stk.c.height-Y,Math.ceil((stroke.y1-stroke.y0+2*pad)*P));if(w<4||h<4||w*h>6e6)return;
+ let S,B;try{S=stk.x.getImageData(X,Y,w,h);const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');try{x.filter=`blur(${(1.1*P).toFixed(2)}px)`}catch(_){}x.drawImage(stk.c,X,Y,w,h,0,0,w,h);B=x.getImageData(0,0,w,h).data;freeC(c)}catch(_){return}
+ const d=S.data,rg=clamp(s.rough||0),tooth=.05+.22*rg,wick=.35+.5*rg,col=hex(curCol()),g=Math.max(1,Math.round(P)),g2=Math.max(3,Math.round(3.2*P));
+ const hs=(i,j)=>{let n=(i*374761393+j*668265263)>>>0;n=Math.imul(n^(n>>>13),1274126177)>>>0;return((n^(n>>>16))>>>0)/4294967296};
+ const vn=(x,y)=>{const xi=Math.floor(x),yi=Math.floor(y),fx=sm(x-xi),fy=sm(y-yi),a=hs(xi+9001,yi),b=hs(xi+9002,yi),c=hs(xi+9001,yi+1),e=hs(xi+9002,yi+1);return a+(b-a)*fx+(c-a)*fy+(a-b-c+e)*fx*fy};
+ for(let j=0;j<h;j++)for(let i=0;i<w;i++){const k=(j*w+i)*4,a=d[k+3],b=B[k+3]/255;if(a<=0&&b<.05)continue;
+  const gx=X+i,gy=Y+j,nz=.55*hs(gx/g|0,gy/g|0)+.45*vn(gx/g2,gy/g2),e=Math.max(0,Math.min(1,(1-b)/.6));
+  if(a>0){const loss=Math.min(.85,(tooth+.6*e)*nz*1.6);d[k+3]=Math.round(a*(1-loss))}
+  else if(nz>.6){const f=Math.min(.7,b*1.5*(nz-.6)/.4*wick);if(f>.04){d[k]=col[0];d[k+1]=col[1];d[k+2]=col[2];d[k+3]=Math.round(255*f)}}}
+ stk.x.putImageData(S,X,Y)}
 /* OVERLAP: paint that isn't fully opaque lets the layer underneath count — where a new stroke crosses paint already
    on the wall the two films stack, so the crossing comes out a little darker (more so the more see-through the paint) */
 /* GLOW FIX: where a new dye line crosses an older one, the older line's rim / bevel / shadow shading and the new line's own edge shading
@@ -456,7 +470,7 @@ function overlapDark(){const ink=INK[pen.ink];if(demo||!stroke||!DYEINK[pen.ink]
  x.drawImage(stk.c,X,Y,w,h,0,0,w,h);x.globalCompositeOperation='source-in';x.fillStyle=mixHex(curCol(),'#000000',.45);x.fillRect(0,0,w,h);x.globalCompositeOperation='destination-in';x.imageSmoothingEnabled=true;
  /* crossing ink that's still wet: the double-up darkening feathers out into the wet line instead of showing as a hard-edged box */
  let wetX=false;if(wgOn){const gx0=Math.max(0,Math.floor(x0/C)),gx1=Math.min(GW-1,Math.floor(x1/C)),gy0=Math.max(0,Math.floor(y0/C)),gy1=Math.min(GH_-1,Math.floor(y1/C));for(let gy=gy0;gy<=gy1&&!wetX;gy++)for(let gx=gx0;gx<=gx1;gx++)if(wg[gy*GW+gx]>.05){wetX=true;break}}
- try{x.filter=`blur(${((wetX?4.2:1.6)*P).toFixed(1)}px)`}catch(_){}x.drawImage(m,0,0,mw,mh,0,0,mw*2*P,mh*2*P);x.filter='none';freeC(m);
+ try{x.filter=`blur(${((wetX?4.2:2.6)*P).toFixed(1)}px)`}catch(_){}x.drawImage(m,0,0,mw,mh,0,0,mw*2*P,mh*2*P);x.filter='none';freeC(m);
  return {c,x:X,y:Y,t0:performance.now()+60,dur:500,a:wetX?k*.65:k}}
 /* FADEBOMB two-tone: the metallic flake stays in the stroke as sparkly grain, the coloured dye wicks out to the edge
    as a thin outline (and shows most where the film is thinnest) */
@@ -615,7 +629,7 @@ function endBody(){if(!stroke)return;landPulse(stroke);landRun(stroke);lastUpT=p
  /* correction-fluid pens round off every lift-off into a small teardrop blob instead of a blunt cut tip */
  else if(pen.ink==='fluid'&&!demo&&tool==='draw'&&last)blob(last.x,last.y,R()*.95,stroke.s)
  /* Nib lift-off contact spike: breaking contact leaves a small meniscus bead that feeds drips at stroke ends */
- if(!demo&&upright&&tool==='draw'&&last&&flowable()&&(stroke.n||0)>2){const _fE=flowNow(null);if(_fE>.35)flowDeposit(last.x,last.y,.06,_fE*1.08,stroke.s,.20)}}try{cornerWeb()}catch(_){}sputterCut();if(stroke.hq&&stroke.hq.length)liftHalo(stroke.hq,stroke.s);clearSM();repelSkips();{const o=overlapDark();if(o)bleedL.push(o)}markLetters();wipeRunsUnder();if(stroke.pq&&stroke.pq.length)pickQ.push(...stroke.pq);lForce=true;g3Dirty=true;slForce=true;if(slFixTouched)slFixDirty=true;if(!demo)glossAdd();flushStreaks(null,true);flickTail();const ink=stroke.ink,s=stroke.s,bx=baked.x;
+ if(!demo&&upright&&tool==='draw'&&last&&flowable()&&(stroke.n||0)>2){const _fE=flowNow(null);if(_fE>.35)flowDeposit(last.x,last.y,.06,_fE*1.08,stroke.s,.20)}}try{cornerWeb()}catch(_){}sputterCut();if(stroke.hq&&stroke.hq.length)liftHalo(stroke.hq,stroke.s);clearSM();repelSkips();try{toothEdge()}catch(_){}{const o=overlapDark();if(o)bleedL.push(o)}markLetters();wipeRunsUnder();if(stroke.pq&&stroke.pq.length)pickQ.push(...stroke.pq);lForce=true;g3Dirty=true;slForce=true;if(slFixTouched)slFixDirty=true;if(!demo)glossAdd();flushStreaks(null,true);flickTail();const ink=stroke.ink,s=stroke.s,bx=baked.x;
  if(s.wet&&!demo){}else if(stroke.wp&&stroke.wp.length&&!['water','alcohol','flow'].includes(pen.ink)){for(const p of stroke.wp)if(Math.random()<.34*ink.run*bindDripK())drip(p.x+(Math.random()-.5)*R(),p.y+R()*.42,.25+Math.random()*Math.random()*1.4,{ty:pen.ink,col:curCol(),r:Math.max(.9,Math.min(3.6,R()*(.06+Math.random()*.16))),delay:Math.random()*900})}
  else if(stroke.wp&&stroke.wp.length&&blooms.length<900){if(s.absorb<.4)for(const p of stroke.wp)for(let j=0;j<2;j++)if(Math.random()<.5*(ink.run||.8)*bindDripK())drip(p.x+(Math.random()-.5)*R()*1.6,p.y+R()*(Math.random()*.5),.3+Math.random()*Math.random()*1.6,{ty:pen.ink,col:curCol(),r:Math.max(.5,Math.min(1.4,R()*(.025+Math.random()*.06))),al:.5+Math.random()*.3,delay:200+Math.random()*1500});const now=performance.now(),r=R();stroke.wp.forEach((p,i)=>blooms.push({x:p.x,y:p.y,r,t0:now+i*9,life:2400+Math.random()*1200,col:color,ty:pen.ink,next:0,dripped:0}))}
  if(!demo&&!s.wet&&pen.life>.1)thickLook(lowCol(s));if(!demo)settle(lowCol(s),s);if(!demo&&s.wet&&!dyeSplit(s,curCol()))wetWash(s,ink,curCol());if(!demo){stainDry();organicBloom(s,curCol())}if(!demo&&pen.dauber&&s.absorb<.4&&!s.wet){const P=stroke.pts||[],L=clamp(pen.life*1.2);for(let i=0;i<P.length;i+=2)if(Math.random()<.18*L)drip(P[i]+(Math.random()-.5)*R()*1.7,P[i+1]+R()*(.25+Math.random()*.25),.35+Math.random()*Math.random()*1.5*L,{ty:pen.ink,col:curCol(),r:.7+Math.random()*1.3,delay:400+Math.random()*2600})}coffeeRing(s);flushSputter(s);if(stroke.settleL){bleedL.push(stroke.settleL);stroke.settleL=null}fadeLook();fullDrips(ink,s);queueBleed();const isPaint=!DYEINK[pen.ink]&&!ink.chrome&&!ink.etch&&ink.comp!=='multiply';
