@@ -15,8 +15,8 @@ function brewRestore(txt){let o;try{o=JSON.parse(txt)}catch(_){toast('That file 
  const L=Array.isArray(o)?o:(o&&Array.isArray(o.brews)?o.brews:null);if(!L){toast('That file isn\'t a Reach Lab backup');return}
  let mx=[];try{mx=JSON.parse(localStorage.getItem('rlMixes')||'[]')}catch(_){}let added=0;
  for(const b0 of L){const b=cleanBrew(b0);if(!b)continue;if(mx.some(m=>m.id===b.id)||BOTTLES.some(q=>q.id===b.id))continue;if(mx.length>=20)break;mx.push(b);BOTTLES.unshift(b);added++}
- try{localStorage.setItem('rlMixes',JSON.stringify(mx))}catch(_){}try{mixMigrate()}catch(_){}try{renderMine();renderFill();renderCSheet()}catch(_){}
- toast(added?`${added} brew${added>1?'s':''} loaded`:'Those brews are already here')}
+ let saved=true;try{localStorage.setItem('rlMixes',JSON.stringify(mx))}catch(_){saved=false}try{mixMigrate()}catch(_){}try{renderMine();renderFill();renderCSheet()}catch(_){}
+ if(added&&!saved){toast('Brews loaded, but there was no room to keep them after a restart');return}toast(added?`${added} brew${added>1?'s':''} loaded`:'Those brews are already here')}
 (()=>{const q=id=>document.getElementById(id);
  q('brewSave')&&q('brewSave').addEventListener('click',async()=>{const n=(()=>{try{return JSON.parse(localStorage.getItem('rlMixes')||'[]').length}catch(_){return 0}})();if(!n){toast('No brews to back up yet');return}
   const d=new Date(),stamp=d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0');await saveOrShareBlob(brewBackupBlob(),`reachlab-brews-${stamp}.json`,false)});

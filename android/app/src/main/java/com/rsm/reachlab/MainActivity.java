@@ -23,6 +23,7 @@ import androidx.webkit.WebViewAssetLoader;
 public class MainActivity extends Activity {
     private WebView web;
     private ValueCallback<Uri[]> fileCb;
+    private static long lastGone = -100000;
     private static final int PICK = 0x52;
     private SaveBridge bridge;
 
@@ -60,7 +61,11 @@ public class MainActivity extends Activity {
             // the page's renderer was killed (usually low memory, e.g. rotating a heavy wall): rebuild instead of closing the app
             @Override
             public boolean onRenderProcessGone(WebView v, android.webkit.RenderProcessGoneDetail d) {
-                try { recreate(); } catch (Exception ignored) {}
+                // rebuild once; if the renderer dies again within 20 s a rebuild would just loop, so close instead
+                long now = android.os.SystemClock.elapsedRealtime();
+                boolean loop = now - lastGone < 20000;
+                lastGone = now;
+                try { if (loop) finish(); else recreate(); } catch (Exception ignored) {}
                 return true;
             }
             @Override
@@ -121,6 +126,17 @@ public class MainActivity extends Activity {
     @Override protected void onActivityResult(int req, int res, Intent data) {
         super.onActivityResult(req, res, data);
         if (req == PICK && fileCb != null) { fileCb.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(res, data)); fileCb = null; }
+    }
+    @Override protected void onDestroy() {
+        if (fileCb != null) { try { fileCb.onReceiveValue(null); } catch (Exception ignored) {} fileCb = null; }
+        try {
+            if (web != null) {
+                android.view.ViewParent p = web.getParent();
+                if (p instanceof android.view.ViewGroup) ((android.view.ViewGroup) p).removeView(web);
+                web.destroy();
+            }
+        } catch (Exception ignored) {}
+        super.onDestroy();
     }
     @Override protected void onPause() { super.onPause(); web.onPause(); }
     @Override protected void onResume() { super.onResume(); web.onResume(); }

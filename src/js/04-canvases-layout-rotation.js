@@ -120,10 +120,13 @@ function doLayout(){
     if(d.lx!==undefined){d.lx=dx0+d.lx*sc;d.ly=dy0+d.ly*sc}
     if(d.alx!==undefined){d.alx=dx0+d.alx*sc;d.aly=dy0+d.aly*sc}
     if(d.sy!==undefined)d.sy=dy0+d.sy*sc;
+    /* the run's exit point, haze origin and film-grid cell are positions too: left alone, a turn made a mid-flight run think it had travelled a screen's width (or none) */
+    if(d.ex!=null){d.ex=dx0+d.ex*sc;d.ey=dy0+d.ey*sc}if(d.xx!==undefined){d.xx=dx0+d.xx*sc;d.xy=dy0+d.xy*sc}if(d.hz)d.hz=[dx0+d.hz[0]*sc,dy0+d.hz[1]*sc];if(d.y0s!==undefined)d.y0s=dy0+d.y0s*sc;d.srcCell=-1;
     d.onStep=0;
    }
   }
   if(typeof wetQ!=='undefined'&&wetQ.length){for(const q of wetQ){q.x=dx0+q.x*sc;q.y=dy0+q.y*sc}}
+  try{ledFeed.length=0;spills.length=0;blooms.length=0}catch(_){}
   if(typeof falls!=='undefined')falls.length=0;/* drops already falling clear of the wall don't survive the turn */
   try{chanClear()}catch(_){}
   if(typeof ewRuns!=='undefined'&&ewRuns.length){for(const e of ewRuns){if(e.x!==undefined){e.x=dx0+e.x*sc;e.y=dy0+e.y*sc}}}

@@ -18,7 +18,7 @@ function drawLiveDrips(x){
   const bx=d.lx+gx*rb*.34,by=d.ly+gy*rb*.34;
   const nx=-gy,ny=gx,lv=lum(hex(col));
   /* 1. Soft contact shadow under the swollen liquid head */
-  x.globalAlpha=.24;x.fillStyle='#080a0e';
+  x.globalCompositeOperation='source-over';x.globalAlpha=.24;x.fillStyle='#080a0e';
   x.beginPath();x.ellipse(bx+1.1+tx*1.2,by+1.5+ty*1.2,rb*1.04,rb*1.32,an-Math.PI/2,0,TAU);x.fill();
   /* 2. Plump gravity-elongated liquid teardrop meniscus */
   const liveMul=d.ink&&d.ink.comp==='multiply';  x.globalCompositeOperation=liveMul?'multiply':'source-over';  x.globalAlpha=d.ink?Math.min(1,d.ink.opacity+.04):1;x.fillStyle=col;

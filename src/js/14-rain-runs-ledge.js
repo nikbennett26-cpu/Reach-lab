@@ -65,7 +65,8 @@ function drawFalls(x){if(!falls.length&&!spills.length)return;x.save();x.setTran
 const RCH=new Map();let rchN=0,rchId=0;
 /* each track point remembers when it was laid and how long that ink stays wet: a run is only drawn into a track that is still wet
    (a dried run is just a ridge), and the wetter the track the harder it pulls, the faster it slides and the fatter the run gets */
-function chanAdd(x,y,id,life){if(rchN>24000)return;const b=Math.floor(y/8);let a=RCH.get(b);if(!a)RCH.set(b,a=[]);const l=a[a.length-1];if(l&&l[1]===id&&Math.abs(l[0]-x)<1){l[2]=performance.now();return}a.push([x,id,performance.now(),life||9000]);rchN++}
+let _chP=0;function chanPrune(){const now=performance.now();_chP=now;for(const [b,a] of RCH){const k=a.filter(e=>now-(e[2]||0)<(e[3]||9000));rchN-=a.length-k.length;if(k.length)RCH.set(b,k);else RCH.delete(b)}}
+function chanAdd(x,y,id,life){if(rchN>24000){if(performance.now()-_chP>1500)chanPrune();if(rchN>24000)return}const b=Math.floor(y/8);let a=RCH.get(b);if(!a)RCH.set(b,a=[]);const l=a[a.length-1];if(l&&l[1]===id&&Math.abs(l[0]-x)<1){l[2]=performance.now();return}a.push([x,id,performance.now(),life||9000]);rchN++}
 /* RAISED BEAD: a bulb or bead of ink stands up off the wall, so it catches the light on its upper side and shades on its lower
    side, unlike the flat run beside it. Glossy inks get a crisp glint, matte ones only the shading. */
 function beadLight(ctx,x,y,r,fs,d,an){if(r<1.2||typeof fs!=='string'||fs[0]!=='#'||DYEINK[d.ty]||d.wash)return;const lv=lum(hex(fs)),sh=SHEEN[d.ty]??.4;ctx.save();ctx.lineCap='round';
@@ -123,7 +124,7 @@ function trailFilm(rh,st,u,geo){const Ca=st.mu*(u/1000)/rh.gam;return Math.min(g
    λ-wide strip into a bead, and the bead only lets go once its weight beats the pinning at its edge (same balance as a run).
    The wait before it lets go is the time the film takes to drain across the stroke: t ≈ 3μ·w / (ρ·g·h²). */
 const HK=.3;/* mm of film per unit of the flow model's film height (pinned film FPIN ≈ 0.1 mm) */
-const _rhC={};function rhFor(ty){const rec=(pen&&ty===pen.ink)?penRecipe():null,k=ty+'|'+(rec?pen.fill:'');return _rhC[k]||(_rhC[k]=rheoFor(ty,(pen&&ty===pen.ink)?pen.props:null,rec))}
+const _rhC={};function rhFor(ty){const rec=(pen&&ty===pen.ink)?penRecipe():null,k=ty+'|'+(rec?pen.fill+'|'+(rec.pot||0)+'|'+(rec.bind||0)+'|'+(rec.thin||0):'')+((pen&&ty===pen.ink&&pen.props)?'|'+(pen.props.tauMul||0)+'|'+(pen.props.bleedAdd||0)+'|'+(pen.props.viscMul||0):'');return _rhC[k]||(_rhC[k]=rheoFor(ty,(pen&&ty===pen.ink)?pen.props:null,rec))}
 function fingerGap(rh,hMm){const lc=Math.sqrt(rh.gam/(rh.rho*9.81))*1000;return 14*Math.cbrt(Math.max(.005,hMm)*lc*lc)}/* mm */
 function drainMs(rh,st,wMm,hMm){const h=Math.max(1e-6,hMm*1e-3);return clamp(3*st.mu*(wMm*1e-3)/(rh.rho*9.81*h*h)*1000,60,60000)}
 let _fr=null;

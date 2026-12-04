@@ -13,12 +13,12 @@ function blurDraw(dx,src,r,w,h){ if(canFilter===null){try{const c=document.creat
  if(canFilter){dx.filter=`blur(${r.toFixed(1)}px)`;dx.drawImage(src,0,0,w,h);dx.filter='none';return}
  const f=Math.max(1,r/1.4),sw=Math.max(1,Math.round(w/f)),sh=Math.max(1,Math.round(h/f)),t=tcan(Math.max(sw,sh),'bl');t.x.imageSmoothingEnabled=true;t.x.drawImage(src,0,0,w,h,0,0,sw,sh);dx.imageSmoothingEnabled=true;dx.drawImage(t.c,0,0,sw,sh,0,0,w,h)}
 function addSpread(src,x,y,w,h,ty,s,mass){const D=(SPD[ty]||10)*(.45+s.absorb*1.1),vis=SVIS[ty]||.5,T=Math.min(5,1.4+TAUS[ty]*.9)*(s.absorb>.3?.8:1.2);
- if(D<1.5)return;const c=document.createElement('canvas');c.width=w;c.height=h;const o=document.createElement('canvas');o.width=w;o.height=h;
- spreads.push({src,c,x,y,w,h,ty,s,D,T,g:(1-s.absorb)*(1-vis)*22,mass:mass*(1-vis*.6),t0:performance.now(),lr:0,ld:0,ox:Math.random()*128,oy:Math.random()*128,o})}
+ if(D<1.5)return null;const c=document.createElement('canvas');c.width=w;c.height=h;const o=document.createElement('canvas');o.width=w;o.height=h;
+ const sp={src,c,x,y,w,h,ty,s,D,T,g:(1-s.absorb)*(1-vis)*22,mass:mass*(1-vis*.6),t0:performance.now(),lr:0,ld:0,ox:Math.random()*128,oy:Math.random()*128,o};spreads.push(sp);return sp}
 
 function spreadFromWall(){const s=bands[0].s;for(const k in WET){if(!WET[k].active||!SPD[k])continue;const sc=.5,w=Math.ceil(W*sc),h=Math.ceil(H*sc),c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');
   x.drawImage(baked.c,0,0,w,h);x.globalCompositeOperation='destination-in';x.drawImage(WET[k].c,0,0,w,h);x.drawImage(idm.c,0,0,w,h);
-  const sp=(addSpread(c,0,0,w,h,k,s,.28),spreads[spreads.length-1]);if(sp){sp.sc=sc;sp.D*=.6}}}
+  const sp=addSpread(c,0,0,w,h,k,s,.28);if(sp){sp.sc=sc;sp.D*=.6}else freeC(c)}}
 function runSpreads(now){if(!spreads.length)return;const bx=baked.x;
  for(let i=spreads.length-1;i>=0;i--){const p=spreads[i],t=(now-p.t0)/1000,sc=p.sc||1;
   if(t>p.T){tideLine(p);spreads.splice(i,1);freeC(p.c);freeC(p.o);if(p.src!==p.c)freeC(p.src);continue}
