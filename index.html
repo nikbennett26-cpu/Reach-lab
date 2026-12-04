@@ -255,6 +255,28 @@ body.fs #fsMix.on{display:block}body.fs.drawing #fsMix{opacity:.85}
 #fsStrip .k,#fsMix .k{width:22px;height:22px;margin-left:-11px}
 .meter{height:4px}.sbar[data-bar="flow"] .meter,.sbar[data-bar="mix"] .meter{height:5px}
 .sbar[data-bar="flow"] .meter i::after,.sbar[data-bar="mix"] .meter i::after{right:-6px;width:11px;height:11px;box-shadow:0 1px 3px rgba(0,0,0,.55),0 0 0 1px rgba(0,0,0,.12)}
+/* premium finish for the sheets: glass panel, smooth rise, roomier cards, switch-style toggles, matching sliders */
+.sheet{background:rgba(17,17,19,.9);-webkit-backdrop-filter:blur(26px) saturate(150%);backdrop-filter:blur(26px) saturate(150%);border:1px solid rgba(255,255,255,.09);border-bottom:0;border-radius:26px 26px 0 0;box-shadow:0 -14px 50px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.08);transition:transform .42s cubic-bezier(.22,1,.36,1);max-height:86dvh;padding-top:12px;-webkit-overflow-scrolling:touch}
+.grab{width:44px;height:5px;border-radius:3px;background:rgba(255,255,255,.22);margin:0 auto 14px}
+.sheet h2{font-size:26px;letter-spacing:.02em;margin:2px 0 12px}
+.btn{border-radius:13px;background:linear-gradient(rgba(255,255,255,.06),rgba(255,255,255,.02)),var(--p2);box-shadow:inset 0 1px 0 rgba(255,255,255,.06);transition:transform .16s cubic-bezier(.2,.8,.2,1),background .2s,border-color .2s}.btn:active{transform:scale(.96)}
+.btn.pri{background:linear-gradient(#ff5233,#ff3d1f);box-shadow:0 6px 18px rgba(255,61,31,.35),inset 0 1px 0 rgba(255,255,255,.25)}
+.btn[aria-pressed]::before{width:22px;height:13px;border-radius:7px;background:radial-gradient(circle at 6.5px 50%,#fff 4.8px,transparent 5.3px),#3a3a3e;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);transition:background .18s}
+.btn[aria-pressed=true]::before{background:radial-gradient(circle at 15.5px 50%,#fff 4.8px,transparent 5.3px),#34d26a;box-shadow:0 0 8px rgba(52,210,106,.55)}
+.pen{padding:14px;border-radius:16px;gap:3px;background:linear-gradient(rgba(255,255,255,.05),rgba(255,255,255,.015)),var(--p2);box-shadow:inset 0 1px 0 rgba(255,255,255,.06);transition:transform .16s cubic-bezier(.2,.8,.2,1),border-color .2s}.pen:active{transform:scale(.97)}
+.pen svg{height:32px;margin-bottom:8px}.pen b{font-size:18px}.pen span{font-size:14px}
+.pen.locked{opacity:.78}.lockb{top:8px;right:8px;width:24px;height:24px;display:grid;place-items:center;border-radius:50%;background:rgba(0,0,0,.5);font-size:12px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+.sc{border-radius:16px;min-height:62px;padding:7px 12px 7px 7px;background:linear-gradient(rgba(255,255,255,.05),rgba(255,255,255,.015)),var(--p2);box-shadow:inset 0 1px 0 rgba(255,255,255,.06);transition:transform .16s cubic-bezier(.2,.8,.2,1)}.sc:active{transform:scale(.97)}
+.sc canvas{width:50px;height:50px;border-radius:11px;box-shadow:0 2px 8px rgba(0,0,0,.4)}
+input[type=range]{-webkit-appearance:none;appearance:none;height:28px;background:transparent}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:rgba(255,255,255,.16)}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:rgba(255,255,255,.16)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-9px;border-radius:50%;border:0;background:linear-gradient(#fff,#e9e9ec);box-shadow:0 2px 8px rgba(0,0,0,.5),0 0 0 1px rgba(0,0,0,.12)}
+input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;border:0;background:linear-gradient(#fff,#e9e9ec);box-shadow:0 2px 8px rgba(0,0,0,.5)}
+.paylist{list-style:none;margin:8px 0 14px;padding:0;font-size:17px;line-height:1.5}.paylist li{display:flex;gap:10px;align-items:flex-start;margin:0 0 8px}.paylist li::before{content:"✓";flex:none;width:22px;height:22px;display:grid;place-items:center;border-radius:50%;background:rgba(52,210,106,.16);color:#34d26a;font-size:13px;font-weight:700;margin-top:1px}
+#paySheet #payBuy{min-height:56px;border-radius:16px;font-size:18px}
+#moreSheet .btn.pri{background:linear-gradient(rgba(255,255,255,.06),rgba(255,255,255,.02)),var(--p2);box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+#moreSheet .btn.pri.go,#moreSheet .btn.pri:active{background:#10261a;box-shadow:inset 0 0 0 1px #2fd16a}
 </style>
 </head>
 <body>
@@ -367,7 +389,7 @@ body.fs #fsMix.on{display:block}body.fs.drawing #fsMix{opacity:.85}
   <span class="lbl sg">App &amp; help</span><div class="row"><button class="btn" id="fsBtn">Full screen</button><button class="btn" id="snd" aria-pressed="true">Sound on</button><button class="btn" id="coachBtn">Quick start</button><button class="btn" id="getAppBtn">Get the app</button><button class="btn" id="dlApp" hidden>Download app (HTML)</button></div>
   <div id="tipsBox"><div class="row" style="justify-content:space-between;align-items:center"><span class="lbl">Tips <span style="opacity:.6;text-transform:none">· red dot = new</span></span><button class="btn" id="tipsClear">Clear</button></div><ol id="tipsList" class="small" style="margin:0 0 12px;padding-left:20px;max-height:180px;overflow:auto;line-height:1.45"><li style="opacity:.6">Tips from your drawing show up here.</li></ol></div>
   <div class="small" style="width:100%;text-align:center;opacity:.5;margin-top:4px">Fonts: Barlow, Barlow Condensed, Archivo Black and Poppins, used under the SIL Open Font License 1.1.</div>
-  <div class="small" id="buildTag" style="width:100%;text-align:center;opacity:.6;margin-top:6px">Reach Lab by RSM · version 7.99.115</div>
+  <div class="small" id="buildTag" style="width:100%;text-align:center;opacity:.6;margin-top:6px">Reach Lab by RSM · version 7.99.116</div>
   <p class="small">Built on published fluid physics (thin-film flow, contact-line pinning, capillary and gravity spreading, drying), worked in real units and checked against real drip footage. Pens are modelled on real ones. Dry times are sped up, and surface values are estimates, not lab measurements.</p>
  </section>
 
