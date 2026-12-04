@@ -23,11 +23,13 @@ function drawLiveDrips(x){
   /* 2. Plump gravity-elongated liquid teardrop meniscus */
   const liveMul=d.ink&&d.ink.comp==='multiply';  x.globalCompositeOperation=liveMul?'multiply':'source-over';  x.globalAlpha=d.ink?Math.min(1,d.ink.opacity+.04):1;x.fillStyle=col;
   x.beginPath();
-  x.moveTo(d.lx-gx*rb*2.2,d.ly-gy*rb*2.2);
-  x.quadraticCurveTo(d.lx-gx*rb*.3+nx*rb*.98,d.ly-gy*rb*.3+ny*rb*.98,bx,by);
-  x.quadraticCurveTo(d.lx-gx*rb*.3-nx*rb*.98,d.ly-gy*rb*.3-ny*rb*.98,d.lx-gx*rb*2.2,d.ly-gy*rb*2.2);
-  x.fill();
-  x.beginPath();x.ellipse(bx,by,rb,rb*1.28,an-Math.PI/2,0,TAU);x.fill();
+  {const tw=Math.max(.45,Math.min(rb*.92,d.lre)),bx0=d.lx-gx*rb*2.4,by0=d.ly-gy*rb*2.4;/* the neck is as wide as the run behind it and flares into the bead, like a real meniscus: no pointed tail */
+  x.moveTo(bx0+nx*tw,by0+ny*tw);
+  x.quadraticCurveTo(d.lx-gx*rb*.9+nx*tw*1.02,d.ly-gy*rb*.9+ny*tw*1.02,bx+nx*rb*.96,by+ny*rb*.96);
+  x.lineTo(bx-nx*rb*.96,by-ny*rb*.96);
+  x.quadraticCurveTo(d.lx-gx*rb*.9-nx*tw*1.02,d.ly-gy*rb*.9-ny*tw*1.02,bx0-nx*tw,by0-ny*tw);
+  x.closePath();x.fill();}
+  x.beginPath();x.ellipse(bx,by,rb,rb*1.2,an-Math.PI/2,0,TAU);x.fill();
   /* 3. Cool lower-right rim shading so light/white beads read as glossy 3D drops */
   if(lv>.45){
    x.globalAlpha=.18+.14*lv;x.strokeStyle='#1f2636';x.lineWidth=Math.max(.65,rb*.26);

@@ -32,7 +32,7 @@ const DRYFULL=1.55,FULLK=1.65;function flowDeposit(x,y,spd,f,s,dwell,probe){if(!
   /* Wide speed-to-thickness contrast (h ~ Q/v): fast whips stay lean unless heavy over-squeeze (>108%) floods the nozzle */
   sqFlood=pen.squeeze?clamp(((pen.sat??0)-1)/.5,0,1):0,/* any squeeze over 100% floods the nib a little: more the higher it goes */
   slowBase=1/(1+Math.pow(Math.min(4.0,spd)*1.85,1.62)),
-  /* a full bottle (100%) still lays down a wet film at tag speed: it shouldn't take slowing down to get a few drips at the end */satFloor=pen.squeeze?clamp(((pen.sat??0)-.9)/.1)*.55+((pen.sat??0)>1?.14:0):0,
+  /* a full bottle (100%) still lays down a wet film at tag speed: it shouldn't take slowing down to get a few drips at the end */satFloor=pen.squeeze?(clamp(((pen.sat??0)-.9)/.1)*.55+((pen.sat??0)>1?.14:0))*(.35+.65/(1+Math.pow(Math.min(4,spd)*.8,1.5))):0,
   /* DECELERATION: ink entrained at speed is delivered where the nib slows down - it piles up at stops, hooks and the ends of strokes */decel=(()=>{if(!stroke||!(stroke.vl>.3))return 1;const dv=clamp((stroke.vl-spd)/stroke.vl,0,1);return 1+1.25*Math.pow(dv,1.3)*clamp(stroke.vl/1.4)})(),
   slow=Math.max(slowBase,sqFlood*.68,satFloor)*turnBoost*decel,dwellBoost=1+Math.min(2.6,dw*2.15),
   dP=Math.max(.05,(pen.squeeze?(.28+pressNow*1.35)*(0.45+.55*(pen.sat??0)):pen.valve?(.22+Math.max(0,pen.flow-.4)*1.35+pressNow*.6):(.18+pressNow*.42))*(pen.adjust?Math.pow((pen.vs||3)/3,1.25):1)),
