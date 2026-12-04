@@ -10,7 +10,7 @@ function openGetApp(){if(/androidplatform/.test(location.host))return;const g=$(
  $('#gaInstall').hidden=!can;$('#gaGo').hidden=!can;$('#gaIOS').hidden=can||inClaude||!isIOS;$('#gaOther').hidden=can||inClaude||isIOS;
  $('#gaClaude').hidden=!inClaude;{const u=liveURL(),a=$('#gaLink');a.textContent=PUBLIC_URL;a.href=u}$('#gaCopy').hidden=!inClaude;$('#gaDl').hidden=!dlNS;$('#gaOk').hidden=can||inClaude?true:false;
  g.hidden=false}
-function maybeGetApp(){if(isStandalone()||!$('#coach').hidden)return;let n=null;try{n=localStorage.getItem('rlGetApp')}catch(_){}if(n)return;openGetApp()}
+function maybeGetApp(){if(isStandalone()||window.AndroidBridge||!$('#coach').hidden)return;/* the Android app is already installed: don't ask its users to install it */let n=null;try{n=localStorage.getItem('rlGetApp')}catch(_){}if(n)return;openGetApp()}
 const gaClose=()=>{$('#getApp').hidden=true;try{localStorage.setItem('rlGetApp','1')}catch(_){}};
 $('#gaLater').addEventListener('click',gaClose);$('#gaOk').addEventListener('click',gaClose);
 $('#gaGo').addEventListener('click',async()=>{if(!bip)return;bip.prompt();try{await bip.userChoice}catch(_){}bip=null;gaClose()});

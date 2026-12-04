@@ -1,3 +1,13 @@
+/* fonts are bundled so the app looks the same offline and never calls out to a font server (SIL Open Font License: Barlow, Archivo Black, Poppins) */
+@font-face{font-family:'Barlow';font-weight:400;font-style:normal;font-display:swap;src:url(@@DATAURI:font/woff2:barlow-400.woff2@@) format('woff2')}
+@font-face{font-family:'Barlow';font-weight:500;font-style:normal;font-display:swap;src:url(@@DATAURI:font/woff2:barlow-500.woff2@@) format('woff2')}
+@font-face{font-family:'Barlow';font-weight:600;font-style:normal;font-display:swap;src:url(@@DATAURI:font/woff2:barlow-600.woff2@@) format('woff2')}
+@font-face{font-family:'Barlow Condensed';font-weight:600;font-style:normal;font-display:swap;src:url(@@DATAURI:font/woff2:barlow-cond-600.woff2@@) format('woff2')}
+@font-face{font-family:'Barlow Condensed';font-weight:700;font-style:normal;font-display:swap;src:url(@@DATAURI:font/woff2:barlow-cond-700.woff2@@) format('woff2')}
+@font-face{font-family:'Archivo Black';font-weight:400;font-style:normal;font-display:swap;src:url(@@DATAURI:font/woff2:archivo-black.woff2@@) format('woff2')}
+@font-face{font-family:'Poppins';font-weight:400;font-style:normal;font-display:swap;src:url(@@DATAURI:font/woff2:poppins-400.woff2@@) format('woff2')}
+@font-face{font-family:'Poppins';font-weight:600;font-style:normal;font-display:swap;src:url(@@DATAURI:font/woff2:poppins-600.woff2@@) format('woff2')}
+@font-face{font-family:'Poppins';font-weight:700;font-style:normal;font-display:swap;src:url(@@DATAURI:font/woff2:poppins-700.woff2@@) format('woff2')}
 
 /* VOICE: pro tool for writers — calm, exact, no gimmicks
    IDEA: a marker brand's own test app; matte black panels over the wall like a camera HUD
