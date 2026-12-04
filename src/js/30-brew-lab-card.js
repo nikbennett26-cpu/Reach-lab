@@ -393,8 +393,8 @@ const coach=$('#coach'),seen=(()=>{try{return localStorage.getItem('mtbCoach')}c
 /* INTRO: a title card every time the app opens; the app starts when you press Start writing. The first time, the steps
    show and the quick-start card follows. */
 {const it=$('#intro');let gone=false;
- const go=()=>{if(gone)return;gone=true;it.classList.add('out');setTimeout(()=>{it.hidden=true},500);if(!seen)coach.hidden=false};
- $('#introGo').addEventListener('click',go);if(seen)it.querySelector('.steps').hidden=true;/* the app starts when you press Start writing — every time */}
+ const go=()=>{if(gone)return;gone=true;it.classList.add('out');setTimeout(()=>{it.hidden=true},480);if(!seen)setTimeout(()=>{coach.hidden=false},500)};/* the quick-start card waits until the title card has gone, so the two never overlap */
+ {const im=it.querySelector('img'),rdy=()=>it.classList.add('rdy');try{im&&im.decode?im.decode().then(rdy,rdy):rdy()}catch(_){rdy()}setTimeout(rdy,700)}$('#introGo').addEventListener('click',go);if(seen)it.querySelector('.steps').hidden=true;/* the app starts when you press Start writing — every time */}
 /* safety net: if Safari drops a layer (memory pressure / back from background), repaint the wall under whatever ink survived */
 function healWall(){try{if(!W||!baked.c.width)return;const x=baked.x,w=baked.c.width,h=baked.c.height;let blank=0;
  for(const [u,v] of [[.1,.1],[.5,.5],[.9,.9],[.2,.8],[.8,.2]]){const d=x.getImageData(Math.floor(w*u),Math.floor(h*v),1,1).data;if(d[3]===0)blank++}
