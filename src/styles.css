@@ -1,13 +1,13 @@
 /* fonts are bundled so the app looks the same offline and never calls out to a font server (SIL Open Font License: Barlow, Archivo Black, Poppins) */
-@font-face{font-family:'Barlow';font-weight:400;font-style:normal;font-display:swap;src:url(@@DATAURI:font/woff2:barlow-400.woff2@@) format('woff2')}
-@font-face{font-family:'Barlow';font-weight:500;font-style:normal;font-display:swap;src:url(@@DATAURI:font/woff2:barlow-500.woff2@@) format('woff2')}
-@font-face{font-family:'Barlow';font-weight:600;font-style:normal;font-display:swap;src:url(@@DATAURI:font/woff2:barlow-600.woff2@@) format('woff2')}
-@font-face{font-family:'Barlow Condensed';font-weight:600;font-style:normal;font-display:swap;src:url(@@DATAURI:font/woff2:barlow-cond-600.woff2@@) format('woff2')}
-@font-face{font-family:'Barlow Condensed';font-weight:700;font-style:normal;font-display:swap;src:url(@@DATAURI:font/woff2:barlow-cond-700.woff2@@) format('woff2')}
-@font-face{font-family:'Archivo Black';font-weight:400;font-style:normal;font-display:swap;src:url(@@DATAURI:font/woff2:archivo-black.woff2@@) format('woff2')}
-@font-face{font-family:'Poppins';font-weight:400;font-style:normal;font-display:swap;src:url(@@DATAURI:font/woff2:poppins-400.woff2@@) format('woff2')}
-@font-face{font-family:'Poppins';font-weight:600;font-style:normal;font-display:swap;src:url(@@DATAURI:font/woff2:poppins-600.woff2@@) format('woff2')}
-@font-face{font-family:'Poppins';font-weight:700;font-style:normal;font-display:swap;src:url(@@DATAURI:font/woff2:poppins-700.woff2@@) format('woff2')}
+@font-face{font-family:'Barlow';font-weight:400;font-style:normal;font-display:block;src:url(@@DATAURI:font/woff2:barlow-400.woff2@@) format('woff2')}
+@font-face{font-family:'Barlow';font-weight:500;font-style:normal;font-display:block;src:url(@@DATAURI:font/woff2:barlow-500.woff2@@) format('woff2')}
+@font-face{font-family:'Barlow';font-weight:600;font-style:normal;font-display:block;src:url(@@DATAURI:font/woff2:barlow-600.woff2@@) format('woff2')}
+@font-face{font-family:'Barlow Condensed';font-weight:600;font-style:normal;font-display:block;src:url(@@DATAURI:font/woff2:barlow-cond-600.woff2@@) format('woff2')}
+@font-face{font-family:'Barlow Condensed';font-weight:700;font-style:normal;font-display:block;src:url(@@DATAURI:font/woff2:barlow-cond-700.woff2@@) format('woff2')}
+@font-face{font-family:'Archivo Black';font-weight:400;font-style:normal;font-display:block;src:url(@@DATAURI:font/woff2:archivo-black.woff2@@) format('woff2')}
+@font-face{font-family:'Poppins';font-weight:400;font-style:normal;font-display:block;src:url(@@DATAURI:font/woff2:poppins-400.woff2@@) format('woff2')}
+@font-face{font-family:'Poppins';font-weight:600;font-style:normal;font-display:block;src:url(@@DATAURI:font/woff2:poppins-600.woff2@@) format('woff2')}
+@font-face{font-family:'Poppins';font-weight:700;font-style:normal;font-display:block;src:url(@@DATAURI:font/woff2:poppins-700.woff2@@) format('woff2')}
 
 /* VOICE: pro tool for writers — calm, exact, no gimmicks
    IDEA: a marker brand's own test app; matte black panels over the wall like a camera HUD
@@ -238,3 +238,7 @@ body.fs #fsMix.on{display:block}body.fs.drawing #fsMix{opacity:.85}
 .meter{height:5px;border-radius:3px;background:rgba(255,255,255,.14)}.sbar[data-bar="flow"] .meter,.sbar[data-bar="mix"] .meter{height:6px}
 .meter i{border-radius:3px}
 .sbar[data-bar="flow"] .meter i::after,.sbar[data-bar="mix"] .meter i::after{right:-8px;width:16px;height:16px;border:0;background:linear-gradient(#fff,#e9e9ec);box-shadow:0 2px 6px rgba(0,0,0,.5),0 0 0 1px rgba(0,0,0,.12)}
+
+/* start-up: the title card appears once its image is ready (no pop-in); fonts are inline, so hold text for a blink instead of swapping it */
+#intro:not(.rdy) .in{animation:none;opacity:0}
+#intro{will-change:opacity}
