@@ -44,7 +44,7 @@ function dyeSplit(s,col){const cast=CAST(pen.ink,col)||CAST(pen.ink,color);/* a 
  busyHaze(x0,y0,w,h,dye,.64,now);
  /* once the runs have been going a while, the water they ran through carries dye out sideways: a hazy violet bloom where
     the runs are thick together, patchy because the wall is wetter in some places than others */
- {const bx0=x0,bw=w,by0=y0,s0=stroke.s;setTimeout(()=>runHaze(bx0,by0,bw,dye,s0),2400);setTimeout(()=>runHaze(bx0,by0,bw,dye,s0),5200)}
+ 
  /* patchy curtain of crisp violet/blue runs */
  wetWash(s,INK[pen.ink],col,{dye});
  /* crisp black letter body stays on top */

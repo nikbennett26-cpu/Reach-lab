@@ -31,4 +31,4 @@ function toolMove(a,b){toolAcc+=Math.hypot(b.x-a.x,b.y-a.y);const fing=tool==='s
   if(rem>0){restoreBg(b,rem*.35,16);erase(idm,b,rem*.35,16);for(const k in WET)if(WET[k].active)erase(WET[k],b,.3,16)}
   else if(ink&&ww<.05&&!saidDry++)toast('Cured paint — the cloth does nothing')}
  gvMark(b.x-40,b.y-40,b.x+40,b.y+40);dirty=true}
-
+stamp._clogT=0;toolMove._skinT=0;/* 'once' toasts: an unset counter made them fire on every stamp / move */

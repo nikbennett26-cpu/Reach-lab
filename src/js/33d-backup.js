@@ -1,3 +1,11 @@
+/* everything read from a backup or a shared tag file is untrusted: keep only the fields the app uses, as plain strings / numbers / hex colours */
+const HEXC=/^#[0-9a-f]{3,8}$/i,IDRE=/^[\w.-]{1,40}$/,numOr=(v,d)=>{v=+v;return isFinite(v)?v:d},strOf=(v,n)=>String(v==null?'':v).slice(0,n);
+function cleanBrew(b){if(!b||typeof b!=='object'||!IDRE.test(String(b.id))||!Array.isArray(b.colors))return null;const cols=b.colors.map(c=>String(c)).filter(c=>HEXC.test(c)).slice(0,8);if(!cols.length)return null;
+ const o=Object.assign({},b);o.id=String(b.id);o.colors=cols;o.name=strOf(b.name||'My mix',60);o.brand=strOf(b.brand||'Brew Lab',40);o.label=strOf(b.label||o.name,80);o.note=strOf(b.note,200);return o}
+function cleanSeq(seq){const out=[];let tot=0;for(const s of seq.slice(0,3000)){if(!s||typeof s!=='object'||!Array.isArray(s.pts)||!s.pts.length||(s.tool!=='draw'&&s.tool!=='buff'))continue;
+ const pts=[];for(const q of s.pts){if(!Array.isArray(q)||q.length<3||!q.slice(0,8).every(v=>isFinite(+v)))continue;pts.push(q.slice(0,8).map(Number));if(++tot>200000)break}if(!pts.length)continue;
+ const o=Object.assign({},s);o.pts=pts;o.col=HEXC.test(String(s.col))?String(s.col):'#111111';if(s.rc!=null)o.rc=HEXC.test(String(s.rc))?String(s.rc):null;o.penId=IDRE.test(String(s.penId))?String(s.penId):null;o.fill=s.fill!=null&&IDRE.test(String(s.fill))?String(s.fill):null;
+ for(const [k,d] of [['seed',1],['gapReal',0],['gap',0],['angle',0],['leanSet',0],['sat',0],['flow',1],['mix',1],['vs',3],['life',1]])o[k]=numOr(s[k],d);out.push(o);if(tot>200000)break}return out}
 /* ---------- BACK UP YOUR BREWS ----------
    Your brews live in the app's own storage. Moving to the Play Store version (or a new phone) means a fresh install, which starts
    empty, so they can be saved to a file and loaded back in. Loading adds brews; it never deletes the ones you have. */
@@ -6,7 +14,7 @@ function brewBackupBlob(){let mx=[];try{mx=JSON.parse(localStorage.getItem('rlMi
 function brewRestore(txt){let o;try{o=JSON.parse(txt)}catch(_){toast('That file isn\'t a Reach Lab backup');return}
  const L=Array.isArray(o)?o:(o&&Array.isArray(o.brews)?o.brews:null);if(!L){toast('That file isn\'t a Reach Lab backup');return}
  let mx=[];try{mx=JSON.parse(localStorage.getItem('rlMixes')||'[]')}catch(_){}let added=0;
- for(const b of L){if(!b||!b.id||!Array.isArray(b.colors))continue;if(mx.some(m=>m.id===b.id)||BOTTLES.some(q=>q.id===b.id))continue;mx.push(b);BOTTLES.unshift(b);added++}
+ for(const b0 of L){const b=cleanBrew(b0);if(!b)continue;if(mx.some(m=>m.id===b.id)||BOTTLES.some(q=>q.id===b.id))continue;if(mx.length>=20)break;mx.push(b);BOTTLES.unshift(b);added++}
  try{localStorage.setItem('rlMixes',JSON.stringify(mx))}catch(_){}try{mixMigrate()}catch(_){}try{renderMine();renderFill();renderCSheet()}catch(_){}
  toast(added?`${added} brew${added>1?'s':''} loaded`:'Those brews are already here')}
 (()=>{const q=id=>document.getElementById(id);
@@ -21,9 +29,9 @@ function tagBlob(){const seq=recList().slice();if(!seq.length)return null;/* car
  return new Blob([JSON.stringify({app:'reachlab',kind:'tag',v:1,saved:new Date().toISOString(),wall:cur&&cur.id,w:W,h:H,brews,seq})],{type:'application/json'})}
 function tagPlay(txt){let o;try{o=JSON.parse(txt)}catch(_){toast('That file isn\'t a Reach Lab tag');return}
  if(o&&o.kind==='brews'){brewRestore(txt);return}
- const seq=o&&Array.isArray(o.seq)?o.seq:null;if(!seq||!seq.length){toast('That file isn\'t a Reach Lab tag');return}
+ const seq=o&&Array.isArray(o.seq)?cleanSeq(o.seq):null;if(!seq||!seq.length){toast('That file isn\'t a Reach Lab tag');return}
  if(o.wall&&cur&&o.wall!==cur.id){const sf=SURF_UI.find(q=>q.id===o.wall);if(sf){try{goSurface(sf)}catch(_){}}}
- setTimeout(()=>runPlaybackSeq(seq,Array.isArray(o.brews)?o.brews:null),250)}
+ setTimeout(()=>runPlaybackSeq(seq,Array.isArray(o.brews)?o.brews.map(cleanBrew).filter(Boolean):null),250)}
 (()=>{const q=id=>document.getElementById(id);
  q('tagSave')&&q('tagSave').addEventListener('click',async()=>{const b=tagBlob();if(!b){toast('Write a tag on this wall first');return}
   const d=new Date(),stamp=d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')+'-'+String(d.getHours()).padStart(2,'0')+String(d.getMinutes()).padStart(2,'0');await saveOrShareBlob(b,`reachlab-tag-${stamp}.json`,false)});
