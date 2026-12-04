@@ -19,14 +19,14 @@ const save=()=>{try{localStorage.setItem('mtb',JSON.stringify({wet:[...wetSet],p
 /* RESIZE: switching apps, the app switcher, bars showing/hiding and rotation all resize the page. Nothing is touched
    while the page is hidden or mid-transition; a real resize carries EVERYTHING on the wall across — the ink, buff
    smudges and washes, the stored ghost, and the maps that say where ink is (so a later buff still finds the tag) */
-let rotS=1,rotMin0=0;let layT=0,layPend=false;function layout(){if(!W)return doLayout();if(document.hidden){layPend=true;return}clearTimeout(layT);layT=setTimeout(doLayout,280)}
+let rotS=1,rotMin0=0;let layT=0,layPend=false;let layFs=0,layKeep=false;/* full screen really changes the room the wall has: for a moment after entering or leaving it a height change is rebuilt, not pinned; entering keeps the tag at its own size, bottom-aligned */function layout(){if(!W)return doLayout();if(document.hidden){layPend=true;return}clearTimeout(layT);layT=setTimeout(doLayout,280)}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&layPend){layPend=false;layout()}});
 function doLayout(){
  cvR=null;const r=(cv.parentElement||cv).getBoundingClientRect();const w=Math.round(r.width),h=Math.round(r.height);if(w<10||h<10)return;
  /* the viewer's own bars/banners coming and going only nudge the height: keep the wall exactly as it is (pin the canvas
     to its size) rather than rebuilding it — rebuilding is only for a real change (rotation, new window width) */
- if(W&&w===W&&Math.abs(h-H)<H*.22){if(h!==H){cv.style.height=H+'px';cv.style.bottom='auto'}else{cv.style.height='';cv.style.bottom=''}cvR=null;try{fsGapFill()}catch(_){}return}
- cv.style.height='';cv.style.bottom='';
+ if(W&&w===W&&Math.abs(h-H)<H*.22&&!(layFs&&h!==H&&performance.now()<layFs)){if(h!==H){cv.style.height=H+'px';cv.style.bottom='auto'}else{cv.style.height='';cv.style.bottom=''}cvR=null;try{fsGapFill()}catch(_){}return}
+ cv.style.height='';cv.style.bottom='';cv.style.removeProperty('top');
  const keep=W&&(w===W&&h===H);if(keep)return;if(down)resetPointerState();
  /* an aged wall is rebuilt from its un-aged state, then aged again at the same setting — otherwise the whole-wall wear gets carried over as a box */
  const aged=typeof ageSnap!=='undefined'&&!!ageSnap;if(aged)ageDrop();/* an aged wall's whole-surface wear isn't carried as a box: only the (aged) paint moves across */
@@ -87,6 +87,7 @@ function doLayout(){
    /* rotating keeps the tag its own size (a flip is not a zoom); it only shrinks if it would not fit, and grows back to its original size when there is room again */
    if(!rotMin0)rotMin0=Math.min(oldW,oldH);const sN=Math.min(1,Math.min(W,H)/rotMin0);sc=Math.max(.05,sN/rotS);dx0=(W-oldW*sc)/2;dy0=(H-oldH*sc)/2;
   }
+  if(layKeep&&performance.now()<layFs&&h>oldH){sc=1;dx0=0;dy0=h-oldH;layKeep=false}/* entering full screen: same size, sitting on the same bottom edge */
   /* guarantee the entire painted tag fits inside the new viewport without cropping any edges on landscape<->portrait flips */
   if(bMaxX>bMinX&&bMaxY>bMinY){
    const minX=bMinX/dpr,maxX=bMaxX/dpr,minY=bMinY/dpr,maxY=bMaxY/dpr,tw=maxX-minX,th=maxY-minY,pad=8;
