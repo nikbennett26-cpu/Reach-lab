@@ -15,6 +15,11 @@ html = html.replace(/@@DATAURI:([a-z]+\/[a-z0-9+.-]+):([^@]+)@@/g,
   (_, mime, name) => `data:${mime};base64,` + readFileSync(join(src, 'assets', name)).toString('base64'));
 html = html.replace(/@@B64:([^@]+)@@/g, (_, name) => readFileSync(join(src, 'assets', name)).toString('base64'));
 
+// the version shown in About comes from the Android build file, so it can never drift from the release
+const gradle = readFileSync(join(root, 'android/app/build.gradle'), 'utf8');
+const ver = (gradle.match(/versionName\s+'([^']+)'/) || [])[1] || '';
+html = html.replaceAll('@@VERSION@@', ver);
+
 const out = join(root, 'index.html');
 if (process.argv.includes('--check')) {
   const cur = readFileSync(out, 'utf8');
