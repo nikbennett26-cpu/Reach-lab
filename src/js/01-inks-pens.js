@@ -34,4 +34,6 @@ const fluidOf=k=>{const f=FLUID[k]||FLUID.alcpaint;if(typeof pen!=='undefined'&&
 
 
 /* how far a squeeze pen can be pushed: a correction pen's thin fluid tops out at 130% */
+/* fine-tipped squeeze pens (correction pen, 1 mm class) put out a lot per push, so their taps and bar drags are made gentler: a tap adds about half as much squeeze and the bar's travel is eased (the low end gets more room) */
+const fineSq=p=>{p=p||pen;return !!(p&&p.squeeze&&p.w<2)};
 function satCap(p){p=p||pen;return p&&p.id==='tippex'?1.3:1.5}
