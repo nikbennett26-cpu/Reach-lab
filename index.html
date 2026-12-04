@@ -243,7 +243,7 @@ body.rlNoPen #status{display:none}
  </section>
 
  <section class="sheet" id="surfSheet" aria-label="Surfaces"><div class="grab"></div>
-  <h2>Surfaces</h2><p class="hint">Each surface keeps its own work while you switch.</p>
+  <h2>Surfaces</h2><p class="hint" id="surfHint">Each surface keeps its own work while you switch.</p>
   <div class="surf" id="surfs" role="group"></div>
  </section>
 
@@ -4572,7 +4572,7 @@ function swatch(s){ensure(s);const c=document.createElement('canvas');c.width=c.
 function renderSurfs(){const box=$('#surfs');box.innerHTML='';for(const s of SURF_UI){const b=document.createElement('button');b.className='sc';b.dataset.id=s.id;
  b.setAttribute('aria-pressed',s===cur);b.append(swatch(s),s.name);box.append(b)}
  const wt=wetSet.has(cur.id),wb=$('#wetBtn');$('#wetTxt').textContent=wt?'Wet':'Dry';wb.setAttribute('aria-pressed',wt);
- $('#sName').innerHTML=`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg><span class="snm">${cur.name}</span>`;$('#sName').title=`Surface ${SURF_UI.indexOf(cur)+1}/${SURF_UI.length}`}
+ $('#sName').innerHTML=`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg><span class="snm">Surface</span>`;$('#sName').title=`Surface: ${cur.name}`;$('#sName').setAttribute('aria-label',`Choose surface (now ${cur.name})`);const sh=$('#surfHint');if(sh)sh.textContent=`Now on ${cur.name}. Each surface keeps its own work while you switch.`}
 function renderCap(){const b=$('#capBtn');if(!b)return;b.setAttribute('aria-pressed',pen.capped);b.title=pen.capped?'Capped':'Cap off — the tip dries if left'}
 function renderTop(){statusVis();renderCap();$('#penMini').innerHTML=penSVG(pen);$('#penName').textContent=`${pen.brand} ${penNm(pen)}`;$('#penTip').textContent=`${pen.w}mm ${pen.tip==='chisel'?'chisel':pen.tip==='needle'?'needle':pen.tip==='roller'?'roller':'round'} · ${(pen.inkLabel||INK[pen.ink].label).replace(/ \(.*\)/,'')}`}
 const boards={},recent=[];
