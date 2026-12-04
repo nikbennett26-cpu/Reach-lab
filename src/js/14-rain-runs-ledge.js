@@ -303,9 +303,9 @@ function dripMeter(){try{if(!pen||!pen.squeeze||!cur)return null;const s=cur,key
   const L=V/(1.0*Math.max(.003,trailFilm(rh,st,u,geo)));/* a run's trail is about a millimetre wide */if(L>=100){s2=sat;break}}}finally{pen.sat=s0;pressNow=p0;stroke=k0;pen.mix=m0;pen.tipDry=d0}
  _dm={s1,s2,cap};return _dm}catch(_){return null}}
 function paintSq(dm){const el=document.querySelector('#flowI');if(!el)return;const tr=el.parentElement;if(!dm){tr.style.background='';el.style.background='';return}
- const p1=dm.s1==null?100:dm.s1/dm.cap*100,p2=dm.s2==null?100:dm.s2/dm.cap*100,G='#3fbf6f',A='#f2b233',Rr='#e5483b',
+ const ez=x=>fineSq()?Math.pow(clamp(x),1/1.6):x,p1=dm.s1==null?100:ez(dm.s1/dm.cap)*100,p2=dm.s2==null?100:ez(dm.s2/dm.cap)*100,G='#3fbf6f',A='#f2b233',Rr='#e5483b',
   grad=a=>`linear-gradient(90deg,${G}${a} 0%,${G}${a} ${Math.max(0,p1-5).toFixed(1)}%,${A}${a} ${p1.toFixed(1)}%,${A}${a} ${Math.max(p1,p2-5).toFixed(1)}%,${Rr}${a} ${p2.toFixed(1)}%,${Rr}${a} 100%)`;
- tr.style.background=grad('59');const w=Math.max(.02,(pen.sat??0)/dm.cap);el.style.background=grad('');el.style.backgroundSize=(100/w).toFixed(1)+'% 100%';el.style.backgroundRepeat='no-repeat'}
+ tr.style.background=grad('59');const w=Math.max(.02,ez((pen.sat??0)/dm.cap));el.style.background=grad('');el.style.backgroundSize=(100/w).toFixed(1)+'% 100%';el.style.backgroundRepeat='no-repeat'}
 setInterval(()=>{try{if(pen&&pen.squeeze&&tool==='draw')showFlow()}catch(_){}},900);
 /* liquids for runs that aren't the pen's own ink */
 function dilute(rh,f){const W=RHB.water;f=clamp(f);return Object.assign({},rh,{ms:Math.exp(Math.log(rh.ms)*(1-f)+Math.log(W.ms)*f),b0:rh.b0*(1-f),phi0:rh.phi0*(1-f),tyX:rh.tyX*(1-f),gam:rh.gam*(1-f)+W.gam*f,rho:rh.rho*(1-f)+W.rho*f,tev:rh.tev*(1-f)+W.tev*f,solv:Math.min(.98,rh.solv+(1-rh.solv)*f)})}
