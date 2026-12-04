@@ -72,14 +72,14 @@ function showFlow(){statusVis();
 var saidNib=0;
 /* the full-screen squeeze strip: the same zones and scale as the Squeeze bar, upright and thin */
 /* the full-screen mixing bar, on the left edge: only for pens with a mixing ball */
-/* drag the full-screen side bars up or down (position is remembered) */
-(function(){for(const id of ['fsStrip','fsMix']){const el=document.getElementById(id);if(!el)continue;const key='rl'+id+'Dy';let dy=0;try{dy=+localStorage.getItem(key)||0}catch(_){}
- const lim=()=>Math.max(0,innerHeight/2-el.offsetHeight/2-8),set=v=>{dy=Math.max(-lim(),Math.min(lim(),v));el.style.setProperty('--dy',dy+'px')};set(dy);
- let y0=0,d0=0,pid=null;
- el.addEventListener('pointerdown',e=>{pid=e.pointerId;y0=e.clientY;d0=dy;try{el.setPointerCapture(pid)}catch(_){}el.classList.add('drag');e.preventDefault();e.stopPropagation()});
- el.addEventListener('pointermove',e=>{if(e.pointerId!==pid)return;set(d0+e.clientY-y0);e.preventDefault();e.stopPropagation()});
- const end=e=>{if(e.pointerId!==pid)return;pid=null;el.classList.remove('drag');try{localStorage.setItem(key,String(Math.round(dy)))}catch(_){}e.stopPropagation()};
- el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);addEventListener('resize',()=>set(dy))}})();
+/* full-screen side bars are sliders: drag along the bar to set squeeze (right) or mixing (left) */
+(function(){for(const id of ['fsStrip','fsMix']){const el=document.getElementById(id);if(!el)continue;let pid=null;
+ const setV=e=>{const r=el.getBoundingClientRect(),t=clamp(1-(e.clientY-r.top)/Math.max(1,r.height));
+  if(id==='fsMix'){if(pen.shake){pen.mix=+t.toFixed(2);showMix()}}else if(pen.squeeze){pen.sat=+Math.min(satCap(),(fineSq()?Math.pow(t,1.6):t)*satCap()).toFixed(2);showFlow()}};
+ el.addEventListener('pointerdown',e=>{pid=e.pointerId;try{el.setPointerCapture(pid)}catch(_){}el.classList.add('drag');e.preventDefault();e.stopPropagation();setV(e)});
+ el.addEventListener('pointermove',e=>{if(e.pointerId!==pid)return;e.preventDefault();e.stopPropagation();setV(e)});
+ const end=e=>{if(e.pointerId!==pid)return;pid=null;el.classList.remove('drag');e.stopPropagation();try{save()}catch(_){}};
+ el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end)}})();
 function paintFsMix(){const el=document.getElementById('fsMix');if(!el)return;if(!pen.shake){el.classList.remove('on');return}el.classList.add('on');const m=clamp(pen.mix??0)*100;el.classList.toggle('low',m<50);el.querySelector('.cv').style.height=(100-m).toFixed(1)+'%';el.querySelector('.k').style.top=`calc(${(100-m).toFixed(1)}% - 2px)`;const lb=el.querySelector('.p');lb.style.top=(100-m).toFixed(1)+'%';lb.textContent=Math.round(m)+'%'}
 function paintFsStrip(dm,sat){try{const el=document.getElementById('fsStrip');if(!el)return;if(!dm||!pen.squeeze){el.classList.remove('on');return}el.classList.add('on');if(!document.body.classList.contains('fs'))return;
  const ez=x=>fineSq()?Math.pow(clamp(x),1/1.6):x,p1=dm.s1==null?100:ez(dm.s1/dm.cap)*100,p2=dm.s2==null?100:ez(dm.s2/dm.cap)*100,G='#3fbf6f',A='#f2b233',Rr='#e5483b';
