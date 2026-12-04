@@ -185,3 +185,5 @@ body.rlNoPen #status{display:none}
 .pen.locked,.sc.locked{opacity:.6;position:relative}.lockb{position:absolute;top:6px;right:8px;font-style:normal;font-size:14px;line-height:1}.paylist{margin:6px 0 10px 18px;padding:0;font-size:16px;line-height:1.7}#paySheet #payBuy{width:100%;min-height:52px;font-size:17px}
 
 #rotNote{position:fixed;inset:0;z-index:90;display:grid;place-items:center;background:#111;color:#fff;text-align:center;font-family:Poppins,Barlow,sans-serif;padding:24px;touch-action:none}#rotNote[hidden]{display:none}#rotNote div{display:grid;gap:12px;justify-items:center;max-width:300px}#rotNote b{font-size:22px}#rotNote span{font-size:15px;opacity:.8}
+/* wide screens (iPad): a compact tool bar, not seven tools spread over the whole width */
+@media (min-width:760px) and (min-height:541px){.tools{grid-template-columns:repeat(7,66px);width:max-content;max-width:100%;margin:0 auto;justify-self:center}}
