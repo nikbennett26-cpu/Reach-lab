@@ -45,6 +45,9 @@ addEventListener('pointerup',e=>{if(e.target!==cv)up(e)},true);addEventListener(
 cv.addEventListener('lostpointercapture',e=>{if(down&&e.pointerId===downId&&e.pointerType==='touch')setTimeout(()=>{if(down&&e.pointerId===downId&&!ptrs.has(e.pointerId))up(e)},60)});
 addEventListener('pointercancel',e=>{if(down&&e.pointerId===downId)resetPointerState()});addEventListener('blur',()=>{if(down)resetPointerState()});
 addEventListener('orientationchange',()=>{resetPointerState();cv.style.height='';cv.style.bottom='';cvR=null;clearTimeout(layT);layT=setTimeout(()=>{doLayout();layT=setTimeout(doLayout,300)},180)});
+/* the pen must never drag the page: Safari can still scroll or bounce it under a stylus, so touches on the wall (or while drawing) are never allowed to scroll, and any scroll that slips through is put straight back */
+document.addEventListener('touchmove',e=>{if(e.target===cv||document.body.classList.contains('drawing'))e.preventDefault()},{passive:false});
+addEventListener('scroll',()=>{if(window.scrollX||window.scrollY)scrollTo(0,0);const de=document.scrollingElement;if(de&&(de.scrollTop||de.scrollLeft)){de.scrollTop=0;de.scrollLeft=0}},{passive:true});
 /* iPad: landscape only. A web page can't lock the screen there, so upright it shows a "turn sideways" card over everything and stops the pen */
 {const isIpad=/iPad/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),rn=document.getElementById('rotNote');
  if(isIpad&&rn){const chk=()=>{const up=innerHeight>innerWidth;if(up&&rn.hidden){try{resetPointerState()}catch(_){}}rn.hidden=!up};try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})}catch(_){}
