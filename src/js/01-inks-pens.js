@@ -33,6 +33,8 @@ const FLUID={
 const fluidOf=k=>{const f=FLUID[k]||FLUID.alcpaint;if(typeof pen!=='undefined'&&pen&&pen.ink===k&&pen.props){const pr=pen.props;return {mu:f.mu*(pr.viscMul||1),rho:f.rho,gamma:f.gamma*(pr.bleedAdd>.15?.82:1),ty:f.ty*(pr.tyMul||(pr.viscMul>1.2?1.3:1)),cd:f.cd*(pr.cdMul||1)}}return f};const mixF=()=>pen.shake?.35+.65*pen.mix:1;const primeF=()=>pen.ink==='oil'?(pen.valve?clamp(.15+.85*Math.pow(clamp(pen.flow/.85),.85),.15,1):clamp(.86+.14*clamp((pen.sat??0)*lifeF()),.86,1)):1;
 
 
+/* HTML-escape anything that came from a file, a brew name or a share before it is put in innerHTML */
+const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* how far a squeeze pen can be pushed: a correction pen's thin fluid tops out at 130% */
 /* fine-tipped squeeze pens (correction pen, 1 mm class) put out a lot per push, so their taps and bar drags are made gentler: a tap adds about half as much squeeze and the bar's travel is eased (the low end gets more room) */
 const fineSq=p=>{p=p||pen;return !!(p&&p.squeeze&&p.w<2)};
