@@ -1,7 +1,7 @@
 // Reach Lab build: stitches src/ back into the single-page index.html that the website and the Android app load.
 // Usage: node tools/build.mjs            -> writes index.html
 //        node tools/build.mjs --check    -> exits 1 if index.html is not exactly what src/ builds
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
@@ -27,5 +27,8 @@ if (process.argv.includes('--check')) {
   console.log('index.html matches src/ (' + html.length + ' bytes)');
 } else {
   writeFileSync(out, html);
+  // the website (docs/, served at reachlab.co.uk) carries the app at /app so it can be added to a home screen
+  mkdirSync(join(root, 'docs/app'), { recursive: true });
+  writeFileSync(join(root, 'docs/app/index.html'), html);
   console.log('built index.html (' + html.length + ' bytes from ' + parts.length + ' parts)');
 }
