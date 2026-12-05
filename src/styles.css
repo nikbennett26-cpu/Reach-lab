@@ -271,3 +271,15 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;bor
 #paySheet #payBuy{min-height:56px;border-radius:16px;font-size:18px}
 #moreSheet .btn.pri{background:linear-gradient(rgba(255,255,255,.06),rgba(255,255,255,.02)),var(--p2);box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
 #moreSheet .btn.pri.go,#moreSheet .btn.pri:active{background:#10261a;box-shadow:inset 0 0 0 1px #2fd16a}
+/* phones: the full-screen side bars, labels and corner dots are a smaller, lighter version */
+@media (max-width:759px),(max-height:540px){
+#fsStrip,#fsMix{width:7px;height:min(150px,26vh);margin-top:calc(min(150px,26vh)/-2);border-radius:4px}
+#fsStrip{right:max(10px,env(safe-area-inset-right))}#fsMix{left:max(10px,env(safe-area-inset-left))}
+#fsStrip .z,#fsMix .z,#fsStrip .cv,#fsMix .cv{border-radius:4px}
+#fsStrip .k,#fsMix .k{width:18px;height:18px;margin-left:-9px}
+#fsStrip .p,#fsMix .p{font-size:11px;padding:1px 6px;border-radius:8px}
+#fsStrip .p{right:16px}#fsMix .p{left:16px}
+#fsStrip::before,#fsMix::before{left:-20px;right:-20px}
+.fsx,.fst{width:38px;height:38px;min-width:38px}.fsx{top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right))}
+.fst{top:calc(max(10px,env(safe-area-inset-top)) + 46px);right:max(10px,env(safe-area-inset-right))}.fst .ico{width:21px;height:21px}
+}
