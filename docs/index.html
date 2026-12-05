@@ -29,7 +29,7 @@ a{color:inherit}
 .tall{display:block;width:min(100%,400px);height:330px;object-fit:cover;object-position:50% 38%;margin-top:26px}
 .top a.l{font-weight:600;font-size:16px}
 .hero{padding:56px 0 0;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:48px;align-items:end}
-h1{margin:0;font:700 clamp(54px,8vw,104px)/.9 'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:-.005em}
+h1{margin:0;white-space:nowrap;font:700 clamp(44px,6.4vw,84px)/.92 'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:-.005em}
 .intro p{margin:0 0 22px;max-width:25em;font-size:20px}
 .btn{display:inline-block;padding:15px 28px;background:var(--ink);color:var(--paper);text-decoration:none;font-weight:600;font-size:17px}
 .btn:hover{background:var(--red)}
@@ -40,9 +40,6 @@ h1{margin:0;font:700 clamp(54px,8vw,104px)/.9 'Barlow Condensed',sans-serif;text
 .ipad img{display:block;width:100%;height:100%;object-fit:cover;border-radius:1.2%/1.6%}
 .pencil{position:absolute;left:64%;top:60%;width:35%;transform:rotate(24deg);transform-origin:2% 50%;filter:drop-shadow(0 10px 10px rgba(0,0,0,.3));pointer-events:none}
 .band{border-top:2px solid var(--rule)}
-.row.brew{align-items:center}
-.row.brew h2{margin-bottom:16px}
-.ipad.flat{transform:none;width:100%;margin:0}
 .row{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:48px;padding:44px 0;border-bottom:1px solid #12121233}
 .row h2{margin:0;font:700 44px/1 'Barlow Condensed',sans-serif;text-transform:uppercase}
 .row p{margin:0 0 12px;max-width:34em}
@@ -68,7 +65,7 @@ footer{padding:40px 0 56px;font-size:15px;color:var(--mute);display:flex;justify
  <header class="hero">
   <h1>Real pens.<br>Real inks.<br>Real drips.</h1>
   <div class="intro">
-   <p>A graffiti handstyle simulator, built for iPad and stylus. Free to start.</p>
+   <p>Reach Lab is a handstyle practice app. The pens, inks and drips behave like the real things, and it is made for iPad and stylus.</p>
    <a class="btn" href="app/">Open the app</a><a class="sec" href="#get">Put it on your iPad</a>
   </div>
  </header>
@@ -84,7 +81,7 @@ footer{padding:40px 0 56px;font-size:15px;color:var(--mute);display:flex;justify
 
 <div class="band"><div class="wrap">
  <div class="row">
-  <h2>What it does</h2>
+  <div><h2>What it does</h2><img class="tall" src="img/tall.jpg" alt="Tags in blue, pink, yellow and white with drips, from a tall wall" loading="lazy"></div>
   <ul class="list">
    <li><b>Pens</b><span>Bullet, chisel, needle, squeezer and paint stick. Squeeze harder and more ink comes out.</span></li>
    <li><b>Inks</b><span>Mix your own in the Brew Lab: base, pigment, binder, thinner. Every mix flows and dries its own way.</span></li>
@@ -96,26 +93,15 @@ footer{padding:40px 0 56px;font-size:15px;color:var(--mute);display:flex;justify
  </div>
 </div></div>
 
-<div class="band"><div class="wrap">
- <div class="row brew">
-  <div>
-   <h2>Mix your own ink</h2>
-   <p>The Brew Lab is where a pen gets its ink. Choose a base, pick your colours, set how thick it is, then bottle it and fill a pen.</p>
-   <p>Every brew flows, drips and dries its own way, so the same pen writes differently with a different mix.</p>
-  </div>
-  <div class="ipad flat"><img src="img/brew-screen.jpg" alt="The Brew Lab in Reach Lab: choose a base, pick colours and set the thickness"></div>
- </div>
-</div></div>
-
 <figure class="photos" style="margin:0">
- <img src="img/orange.jpg" alt="Orange and white tags layered on a dark wall with drips">
- <img src="img/brew.jpg" alt="Overlapping dark tags over a wash of red, yellow and purple ink">
+ <img src="img/orange.jpg" alt="Orange and white tags layered on a dark wall with drips" loading="lazy">
+ <img src="img/brew.jpg" alt="Overlapping dark tags over a wash of red, yellow and purple ink" loading="lazy">
 </figure>
 <p class="cap">Both made in the app.</p>
 
 <div class="band" style="margin-top:40px"><div class="wrap">
  <div class="row" id="get" style="border-bottom:0">
-  <div><h2>Get it</h2><img class="big" src="img/marker.jpg" alt="The Reach Lab by RSM marker"></div>
+  <div><h2>Get it</h2><img class="big" src="img/marker.jpg" alt="The Reach Lab by RSM marker" loading="lazy"></div>
   <div>
    <p>Free to start: an 8 mm marker, a 3 mm squeezer, black and white ink. One payment unlocks every pen, the Brew Lab and new walls. No subscription, no ads, no account.</p>
    <p><b>iPad and iPhone.</b> No App Store.</p>
