@@ -297,6 +297,17 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;bor
 #fsStrip .p,#fsMix .p{right:auto;left:calc(100% + 4px);transform:translateY(-50%) rotate(-90deg)}
 #fsStrip::before,#fsMix::before{top:-22px;bottom:-22px;left:-16px;right:-16px}
 }
+/* slicker full-screen bars: no percentage labels, slimmer glass tracks, small pearl knobs that glow when held */
+#fsStrip .p,#fsMix .p{display:none}
+#fsStrip,#fsMix{width:6px;border-radius:3px;filter:none;opacity:.92}
+#fsStrip .z,#fsMix .z{border-radius:3px;box-shadow:0 0 0 1px rgba(255,255,255,.35),0 1px 6px rgba(0,0,0,.18)}
+#fsStrip .cv,#fsMix .cv{background:rgba(250,250,247,.78);border-radius:3px 3px 0 0}
+#fsStrip .k,#fsMix .k{width:20px;height:20px;margin-left:-10px;background:radial-gradient(circle at 35% 30%,#fff,#dcdce0);box-shadow:0 1px 5px rgba(0,0,0,.45),0 0 0 1.5px rgba(255,255,255,.9);transition:transform .15s,box-shadow .2s}
+#fsStrip.drag .k,#fsMix.drag .k{transform:translateY(calc(-50% + 2px)) scale(1.25);box-shadow:0 2px 10px rgba(0,0,0,.5),0 0 0 1.5px #fff,0 0 14px rgba(255,255,255,.6)}
+@media (max-width:759px),(max-height:540px){
+#fsStrip,#fsMix{width:5px}
+#fsStrip .k,#fsMix .k{width:16px;height:16px;margin-left:-8px}
+}
 </style>
 </head>
 <body>
@@ -409,7 +420,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;bor
   <span class="lbl sg">App &amp; help</span><div class="row"><button class="btn" id="fsBtn">Full screen</button><button class="btn" id="snd" aria-pressed="true">Sound on</button><button class="btn" id="coachBtn">Quick start</button><button class="btn" id="getAppBtn">Get the app</button><button class="btn" id="dlApp" hidden>Download app (HTML)</button></div>
   <div id="tipsBox"><div class="row" style="justify-content:space-between;align-items:center"><span class="lbl">Tips <span style="opacity:.6;text-transform:none">· red dot = new</span></span><button class="btn" id="tipsClear">Clear</button></div><ol id="tipsList" class="small" style="margin:0 0 12px;padding-left:20px;max-height:180px;overflow:auto;line-height:1.45"><li style="opacity:.6">Tips from your drawing show up here.</li></ol></div>
   <div class="small" style="width:100%;text-align:center;opacity:.5;margin-top:4px">Fonts: Barlow, Barlow Condensed, Archivo Black and Poppins, used under the SIL Open Font License 1.1.</div>
-  <div class="small" id="buildTag" style="width:100%;text-align:center;opacity:.6;margin-top:6px">Reach Lab by RSM · version 7.99.119</div>
+  <div class="small" id="buildTag" style="width:100%;text-align:center;opacity:.6;margin-top:6px">Reach Lab by RSM · version 7.99.120</div>
   <p class="small">Built on published fluid physics (thin-film flow, contact-line pinning, capillary and gravity spreading, drying), worked in real units and checked against real drip footage. Pens are modelled on real ones. Dry times are sped up, and surface values are estimates, not lab measurements.</p>
  </section>
 
