@@ -22,9 +22,10 @@ html{scroll-behavior:smooth}
 body{margin:0;background:var(--paper);color:var(--ink);font:18px/1.55 Barlow,system-ui,sans-serif;overflow-x:hidden}
 a{color:inherit}
 .wrap{max-width:1100px;margin:0 auto;padding:0 28px}
-.top{display:flex;justify-content:space-between;align-items:baseline;padding:22px 0;border-bottom:2px solid var(--rule)}
+.top{display:flex;justify-content:space-between;align-items:center;padding:22px 0;border-bottom:2px solid var(--rule)}
 .logo{font:700 30px/1 'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.01em;text-decoration:none}
-.logo small{font:500 15px Barlow,sans-serif;text-transform:none;margin-left:10px;color:var(--mute)}
+.logo img{display:block;height:40px;width:auto;mix-blend-mode:multiply}
+.big{display:block;width:min(100%,460px);height:auto;mix-blend-mode:multiply;transform:rotate(-4deg);margin:34px 0 0 -6px}
 .top a.l{font-weight:600;font-size:16px}
 .hero{padding:56px 0 0;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:48px;align-items:end}
 h1{margin:0;font:700 clamp(54px,8.4vw,112px)/.88 'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:-.005em}
@@ -58,13 +59,14 @@ footer{padding:40px 0 56px;font-size:15px;color:var(--mute);display:flex;justify
 </head>
 <body>
 <div class="wrap">
- <div class="top"><a class="logo" href="./">Reach Lab<small>by RSM</small></a><a class="l" href="app/">Open the app</a></div>
+ <div class="top"><a class="logo" href="./" aria-label="Reach Lab by RSM"><img src="img/marker.jpg" alt="Reach Lab marker"></a><a class="l" href="app/">Open the app</a></div>
 
  <header class="hero">
   <h1>A wall to practise on</h1>
   <div class="intro">
    <p>Reach Lab is a handstyle practice app. The pens, inks and drips behave like the real things, and it is made for iPad and stylus.</p>
    <a class="btn" href="app/">Open the app</a><a class="sec" href="#get">Put it on your iPad</a>
+   <img class="big" src="img/marker.jpg" alt="The Reach Lab by RSM marker" loading="lazy">
   </div>
  </header>
 
