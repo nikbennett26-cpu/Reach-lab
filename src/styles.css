@@ -283,3 +283,11 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;bor
 .fsx,.fst{width:38px;height:38px;min-width:38px}.fsx{top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right))}
 .fst{top:calc(max(10px,env(safe-area-inset-top)) + 46px);right:max(10px,env(safe-area-inset-right))}.fst .ico{width:21px;height:21px}
 }
+/* phones: the two bars lie flat in a row near the top (squeeze on the right of mixing); the label sits under the knob */
+@media (max-width:759px),(max-height:540px){
+#fsStrip,#fsMix{--L:min(140px,34vw);--cy:calc(max(14px,env(safe-area-inset-top)) + 12px);width:7px;height:var(--L);margin-top:0;top:calc(var(--cy) - var(--L)/2);transform:rotate(90deg)}
+#fsMix{left:calc(14px + var(--L)/2 - 3.5px);right:auto}
+#fsStrip{left:calc(14px + var(--L) + 30px + var(--L)/2 - 3.5px);right:auto}
+#fsStrip .p,#fsMix .p{right:auto;left:calc(100% + 4px);transform:translateY(-50%) rotate(-90deg)}
+#fsStrip::before,#fsMix::before{top:-22px;bottom:-22px;left:-16px;right:-16px}
+}

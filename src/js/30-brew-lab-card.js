@@ -74,7 +74,7 @@ var saidNib=0;
 /* the full-screen mixing bar, on the left edge: only for pens with a mixing ball */
 /* full-screen side bars are sliders: drag along the bar to set squeeze (right) or mixing (left) */
 (function(){for(const id of ['fsStrip','fsMix']){const el=document.getElementById(id);if(!el)continue;let pid=null;
- const setV=e=>{const r=el.getBoundingClientRect(),t=clamp(1-(e.clientY-r.top)/Math.max(1,r.height));
+ const setV=e=>{const r=el.getBoundingClientRect(),t=r.width>r.height?clamp((e.clientX-r.left)/Math.max(1,r.width)):clamp(1-(e.clientY-r.top)/Math.max(1,r.height));/* on phones the bars lie flat: left is none, right is most */
   if(id==='fsMix'){if(pen.shake){pen.mix=+t.toFixed(2);showMix()}}else if(pen.squeeze){pen.sat=+Math.min(satCap(),(fineSq()?Math.pow(t,1.6):t)*satCap()).toFixed(2);showFlow()}};
  el.addEventListener('pointerdown',e=>{pid=e.pointerId;try{el.setPointerCapture(pid)}catch(_){}el.classList.add('drag');e.preventDefault();e.stopPropagation();setV(e)});
  el.addEventListener('pointermove',e=>{if(e.pointerId!==pid)return;e.preventDefault();e.stopPropagation();setV(e)});
