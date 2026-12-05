@@ -322,3 +322,5 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;bor
 #fsStrip .k,#fsMix .k{width:11px;height:11px;margin-left:-5.5px}
 #fsMix{left:calc(16px + var(--L)/2 - 2px)}#fsStrip{left:calc(16px + var(--L) + 24px + var(--L)/2 - 2px)}
 }
+
+#intro .cr{margin:14px 0 0;font-size:12px;letter-spacing:.02em;opacity:.55}
