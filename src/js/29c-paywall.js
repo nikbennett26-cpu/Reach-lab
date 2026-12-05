@@ -1,14 +1,14 @@
-/* PAYWALL. Free for everyone: the 8 mm bullet marker, the 5 mm squeezer, the black and white plastic walls, a standard black and a standard white ink,
+/* PAYWALL. Free for everyone: the 8 mm bullet marker, the 3 mm squeezer, the black and white plastic walls, a standard black and a standard white ink,
    plus wipe, buff, dry, share and record. Everything else (other pens, other walls, the Brew Lab) is one one-time Pro unlock.
    The purchase itself runs in the Android app (window.RLBilling, see BillingBridge.java). */
 const RL_DEV_UNLOCK=false;/* test unlock (tap the version line in More 7 times): OFF for the Play release. Set true only for private test builds. */
 function proOn(){try{return localStorage.getItem('rlPro')==='1'}catch(_){return false}}
-function freePenId(id){return id==='otr4001e'||id==='eptm05'}
+function freePenId(id){return id==='otr4001e'||id==='eptroller3'}
 function freeSurfId(id){return id==='plastic'||id==='wplastic'}
 function penLocked(p){return !proOn()&&!freePenId(p.id)}
 function surfLocked(s){return !proOn()&&!freeSurfId(s.id)}
 function proSet(on){try{on?localStorage.setItem('rlPro','1'):localStorage.removeItem('rlPro')}catch(_){}
- if(!on){/* locked again: fall back to the free pen and wall */if(!freePenId(pen.id)){pen=PENS.find(p=>p.id==='eptm05')||pen;color=pen.colors[0]}if(!freeSurfId(cur.id)){const w=SURF_UI.find(s=>s.id==='wplastic');if(w)goSurface(w)}}
+ if(!on){/* locked again: fall back to the free pen and wall */if(!freePenId(pen.id)){pen=PENS.find(p=>p.id==='eptroller3')||pen;color=pen.colors[0]}if(!freeSurfId(cur.id)){const w=SURF_UI.find(s=>s.id==='wplastic');if(w)goSurface(w)}}
  try{renderRack();renderSurfs();renderFill();renderColors();renderTop();renderReact();save()}catch(_){}}
 let _std=false;
 /* the two standard inks everybody gets: plain black and plain white, mixed the same way as a Brew Lab batch */
