@@ -115,6 +115,19 @@ function rattle(){if(!AC||muted)return;shkLoad();const mix=clamp(pen&&pen.mix!=n
  const vol=.9*(.5+.5*mix)*(1+emp*.15);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(vol,t+.003);g.gain.setValueAtTime(vol,t+Math.max(.01,dur/src.playbackRate.value-.02));g.gain.linearRampToValueAtTime(.0001,t+dur/src.playbackRate.value);
  src.connect(pk).connect(lp).connect(g).connect(AC.destination);src.start(t,t0,dur+.02);src.stop(t+dur/src.playbackRate.value+.03)}
 const SHK_B64='@@B64:shake.m4a@@';
+/* background beat (Hashfinger): starts as soon as the app opens. Phones and Safari only let sound start after a first touch, so if it is blocked it starts on the very first tap. Loaded after first paint, looped gaplessly, quiet under the pen sounds, paused when the app is hidden. */
+const MUS={on:true,vol:.5,buf:null,src:null,gain:null,loading:false};
+try{if(localStorage.getItem('rlMusic')==='0')MUS.on=false;const v=parseFloat(localStorage.getItem('rlMusicVol'));if(v>=0&&v<=1)MUS.vol=v}catch(_){}
+function musCtx(){if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();return AC}
+function musLoad(cb){if(MUS.buf)return cb();if(MUS.loading)return;MUS.loading=true;/* the audio sits in a plain-text block, not in the script, and the browser itself turns it into bytes */const fail=()=>{MUS.loading=false};try{const el=document.getElementById('musData'),c=musCtx();if(!el)return fail();fetch('data:audio/mpeg;base64,'+el.textContent.trim()).then(r=>r.arrayBuffer()).then(ab=>{const done=b=>{MUS.buf=b;MUS.loading=false;cb()},pr=c.decodeAudioData(ab,done,fail);if(pr&&pr.catch)pr.catch(fail)}).catch(fail)}catch(_){fail()}}
+function musGo(){if(!MUS.on||muted||MUS.src)return;try{const c=musCtx();if(c.state==='suspended')c.resume();musLoad(()=>{if(!MUS.on||muted||MUS.src)return;const g=c.createGain(),s=c.createBufferSource();s.buffer=MUS.buf;s.loop=true;g.gain.setValueAtTime(0,c.currentTime);g.gain.linearRampToValueAtTime(MUS.vol*.8,c.currentTime+2);s.connect(g);g.connect(c.destination);s.start();MUS.src=s;MUS.gain=g})}catch(_){}}
+function musStop(){const s=MUS.src,g=MUS.gain;MUS.src=null;MUS.gain=null;if(!s)return;try{const c=AC;g.gain.cancelScheduledValues(c.currentTime);g.gain.setTargetAtTime(0,c.currentTime,.12);setTimeout(()=>{try{s.stop()}catch(_){}},700)}catch(_){try{s.stop()}catch(_2){}}}
+function musVol(v){MUS.vol=v;try{localStorage.setItem('rlMusicVol',String(v))}catch(_){}if(MUS.gain&&AC){MUS.gain.gain.cancelScheduledValues(AC.currentTime);MUS.gain.gain.setTargetAtTime(v*.8,AC.currentTime,.08)}}
+window.__rlMus=()=>({on:MUS.on,playing:!!MUS.src,loaded:!!MUS.buf,state:AC&&AC.state,gain:MUS.gain?+MUS.gain.gain.value.toFixed(3):null,dur:MUS.buf?+MUS.buf.duration.toFixed(1):null});
+function musKick(){if(MUS.on&&!muted){musGo()}}
+addEventListener('load',()=>setTimeout(musKick,600));
+for(const ev of ['pointerdown','touchend','keydown'])addEventListener(ev,function once(){if(AC&&AC.state==='suspended'){try{AC.resume()}catch(_){}}musKick()},{capture:true,passive:true});
+document.addEventListener('visibilitychange',()=>{try{if(!AC)return;if(document.hidden)AC.suspend();else if(MUS.on&&!muted)AC.resume()}catch(_){}});
 function clack(){/* off */}
 const SND={wplastic:{f:2300,q:3,g:.2,sq:.4},glass:{f:3200,q:5,g:.16,sq:.55},plastic:{f:2300,q:3,g:.2,sq:.4}};
 let fr=null;
