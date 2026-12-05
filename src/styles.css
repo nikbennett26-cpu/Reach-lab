@@ -291,3 +291,14 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;bor
 #fsStrip .p,#fsMix .p{right:auto;left:calc(100% + 4px);transform:translateY(-50%) rotate(-90deg)}
 #fsStrip::before,#fsMix::before{top:-22px;bottom:-22px;left:-16px;right:-16px}
 }
+/* slicker full-screen bars: no percentage labels, slimmer glass tracks, small pearl knobs that glow when held */
+#fsStrip .p,#fsMix .p{display:none}
+#fsStrip,#fsMix{width:6px;border-radius:3px;filter:none;opacity:.92}
+#fsStrip .z,#fsMix .z{border-radius:3px;box-shadow:0 0 0 1px rgba(255,255,255,.35),0 1px 6px rgba(0,0,0,.18)}
+#fsStrip .cv,#fsMix .cv{background:rgba(250,250,247,.78);border-radius:3px 3px 0 0}
+#fsStrip .k,#fsMix .k{width:20px;height:20px;margin-left:-10px;background:radial-gradient(circle at 35% 30%,#fff,#dcdce0);box-shadow:0 1px 5px rgba(0,0,0,.45),0 0 0 1.5px rgba(255,255,255,.9);transition:transform .15s,box-shadow .2s}
+#fsStrip.drag .k,#fsMix.drag .k{transform:translateY(calc(-50% + 2px)) scale(1.25);box-shadow:0 2px 10px rgba(0,0,0,.5),0 0 0 1.5px #fff,0 0 14px rgba(255,255,255,.6)}
+@media (max-width:759px),(max-height:540px){
+#fsStrip,#fsMix{width:5px}
+#fsStrip .k,#fsMix .k{width:16px;height:16px;margin-left:-8px}
+}
