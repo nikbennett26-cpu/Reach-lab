@@ -313,3 +313,12 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;bor
 #fsStrip,#fsMix{width:5px;box-shadow:0 0 0 6px rgba(24,24,26,.84),0 0 0 7px rgba(255,255,255,.1),0 6px 16px rgba(0,0,0,.3)}
 #fsStrip .k,#fsMix .k{width:13px;height:13px;margin-left:-6.5px}
 }
+/* smaller bars; the squeeze bar always shows its green / amber / red zones (bright up to the knob, softly dimmed beyond) */
+#fsStrip,#fsMix{width:5px;height:min(170px,28vh);margin-top:calc(min(170px,28vh)/-2);box-shadow:0 0 0 6px rgba(24,24,26,.84),0 0 0 7px rgba(255,255,255,.1),0 6px 18px rgba(0,0,0,.3)}
+#fsStrip .k,#fsMix .k{width:13px;height:13px;margin-left:-6.5px}
+#fsStrip .cv{background:rgba(24,24,26,.5)}#fsMix .cv{background:rgba(24,24,26,.82)}
+@media (max-width:759px),(max-height:540px){
+#fsStrip,#fsMix{--L:min(104px,26vw);width:4px;height:var(--L);margin-top:0;box-shadow:0 0 0 5px rgba(24,24,26,.84),0 0 0 6px rgba(255,255,255,.1),0 5px 14px rgba(0,0,0,.28)}
+#fsStrip .k,#fsMix .k{width:11px;height:11px;margin-left:-5.5px}
+#fsMix{left:calc(16px + var(--L)/2 - 2px)}#fsStrip{left:calc(16px + var(--L) + 24px + var(--L)/2 - 2px)}
+}
