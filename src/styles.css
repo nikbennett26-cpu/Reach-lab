@@ -302,3 +302,14 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;bor
 #fsStrip,#fsMix{width:5px}
 #fsStrip .k,#fsMix .k{width:16px;height:16px;margin-left:-8px}
 }
+/* full-screen bars match the status bar: dark graphite capsule, dark track with a dim zone beyond the knob, cream fill, cream knob with a dark ring */
+#fsStrip,#fsMix{width:6px;border-radius:3px;opacity:1;filter:none;box-shadow:0 0 0 7px rgba(24,24,26,.84),0 0 0 8px rgba(255,255,255,.1),0 8px 22px rgba(0,0,0,.32)}
+#fsStrip .z,#fsMix .z{border-radius:3px;box-shadow:none}
+#fsMix .z{background:#e9e7e0}#fsMix.low .z{background:#f2b233}
+#fsStrip .cv,#fsMix .cv{background:rgba(26,26,28,.8);border-radius:3px 3px 0 0}
+#fsStrip .k,#fsMix .k{width:15px;height:15px;margin-left:-7.5px;border-radius:50%;background:#f4f2ec;border:1.5px solid #141414;box-sizing:border-box;box-shadow:0 1px 3px rgba(0,0,0,.55)}
+#fsStrip.drag .k,#fsMix.drag .k{transform:translateY(calc(-50% + 2px)) scale(1.2);box-shadow:0 1px 3px rgba(0,0,0,.55)}
+@media (max-width:759px),(max-height:540px){
+#fsStrip,#fsMix{width:5px;box-shadow:0 0 0 6px rgba(24,24,26,.84),0 0 0 7px rgba(255,255,255,.1),0 6px 16px rgba(0,0,0,.3)}
+#fsStrip .k,#fsMix .k{width:13px;height:13px;margin-left:-6.5px}
+}
