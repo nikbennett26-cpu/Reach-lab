@@ -25,19 +25,20 @@ a{color:inherit}
 .top{display:flex;justify-content:space-between;align-items:center;padding:22px 0;border-bottom:2px solid var(--rule)}
 .logo{font:700 30px/1 'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.01em;text-decoration:none}
 .logo img{display:block;height:40px;width:auto;mix-blend-mode:multiply}
-.big{display:block;width:min(100%,460px);height:auto;mix-blend-mode:multiply;transform:rotate(-4deg);margin:34px 0 0 -6px}
+.big{display:block;width:min(100%,430px);height:auto;mix-blend-mode:multiply;transform:rotate(-5deg);margin:46px 0 0 -4px}
+.tall{display:block;width:min(100%,400px);height:330px;object-fit:cover;object-position:50% 38%;margin-top:26px}
 .top a.l{font-weight:600;font-size:16px}
 .hero{padding:56px 0 0;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:48px;align-items:end}
-h1{margin:0;font:700 clamp(54px,8.4vw,112px)/.88 'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:-.005em}
+h1{margin:0;font:700 clamp(58px,9.4vw,128px)/.86 'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:-.005em}
 .intro p{margin:0 0 22px;max-width:25em;font-size:20px}
 .btn{display:inline-block;padding:15px 28px;background:var(--ink);color:var(--paper);text-decoration:none;font-weight:600;font-size:17px}
 .btn:hover{background:var(--red)}
 .btn:focus-visible,a:focus-visible{outline:3px solid var(--red);outline-offset:3px}
 .sec{margin-left:18px;font-weight:600}
 .shot{position:relative;margin:64px 0 0;padding-bottom:70px}
-.ipad{width:min(100%,860px);margin:0 auto;aspect-ratio:4/3;background:#17171a;padding:3%;border-radius:3.2%/4.2%;transform:rotate(-1.5deg);box-shadow:0 30px 60px -28px rgba(0,0,0,.55)}
+.ipad{width:min(100%,980px);margin:0 auto;aspect-ratio:4/3;background:#17171a;padding:3%;border-radius:3.2%/4.2%;transform:rotate(-1.5deg);box-shadow:0 30px 60px -28px rgba(0,0,0,.55)}
 .ipad img{display:block;width:100%;height:100%;object-fit:cover;border-radius:1.2%/1.6%}
-.pencil{position:absolute;left:62%;top:60%;width:34%;transform:rotate(24deg);transform-origin:2% 50%;filter:drop-shadow(0 10px 10px rgba(0,0,0,.3));pointer-events:none}
+.pencil{position:absolute;left:64%;top:60%;width:35%;transform:rotate(24deg);transform-origin:2% 50%;filter:drop-shadow(0 10px 10px rgba(0,0,0,.3));pointer-events:none}
 .band{border-top:2px solid var(--rule)}
 .row{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:48px;padding:44px 0;border-bottom:1px solid #12121233}
 .row h2{margin:0;font:700 44px/1 'Barlow Condensed',sans-serif;text-transform:uppercase}
@@ -53,7 +54,7 @@ h1{margin:0;font:700 clamp(54px,8.4vw,112px)/.88 'Barlow Condensed',sans-serif;t
 ol.steps{margin:0 0 14px;padding-left:22px}
 ol.steps li{padding:2px 0}
 footer{padding:40px 0 56px;font-size:15px;color:var(--mute);display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
-@media(max-width:820px){.hero,.row{grid-template-columns:1fr;gap:26px}.row h2{font-size:38px}.pencil{width:44%;left:56%}.photos{grid-template-columns:1fr}.photos img{height:260px}.list b{flex-basis:6em}}
+@media(max-width:820px){.tall{display:none}.big{margin-top:24px}.hero,.row{grid-template-columns:1fr;gap:26px}.row h2{font-size:38px}.pencil{width:44%;left:56%}.photos{grid-template-columns:1fr}.photos img{height:260px}.list b{flex-basis:6em}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
 </head>
@@ -66,7 +67,6 @@ footer{padding:40px 0 56px;font-size:15px;color:var(--mute);display:flex;justify
   <div class="intro">
    <p>Reach Lab is a handstyle practice app. The pens, inks and drips behave like the real things, and it is made for iPad and stylus.</p>
    <a class="btn" href="app/">Open the app</a><a class="sec" href="#get">Put it on your iPad</a>
-   <img class="big" src="img/marker.jpg" alt="The Reach Lab by RSM marker" loading="lazy">
   </div>
  </header>
 
@@ -81,7 +81,7 @@ footer{padding:40px 0 56px;font-size:15px;color:var(--mute);display:flex;justify
 
 <div class="band"><div class="wrap">
  <div class="row">
-  <h2>What it does</h2>
+  <div><h2>What it does</h2><img class="tall" src="img/tall.jpg" alt="Tags in blue, pink, yellow and white with drips, from a tall wall" loading="lazy"></div>
   <ul class="list">
    <li><b>Pens</b><span>Bullet, chisel, needle, squeezer and paint stick. Squeeze harder and more ink comes out.</span></li>
    <li><b>Inks</b><span>Mix your own in the Brew Lab: base, pigment, binder, thinner. Every mix flows and dries its own way.</span></li>
@@ -101,7 +101,7 @@ footer{padding:40px 0 56px;font-size:15px;color:var(--mute);display:flex;justify
 
 <div class="band" style="margin-top:40px"><div class="wrap">
  <div class="row" id="get" style="border-bottom:0">
-  <h2>Get it</h2>
+  <div><h2>Get it</h2><img class="big" src="img/marker.jpg" alt="The Reach Lab by RSM marker" loading="lazy"></div>
   <div>
    <p>Free to start: an 8 mm marker, a 3 mm squeezer, black and white ink. One payment unlocks every pen, the Brew Lab and new walls. No subscription, no ads, no account.</p>
    <p><b>iPad and iPhone.</b> No App Store.</p>
