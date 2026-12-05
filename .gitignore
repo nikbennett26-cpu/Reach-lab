@@ -6,3 +6,5 @@ android/build/
 android/app/src/main/assets/
 android/local.properties
 node_modules/
+reachlab-codes-issued.log
+*.pem

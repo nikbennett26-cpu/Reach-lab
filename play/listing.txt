@@ -1,10 +1,10 @@
 App name: Reach Lab by RSM
 
 Short description (max 80):
-Practise your handstyle with real pens, inks, drips and buffs on real walls.
+A tag practice wall for tablets and stylus: real pens, inks, drips and buffs.
 
 Full description:
-Reach Lab is a handstyle practice wall that behaves like the real thing.
+Reach Lab is a handstyle practice wall that behaves like the real thing, and it is built for tablets and stylus. Write with an S Pen or any pressure stylus and your pressure drives the flow and the drips. It works with a finger on a phone too.
 
 Every pen starts empty. Pick a body (bullet, chisel, needle, squeezer or paint stick), then mix your own ink in the Brew Lab: alcohol, water, oil or paint base, pigment load, binder, thinner, additives. Every brew flows, drips and dries its own way. Your brews sit in the colour circle so you can swap mid-session. Shake and prime the pen, then write on black or white plastic.
 
@@ -18,14 +18,18 @@ Every pen starts empty. Pick a body (bullet, chisel, needle, squeezer or paint s
 • Buff it with a rag, solvent, paint roller or jet wash. Staining inks ghost back through.
 • Chisel angle, lean and pressure change your line like a real nib.
 • Trace your own tag to practise it again and again.
-• Back up your brews to a file and load them on another phone.
+• Full screen mode: just the wall, with a slim squeeze bar and mixing bar you drag with your thumb.
+• A beat to write to, by Hashfinger. Turn it off or down in Settings.
 • Works offline. No account, no ads, no tracking.
+
+Free to try: an 8 mm marker, a 3 mm squeezer, and black and white ink. A single one-time unlock opens every pen, the Brew Lab and new walls. No subscription.
 
 Practise anywhere, without leaving a mark.
 
 Category: Art & Design
 Contains ads: No
-Content rating: answer the questionnaire. No violence, no user content shared in-app, no purchases.
+In-app purchases: Yes (one-time unlock)
+Content rating: answer the questionnaire. No violence, no user content shared in-app. One in-app purchase (one-time unlock, no subscription).
 Data safety: no data collected or shared.
 Privacy policy URL: https://raw.githack.com/nikbennett26-cpu/Reach-lab/main/privacy.html (or wherever the site is hosted)
-Graphics: play-icon-512.png (512x512), feature-graphic.png (1024x500), shot0-5.png (1080x1920 phone screenshots)
+Graphics: play-icon-512.png (512x512), feature-graphic.png (1024x500), shot0-5.png (1080x1920 phone screenshots, old: they show the 5 mm pen). New tablet screenshots (10-inch, landscape, about 2560x1600) to be made from real walls.

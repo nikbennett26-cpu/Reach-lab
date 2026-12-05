@@ -19,6 +19,16 @@ function payBuy(){const B=window.RLBilling;if(!B){toast('Buying is not available
 function payRestore(){const B=window.RLBilling;if(!B){toast('Restoring is not available in this build.');return}try{B.restore()}catch(_){toast('Could not check for a purchase.')}}
 /* called by the Android app */
 window.rlProResult=(ok,msg)=>{if(ok){proSet(true);closeSheets();toast('ReachLab unlocked. Thank you!')}else if(msg)toast(msg)};
-window.rlProSync=on=>{if(!!on!==proOn())proSet(!!on)};
+/* UNLOCK CODES: a code is 6 random bytes plus an ECDSA signature of them, made privately with tools/make-code.mjs. The app only holds the public key, so it can check a code but never make one. Works on any device, no server. RL_REVOKED lists code ids (hex) that stop working in a newer version. */
+const RL_PUB={"kty":"EC","x":"ag9cZGsJRFLPtcfeYLOqioEBpZF5iCeT-SXEgE_Nmrc","y":"rhHbOIpeMF7XiYEOCu30RiOmIQ3cmgelL9Mw61H30GQ","crv":"P-256"};
+const RL_REVOKED=[];
+const RL_ALPHA='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+function codeBytes(str){const s=String(str||'').toUpperCase().replace(/[^A-Z2-9]/g,'');let v=0,bits=0;const out=[];for(const ch of s){const i=RL_ALPHA.indexOf(ch);if(i<0)return null;v=(v<<5)|i;bits+=5;if(bits>=8){out.push((v>>>(bits-8))&255);bits-=8}v&=0xffff}return out.length===70?Uint8Array.from(out):null}
+async function codeCheck(str){try{const b=codeBytes(str);if(!b||!(crypto&&crypto.subtle))return b===null?'bad':'nocrypto';const id=b.slice(0,6),sig=b.slice(6),hex=[...id].map(x=>x.toString(16).padStart(2,'0')).join('');if(RL_REVOKED.includes(hex))return 'revoked';const k=await crypto.subtle.importKey('jwk',RL_PUB,{name:'ECDSA',namedCurve:'P-256'},false,['verify']);return(await crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},k,sig,id))?hex:'bad'}catch(_){return 'bad'}}
+async function redeemCode(str){const r=await codeCheck(str);if(r==='nocrypto'){toast('Codes need a secure page (https). Open the app from its web link.');return false}if(r==='revoked'){toast('That code has been switched off.');return false}if(r==='bad'||r.length!==12){toast('That code is not right. Check it and try again.');return false}try{localStorage.setItem('rlCode',r)}catch(_){}proSet(true);closeSheets();toast('ReachLab unlocked. Thank you!');return true}
+function codeHeld(){try{return !!localStorage.getItem('rlCode')}catch(_){return false}}
+window.rlProSync=on=>{if(!on&&codeHeld())return;/* unlocked by a code, not by Play: Play saying no must not lock it again */if(!!on!==proOn())proSet(!!on)};
+{const inp=$('#payCode'),go=$('#payCodeGo');if(go)go.addEventListener('click',async()=>{go.disabled=true;await redeemCode(inp.value);go.disabled=false});
+ try{const u=new URL(location.href),c=u.searchParams.get('unlock');if(c){u.searchParams.delete('unlock');history.replaceState(null,'',u.pathname+(u.search||'')+u.hash);setTimeout(()=>redeemCode(c),700)}}catch(_){}}
 $('#payBuy').addEventListener('click',payBuy);$('#payRestore').addEventListener('click',payRestore);$('#payNo').addEventListener('click',closeSheets);
 {let n=0,t=0;const bt=$('#buildTag');if(bt)bt.addEventListener('click',()=>{if(!RL_DEV_UNLOCK)return;const now=Date.now();n=now-t<1500?n+1:1;t=now;if(n>=7){n=0;proSet(!proOn());toast(proOn()?'Pro test unlock ON':'Pro test unlock OFF')}})}
