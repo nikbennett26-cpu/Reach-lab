@@ -562,7 +562,7 @@ function texPass(s,ink){if(demo||!stroke)return;const pr=pen.props&&pen.props.te
     into a near-identical gold — the "overloaded" highlight disappeared into the base instead of reading as a
     sheen. Weighting green higher than red keeps the sheen a true green-gold/olive instead of a second gold,
     so it stays visible as a highlight on any base colour, gold included. */
- if(T.bronze){const bz=lum(ic)<.25?[132,128,62]:[Math.min(255,ic[0]*.35+90),Math.min(255,ic[1]*.45+105),Math.min(255,ic[2]*.25+50)];layer((i,x,y)=>{if(m[i]<.3)return null;const core=sm(clamp((bl[i]-.7)/.25)),pt=sm(clamp((nz(x,y,26*P)-.38)/.3)),fine=.75+.5*ageHash((x+X)>>1,(y+Y)>>1);return[bz[0],bz[1],bz[2],T.bronze*.7*core*pt*fine*m[i]]},now+dry*.8,dry*2.2)}
+ if(T.bronze){const bz=lum(ic)<.25?[132,128,62]:[Math.min(255,ic[0]*.35+90),Math.min(255,ic[1]*.45+105),Math.min(255,ic[2]*.25+50)];layer((i,x,y)=>{if(m[i]<.3)return null;const core=sm(clamp((bl[i]-.7)/.25)),pt=sm(clamp((nz(x,y,26*P)-.38)/.3)),fine=.75+.5*ageHash((x+X)>>1,(y+Y)>>1);return[bz[0],bz[1],bz[2],T.bronze*.32*core*pt*fine*m[i]]/* a sheen, not olive paint: half as strong */},now+dry*.8,dry*2.2)}
  /* PIGMENT FLOATING: a strong pigment in white separates and rides up in streaks */
  if(T.float&&pts.length>4){const fc=T.float;pathLayer(g=>{g.lineWidth=Rc*.32*P;g.globalAlpha=.42;g.strokeStyle=fc;for(const o of [-.45,.05,.5]){polyOff(g,o*Rc*(.8+Math.random()*.4));g.stroke()}g.globalAlpha=1},now+300,dry*1.5,1.6*P)}
  /* PINE ROSIN: a glassy amber varnish, brightest along the upper edge */

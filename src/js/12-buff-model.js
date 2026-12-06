@@ -157,16 +157,19 @@ function stampGhost(s,ink){
  const col=curCol(),inkNow=pen.ink;liftJob(()=>{
  const c=document.createElement('canvas');c.width=w;c.height=h;const tx=c.getContext('2d');
  try{tx.filter=`blur(${(2*P).toFixed(1)}px)`}catch(_){}
- tx.drawImage(snap,0,0);tx.filter='none';freeC(snap);
+ tx.drawImage(snap,0,0);tx.filter='none';const snap0=snap;
  const isDk=typeof col==='string'&&col[0]==='#'&&lum(hex(col))<.22;
  const gTint=bp.tint||(isDk&&(inkNow==='stain'||inkNow==='bleed')?'#5e24c4':isDk&&(inkNow==='alcohol'||inkNow==='flow')?'#2044a8':col);
  if(typeof gTint==='string'&&gTint[0]==='#'){
   tx.globalCompositeOperation='source-in';tx.fillStyle=gTint;tx.fillRect(0,0,w,h);
  }
+ /* the stain soaks in UNDER the letter, not out round it: on a sealed or smooth wall it keeps the letter's own shape (only a porous wall
+    wicks it out a little), so there's no grey/violet halo round every letter or round letters that sit on top of others */
+ if(por<.5){tx.globalCompositeOperation='destination-in';tx.drawImage(snap0,0,0)}
  grainLock(tx,x0,y0,w,h);
  const gx=ghostC.x;gx.save();gx.setTransform(1,0,0,1,0,0);
  gx.globalCompositeOperation='source-over';gx.globalAlpha=op;
- gx.drawImage(c,x0,y0);gx.restore();freeC(c);})
+ gx.drawImage(c,x0,y0);gx.restore();freeC(c);freeC(snap0);})
 }
 function stripSheen(b,r){if(satOn&&SAT){erase({x:SAT.getContext('2d')},b,1,r)}if(wgOn2&&GLW){erase({x:GLW.getContext('2d')},b,1,r)}for(const k in WET)if(WET[k].active)erase(WET[k],b,1,r);if(glL.c.width){erase(glL,b,1,r);glDirty=true}if(shL.c.width){erase(shL,b,1,r);shDirty=true}if(metal.c.width){erase(metal,b,1,r);shineDirty=true}if(fjL.c.width)erase(fjL,b,1,r);if(!down){lForce=true;slForce=true;g3Dirty=true}}
 let _bfT=0;
