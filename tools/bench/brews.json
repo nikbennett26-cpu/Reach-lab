@@ -1,0 +1,3 @@
+[{"name":"thin","base":"alcohol","pot":40,"bind":5,"thin":85,"pigs":["syel"],"add":["surf"],"col":"#ffd21a","sat":1},
+ {"name":"standard","base":"alcohol","pot":60,"bind":25,"thin":35,"pigs":["syel"],"add":[],"col":"#ffd21a","sat":1},
+ {"name":"thick","base":"paint","pot":80,"bind":75,"thin":5,"pigs":["tio2"],"add":["silica"],"col":"#f2f2f2","sat":1}]
