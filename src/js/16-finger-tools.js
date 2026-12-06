@@ -1,6 +1,12 @@
 /* ---------- finger & cloth ---------- */
 function px(c,x,y){return c.x.getImageData(Math.round(x*dpr),Math.round(y*dpr),1,1).data}
-function wetAt(x,y){const i=Math.floor(y/C)*GW+Math.floor(x/C);return wg[i]||0}
+/* ONE ANSWER TO 'IS THE INK WET HERE?': the stroke's wet mark (set as each stroke ends) and the ink film the pen laid
+   (the one drips, dabs and wet crossings use) are read together, so smearing, solvent lift and a dirty nib see the same wet
+   ink the drips do. Both dry on the brew's own drying time (the Dry rating). */
+function wetAt(x,y){const i=Math.floor(y/C)*GW+Math.floor(x/C);let f=0;if(fh&&fw&&i>=0&&i<fw.length&&fw[i]>0)f=fw[i]*clamp(fh[i]/FPIN);return Math.max(wg[i]||0,f)}
+/* ONE DRYING CLOCK: seconds for this ink to lose about two thirds of its wetness on a dry wall (the same clock the drip film uses) */
+function filmTau(ty){return (2.2+(TAUS[ty]||1.5)*2.6)*dryMul()}
+function dryMul(){try{return clamp(inkProfile().dry||1,.3,4)}catch(_){return 1}}
 const inkCell=(x,y)=>Math.floor(y/C)*GW+Math.floor(x/C);
 function inkAt(x,y){const t=inkG[inkCell(x,y)];return t?Object.keys(INK)[t-1]:null}
 function soft(c,r){const x=c.getContext('2d'),g=x.createRadialGradient(r,r,0,r,r,r);g.addColorStop(0,'#000');g.addColorStop(.6,'rgba(0,0,0,.8)');g.addColorStop(1,'rgba(0,0,0,0)');x.globalCompositeOperation='destination-in';x.fillStyle=g;x.fillRect(0,0,2*r,2*r);x.globalCompositeOperation='source-over'}

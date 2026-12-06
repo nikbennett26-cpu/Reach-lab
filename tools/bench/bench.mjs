@@ -5,7 +5,7 @@ import fs from 'fs';
 const [,,html,out]=process.argv;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const BREWS=JSON.parse(fs.readFileSync(path.join(HERE,'brews.json'),'utf8'));
-const TESTS=['tag','dab','cross'];
+const TESTS=(process.env.TESTS||'tag,dab,cross').split(',');
 const b=await chromium.launch({...(fs.existsSync('/usr/bin/google-chrome')?{executablePath:'/usr/bin/google-chrome'}:{}),args:['--no-sandbox']});
 const res=[];
 for(const br of BREWS)for(const t of TESTS){
@@ -24,6 +24,7 @@ for(const br of BREWS)for(const t of TESTS){
  const CL={x:150,y:150,width:600,height:440};await sleep(300);await p.screenshot({path:`${out}/${br.name}-${t}-w.png`,clip:CL});
  if(t==='tag'){for(const [a,c] of [[[250,260],[250,420]],[[250,260],[340,330]],[[340,330],[250,380]],[[420,260],[420,420]],[[420,340],[520,340]],[[520,260],[520,420]],[[200,440],[650,430]]])await line(seg(a,c))}
  if(t==='dab'){for(let i=0;i<4;i++){await send('touchStart',450,300,.7);await sleep(160);await send('touchEnd');await sleep(450)}}
+ if(t==='late'){await line(seg([250,300],[650,300]));await sleep(2500);await line([...seg([450,180],[450,420],24),...seg([450,420],[450,220],20)])}
  if(t==='cross'){await line(seg([250,300],[650,300]));await sleep(150);await line(seg([450,180],[450,420]))}
  await sleep(250);await p.screenshot({path:`${out}/${br.name}-${t}-0.png`,clip:CL});await sleep(7000);
  const d=await p.evaluate(()=>window.__rlD());
