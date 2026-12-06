@@ -19,7 +19,7 @@ for(const br of BREWS)for(const t of TESTS){
  const send=(type,x,y,f=.55)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x,y,radiusX:5,radiusY:5,force:f,id:1}]});
  const line=async(pts,dt=12)=>{await send('touchStart',...pts[0]);for(const q of pts.slice(1)){await sleep(dt);await send('touchMove',...q)}await send('touchEnd');await sleep(100)};
  const seg=(a,c,n=30)=>Array.from({length:n+1},(_,i)=>[a[0]+(c[0]-a[0])*i/n,a[1]+(c[1]-a[1])*i/n]);
- await p.addStyleTag({content:'#emptyCta{display:none!important}'});await p.evaluate(()=>window.__rlSel('eptm05','plastic'));
+ await p.addStyleTag({content:'#emptyCta{display:none!important}'});await p.evaluate(([w])=>window.__rlSel('eptm05',w),[br.wall||'plastic']);
  const info=await p.evaluate(([R])=>{const i=window.__rlB.brew(R,R.col);Object.assign(window.__rlP().pen,{sat:R.sat??1,life:1,mix:1});if(R.col)window.__rlCol(R.col);return i},[br]);
  const CL={x:150,y:150,width:600,height:440};await sleep(300);await p.screenshot({path:`${out}/${br.name}-${t}-w.png`,clip:CL});
  if(t==='tag'){for(const [a,c] of [[[250,260],[250,420]],[[250,260],[340,330]],[[340,330],[250,380]],[[420,260],[420,420]],[[420,340],[520,340]],[[520,260],[520,420]],[[200,440],[650,430]]])await line(seg(a,c))}
