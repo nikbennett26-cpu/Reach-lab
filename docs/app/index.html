@@ -451,7 +451,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;bor
   <span class="lbl sg">App &amp; help</span><div class="row"><button class="btn" id="fsBtn">Full screen</button><button class="btn" id="snd" aria-pressed="true">Sound on</button><button class="btn" id="musBtn" aria-pressed="true">Music: on</button><button class="btn" id="coachBtn">Quick start</button><button class="btn" id="getAppBtn">Get the app</button><button class="btn" id="dlApp" hidden>Download app (HTML)</button></div>
   <div id="tipsBox"><div class="row" style="justify-content:space-between;align-items:center"><span class="lbl">Tips <span style="opacity:.6;text-transform:none">· red dot = new</span></span><button class="btn" id="tipsClear">Clear</button></div><ol id="tipsList" class="small" style="margin:0 0 12px;padding-left:20px;max-height:180px;overflow:auto;line-height:1.45"><li style="opacity:.6">Tips from your drawing show up here.</li></ol></div>
   <div class="small" style="width:100%;text-align:center;opacity:.5;margin-top:4px">Fonts: Barlow, Barlow Condensed, Archivo Black and Poppins, used under the SIL Open Font License 1.1.</div>
-  <div class="small" id="buildTag" style="width:100%;text-align:center;opacity:.6;margin-top:6px">Reach Lab by RSM · version 7.99.160</div>
+  <div class="small" id="buildTag" style="width:100%;text-align:center;opacity:.6;margin-top:6px">Reach Lab by RSM · version 7.99.161</div>
   <p class="small">Built on published fluid physics (thin-film flow, contact-line pinning, capillary and gravity spreading, drying), worked in real units and checked against real drip footage. Pens are modelled on real ones. Dry times are sped up, and surface values are estimates, not lab measurements.</p>
  </section>
 
@@ -1875,6 +1875,7 @@ function organicBloom(s,col){
   /* dry walls: only blooms modestly when over-juiced AND mixed with penetrating/staining chemistry */
   const hasChem=chem>=.16||pen.ink==='bleed'||(pen.ink==='stain'&&(s.absorb>.06||over>.14));
   if(over<=.04||!hasChem)return;
+  /* a dry, sealed wall (plastic, glass, gloss paint) gives the dye nothing to wick into: no airbrushed halo round the letter */if(s.absorb<.15)return;
   const dK=clamp(over/.55);
   blurR=1.8+dK*3.2+Math.min(1.6,chem*2.1)+(s.absorb*1.8);
   al=clamp(.15+dK*.24+chem*.22,.14,.44);
@@ -2092,16 +2093,19 @@ function stampGhost(s,ink){
  const col=curCol(),inkNow=pen.ink;liftJob(()=>{
  const c=document.createElement('canvas');c.width=w;c.height=h;const tx=c.getContext('2d');
  try{tx.filter=`blur(${(2*P).toFixed(1)}px)`}catch(_){}
- tx.drawImage(snap,0,0);tx.filter='none';freeC(snap);
+ tx.drawImage(snap,0,0);tx.filter='none';const snap0=snap;
  const isDk=typeof col==='string'&&col[0]==='#'&&lum(hex(col))<.22;
  const gTint=bp.tint||(isDk&&(inkNow==='stain'||inkNow==='bleed')?'#5e24c4':isDk&&(inkNow==='alcohol'||inkNow==='flow')?'#2044a8':col);
  if(typeof gTint==='string'&&gTint[0]==='#'){
   tx.globalCompositeOperation='source-in';tx.fillStyle=gTint;tx.fillRect(0,0,w,h);
  }
+ /* the stain soaks in UNDER the letter, not out round it: on a sealed or smooth wall it keeps the letter's own shape (only a porous wall
+    wicks it out a little), so there's no grey/violet halo round every letter or round letters that sit on top of others */
+ if(por<.5){tx.globalCompositeOperation='destination-in';tx.drawImage(snap0,0,0)}
  grainLock(tx,x0,y0,w,h);
  const gx=ghostC.x;gx.save();gx.setTransform(1,0,0,1,0,0);
  gx.globalCompositeOperation='source-over';gx.globalAlpha=op;
- gx.drawImage(c,x0,y0);gx.restore();freeC(c);})
+ gx.drawImage(c,x0,y0);gx.restore();freeC(c);freeC(snap0);})
 }
 function stripSheen(b,r){if(satOn&&SAT){erase({x:SAT.getContext('2d')},b,1,r)}if(wgOn2&&GLW){erase({x:GLW.getContext('2d')},b,1,r)}for(const k in WET)if(WET[k].active)erase(WET[k],b,1,r);if(glL.c.width){erase(glL,b,1,r);glDirty=true}if(shL.c.width){erase(shL,b,1,r);shDirty=true}if(metal.c.width){erase(metal,b,1,r);shineDirty=true}if(fjL.c.width)erase(fjL,b,1,r);if(!down){lForce=true;slForce=true;g3Dirty=true}}
 let _bfT=0;
@@ -3548,7 +3552,7 @@ function texPass(s,ink){if(demo||!stroke)return;const pr=pen.props&&pen.props.te
     into a near-identical gold — the "overloaded" highlight disappeared into the base instead of reading as a
     sheen. Weighting green higher than red keeps the sheen a true green-gold/olive instead of a second gold,
     so it stays visible as a highlight on any base colour, gold included. */
- if(T.bronze){const bz=lum(ic)<.25?[132,128,62]:[Math.min(255,ic[0]*.35+90),Math.min(255,ic[1]*.45+105),Math.min(255,ic[2]*.25+50)];layer((i,x,y)=>{if(m[i]<.3)return null;const core=sm(clamp((bl[i]-.7)/.25)),pt=sm(clamp((nz(x,y,26*P)-.38)/.3)),fine=.75+.5*ageHash((x+X)>>1,(y+Y)>>1);return[bz[0],bz[1],bz[2],T.bronze*.7*core*pt*fine*m[i]]},now+dry*.8,dry*2.2)}
+ if(T.bronze){const bz=lum(ic)<.25?[132,128,62]:[Math.min(255,ic[0]*.35+90),Math.min(255,ic[1]*.45+105),Math.min(255,ic[2]*.25+50)];layer((i,x,y)=>{if(m[i]<.3)return null;const core=sm(clamp((bl[i]-.7)/.25)),pt=sm(clamp((nz(x,y,26*P)-.38)/.3)),fine=.75+.5*ageHash((x+X)>>1,(y+Y)>>1);return[bz[0],bz[1],bz[2],T.bronze*.32*core*pt*fine*m[i]]/* a sheen, not olive paint: half as strong */},now+dry*.8,dry*2.2)}
  /* PIGMENT FLOATING: a strong pigment in white separates and rides up in streaks */
  if(T.float&&pts.length>4){const fc=T.float;pathLayer(g=>{g.lineWidth=Rc*.32*P;g.globalAlpha=.42;g.strokeStyle=fc;for(const o of [-.45,.05,.5]){polyOff(g,o*Rc*(.8+Math.random()*.4));g.stroke()}g.globalAlpha=1},now+300,dry*1.5,1.6*P)}
  /* PINE ROSIN: a glassy amber varnish, brightest along the upper edge */

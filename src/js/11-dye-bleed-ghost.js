@@ -264,6 +264,7 @@ function organicBloom(s,col){
   /* dry walls: only blooms modestly when over-juiced AND mixed with penetrating/staining chemistry */
   const hasChem=chem>=.16||pen.ink==='bleed'||(pen.ink==='stain'&&(s.absorb>.06||over>.14));
   if(over<=.04||!hasChem)return;
+  /* a dry, sealed wall (plastic, glass, gloss paint) gives the dye nothing to wick into: no airbrushed halo round the letter */if(s.absorb<.15)return;
   const dK=clamp(over/.55);
   blurR=1.8+dK*3.2+Math.min(1.6,chem*2.1)+(s.absorb*1.8);
   al=clamp(.15+dK*.24+chem*.22,.14,.44);
