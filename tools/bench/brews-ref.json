@@ -1,0 +1,83 @@
+[
+ {
+  "name": "A thin dye juicy",
+  "refs": "ADAM KRSONE ODNO DIMZA COZONE",
+  "base": "alcohol",
+  "pot": 45,
+  "bind": 8,
+  "thin": 80,
+  "pigs": [
+   "nig"
+  ],
+  "add": [
+   "surf"
+  ],
+  "col": "#141414",
+  "sat": 1.25,
+  "wall": "wplastic"
+ },
+ {
+  "name": "B standard dye",
+  "refs": "SNOPH ERICC TPEKZ",
+  "base": "alcohol",
+  "pot": 60,
+  "bind": 25,
+  "thin": 35,
+  "pigs": [
+   "nig"
+  ],
+  "add": [],
+  "col": "#141414",
+  "sat": 1.1,
+  "wall": "wplastic"
+ },
+ {
+  "name": "C glossy enamel",
+  "refs": "OSCAR SLATO HESRE",
+  "base": "oil",
+  "pot": 70,
+  "bind": 55,
+  "thin": 25,
+  "pigs": [
+   "cblk"
+  ],
+  "add": [
+   "fish"
+  ],
+  "col": "#111111",
+  "sat": 1.1,
+  "wall": "wplastic"
+ },
+ {
+  "name": "D thick matte paint",
+  "refs": "GIGGS NEVER LUBER BTM",
+  "base": "paint",
+  "pot": 80,
+  "bind": 60,
+  "thin": 15,
+  "pigs": [
+   "cblk"
+  ],
+  "add": [
+   "silica"
+  ],
+  "col": "#111111",
+  "sat": 1.15,
+  "wall": "wplastic"
+ },
+ {
+  "name": "E watery stain",
+  "refs": "HACF",
+  "base": "water",
+  "pot": 35,
+  "bind": 5,
+  "thin": 85,
+  "pigs": [
+   "iron"
+  ],
+  "add": [],
+  "col": "#8a4a1a",
+  "sat": 1.15,
+  "wall": "wplastic"
+ }
+]
