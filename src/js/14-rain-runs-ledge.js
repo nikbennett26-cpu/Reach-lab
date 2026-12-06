@@ -116,7 +116,8 @@ function rheoFor(ty,props,rec){
 function rheoAt(rh,age,wet){return rheoEv(rh,1-Math.exp(-age/(rh.tev*(wet?3:1))))}
 /* the ink once a fraction ev of its solvent has evaporated */
 function rheoEv(rh,ev){const L=Math.max(.05,1-rh.solv*.9*ev),b=Math.min(.92,rh.b0/L),phi=Math.min(.6,rh.phi0/L);
- return {mu:Math.min(5e4,rh.ms*Math.exp(9*b/Math.max(.08,1-.9*b))*Math.pow(Math.max(.03,1-phi/.62),-1.55)),ty:(phi>0?tyPart(phi):0)+rh.tyX,L}}/* L: fraction of the liquid still there */
+ const mu0=Math.min(5e4,rh.ms*Math.exp(9*b/Math.max(.08,1-.9*b))*Math.pow(Math.max(.03,1-phi/.62),-1.55));/* worked paint drops to its high-shear viscosity (paint makers' 'ICI' figure, ~0.1-0.5 Pa·s) and stiffens back as its solvent goes */
+ return {mu:rh.thx!=null?Math.min(mu0,2.5*rh.thx*Math.exp(7*ev)):mu0,ty:((phi>0?tyPart(phi):0)+rh.tyX)*(rh.thx??1),L}}/* thx: THIXOTROPY. Worked paint (dabbed, scrubbed) loses most of its yield strength for a while, which is why a thick paint that never runs will still sag once it's piled up and worked *//* L: fraction of the liquid still there */
 function beadGeo(rh,V,aTrail,s){const lc=Math.sqrt(rh.gam/(rh.rho*9.81))*1000,th=(25+50*clamp(s.repel??.5))*Math.PI/180,hmax=2*lc*Math.sin(th/2),
  a=Math.max(aTrail,Math.sqrt(Math.max(0,V)/(2.1*hmax)));return {a,h:Math.min(hmax,Math.max(0,V)/(2.1*a*a)),lc,th,hmax}}
 /* sliding speed, mm/s: θ·(weight − edge pinning − yield) / (3μ·ln(a/λ)·perimeter) */
