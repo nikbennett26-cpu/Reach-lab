@@ -228,7 +228,7 @@ function wetWash(s,ink,col,o){if(ink.solid||ink.fluid||ink.etch)return;const sp=
  if(!sp){const P=dpr,pad=18,x0=Math.max(0,Math.floor((stroke.x0-pad)*P)),y0=Math.max(0,Math.floor((stroke.y0-pad)*P)),w=Math.min(stk.c.width-x0,Math.ceil((stroke.x1-stroke.x0+pad*2)*P)),h=Math.min(stk.c.height-y0,Math.ceil((stroke.y1-stroke.y0+pad*2)*P));if(w>=4&&h>=4)busyHaze(x0,y0,w,h,dcol,.36,performance.now())}
  /* runs on a wet wall come from the live film at the letter's edge (flowRelease), where the wall's water joins the bead */
  /* mark the stroke area wet so it dries naturally */
- markWet((stroke.x0+stroke.x1)/2,(stroke.y0+stroke.y1)/2,Math.max(12,rr*1.5),.5,TAUS[pen.wet||pen.ink]*2)}
+ markWet((stroke.x0+stroke.x1)/2,(stroke.y0+stroke.y1)/2,Math.max(12,rr*1.5),.5,filmTau(pen.wet||pen.ink)*1.5)}
 /* STAIN inks (OTR 070 etc.): the dark dye dries to a violet cast over the whole mark */
 let BLOOMNZ=null;
 function getBloomNoise(ctx){
