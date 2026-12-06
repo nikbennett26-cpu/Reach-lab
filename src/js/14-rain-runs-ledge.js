@@ -343,7 +343,7 @@ function edgeSlide(i,gx,gy,ddx,ddy,ldx,ldy,ty,s,gEff,pin,q){
 /* narrowest strip a bead can gather from, as a share of the film's fingering wavelength (measured against photos of real tags) */
 const SPC_MIN=.35;
 function flowRelease(i,gx,gy,ldx,ldy,ty,s,gEff,pin){
- const rh=rhFor(ty),st=rheoAt(rh,-Math.log(Math.max(.02,fw[i]))*rh.tev,s.wet),hMm=fh[i]*HK,lam=fingerGap(rh,hMm),hMax=Math.max(0,Math.round(lam*MM/C/2)),sqP=fsq?fsq[i]:0,sqT=sqP>1.2?Math.pow(clamp((sqP-1.2)/.3),1.3):0,sqG=1/(1+4*sqT),sqF=1+3*sqT,/* a pencil squeezed past 120% hangs its runs closer: by 150% the narrowest strip is a fifth as wide */hMin=Math.min(hMax,Math.max(0,Math.round(lam*SPC_MIN*sqG*MM/C/2))),cA=(C/MM)*(C/MM);
+ const rh=rhFor(ty),st=rheoAt(rh,-Math.log(Math.max(.02,fw[i]))*rh.tev,s.wet),hMm=fh[i]*HK,lam=fingerGap(rh,hMm)*Math.exp(.6*Math.sqrt(-2*Math.log(Math.random()+1e-9))*Math.cos(6.2832*Math.random())),/* the film is never perfectly even, so runs bunch and leave gaps rather than hang like a comb (reference tags) */hMax=Math.max(0,Math.round(lam*MM/C/2)),sqP=fsq?fsq[i]:0,sqT=sqP>1.2?Math.pow(clamp((sqP-1.2)/.3),1.3):0,sqG=1/(1+4*sqT),sqF=1+3*sqT,/* a pencil squeezed past 120% hangs its runs closer: by 150% the narrowest strip is a fifth as wide */hMin=Math.min(hMax,Math.max(0,Math.round(lam*SPC_MIN*sqG*MM/C/2))),cA=(C/MM)*(C/MM);
  /* ADAPTIVE SPACING: the bead gathers from the narrowest strip of edge that makes it heavy enough to slide. Flooded or
     runny ink gets there from a narrow strip (a dense comb of runs); thick or lean paint has to gather from further
     along the edge (sparse runs); if even the widest strip can't, nothing drips yet and the film keeps draining in */
