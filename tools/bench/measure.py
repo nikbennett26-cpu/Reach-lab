@@ -3,7 +3,7 @@ import json,sys
 from PIL import Image,ImageDraw
 out=sys.argv[1];R=json.load(open(out+'/results.json'))
 # where the marks end (in the 600x500 crop): ink below this line counts as runs
-W=Image.new('RGB',(3*300,3*270),(255,255,255));d=ImageDraw.Draw(W)
+W=Image.new("RGB",(3*300,len(set(x["brew"] for x in R))*270),(255,255,255));d=ImageDraw.Draw(W)
 names=[]; 
 for r in R:
   if r['brew'] not in names:names.append(r['brew'])
@@ -15,6 +15,7 @@ for r in R:
   marks=dif(i0,w).filter(ImageFilter.MaxFilter(9))
   ink=dif(im,w)
   runs=ImageChops.subtract(ink,marks)
+  if r['test']=='dab':runs=ink.crop((0,178,ink.width,ink.height))  # dabs: everything below the dab spot
   run=sum(1 for v in runs.getdata() if v)
   r['runPx']=run
   i=names.index(r['brew']);j=['tag','dab','cross'].index(r['test'])

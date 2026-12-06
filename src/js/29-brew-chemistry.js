@@ -138,3 +138,14 @@ function mixProps(m){const a=m.add,cm=mixCompat(m);const tauMul=+((m.base==='oil
 function mixType(m){if(m.add.has('etch'))return 'etch';const kd=mixKind(m);if(kd==='metal')return 'chrome';if(kd==='paint')return m.base==='oil'?'oil':m.base==='water'?'water':'alcpaint';
  /* the base decides first: a water brew stays a water ink however strong the dye; in solvent bases the stain model picks the dye-ink type */
  if(m.base==='water')return 'water';const sm=stainModel(m);if(sm.ghost>=.55)return (sm.P>=.85&&(m.bind??25)<40&&(m.thin??35)>=50)?'bleed':'stain';if((m.pot||0)>=60&&sm.ghost>=.35)return (m.bind??25)>=45?'stain':'bleed';return (m.bind??25)>=60?'flow':'alcohol'}
+
+/* INK PROFILE — the one description of a brew. The Brew Lab card's ratings are drawn from it, and the pen reads the same
+   numbers while you write: runny (drips: how readily they start and how far they go), cover (how solid a mark is),
+   stain (buff and ghost, via stainModel), dry (drying time), gloss (finish). Change an ingredient and every part moves together. */
+function juiceOf(m){return Math.max(0,(m.thin-m.bind*.5)/100)+(m.add.has('surf')?.25:0)+(m.add.has('methl')?.24:0)+(m.add.has('garvey')?.18:0)+(m.add.has('ret')?.12:0)+(m.add.has('dot3')?.14:0)+(m.add.has('pen')?.12:0)+(m.add.has('fish')?.08:0)-(m.add.has('bitu')?.1:0)-(m.add.has('silica')?.26:0)-(m.add.has('wax')?.18:0)}
+function runnyOf(j,I,vm){return .25+j*.9+((I&&I.drip)||0)*.2+(1-vm)*.25}
+function profileOf(m){const t=mixType(m),I=INK[t]||{},kd=mixKind(m),pr=mixProps(m),j=juiceOf(m);let st=0;try{st=stainModel(m).ghost}catch(_){}
+ return {t,kd,juice:j,runny:clamp(runnyOf(j,I,pr.viscMul)),visc:pr.viscMul,dry:pr.tauMul,stain:st,
+  cover:clamp(kd==='paint'||kd==='metal'?.35+m.pot/120:(I.opacity||.9)*.7),
+  gloss:(!pr.matte&&kd!=='metal'&&!m.add.has('wax')&&(m.bind>50||m.add.has('fish')||m.add.has('rosin')))?1:0}}
+function recipeM(r){return {base:r.base,pot:r.pot,bind:r.bind,thin:r.thin,pigs:new Set(r.pigs||[]),amt:r.amt||{},add:new Set(r.add||[])}}
