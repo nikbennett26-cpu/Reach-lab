@@ -9,11 +9,14 @@ function penLocked(p){return !proOn()&&!freePenId(p.id)}
 function surfLocked(s){return !proOn()&&!freeSurfId(s.id)}
 function proSet(on){try{on?localStorage.setItem('rlPro','1'):localStorage.removeItem('rlPro')}catch(_){}
  if(!on){/* locked again: fall back to the free pen and wall */if(!freePenId(pen.id)){pen=PENS.find(p=>p.id==='eptroller3')||pen;color=pen.colors[0]}if(!freeSurfId(cur.id)){const w=SURF_UI.find(s=>s.id==='wplastic');if(w)goSurface(w)}}
- try{renderRack();renderSurfs();renderFill();renderColors();renderTop();renderReact();save()}catch(_){}}
+ if(on)ensureChrome();try{renderRack();renderSurfs();renderFill();renderColors();renderTop();renderReact();save()}catch(_){}}
 let _std=false;
 /* the two standard inks everybody gets: plain black and plain white, mixed the same way as a Brew Lab batch */
-function ensureStd(){if(_std)return;_std=true;for(const[id,name,pig]of[['std-black','Black ink','nig'],['std-white','White ink','tio2']]){try{const m={base:'alcohol',pot:65,bind:25,thin:35,pigs:new Set([pig]),add:new Set(),amt:{}},r=mixRead(m);
+function ensureStd(){ensureChrome();if(_std)return;_std=true;for(const[id,name,pig]of[['std-black','Black ink','nig'],['std-white','White ink','tio2']]){try{const m={base:'alcohol',pot:65,bind:25,thin:35,pigs:new Set([pig]),add:new Set(),amt:{}},r=mixRead(m);
  BOTTLES.push({id,brand:'Standard',name,ink:r.t,colors:[r.mc],props:r.pr,humect:0,gloss:0,shift:0,shake:r.kd==='paint'?1:0,juice:+r.juice.toFixed(2),label:name+' — standard mix',note:'Standard mix',recipe:{base:'alcohol',pot:65,bind:25,thin:35,pigs:[pig],amt:{[pig]:1},add:[]}})}catch(e){}}}
+/* a ready-made chrome paint for Pro: silver flake in a paint base, mixed like a Brew Lab batch (K-60 / mercury chrome style) */
+let _chr=false;function ensureChrome(){if(_chr||!proOn())return;_chr=true;try{const rc={base:'paint',pot:75,bind:28,thin:30,pigs:['alu'],amt:{alu:1},add:[]},m={base:rc.base,pot:rc.pot,bind:rc.bind,thin:rc.thin,pigs:new Set(rc.pigs),add:new Set(),amt:rc.amt},r=mixRead(m);
+ BOTTLES.push({id:'std-chrome',brand:'Standard',name:'Chrome paint',ink:r.t,colors:[r.mc],props:r.pr,humect:0,gloss:0,shift:0,shake:1,juice:+r.juice.toFixed(2),label:'Chrome paint — mirror silver',note:'Mirror chrome. Shake it well, best on smooth walls.',recipe:rc})}catch(e){_chr=false}}
 function showPay(why){const w=$('#payWhy');if(w)w.textContent=why||'';let pr='';try{pr=window.RLBilling&&window.RLBilling.price?String(window.RLBilling.price()||''):''}catch(_){}$('#payBuy').textContent=pr?'Unlock for '+pr:'Unlock';closeSheets();openSheet('paySheet')}
 function payBuy(){const B=window.RLBilling;if(!B){toast('Buying is not available in this build.');return}try{B.buy()}catch(_){toast('Could not start the purchase.')}}
 function payRestore(){const B=window.RLBilling;if(!B){toast('Restoring is not available in this build.');return}try{B.restore()}catch(_){toast('Could not check for a purchase.')}}
