@@ -327,3 +327,5 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;bor
 /* full screen: on iPad the fixed page can stay as short as it was with the browser bars showing, leaving a black strip under the wall; the tallest the screen gets is what the wall should fill */
 @supports (height:100lvh){html:not(.nofs) body.fs,html:not(.nofs) body.fs .app{height:100lvh}}
 .sheet.open{bottom:var(--kb,0px);max-height:calc(82dvh - var(--kb,0px))}
+/* iPad zooms the page when a box with text under 16px is tapped, and never zooms back */
+@media (pointer:coarse){input:not([type=range]):not([type=checkbox]):not([type=radio]),textarea,select{font-size:16px}}
