@@ -23,7 +23,7 @@ function stainModel(m){const a=m.add,P=k=>a.has(k)?1:0,sh=pShares(m),base=m.base
  const bite=clamp(.75*P('acid')+.5*P('mek')+.45*P('fecl')+.35*P('agno3')+.3*P('xylene')+.25*P('dot3'));
  const hold=clamp(ghost*.5+Pn*.25*ghost+bite*.35+.35*P('agno3')+.2*P('fecl')+.1*P('bitu')+(base==='oil'?.06:0),0,.95);
  return {S,C,P:Pn,L,ghost,hold,bite,dom,undis,sh}}
-function mixKind(m){const sh=pShares(m);let p=0,mt=0;for(const id in sh){const g=PIGS[id];if(g.k==='paint')p+=sh[id];else if(g.k==='metal')mt+=sh[id]}/* a dash of opaque pigment tints a dye; it takes about a quarter of the colourant to make it an opaque paint */return p>=.25?'paint':mt>=.5?'metal':m.base==='paint'?'paint':'dye'}/* silver flake as most of the colourant makes chrome on a paint base too (thick chrome paint, K-60 style), not a sparkly grey paint */
+function mixKind(m){const sh=pShares(m);let p=0,mt=0;for(const id in sh){const g=PIGS[id];if(g.k==='paint')p+=sh[id];else if(g.k==='metal')mt+=sh[id]}/* a dash of opaque pigment tints a dye; it takes about a quarter of the colourant to make it an opaque paint */return p>=.25?'paint':m.base==='paint'?((sh.alu||0)>=.5?'metal':'paint'):mt>=.5?'metal':'dye'}/* on a paint base only silver flake makes chrome; graphite and pearl stay metallic paints *//* silver flake as most of the colourant makes chrome on a paint base too (thick chrome paint, K-60 style), not a sparkly grey paint */
 /* ON-WALL MIXING (smears, merging runs, wet-on-wet, nib dirt). Spectral two-constant Kubelka-Munk, the same physics as the
    mix screen: each colour becomes an 18-band reflectance spectrum, gets an absorption K and a scattering S per band, the
    K's and S's are summed by weight, and the result goes back to a colour through the CIE matching functions. Light, greyish
@@ -145,7 +145,7 @@ function mixType(m){if(m.add.has('etch'))return 'etch';const kd=mixKind(m);if(kd
 function juiceOf(m){return Math.max(0,(m.thin-m.bind*.5)/100)+(m.add.has('surf')?.25:0)+(m.add.has('methl')?.24:0)+(m.add.has('garvey')?.18:0)+(m.add.has('ret')?.12:0)+(m.add.has('dot3')?.14:0)+(m.add.has('pen')?.12:0)+(m.add.has('fish')?.08:0)-(m.add.has('bitu')?.1:0)-(m.add.has('silica')?.26:0)-(m.add.has('wax')?.18:0)}
 function runnyOf(j,I,vm){return .25+j*.9+((I&&I.drip)||0)*.2+(1-vm)*.25}
 function profileOf(m){const t=mixType(m),I=INK[t]||{},kd=mixKind(m),pr=mixProps(m),j=juiceOf(m);let st=0;try{st=stainModel(m).ghost}catch(_){}
- return {t,kd,juice:j,runny:clamp(runnyOf(j,I,pr.viscMul)),visc:pr.viscMul,dry:pr.tauMul,stain:st,
-  cover:clamp(kd==='paint'||kd==='metal'?.35+m.pot/120:(I.opacity||.9)*.7),
+ return {t,kd,juice:j,runny:clamp(runnyOf(j,I,pr.viscMul)*(m.base==='water'?.6:1))/* a water stain soaks and evaporates as it goes: fewer runs than a solvent ink (HACF) */,visc:pr.viscMul,dry:pr.tauMul,stain:st,
+  cover:clamp(m.base==='water'&&kd!=='metal'?.08+m.pot/200:kd==='paint'||kd==='metal'?.35+m.pot/120:(I.opacity||.9)*.7)/* a watery stain is see-through: the wall shows through it */,
   gloss:(!pr.matte&&kd!=='metal'&&!m.add.has('wax')&&(m.bind>50||m.add.has('fish')||m.add.has('rosin')))?1:0}}
 function recipeM(r){return {base:r.base,pot:r.pot,bind:r.bind,thin:r.thin,pigs:new Set(r.pigs||[]),amt:r.amt||{},add:new Set(r.add||[])}}
