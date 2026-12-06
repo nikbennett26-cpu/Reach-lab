@@ -301,7 +301,7 @@ function stainDry(){/* new ink covers the violet cast still forming underneath, 
  if(!(pen.ink==='stain'||pen.ink==='bleed')||lum(hex(color))>.3||(stroke&&stroke.split)||(stroke&&stroke.s&&!(stroke.s.wet||stroke.s.absorb>.3)))return;/* the violet cast is dye soaking into a porous or wet wall: on dry plastic it has nowhere to go */
  const P=dpr,pad=Math.ceil(4*P),x0=Math.max(0,Math.floor(stroke.x0*P)-pad),y0=Math.max(0,Math.floor(stroke.y0*P)-pad),w=Math.min(stk.c.width-x0,Math.ceil((stroke.x1-stroke.x0)*P)+pad*2),h=Math.min(stk.c.height-y0,Math.ceil((stroke.y1-stroke.y0)*P)+pad*2);if(w<2||h<2)return;
  const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');try{x.filter=`blur(${.8*P}px)`}catch(_){}x.drawImage(stk.c,x0,y0,w,h,0,0,w,h);x.filter='none';x.globalCompositeOperation='source-in';x.fillStyle=pen.ink==='bleed'?'#4a2f90':'#3b2a7c';x.fillRect(0,0,w,h);
- bleedL.push({c,x:x0,y:y0,t0:performance.now()+TAUS[pen.ink]*1400,dur:5000,a:.16,stain:1})}
+ bleedL.push({c,x:x0,y:y0,t0:performance.now()+TAUS[pen.ink]*dryMul()*1400,dur:5000,a:.16,stain:1})}
 /* after you stop buffing, the dye works back up through the wipe: a fainter ghost of the tag returns */
 const ghostRet={t:0,x0:1e9,y0:1e9,x1:-1,y1:-1,k:0,cap:0,vio:0};
 /* new paint goes ON TOP of a ghost that's still coming back: cut the fresh stroke out of the returning ghost, so every
