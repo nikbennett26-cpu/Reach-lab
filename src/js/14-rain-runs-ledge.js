@@ -99,7 +99,7 @@ const tyPart=phi=>3*Math.pow(phi/.62,2)/Math.max(.05,1-phi/.62);/* pigment netwo
 let _ipK=null,_ipV=null;function inkProfile(){try{const b=pen&&pen.fill&&BOTTLES.find(q=>q.id===pen.fill),k=b?b.id:'~'+pen.ink;if(k===_ipK&&_ipV)return _ipV;_ipK=k;
  if(b&&b.recipe){_ipV=profileOf(recipeM(b.recipe))}else{const I=INK[pen.ink]||{},pr=(b&&b.props)||{},vm=pr.viscMul??1;_ipV={runny:clamp(runnyOf((b&&b.juice)||0,I,vm)),visc:vm,dry:pr.tauMul??1,cover:clamp((I.opacity||.9)*(isOpaqueInk(I)?1:.7)),stain:0,gloss:b&&b.gloss?1:0}}return _ipV}catch(_){return{runny:.6,visc:1,dry:1,cover:1,stain:0,gloss:0}}}
 /* how readily this ink lets a drip start: runny inks always, thick binder-rich paint only sometimes (but see the dab rule: any ink drips when built up) */
-function bindDripK(){return Math.max(.35,Math.min(1,.35+inkProfile().runny))}
+function bindDripK(){return Math.max(.35,Math.min(1,.35+inkProfile().runny+(pen&&pen.squeeze?clamp(((pen.sat??0)-1)/.25):0)))}
 /* HOW FAR A RUN GOES: harder squeeze and more ink on the letter push more through, so the run travels further; a thin brew keeps flowing, a binder-rich one stops sooner */
 function runLenK(load){const sq=clamp(.45+.55*(load==null?1:load),.5,1.8);/* how far a run goes = how hard it's pushed x how runny the brew is (the Runny rating) */return clamp(sq*(.5+1.1*inkProfile().runny),.45,2.2)}
 function penRecipe(){try{const b=pen&&pen.fill&&BOTTLES.find(q=>q.id===pen.fill);return b&&b.recipe?b.recipe:null}catch(_){return null}}
@@ -309,7 +309,7 @@ function dripMeter(){try{if(!pen||!pen.squeeze||!cur)return null;const s=cur,key
  const rh0=rhFor(pen.ink),fl=fluidOf(pen.ink),pin=FPIN*(.68+.32*fl.gamma),cap=satCap(),s0=pen.sat,p0=pressNow,k0=stroke,m0=pen.mix,d0=pen.tipDry;let s1=null,s2=null;
  try{stroke=null;pressNow=.45;pen.mix=1;pen.tipDry=0;/* as it is once shaken and flowing */for(let sat=.3;sat<=cap+1e-6;sat+=.02){pen.sat=sat;const amt=flowDeposit(0,0,.8,1,s,1e-6,1)||0,h=DM_K*amt,e=h-pin;if(e<=0)continue;
   const hMm=h*HK,lam=fingerGap(rh0,hMm);let V=Math.min(40,e*HK*pen.w*lam),rh=rh0;if(s.wet){const hW=.08;V+=(hW-.02)*pen.w*lam*.25;rh=dilute(rh0,hW/(hMm+hW))}
-  const st=rheoEv(rh,0);if(V<.1*VK)continue;const geo=beadGeo(rh,V,.3,s),u=slideSpeed(rh,st,V,geo,1,s);if(u<=0)continue;if(s1==null)s1=sat;
+  const st=freshK(rheoEv(rh,0),sat,1);/* the meter uses the same fresh-squeeze thinning as the wall */if(V<.1*VK)continue;const geo=beadGeo(rh,V,.3,s),u=slideSpeed(rh,st,V,geo,1,s);if(u<=0)continue;if(s1==null)s1=sat;
   const L=V/(1.0*Math.max(.003,trailFilm(rh,st,u,geo)));/* a run's trail is about a millimetre wide */if(L>=100){s2=sat;break}}}finally{pen.sat=s0;pressNow=p0;stroke=k0;pen.mix=m0;pen.tipDry=d0}
  _dm={s1,s2,cap};return _dm}catch(_){return null}}
 function paintSq(dm){const el=document.querySelector('#flowI');if(!el)return;const tr=el.parentElement;if(!dm){tr.style.background='';el.style.background='';return}
@@ -334,7 +334,7 @@ function edgeSlide(i,gx,gy,ddx,ddy,ldx,ldy,ty,s,gEff,pin,q){
  for(const sd of [-1,1])for(let k=1;k<=4;k++){const ax=gx+ldx*sd*k,ay=gy+ldy*sd*k;if(ax<0||ay<0||ax>=GW||ay>=GH_)break;const a=ay*GW+ax;if(!inkG[a])break;
   const bx=ax+ddx,by=ay+ddy;if(bx<0||by<0||bx>=GW||by>=GH_)break;if(inkG[by*GW+bx]){if(!best||k<bk){best=sd;bk=k}break}}
  if(!best)return false;
- const sinA=1/Math.hypot(1,bk),rh=rhFor(ty),st=rheoAt(rh,-Math.log(Math.max(.02,fw[i]))*rh.tev,s.wet),V=Math.max(0,fh[i]-pin)*HK*(C/MM)*(C/MM)*3,geo=beadGeo(rh,V,.3,s);
+ const sinA=1/Math.hypot(1,bk),rh=rhFor(ty),st=freshThin(rheoAt(rh,-Math.log(Math.max(.02,fw[i]))*rh.tev,s.wet),i),V=Math.max(0,fh[i]-pin)*HK*(C/MM)*(C/MM)*3,geo=beadGeo(rh,V,.3,s);
  if(slideSpeed(rh,st,V,geo,gEff*sinA,Object.assign({},s,{wet:true}))<=0)return false;/* liquid on liquid: no dry edge pinning it, only the wet-surface drag */
  const tx=gx+ldx*best*bk+ddx,ty2=gy+ldy*best*bk+ddy,t=ty2*GW+tx,qq=Math.min(fh[i]-pin,Math.max(q,(fh[i]-pin)*.5)),wasE=fh[t]<=0;
  if(qq<=0)return false;if(wasE)frt[t]=0;fh[i]-=qq;fh[t]+=qq;fw[t]=Math.max(fw[t],fw[i]*.98);ft[t]=ft[i];fid[t]=wasE?fid[i]:(fid[t]||fid[i]);fcol[t]=wasE?fcol[i]:(fcol[t]||fcol[i]);fRad[t]=wasE?fRad[i]:(fRad[t]||fRad[i]);fk[t]=wasE?fk[i]:(fk[t]||fk[i]);flowOn=true;return true}
@@ -342,8 +342,14 @@ function edgeSlide(i,gx,gy,ddx,ddy,ldx,ldy,ty,s,gEff,pin,q){
 /* edge cell i of the flow model: gather the strip's excess and see if the bead can let go */
 /* narrowest strip a bead can gather from, as a share of the film's fingering wavelength (measured against photos of real tags) */
 const SPC_MIN=.35;
+/* FRESHLY SQUEEZED PAINT IS THIN (shear thinning / thixotropy): paint-marker paint is made to thin out when sheared, so what
+   has just been forced through the nib flows for a few seconds before it rebuilds its body. The harder the bottle was squeezed
+   the more broken down it is. Reference tags (OSCAR, ODNO, LUBER, BTM) show enamel and thick paint dripping freely when flooded.
+   Dyes have almost no yield to lose, so this mainly changes paint. */
+function freshK(st,sq,fr){const k=clamp((sq-.85)/.45)*fr*fr;if(k<=.02)return st;const t=1-.8*k;return {mu:st.mu*t*t,ty:st.ty*t,L:st.L}}
+function freshThin(st,i){return freshK(st,fsq?fsq[i]||0:0,fw[i]||0)}
 function flowRelease(i,gx,gy,ldx,ldy,ty,s,gEff,pin){
- const rh=rhFor(ty),st=rheoAt(rh,-Math.log(Math.max(.02,fw[i]))*rh.tev,s.wet),hMm=fh[i]*HK,lam=fingerGap(rh,hMm)*Math.exp(.6*Math.sqrt(-2*Math.log(Math.random()+1e-9))*Math.cos(6.2832*Math.random())),/* the film is never perfectly even, so runs bunch and leave gaps rather than hang like a comb (reference tags) */hMax=Math.max(0,Math.round(lam*MM/C/2)),sqP=fsq?fsq[i]:0,sqT=sqP>1.2?Math.pow(clamp((sqP-1.2)/.3),1.3):0,sqG=1/(1+4*sqT),sqF=1+3*sqT,/* a pencil squeezed past 120% hangs its runs closer: by 150% the narrowest strip is a fifth as wide */hMin=Math.min(hMax,Math.max(0,Math.round(lam*SPC_MIN*sqG*MM/C/2))),cA=(C/MM)*(C/MM);
+ const rh=rhFor(ty),st=freshThin(rheoAt(rh,-Math.log(Math.max(.02,fw[i]))*rh.tev,s.wet),i),hMm=fh[i]*HK,lam=fingerGap(rh,hMm)*Math.exp(.6*Math.sqrt(-2*Math.log(Math.random()+1e-9))*Math.cos(6.2832*Math.random())),/* the film is never perfectly even, so runs bunch and leave gaps rather than hang like a comb (reference tags) */hMax=Math.max(0,Math.round(lam*MM/C/2)),sqP=fsq?fsq[i]:0,sqT=sqP>1.2?Math.pow(clamp((sqP-1.2)/.3),1.3):0,sqG=1/(1+4*sqT),sqF=1+3*sqT,/* a pencil squeezed past 120% hangs its runs closer: by 150% the narrowest strip is a fifth as wide */hMin=Math.min(hMax,Math.max(0,Math.round(lam*SPC_MIN*sqG*MM/C/2))),cA=(C/MM)*(C/MM);
  /* ADAPTIVE SPACING: the bead gathers from the narrowest strip of edge that makes it heavy enough to slide. Flooded or
     runny ink gets there from a narrow strip (a dense comb of runs); thick or lean paint has to gather from further
     along the edge (sparse runs); if even the widest strip can't, nothing drips yet and the film keeps draining in */
