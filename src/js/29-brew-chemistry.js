@@ -23,7 +23,7 @@ function stainModel(m){const a=m.add,P=k=>a.has(k)?1:0,sh=pShares(m),base=m.base
  const bite=clamp(.75*P('acid')+.5*P('mek')+.45*P('fecl')+.35*P('agno3')+.3*P('xylene')+.25*P('dot3'));
  const hold=clamp(ghost*.5+Pn*.25*ghost+bite*.35+.35*P('agno3')+.2*P('fecl')+.1*P('bitu')+(base==='oil'?.06:0),0,.95);
  return {S,C,P:Pn,L,ghost,hold,bite,dom,undis,sh}}
-function mixKind(m){const sh=pShares(m);let p=0,mt=0;for(const id in sh){const g=PIGS[id];if(g.k==='paint')p+=sh[id];else if(g.k==='metal')mt+=sh[id]}/* a dash of opaque pigment tints a dye; it takes about a quarter of the colourant to make it an opaque paint */return m.base==='paint'||p>=.25?'paint':mt>=.5?'metal':'dye'}
+function mixKind(m){const sh=pShares(m);let p=0,mt=0;for(const id in sh){const g=PIGS[id];if(g.k==='paint')p+=sh[id];else if(g.k==='metal')mt+=sh[id]}/* a dash of opaque pigment tints a dye; it takes about a quarter of the colourant to make it an opaque paint */return p>=.25?'paint':mt>=.5?'metal':m.base==='paint'?'paint':'dye'}/* silver flake as most of the colourant makes chrome on a paint base too (thick chrome paint, K-60 style), not a sparkly grey paint */
 /* ON-WALL MIXING (smears, merging runs, wet-on-wet, nib dirt). Spectral two-constant Kubelka-Munk, the same physics as the
    mix screen: each colour becomes an 18-band reflectance spectrum, gets an absorption K and a scattering S per band, the
    K's and S's are summed by weight, and the result goes back to a colour through the CIE matching functions. Light, greyish

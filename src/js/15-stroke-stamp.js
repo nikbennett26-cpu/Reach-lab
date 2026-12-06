@@ -156,6 +156,14 @@ function makeChrome(s){const pad=4,x0=Math.max(0,Math.floor((stroke.x0-pad)*dpr)
    const bl=document.createElement('canvas');bl.width=w;bl.height=h;const bx=bl.getContext('2d');try{bx.filter=`blur(${2.4*dpr}px)`}catch(_){}bx.drawImage(sk,0,0);bx.filter='none';
    const S=sx.getImageData(0,0,w,h).data,B=bx.getImageData(0,0,w,h).data,old=(()=>{try{return idm.x.getImageData(x0,y0,w,h).data}catch(_){return null}})(),G=gDir();
    let sd=(x0*73856093^y0*19349663)>>>0;const rnd=()=>(sd=(Math.imul(sd,1664525)+1013904223)>>>0)/4294967296;const nz=new Float32Array(Math.ceil(w/8+2)*Math.ceil(h/8+2)).map(()=>rnd()),nw=Math.ceil(w/8+2),N=(i,j)=>{const fx=i/8,fy=j/8,ix=fx|0,iy=fy|0,tx=fx-ix,ty=fy-iy;return nz[iy*nw+ix]*(1-tx)*(1-ty)+nz[iy*nw+ix+1]*tx*(1-ty)+nz[(iy+1)*nw+ix]*(1-tx)*ty+nz[(iy+1)*nw+ix+1]*tx*ty};
+   /* REAL CHROME (K-60 / mercury chrome reels): a mirror reflects the room, so what you see follows the shape of the paint. Each line
+      is a rounded bead: the face nearest the light shows the bright sky, a dark horizon band sits just past the crown, the lower slope
+      picks up the darker floor, and a thin bright rim catches light right at the far edge. The flat middle of a fat line keeps the
+      broad room reflection from the gradient. */
+   const b2=document.createElement('canvas');b2.width=w;b2.height=h;const b2x=b2.getContext('2d');try{b2x.filter=`blur(${Math.max(1.5,R()*.55)*dpr}px)`}catch(_){}b2x.drawImage(sk,0,0);b2x.filter='none';const B2=b2x.getImageData(0,0,w,h).data;freeC(b2);
+   const tR=trI*twI+(1-twI),tG=tgI*twI+(1-twI),tB=tbI*twI+(1-twI),txL=(tilt&&tilt.x)||0,tyL=(tilt&&tilt.y)||0,env=t=>{/* t: how far the reflection points up (1 sky, 0 horizon, -1 floor) */const sky=[246,249,252],hz=[38,43,50],fl=[118,126,136],mid=[196,203,211];let c;if(t>.18){const u=Math.min(1,(t-.18)/.5);c=[mid[0]+(sky[0]-mid[0])*u,mid[1]+(sky[1]-mid[1])*u,mid[2]+(sky[2]-mid[2])*u]}else if(t>-.12){const u=1-Math.abs(t-.03)/.15;c=[hz[0]+(mid[0]-hz[0])*(1-u),hz[1]+(mid[1]-hz[1])*(1-u),hz[2]+(mid[2]-hz[2])*(1-u)]}else{const u=Math.min(1,(-t-.12)/.6);c=[fl[0]*(1-.25*u),fl[1]*(1-.25*u),fl[2]*(1-.25*u)]}return c};
+   for(let j=1;j<h-1;j++)for(let i=1;i<w-1;i++){const k=(j*w+i)*4;if(S[k+3]<13)continue;const gx=(B2[k+4+3]-B2[k-4+3])/510,gy=(B2[k+w*4+3]-B2[k-w*4+3])/510,sl=Math.min(.97,Math.hypot(gx,gy)*Math.max(2,R()*dpr*.9));if(sl<.04)continue;const gl=Math.hypot(gx,gy)||1,nx=-gx/gl*sl,ny=-gy/gl*sl,nz=Math.sqrt(1-sl*sl),ry=2*nz*ny,rx=2*nz*nx,t=-(ry+.25*tyL)+.2*(rx*-.3+txL*.3),c=env(t),wgt=Math.min(1,sl*1.6),rim=sl>.85?(sl-.85)/.12:0;
+    ad[k]=ad[k]+(c[0]*tR-ad[k])*wgt;ad[k+1]=ad[k+1]+(c[1]*tG-ad[k+1])*wgt;ad[k+2]=ad[k+2]+(c[2]*tB-ad[k+2])*wgt;if(rim>0&&ny>0){ad[k]+=(255-ad[k])*rim*.5;ad[k+1]+=(255-ad[k+1])*rim*.5;ad[k+2]+=(255-ad[k+2])*rim*.5}}
    for(let j=0;j<h;j++)for(let i=0;i<w;i++){const k=(j*w+i)*4,a=S[k+3]/255;if(a<.05)continue;const b=B[k+3]/255,edge=Math.max(0,Math.min(1,(.92-b)/.4)),n=N(i,j);
     /* thin film: frosty, a little see-through */const thin=Math.max(0,.55-n)*.5*(1-edge);let r=ad[k],g=ad[k+1],bb=ad[k+2];r+= (176-r)*thin;g+=(184-g)*thin;bb+=(192-bb)*thin;ad[k+3]=Math.round(ad[k+3]*(1-thin*.35));
     /* rolled edge: bright just inside, a dark lip right at the rim (lit from the upper left) */const lit=.55+.45*Math.sign((i-w/2)*-0.3+(j-h/2)*-0.7+1e-6)*Math.min(1,edge*1.5);if(edge>.05){const hi=edge*(1-edge)*4;r+=(255-r)*hi*.55*lit;g+=(255-g)*hi*.55*lit;bb+=(255-bb)*hi*.55*lit;if(edge>.75){const dk=(edge-.75)*2.2;r*=1-dk*.45;g*=1-dk*.45;bb*=1-dk*.4}}
@@ -359,9 +367,14 @@ function settle(col,s){if(demo||!upright||s.absorb>.5)return;const ink=INK[pen.i
 /* DRIP SETTLING: dye runs go through the exact same drying & heavy-pigment settling stages as the main tag */
 /* a run's travel direction as a unit vector; 0 is a real value here (a run going exactly sideways), so no `||` fallbacks */
 function runDir(d){const gx=d.gx??0,gy=d.gy??1,m=Math.hypot(gx,gy);return m>1e-6?[gx/m,gy/m]:[0,1]}
+/* CHROME RUN: once a chrome run stops, its whole length is drawn as a mirror tube (reels): a near-white streak down the lit side,
+   a dark band just past the crown, a thin bright rim on the far edge. */
+function chromeRun(d,s){if(demo||!d||!d.pts||d.pts.length<6||!d.ink||!d.ink.chrome||d.soft||d.wash||d.et||s.absorb>.5)return;const P=d.pts,x=baked.x,base=typeof d.col==='string'&&d.col[0]==='#'?d.col:'#c8ced4';
+ const pass=(off,wk,col,al)=>{x.save();x.lineCap='round';x.lineJoin='round';x.strokeStyle=col;x.globalAlpha=al;for(let i=3;i<P.length;i+=3){const r0=P[i-1],r1=P[i+2];if(r0<0||r1<0)continue;const dx=P[i]-P[i-3],dy=P[i+1]-P[i-2],L=Math.hypot(dx,dy)||1,nx=-dy/L,ny=dx/L,o0=off*r0,o1=off*r1;x.lineWidth=Math.max(.35,(r0+r1)*.5*wk);x.beginPath();x.moveTo(P[i-3]-nx*o0,P[i-2]-ny*o0);x.lineTo(P[i]-nx*o1,P[i+1]-ny*o1);x.stroke()}x.restore()};
+ pass(0,1.7,mixHex(base,'#7d858e',.45),.55);pass(.32,.55,mixHex(base,'#ffffff',.85),.9);pass(-.3,.45,mixHex(base,'#171b20',.8),.7);pass(-.78,.18,'#ffffff',.5)}
 function dripSettle(d,s,ex,ey,rb,hd){
- if(demo||!upright||!d||!d.pts||d.pts.length<2||d.soft||d.et||d.wash||d.wet||s.absorb>.5)return;
- if(!d.ink||d.ink.solid||d.ink.etch)return;const dye=!!DYEINK[d.ty],chr=!!d.ink.chrome;
+ try{chromeRun(d,s)}catch(_){}if(demo||!upright||!d||!d.pts||d.pts.length<2||d.soft||d.et||d.wash||d.wet||s.absorb>.5)return;
+ if(!d.ink||d.ink.solid||d.ink.etch||d.ink.chrome)return;/* chrome runs stay mirror-bright (reels): no dark settling wash over their streaks */const dye=!!DYEINK[d.ty],chr=!!d.ink.chrome;
  const col=typeof d.col==='string'&&d.col[0]==='#'?d.col:null;if(!col)return;
  const P=dpr,pts=d.pts;
  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
@@ -561,7 +574,7 @@ function texPass(s,ink){if(demo||!stroke)return;const pr=pen.props&&pen.props.te
     crinkles into fine ridges where the paint sits deepest. Thin edges stay smooth. Lit from above: a bright crest, a dark trough below it. */
  {const Wk=Math.min(1,(T.wrinkle||0)+(chromeInk?.75:0)+(pen.squeeze&&isOpaqueInk(ink)&&!chromeInk?.8*clamp(((pen.sat??0)-1.15)/.3):0));
   if(Wk>.05){const rd=(x,y)=>{const a=1-Math.abs(2*nz(x+3.1*(nz(x,y,23*P)-.5)*P*4,y,2.5*P)-1),b=1-Math.abs(2*nz(x,y+2.7*P,5.5*P)-1);return .6*a*a+.4*b*b},hi=chromeInk?[250,250,252]:[Math.min(255,ic[0]+60),Math.min(255,ic[1]+60),Math.min(255,ic[2]+60)],lo=chromeInk?[40,44,52]:[ic[0]*.45,ic[1]*.45,ic[2]*.45],o=Math.max(1,Math.round(.8*P));
-   const wc=layer((i,x,y)=>{if(m[i]<.5)return null;const core=sm(clamp((bl[i]-.8)/.17));if(core<.03)return null;const r0=rd(x,y),r1=rd(x,y+o),dv=r0-r1;if(Math.abs(dv)<.02)return null;const al=Wk*core*Math.min(1,Math.abs(dv)*9)*m[i];return dv>0?[hi[0],hi[1],hi[2],.32*al]:[lo[0],lo[1],lo[2],.38*al]},now,1);/* straight onto the wall, under anything painted later: as a fading layer the next stroke's paint cut it away */if(wc){bleedL.pop();baked.x.save();baked.x.setTransform(1,0,0,1,0,0);baked.x.globalAlpha=.9;baked.x.drawImage(wc,X,Y);baked.x.restore();freeC(wc)}}}
+   const wc=layer((i,x,y)=>{if(m[i]<.5)return null;const core=sm(clamp((bl[i]-.8)/.17));if(core<.03)return null;const r0=rd(x,y),r1=rd(x,y+o),dv=r0-r1;if(Math.abs(dv)<.02)return null;const al=Wk*core*Math.min(1,Math.abs(dv)*9)*m[i];return dv>0?[hi[0],hi[1],hi[2],.18*al]:[lo[0],lo[1],lo[2],.21*al]/* 45% subtler (Nik) */},now,1);/* straight onto the wall, under anything painted later: as a fading layer the next stroke's paint cut it away */if(wc){bleedL.pop();baked.x.save();baked.x.setTransform(1,0,0,1,0,0);baked.x.globalAlpha=.9;baked.x.drawImage(wc,X,Y);baked.x.restore();freeC(wc)}}}
  /* OVERLOADED PIGMENT: chalky and flat */
  if(T.chalk){layer((i,x,y)=>{if(m[i]<.2)return null;const g=ageHash(x+X,y+Y);return[232,230,224,(.13+.1*(g>.8?1:0))*T.chalk*m[i]]},now+dry*.6,dry*2.5)}
  /* METHANOL FLASH: it dries before it can level - fast strokes leave dry-brush streaks */
@@ -586,7 +599,7 @@ function texPass(s,ink){if(demo||!stroke)return;const pr=pen.props&&pen.props.te
  /* SOLVENT BITE: xylene / MEK soften plastic and glass coatings - a frosted haze round the letters */
  if(T.bite&&far&&s.absorb<.12){layer((i,x,y)=>{if(m[i]>.7)return null;const r=far[i];if(r<.015)return null;const hz=sm(clamp(r/.35))*(1-m[i])*(.55+.45*nz(x,y,6*P))*.26*T.bite;return[236,238,240,hz]},now+dry*.5,dry*3)}
  /* METAL FLAKE: individual flakes that catch the light and move with the phone */
- if(T.flake||chromeInk){const fl=T.flake||[[230,234,240]];const nF=Math.min(140,Math.round(area/(Rp*Rp)*(T.flake?9:5)));for(let k=0,tries=0;k<nF&&tries<nF*15;tries++){const x=Math.random()*w,y=Math.random()*h,i=(y|0)*w+(x|0);if(m[i]<.6)continue;k++;const a=Math.random()*TAU,t=Math.random()*.42,c=fl[(Math.random()*fl.length)|0];FLK.push({x:(x+X)/P,y:(y+Y)/P,nx:Math.cos(a)*t,ny:Math.sin(a)*t,s:.7+Math.random()*1.1,c,pr:c==='pearl'})}if(FLK.length>2600)FLK.splice(0,FLK.length-2600);dirty=true}}
+ if(T.flake&&!chromeInk)/* chrome is one smooth mirror, not glitter: no star glints */{const fl=T.flake||[[230,234,240]];const nF=Math.min(140,Math.round(area/(Rp*Rp)*(T.flake?9:5)));for(let k=0,tries=0;k<nF&&tries<nF*15;tries++){const x=Math.random()*w,y=Math.random()*h,i=(y|0)*w+(x|0);if(m[i]<.6)continue;k++;const a=Math.random()*TAU,t=Math.random()*.42,c=fl[(Math.random()*fl.length)|0];FLK.push({x:(x+X)/P,y:(y+Y)/P,nx:Math.cos(a)*t,ny:Math.sin(a)*t,s:.7+Math.random()*1.1,c,pr:c==='pearl'})}if(FLK.length>2600)FLK.splice(0,FLK.length-2600);dirty=true}}
 function drawGlints(x){if(!FLK.length)return;const lx=-(tilt.x||0)*.55,ly=-(tilt.y||0)*.55-.3,lz=1,ll=Math.hypot(lx,ly,lz),hx=lx/ll,hy=ly/ll,hz0=lz/ll+1,hl=Math.hypot(hx,hy,hz0),Hx=hx/hl,Hy=hy/hl,Hz=hz0/hl;
  x.save();x.setTransform(dpr,0,0,dpr,0,0);x.globalCompositeOperation='lighter';let dead=0;
  for(const g of FLK){if(g.dead){dead++;continue}if(!inkG[inkCell(g.x,g.y)]){g.dead=1;dead++;continue}const nz2=Math.sqrt(Math.max(0,1-g.nx*g.nx-g.ny*g.ny)),d=g.nx*Hx+g.ny*Hy+nz2*Hz;if(d<.985)continue;const b=Math.pow((d-.985)/.015,2.2);
