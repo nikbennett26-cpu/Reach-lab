@@ -96,12 +96,12 @@ const VK=16;/* mm³ of ink per unit of run volume (calibrated against reference 
 const tyPart=phi=>3*Math.pow(phi/.62,2)/Math.max(.05,1-phi/.62);/* pigment network yield stress, Pa */
 /* thick, binder-rich paint holds on the wall: fewer drips start. 1 for stock pens and light mixes, down to about .35 for a heavy-binder, low-thinner mix */
 /* INK PROFILE: the numbers the Brew Lab card shows (Runny, thickness, drying) worked out ONCE, here, and read by the card, the drips and the dab rule below, so a brew behaves the way its ratings say */
-function runnyOf(j,I,vm){return .25+j*.9+((I&&I.drip)||0)*.2+(1-vm)*.25}
-function inkProfile(){try{const b=pen&&pen.fill&&BOTTLES.find(q=>q.id===pen.fill),I=INK[pen.ink]||{},pr=(b&&b.props)||{},vm=pr.viscMul??1;return{runny:clamp(runnyOf((b&&b.juice)||0,I,vm)),visc:vm,dry:pr.tauMul??1}}catch(_){return{runny:.6,visc:1,dry:1}}}
+let _ipK=null,_ipV=null;function inkProfile(){try{const b=pen&&pen.fill&&BOTTLES.find(q=>q.id===pen.fill),k=b?b.id:'~'+pen.ink;if(k===_ipK&&_ipV)return _ipV;_ipK=k;
+ if(b&&b.recipe){_ipV=profileOf(recipeM(b.recipe))}else{const I=INK[pen.ink]||{},pr=(b&&b.props)||{},vm=pr.viscMul??1;_ipV={runny:clamp(runnyOf((b&&b.juice)||0,I,vm)),visc:vm,dry:pr.tauMul??1,cover:clamp((I.opacity||.9)*(isOpaqueInk(I)?1:.7)),stain:0,gloss:b&&b.gloss?1:0}}return _ipV}catch(_){return{runny:.6,visc:1,dry:1,cover:1,stain:0,gloss:0}}}
 /* how readily this ink lets a drip start: runny inks always, thick binder-rich paint only sometimes (but see the dab rule: any ink drips when built up) */
 function bindDripK(){return Math.max(.35,Math.min(1,.35+inkProfile().runny))}
 /* HOW FAR A RUN GOES: harder squeeze and more ink on the letter push more through, so the run travels further; a thin brew keeps flowing, a binder-rich one stops sooner */
-function runLenK(load){const r=penRecipe(),sq=clamp(.45+.55*(load==null?1:load),.5,1.8),bd=r?clamp(((r.bind??25)-28)/60):0,th=r?clamp(((r.thin??35)-55)/-45):0;return clamp(sq*clamp(1+.7*th-.7*bd,.5,1.6),.45,2.2)}
+function runLenK(load){const sq=clamp(.45+.55*(load==null?1:load),.5,1.8);/* how far a run goes = how hard it's pushed x how runny the brew is (the Runny rating) */return clamp(sq*(.5+1.1*inkProfile().runny),.45,2.2)}
 function penRecipe(){try{const b=pen&&pen.fill&&BOTTLES.find(q=>q.id===pen.fill);return b&&b.recipe?b.recipe:null}catch(_){return null}}
 function rheoFor(ty,props,rec){
  const d=RHD[ty]||RHD.alcpaint;let base=d[0],P=d[1],B=d[2],T=d[3],part=d[4],tyX=d[5],addV=1;

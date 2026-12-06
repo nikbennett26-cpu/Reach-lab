@@ -232,7 +232,7 @@ function rimEdge(ink,s){/* an etch tag is one even frost — and opaque paint me
  const bx=baked.x;bx.save();bx.setTransform(1,0,0,1,0,0);sClip(bx);
  const lf=.25+.75*clamp(pen.life/.3);if(ink.comp==='multiply'){bx.globalCompositeOperation='multiply';bx.globalAlpha=.5*lf}else{bx.globalAlpha=(ink===INK.water||metalPaint()?.45:.25)*lf}
  bx.drawImage(rimA.c,0,0);bx.restore()}
-function applyInk(x,ink,s){x.globalCompositeOperation=ink.comp;const base=inkAlpha(ink,s)*mixF()*primeF();x.globalAlpha=(isOpaqueInk(ink)&&(!s.wet||pen.ruff)&&mixF()*primeF()>.82)?1:base;}
+function applyInk(x,ink,s){x.globalCompositeOperation=ink.comp;const base=inkAlpha(ink,s)*mixF()*primeF();x.globalAlpha=(isOpaqueInk(ink)&&(!s.wet||pen.ruff)&&mixF()*primeF()>.82)?inkAlpha(ink,s):base;}
 
 /* wet non-porous wall: the film repels the ink — it reticulates into droplets (pinholes inside, satellite beads at the edge) */
 const THICK=()=>['oil','alcpaint','water','solid','fluid'].includes(pen.ink)||!!pen.gloss;
