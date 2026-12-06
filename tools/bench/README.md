@@ -20,3 +20,9 @@ BREWS=tools/bench/brews.json node tools/bench/wetcurve.mjs /tmp/bench.html
 
 `late` test (TESTS=late): a line crossed 2.5 s later with a back-and-forth.
 Known oddity: now and then the standard dye tag renders dark brown on the black wall (seen before and after the wet-layer change); not yet traced.
+
+Stylus pressure (pointerType pen): the same line at light, medium and hard pressure, per brew; prints Squeeze % after each:
+
+```
+BREWS=tools/bench/brews.json node tools/bench/pressure.mjs /tmp/bench.html /tmp/bo
+```
