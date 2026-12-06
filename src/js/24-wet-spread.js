@@ -12,7 +12,10 @@ function fibres(){if(fibreT)return fibreT;const S=128,c=document.createElement('
 function blurDraw(dx,src,r,w,h){ if(canFilter===null){try{const c=document.createElement('canvas');c.width=c.height=9;const t=c.getContext('2d');t.filter='blur(2px)';t.fillStyle='#000';t.fillRect(4,4,1,1);canFilter=t.getImageData(1,4,1,1).data[3]>0}catch(_){canFilter=false}}
  if(canFilter){dx.filter=`blur(${r.toFixed(1)}px)`;dx.drawImage(src,0,0,w,h);dx.filter='none';return}
  const f=Math.max(1,r/1.4),sw=Math.max(1,Math.round(w/f)),sh=Math.max(1,Math.round(h/f)),t=tcan(Math.max(sw,sh),'bl');t.x.imageSmoothingEnabled=true;t.x.drawImage(src,0,0,w,h,0,0,sw,sh);dx.imageSmoothingEnabled=true;dx.drawImage(t.c,0,0,sw,sh,0,0,w,h)}
-function addSpread(src,x,y,w,h,ty,s,mass){const D=(SPD[ty]||10)*(.45+s.absorb*1.1),vis=SVIS[ty]||.5,T=Math.min(5,1.4+TAUS[ty]*.9*(pen&&ty===pen.ink?dryMul():1))*(s.absorb>.3?.8:1.2);
+/* on a slick wall dye doesn't wick through fibres: it creeps out in uneven lobes (surfactant pushes it further) and leaves a
+   darker tide line where each lobe stops. A soft low-frequency mask gives the lobes. */
+let lobeT=null;function lobes(){if(lobeT)return lobeT;const S=256,c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d'),im=x.createImageData(S,S);for(let j=0;j<S;j++)for(let i=0;i<S;i++){const u=i/S,v=j/S,q=.65*n(4,4,u,v)+.35*n(10,10,u,v),a=sm(clamp((q-.38)/.24)),k=(j*S+i)*4;im.data[k+3]=Math.round(255*(.12+.88*a))}x.putImageData(im,0,0);return lobeT=c}
+function addSpread(src,x,y,w,h,ty,s,mass){const D=(SPD[ty]||10)*(.3+s.absorb*1.25),vis=SVIS[ty]||.5,T=Math.min(5,1.4+TAUS[ty]*.9*(pen&&ty===pen.ink?dryMul():1))*(s.absorb>.3?.8:1.2);
  if(D<1.5)return null;const c=document.createElement('canvas');c.width=w;c.height=h;const o=document.createElement('canvas');o.width=w;o.height=h;
  const sp={src,c,x,y,w,h,ty,s,D,T,g:(1-s.absorb)*(1-vis)*22,mass:mass*(1-vis*.6),t0:performance.now(),lr:0,ld:0,ox:Math.random()*128,oy:Math.random()*128,o};spreads.push(sp);return sp}
 
@@ -25,7 +28,7 @@ function runSpreads(now){if(!spreads.length)return;const bx=baked.x;
   const r=Math.sqrt(4*p.D*t),dr=r-p.lr;if(dr<.45)continue;p.ox=Math.random()*128;p.oy=Math.random()*128;const rMax=Math.sqrt(4*p.D*p.T),drop=Math.min(.5*p.g*t*t,p.g*2.2);
   const x=p.c.getContext('2d');x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.globalAlpha=1;x.clearRect(0,0,p.w,p.h);
   blurDraw(x,p.src,r*sc,p.w,p.h);
-  x.globalCompositeOperation='destination-in';x.fillStyle=x.createPattern(fibres(),'repeat');x.translate(-p.ox,-p.oy);x.fillRect(p.ox,p.oy,p.w,p.h);x.setTransform(1,0,0,1,0,0);
+  x.globalCompositeOperation='destination-in';x.fillStyle=x.createPattern(p.s.absorb<.25?lobes():fibres(),'repeat');x.translate(-p.ox,-p.oy);x.fillRect(p.ox,p.oy,p.w,p.h);x.setTransform(1,0,0,1,0,0);
   const share=dr/rMax,ink=INK[p.ty];
   bx.save();bx.globalCompositeOperation=p.keep?'source-over':ink.comp||'source-over';bx.globalAlpha=Math.min(p.keep?.3:.5,p.mass*share*(p.s.absorb>.3?1.25:.9));bx.drawImage(p.c,p.x,p.y+drop*.6,p.w/sc,p.h/sc);
   if(p.g>2&&drop-p.ld>.8){bx.globalAlpha=Math.min(.35,p.mass*share*.7);bx.drawImage(p.c,p.x,p.y+drop,p.w/sc,p.h/sc);p.ld=drop}bx.restore();
@@ -35,5 +38,5 @@ function runSpreads(now){if(!spreads.length)return;const bx=baked.x;
   p.lr=r;dirty=true}}
 function tideLine(p){const sc=p.sc||1,r=Math.sqrt(4*p.D*p.T),x=p.c.getContext('2d');x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.globalAlpha=1;x.clearRect(0,0,p.w,p.h);
  blurDraw(x,p.src,r*.9*sc,p.w,p.h);x.globalCompositeOperation='destination-out';x.globalAlpha=.92;blurDraw(x,p.src,r*.55*sc,p.w,p.h);
- const bx=baked.x;bx.save();bx.globalCompositeOperation=p.keep?'source-over':INK[p.ty].comp||'source-over';bx.globalAlpha=Math.min(.32,.3*p.mass*(1-(SVIS[p.ty]||.5)*.5));const drop=Math.min(.5*p.g*p.T*p.T,p.g*2.2);bx.drawImage(p.c,p.x,p.y+drop*.6,p.w/sc,p.h/sc);bx.restore();dirty=true}
+ const bx=baked.x;bx.save();bx.globalCompositeOperation=p.keep?'source-over':INK[p.ty].comp||'source-over';bx.globalAlpha=Math.min(.42,(p.s.absorb<.25?.42:.3)*p.mass*(1-(SVIS[p.ty]||.5)*.5));if(p.s.absorb<.25){x.globalCompositeOperation='destination-in';x.fillStyle=x.createPattern(lobes(),'repeat');x.translate(-p.ox,-p.oy);x.fillRect(p.ox,p.oy,p.w,p.h);x.setTransform(1,0,0,1,0,0)}const drop=Math.min(.5*p.g*p.T*p.T,p.g*2.2);bx.drawImage(p.c,p.x,p.y+drop*.6,p.w/sc,p.h/sc);bx.restore();dirty=true}
 
