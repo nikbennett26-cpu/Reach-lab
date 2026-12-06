@@ -26,3 +26,5 @@ Stylus pressure (pointerType pen): the same line at light, medium and hard press
 ```
 BREWS=tools/bench/brews.json node tools/bench/pressure.mjs /tmp/bench.html /tmp/bo
 ```
+
+Splats: six hard stylus taps, light to hardest (`node tools/bench/splat.mjs /tmp/bench.html /tmp/bo`). Pressure test takes DPR=2 for close-ups of texture.

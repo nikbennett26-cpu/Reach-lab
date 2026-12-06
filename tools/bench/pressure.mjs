@@ -4,7 +4,7 @@ import fs from 'fs';
 const [,,html,out]=process.argv;const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const BREWS=JSON.parse(fs.readFileSync(process.env.BREWS||new URL('brews.json',import.meta.url),'utf8'));
 const b=await chromium.launch({...(fs.existsSync('/usr/bin/google-chrome')?{executablePath:'/usr/bin/google-chrome'}:{}),args:['--no-sandbox']});
-for(const br of BREWS){const ctx=await b.newContext({viewport:{width:900,height:700}});
+for(const br of BREWS){const ctx=await b.newContext({viewport:{width:900,height:700},deviceScaleFactor:+(process.env.DPR||1)});
  await ctx.addInitScript(()=>{for(const k of ['rlGuide','mtbCoach','rlGetApp','rlMusic'])localStorage.setItem(k,k==='rlMusic'?'0':'1')});
  const p=await ctx.newPage();await p.goto('file://'+html);await sleep(1500);await p.evaluate(()=>{const g=document.querySelector('#introGo');if(g)g.click()});await sleep(400);
  await p.addStyleTag({content:'#emptyCta{display:none!important}'});
