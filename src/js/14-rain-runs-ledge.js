@@ -143,7 +143,9 @@ function trailFilm(rh,st,u,geo){const Ca=st.mu*(u/1000)/rh.gam;return Math.min(g
    λ-wide strip into a bead, and the bead only lets go once its weight beats the pinning at its edge (same balance as a run).
    The wait before it lets go is the time the film takes to drain across the stroke: t ≈ 3μ·w / (ρ·g·h²). */
 const HK=.3;/* mm of film per unit of the flow model's film height (pinned film FPIN ≈ 0.1 mm) */
-const _rhC={};function rhFor(ty){const rec=(pen&&ty===pen.ink)?penRecipe():null,k=ty+'|'+(rec?pen.fill+'|'+(rec.pot||0)+'|'+(rec.bind||0)+'|'+(rec.thin||0):'')+((pen&&ty===pen.ink&&pen.props)?'|'+(pen.props.tauMul||0)+'|'+(pen.props.bleedAdd||0)+'|'+(pen.props.viscMul||0):'');return _rhC[k]||(_rhC[k]=rheoFor(ty,(pen&&ty===pen.ink)?pen.props:null,rec))}
+const _rhC={};let rhGen=0;const _rhM={g:-1};/* per-frame memo: the wet-film solver asks for the same ink's flow constants for every wet cell */
+function rhFor(ty){if(_rhM.g===rhGen&&_rhM[ty])return _rhM[ty];if(_rhM.g!==rhGen){for(const k in _rhM)delete _rhM[k];_rhM.g=rhGen}return _rhM[ty]=rhFor0(ty)}
+function rhFor0(ty){const rec=(pen&&ty===pen.ink)?penRecipe():null,k=ty+'|'+(rec?pen.fill+'|'+(rec.pot||0)+'|'+(rec.bind||0)+'|'+(rec.thin||0):'')+((pen&&ty===pen.ink&&pen.props)?'|'+(pen.props.tauMul||0)+'|'+(pen.props.bleedAdd||0)+'|'+(pen.props.viscMul||0):'');return _rhC[k]||(_rhC[k]=rheoFor(ty,(pen&&ty===pen.ink)?pen.props:null,rec))}
 function fingerGap(rh,hMm){const lc=Math.sqrt(rh.gam/(rh.rho*9.81))*1000;return 14*Math.cbrt(Math.max(.005,hMm)*lc*lc)}/* mm */
 function drainMs(rh,st,wMm,hMm){const h=Math.max(1e-6,hMm*1e-3);return clamp(3*st.mu*(wMm*1e-3)/(rh.rho*9.81*h*h)*1000,60,60000)}
 let _fr=null;
@@ -581,6 +583,14 @@ const layerRule=(top,under)=>{const a=FAM(top),b=FAM(under);return a&&b?(LAYER[a
 /* the bleed-thru ink is made to come up through oil paint */const bleedK=(top,under)=>{let b=layerRule(top,under).b||0;if(under==='bleed'&&FAM(top)==='oil')b=Math.max(b,.95);return b};
 /* LIFT HALO: where fresh solvent ink crosses dry dye, the old dye re-dissolves and is carried outward with the solvent
    front, so the old line blurs and feathers into a soft halo just outside the new stroke's edges */
+/* REVIVED FILM SPREADS: where a strong solvent has brought an old tag back to life, the re-wetted film relaxes outward —
+   its edge softens and creeps a little into the wall, then sets again. Built once at pen lift, eased in over a couple
+   of seconds like the other soak-ins (no per-frame cost). Porous walls drink it so it spreads less on top. */
+function reviveSpread(L,s){if(!L||!L.length)return;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const q of L){const r=q.r*(1.9+.6*q.k);x0=Math.min(x0,q.x-r);y0=Math.min(y0,q.y-r);x1=Math.max(x1,q.x+r);y1=Math.max(y1,q.y+r*1.3)}
+ const P=dpr,X=Math.max(0,Math.floor(x0*P)),Y=Math.max(0,Math.floor(y0*P)),w=Math.min(baked.c.width-X,Math.ceil((x1-x0)*P)+2),h=Math.min(baked.c.height-Y,Math.ceil((y1-y0)*P)+2);if(w<4||h<4)return;
+ const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');try{x.filter=`blur(${(2.4*P).toFixed(1)}px)`}catch(_){}x.setTransform(P,0,0,P,-X,-Y);
+ for(const q of L){x.globalAlpha=.1+.12*q.k;x.fillStyle=q.col;x.beginPath();x.ellipse(q.x,q.y+q.r*.15,q.r*(1.5+.5*q.k),q.r*(1.6+.6*q.k),0,0,TAU);x.fill()}
+ x.setTransform(1,0,0,1,0,0);x.filter='none';bleedL.push({c,x:X,y:Y,t0:performance.now()+250,dur:2400,a:1-s.absorb*.6,comp:'multiply'})}
 function liftHalo(L,s){if(s.absorb>.7)return;const bx=baked.x;bx.save();for(const q of L){const r0=q.r*1.05,r1=q.r*(1.4+s.absorb*.5),g=bx.createRadialGradient(q.x,q.y,r0,q.x,q.y,r1);const c=hex(q.col),a=(.055*q.a*(1-s.absorb*.4)).toFixed(3);g.addColorStop(0,`rgba(${c[0]},${c[1]},${c[2]},${a})`);g.addColorStop(1,`rgba(${c[0]},${c[1]},${c[2]},0)`);bx.fillStyle=g;bx.beginPath();bx.arc(q.x,q.y,r1,0,TAU);bx.arc(q.x,q.y,r0,0,TAU,true);bx.fill()}bx.restore();dirty=true}
 const pickQ=[];/* the dye the nib picked up, laid into the fresh line once it's baked onto the wall */
 function layPick(){const L=pickQ.splice(0,600);if(!L.length)return;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const q of L){x0=Math.min(x0,q.x-q.r);y0=Math.min(y0,q.y-q.r);x1=Math.max(x1,q.x+q.r);y1=Math.max(y1,q.y+q.r)}
@@ -595,9 +605,10 @@ function layPick(){const L=pickQ.splice(0,600);if(!L.length)return;let x0=1e9,y0
    mix most, alcohol paint and oil less, chrome and solid sticks hardly at all. */
 /* DIRTY NIB: wet colour the nib soaked up doesn't vanish when you lift the pen. It sits in the fibres and comes out at the
    start of your next line, fading over a few centimetres (slower than in-stroke pick-up, since it has soaked in). It dries
-   off the nib if you wait, and a new nib or a wiped wall clears it. */
-function nibCarryOut(){try{const pk=stroke&&stroke.pick;pen.wetPick=pk&&pk.col&&pk.a>.04&&!pen.metal?{col:pk.col,a:Math.min(.45,pk.a*1.15),t:performance.now()}:null}catch(_){}}
-function nibCarryIn(){const w=pen&&pen.wetPick;if(!w||!w.col)return undefined;pen.wetPick=null;const a=w.a*Math.exp(-(performance.now()-w.t)/25000);return a>.03?{col:w.col,a,L:46}:undefined}
+   off the nib if you wait, as fast as the pen's own carrier dries: alcohol in a few seconds, water a bit longer, oil stays
+   wet on the nib for half a minute and carries further. A new nib or a wiped wall clears it. */
+function nibCarryOut(){try{const pk=stroke&&stroke.pick;const cw=CARRY_WET[carrier()]||1;pen.wetPick=pk&&pk.col&&pk.a>.04&&!pen.metal?{col:pk.col,a:Math.min(.45,pk.a*1.15),t:performance.now(),tau:5000*cw,L:30+16*cw}:null}catch(_){}}
+function nibCarryIn(){const w=pen&&pen.wetPick;if(!w||!w.col)return undefined;pen.wetPick=null;const a=w.a*Math.exp(-(performance.now()-w.t)/(w.tau||8000));return a>.03?{col:w.col,a,L:w.L||46}:undefined}
 const WMIX={alcohol:.9,stain:.9,bleed:.9,future:.8,water:.85,flow:.7,alcpaint:.55,oil:.68,fluid:.6,chrome:.15,solid:.1,etch:0};
 function rewet(x,y){if(demo||!stroke)return;const km=WMIX[pen.ink]??.5;if(!FAM(pen.ink)&&!km)return;const pv=stroke.rw;stroke.rw={x,y};if(!pv)return;const dd=Math.hypot(x-pv.x,y-pv.y);if(dd<.5)return;stroke.rwA=(stroke.rwA||0)+dd;
  const pk=stroke.pick;if(pk&&pk.a>.015){const q=stroke.pq||(stroke.pq=[]);if(q.length<600)q.push({x,y,r:R()*curScale*1.18,col:pk.col,a:pk.a,mul:INK[pen.ink].comp==='multiply'});pk.a*=Math.exp(-dd/(pk.L||(16+R()*1.5)))}
@@ -616,7 +627,7 @@ function rewet(x,y){if(demo||!stroke)return;const km=WMIX[pen.ink]??.5;if(!FAM(p
  smearDir(baked,pv,{x,y},.2*sol,R()*.9,true);
  /* SOLVENT FIGHT: a strong solvent doesn't just smudge a dried tag, it brings it back to life. The old film goes wet again
     (so it mixes into the new line like wet ink) and, where it's re-liquefied enough, it starts to run again in its own colour. */
- if(sol>.55&&!stroke.s.wet&&ty&&INK[ty]&&!INK[ty].etch&&ty!=='solid'){const k=clamp((sol-.55)/.45+((pen.props&&pen.props.corrosive)||0)*.5);markWet(x,y,R()*curScale*.85,.35+.4*k,2.5+3*k);
+ if(sol>.55&&!stroke.s.wet&&ty&&INK[ty]&&!INK[ty].etch&&ty!=='solid'){const k=clamp((sol-.55)/.45+((pen.props&&pen.props.corrosive)||0)*.5);{const q=stroke.rvQ||(stroke.rvQ=[]);if(q.length<400)q.push({x,y,r:R()*curScale,col:cc,k})}markWet(x,y,R()*curScale*.85,.35+.4*k,2.5+3*k);
   if(upright&&(stroke.rvN||0)<6&&Math.random()<(.05+.1*k)*(1-stroke.s.absorb*.8)){stroke.rvN=(stroke.rvN||0)+1;drip(x+(Math.random()-.5)*R(),y+R()*.6,(.35+.6*k+Math.random()*.4),{ty,col:cc,r:.55,w:R()*(.5+.3*k),lenK:.45+.5*k,force:1,sid:stroke.sid})}}
  if(sol>.55&&!stroke.s.wet){const hq=stroke.hq||(stroke.hq=[]);if(hq.length<500)hq.push({x,y,r:R()*curScale,col:cc,a:sol})}const cap=DYEINK[pen.ink]?.2:pen.ink==='oil'?.26:.1;stroke.pick={col:cc,a:Math.min(cap,(pk&&pk.col===cc?pk.a:0)+(pen.ink==='oil'?.075:.045)*sol)}}
 
