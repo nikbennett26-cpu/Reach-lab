@@ -4,7 +4,7 @@
 const GHOST={stain:.34,bleed:.3,future:.16,alcohol:.13,flow:.09};
 
 function addWater(p,r,amt){for(let gy=Math.max(0,Math.floor((p.y-r)/C));gy<=Math.min(GH_-1,Math.floor((p.y+r)/C));gy++)for(let gx=Math.max(0,Math.floor((p.x-r)/C));gx<=Math.min(GW-1,Math.floor((p.x+r)/C));gx++){const d=Math.hypot(gx*C+C/2-p.x,gy*C+C/2-p.y)/r;if(d<1){const i=gy*GW+gx;water[i]=Math.min(1,water[i]+amt*(1-d))}}waterOn=true}
-let bgPat=null,bgPatW=0;
+
 /* diluted dye: the ink's colour, more saturated and much lighter — the lilac of a purple wash, the pink of a red one */
 const washTint=c=>{const h=hex(c),m=(h[0]+h[1]+h[2])/3,sat=h.map(v=>Math.max(0,Math.min(255,m+(v-m)*2.4)));return mixHex('#'+sat.map(v=>Math.round(v).toString(16).padStart(2,'0')).join(''),'#ffffff',.12)};
 

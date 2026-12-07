@@ -129,7 +129,7 @@ addEventListener('load',()=>setTimeout(musKick,600));
 for(const ev of ['pointerdown','touchend','keydown'])addEventListener(ev,function once(){if(AC&&AC.state==='suspended'){try{AC.resume()}catch(_){}}musKick()},{capture:true,passive:true});
 document.addEventListener('visibilitychange',()=>{try{if(!AC)return;if(document.hidden)AC.suspend();else if(MUS.on&&!muted)AC.resume()}catch(_){}});
 function clack(){/* off */}
-const SND={wplastic:{f:2300,q:3,g:.2,sq:.4},glass:{f:3200,q:5,g:.16,sq:.55},plastic:{f:2300,q:3,g:.2,sq:.4}};
+
 let fr=null;
 function friction(on,spd,s){/* off */}
 /* TAP TO PRIME: dab the nib on the same spot. Each quick tap pushes ink into the tip — the line goes solid again,
@@ -165,8 +165,6 @@ function noLedgeSurf(){try{const sf=bands&&bands[0]&&bands[0].s;return !!(sf&&(s
 /* the current wall is the glazed tile surface — used to turn on its tilt-reactive glint overlay and
    keep the tilt sensor itself live (stepTilt/rlTiltLive) even when no wet ink effect is already doing so */
 function isTileSurf(){try{const sf=bands&&bands[0]&&bands[0].s;return !!(sf&&(sf.id==='tile'||sf.base==='tile'))}catch(_){return false}}
-/* WEATHER: heat and wind dry ink fast and cut runs short; cold and damp keep it wet and running */
-const WXS={mild:{k:'mild',n:'Weather: mild',dry:1,run:1},hot:{k:'hot',n:'Weather: hot & windy',dry:1.9,run:.55},cold:{k:'cold',n:'Weather: cold & damp',dry:.5,run:1.55}};const WX=WXS.mild;
 let ldgY=null;function measureLdg(){ldgY=null;try{if(document.body.classList.contains('fs')){ldgY=H-28;return}/* full screen: the tool bar is hidden, so the ledge sits at the bottom edge, not above the hidden bar */const d=document.querySelector('.dock'),r=d&&d.getBoundingClientRect();if(r&&r.height>20&&r.width>innerWidth*.5&&getComputedStyle(d).display!=='none'&&getComputedStyle(d).visibility!=='hidden'){const top=cv.getBoundingClientRect().top;ldgY=Math.round(r.top-top-16-10)}}catch(e){}}
 const LDG=()=>{const sl=ledgeSlope();if(sl)return stairsRailGeom();if(isGlassPhoto()){const im=PHI.glass,q=photoRect('glass',im,W,H);return{y:Math.round(q.y+q.h*CILL),h:Math.max(24,Math.round(q.h*.06)),top:q.h*CILLD,sl:0,photo:1,stone:1,q}}const base=ldgY!=null&&ldgY>H*.45&&ldgY<H-20?ldgY:Math.round(H-Math.max(56,H*.07));return{y:base,h:16,sl:0}};
 /* STAIRWELL: the 'ledge' is the handrail, running down with the stairs */

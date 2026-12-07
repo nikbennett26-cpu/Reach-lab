@@ -329,3 +329,10 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;bor
 .sheet.open{bottom:var(--kb,0px);max-height:calc(82dvh - var(--kb,0px))}
 /* iPad zooms the page when a box with text under 16px is tapped, and never zooms back */
 @media (pointer:coarse){input:not([type=range]):not([type=checkbox]):not([type=radio]),textarea,select{font-size:16px}}
+/* ink card (Brew Lab + pen info): swatch header, then label | five-step meter | plain words */
+.ic{display:block}.ich{display:flex;align-items:center;gap:12px;margin:0 0 10px}.ich b{display:block;font:700 18px/1.15 'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.02em;color:var(--ink)}.ich span{display:block;font-size:13px;color:var(--mute);margin-top:2px}
+.icsw{width:40px;height:40px;border-radius:50%;flex:none;border:2px solid rgba(255,255,255,.14);box-shadow:inset -6px -8px 12px rgba(0,0,0,.35),inset 5px 5px 8px rgba(255,255,255,.18)}
+.icg{border-top:1px solid var(--line);padding:6px 0 2px}.icr{display:grid;grid-template-columns:6.2em 74px 1fr;align-items:center;gap:10px;min-height:28px}
+.icl{font:600 13px/1.2 'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.05em;color:var(--mute)}.icw{font-size:14px;line-height:1.3;color:var(--ink)}
+.icm{display:flex;gap:3px}.icm i{display:block;width:12px;height:7px;border-radius:3px;background:rgba(255,255,255,.1)}.icdot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.icn{margin:6px 0 0;font-size:13px;color:var(--mute)}.icwarn{margin-top:8px;padding:8px 10px;border-radius:8px;background:rgba(214,64,34,.16);border:1px solid rgba(214,64,34,.45);color:#ffb4a2;font-size:13px;line-height:1.4}

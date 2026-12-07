@@ -1,7 +1,7 @@
 /* ---------- undo ---------- */
 const hist=[];
 const snapPool=[];function poolC(src){let c=snapPool.pop();if(!c)c=document.createElement('canvas');if(c.width!==src.width||c.height!==src.height){c.width=src.width;c.height=src.height}const x=c.getContext('2d');x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='copy';x.globalAlpha=1;x.drawImage(src,0,0);x.globalCompositeOperation='source-over';return c}
-let readySnap=null,snapT=0;const takeSnap=()=>[poolC(baked.c),poolC(idm.c),inkG.slice(),colG.slice(),metalOn&&metal.c.width?poolC(metal.c):null,etchOn&&etchL.c.width?poolC(etchL.c):null,fjOn&&fjL.c.width?poolC(fjL.c):null];
+const takeSnap=()=>[poolC(baked.c),poolC(idm.c),inkG.slice(),colG.slice(),metalOn&&metal.c.width?poolC(metal.c):null,etchOn&&etchL.c.width?poolC(etchL.c):null,fjOn&&fjL.c.width?poolC(fjL.c):null];
 function prepSnap(){if(typeof rlAutoSave==="function")rlAutoSave()}
 function push(){}/* undo removed */
 
