@@ -3,6 +3,7 @@ const cv=$('#cv');let dctx=null;try{dctx=cv.getContext('2d',{desynchronized:true
 /* iPad Safari keeps a dropped canvas's memory until it is resized to zero — free them explicitly */
 const freeC=c=>{if(c&&c.width){c.width=0;c.height=0}};
 const mk=(rf)=>{const c=document.createElement('canvas');return{c,x:c.getContext('2d',rf?{willReadFrequently:true}:undefined)}};
+let smearOn=false;/* the buff's smear layer is only drawn once the buff has actually smeared something */
 const bg=mk(),baked=mk(1),stk=mk(),idm=mk(1),tmp=mk(),rimA=mk(),rimB=mk(),ghost=mk(),ghostC=mk(),ghostV=mk(),grainM=mk(),smearC=mk(),tmp2=mk(),metal=mk(),shine=mk(),pool=mk(),etchL=mk(),ovl=mk(),fjL=mk();let fjOn=false;
 let g3All=null,g3Opq=null,g3Dye=null,g3Out=null,g3Mul=null,g3Tmp=null,g3Key='',g3At=0,g3Dirty=true;
 INK.future=Object.assign({},INK.alcohol,{label:'Colour-shifting alcohol ink',opacity:.93,bead:.15,bleed:.5,tau:.9,comp:'source-over',rem:[.04,0],drip:1.3,future:1});TAUS.future=.9;INK.solid=Object.assign({},INK.oil,{label:'Solidified paint stick',opacity:.9,bead:.05,bleed:0,tau:3,raise:.3,comp:'source-over',rem:[.05,0],drip:0,solid:1});TAUS.solid=3;INK.etch=Object.assign({},INK.alcohol,{label:'Glass etching fluid',opacity:.08,bead:.35,bleed:.05,tau:1.5,comp:'source-over',rem:[.3,.05],drip:.9,etch:1});TAUS.etch=1.5;
@@ -72,7 +73,7 @@ function doLayout(){
  const q0=(oldW&&oldH&&im0&&im0.width&&im0.height)?photoRect(cur.id,im0,oldW,oldH):null;
  W=w;H=h;
  for(const wt of Object.values(WET)){wt.c.width=wt.c.height=1;wt.active=false}
- for(const o of [{c:cv,x:dctx},bg,baked,stk,idm,rimA,rimB,ghost,ghostC,smearC,ovl]){o.c.width=Math.round(W*dpr);o.c.height=Math.round(H*dpr);o.x.setTransform(dpr,0,0,dpr,0,0)}
+ for(const o of [{c:cv,x:dctx},bg,baked,stk,idm,ghostC,smearC,ovl]){o.c.width=Math.round(W*dpr);o.c.height=Math.round(H*dpr);o.x.setTransform(dpr,0,0,dpr,0,0)}/* rimA, rimB and ghost are never drawn into: kept at 1 px instead of three full-screen layers of graphics memory */for(const o of [rimA,rimB,ghost]){o.c.width=o.c.height=1}
  for(const o of LAZY)if(o.c.width)need(o);
  measureLdg();buildBands();renderBg();initWater();let ldNewY0=0;try{if(ldBand)ldNewY0=ledgeSpan().y0}catch(_){ldBand=null}
  baked.x.drawImage(bg.c,0,0,W,H);

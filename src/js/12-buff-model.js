@@ -30,7 +30,7 @@ function needGrain(){const Wc=bg.c.width,Hc=bg.c.height,key=(grainV||0)+'|'+Wc+'
  const c=grainM.c,x=grainM.x;c.width=Wc;c.height=Hc;x.setTransform(1,0,0,1,0,0);
  const sw=Math.max(1,Math.round(Wc/8)),sh=Math.max(1,Math.round(Hc/8)),sm=document.createElement('canvas');sm.width=sw;sm.height=sh;const smx=sm.getContext('2d');smx.imageSmoothingEnabled=true;smx.drawImage(bg.c,0,0,sw,sh);
  x.imageSmoothingEnabled=true;x.drawImage(sm,0,0,Wc,Hc);
- let M,B;try{M=x.getImageData(0,0,Wc,Hc);B=bg.x.getImageData(0,0,Wc,Hc).data}catch(_){x.clearRect(0,0,Wc,Hc);x.fillStyle='rgba(0,0,0,.9)';x.fillRect(0,0,Wc,Hc);return grainM}
+ let M,B;try{M=x.getImageData(0,0,Wc,Hc);B=bgPix(0,0,Wc,Hc)}catch(_){x.clearRect(0,0,Wc,Hc);x.fillStyle='rgba(0,0,0,.9)';x.fillRect(0,0,Wc,Hc);return grainM}
  const m=M.data;for(let i=0;i<m.length;i+=4){const lm=m[i]*.3+m[i+1]*.59+m[i+2]*.11,lb=B[i]*.3+B[i+1]*.59+B[i+2]*.11,d=Math.max(-1,Math.min(1,(lm-lb)/28));m[i]=m[i+1]=m[i+2]=0;m[i+3]=Math.round(255*Math.max(.6,Math.min(1,.9+.3*d)))}
  x.putImageData(M,0,0);return grainM}
 /* lock an untransformed temp canvas (whose 0,0 sits at device px X0,Y0) into the wall texture */
@@ -111,9 +111,10 @@ function buffTxt(b){if(!b)return '';if(b.lift<=.01)return 'Can’t be buffed —
 var BM;function needBM(){const w=Math.max(1,Math.round(W)),h=Math.max(1,Math.round(H));if(BM&&BM.w===w&&BM.h===h)return BM;
  const n=[0,1,2,3].map(()=>{const c=document.createElement('canvas');c.width=w;c.height=h;return{c,x:c.getContext('2d',{willReadFrequently:true})}});
  if(BM)for(let i=0;i<4;i++)if(BM.m[i])n[i].x.drawImage(BM.m[i].c,0,0,w,h);BM={w,h,m:n};return BM}
-function stampBuffMap(bp,x0,y0,w,h){const M=needBM(),P=dpr,cw=Math.max(1,Math.ceil(w/P)),ch=Math.max(1,Math.ceil(h/P)),t=document.createElement('canvas');t.width=cw;t.height=ch;const tx=t.getContext('2d');
+function stampBuffMap(bp,x0,y0,w,h){const M=needBM(),P=dpr,cw=Math.max(1,Math.ceil(w/P)),ch=Math.max(1,Math.ceil(h/P)),t=document.createElement('canvas');t.width=cw;t.height=ch;const tx=t.getContext('2d',{willReadFrequently:true});
+ /* the maps live on the processor: the letter is brought over from the graphics chip ONCE (it used to be four times, one wait each) */const s0=document.createElement('canvas');s0.width=cw;s0.height=ch;s0.getContext('2d',{willReadFrequently:true}).drawImage(stk.c,x0,y0,w,h,0,0,cw,ch);
  const fills=[`rgb(${[bp.lift,bp.hold,bp.smear].map(v=>Math.round(clamp(v)*255)).join(',')})`,`rgb(${Math.round(clamp(bp.stick)*255)},${Math.round(clamp(bp.bite)*255)},${Math.round(clamp(bp.ghost??.5)*255)})`,bp.tint||'#000000',`rgb(${[bp.body??.5,bp.spread??.5,bp.drag??.3].map(v=>Math.round(clamp(v)*255)).join(',')})`];
- for(let i=0;i<4;i++){tx.globalCompositeOperation='copy';tx.drawImage(stk.c,x0,y0,w,h,0,0,cw,ch);tx.globalCompositeOperation='source-in';tx.fillStyle=fills[i];tx.fillRect(0,0,cw,ch);M.m[i].x.drawImage(t,x0/P,y0/P)}}
+ for(let i=0;i<4;i++){tx.globalCompositeOperation='copy';tx.drawImage(s0,0,0);tx.globalCompositeOperation='source-in';tx.fillStyle=fills[i];tx.fillRect(0,0,cw,ch);M.m[i].x.drawImage(t,x0/P,y0/P)}freeC(s0);freeC(t)}
 function stampDripBuff(d,x0,y0,x1,y1,r,s){
  if(!d||!d.bp||d.et||d.soft||d.wash)return;
  const bp=d.bp,M=needBM(),lw=Math.max(2.2,r*2.4);
