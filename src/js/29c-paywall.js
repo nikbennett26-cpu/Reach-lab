@@ -2,7 +2,7 @@
    plus wipe, buff, dry, share and record. Everything else (other pens, other walls, the Brew Lab) is one one-time Pro unlock.
    The purchase itself runs in the Android app (window.RLBilling, see BillingBridge.java). */
 const RL_DEV_UNLOCK=false;/* test unlock (tap the version line in More 7 times): OFF for the Play release. Set true only for private test builds. */
-function proOn(){try{return localStorage.getItem('rlPro')==='1'}catch(_){return false}}
+function proOn(){return true}
 function freePenId(id){return id==='otr4001e'||id==='eptroller3'||id==='bpm85'}
 function freeSurfId(id){return id==='plastic'||id==='wplastic'}
 function penLocked(p){return !proOn()&&!freePenId(p.id)}

@@ -331,12 +331,12 @@ function drawLplC(){const P=LPL;if(!lplC)lplC=document.createElement('canvas');c
    "full drip" is where a run would make it 10 cm. */
 let _dmK=null,_dm=null;const DM_K=8;/* film units laid per unit of nib output, measured from steady strokes */
 function dripMeter(){try{if(!pen||!pen.squeeze||!cur)return null;const s=cur,key=[pen.id,pen.fill,pen.ink,pen.w,s.id,s.wet?1:0,Math.round((pen.life??1)*10)].join('|');if(_dmK===key)return _dm;_dmK=key;
- const rh0=rhFor(pen.ink),fl=fluidOf(pen.ink),pin=FPIN*(.68+.32*fl.gamma),cap=satCap(),s0=pen.sat,p0=pressNow,k0=stroke,m0=pen.mix,d0=pen.tipDry;let s1=null,s2=null;
- try{stroke=null;pressNow=.45;pen.mix=1;pen.tipDry=0;/* as it is once shaken and flowing */for(let sat=.3;sat<=cap+1e-6;sat+=.02){pen.sat=sat;const amt=flowDeposit(0,0,.8,1,s,1e-6,1)||0,h=DM_K*amt,e=h-pin;if(e<=0)continue;
+ const rh0=rhFor(pen.ink),fl=fluidOf(pen.ink),pin=FPIN*(.68+.32*fl.gamma),cap=satCap(),s0=pen.sat,p0=pressNow,k0=stroke,m0=pen.mix,d0=pen.tipDry;let s1=null,s2=null,p1=null,p2=null;const _pg=v=>{if(p1==null||v<p1)return 0;const q2=p2==null?cap:p2,f=v<q2?.12+.43*clamp((v-p1)/Math.max(.02,q2-p1)):.55+.45*Math.pow(clamp((v-q2)/Math.max(.05,cap-q2)),.8);return f*f};/* REACHLAB-FIX 4 */
+ try{stroke=null;pressNow=.45;pen.mix=1;pen.tipDry=0;/* as it is once shaken and flowing */for(const _pass of [0,1]){if(_pass){p1=s1;p2=s2;s1=s2=null;if(p1==null)break}for(let sat=.3;sat<=cap+1e-6;sat+=.02){pen.sat=sat;const amt=(flowDeposit(0,0,.8,1,s,1e-6,1,stampK())||0)*(_pass?_pg(sat):1),h=DM_K*amt,e=h-pin;if(e<=0)continue;
   const hMm=h*HK,lam=fingerGap(rh0,hMm);let V=Math.min(40,e*HK*pen.w*lam),rh=rh0;if(s.wet){const hW=.08;V+=(hW-.02)*pen.w*lam*.25;rh=dilute(rh0,hW/(hMm+hW))}
   const st=freshK(rheoEv(rh,0),sat,1);/* the meter uses the same fresh-squeeze thinning as the wall */if(V<.1*VK)continue;const geo=beadGeo(rh,V,.3,s),u=slideSpeed(rh,st,V,geo,1,s);if(u<=0)continue;if(s1==null)s1=sat;
-  const L=V/(1.0*Math.max(.003,trailFilm(rh,st,u,geo)));/* a run's trail is about a millimetre wide */if(L>=100){s2=sat;break}}}finally{pen.sat=s0;pressNow=p0;stroke=k0;pen.mix=m0;pen.tipDry=d0}
- _dm={s1,s2,cap};return _dm}catch(_){return null}}
+  const L=V/(1.0*Math.max(.003,trailFilm(rh,st,u,geo)));/* a run's trail is about a millimetre wide */if(L>=100){s2=sat;break}}}}finally{pen.sat=s0;pressNow=p0;stroke=k0;pen.mix=m0;pen.tipDry=d0}
+ if(p1==null){p1=s1;p2=s2}_dm={s1,s2,cap,p1,p2};return _dm}catch(_){return null}}
 function paintSq(dm){const el=document.querySelector('#flowI');if(!el)return;const tr=el.parentElement;if(!dm){tr.style.background='';el.style.background='';return}
  const ez=x=>fineSq()?Math.pow(clamp(x),1/1.6):x,p1=dm.s1==null?100:ez(dm.s1/dm.cap)*100,p2=dm.s2==null?100:ez(dm.s2/dm.cap)*100,G='#3fbf6f',A='#f2b233',Rr='#e5483b',
   grad=a=>`linear-gradient(90deg,${G}${a} 0%,${G}${a} ${Math.max(0,p1-5).toFixed(1)}%,${A}${a} ${p1.toFixed(1)}%,${A}${a} ${Math.max(p1,p2-5).toFixed(1)}%,${Rr}${a} ${p2.toFixed(1)}%,${Rr}${a} 100%)`;
