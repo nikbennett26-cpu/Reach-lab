@@ -569,7 +569,7 @@ const FLK=[];let flkTx=9,flkTy=9;let RZ=null;
 function texCov(m,w,h,r){const t=new Float32Array(w*h),o=new Float32Array(w*h);r=Math.max(1,Math.round(r));
  for(let y=0;y<h;y++){let a=0;const b=y*w;for(let x=-r;x<w;x++){if(x+r<w)a+=m[b+x+r];if(x-r-1>=0)a-=m[b+x-r-1];if(x>=0)t[b+x]=a/(2*r+1)}}
  for(let x=0;x<w;x++){let a=0;for(let y=-r;y<h;y++){if(y+r<h)a+=t[(y+r)*w+x];if(y-r-1>=0)a-=t[(y-r-1)*w+x];if(y>=0)o[y*w+x]=a/(2*r+1)}}return o}
-function texPass(s,ink){if(demo||!stroke)return;const pr=pen.props&&pen.props.tex,chromeInk=!!ink.chrome;if(!pr&&!chromeInk&&!(pen.squeeze&&isOpaqueInk(ink)&&(pen.sat??0)>1.15))return;const T=pr||{};
+function texPass(s,ink){if(demo||!stroke)return;const pr=pen.props&&pen.props.tex,chromeInk=!!ink.chrome;if(!pr&&!chromeInk)return;const T=pr||{};
  const P=dpr,Rc=R(),Rp=Rc*P,pad=Math.ceil(Rp*1.4+8*P),X=Math.max(0,Math.floor(stroke.x0*P)-pad),Y=Math.max(0,Math.floor(stroke.y0*P)-pad),w=Math.min(stk.c.width-X,Math.ceil((stroke.x1-stroke.x0)*P)+pad*2),h=Math.min(stk.c.height-Y,Math.ceil((stroke.y1-stroke.y0)*P)+pad*2);
  if(w<6||h<6||w*h>5e6)return;let Md,Bd,Gd;try{Md=stk.x.getImageData(X,Y,w,h).data;Bd=baked.x.getImageData(X,Y,w,h).data;Gd=bg.x.getImageData(X,Y,w,h).data}catch(_){return}
  const N=w*h,m=new Float32Array(N);let area=0;for(let i=0;i<N;i++){m[i]=Md[i*4+3]/255;area+=m[i]}if(area<20)return;
@@ -591,11 +591,6 @@ function texPass(s,ink){if(demo||!stroke)return;const pr=pen.props&&pen.props.te
   if(!RZ){RZ=document.createElement('canvas')}if(RZ.width!==baked.c.width||RZ.height!==baked.c.height){RZ.width=baked.c.width;RZ.height=baked.c.height}const rg=RZ.getContext('2d'),rm=document.createElement('canvas');rm.width=w;rm.height=h;const rmg=rm.getContext('2d'),ri=rmg.createImageData(w,h);for(let i=0;i<N;i++)ri.data[i*4+3]=Md[i*4+3];rmg.putImageData(ri,0,0);rg.drawImage(rm,X,Y);freeC(rm)}
  /* BITUMEN: dark tacky gloss that goes translucent amber-brown where it thins at the edges */
  if(T.bitu){layer((i,x,y)=>{if(m[i]<.1)return null;const edge=1-sm(clamp((bl[i]-.52)/.28)),kk=Math.round(Rp*.35)*w,up=bl[i]-bl[i-kk>=0?i-kk:i],hl=sm(clamp(up*3));if(edge<.02&&hl<.02)return null;return hl>edge?[235,225,205,.32*hl*m[i]]:[122,68,22,.6*edge*m[i]]},now+200,dry*1.5)}
- /* SKIN WRINKLE (chrome reel, flooded paint): a thick film skins over on top while it's still liquid underneath, and the skin
-    crinkles into fine ridges where the paint sits deepest. Thin edges stay smooth. Lit from above: a bright crest, a dark trough below it. */
- {const Wk=Math.min(1,(T.wrinkle||0)+(chromeInk?.75:pen.squeeze&&isOpaqueInk(ink)?1.1*inkTr().skin*clamp(((pen.sat??0)-1.15)/.3):0))/* skin: one ink system */;
-  if(Wk>.05){const rd=(x,y)=>{const a=1-Math.abs(2*nz(x+3.1*(nz(x,y,23*P)-.5)*P*4,y,2.5*P)-1),b=1-Math.abs(2*nz(x,y+2.7*P,5.5*P)-1);return .6*a*a+.4*b*b},hi=chromeInk?[250,250,252]:[Math.min(255,ic[0]+60),Math.min(255,ic[1]+60),Math.min(255,ic[2]+60)],lo=chromeInk?[40,44,52]:[ic[0]*.45,ic[1]*.45,ic[2]*.45],o=Math.max(1,Math.round(.8*P));
-   const wc=layer((i,x,y)=>{if(m[i]<.5)return null;const core=sm(clamp((bl[i]-.8)/.17));if(core<.03)return null;const r0=rd(x,y),r1=rd(x,y+o),dv=r0-r1;if(Math.abs(dv)<.02)return null;const al=Wk*core*Math.min(1,Math.abs(dv)*9)*m[i];return dv>0?[hi[0],hi[1],hi[2],.18*al]:[lo[0],lo[1],lo[2],.21*al]/* 45% subtler (Nik) */},now,1);/* straight onto the wall, under anything painted later: as a fading layer the next stroke's paint cut it away */if(wc){bleedL.pop();baked.x.save();baked.x.setTransform(1,0,0,1,0,0);baked.x.globalAlpha=.9;baked.x.drawImage(wc,X,Y);baked.x.restore();freeC(wc)}}}
  /* OVERLOADED PIGMENT: chalky and flat */
  if(T.chalk){layer((i,x,y)=>{if(m[i]<.2)return null;const g=ageHash(x+X,y+Y);return[232,230,224,(.13+.1*(g>.8?1:0))*T.chalk*m[i]]},now+dry*.6,dry*2.5)}
  /* METHANOL FLASH: it dries before it can level - fast strokes leave dry-brush streaks */

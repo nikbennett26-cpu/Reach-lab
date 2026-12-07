@@ -4,7 +4,6 @@ function traitHTML(P){const t=P&&P.tr;if(!t)return'';const bar=v=>'▮'.repeat(M
   ['Run ends',t.bead,pick(t.bead,['fine tip','small drop','round drop','fat teardrop'])],
   ['Breaks',t.dash*2.5,pick(t.dash*2.5,['solid runs','now and then breaks into dashes','often dashed'])],
   ['Edges',t.edge,pick(t.edge,['toothy marker edge','soft edge','clean wet edge'])],
-  ['Flooded',t.skin,t.skin<.05?'stays smooth':pick(t.skin,['skins a little','wrinkles as it skins','wrinkles like chrome'])],
   ['Wet cross',t.blend,pick(t.blend,['barely mixes','marbles a little','swirls together'])]];
  if(t.lift>0)rows.push(['Dark wall',t.lift,'shows its colour, see-through']);
  return '<div style="margin-top:6px;opacity:.95"><b style="font-size:12px;letter-spacing:.04em">WHAT IT DOES</b><br>'+rows.map(([n,v,w])=>`<span style="display:inline-block;min-width:5.6em">${n}</span>${bar(v)} &nbsp;${w}`).join('<br>')+'</div>'}
