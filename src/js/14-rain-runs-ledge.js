@@ -614,7 +614,10 @@ function rewet(x,y){if(demo||!stroke)return;const km=WMIX[pen.ink]??.5;if(!FAM(p
  const pk=stroke.pick;if(pk&&pk.a>.015){const q=stroke.pq||(stroke.pq=[]);if(q.length<600)q.push({x,y,r:R()*curScale*1.18,col:pk.col,a:pk.a,mul:INK[pen.ink].comp==='multiply'});pk.a*=Math.exp(-dd/(pk.L||(16+R()*1.5)))}
  if(stroke.rwA<3.5)return;stroke.rwA=0;const cc=colG[inkCell(x,y)];if(!cc||cc[0]!=='#'||cc===curCol())return;const wv=wetAt(x,y),ty=inkAt(x,y);
  if(wv>.05){/* still wet/tacky: true wet-on-wet Kubelka-Munk colour mixing across both tags */
-  const wEff=clamp((wv-.05)/.55,.22,1),m=Math.max(.35,km)*wEff;
+  const wEff=clamp((wv-.05)/.55,.22,1),cr=carrier(),mar=cr==='alcohol'?1:cr==='water'?.5:0,m=Math.max(.35,km)*wEff*(1-.45*mar);
+  /* SOLVENT PUSH (Marangoni): an alcohol or water brew has lower surface tension than the wet ink it crosses, so it shoves
+     that ink outward instead of only stirring into it — the old colour gathers in a ring just outside the new line */
+  if(mar&&!stroke.s.wet){const hq=stroke.hq||(stroke.hq=[]);if(hq.length<500)hq.push({x,y,r:R()*curScale,col:cc,a:3.2*mar*wEff})}
   const blended=typeof kmMix==='function'?kmMix([{c:curCol(),ts:1.0},{c:cc,ts:1.25}]):mixHex(curCol(),cc,.52);
   smearDir(baked,pv,{x,y},.28*m,R()*.92,true);
   const prevA=(pk&&pk.col)?pk.a*.72:0;
