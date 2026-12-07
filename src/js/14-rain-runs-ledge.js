@@ -593,9 +593,14 @@ function layPick(){const L=pickQ.splice(0,600);if(!L.length)return;let x0=1e9,y0
 /* WET ON WET: lay a colour over ink that's still wet and they mix a bit where they meet — the nib drags some of the
    wet colour along and carries a fading tint of it. How much depends on the ink going on: thin dyes and water paint
    mix most, alcohol paint and oil less, chrome and solid sticks hardly at all. */
+/* DIRTY NIB: wet colour the nib soaked up doesn't vanish when you lift the pen. It sits in the fibres and comes out at the
+   start of your next line, fading over a few centimetres (slower than in-stroke pick-up, since it has soaked in). It dries
+   off the nib if you wait, and a new nib or a wiped wall clears it. */
+function nibCarryOut(){try{const pk=stroke&&stroke.pick;pen.wetPick=pk&&pk.col&&pk.a>.04&&!pen.metal?{col:pk.col,a:Math.min(.45,pk.a*1.15),t:performance.now()}:null}catch(_){}}
+function nibCarryIn(){const w=pen&&pen.wetPick;if(!w||!w.col)return undefined;pen.wetPick=null;const a=w.a*Math.exp(-(performance.now()-w.t)/25000);return a>.03?{col:w.col,a,L:46}:undefined}
 const WMIX={alcohol:.9,stain:.9,bleed:.9,future:.8,water:.85,flow:.7,alcpaint:.55,oil:.68,fluid:.6,chrome:.15,solid:.1,etch:0};
 function rewet(x,y){if(demo||!stroke)return;const km=WMIX[pen.ink]??.5;if(!FAM(pen.ink)&&!km)return;const pv=stroke.rw;stroke.rw={x,y};if(!pv)return;const dd=Math.hypot(x-pv.x,y-pv.y);if(dd<.5)return;stroke.rwA=(stroke.rwA||0)+dd;
- const pk=stroke.pick;if(pk&&pk.a>.015){const q=stroke.pq||(stroke.pq=[]);if(q.length<600)q.push({x,y,r:R()*curScale*1.18,col:pk.col,a:pk.a,mul:INK[pen.ink].comp==='multiply'});pk.a*=Math.exp(-dd/(16+R()*1.5))}
+ const pk=stroke.pick;if(pk&&pk.a>.015){const q=stroke.pq||(stroke.pq=[]);if(q.length<600)q.push({x,y,r:R()*curScale*1.18,col:pk.col,a:pk.a,mul:INK[pen.ink].comp==='multiply'});pk.a*=Math.exp(-dd/(pk.L||(16+R()*1.5)))}
  if(stroke.rwA<3.5)return;stroke.rwA=0;const cc=colG[inkCell(x,y)];if(!cc||cc[0]!=='#'||cc===curCol())return;const wv=wetAt(x,y),ty=inkAt(x,y);
  if(wv>.05){/* still wet/tacky: true wet-on-wet Kubelka-Munk colour mixing across both tags */
   const wEff=clamp((wv-.05)/.55,.22,1),m=Math.max(.35,km)*wEff;
@@ -608,13 +613,21 @@ function rewet(x,y){if(demo||!stroke)return;const km=WMIX[pen.ink]??.5;if(!FAM(p
  /* dry: the table decides */const L=layerRule(pen.ink,ty);
  if(L.r&&!stroke.s.wet){/* repelled: the new ink pulls back off the old film into beads, leaving skips (punched when the stroke is finished, so later stamps don't fill them) */const q=stroke.rp||(stroke.rp=[]);if(q.length<900)q.push({x,y,r:L.r,rr:R()*curScale})}
  const sol=L.d||0;if(!sol)return;
- smearDir(baked,pv,{x,y},.2*sol,R()*.9,true);if(sol>.55&&!stroke.s.wet){const hq=stroke.hq||(stroke.hq=[]);if(hq.length<500)hq.push({x,y,r:R()*curScale,col:cc,a:sol})}const cap=DYEINK[pen.ink]?.2:pen.ink==='oil'?.26:.1;stroke.pick={col:cc,a:Math.min(cap,(pk&&pk.col===cc?pk.a:0)+(pen.ink==='oil'?.075:.045)*sol)}}
+ smearDir(baked,pv,{x,y},.2*sol,R()*.9,true);
+ /* SOLVENT FIGHT: a strong solvent doesn't just smudge a dried tag, it brings it back to life. The old film goes wet again
+    (so it mixes into the new line like wet ink) and, where it's re-liquefied enough, it starts to run again in its own colour. */
+ if(sol>.55&&!stroke.s.wet&&ty&&INK[ty]&&!INK[ty].etch&&ty!=='solid'){const k=clamp((sol-.55)/.45+((pen.props&&pen.props.corrosive)||0)*.5);markWet(x,y,R()*curScale*.85,.35+.4*k,2.5+3*k);
+  if(upright&&(stroke.rvN||0)<6&&Math.random()<(.05+.1*k)*(1-stroke.s.absorb*.8)){stroke.rvN=(stroke.rvN||0)+1;drip(x+(Math.random()-.5)*R(),y+R()*.6,(.35+.6*k+Math.random()*.4),{ty,col:cc,r:.55,w:R()*(.5+.3*k),lenK:.45+.5*k,force:1,sid:stroke.sid})}}
+ if(sol>.55&&!stroke.s.wet){const hq=stroke.hq||(stroke.hq=[]);if(hq.length<500)hq.push({x,y,r:R()*curScale,col:cc,a:sol})}const cap=DYEINK[pen.ink]?.2:pen.ink==='oil'?.26:.1;stroke.pick={col:cc,a:Math.min(cap,(pk&&pk.col===cc?pk.a:0)+(pen.ink==='oil'?.075:.045)*sol)}}
 
 /* RUNNING LOW: as the barrel empties there's less ink in the nib — the film gets thinner, so the wall shows through
    and the line goes lighter (below ~30% left), and there's no surplus to run, so drips die away first (gone by ~12%)
    while the line keeps going, streakier and paler, until it's dry */
 /* how much spare ink the nib has to run — anything that makes the line streak (running low, valve not primed, a drying
    tip, an unshaken pen, a wrecked nib) means it's starved, and a starved nib hardly drips at all */
+/* BREAK-IN: a brand-new nib is stiff and holds its ink back. Once it beds in (a few tags) the fibres open up and it
+   lets go more freely — fuller line, more and longer runs — until real fraying starts to starve it. 0 new … 1 bedded in. */
+const bedIn=()=>{if(!pen||pen.metal)return 0;const f=pen.fray||0;return f<.02?0:f<.12?(f-.02)/.1:f<.4?1:clamp(1-(f-.4)/.2)};
 const dripLife=()=>clamp((pen.life-.12)/.33)*(pen.valve?clamp((pen.flow-.45)/.35):1)*clamp(1-((pen.tipDry||0)-.2)*2.2)*(pen.shake?clamp(((pen.mix??1)-.35)/.35):1)*clamp(1-((pen.fray||0)-.5)*1.5);
 function lowCol(s){const c=curCol();if(pen.life>=.3||typeof c!=='string'||c[0]!=='#')return c;const k=Math.round(clamp((.3-pen.life)/.3)*.5*20)/20;if(k<=0)return c;
  const tgt=INK[pen.ink].comp==='multiply'?'#ffffff':'#'+s.mean.map(v=>Math.round(v).toString(16).padStart(2,'0')).join('');return mixHex(c,tgt,k)}
