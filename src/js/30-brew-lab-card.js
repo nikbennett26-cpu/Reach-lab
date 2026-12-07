@@ -8,7 +8,7 @@ function inkCardHTML(o){const P=o.P||{},t=P.tr||{},mc=o.mc||'#888',L=lum(hex(mc)
  cov=P.cover??.7,st=P.stain??0,rn=P.runny??.5;
  const wall=[row('Cover',cov,pick(cov,['see-through','semi-see-through','solid'])),row('Stain',st,st>=.55?'hard, bites deep':st>=.3?'medium':'light'),row('Dry',dryV,dryW)];
  if(t.lift>0)wall.push(row('Dark wall',t.lift,'shows its colour'));if(o.buff)wall.push(row('Buff',o.buffV??null,o.buff));
- const move=[row('Runs',rn,(rn<.15?'hardly':rn<.5?'when built up':'easily')+` · ${Math.round(t.fade||4)} s`),row('Run ends',t.bead,pick(t.bead,['fine tip','small drop','round drop','fat teardrop'])),row('Breaks',(t.dash||0)*2.5,pick((t.dash||0)*2.5,['solid','sometimes dashed','often dashed'])),
+ const move=[row('Runs',rn,(rn<.15?'hardly':rn<.5?'when built up':'easily')+` · ${Math.round(t.fade||4)} s`),row('Run ends',t.bead,pick(t.bead,['fine tip','small drop','round drop','fat teardrop'])),
   row('Edges',t.edge,pick(t.edge,['toothy','soft','clean'])),row('Wet cross',t.blend,pick(t.blend,['barely mixes','marbles','swirls together']))];
  if(t.sep>.04&&t.sepC)move.push(row('Colour split',t.sep*1.6,`<i class="icdot" style="background:${t.sepC}"></i>`+(t.sep<.2?'hint at the edges':'edges and run tips')));
  return `<div class="ic"><div class="ich"><i class="icsw" style="background:${mc}"></i><div><b>${o.title||''}</b>${o.sub?`<span>${o.sub}</span>`:''}</div></div><div class="icg">${wall.join('')}</div><div class="icg">${move.join('')}</div>${o.warn||''}</div>`}
