@@ -18,7 +18,7 @@ function restoreBg(b,al,r){const D=Math.round(2*r*dpr),t=tcan(D,'r');t.x.drawIma
  baked.x.save();baked.x.setTransform(1,0,0,1,0,0);baked.x.globalAlpha=al;baked.x.drawImage(t.c,(b.x-r)*dpr,(b.y-r)*dpr);baked.x.restore()}
 let toolAcc=0,saidDry=0;
 
-let sprayAcc=0,saidSpray=0;
+let saidSpray=0;
 
 function smearDir(o,a,b,al,r,fib){const dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy)||1,th=Math.atan2(dy,dx),D=Math.round(2*r*dpr),t=tcan(D,'d');
  t.x.drawImage(o.c,(a.x-r)*dpr,(a.y-r)*dpr,D,D,0,0,D,D);soft(t.c,D/2);

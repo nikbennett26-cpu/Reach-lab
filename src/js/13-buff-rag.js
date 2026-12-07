@@ -46,7 +46,6 @@ function buffAt(a,b){
  if(samp){
   let rgbHex='#'+[samp[0],samp[1],samp[2]].map(v=>v.toString(16).padStart(2,'0')).join('');
   if(bm&&bm.tint){rgbHex=mixHex(rgbHex,bm.tint,lum([samp[0],samp[1],samp[2]])<.25?.76:.62)}
-  else if((ty==='stain'||ty==='bleed')&&lum([samp[0],samp[1],samp[2]])<.22){rgbHex=mixHex(rgbHex,'#5e24c4',.58)}
   /* If wiping across an existing coloured smudge (e.g. red over blue), blend both colours via Kubelka-Munk */
   if(smCol&&typeof kmMix==='function'){rgbHex=kmMix([{c:rgbHex,ts:1.35},{c:smCol,ts:.85}])}
   hitCol=rgbHex;

@@ -37,13 +37,7 @@ addEventListener('orientationchange',dgArm);try{screen.orientation&&screen.orien
    stopped taking ink while the buttons still worked. Now a failing frame is skipped, and if it keeps failing the stuck drips are cleared */
 /* FRAME TIME readout (More > Physics): how long each frame takes to work out, how often frames come, the worst one, and how much
    canvas memory the wall is holding — so slow spots on a real phone can be measured, not guessed */
-let perfOn=false,perfEl=null,pfL=0,pfW=[],pfGap=[],pfT=0,pfWorst=0;
-function perfToggle(on){perfOn=on;try{localStorage.setItem('rlPerf',on?'1':'0')}catch(_){}if(on&&!perfEl){perfEl=document.createElement('div');perfEl.id='perfHud';perfEl.style.cssText='position:fixed;left:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 96px);z-index:30;background:rgba(0,0,0,.78);color:#8f8;font:11px/1.35 ui-monospace,monospace;padding:6px 8px;border-radius:8px;pointer-events:none;white-space:pre';document.body.appendChild(perfEl)}if(perfEl)perfEl.style.display=on?'block':'none';const b=document.getElementById('perfBtn');if(b){b.textContent='Frame time: '+(on?'on':'off');b.setAttribute('aria-pressed',on)}}
-function perfMem(){let px=0;try{for(const c of document.querySelectorAll('canvas'))px+=c.width*c.height;for(const o of [bg,baked,stk,idm,tmp,rimA,rimB,ghost,ghostC,ghostV,grainM,smearC,tmp2,metal,shine,pool,etchL,ovl,fjL,RUNL,EWET])if(o&&o.c&&!o.c.isConnected)px+=o.c.width*o.c.height;for(const k in WET)px+=WET[k].c.width*WET[k].c.height;for(const k in TC)px+=TC[k].c.width*TC[k].c.height}catch(_){}return px*4/1048576}
-function perfTick(now,work){if(pfL)pfGap.push(now-pfL);pfL=now;pfW.push(work);pfWorst=Math.max(pfWorst,work);if(now-pfT<500)return;const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0,g=avg(pfGap),w=avg(pfW),slow=pfGap.filter(x=>x>34).length;
- if(perfEl)perfEl.textContent=`${g?Math.round(1000/g):0} fps   frame ${w.toFixed(1)} ms   worst ${pfWorst.toFixed(0)} ms\nslow frames ${slow}/${pfGap.length}   drips ${drips.length}   tool ${tool}\ncanvas memory ≈ ${perfMem().toFixed(0)} MB   wall ${Math.round(W)}×${Math.round(H)} @${dpr.toFixed(2)}`;
- pfT=now;pfW=[];pfGap=[];pfWorst=0}
-let frErr=0,frSaid=0;function frame(now){try{const _t0=perfOn?performance.now():0;frameBody(now);frErr=0;if(perfOn)perfTick(now,performance.now()-_t0)}catch(e){frErr++;try{prev=now;console.error('FRAME',e&&e.stack)}catch(_){}
+let frErr=0,frSaid=0;function frame(now){try{frameBody(now);frErr=0}catch(e){frErr++;try{prev=now;console.error('FRAME',e&&e.stack)}catch(_){}
  if(frErr===4){try{drips.length=0;falls.length=0;bleedL.length=0;resetPointerState()}catch(_){}dirty=true}
  if(frErr>12){frErr=0;/* still failing after clearing the runs: rebuild the wall layers at the current size (what's drawn is kept where possible) */try{const w0=W;W=0;H=0;W=w0;H=1;doLayout()}catch(_){}dirty=true}
  if(!frSaid++)try{toast('Recovered from a glitch: '+(e&&e.message||e))}catch(_){}}rlSchedule(now)}
@@ -54,7 +48,7 @@ let frErr=0,frSaid=0;function frame(now){try{const _t0=perfOn?performance.now():
 const rlTiltLive=()=>metalOn||fjOn||glossOn||shiftOn||(lightOn&&(satOn||wgOn2))||isTileSurf();
 let rlStill=0,rlSleeping=false,rlTO=0,rlRaf=0;
 function rlBusy(){try{
- if(down||stroke||dirty||playOn||playTail||playRecMR||perfOn||fastDry||waterOn||flowOn||wgOn||wgOn2)return true;
+ if(down||stroke||dirty||playOn||playTail||playRecMR||fastDry||waterOn||flowOn||wgOn||wgOn2)return true;
  if(drips.length||falls.length||bleedL.length||chromes.length||shifts.length||etches.length||spreads.length||blooms.length||wetQ.length||mist.length||liftQ.length||pickQ.length||pigQ.length)return true;
  if(typeof shelfLive==='function'&&shelfLive())return true;for(const k in WET)if(WET[k].active)return true;
  if(rlTiltLive()&&Math.abs(tilt.tx-tilt.x)+Math.abs(tilt.ty-tilt.y)>.005)return true;
@@ -102,33 +96,6 @@ function wetEnv(w,now){if(!w||!w.active)return 0;const dur=Math.max(400,(w.until
 function glossFade(rate){if(!wgOn2||!GLW)return;const now=performance.now(),dt=(now-wgT2)/1000;if(dt<.016)return;wgT2=now;const r=rate||DRYALL,ddt=dt*r,tau=GLW.tau||((.9+(TAUS[pen.ink]||1.5)*.7)*(CURE[pen.ink]||1)),maxAge=tau*4.2;GLW.age=(GLW.age||0)+ddt;const t=clamp(GLW.age/maxAge,0,1);GLW.fade=Math.exp(-GLW.age/(tau*1.15))*(1-sm(clamp((t-.55)/.45,0,1)));const g=GLW.getContext('2d'),k=1-Math.exp(-ddt/(tau*1.4));if(k>.035){g.globalCompositeOperation='destination-out';g.globalAlpha=Math.min(.5,k);g.fillRect(0,0,GLW.width,GLW.height);g.globalAlpha=1;g.globalCompositeOperation='source-over'}if(GLW.fade<.008||GLW.age>=maxAge){g.clearRect(0,0,GLW.width,GLW.height);GLW.fade=0;wgOn2=false}}
 let LCOMB=null,LMASK=null,lAt=0,lTilt=[9,9],lForce=true;
 /* one combined light layer at half resolution: wall reflection + catch-lights, added in one draw */
-let GLGRAIN=null;
-function getGlareGrain(ctx){
- if(!GLGRAIN){
-  const s=128,c=document.createElement('canvas');c.width=s;c.height=s;
-  const g=c.getContext('2d'),im=g.createImageData(s,s),d=im.data;
-  let r=48271;const rnd=()=>(r=(Math.imul(r,16807))>>>0)/4294967296;
-  const row=new Float32Array(s);for(let y=0;y<s;y++)row[y]=.84+.32*rnd();
-  for(let y=0;y<s;y++)for(let x=0;x<s;x++){
-   const i=(y*s+x)*4,n1=rnd(),n2=rnd(),st=row[(y+(x>>3))%s];
-   /* high-contrast gritty specular pockets: bright silver peaks (0.85-1.0) next to dark micro-pits (0.18-0.35) */
-   let v=(n1*.55+n2*.45)*st;
-   v=v<.28?v*.55:v>.54?Math.min(1,.82+(v-.54)*.65):v*1.1;
-   const a=Math.round(clamp(v,0,1)*255);
-   d[i]=255;d[i+1]=255;d[i+2]=255;d[i+3]=a;
-  }
-  g.putImageData(im,0,0);
-  g.globalCompositeOperation='destination-out';
-  for(let k=0;k<28;k++){
-   const bx=rnd()*s,by=rnd()*s,br=2+rnd()*7;
-   const rg=g.createRadialGradient(bx,by,0,bx,by,br);
-   rg.addColorStop(0,`rgba(0,0,0,${(.22+rnd()*.38).toFixed(2)})`);rg.addColorStop(1,'rgba(0,0,0,0)');
-   g.fillStyle=rg;g.beginPath();g.arc(bx,by,br,0,TAU);g.fill();
-  }
-  g.globalCompositeOperation='source-over';GLGRAIN=c;
- }
- return ctx.createPattern(GLGRAIN,'repeat');
-}
 function paintOverheadGlare(ctx,cw,ch,maskCanvas,strength,sc){sc=sc||1;/* sc<1: work at reduced resolution (the glare is soft; far fewer pixels to read back and shade) */
  const tx=clamp((tilt&&tilt.x)||0,-1,1),ty=clamp((tilt&&tilt.y)||0,-1,1);
  const gx=Math.ceil(cw*sc)*(.50+tx*.82),gy=Math.ceil(ch*sc)*(.36+ty*.72);

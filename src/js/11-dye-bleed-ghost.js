@@ -322,4 +322,4 @@ function runBleed(now){if(!bleedQ.length)return;const bx=baked.x;
   {const r=q.rr*2.2*Math.min(1.5,.7+q.k*.12);bx.save();bx.globalAlpha=q.ghost?.05:.06;bx.translate(q.x+(Math.random()-.5)*4,q.y+(Math.random()-.5)*4);bx.rotate(Math.random()*TAU);bx.drawImage(feather(q.col),-r,-r,2*r,2*r);bx.restore()}if(q.k>=q.max)bleedQ.splice(i,1)}
  dirty=true}
 
-const DYEB={solid:.02,stain:1,bleed:.9,alcohol:.55,flow:.6,future:.7,water:.2,alcpaint:.12,oil:.05,fluid:.03,chrome:.05,etch:0},pad={load:0,col:null,th:0};
+const pad={load:0,col:null,th:0};
