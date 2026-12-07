@@ -317,7 +317,7 @@ let etchAgeA=0;function ageApply(v){const a=v/100;if(etchAgeA!==a){etchAgeA=a;et
  if(!ageSnap){if(a===0)return;flushBleed(true,true);ageSnap=poolC(baked.c);AGS=(AR()*4294967295)>>>0}
  const b=baked.x,w=baked.c.width,h=baked.c.height,P=dpr;b.save();b.setTransform(1,0,0,1,0,0);b.globalCompositeOperation='copy';b.globalAlpha=1;b.drawImage(ageSnap,0,0);b.globalCompositeOperation='source-over';
  if(a<=0){b.restore();dirty=true;return}
- const sid=cur?cur.id:'';let D,M,G;try{D=b.getImageData(0,0,w,h);M=idm.x.getImageData(0,0,w,h).data;G=bg.x.getImageData(0,0,w,h).data}catch(_){b.restore();return}
+ const sid=cur?cur.id:'';let D,M,G;try{D=b.getImageData(0,0,w,h);M=idm.x.getImageData(0,0,w,h).data;G=bgPix(0,0,w,h)}catch(_){b.restore();return}
  let RZd=null;try{if(RZ&&RZ.width===w&&RZ.height===h)RZd=RZ.getContext('2d').getImageData(0,0,w,h).data}catch(_){}const flk=(sid==='glass'||sid==='plastic'||sid==='wplastic'||(cur&&cur.absorb<.08))?clamp((a-.3)/.7):(cur&&cur.absorb<.3?clamp((a-.6)/.4)*.4:0);const d=D.data,edges=[],tops=[],IK=Object.keys(INK),CHALK=IK.map(k=>/^(alcpaint|water|oil|chrome|fluid|solid)$/.test(k)||(INK[k]&&(INK[k].solid||INK[k].chrome))?1:0);/* only paint chalks into pinholes — dyes soak in and just fade */
  /* 1+2: fade and chalk, pixel by pixel inside the ink */
  for(let y=0;y<h;y++){const row=y*w;for(let x=0;x<w;x++){const q=(row+x)*4;let ia=M[q+3];if(ia<8){/* the anti-aliased fringe of a stroke isn't in the ink map: catch it by its difference from the bare wall */const df=Math.abs(d[q]-G[q])+Math.abs(d[q+1]-G[q+1])+Math.abs(d[q+2]-G[q+2]);if(df<24)continue;ia=-Math.min(140,df)}/* negative = fringe/haze: fades, but no pinholes */
@@ -418,7 +418,8 @@ function healWall(){try{if(!W||!baked.c.width)return;const x=baked.x,w=baked.c.w
  for(const [u,v] of [[.1,.1],[.5,.5],[.9,.9],[.2,.8],[.8,.2]]){const d=x.getImageData(Math.floor(w*u),Math.floor(h*v),1,1).data;if(d[3]===0)blank++}
  if(blank>=3){renderBg();x.save();x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='destination-over';x.drawImage(bg.c,0,0,w,h);x.restore();dirty=true}}catch(_){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(healWall,60)});addEventListener('pageshow',()=>setTimeout(healWall,60));
-setInterval(()=>{if(!down)healWall()},2500);
+/* the timed check asks the canvas whether Android dropped it (free) instead of reading 5 pixels back from the GPU every 2.5 s (5 stalls) — the pixel check still runs where that question isn't supported */
+setInterval(()=>{if(down)return;const x=baked.x;if(x&&typeof x.isContextLost==='function'){if(x.isContextLost())healWall()}else healWall()},2500);
 for(const c of document.querySelectorAll('canvas'))c.addEventListener('contextrestored',()=>{healWall();dirty=true});
 /* a scroll bar for the quick-start card that shows on every phone (mobile browsers hide the native one) */
 {const cd=document.querySelector('#coach .card'),bar=$('#coachBar'),th=bar.firstElementChild;const upd=()=>{if($('#coach').hidden)return;const r=cd.getBoundingClientRect(),over=cd.scrollHeight-cd.clientHeight;if(over<4){bar.hidden=true;return}bar.hidden=false;

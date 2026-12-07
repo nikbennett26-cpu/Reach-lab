@@ -30,7 +30,7 @@ function needGrain(){const Wc=bg.c.width,Hc=bg.c.height,key=(grainV||0)+'|'+Wc+'
  const c=grainM.c,x=grainM.x;c.width=Wc;c.height=Hc;x.setTransform(1,0,0,1,0,0);
  const sw=Math.max(1,Math.round(Wc/8)),sh=Math.max(1,Math.round(Hc/8)),sm=document.createElement('canvas');sm.width=sw;sm.height=sh;const smx=sm.getContext('2d');smx.imageSmoothingEnabled=true;smx.drawImage(bg.c,0,0,sw,sh);
  x.imageSmoothingEnabled=true;x.drawImage(sm,0,0,Wc,Hc);
- let M,B;try{M=x.getImageData(0,0,Wc,Hc);B=bg.x.getImageData(0,0,Wc,Hc).data}catch(_){x.clearRect(0,0,Wc,Hc);x.fillStyle='rgba(0,0,0,.9)';x.fillRect(0,0,Wc,Hc);return grainM}
+ let M,B;try{M=x.getImageData(0,0,Wc,Hc);B=bgPix(0,0,Wc,Hc)}catch(_){x.clearRect(0,0,Wc,Hc);x.fillStyle='rgba(0,0,0,.9)';x.fillRect(0,0,Wc,Hc);return grainM}
  const m=M.data;for(let i=0;i<m.length;i+=4){const lm=m[i]*.3+m[i+1]*.59+m[i+2]*.11,lb=B[i]*.3+B[i+1]*.59+B[i+2]*.11,d=Math.max(-1,Math.min(1,(lm-lb)/28));m[i]=m[i+1]=m[i+2]=0;m[i+3]=Math.round(255*Math.max(.6,Math.min(1,.9+.3*d)))}
  x.putImageData(M,0,0);return grainM}
 /* lock an untransformed temp canvas (whose 0,0 sits at device px X0,Y0) into the wall texture */

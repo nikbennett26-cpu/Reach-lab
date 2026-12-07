@@ -596,7 +596,7 @@ function texCov(m,w,h,r){const t=new Float32Array(w*h),o=new Float32Array(w*h);r
  for(let x=0;x<w;x++){let a=0;for(let y=-r;y<h;y++){if(y+r<h)a+=t[(y+r)*w+x];if(y-r-1>=0)a-=t[(y-r-1)*w+x];if(y>=0)o[y*w+x]=a/(2*r+1)}}return o}
 function texPass(s,ink){if(demo||!stroke)return;const pr=pen.props&&pen.props.tex,chromeInk=!!ink.chrome;if(!pr&&!chromeInk)return;const T=pr||{};
  const P=dpr,Rc=R(),Rp=Rc*P,pad=Math.ceil(Rp*1.4+8*P),X=Math.max(0,Math.floor(stroke.x0*P)-pad),Y=Math.max(0,Math.floor(stroke.y0*P)-pad),w=Math.min(stk.c.width-X,Math.ceil((stroke.x1-stroke.x0)*P)+pad*2),h=Math.min(stk.c.height-Y,Math.ceil((stroke.y1-stroke.y0)*P)+pad*2);
- if(w<6||h<6||w*h>5e6)return;let Md,Bd,Gd;try{Md=stk.x.getImageData(X,Y,w,h).data;Bd=baked.x.getImageData(X,Y,w,h).data;Gd=bg.x.getImageData(X,Y,w,h).data}catch(_){return}
+ if(w<6||h<6||w*h>5e6)return;let Md,Bd,Gd;try{Md=stk.x.getImageData(X,Y,w,h).data;Bd=baked.x.getImageData(X,Y,w,h).data;Gd=bgPix(X,Y,w,h)}catch(_){return}
  const N=w*h,m=new Float32Array(N);let area=0;for(let i=0;i<N;i++){m[i]=Md[i*4+3]/255;area+=m[i]}if(area<20)return;
  const bl=texCov(m,w,h,Rp*.42),far=(T.level||T.bite||T.fecl)?texCov(m,w,h,Rp*.75+3*P):null,now=performance.now(),col=curCol(),ic=typeof col==='string'&&col[0]==='#'?hex(col):[30,30,30],seed=(Math.random()*1e6)|0,dry=(TAUS[pen.ink]||1.5)*900*((pen.props&&pen.props.tauMul)||1);
  const nz=(x,y,sc)=>n(8,8,(((x+X)/(sc)+seed*.013)%8)/8,(((y+Y)/(sc)+seed*.007)%8)/8);

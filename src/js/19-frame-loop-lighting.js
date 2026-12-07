@@ -129,7 +129,16 @@ function glGlare(cw,ch,maskCanvas,strength){if(!glGlareInit())return null;try{co
  const tx=clamp((tilt&&tilt.x)||0,-1,1),ty=clamp((tilt&&tilt.y)||0,-1,1);let lx=-tx*1.35+.12,ly=-ty*1.35-1.05,lz=.62;const lL=Math.hypot(lx,ly,lz)||1;lx/=lL;ly/=lL;lz/=lL;let hx=lx,hy=ly,hz=lz+1;const hL=Math.hypot(hx,hy,hz)||1;
  gl.uniform2f(u.px,1/maskCanvas.width,1/maskCanvas.height);gl.uniform2f(u.sz,cw,ch);gl.uniform3f(u.H,hx/hL,hy/hL,hz/hL);gl.uniform2f(u.G,cw*(.5+tx*.82),ch*(.36+ty*.72));gl.uniform2f(u.invR,1/Math.max(1,cw*.15*1.1),1/Math.max(1,ch*.11*1.1));gl.uniform1f(u.st,strength);
  gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);return c}catch(e){GLG.ok=false;return null}}
-function paintOverheadGlare(ctx,cw,ch,maskCanvas,strength,sc){{const g=(!sc||sc===1)&&maskCanvas.width===cw&&maskCanvas.height===ch?glGlare(cw,ch,maskCanvas,strength):null;if(g){ctx.setTransform(1,0,0,1,0,0);ctx.globalCompositeOperation='copy';ctx.drawImage(g,0,0);ctx.globalCompositeOperation='source-over';return}}sc=sc||1;/* sc<1: work at reduced resolution (the glare is soft; far fewer pixels to read back and shade) */
+/* The glare can be drawn by the graphics chip (WebGL) or by the processor. Which is quicker depends on the phone (a phone with no
+   real graphics chip runs WebGL in software, where it's the slower of the two), so the app times both on this device and keeps
+   whichever is faster, rechecking now and then. Both draw the same glare. */
+const GLQ={g:0,c:0,ng:0,nc:0,n:0};
+function paintOverheadGlare(ctx,cw,ch,maskCanvas,strength,sc){const canGL=(!sc||sc===1)&&maskCanvas.width===cw&&maskCanvas.height===ch&&!window.__noGLG;
+ let useGL=canGL;if(canGL&&GLQ.ng>=4){if(GLQ.nc<4)useGL=false;else{useGL=GLQ.g<=GLQ.c*1.2;if((++GLQ.n%150)===0)useGL=!useGL}}
+ const t0=performance.now();let done=false;if(useGL){const g=glGlare(cw,ch,maskCanvas,strength);if(g){ctx.setTransform(1,0,0,1,0,0);ctx.globalCompositeOperation='copy';ctx.drawImage(g,0,0);ctx.globalCompositeOperation='source-over';done=true}}
+ if(!done)paintGlareCPU(ctx,cw,ch,maskCanvas,strength,sc);
+ if(canGL){const dt=performance.now()-t0;if(done){GLQ.g=GLQ.ng?GLQ.g*.7+dt*.3:dt;GLQ.ng++}else if(!useGL){GLQ.c=GLQ.nc?GLQ.c*.7+dt*.3:dt;GLQ.nc++}}}
+function paintGlareCPU(ctx,cw,ch,maskCanvas,strength,sc){sc=sc||1;/* sc<1: work at reduced resolution (the glare is soft; far fewer pixels to read back and shade) */
  const tx=clamp((tilt&&tilt.x)||0,-1,1),ty=clamp((tilt&&tilt.y)||0,-1,1);
  const gx=Math.ceil(cw*sc)*(.50+tx*.82),gy=Math.ceil(ch*sc)*(.36+ty*.72);
  const rx=Math.ceil(cw*sc)*.15,ry=Math.ceil(ch*sc)*.11;
@@ -213,5 +222,5 @@ function lightLayers(){const P=dpr,sc=.5,cw=Math.ceil(W*P*sc),ch=Math.ceil(H*P*s
  x.globalCompositeOperation='source-over'}
 function drawLight(x){if(!W||!lightOn)return;const k=W+'x'+H;if(litKey!==k){litKey=k;freeC(ENV);freeC(ENVB);freeC(LIT);ENV=ENVB=LIT=null;lForce=true;slForce=true}if(!ENV)buildEnv();if(!LIT)buildLit();
  const now=performance.now(),tv=[tilt.x||0,tilt.y||0],moved=Math.abs(tv[0]-lTilt[0])+Math.abs(tv[1]-lTilt[1])>.01,busy=wgOn2||Object.values(WET).some(w=>w.active);
- /* never rebuild mid-stroke (keeps drawing smooth); while ink dries, refresh smoothly so wet sheen melts away */const lInt=((moved||busy)?(LOWGPU?50:33):(LOWGPU?220:140))*[1,1.8,3,3][QA.lvl];if(!down&&(lForce||(now-lAt>lInt&&(moved||busy)&&!(QA.lvl>=3&&drips.length&&!moved)))){lightLayers();lAt=now;lTilt=tv;lForce=false}
+ /* never rebuild mid-stroke (keeps drawing smooth); while ink dries, refresh smoothly so wet sheen melts away */const lInt=((moved||busy)?(LOWGPU?50:33):(LOWGPU?220:140))*[1,1.8,3,3][QA.lvl];if(!down&&(lForce||(now-lAt>lInt&&(moved||busy)))){lightLayers();lAt=now;lTilt=tv;lForce=false}
  const P=dpr;x.save();x.imageSmoothingEnabled=true;x.globalCompositeOperation='screen';x.drawImage(LCOMB,0,0,W*P,H*P);x.restore()}
