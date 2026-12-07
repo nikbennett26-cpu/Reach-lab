@@ -3,7 +3,7 @@ let prev=performance.now(),bgTick=0;
 let mixT=0,uiDirty=false,uiT=0,fricS=null,fricV=0;let lastSnapAt=0;
 /* once the tag is finished (pen off the wall ~1 s), the wet look (sheen and wet patches) dries DRYK x faster — drips keep running in real time; touching the wall again puts it straight back to real time */
 const DRYK=4.5;let DRYALL=2.8;/* all inks dry this much quicker than their base times; drips keep running at their own pace */let upT=0;
-function frameBody(now){const dt=(now-prev)/1000;prev=now;{const _l=fastDry||now<dryHold;if(_l!==dryLit){dryLit=_l;const _b=document.getElementById('dryBtn');if(_b){_b.classList.toggle('on',dryLit);_b.setAttribute('aria-pressed',dryLit?'true':'false')}}}if(liftQ.length)runLiftJob();if(down){upT=now;fastDry=false}else if(!upT)upT=now;const fd=fastDry?12:1,dryDone=(!down&&!drips.length)?2.6:1,dk=(1+(DRYK-1)*clamp((now-upT-500)/500))*fd,ddt=dt*dk*dryDone;if(!down&&wgOn2)glossFade(dk*DRYALL*dryDone);let anyW=false;for(const k in WET)if(WET[k].active&&k!=='etch'){if((dryDone>1||fastDry)&&WET[k].until>now)WET[k].until-=dt*(fastDry?9000:1650);anyW=true}if(fastDry&&!down){const adv=dt*10000;for(const L of bleedL)L.t0-=adv;for(const c of chromes)c.t0-=adv;for(const p of shifts)p.t0-=adv;for(const p of etches)p.t0-=adv;if(etS)etS.e=(etS.e||0)+dt*5;for(const p of spreads)p.t0-=adv;for(const b of blooms)b.t0-=adv}if(!down&&(wgOn2||anyW)&&lightOn&&now-lAt>(LOWGPU?65:42))dirty=true;/* smoothly melt the wet sheen while drying */if(!down&&!drips.length&&now-lastSnapAt>1400&&(etches.length||shifts.length||spreads.length||chromes.length||bleedL.length)){lastSnapAt=now;prepSnap()}if(!down||((++bgTick&1)===0)){if(fastDry&&!down){for(let _k=0;_k<4;_k++)flowStep(Math.min(dt,.035))}else flowStep(down?dt*2:dt);runSpreads(now);runShifts(now);runEtches(now)}stepTilt(now);
+function frameBody(now){rhGen++;const dt=(now-prev)/1000;prev=now;{const _l=fastDry||now<dryHold;if(_l!==dryLit){dryLit=_l;const _b=document.getElementById('dryBtn');if(_b){_b.classList.toggle('on',dryLit);_b.setAttribute('aria-pressed',dryLit?'true':'false')}}}if(liftQ.length)runLiftJob();if(down){upT=now;fastDry=false}else if(!upT)upT=now;const fd=fastDry?12:1,dryDone=(!down&&!drips.length)?2.6:1,dk=(1+(DRYK-1)*clamp((now-upT-500)/500))*fd,ddt=dt*dk*dryDone;if(!down&&wgOn2)glossFade(dk*DRYALL*dryDone);let anyW=false;for(const k in WET)if(WET[k].active&&k!=='etch'){if((dryDone>1||fastDry)&&WET[k].until>now)WET[k].until-=dt*(fastDry?9000:1650);anyW=true}if(fastDry&&!down){const adv=dt*10000;for(const L of bleedL)L.t0-=adv;for(const c of chromes)c.t0-=adv;for(const p of shifts)p.t0-=adv;for(const p of etches)p.t0-=adv;if(etS)etS.e=(etS.e||0)+dt*5;for(const p of spreads)p.t0-=adv;for(const b of blooms)b.t0-=adv}if(!down&&(wgOn2||anyW)&&lightOn&&now-lAt>(LOWGPU?65:42))dirty=true;/* smoothly melt the wet sheen while drying */if(!down&&!drips.length&&now-lastSnapAt>1400&&(etches.length||shifts.length||spreads.length||chromes.length||bleedL.length)){lastSnapAt=now;prepSnap()}if(!down||((++bgTick&1)===0)){if(fastDry&&!down){for(let _k=0;_k<4;_k++)flowStep(Math.min(dt,.035))}else flowStep(down?dt*2:dt);runSpreads(now);runShifts(now);runEtches(now)}stepTilt(now);
  for(const p of PENS)if(p.shake&&p.mix>.25){const heavy=['alcpaint','oil','water'].includes(p.ink)||!!p.gloss;/* pigment settles out over many minutes, not seconds: a shaken pen stays usable for a good while, and writing keeps it stirred */const rate=heavy?1/1500:1/2600;p.mix=Math.max(.25,p.mix-dt*(down&&p===pen?rate*.05:rate))};mixT+=dt;if(mixT>.25){mixT=0;showMix()}
  if(down&&tool==='buff'&&last){const idleMs=now-(pad.lt||now);pad.holdT=(pad.holdT||0)+dt;if(idleMs>140){pad.holdSq=clamp((pad.holdSq||0)+dt*1.35,0,1);pad.sqAcc=(pad.sqAcc||0)+dt;if(pad.sqAcc>.19){pad.sqAcc=0;buffAt(last,{x:last.x+(Math.random()-.5)*1.5,y:last.y+(Math.random()-.5)*1.5})}}else{pad.holdSq=Math.max(0,(pad.holdSq||0)-dt*.9);pad.sqAcc=0}}
  if(waterOn){let any=false;const k=dt*(fastDry?12:1)*(bands[0]&&bands[0].s.absorb>.3?.06:.04);for(let i=0;i<water.length;i++)if(water[i]>0){water[i]=Math.max(0,water[i]-k);if(water[i]>0)any=true}
@@ -141,13 +141,15 @@ function paintOverheadGlare(ctx,cw,ch,maskCanvas,strength,sc){sc=sc||1;/* sc<1: 
      const dhx=(src[idx+7]-src[idx-1])/255;
      const dhy=(src[idx+nw*4+3]-src[idx-nw*4+3])/255;
      let nx=-dhx*4.2*sc,ny=-dhy*4.2*sc,nz=0.58;
-     const nLen=Math.hypot(nx,ny,nz)||1;nx/=nLen;ny/=nLen;nz/=nLen;
-     const ndv=clamp(nz,0,1),fres=F0+(1-F0)*Math.pow(1-ndv,5);
-     const ndh=Math.max(0,nx*hxV+ny*hyV+nz*hzV);
-     const spec=Math.pow(ndh,40);
+     /* same maths as before, written for speed: this runs for every ink pixel several times a second, so hypot/pow
+        (slow in JS engines) are replaced by sqrt and repeated multiplies — identical result */
+     const nInv=1/Math.sqrt(nx*nx+ny*ny+nz*nz);nx*=nInv;ny*=nInv;nz*=nInv;
+     const om=1-(nz<0?0:nz>1?1:nz),om2=om*om,fres=F0+(1-F0)*om2*om2*om;
+     const ndh=Math.max(0,nx*hxV+ny*hyV+nz*hzV),p2=ndh*ndh,p4=p2*p2,p8=p4*p4,p32=p8*p8*p8*p8;
+     const spec=p32*p8;
      const dxL=(x-gx)*invRx,dyL=(y-gy)*invRy,d2=dxL*dxL+dyL*dyL;
      const fall=d2<2.2?Math.exp(-d2*1.45):0;
-     const val=clamp((spec*.96+fres*.72)*(0.26+0.96*fall)*strength*Math.min(1,(aC/255)*1.25),0,1);
+     let val=(spec*.96+fres*.72)*(0.26+0.96*fall)*strength*Math.min(1,aC*.0049);if(val>1)val=1;
      if(val>.012){
       const oIdx=(oRow+(x-xMin))*4;
       od[oIdx]=248;od[oIdx+1]=251;od[oIdx+2]=255;od[oIdx+3]=Math.round(val*255);
