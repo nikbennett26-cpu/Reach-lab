@@ -154,11 +154,10 @@ function profileOf(m){const t=mixType(m),I=INK[t]||{},kd=mixKind(m),pr=mixProps(
    fade  - seconds a run keeps its own speed before it slows and catches (slow-drying, heavier inks keep going longer)
    dash  - how often a run stick-slips into dashes (lean, fast-drying, not-too-runny inks)
    edge  - how cleanly a line's edge levels out on a smooth wall (wet paint film = clean, felt-marker dye = toothy)
-   skin  - how readily a thick film wrinkles as it skins over when flooded (syrupy, slow paint; chrome always)
    blend - how much two wet colours marble together where they cross (thin, juicy inks churn; stiff paint barely)
    lift  - how much of its own colour a light dye shows on a dark wall (pigment strength; opaque inks need none) */
 function inkTraits(P){const v=P.visc??1,r=P.runny??.5,c=P.cover??.7,d=P.dry??1,op=((P.kd==='paint'||P.kd==='metal')&&c>=.45)||c>=.8/* a see-through water stain behaves like a dye, whatever its pigment */,chrome=P.t==='chrome';
  return {bead:clamp(op?.45+.35*clamp((v-.8)/1.2)+.2*r:.12*r),fade:Math.max(2.5,Math.min(8,(op?5.2:3.6)*Math.sqrt(clamp(d,.5,2.5))*(1+.25*clamp(v-1)))),
-  dash:clamp(.08+.3*clamp(1.4-d)*(1-.6*r)+(op?0:.06)),edge:clamp(op?.55+.45*c:.15*r),skin:chrome?.75:op?clamp(.25+.6*clamp((v-.9)/1.1)+.2*clamp(d-1)):0,
+  dash:clamp(.08+.3*clamp(1.4-d)*(1-.6*r)+(op?0:.06)),edge:clamp(op?.55+.45*c:.15*r),
   blend:clamp(.35+.55*r-.35*clamp((v-1)/1.2)),lift:op?0:clamp(.35+.5*c)}}
 function recipeM(r){return {base:r.base,pot:r.pot,bind:r.bind,thin:r.thin,pigs:new Set(r.pigs||[]),amt:r.amt||{},add:new Set(r.add||[])}}
