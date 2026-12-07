@@ -777,6 +777,7 @@ const cv=$('#cv');let dctx=null;try{dctx=cv.getContext('2d',{desynchronized:true
 /* iPad Safari keeps a dropped canvas's memory until it is resized to zero — free them explicitly */
 const freeC=c=>{if(c&&c.width){c.width=0;c.height=0}};
 const mk=(rf)=>{const c=document.createElement('canvas');return{c,x:c.getContext('2d',rf?{willReadFrequently:true}:undefined)}};
+let smearOn=false;/* the buff's smear layer is only drawn once the buff has actually smeared something */
 const bg=mk(),baked=mk(1),stk=mk(),idm=mk(1),tmp=mk(),rimA=mk(),rimB=mk(),ghost=mk(),ghostC=mk(),ghostV=mk(),grainM=mk(),smearC=mk(),tmp2=mk(),metal=mk(),shine=mk(),pool=mk(),etchL=mk(),ovl=mk(),fjL=mk();let fjOn=false;
 let g3All=null,g3Opq=null,g3Dye=null,g3Out=null,g3Mul=null,g3Tmp=null,g3Key='',g3At=0,g3Dirty=true;
 INK.future=Object.assign({},INK.alcohol,{label:'Colour-shifting alcohol ink',opacity:.93,bead:.15,bleed:.5,tau:.9,comp:'source-over',rem:[.04,0],drip:1.3,future:1});TAUS.future=.9;INK.solid=Object.assign({},INK.oil,{label:'Solidified paint stick',opacity:.9,bead:.05,bleed:0,tau:3,raise:.3,comp:'source-over',rem:[.05,0],drip:0,solid:1});TAUS.solid=3;INK.etch=Object.assign({},INK.alcohol,{label:'Glass etching fluid',opacity:.08,bead:.35,bleed:.05,tau:1.5,comp:'source-over',rem:[.3,.05],drip:.9,etch:1});TAUS.etch=1.5;
@@ -846,7 +847,7 @@ function doLayout(){
  const q0=(oldW&&oldH&&im0&&im0.width&&im0.height)?photoRect(cur.id,im0,oldW,oldH):null;
  W=w;H=h;
  for(const wt of Object.values(WET)){wt.c.width=wt.c.height=1;wt.active=false}
- for(const o of [{c:cv,x:dctx},bg,baked,stk,idm,rimA,rimB,ghost,ghostC,smearC,ovl]){o.c.width=Math.round(W*dpr);o.c.height=Math.round(H*dpr);o.x.setTransform(dpr,0,0,dpr,0,0)}
+ for(const o of [{c:cv,x:dctx},bg,baked,stk,idm,ghostC,smearC,ovl]){o.c.width=Math.round(W*dpr);o.c.height=Math.round(H*dpr);o.x.setTransform(dpr,0,0,dpr,0,0)}/* rimA, rimB and ghost are never drawn into: kept at 1 px instead of three full-screen layers of graphics memory */for(const o of [rimA,rimB,ghost]){o.c.width=o.c.height=1}
  for(const o of LAZY)if(o.c.width)need(o);
  measureLdg();buildBands();renderBg();initWater();let ldNewY0=0;try{if(ldBand)ldNewY0=ledgeSpan().y0}catch(_){ldBand=null}
  baked.x.drawImage(bg.c,0,0,W,H);
@@ -1943,7 +1944,7 @@ const ghostRet={t:0,x0:1e9,y0:1e9,x1:-1,y1:-1,k:0,cap:0,vio:0};
 /* new paint goes ON TOP of a ghost that's still coming back: cut the fresh stroke out of the returning ghost, so every
    letter written over a buff looks the same however the timing fell */
 
-function ghostFire(force){if(!ghostRet.t||(!force&&(performance.now()-ghostRet.t<350||down)))return;const x0=Math.max(0,Math.floor(ghostRet.x0)),y0=Math.max(0,Math.floor(ghostRet.y0)),w=Math.min(ghost.c.width,Math.ceil(ghostRet.x1))-x0,h=Math.min(ghost.c.height,Math.ceil(ghostRet.y1))-y0,k=ghostRet.k;
+function ghostFire(force){if(!ghostRet.t||(!force&&(performance.now()-ghostRet.t<350||down)))return;const x0=Math.max(0,Math.floor(ghostRet.x0)),y0=Math.max(0,Math.floor(ghostRet.y0)),w=Math.min(baked.c.width,Math.ceil(ghostRet.x1))-x0,h=Math.min(baked.c.height,Math.ceil(ghostRet.y1))-y0,k=ghostRet.k;
  const vio=ghostRet.vio;ghostRet.t=0;ghostRet.x0=ghostRet.y0=1e9;ghostRet.x1=ghostRet.y1=-1;ghostRet.k=0;ghostRet.cap=0;ghostRet.vio=0;if(w<4||h<4||k<.02)return;
  const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');try{x.filter=`blur(${1.4*dpr}px)`}catch(_){}x.drawImage(ghost.c,x0,y0,w,h,0,0,w,h);x.filter='none';
  try{const im=x.getImageData(0,0,w,h),dd=im.data,th=(pad.th||0)+Math.PI/2,cx=Math.cos(th),sy=Math.sin(th),ph=Math.random()*9,S=3.2*dpr;for(let i=0;i<dd.length;i+=4){if(!dd[i+3])continue;const px=(i>>2)%w,py=(i>>2)/w|0,u=(px*cx+py*sy)/S;dd[i+3]*=.62+.38*(.5+.5*Math.sin(u+ph))*(.6+.4*Math.sin(u*.37+ph*2))}x.putImageData(im,0,0)}catch(_){}
@@ -2325,7 +2326,7 @@ function buffAt(a,b){
     and blend smoothly into the darker base layers instead of wiping them out abruptly. */
  const stk2=pad.stick||0;
  const smErode=(layerN<1.6?.07:layerN<3.2?.16:.24)*(1-.52*stk2)*(1-.4*SB.drag)*(1-.3*SB.body);/* a heavy, tacky smear is harder to wipe back off */
- band(smearC.x,'destination-out',smErode);
+ smearOn=true;band(smearC.x,'destination-out',smErode);
  if((pad.load||0)>.025&&pad.col){
   const lightWc=washTint(pad.col);
   const deepSrc=hitCol?mixHex(pad.col,hitCol,.62):pad.col;
@@ -3307,7 +3308,7 @@ function wetMerge(s){if(demo||!stroke)return;const ink=INK[pen.ink];if(!ink||ink
 function rimEdge(ink,s){/* an etch tag is one even frost — and opaque paint merges seamlessly with no overlap rim */if(INK[pen.ink]&&INK[pen.ink].etch&&ETCHABLE[s.id])return;if(ink.chrome||isOpaqueInk(ink))return;if(DYEINK[pen.ink]&&stroke&&stroke.sagF)return;if(pen.ink==='solid'||pen.multi)return;if(s.absorb>.3)return;const d=Math.max(1,Math.round(1.4*dpr));
  for(const o of [rimA,rimB]){o.x.save();o.x.setTransform(1,0,0,1,0,0);sClip(o.x);o.x.globalCompositeOperation='copy';o.x.drawImage(stk.c,0,0);o.x.restore()}
  const e=rimB.x;e.save();e.setTransform(1,0,0,1,0,0);sClip(e);e.globalCompositeOperation='destination-in';for(const [dx,dy] of [[d,0],[-d,0],[0,d],[0,-d]])e.drawImage(stk.c,dx,dy);e.restore();
- const r=rimA.x;r.save();r.setTransform(1,0,0,1,0,0);sClip(r);r.globalCompositeOperation='destination-out';r.drawImage(rimB.c,0,0);r.drawImage(idm.c,0,0);if(stroke&&stroke.sagF&&stroke.sagF.c){const sf=stroke.sagF;r.drawImage(sf.c,sf.x,sf.y);r.drawImage(sf.c,sf.x,sf.y-Math.max(3,3.5*dpr));r.drawImage(sf.c,sf.x,sf.y-Math.max(5,6*dpr))}r.restore();
+ const r=rimA.x;r.save();r.setTransform(1,0,0,1,0,0);sClip(r);r.globalCompositeOperation='destination-out';r.drawImage(idm.c,0,0);if(stroke&&stroke.sagF&&stroke.sagF.c){const sf=stroke.sagF;r.drawImage(sf.c,sf.x,sf.y);r.drawImage(sf.c,sf.x,sf.y-Math.max(3,3.5*dpr));r.drawImage(sf.c,sf.x,sf.y-Math.max(5,6*dpr))}r.restore();
  const bx=baked.x;bx.save();bx.setTransform(1,0,0,1,0,0);sClip(bx);
  const lf=.25+.75*clamp(pen.life/.3);if(ink.comp==='multiply'){bx.globalCompositeOperation='multiply';bx.globalAlpha=.5*lf}else{bx.globalAlpha=(ink===INK.water||metalPaint()?.45:.25)*lf}
  bx.drawImage(rimA.c,0,0);bx.restore()}
@@ -3721,7 +3722,7 @@ function lookDefer(fns){let c=lookPool.pop();if(!c||c.width!==stk.c.width||c.hei
  const sn={stroke,pen,color,last,curScale,c,x,left:fns.length};for(const fn of fns)lookQ.push({sn,fn})}
 function lookRun(j){const sn=j.sn,g={stroke,pen,color,last,curScale,sc:stk.c,sx:stk.x};stroke=sn.stroke;pen=sn.pen;color=sn.color;last=sn.last;curScale=sn.curScale;stk.c=sn.c;stk.x=sn.x;
  try{j.fn()}catch(e){console.warn('look',e)}finally{stroke=g.stroke;pen=g.pen;color=g.color;last=g.last;curScale=g.curScale;stk.c=g.sc;stk.x=g.sx}
- if(--sn.left<=0&&lookPool.length<2)lookPool.push(sn.c);dirty=true}
+ if(--sn.left<=0)freeC(sn.c);dirty=true}
 function lookStep(){const t0=performance.now();while(lookQ.length){lookRun(lookQ.shift());if(performance.now()-t0>4)break}}
 function lookFlush(){while(lookQ.length)lookRun(lookQ.shift())}
 function runLiftJob(){const t0=performance.now();while(liftQ.length){try{liftQ.shift()()}catch(e){console.warn(e)}if(performance.now()-t0>6)break}}
@@ -3802,7 +3803,7 @@ function endBody(){if(!stroke)return;lookFlush();try{nibEnds()}catch(_){}landPul
  /* correction-fluid pens round off every lift-off into a small teardrop blob instead of a blunt cut tip */
  else if(pen.ink==='fluid'&&!demo&&tool==='draw'&&last)blob(last.x,last.y,R()*.95,stroke.s)
  /* Nib lift-off contact spike: breaking contact leaves a small meniscus bead that feeds drips at stroke ends */
- if(!demo&&upright&&tool==='draw'&&last&&flowable()&&(stroke.n||0)>2){const _fE=flowNow(null);if(_fE>.35)flowDeposit(last.x,last.y,.06,_fE*1.08,stroke.s,.20)}}try{cornerWeb()}catch(_){}sputterCut();if(stroke.hq&&stroke.hq.length)liftHalo(stroke.hq,stroke.s);if(stroke.rvQ)reviveSpread(stroke.rvQ,stroke.s);clearSM();repelSkips();try{toothEdge()}catch(_){}{const o=overlapDark();if(o)bleedL.push(o)}markLetters();wipeRunsUnder();if(stroke.pq&&stroke.pq.length)pickQ.push(...stroke.pq);nibCarryOut();lForce=true;g3Dirty=true;slForce=true;if(slFixTouched)slFixDirty=true;if(!demo)glossAdd();flushStreaks(null,true);flickTail();const ink=stroke.ink,s=stroke.s,bx=baked.x;
+ if(!demo&&upright&&tool==='draw'&&last&&flowable()&&(stroke.n||0)>2){const _fE=flowNow(null);if(_fE>.35)flowDeposit(last.x,last.y,.06,_fE*1.08,stroke.s,.20)}}try{cornerWeb()}catch(_){}sputterCut();if(stroke.hq&&stroke.hq.length)liftHalo(stroke.hq,stroke.s);if(stroke.rvQ)reviveSpread(stroke.rvQ,stroke.s);clearSM();repelSkips();try{toothEdge()}catch(_){}{const o=overlapDark();if(o)bleedL.push(o)}markLetters();wipeRunsUnder();if(stroke.pq&&stroke.pq.length)pickQ.push(...stroke.pq);nibCarryOut();lForce=true;g3Dirty=true;slForce=true;if(slFixTouched)slFixDirty=true;if(!demo)glossAdd();/* its two full-screen scratch layers are let go straight after (they were kept for the whole session) */for(const c of _glScr)if(c)freeC(c);flushStreaks(null,true);flickTail();const ink=stroke.ink,s=stroke.s,bx=baked.x;
  if(s.wet&&!demo){}else if(stroke.wp&&stroke.wp.length&&!['water','alcohol','flow'].includes(pen.ink)){for(const p of stroke.wp)if(Math.random()<.34*ink.run*bindDripK())drip(p.x+(Math.random()-.5)*R(),p.y+R()*.42,.25+Math.random()*Math.random()*1.4,{ty:pen.ink,col:curCol(),r:Math.max(.9,Math.min(3.6,R()*(.06+Math.random()*.16))),delay:Math.random()*900})}
  else if(stroke.wp&&stroke.wp.length&&blooms.length<900){if(s.absorb<.4)for(const p of stroke.wp)for(let j=0;j<2;j++)if(Math.random()<.5*(ink.run||.8)*bindDripK())drip(p.x+(Math.random()-.5)*R()*1.6,p.y+R()*(Math.random()*.5),.3+Math.random()*Math.random()*1.6,{ty:pen.ink,col:curCol(),r:Math.max(.5,Math.min(1.4,R()*(.025+Math.random()*.06))),al:.5+Math.random()*.3,delay:200+Math.random()*1500});const now=performance.now(),r=R();stroke.wp.forEach((p,i)=>blooms.push({x:p.x,y:p.y,r,t0:now+i*9,life:2400+Math.random()*1200,col:color,ty:pen.ink,next:0,dripped:0}))}
  if(!demo&&!s.wet&&pen.life>.1)thickLook(lowCol(s));try{bubbleLook(lowCol(s),s)}catch(_){}if(!demo)settle(lowCol(s),s);if(!demo&&s.wet&&!dyeSplit(s,curCol()))wetWash(s,ink,curCol());if(!demo){stainDry();organicBloom(s,curCol())}if(!demo&&pen.dauber&&s.absorb<.4&&!s.wet){const P=stroke.pts||[],L=clamp(pen.life*1.2);for(let i=0;i<P.length;i+=2)if(Math.random()<.18*L)drip(P[i]+(Math.random()-.5)*R()*1.7,P[i+1]+R()*(.25+Math.random()*.25),.35+Math.random()*Math.random()*1.5*L,{ty:pen.ink,col:curCol(),r:.7+Math.random()*1.3,delay:400+Math.random()*2600})}coffeeRing(s);flushSputter(s);if(stroke.settleL){bleedL.push(stroke.settleL);stroke.settleL=null}fadeLook();fullDrips(ink,s);queueBleed();const isPaint=!DYEINK[pen.ink]&&!ink.chrome&&!ink.etch&&ink.comp!=='multiply';
@@ -4536,7 +4537,7 @@ function drawGlass3D(x){
  x.globalCompositeOperation='source-over';x.globalAlpha=1;x.drawImage(g3Out,B.x,B.y,B.w,B.h,B.x,B.y,B.w,B.h);
  x.restore();
 }
-function compose(){const x=dctx;x.save();x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.globalAlpha=1;x.drawImage(baked.c,0,0);{const dkSurf=cur&&cur.id==='plastic';x.save();x.globalCompositeOperation=dkSurf?'source-over':'multiply';x.globalAlpha=1;gvUpdate();x.drawImage(ghostV.c,0,0);x.globalCompositeOperation=dkSurf?'source-over':'multiply';x.globalAlpha=1;x.drawImage(smearC.c,0,0);x.restore()}if(waterOn){x.imageSmoothingEnabled=true;x.drawImage(waterCv,0,0,GW*C*dpr,GH_*C*dpr)}for(const m of mist){x.globalAlpha=.7*(1-(performance.now()-m.t0)/420);x.fillStyle='#e6f2ff';x.beginPath();x.arc(m.x*dpr,m.y*dpr,m.s*dpr,0,TAU);x.fill()}x.globalAlpha=1;for(const L of bleedL){runCut(L);if(L.live){L.upd(performance.now());x.globalAlpha=L.a}else x.globalAlpha=L.a*sm(clamp((performance.now()-L.t0)/L.dur));if(L.comp)x.globalCompositeOperation=L.comp;x.drawImage(L.c,L.x,L.y);if(L.comp)x.globalCompositeOperation='source-over'}x.globalAlpha=1;for(const p of chromes){x.globalAlpha=sm(clamp((performance.now()-p.t0)/p.dur));x.drawImage(p.c,p.x,p.y)}x.globalAlpha=1;if(ewOn&&EWET.c.width){x.globalAlpha=ewA;x.drawImage(EWET.c,0,0);x.globalAlpha=1}if((etchOn&&etchL.c.width)||etS){if(etvDirty||ETV.width!==baked.c.width)renderETV(etS?etvP:0);x.globalAlpha=etK;x.drawImage(ETV,0,0);x.globalAlpha=1;if(etS)x.drawImage(ETW,0,0)}drawFJ(x);drawShift(x);drawFalls(x);drawLiveDrips(x);x.setTransform(1,0,0,1,0,0);drawShine(x);drawGloss(x);drawLight(x);drawTileWallFX(x);
+function compose(){const x=dctx;x.save();x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.globalAlpha=1;x.drawImage(baked.c,0,0);{const dkSurf=cur&&cur.id==='plastic';x.save();x.globalCompositeOperation=dkSurf?'source-over':'multiply';x.globalAlpha=1;gvUpdate();x.drawImage(ghostV.c,0,0);x.globalCompositeOperation=dkSurf?'source-over':'multiply';x.globalAlpha=1;if(smearOn)x.drawImage(smearC.c,0,0);x.restore()}if(waterOn){x.imageSmoothingEnabled=true;x.drawImage(waterCv,0,0,GW*C*dpr,GH_*C*dpr)}for(const m of mist){x.globalAlpha=.7*(1-(performance.now()-m.t0)/420);x.fillStyle='#e6f2ff';x.beginPath();x.arc(m.x*dpr,m.y*dpr,m.s*dpr,0,TAU);x.fill()}x.globalAlpha=1;for(const L of bleedL){runCut(L);if(L.live){L.upd(performance.now());x.globalAlpha=L.a}else x.globalAlpha=L.a*sm(clamp((performance.now()-L.t0)/L.dur));if(L.comp)x.globalCompositeOperation=L.comp;x.drawImage(L.c,L.x,L.y);if(L.comp)x.globalCompositeOperation='source-over'}x.globalAlpha=1;for(const p of chromes){x.globalAlpha=sm(clamp((performance.now()-p.t0)/p.dur));x.drawImage(p.c,p.x,p.y)}x.globalAlpha=1;if(ewOn&&EWET.c.width){x.globalAlpha=ewA;x.drawImage(EWET.c,0,0);x.globalAlpha=1}if((etchOn&&etchL.c.width)||etS){if(etvDirty||ETV.width!==baked.c.width)renderETV(etS?etvP:0);x.globalAlpha=etK;x.drawImage(ETV,0,0);x.globalAlpha=1;if(etS)x.drawImage(ETW,0,0)}drawFJ(x);drawShift(x);drawFalls(x);drawLiveDrips(x);x.setTransform(1,0,0,1,0,0);drawShine(x);drawGloss(x);drawLight(x);drawTileWallFX(x);
  if(stroke){x.save();applyInk(x,stroke.ink,stroke.s);x.drawImage(stk.c,0,0);dyeLift(x,stroke.ink,stroke.s);x.globalCompositeOperation=stroke.ink.comp;
   if(down&&stroke.cp&&livePt){const a=stroke.cp,b=predPt||livePt,d=Math.hypot(b.x-a.x,b.y-a.y);if(d>.5&&d<120){x.setTransform(dpr,0,0,dpr,0,0);x.fillStyle=inkPat(stroke.s,curCol(),0);tipCtx=x;const n=Math.ceil(d/Math.max(.8,R()*.5));for(let i=1;i<=n;i++){const t=i/n;tipPath(0,a.x+(b.x-a.x)*t,a.y+(b.y-a.y)*t);x.fill()}tipCtx=null;x.setTransform(1,0,0,1,0,0)}}
   x.restore()}
@@ -4797,7 +4798,7 @@ const usedPens=new Set();
 
 function bookSnap(big){const tw=big?Math.min(1080,W*dpr):Math.min(540,W),sc=tw/W,c=document.createElement('canvas');c.width=Math.round(W*sc);c.height=Math.round(H*sc);const x=c.getContext('2d');
  for(const L of bleedL){baked.x.save();baked.x.setTransform(1,0,0,1,0,0);baked.x.globalAlpha=L.a;baked.x.drawImage(L.c,L.x,L.y);baked.x.restore()}bleedL.length=0;chromes.forEach(finChrome);chromes.length=0;
- x.drawImage(baked.c,0,0,c.width,c.height);{const dkSurf=cur&&cur.id==='plastic';x.save();x.globalCompositeOperation=dkSurf?'source-over':'multiply';gvUpdate();x.drawImage(ghostV.c,0,0,c.width,c.height);x.drawImage(smearC.c,0,0,c.width,c.height);x.restore()}if(etchOn&&etchL.c.width){renderETV(etS?etvP:0);x.globalAlpha=etK;x.drawImage(ETV,0,0,c.width,c.height);x.globalAlpha=1}return c.toDataURL('image/jpeg',.8)}
+ x.drawImage(baked.c,0,0,c.width,c.height);{const dkSurf=cur&&cur.id==='plastic';x.save();x.globalCompositeOperation=dkSurf?'source-over':'multiply';gvUpdate();x.drawImage(ghostV.c,0,0,c.width,c.height);if(smearOn)x.drawImage(smearC.c,0,0,c.width,c.height);x.restore()}if(etchOn&&etchL.c.width){renderETV(etS?etvP:0);x.globalAlpha=etK;x.drawImage(ETV,0,0,c.width,c.height);x.globalAlpha=1}return c.toDataURL('image/jpeg',.8)}
 
 /* ---------- share: caption the image, use the phone's share sheet, else show it to long-press ---------- */
 let dlNS=null,shareFile=null;(async()=>{try{if(window.claude&&claude.use)dlNS=await claude.use('downloads')}catch(_){}})();
@@ -5183,13 +5184,21 @@ function renderSurfs(){const box=$('#surfs');box.innerHTML='';for(const s of SUR
 function renderCap(){const b=$('#capBtn');if(!b)return;b.setAttribute('aria-pressed',pen.capped);b.title=pen.capped?'Capped':'Cap off — the tip dries if left'}
 function renderTop(){statusVis();renderCap();$('#penMini').innerHTML=penSVG(pen);$('#penName').textContent=`${pen.brand} ${penNm(pen)}`;$('#penTip').textContent=`${pen.w}mm ${pen.tip==='chisel'?'chisel':pen.tip==='needle'?'needle':pen.tip==='roller'?'roller':'round'} · ${(pen.inkLabel||INK[pen.ink].label).replace(/ \(.*\)/,'')}`}
 const boards={},recent=[];
-function freeBoard(b){if(b)for(const k of [0,1,4,5,6])if(b[k]&&b[k].getContext)freeC(b[k])}
+function freeBoard(b){if(b){b.gone=1;for(const k of [0,1,4,5,6,8])if(b[k]&&b[k].getContext)freeC(b[k])}}
+/* SAVED WALLS: each wall you leave keeps a copy of its picture (2-3 full screens). Keeping up to six of those as live layers ate
+   graphics memory and made busy walls stutter, so every saved wall except the one you just left is packed into a compressed
+   image (no graphics memory), and unpacked when you go back to it. An empty wall isn't saved at all. */
+const BIDX=[0,1,4,5,6,8];
+function packBoard(b){if(!b||b.packed)return;b.packed=1;for(const i of BIDX){const c=b[i];if(!c||!c.getContext||!c.toBlob)continue;try{c.toBlob(bl=>{if(!bl||b.gone||b[i]!==c)return;b[i]={blob:bl};freeC(c)},'image/png')}catch(_){}}}
+/* a saved layer, now (a canvas) or once it's unpacked (fn is called with a canvas either way); `still` says the wall is still showing */
+function boardLayer(b,i,fn,still){const v=b[i];if(!v){fn(null);return}if(v.getContext){fn(v);return}if(!v.blob){fn(null);return}
+ createImageBitmap(v.blob).then(im=>{if(!still()){im.close&&im.close();return}const c=document.createElement('canvas');c.width=im.width;c.height=im.height;c.getContext('2d').drawImage(im,0,0);im.close&&im.close();try{fn(c)}finally{freeC(c)}lForce=true;slForce=true;shineDirty=true;dirty=true}).catch(()=>{})}
 function snap(){const c=document.createElement('canvas'),i=document.createElement('canvas');c.width=i.width=baked.c.width;c.height=i.height=baked.c.height;c.getContext('2d').drawImage(baked.c,0,0);i.getContext('2d').drawImage(idm.c,0,0);return[c,i,inkG.slice(),colG.slice(),metalOn&&metal.c.width?cloneC(metal.c):null,etchOn&&etchL.c.width?cloneC(etchL.c):null,fjOn&&fjL.c.width?cloneC(fjL.c):null,LM.slice(),satOn&&SAT?cloneC(SAT):null]}
 const bkey=()=>cur.id;
 window.__rlSel=(id,sid)=>{if(id){pen=PENS.find(p=>p.id===id);color=pen.colors[0];pen.life=1;pen.mix=1;pen.flow=1;pen.capped=false;pen.tipDry=0;renderTop()}if(sid)goSurface(SURF.find(q=>q.id===sid))};
 function goSurface(a,b,c){ageDrop();const r=goSurfaceInner(a,b,c);prepSnap();return r}
-function goSurfaceInner(s){if(s===cur)return;for(const L of bleedL){const g=baked.x;g.save();g.setTransform(1,0,0,1,0,0);g.globalAlpha=L.a*(L.slow?sm(clamp((performance.now()-L.t0)/L.dur)):1);g.drawImage(L.c,L.x,L.y);g.restore();freeC(L.c);if(L.free)L.free()}bleedL.length=0;wetQ.length=0;chromes.forEach(finChrome);chromes.length=0;const k0=bkey();freeBoard(boards[k0]);boards[k0]=snap();recent.unshift(k0);for(const id of recent.splice(6))if(!recent.includes(id))delete boards[id];
-cur=s;resetBoard();const b=boards[bkey()];if(b){for(const [o,c] of [[baked,b[0]],[idm,b[1]]]){o.x.save();o.x.setTransform(1,0,0,1,0,0);o.x.drawImage(c,0,0);o.x.restore()}if(b[2]&&b[2].length===inkG.length){inkG.set(b[2]);colG=b[3]}if(b[7]&&b[7].length===LM.length)LM.set(b[7]);if(b[8]){const c=satC().getContext('2d');c.save();c.setTransform(1,0,0,1,0,0);c.drawImage(b[8],0,0);c.restore();satOn=true}putMetal(b[4]);putFJ(b[6]);putEtch(b[5])}
+function goSurfaceInner(s){if(s===cur)return;for(const L of bleedL){const g=baked.x;g.save();g.setTransform(1,0,0,1,0,0);g.globalAlpha=L.a*(L.slow?sm(clamp((performance.now()-L.t0)/L.dur)):1);g.drawImage(L.c,L.x,L.y);g.restore();freeC(L.c);if(L.free)L.free()}bleedL.length=0;wetQ.length=0;chromes.forEach(finChrome);chromes.length=0;const k0=bkey();freeBoard(boards[k0]);boards[k0]=(inkG.some(v=>v)||metalOn||etchOn||fjOn||satOn)?snap():null;if(!boards[k0])delete boards[k0];for(const id in boards)if(id!==k0)packBoard(boards[id]);recent.unshift(k0);for(const id of recent.splice(6))if(!recent.includes(id))delete boards[id];
+cur=s;resetBoard();const b=boards[bkey()];if(b){const s0=s,still=()=>cur===s0&&boards[bkey()]===b;for(const [o,i] of [[baked,0],[idm,1]])boardLayer(b,i,c=>{if(!c)return;o.x.save();o.x.setTransform(1,0,0,1,0,0);o.x.drawImage(c,0,0);o.x.restore()},still);if(b[2]&&b[2].length===inkG.length){inkG.set(b[2]);colG=b[3]}if(b[7]&&b[7].length===LM.length)LM.set(b[7]);boardLayer(b,8,c=>{if(!c)return;const x=satC().getContext('2d');x.save();x.setTransform(1,0,0,1,0,0);x.drawImage(c,0,0);x.restore();satOn=true},still);boardLayer(b,4,c=>putMetal(c),still);boardLayer(b,6,c=>putFJ(c),still);boardLayer(b,5,c=>putEtch(c),still)}
  renderSurfs();renderReact();save();compose();dirty=false}
 const sheets=['penSheet','surfSheet','moreSheet','infoSheet','colorSheet','mixSheet','paySheet'];
 function openSheet(id){{const e=$('#'+id);e.style.transform='';e.style.transition=''}$('#'+id).scrollTop=0;for(const x of sheets)$('#'+x).classList.toggle('open',x===id);$('#scrim').classList.add('on')}
@@ -5959,7 +5968,7 @@ async function rlRestore(){
   if(!st||st.v!==1||rlWiped)return;
   if(!(Date.now()-st.t<6*36e5)){RLDB.del().catch(()=>{});return}/* stale: an old wall never comes back */
   if(st.surf!==cur.id||st.W!==W||st.H!==H||Math.abs(st.dpr-dpr)>1e-6||st.inkG.length!==inkG.length)return;
-  const L=RL_LAYERS();
+  const L=RL_LAYERS();smearOn=true;
   for(const k in st.layers){const o=L[k],b=st.layers[k];if(!o||!b||!o.c.width)continue;
    const im=await createImageBitmap(b,{premultiplyAlpha:'none'});
    if(im.width!==o.c.width||im.height!==o.c.height){if(im.close)im.close();continue}

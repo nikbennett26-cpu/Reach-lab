@@ -160,7 +160,7 @@ function buffAt(a,b){
     and blend smoothly into the darker base layers instead of wiping them out abruptly. */
  const stk2=pad.stick||0;
  const smErode=(layerN<1.6?.07:layerN<3.2?.16:.24)*(1-.52*stk2)*(1-.4*SB.drag)*(1-.3*SB.body);/* a heavy, tacky smear is harder to wipe back off */
- band(smearC.x,'destination-out',smErode);
+ smearOn=true;band(smearC.x,'destination-out',smErode);
  if((pad.load||0)>.025&&pad.col){
   const lightWc=washTint(pad.col);
   const deepSrc=hitCol?mixHex(pad.col,hitCol,.62):pad.col;

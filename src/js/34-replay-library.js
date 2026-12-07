@@ -50,7 +50,7 @@ async function rlRestore(){
   if(!st||st.v!==1||rlWiped)return;
   if(!(Date.now()-st.t<6*36e5)){RLDB.del().catch(()=>{});return}/* stale: an old wall never comes back */
   if(st.surf!==cur.id||st.W!==W||st.H!==H||Math.abs(st.dpr-dpr)>1e-6||st.inkG.length!==inkG.length)return;
-  const L=RL_LAYERS();
+  const L=RL_LAYERS();smearOn=true;
   for(const k in st.layers){const o=L[k],b=st.layers[k];if(!o||!b||!o.c.width)continue;
    const im=await createImageBitmap(b,{premultiplyAlpha:'none'});
    if(im.width!==o.c.width||im.height!==o.c.height){if(im.close)im.close();continue}
