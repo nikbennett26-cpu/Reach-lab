@@ -139,7 +139,7 @@ function lmAlloc(){LMW=Math.ceil(W/2)+1;LMH=Math.ceil(H/2)+1;LM=new Uint16Array(
 let SM=new Uint8Array(1),smDirty=false;function markSM(x,y,r){smDirty=true;const r2=Math.max(1,r);for(let cy=Math.max(0,(y-r2)>>1);cy<=Math.min(LMH-1,(y+r2)>>1);cy++)for(let cx=Math.max(0,(x-r2)>>1);cx<=Math.min(LMW-1,(x+r2)>>1);cx++){const dx=cx*2-x,dy=cy*2-y;if(dx*dx+dy*dy<=r2*r2)SM[cy*LMW+cx]=1}}
 /* mark exactly the nib's footprint (a chisel is a thin rotated bar, not a disc) so a run beside the stroke isn't hidden
    where there's no paint — that left runs starting with a gap */
-function markTipSM(x,y){if(pen.tip==='chisel'){const fr=pen.metal?0:pen.fray,rd=pen.round||0,a=angle*Math.PI/180,w=pen.w*MM*(1+fr*.15)*curScale*(1+rd*.1)*(1-leanNow*.28)*.92,t=Math.max(1.2,pen.th*MM*(1+fr*.5)*Math.max(.35,curScale)*(1+rd*.8)*(1-leanNow*.6)*.85),ca=Math.cos(a),sa=Math.sin(a),n=Math.max(1,Math.ceil(w/Math.max(1.5,t)));for(let i=0;i<=n;i++){const u=-w/2+w*i/n;markSM(x+ca*u,y+sa*u,t/2)}}
+function markTipSM(x,y){if(pen.tip==='chisel'){const a=angle*Math.PI/180,_d=chiselWT(curScale),w=_d.w*.92,t=Math.max(1.2,_d.t*.85),ca=Math.cos(a),sa=Math.sin(a),n=Math.max(1,Math.ceil(w/Math.max(1.5,t)));for(let i=0;i<=n;i++){const u=-w/2+w*i/n;markSM(x+ca*u,y+sa*u,t/2)}}
  else markSM(x,y,pen.w*MM/2*curScale*(pen.metal?1:1-leanNow*.32)*.88)}
 const smAt=(x,y)=>smDirty&&x>=0&&y>=0&&x<W&&y<H?SM[(y>>1)*LMW+(x>>1)]:0;function clearSM(){if(smDirty){SM.fill(0);smDirty=false}}
 const lmAt=(x,y)=>{const i=(y>>1)*LMW+(x>>1);return x>=0&&y>=0&&x<W&&y<H?LM[i]:0};const lmOwn=(x,y,sid)=>{const v=lmAt(x,y);return sid?v>=sid:!!v};
