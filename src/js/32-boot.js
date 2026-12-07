@@ -1,7 +1,8 @@
 /* ---------- boot ---------- */
 try{ensureStd()}catch(_){}
-/* pre-filled broad markers: their metallic paints come from the same brew chemistry as everything else (flake paint / mirror chrome) */
-try{for(const [id,rc] of [['bpm85m',{base:'paint',pot:75,bind:28,thin:30,pigs:['alu','tio2','nig']}],['bpm85s',{base:'paint',pot:75,bind:28,thin:30,pigs:['alu']}]]){const p=PENS.find(q=>q.id===id);if(!p)continue;const m={base:rc.base,pot:rc.pot,bind:rc.bind,thin:rc.thin,pigs:new Set(rc.pigs),add:new Set(),amt:{}},r=mixRead(m);p.ink=r.t;p.props=r.pr;p.humect=0;p.gloss=0;p.shift=0}}catch(e){console.warn('prefill',e)}
+/* RZ30: one pen, every colour of the range. Flat colours are its oil paint; the metallic and shiny swatches swap the paint in
+   the barrel for metal-flake paint or mirror chrome, made by the same brew chemistry as everything else */
+try{const p=PENS.find(q=>q.id==='bpm85');if(p){const mk=rc=>{const r=mixRead({base:'paint',pot:75,bind:28,thin:30,pigs:new Set(rc),add:new Set(),amt:{}});return {ink:r.t,props:r.pr}};p._var={oil:{ink:'oil',props:null},flake:mk(['alu','tio2','nig']),chrome:mk(['alu'])};applyColInk()}}catch(e){console.warn('rz30',e)}
 try{const st=JSON.parse(localStorage.getItem('mtb')||'{}');for(const p of PENS)if(p.empty||p.fillReq){const b=st.fills&&BOTTLES.find(q=>q.id===st.fills[p.id]);if(b)fillPen(p,b,true);else p.life=0}if(pen.fill)color=pen.colors.includes(st.color)?st.color:pen.colors[0]}catch(e){}
 try{localStorage.setItem('rlDef46','1');localStorage.setItem('rlDef47','1');save()}catch(_){}
 
