@@ -147,7 +147,7 @@ function runnyOf(j,I,vm){return .25+j*.9+((I&&I.drip)||0)*.2+(1-vm)*.25}
 function profileOf(m){const t=mixType(m),I=INK[t]||{},kd=mixKind(m),pr=mixProps(m),j=juiceOf(m);let st=0;try{st=stainModel(m).ghost}catch(_){}
  const P={t,kd,juice:j,runny:clamp(runnyOf(j,I,pr.viscMul)*(m.base==='water'?.6:1))/* a water stain soaks and evaporates as it goes: fewer runs than a solvent ink (HACF) */,visc:pr.viscMul,dry:pr.tauMul,stain:st,
   cover:clamp(m.base==='water'&&kd!=='metal'?.08+m.pot/200:kd==='paint'||kd==='metal'?.35+m.pot/120:(I.opacity||.9)*.7)/* a watery stain is see-through: the wall shows through it */,
-  gloss:(!pr.matte&&kd!=='metal'&&!m.add.has('wax')&&(m.bind>50||m.add.has('fish')||m.add.has('rosin')))?1:0};P.tr=inkTraits(P);return P}
+  gloss:(!pr.matte&&kd!=='metal'&&!m.add.has('wax')&&(m.bind>50||m.add.has('fish')||m.add.has('rosin')))?1:0};P.sep=sepOf(m,kd);P.tr=inkTraits(P);return P}
 /* ONE INK SYSTEM: every look and behaviour reads its strength from here, worked out once from the ink's profile, so a brew
    behaves the same way everywhere (letters, runs, crossings, wall) and the ink card can say what it will do. All 0..1 except fade (s).
    bead  - how fat the drop at the end of a run is (thin dye ends thin, syrupy paint ends in a fat teardrop)
@@ -156,8 +156,17 @@ function profileOf(m){const t=mixType(m),I=INK[t]||{},kd=mixKind(m),pr=mixProps(
    edge  - how cleanly a line's edge levels out on a smooth wall (wet paint film = clean, felt-marker dye = toothy)
    blend - how much two wet colours marble together where they cross (thin, juicy inks churn; stiff paint barely)
    lift  - how much of its own colour a light dye shows on a dark wall (pigment strength; opaque inks need none) */
+/* COLOUR SEPARATION (chromatography): a dye mix is several dyes, and they don't travel at the same speed as the ink soaks out
+   and runs. The quickest one leads, so it fringes the edges and colours the lower runs; the slowest stays at the core.
+   A single black or brown dye is itself a blend, so it shows a faint hint of the colour hiding in it. Pigment paints barely move. */
+const DMOB={syel:.95,fluor:.9,rhod:.85,sorng:.85,sred:.75,malg:.65,pblu:.55,gv:.5,indg:.45,pruss:.4,bism:.35,nig:.3};
+const DHIDE={nig:'#4a2a7a',bism:'#c8721a',indg:'#3d6ad0',pruss:'#2a8a9a'};
+function sepOf(m,kd){const sh=pShares(m),dy=Object.keys(sh).filter(id=>PIGS[id]&&PIGS[id].k==='dye');if(!dy.length)return null;const baseK={alcohol:1,water:.9,oil:.4,paint:.15}[m.base]??.6;
+ if(dy.length===1){const h=DHIDE[dy[0]];return h?{c:h,k:.35*baseK*sh[dy[0]]}:null}
+ dy.sort((a,b)=>DMOB[b]-DMOB[a]);const lead=dy[0],last=dy[dy.length-1],spread=(DMOB[lead]||.5)-(DMOB[last]||.5),dc=hex(PIGS[lead].c),lc=hex(PIGS[last].c),diff=(Math.abs(dc[0]-lc[0])+Math.abs(dc[1]-lc[1])+Math.abs(dc[2]-lc[2]))/765;
+ if(spread<.08||diff<.12)return null;return {c:PIGS[lead].c,k:clamp((.35+1.6*spread)*(.5+diff)*Math.min(1,sh[lead]*2.2))*baseK*(kd==='dye'?1:.35)}}
 function inkTraits(P){const v=P.visc??1,r=P.runny??.5,c=P.cover??.7,d=P.dry??1,op=((P.kd==='paint'||P.kd==='metal')&&c>=.45)||c>=.8/* a see-through water stain behaves like a dye, whatever its pigment */,chrome=P.t==='chrome';
  return {bead:clamp(op?.45+.35*clamp((v-.8)/1.2)+.2*r:.12*r),fade:Math.max(2.5,Math.min(8,(op?5.2:3.6)*Math.sqrt(clamp(d,.5,2.5))*(1+.25*clamp(v-1)))),
   dash:clamp(.08+.3*clamp(1.4-d)*(1-.6*r)+(op?0:.06)),edge:clamp(op?.55+.45*c:.15*r),
-  blend:clamp(.35+.55*r-.35*clamp((v-1)/1.2)),lift:op?0:clamp(.35+.5*c)}}
+  blend:clamp(.35+.55*r-.35*clamp((v-1)/1.2)),lift:op?0:clamp(.35+.5*c),sep:P.sep?P.sep.k*(op?.4:1):0,sepC:P.sep?P.sep.c:null}}
 function recipeM(r){return {base:r.base,pot:r.pot,bind:r.bind,thin:r.thin,pigs:new Set(r.pigs||[]),amt:r.amt||{},add:new Set(r.add||[])}}
