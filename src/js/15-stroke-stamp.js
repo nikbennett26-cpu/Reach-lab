@@ -97,7 +97,7 @@ function flushStreaks(cur,all){if(!stroke||!stroke.sq)return;const depth=(pen.ti
   x.restore()}}
 function seg(a,b,e,dt){const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);if(d<.01)return;g3Mark(a.x,a.y,b.x,b.y,R()*1.8+8);if(!demo&&INK[pen.ink].solid)pen.sw=Math.min(1,(pen.sw||0)+d*.00009*(.35+pressNow)*(1+surfAt(b.x,b.y).rough*2));
  const step=pen.tip==='chisel'?Math.max(.9,pen.th*MM*.11):Math.max(.6,INK[pen.ink].solid?pen.w*MM*.1*(.42+.58*Math.sqrt(pen.sw||0)):pen.w*MM*(pen.dauber?.18:pen.w>12?.12:.28)),spd=d/Math.max(dt,1);
- const ivx=dx/Math.max(dt,1),ivy=dy/Math.max(dt,1);stroke.vx=.6*stroke.vx+.4*ivx;stroke.vy=.6*stroke.vy+.4*ivy;stroke.v=Math.hypot(stroke.vx,stroke.vy);stroke.vl=stroke.vl===undefined?stroke.v:stroke.vl*.93+stroke.v*.07;
+ const ivx=dx/Math.max(dt,1),ivy=dy/Math.max(dt,1);stroke.vx=.6*stroke.vx+.4*ivx;stroke.vy=.6*stroke.vy+.4*ivy;stroke.v=Math.hypot(stroke.vx,stroke.vy);cornerFling(b,ivx,ivy);stroke.vl=stroke.vl===undefined?stroke.v:stroke.vl*.93+stroke.v*.07;
  if(!demo){const sf=surfAt(b.x,b.y);fricS=sf;fricV=fricV*.7+spd*.3;
   if(sf.id==='stairs'){const _smS=TS*.5/dpr,rk=Math.floor(b.x/_smS)+','+Math.floor(b.y/_smS);if(stroke.ridge!==undefined&&rk!==stroke.ridge){try{navigator.vibrate&&navigator.vibrate(4)}catch(_){}}stroke.ridge=rk}
   stroke.wd=(stroke.wd||0)+d;if(stroke.wd>6){stroke.wd=0;const w=wetAt(b.x,b.y);
@@ -429,7 +429,22 @@ function dripSettle(d,s,ex,ey,rb,hd){
 }
 /* FAST FLICK: when the hand whips off the wall the nib is still moving but leaving it — the line thins out and
    breaks into dry scratches along the exit direction. Slow lifts keep the blunt end. */
-function flickTail(){const S=stroke,P=S.sp||last;if(!P||demo||pen.metal||pen.dauber)return;const v=S.v||0;if(v<(window.__flickMin??.85))return;
+/* FLUNG INK: a loaded squeezer moving fast throws paint off the tip. On a hard flick at the end of a line, and at a sharp change
+   of direction, drops fly on in the way the tip was going, as round dots and short teardrops that get smaller further out.
+   Needs real squeeze (more past 100%) and speed; thick paint throws fewer, runny ink more. */
+function flingK(){if(!pen.squeeze||pen.metal||pen.dauber||demo)return 0;const I=INK[pen.ink];if(!I||I.solid||I.etch)return 0;const sq=clamp(((pen.sat??0)-.85)/.6);if(sq<=0)return 0;let rn=.5;try{rn=inkProfile().runny}catch(_){}return sq*(.55+.6*rn)}
+function flingDrops(x,y,ux,uy,v,k,n0){if(k<=0)return;const n=Math.round(n0*k*(.6+Math.random()*.8));if(n<1)return;const X=baked.x,col=curCol(),r0=pen.w*MM/2*curScale;X.save();X.fillStyle=col;
+ for(let i=0;i<n;i++){const sp=(Math.random()-.5)*.55,ca=Math.cos(sp),sa=Math.sin(sp),dx=ux*ca-uy*sa,dy=ux*sa+uy*ca,far=Math.pow(Math.random(),1.6),d=r0*(1.2+far*(6+18*Math.min(1.5,v))),sz=Math.max(.5,r0*(.42-.3*far)*(.6+Math.random()*.6)),px=x+dx*d,py=y+dy*d+(upright?far*far*r0*1.5:0),el=1+Math.min(1.2,v*.8)*(1-far*.5);
+  X.globalAlpha=.88+.12*Math.random();X.beginPath();X.ellipse(px,py,sz*el,sz,Math.atan2(dy,dx),0,TAU);X.fill();
+  /* some leave a short thinning tail back toward the pen */if(sz>1&&Math.random()<.45){X.globalAlpha=.7;X.lineCap='round';X.strokeStyle=col;X.lineWidth=sz*.55;X.beginPath();X.moveTo(px,py);X.lineTo(px-dx*sz*(2+3*Math.random()),py-dy*sz*(2+3*Math.random()));X.stroke()}
+}
+ X.restore();try{g3Mark(x-80,y-80,x+80,y+80,4)}catch(_){}}
+function cornerFling(b,ivx,ivy){const S=stroke;if(!S)return;const iv=Math.hypot(ivx,ivy);if(iv<.05)return;const ux=ivx/iv,uy=ivy/iv,now=performance.now();
+ /* compare the way the tip is going now with the way it was going ~40 ms ago: a corner is drawn as a quick curve, so neighbouring samples barely differ */
+ if(S.pT==null){S.pux=ux;S.puy=uy;S.pv=iv;S.pT=now;return}if(now-S.pT<35)return;const k=flingK(),fm=window.__flingMin??.6,dot=ux*S.pux+uy*S.puy;
+ if(k>0&&S.pv>fm&&dot<.3&&(!S.flT||now-S.flT>140)){S.flT=now;flingDrops(b.x,b.y,S.pux,S.puy,Math.max(S.pv,fm*2),k,4+4*(1-dot))}
+ S.pux=ux;S.puy=uy;S.pv=iv;S.pT=now}
+function flickTail(){const S=stroke,P=S.sp||last;if(!P||demo||pen.metal||pen.dauber)return;const v=S.v||0;{const fm=window.__flingMin??.6;if(v>fm){const k=flingK();if(k>0){const vm=Math.hypot(S.vx||0,S.vy||0)||1;flingDrops(P.x,P.y,(S.vx||0)/vm,(S.vy||0)/vm,Math.max(v,fm*2),k*clamp((v-fm)/(fm*1.3)),10)}}}if(v<(window.__flickMin??.85))return;
  const vm=Math.hypot(S.vx||0,S.vy||0)||1,ux=(S.vx||0)/vm,uy=(S.vy||0)/vm,nx=-uy,ny=ux,r0=pen.w*MM/2*curScale*.92,len=Math.min(130,(v-.55)*48)*(.8+Math.random()*.4),n=Math.max(3,Math.min(9,Math.round(r0/1.6)+2)),X=stk.x,solid=INK[pen.ink].solid,dry=solid?1.4:1;
  const curl=(Math.random()-.5)*.35;X.save();X.lineCap='round';
  for(let j=0;j<n;j++){const o=(j/(n-1)*2-1),stop=(1-Math.abs(o)*.55)*(.45+Math.random()*.55),w=Math.max(.45,r0*2/n*1.35);let px=P.x+nx*o*r0*.85,py=P.y+ny*o*r0*.85,on=true;
