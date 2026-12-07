@@ -372,7 +372,7 @@ $('#ageR').addEventListener('input',e=>ageQueue(+e.target.value));$('#ageR').add
 {const lb=$('#ledgeBtn');const sync=()=>{lb.textContent=ledgeOn?'Ledge: on':'Ledge: off';lb.setAttribute('aria-pressed',ledgeOn)};sync();lb.addEventListener('click',()=>{ledgeOn=!ledgeOn;ledP={};try{localStorage.setItem('rlLedge',ledgeOn?'1':'0')}catch(e){}sync();refreshLedge()})}
 $('#upright').addEventListener('click',e=>{upright=!upright;e.currentTarget.textContent=upright?'Drips: on':'Flat: no drips';e.currentTarget.setAttribute('aria-pressed',upright);showHint()});
 $('#vs').addEventListener('input',e=>{pen.vs=+e.target.value;$('#vsV').textContent=['Trickle','Low','Medium','High','Flood'][pen.vs-1];audio();clack();showHint()});
-$('#capBtn').addEventListener('click',()=>{audio();pen.capped=!pen.capped;pen.idle=0;clack();renderCap();toast(pen.capped?'Capped':'Cap off — leave it open and the tip dries')});
+
 
 /* NEW NIB: pull the worn felt and push a fresh one in. The ink stays in the barrel, but a dry new nib has to soak up
    before it flows (valve pens need priming again); a nib that was dried out comes back too */
