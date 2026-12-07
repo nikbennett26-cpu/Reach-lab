@@ -130,7 +130,13 @@ function beadGeo(rh,V,aTrail,s){const lc=Math.sqrt(rh.gam/(rh.rho*9.81))*1000,th
  a=Math.max(aTrail,Math.sqrt(Math.max(0,V)/(2.1*hmax)));return {a,h:Math.min(hmax,Math.max(0,V)/(2.1*a*a)),lc,th,hmax}}
 /* sliding speed, mm/s: θ·(weight − edge pinning − yield) / (3μ·ln(a/λ)·perimeter) */
 /* reel footage (Krink, MODUS, Nekst): a run moves fast at first, then its contact line catches and it stops dead within a few seconds; it never creeps on for 15 s. So a run moves at its own physical speed for its first few seconds (tauR: ~4 s dye, ~6 s paint), then fades fast, and pins once it is down to about a tenth of its top speed. Flooded paint starts quicker (spK). */
-function runPin(d,u){if(d.frc)return u;/* a dabbed-through bead creeps on its own clock */const t=(performance.now()-(d.tc||performance.now()))/1000;u*=(d.spK||1)*(t>(d.tauR||4)?Math.exp(-(t-(d.tauR||4))/2):1);d.u0=Math.max(d.u0||0,u);return t>2&&u<Math.max(.8,.12*d.u0)?0:u}
+/* TOP SPEED: even a very thinned, flooded run is a heavy bead dragging a film behind it — on real walls it tops out around
+   2–3 cm a second. Without this the inertial ceiling (~10 cm/s) let super-runny drips hit the floor almost instantly. */
+const RUN_UMAX=26;
+function runPin(d,u){u=RUN_UMAX*Math.tanh(u/RUN_UMAX);if(d.frc)return u;/* a dabbed-through bead creeps on its own clock */
+ /* the run's own clock is simulation time, not wall-clock time: when frames get heavy (drawing the next letter, a busy wall)
+    the run's movement is capped per frame, so a wall-clock timer would run out while the drip had barely moved and freeze it */
+ const t=d.age||0;u*=(d.spK||1)*(t>(d.tauR||4)?Math.exp(-(t-(d.tauR||4))/2):1);d.u0=Math.max(d.u0||0,u);return t>2&&u<Math.max(.8,.12*d.u0)?0:u}
 function slideSpeed(rh,st,V,geo,gEff,s){const a=geo.a*1e-3,dH=(.18+s.rough*1.4+s.absorb*.5)*(s.wet?.35:1),
  F=rh.rho*9.81*gEff*V*1e-9-rh.gam*2*a*dH-st.ty*Math.PI*a*a*.6;return F<=0?0:Math.min(geo.th*F/(3*st.mu*7*Math.PI*a)*1000,Math.sqrt(9.81*gEff*Math.max(.05,geo.h)*1e-3)*1000)}/* and inertia caps a very runny bead near √(g·h) *//* ln(a/λ) ≈ 7: bead ~1 mm over an effective slip length of ~1 µm (wall roughness, pigment) */
 /* film left behind, mm: Landau–Levich–Derjaguin, never thinner than the yield-stress layer nor thicker than the bead */
