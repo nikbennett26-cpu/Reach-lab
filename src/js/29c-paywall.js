@@ -1,4 +1,4 @@
-/* PAYWALL. Free for everyone: the 8 mm bullet marker, the 3 mm squeezer, the broad paint marker (flat colours), the black and white plastic walls, a standard black and a standard white ink,
+/* PAYWALL. Free for everyone: the 8 mm bullet marker, the 3 mm squeezer, the RZ30 broad paint marker (flat colours), the black and white plastic walls, a standard black and a standard white ink,
    plus wipe, buff, dry, share and record. Everything else (other pens, other walls, the Brew Lab) is one one-time Pro unlock.
    The purchase itself runs in the Android app (window.RLBilling, see BillingBridge.java). */
 const RL_DEV_UNLOCK=false;/* test unlock (tap the version line in More 7 times): OFF for the Play release. Set true only for private test builds. */
