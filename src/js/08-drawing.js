@@ -29,16 +29,22 @@ const thinCol=(ty,col,k)=>{const c=CAST(ty,col);return c?mixHex(col,c,k):col};
 const _ccK={k:'',v:''};const curCol=()=>{if(!(pen.dirtAmt>.05))return color;const t=Math.round(pen.dirtAmt*10)/10,k=color+pen.dirtCol+t;if(_ccK.k!==k){_ccK.k=k;try{_ccK.v=kmMix([{c:color,ts:1-t},{c:pen.dirtCol,ts:t}])}catch(_){_ccK.v=mixHex(color,pen.dirtCol,t)}}return _ccK.v};
 /* CHISEL AS A SWEPT SHAPE: the edge is not a row of separate rectangles - the nib drags its whole flat face along the path, so each step
    fills the convex hull of the nib at its last position and its new one. Edges stay straight and crisp, turns and twists sweep smoothly. */
-function chiselSweep(x,y){if(!stroke)return;const ctx=tipCtx||stk.x,fr=pen.metal?0:pen.fray,sc=curScale,rd=pen.round||0,a=angle*Math.PI/180,w=pen.w*MM*(1+fr*.15)*sc*(1+rd*.1)*(1-leanNow*.28),t=pen.th*MM*(1+fr*.5)*Math.max(.35,sc)*(1+rd*.8)*(1-leanNow*.6),rr=rd>.05?Math.min(t,w)/2*rd:0,hw=w/2-rr*.3,ht=t/2-rr*.3,c=Math.cos(a),n=Math.sin(a),P=stroke.cs;
- stroke.cs={x,y,hw,ht,c,n};if(!P)return;const dd=Math.hypot(x-P.x,y-P.y);if(dd<.05||dd>Math.max(w,t)*2.2)return;
- const pts=[];for(const Q of [P,stroke.cs])for(const[u,v]of[[-1,-1],[1,-1],[1,1],[-1,1]])pts.push([Q.x+Q.c*u*Q.hw-Q.n*v*Q.ht,Q.y+Q.n*u*Q.hw+Q.c*v*Q.ht]);
+/* CHISEL WEAR: a fibre chisel (PX-30 style) doesn't stay a chisel. Use rounds the corners first, then the blade itself blunts:
+   it thickens toward an oval and loses a little width, so thick-to-thin fades until it writes almost like a bullet.
+   Pressing it flat (mush) and fraying wear the shape too. One function so every place that draws the nib agrees. */
+function chWear(){return pen.metal?0:clamp(Math.max(pen.round||0,(pen.mush||0)*.85,(pen.fray||0)*.5))}
+function chiselWT(sc){const fr=pen.metal?0:pen.fray||0,wv=chWear(),w0=pen.w*MM,t0=pen.th*MM,
+ w=w0*(1+fr*.15)*(1-.22*wv)*sc*(1-leanNow*.28),t=(t0*(1+fr*.5)+Math.max(0,w0-t0)*.45*wv)*Math.max(.35,sc)*(1-leanNow*.6);return {w,t,rr:Math.min(t,w)/2*clamp(wv*1.6)}}
+function chiselSweep(x,y){if(!stroke)return;const ctx=tipCtx||stk.x,a=angle*Math.PI/180,{w,t,rr}=chiselWT(curScale),hw=w/2,ht=t/2,c=Math.cos(a),n=Math.sin(a),P=stroke.cs;
+ stroke.cs={x,y,hw,ht,rr,c,n};if(!P)return;const dd=Math.hypot(x-P.x,y-P.y);if(dd<.05||dd>Math.max(w,t)*2.2)return;
+ const pts=[];for(const Q of [P,stroke.cs]){const r=Math.min(Q.rr||0,Q.hw,Q.ht);for(const[u,v]of[[-1,-1],[1,-1],[1,1],[-1,1]]){if(r<.3){pts.push([Q.x+Q.c*u*Q.hw-Q.n*v*Q.ht,Q.y+Q.n*u*Q.hw+Q.c*v*Q.ht]);continue}const cu=u*(Q.hw-r),cv=v*(Q.ht-r);for(const f of [0,.5,1]){const ang=f*Math.PI/2,du=u*r*Math.cos(ang),dv=v*r*Math.sin(ang),U=cu+du,V=cv+dv;pts.push([Q.x+Q.c*U-Q.n*V,Q.y+Q.n*U+Q.c*V])}}}
  pts.sort((p,q)=>p[0]-q[0]||p[1]-q[1]);const cr=(o,p,q)=>(p[0]-o[0])*(q[1]-o[1])-(p[1]-o[1])*(q[0]-o[0]),lo=[],up=[];
  for(const p of pts){while(lo.length>1&&cr(lo[lo.length-2],lo[lo.length-1],p)<=0)lo.pop();lo.push(p)}
  for(let i=pts.length-1;i>=0;i--){const p=pts[i];while(up.length>1&&cr(up[up.length-2],up[up.length-1],p)<=0)up.pop();up.push(p)}
  lo.pop();up.pop();let h=lo.concat(up);if(h.length<3)return;let ar=0;for(let i=0;i<h.length;i++){const p=h[i],q=h[(i+1)%h.length];ar+=p[0]*q[1]-q[0]*p[1]}if(ar<0)h.reverse();/* same winding as the nib rectangle so the union never cancels */
  ctx.moveTo(h[0][0],h[0][1]);for(let i=1;i<h.length;i++)ctx.lineTo(h[i][0],h[i][1]);ctx.closePath()}
 function tipPath(x,c,y){const ctx=tipCtx||stk.x,fr=pen.metal?0:pen.fray,sc=curScale;ctx.beginPath();
- if(pen.tip==='chisel'){const rd=pen.round||0,a=angle*Math.PI/180,w=pen.w*MM*(1+fr*.15)*sc*(1+rd*.1)*(1-leanNow*.28),t=pen.th*MM*(1+fr*.5)*Math.max(.35,sc)*(1+rd*.8)*(1-leanNow*.6);ctx.save();ctx.translate(c,y);ctx.rotate(a);if(rd>.05&&ctx.roundRect)ctx.roundRect(-w/2,-t/2,w,t,Math.min(t,w)/2*rd);else ctx.rect(-w/2,-t/2,w,t);
+ if(pen.tip==='chisel'){const a=angle*Math.PI/180,{w,t,rr}=chiselWT(sc);ctx.save();ctx.translate(c,y);ctx.rotate(a);if(rr>.3&&ctx.roundRect)ctx.roundRect(-w/2,-t/2,w,t,rr);else ctx.rect(-w/2,-t/2,w,t);
   if(fr>.4&&Math.random()<(fr-.4)*.35){/* a loose fibre on a wrecked nib: the odd fleck right at the edge, not a spray */const u=(Math.random()-.5)*w,v=(Math.random()<.5?-1:1)*(t/2+Math.random()*fr*1.6),rr=.4+fr*.6;ctx.moveTo(u+rr,v);ctx.arc(u,v,rr,0,TAU)}ctx.restore()}
  else{const r=pen.w*MM/2*(1+fr*.3)*sc*(pen.metal?1:1-leanNow*.32)*(fr>.15&&!pen.metal?1+(Math.random()-.5)*fr*.1:1)/* a worn felt tip doesn't hold a clean edge: each touch is a little wider or narrower, so the edge goes ragged */;if(leanNow>.05&&!pen.metal&&ctx.ellipse){const la=stroke&&stroke.v>.05?Math.atan2(stroke.vy,stroke.vx):0;ctx.ellipse(c,y,r,r*(1-leanNow*.45),la,0,TAU)}else ctx.arc(c,y,r,0,TAU);for(let k=0;k<2;k++)if(fr>.3&&!pen.metal&&ctx.ellipse&&Math.random()<(fr-.3)*.7){/* loose fibres: fine strands pulled out at the edge and dragged along the way the pen moves */const mv=stroke&&stroke.v>.03?Math.atan2(stroke.vy,stroke.vx):0,side=Math.random()<.5?1:-1,a=mv+side*Math.PI/2+(Math.random()-.5)*.5,d=r*(.92+Math.random()*.18),L=1+fr*6*Math.random(),cx=c+Math.cos(a)*d-Math.cos(mv)*L*.6,cy=y+Math.sin(a)*d-Math.sin(mv)*L*.6;ctx.moveTo(cx+L,cy);ctx.ellipse(cx,cy,L,Math.max(.22,.3*fr),mv+(Math.random()-.5)*.45,0,TAU)}}}
 function bleedAt(x,y,r,al,gx,gy=1){const ctx=stk.x,g=ctx.createRadialGradient(0,0,0,0,0,r),rgb=hex(color).join(',');

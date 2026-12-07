@@ -8,7 +8,7 @@ function stamp(x,y,spd,e){g3Mark(x,y,x,y,R()*1.8+8);if(stroke){stroke.pk=Math.ma
  if(!ink.solid&&s.id==='tile'){const _g=groutAt(x,y,s),inH=Math.abs(_g.dy)<_g.hw+1,inV=Math.abs(_g.dx)<_g.hw+1;if(!pen.metal){if(pen.tip==='chisel'){
    /* a chisel is slanted: check each END of the nib, and grow only the end that's over a joint (lengthen by .22 of a
       half-length = scale x1.11 and slide the centre toward that end), so the nick lands on the joint itself */
-   const _a=angle*Math.PI/180,_ux=Math.cos(_a),_uy=Math.sin(_a),_hl=pen.w*MM*(1+(pen.fray||0)*.22)*curScale*(1+(pen.round||0)*.1)*(1-leanNow*.28)/2;let _sh=0,_n=0;
+   const _a=angle*Math.PI/180,_ux=Math.cos(_a),_uy=Math.sin(_a),_hl=chiselWT(curScale).w/2;let _sh=0,_n=0;
    for(const _sg of [1,-1]){const _e=groutAt(x+_ux*_hl*_sg,y+_uy*_hl*_sg,s);if(Math.abs(_e.dx)<_e.hw+1||Math.abs(_e.dy)<_e.hw+1){_sh+=_sg;_n++}}
    if(_n===2)curScale*=1.22;else if(_n===1){curScale*=1.11;x+=_ux*_hl*.11*_sh;y+=_uy*_hl*.11*_sh}}
   else if(inH||inV)curScale*=1+Math.min(.22,1/pen.w)}/* a felt nib dips into the groove; a steel ball rolls over it: capped as a small fixed addition to the nib's radius, not a flat percentage, so a wide squeeze nib doesn't read as wavy along the whole line */
@@ -106,7 +106,7 @@ function seg(a,b,e,dt){const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);if(d<.01)
     if(dist>90&&!sameHue(d0,C)){const hx='#'+[d0[0],d0[1],d0[2]].map(v=>Math.min(255,Math.round(v/24)*24).toString(16).padStart(2,'0')).join('');pen.dirtCol=pen.dirtAmt>.05?mixHex(pen.dirtCol,hx,.3):hx;const a0=pen.dirtAmt||0;pen.dirtAmt=Math.min(carrier()==='alcohol'?.25:.55,a0+w*(carrier()==='alcohol'?.04:.08));
      if(a0<.2&&pen.dirtAmt>=.2)toast('The nib picked up wet colour — it runs clean as you keep drawing')}}}
   if(pen.dirtAmt>0)pen.dirtAmt=Math.max(0,pen.dirtAmt-d*.0012);pen.idle=0;if(pen.tipDry>0)pen.tipDry=Math.max(0,pen.tipDry-d*.0035);
-  if(pen.tip==='chisel'&&!pen.metal){const r0=pen.round||0;pen.round=Math.min(1,r0+d*(1+surfAt(b.x,b.y).rough*2)/(pen.ink==='oil'&&pen.valve?7000:40000));if(r0<.4&&pen.round>=.4)toast((pen.ink==='oil'&&pen.valve?'The nib is wearing — rounder and fatter now. ':'')+'The chisel corners are rounding off — thick-to-thin is fading')}}
+  if(pen.tip==='chisel'&&!pen.metal){const r0=pen.round||0;pen.round=Math.min(1,r0+d*(1+surfAt(b.x,b.y).rough*2)/(pen.ink==='oil'&&pen.valve?7000:18000));if(r0<.4&&pen.round>=.4)toast((pen.ink==='oil'&&pen.valve?'The nib is wearing — rounder and fatter now. ':'')+'The chisel corners are rounding off — thick-to-thin is fading')}}
  if(!demo){const ux=dx/d,uy=dy/d;if(stroke.pdx!==undefined&&ux*stroke.pdx+uy*stroke.pdy<-.25&&stroke.n>4)stroke.rev=30;stroke.pdx=stroke.pdx===undefined?ux:stroke.pdx*.7+ux*.3;stroke.pdy=stroke.pdy===undefined?uy:stroke.pdy*.7+uy*.3;
   if(stroke.rev>0&&!stroke.ink.solid){stroke.rev-=d;const w=wetAt(b.x,b.y);if(w>.15){smear(baked,a,b,.55*w,R()*1.2);if(!saidRev++)toast('Going back over wet ink drags it along')}}}
  stroke.acc=(stroke.acc||0)+d;let k=0;
