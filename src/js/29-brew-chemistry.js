@@ -145,7 +145,20 @@ function mixType(m){if(m.add.has('etch'))return 'etch';const kd=mixKind(m);if(kd
 function juiceOf(m){return Math.max(0,(m.thin-m.bind*.5)/100)+(m.add.has('surf')?.25:0)+(m.add.has('methl')?.24:0)+(m.add.has('garvey')?.18:0)+(m.add.has('ret')?.12:0)+(m.add.has('dot3')?.14:0)+(m.add.has('pen')?.12:0)+(m.add.has('fish')?.08:0)-(m.add.has('bitu')?.1:0)-(m.add.has('silica')?.26:0)-(m.add.has('wax')?.18:0)}
 function runnyOf(j,I,vm){return .25+j*.9+((I&&I.drip)||0)*.2+(1-vm)*.25}
 function profileOf(m){const t=mixType(m),I=INK[t]||{},kd=mixKind(m),pr=mixProps(m),j=juiceOf(m);let st=0;try{st=stainModel(m).ghost}catch(_){}
- return {t,kd,juice:j,runny:clamp(runnyOf(j,I,pr.viscMul)*(m.base==='water'?.6:1))/* a water stain soaks and evaporates as it goes: fewer runs than a solvent ink (HACF) */,visc:pr.viscMul,dry:pr.tauMul,stain:st,
+ const P={t,kd,juice:j,runny:clamp(runnyOf(j,I,pr.viscMul)*(m.base==='water'?.6:1))/* a water stain soaks and evaporates as it goes: fewer runs than a solvent ink (HACF) */,visc:pr.viscMul,dry:pr.tauMul,stain:st,
   cover:clamp(m.base==='water'&&kd!=='metal'?.08+m.pot/200:kd==='paint'||kd==='metal'?.35+m.pot/120:(I.opacity||.9)*.7)/* a watery stain is see-through: the wall shows through it */,
-  gloss:(!pr.matte&&kd!=='metal'&&!m.add.has('wax')&&(m.bind>50||m.add.has('fish')||m.add.has('rosin')))?1:0}}
+  gloss:(!pr.matte&&kd!=='metal'&&!m.add.has('wax')&&(m.bind>50||m.add.has('fish')||m.add.has('rosin')))?1:0};P.tr=inkTraits(P);return P}
+/* ONE INK SYSTEM: every look and behaviour reads its strength from here, worked out once from the ink's profile, so a brew
+   behaves the same way everywhere (letters, runs, crossings, wall) and the ink card can say what it will do. All 0..1 except fade (s).
+   bead  - how fat the drop at the end of a run is (thin dye ends thin, syrupy paint ends in a fat teardrop)
+   fade  - seconds a run keeps its own speed before it slows and catches (slow-drying, heavier inks keep going longer)
+   dash  - how often a run stick-slips into dashes (lean, fast-drying, not-too-runny inks)
+   edge  - how cleanly a line's edge levels out on a smooth wall (wet paint film = clean, felt-marker dye = toothy)
+   skin  - how readily a thick film wrinkles as it skins over when flooded (syrupy, slow paint; chrome always)
+   blend - how much two wet colours marble together where they cross (thin, juicy inks churn; stiff paint barely)
+   lift  - how much of its own colour a light dye shows on a dark wall (pigment strength; opaque inks need none) */
+function inkTraits(P){const v=P.visc??1,r=P.runny??.5,c=P.cover??.7,d=P.dry??1,op=((P.kd==='paint'||P.kd==='metal')&&c>=.45)||c>=.8/* a see-through water stain behaves like a dye, whatever its pigment */,chrome=P.t==='chrome';
+ return {bead:clamp(op?.45+.35*clamp((v-.8)/1.2)+.2*r:.12*r),fade:Math.max(2.5,Math.min(8,(op?5.2:3.6)*Math.sqrt(clamp(d,.5,2.5))*(1+.25*clamp(v-1)))),
+  dash:clamp(.08+.3*clamp(1.4-d)*(1-.6*r)+(op?0:.06)),edge:clamp(op?.55+.45*c:.15*r),skin:chrome?.75:op?clamp(.25+.6*clamp((v-.9)/1.1)+.2*clamp(d-1)):0,
+  blend:clamp(.35+.55*r-.35*clamp((v-1)/1.2)),lift:op?0:clamp(.35+.5*c)}}
 function recipeM(r){return {base:r.base,pot:r.pot,bind:r.bind,thin:r.thin,pigs:new Set(r.pigs||[]),amt:r.amt||{},add:new Set(r.add||[])}}
