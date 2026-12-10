@@ -104,7 +104,7 @@ function showHint(){const h=[];if(pen.shake)h.push('<b>Tap the pen card</b> to s
 function swatch(s){ensure(s);const c=document.createElement('canvas');c.width=c.height=68;const x=c.getContext('2d');x.drawImage(s.tile,0,0,TS*.3,TS*.3,0,0,68,68);const im=PHI[s.id];if(im)drawPhoto(x,im,0,0,68,68);else if(s.scene)s.scene(x,0,0,68,68);return c}
 function renderSurfs(){const box=$('#surfs');box.innerHTML='';for(const s of SURF_UI){const b=document.createElement('button');b.className='sc';b.dataset.id=s.id;
  b.setAttribute('aria-pressed',s===cur);if(surfLocked(s)){b.classList.add('locked');b.insertAdjacentHTML('beforeend','<em class="lockb" aria-label="Locked">🔒</em>')}b.append(swatch(s),s.name);box.append(b)}
- const wt=wetSet.has(cur.id),wb=$('#wetBtn');$('#wetTxt').textContent=wt?'Wet':'Dry';wb.setAttribute('aria-pressed',wt);
+ const wt=wetSet.has(cur.id),wb=$('#wetBtn');$('#wetTxt').textContent=wt?'Wet':'Dry';wb.setAttribute('aria-pressed',wt);{const wo=$('#wetOpt');if(wo){wo.textContent='Wet surface: '+(wt?'on':'off');wo.setAttribute('aria-pressed',wt)}}
  $('#sName').innerHTML=`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg><span class="snm">Surface</span>`;$('#sName').title=`Surface: ${cur.name}`;$('#sName').setAttribute('aria-label',`Choose surface (now ${cur.name})`);const sh=$('#surfHint');if(sh)sh.textContent=`Now on ${cur.name}. Each surface keeps its own work while you switch.`}
 function renderCap(){const b=$('#capBtn');if(!b)return;b.setAttribute('aria-pressed',pen.capped);b.title=pen.capped?'Capped':'Cap off — the tip dries if left'}
 function renderTop(){statusVis();renderCap();$('#penMini').innerHTML=penSVG(pen);$('#penName').textContent=`${pen.brand?pen.brand+' ':''}${penNm(pen)}`.replace(/\s+\d+(\.\d+)?\s*mm$/i,'');renderPenTip()}
@@ -390,6 +390,7 @@ $('#snd').addEventListener('click',e=>{muted=!muted;e.currentTarget.textContent=
 $('#wipeT').addEventListener('click',()=>{stopPlayback(false);recClear();push();ledP={};cillReset();if(LD){const c=LD.getContext('2d');c.save();c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,LD.width,LD.height);c.restore()}if(fh){fh.fill(0);flowOn=false}fastDry=false;resetBoard();compose();dirty=false;toast('Wall wiped clean')});
 $('#surfs').addEventListener('click',e=>{const b=e.target.closest('.sc');if(!b)return;const _s=SURF_UI.find(s=>s.id===b.dataset.id);if(_s&&surfLocked(_s)){showPay('Unlock to use every surface. Black and white plastic are free.');return}goSurface(_s);closeSheets()});
 const step=d=>{goSurface(SURF_UI[(SURF_UI.indexOf(cur)+d+SURF_UI.length)%SURF_UI.length]);toast(cur.name)};
+$('#wetOpt').addEventListener('click',()=>$('#wetBtn').click());
 $('#wetBtn').addEventListener('click',()=>{const on=!wetSet.has(cur.id);
  if(on){wetSeed=(Math.random()*1e9)>>>0;wetSet.add(cur.id)}else wetSet.delete(cur.id);bands[0].s=V(cur);renderSurfs();renderReact();save();
  if(on){spreadFromWall();wetReact()}else{wetQ.length=0;toast('Dry — the water’s gone, runs stop')}});
