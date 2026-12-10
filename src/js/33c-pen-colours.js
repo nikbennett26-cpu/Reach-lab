@@ -11,4 +11,5 @@ function pickBrew(id){const b=BOTTLES.find(q=>q.id===id);if(!b)return;
  const _r=renderCSheet;renderCSheet=function(){_r.apply(this,arguments);renderBrewPick()};
  q('cbrews')&&q('cbrews').addEventListener('click',e=>{const b=e.target.closest('[data-brew]');if(b)pickBrew(b.dataset.brew)});
  try{renderBrewPick()}catch(_){}
+ try{setTimeout(function(){try{var _rn=PENS.filter(function(p){return p.brand==='REF'}).length;toast('REF build \u2713 \u2014 '+_rn+' presets in the REF tab')}catch(e){}},1500)}catch(_){}
  /* stock colours added in 7.98.79-81 are gone: forget them */try{localStorage.removeItem('rlCols')}catch(_){}})();

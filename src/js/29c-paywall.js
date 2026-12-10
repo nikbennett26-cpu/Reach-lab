@@ -3,7 +3,7 @@
    The purchase itself runs in the Android app (window.RLBilling, see BillingBridge.java). */
 const RL_DEV_UNLOCK=false;/* test unlock (tap the version line in More 7 times): OFF for the Play release. Set true only for private test builds. */
 function proOn(){try{return localStorage.getItem('rlPro')==='1'}catch(_){return false}}
-function freePenId(id){return id==='otr4001e'||id==='eptroller3'||id==='bpm85'}
+function freePenId(id){return id==='otr4001e'||id==='eptroller3'||id==='bpm85'||(typeof id==='string'&&id.indexOf('ref_')===0)}
 function freeSurfId(id){return id==='plastic'||id==='wplastic'}
 function penLocked(p){return !proOn()&&!freePenId(p.id)}
 function surfLocked(s){return !proOn()&&!freeSurfId(s.id)}

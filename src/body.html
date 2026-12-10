@@ -37,7 +37,7 @@
    <button class="tb" data-tool="buff" aria-pressed="false"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="7" width="16" height="11" rx="3"/><circle cx="9" cy="11" r="1"/><circle cx="14.5" cy="13" r="1.3"/><circle cx="10.5" cy="15" r=".8"/><path d="M7 4.5c1-1 2 1 3 0s2 1 3 0"/></svg><span class="bfl">Buff</span></button>
    <button class="tb" id="wipeT" aria-label="Wipe wall clean"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16"/><path d="M6 16l8-11 5 4-7 9H8z"/></svg>Wipe</button>
    <button class="tb" id="sName" aria-label="Choose surface"></button>
-   <button class="tb" id="wetBtn" aria-pressed="false" aria-label="Wet surface"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3s6 6.5 6 11a6 6 0 01-12 0c0-4.5 6-11 6-11z"/></svg><span id="wetTxt">Dry</span></button>
+   <button class="tb" id="wetBtn" aria-pressed="false" aria-label="Wet surface" style="display:none"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3s6 6.5 6 11a6 6 0 01-12 0c0-4.5 6-11 6-11z"/></svg><span id="wetTxt">Dry</span></button>
    <button class="tb" id="moreBtn" aria-label="More"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>More</button>
   </footer>
  </div>
@@ -102,7 +102,7 @@
 
  <section class="sheet" id="moreSheet" aria-label="Settings"><div class="grab"></div>
   <h2>Settings</h2>
-  <span class="lbl sg">Wall</span><div class="row"><button class="btn pri" id="dryNow">Dry the wall now</button><button class="btn" id="ledgeBtn" aria-pressed="true">Ledge: on</button><button class="btn" id="lightBtn" aria-pressed="true">Reflections: on</button></div>
+  <span class="lbl sg">Wall</span><div class="row"><button class="btn pri" id="dryNow">Dry the wall now</button><button class="btn" id="ledgeBtn" aria-pressed="true">Ledge: on</button><button class="btn" id="lightBtn" aria-pressed="true">Reflections: on</button><button class="btn" id="seamsBtn" aria-pressed="true">Seams: on</button></div>
   <div style="margin:-4px 0 10px"><div style="width:100%"><label class="lbl" for="ageR">Age the wall — <span id="ageV">fresh</span></label><input type="range" id="ageR" min="0" max="100" value="0" style="width:100%"></div></div>
   <span class="lbl sg">Drips &amp; touch</span><div class="row"><button class="btn" id="upright" aria-pressed="true">Drips: on</button><button class="btn" id="calBtn">Calibrate touch</button></div>
   <span class="lbl sg">Practice</span><div class="row"><button class="btn pri" id="traceWall">Trace this tag</button><button class="btn" id="traceToggle" aria-pressed="false" disabled>Guide: none</button><button class="btn" id="traceClear" disabled>Remove guide</button></div>
@@ -124,6 +124,8 @@
  </section>
 
  <button class="fst" id="fsTools" type="button" aria-label="Wipe wall clean"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><g transform="translate(-.5 -2)"><path d="M4 17l9-9 6 6-6 6H8z"/><path d="M10 11l6 6M13 20h8"/></g></svg></button>
+ <button class="fst" id="fsPen" type="button" aria-label="Choose pen"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.2-4.4L16 4.8a2 2 0 012.8 0l.4.4a2 2 0 010 2.8L8.4 18.8z"/><path d="M14 7l3 3"/></svg></button>
+ <button class="fst" id="fsDry" type="button" aria-label="Dry the wall"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3.5S5 9.5 5 13.5a5 5 0 0 0 10 0c0-4-5-10-5-10z"/><path d="M18 8l3 4-3 4M18 12h-1"/></svg></button>
  <button class="fsx" id="fsExit" aria-label="Tools"><svg class="ico i-m" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h.01M12 12h.01M18 12h.01" stroke-width="3"/></svg><svg class="ico i-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></button>
  <div id="fsMix" aria-hidden="true"><div class="z"></div><div class="cv"></div><i class="k"></i><b class="p"></b></div>
  <div id="fsStrip" aria-hidden="true"><div class="z"></div><div class="cv"></div><i class="k"></i><b class="p"></b></div>
