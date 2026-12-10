@@ -58,7 +58,7 @@ function puddlePath(X,x,y,r,sag,seed,irr,crown){const N=36,G=gDir(),gm=Math.hypo
  X.moveTo((pts[0][0]+pts[N-1][0])/2,(pts[0][1]+pts[N-1][1])/2);for(let i=0;i<N;i++){const p=pts[i],q=pts[(i+1)%N];X.quadraticCurveTo(p[0],p[1],(p[0]+q[0])/2,(p[1]+q[1])/2)}X.closePath()}
 /* seconds a nib has to sit off the wall before its first touch blots (ink pooled in the felt) */
 const SIT_BLOT_S=30;
-function blob(x,y,r,s){g3Mark(x,y,x,y,Math.max(r,R())*1.8+8);const ctx=stk.x;ctx.fillStyle=inkPat(s,color,0);ctx.beginPath();
+function blob(x,y,r,s){g3Mark(x,y,x,y,Math.max(r,R())*1.8+8);if(stroke)poolNote(x,y,Math.max(r,R())*1.25);const ctx=stk.x;ctx.fillStyle=inkPat(s,color,0);ctx.beginPath();
  /* a chisel pools along its own edge: a slanted, spread-out dab of the nib's shape, not a circle */
  if(pen.tip==='chisel'){const k=Math.max(.6,r/Math.max(.1,R())),a=angle*Math.PI/180,w=pen.w*MM*(1+(k-1)*.35),t=pen.th*MM*(1+Math.max(0,k-.6)*1.6);
   ctx.save();ctx.translate(x,y);ctx.rotate(a);for(let i=0;i<4;i++){const ox=(Math.random()-.5)*w*.08,oy=(Math.random()-.5)*t*.25,ww=w*(.9+Math.random()*.1),tt=t*(.85+Math.random()*.15);if(ctx.roundRect)ctx.roundRect(ox-ww/2,oy-tt/2,ww,tt,tt*.45);else ctx.rect(ox-ww/2,oy-tt/2,ww,tt)}
