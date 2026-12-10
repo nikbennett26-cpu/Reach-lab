@@ -31,7 +31,7 @@ import java.util.UUID;
 /**
  * JS bridge exposed as window.AndroidBridge.
  * The page streams a Blob in base64 chunks: begin() -> append()* -> finish(share).
- * Save  -> Gallery (Movies/ReachLab, Pictures/ReachLab) or Downloads/ReachLab.
+ * Save  -> Gallery (Movies/HandstyleStudio, Pictures/HandstyleStudio) or Downloads/HandstyleStudio.
  * Share -> Android share sheet via FileProvider.
  * Result is reported back through window.__rlSaveDone(ok, message).
  */
@@ -125,9 +125,9 @@ public class SaveBridge {
     private String saveMediaStore(Job j) throws Exception {
         ContentResolver cr = act.getContentResolver();
         Uri coll; String rel;
-        if (j.mime.startsWith("video/")) { coll = MediaStore.Video.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY); rel = Environment.DIRECTORY_MOVIES + "/ReachLab"; }
-        else if (j.mime.startsWith("image/")) { coll = MediaStore.Images.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY); rel = Environment.DIRECTORY_PICTURES + "/ReachLab"; }
-        else { coll = MediaStore.Downloads.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY); rel = Environment.DIRECTORY_DOWNLOADS + "/ReachLab"; }
+        if (j.mime.startsWith("video/")) { coll = MediaStore.Video.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY); rel = Environment.DIRECTORY_MOVIES + "/HandstyleStudio"; }
+        else if (j.mime.startsWith("image/")) { coll = MediaStore.Images.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY); rel = Environment.DIRECTORY_PICTURES + "/HandstyleStudio"; }
+        else { coll = MediaStore.Downloads.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY); rel = Environment.DIRECTORY_DOWNLOADS + "/HandstyleStudio"; }
         ContentValues v = new ContentValues();
         v.put(MediaStore.MediaColumns.DISPLAY_NAME, j.name);
         v.put(MediaStore.MediaColumns.MIME_TYPE, j.mime);
@@ -148,12 +148,12 @@ public class SaveBridge {
     private String saveLegacy(Job j) throws Exception {
         String type = j.mime.startsWith("video/") ? Environment.DIRECTORY_MOVIES
                 : j.mime.startsWith("image/") ? Environment.DIRECTORY_PICTURES : Environment.DIRECTORY_DOWNLOADS;
-        File dir = new File(Environment.getExternalStoragePublicDirectory(type), "ReachLab");
+        File dir = new File(Environment.getExternalStoragePublicDirectory(type), "HandstyleStudio");
         if (!dir.exists() && !dir.mkdirs()) throw new Exception("couldn’t create folder");
         File dst = unique(dir, j.name);
         try (InputStream is = new FileInputStream(j.tmp); OutputStream os = new FileOutputStream(dst)) { copy(is, os); }
         MediaScannerConnection.scanFile(act, new String[]{dst.getAbsolutePath()}, new String[]{j.mime}, null);
-        return type + " › ReachLab";
+        return type + " › HandstyleStudio";
     }
 
     // ---------------------------------------------------------------- share
@@ -174,7 +174,7 @@ public class SaveBridge {
                 Intent send = new Intent(Intent.ACTION_SEND);
                 send.setType(j.mime);
                 send.putExtra(Intent.EXTRA_STREAM, uri);
-                send.putExtra(Intent.EXTRA_TITLE, "Reach Lab");
+                send.putExtra(Intent.EXTRA_TITLE, "Handstyle Studio");
                 send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
                 Intent chooser = Intent.createChooser(send, "Share via");
                 chooser.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
@@ -206,7 +206,7 @@ public class SaveBridge {
     }
 
     private static String safeName(String n) {
-        String s = (n == null || n.trim().isEmpty()) ? "reachlab-file" : n.trim();
+        String s = (n == null || n.trim().isEmpty()) ? "handstyle-studio-file" : n.trim();
         return s.replaceAll("[\\\\/:*?\"<>|]", "_");
     }
 

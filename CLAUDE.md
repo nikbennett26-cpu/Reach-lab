@@ -1,4 +1,4 @@
-# Reach Lab — notes for Claude
+# Handstyle Studio — notes for Claude
 
 - Edit files in `src/`, never `index.html` directly. Run `node tools/build.mjs`, then `node tools/check.mjs` and `node tools/smoke.mjs` before committing.
 - `src/js/*.js` are consecutive slices of ONE script block (shared scope, `const`/`let` order matters). Keep new code in the file whose section it belongs to; add a new file to `src/parts.json` if you split one.

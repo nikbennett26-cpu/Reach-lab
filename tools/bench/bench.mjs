@@ -1,4 +1,4 @@
-// Reach Lab ink bench: same strokes, different brews, pictures + numbers
+// Handstyle Studio ink bench: same strokes, different brews, pictures + numbers
 import {chromium} from '../../node_modules/playwright/index.mjs';
 import path from 'path';import {fileURLToPath} from 'url';const HERE=path.dirname(fileURLToPath(import.meta.url));
 import fs from 'fs';

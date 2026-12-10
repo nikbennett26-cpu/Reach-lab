@@ -42,8 +42,8 @@ jobs:
         run: |
           V=$(grep versionName android/app/build.gradle | sed "s/.*'\(.*\)'.*/\1/")
           mkdir out
-          cp android/app/build/outputs/bundle/release/*.aab out/ReachLab-$V.aab
-          cp android/app/build/outputs/apk/release/*.apk out/ReachLab-$V.apk
+          cp android/app/build/outputs/bundle/release/*.aab out/HandstyleStudio-$V.aab
+          cp android/app/build/outputs/apk/release/*.apk out/HandstyleStudio-$V.apk
           ls -la out
       - uses: actions/upload-artifact@v4
         with: { name: reachlab-play, path: out/ }

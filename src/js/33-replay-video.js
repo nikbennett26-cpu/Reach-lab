@@ -56,7 +56,7 @@ function restorePlayState(st){
  try{renderTop();renderColors();showFlow()}catch(_){}
 }
 const REC_HOLD_MS=4000,REC_MAX_MS=30000;/* min hold on the finished tag; fresh ink keeps recording (drips, drying) up to the max */ /* how long the finished tag stays on screen at the end of a recorded replay */
-let lastVidBlob=null,lastVidName='reachlab-replay.mp4',lastVidUrl='';
+let lastVidBlob=null,lastVidName='handstyle-studio-replay.mp4',lastVidUrl='';
 /* fixed in-app: a fragmented MP4 from MediaRecorder carries a wrong/zero duration in its header; players then show only the first seconds */
 function mp4FixDuration(u8){try{const d=new DataView(u8.buffer,u8.byteOffset,u8.byteLength),N=u8.length,u32=o=>d.getUint32(o),typ=o=>String.fromCharCode(u8[o+4],u8[o+5],u8[o+6],u8[o+7]);
  const kids=(s,e)=>{const r=[];let o=s;while(o+8<=e){let sz=u32(o),h=8;if(sz===1){sz=Number(d.getBigUint64(o+8));h=16}else if(sz===0)sz=e-o;if(sz<8||o+sz>e)break;r.push({o,sz,h,t:typ(o)});o+=sz}return r};
@@ -112,7 +112,7 @@ function startPlayVideo(){
    const ext=mType.includes('mp4')?'mp4':'webm';
    const ts=new Date().toISOString().slice(0,16).replace(/[:T]/g,'-');
    /* the recorder writes the MP4 in pieces and leaves the header saying it's only a few seconds long: write the real length in */
-   const done=b=>openVidModal(b,'reachlab-'+ts+'.'+ext);
+   const done=b=>openVidModal(b,'handstyle-studio-'+ts+'.'+ext);
    if(ext==='mp4')blob0.arrayBuffer().then(ab=>done(new Blob([mp4FixDuration(new Uint8Array(ab))],{type:mType}))).catch(()=>done(blob0));else done(blob0);
   };
   playRecMR.start(500);
