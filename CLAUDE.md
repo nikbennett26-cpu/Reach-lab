@@ -7,4 +7,4 @@
 - Android: bump `versionCode`/`versionName` in `android/app/build.gradle`. Release signing uses the owner's keystore (`android/keystore.properties`, not committed).
 - Brew Lab → buff: `stainModel()` (29-brew-chemistry.js) is the single source for stain/ghost/hold; the buff reads per-ink stats stamped into the wall's buff map (`stampBuffMap`/`buffMapAt` in 12-buff-model.js). If you add a stat, store it in the map too.
 
-- iPad: `ipad.html` (and `docs/app/ipad.html`) is a separate build on the older 7.99.188 engine plus the REF presets/brush strokes. Do not overwrite it with the phone build; change it only when Nik asks.
+- iPad: `ipad.html` (and `docs/app/ipad.html`) is a separate build on the older 7.99.188 engine plus the REF presets/brush strokes. Nik wants the iPad to get every new feature and fix: after any change to the phone app, apply the same change to the iPad source (keep its older engine) and rebuild `ipad.html` and `docs/app/ipad.html`. Never overwrite it with the phone build.
