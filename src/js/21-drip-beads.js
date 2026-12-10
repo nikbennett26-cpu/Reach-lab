@@ -1,8 +1,24 @@
 /* ---------- LIVE 3D LIQUID DRIP BEADS (plump moving teardrop meniscus + tilt specular glint) ---------- */
 function drawLiveDrips(x){
  if(!drips.length)return;
- const P=dpr,tx=clamp((tilt&&tilt.x)||0,-1,1),ty=clamp((tilt&&tilt.y)||0,-1,1);
+ const P=dpr,now=performance.now(),tx=clamp((tilt&&tilt.x)||0,-1,1),ty=clamp((tilt&&tilt.y)||0,-1,1);
+ let _nMov=0;for(const _d of drips)if(_d.lvis&&!_d.dead&&!_d.soft&&!_d.et&&!_d.wash&&_d.vol>0&&_d.lre)_nMov++;
  x.save();x.setTransform(P,0,0,P,0,0);
+ if(_nMov>14){/* REACHLAB FAST RUN DRAW: with many runs falling, draw each run's body as one filled path grouped by colour (one fill per colour) and drop the per-run shadow/rim/glint. This is what keeps the frame rate up while a tag drips - the fancy per-bead shading returns once only a few runs are left. */
+  const _G=new Map(),_grp=(col,al,mul)=>{const k=col+'|'+(mul?1:0)+'|'+al.toFixed(2);let g=_G.get(k);if(!g){g={col,al,mul,pa:new Path2D()};_G.set(k,g)}return g.pa};
+  for(const d of drips){
+   if(d.t0&&now<d.t0&&!d.soft&&!d.wash&&!d.et&&d.tc){const col=d.col;if(typeof col!=='string'||col[0]!=='#')continue;const p=clamp((now-d.tc)/Math.max(1,d.t0-d.tc)),r=Math.max(.8,(d.r||1)*(.45+.75*p)),[gx,gy]=runDir(d),cx=d.x+gx*r*.5*p,cy=d.y+gy*r*.5*p,pa=_grp(col,d.ink?Math.min(1,d.ink.opacity+.04):1,false);pa.moveTo(cx+r,cy);pa.ellipse(cx,cy,r,r*(1+.35*p),Math.atan2(gy,gx)-Math.PI/2,0,TAU);continue}
+   if(!d.lvis||d.dead||d.soft||d.et||d.wash||d.vol<=0||!d.lre)continue;
+   const col=d.lcol||d.col;if(typeof col!=='string'||col[0]!=='#')continue;
+   const vr=clamp(d.vol/(d.v0||1)),hd=d.thick?1.22:1.12,rb=Math.max(1.05,d.lre*(.95+.28*(1-vr))*hd);d.lrb=rb;
+   const [gx,gy]=runDir(d),an=Math.atan2(gy,gx),bx=d.lx+gx*rb*.34,by=d.ly+gy*rb*.34,nx=-gy,ny=gx;
+   const pa=_grp(col,d.ink?Math.min(1,d.ink.opacity+.04):1,!!(d.ink&&d.ink.comp==='multiply'));
+   const tw=Math.max(.45,Math.min(rb*.92,d.lre)),bx0=d.lx-gx*rb*2.4,by0=d.ly-gy*rb*2.4;
+   pa.moveTo(bx0+nx*tw,by0+ny*tw);pa.quadraticCurveTo(d.lx-gx*rb*.9+nx*tw*1.02,d.ly-gy*rb*.9+ny*tw*1.02,bx+nx*rb*.96,by+ny*rb*.96);pa.lineTo(bx-nx*rb*.96,by-ny*rb*.96);pa.quadraticCurveTo(d.lx-gx*rb*.9-nx*tw*1.02,d.ly-gy*rb*.9-ny*tw*1.02,bx0-nx*tw,by0-ny*tw);pa.closePath();
+   pa.moveTo(bx+rb,by);pa.ellipse(bx,by,rb,rb*1.2,an-Math.PI/2,0,TAU);
+  }
+  for(const g of _G.values()){x.globalCompositeOperation=g.mul?'multiply':'source-over';x.globalAlpha=g.al;x.fillStyle=g.col;x.fill(g.pa)}
+  x.globalAlpha=1;x.globalCompositeOperation='source-over';x.restore();return}
  /* a run that hasn't let go yet: the bead swells on the letter's lower edge until it's heavy enough to fall */
  {const now=performance.now();for(const d of drips){if(!d.t0||now>=d.t0||d.soft||d.wash||d.et||!d.tc)continue;const col=d.col;if(typeof col!=='string'||col[0]!=='#')continue;
   const p=clamp((now-d.tc)/Math.max(1,d.t0-d.tc)),r=Math.max(.8,(d.r||1)*(.45+.75*p)),[gx,gy]=runDir(d),cx=d.x+gx*r*.5*p,cy=d.y+gy*r*.5*p;

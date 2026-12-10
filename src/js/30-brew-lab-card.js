@@ -48,8 +48,8 @@ const inc=(t,a,b)=>{const c0=t*a,c1=t*b;return c1>=1?1:Math.max(0,(c1-c0)/(1-c0)
 function runShifts(now){for(let i=shifts.length-1;i>=0;i--){const p=shifts[i],pr=sm(clamp((now-p.t0)/p.T)),d=pr-p.done;if(d<.012&&pr<1)continue;
  const bx=baked.x;bx.save();bx.globalAlpha=inc(.97,p.done,pr);bx.drawImage(p.lay,p.x,p.y,p.w,p.h);bx.globalAlpha=inc(.6,p.done,pr);bx.drawImage(p.ed,p.x,p.y,p.w,p.h);bx.restore();p.done=pr;dirty=true;if(pr>=1)shifts.splice(i,1)}}
 /* PEN SHELF: grouped by what kind of tool it is (that's how you'd reach for one), then by brand and size */
-const PTYPES=[['marker','Markers'],['squeeze','Squeezers'],['mop','Mops & daubers'],['stick','Paint sticks']];let typeF='all';
-function ptype(p){const k=penKind(p);if(k==='stick')return'stick';if(k==='mop')return'mop';if(k==='squeeze'||k==='needle')return'squeeze';return'marker'}
+const PTYPES=[['preset','Presets'],['marker','Markers'],['squeeze','Squeezers'],['mop','Mops & daubers'],['stick','Paint sticks']];let typeF='all';
+function ptype(p){if(p&&p.brand==='REF')return'preset';const k=penKind(p);if(k==='stick')return'stick';if(k==='mop')return'mop';if(k==='squeeze'||k==='needle')return'squeeze';return'marker'}
 function renderTypes(){$('#ptypes').innerHTML=[['all','All types'],...PTYPES].filter(([k])=>k==='all'||PENS.some(p=>ptype(p)===k)).map(([k,n])=>`<button class="t solo bf" data-pt="${k}" aria-pressed="${k===typeF}">${n}</button>`).join('')}
 function renderRack(){const card=p=>`<button class="pen${penLocked(p)?' locked':''}" data-id="${p.id}" aria-pressed="${p===pen}">${penLocked(p)?'<em class="lockb" aria-label="Locked">🔒</em>':''}${penSVG(p)}<b>${p.brand} ${penNm(p).replace(/^Empty\s+/i,'').replace(/^./,c=>c.toUpperCase())}</b><span>${p.w} mm ${p.tip} · ${(p.inkLabel||INK[p.ink].label).replace(/ \(.*\)/,'')}</span>${p.metal?'<i class="gh own">Metal tip</i>':''}${(()=>{const g=ghostTag(p),d=drippyTag(p);return(g||d)?`<span class="tags">${d}${g}</span>`:''})()}</button>`;
  const list=PENS.filter(p=>(brandF==='All'||p.brand===brandF)&&(typeF==='all'||ptype(p)===typeF)).sort((a,b)=>a.brand.localeCompare(b.brand)||a.w-b.w);
@@ -193,7 +193,7 @@ function fsGapSoon(){fsGapFill();setTimeout(fsGapFill,250);setTimeout(fsGapFill,
 $('#fsBtn').addEventListener('click',()=>{closeSheets();fsOn(true)});$('#fsTop').addEventListener('click',()=>fsOn(true));const fsToolsOff=()=>{document.body.classList.remove('fs-tools');$('#fsExit').setAttribute('aria-label','Tools');const b=$('#fsTools');clearTimeout(b._t);b.dataset.arm='';b.classList.remove('arm');document.body.style.removeProperty('--fstB')};
 /* full screen keeps one tool: a quick wipe. First tap arms it, a second tap within 2.5 s wipes (wiping can't be undone) */
 $('#fsTools').addEventListener('click',e=>{e.stopPropagation();$('#wipeT').click()});/* one tap wipes, same as the Wipe tab (Undo brings it back) */
-$('#fsExit').addEventListener('click',()=>{const b=document.body;if(!b.classList.contains('fs-tools')){b.classList.add('fs-tools');$('#fsExit').setAttribute('aria-label','Leave full screen');return}fsToolsOff();fsOn(false)});/* first tap opens the tools (the dot becomes the leave button), the next leaves full screen */
+$('#fsExit').addEventListener('click',()=>{fsToolsOff();fsOn(false)});$('#fsExit').setAttribute('aria-label','Leave full screen');/* first tap opens the tools (the dot becomes the leave button), the next leaves full screen */
 cv.addEventListener('pointerdown',()=>{if(document.body.classList.contains('fs-tools'))fsToolsOff()},true);
 document.addEventListener('fullscreenchange',()=>{layFs=performance.now()+2500;layKeep=!!document.fullscreenElement;layout();setTimeout(()=>{try{layout()}catch(_){}},900);fsGapSoon();if(!document.fullscreenElement&&document.body.classList.contains('fs')){document.body.classList.remove('fs');fsToolsOff();fsLedge();}});
 $('#dryNow').addEventListener('click',()=>{closeSheets();dryNow()});
@@ -374,6 +374,7 @@ let etchAgeA=0;function ageApply(v){const a=v/100;if(etchAgeA!==a){etchAgeA=a;et
 let ageT=0,ageV2=0;function ageQueue(v){ageV2=v;if(ageT)return;ageT=setTimeout(()=>{ageT=0;ageApply(ageV2)},110)}
 $('#ageR').addEventListener('input',e=>ageQueue(+e.target.value));$('#ageR').addEventListener('change',e=>{clearTimeout(ageT);ageT=0;ageApply(+e.target.value)});
 {const lb=$('#ledgeBtn');const sync=()=>{lb.textContent=ledgeOn?'Ledge: on':'Ledge: off';lb.setAttribute('aria-pressed',ledgeOn)};sync();lb.addEventListener('click',()=>{ledgeOn=!ledgeOn;ledP={};try{localStorage.setItem('rlLedge',ledgeOn?'1':'0')}catch(e){}sync();refreshLedge()})}
+{const sb=$('#seamsBtn');if(sb){const syncS=()=>{sb.textContent=SEAMS?'Seams: on':'Seams: off';sb.setAttribute('aria-pressed',SEAMS)};syncS();sb.addEventListener('click',()=>{SEAMS=!SEAMS;try{localStorage.setItem('rlSeams',SEAMS?'1':'0')}catch(e){}syncS();dirty=true})}}
 $('#upright').addEventListener('click',e=>{upright=!upright;e.currentTarget.textContent=upright?'Drips: on':'Flat: no drips';e.currentTarget.setAttribute('aria-pressed',upright);showHint()});
 $('#vs').addEventListener('input',e=>{pen.vs=+e.target.value;$('#vsV').textContent=['Trickle','Low','Medium','High','Flood'][pen.vs-1];audio();clack();showHint()});
 
@@ -394,7 +395,7 @@ $('#wetBtn').addEventListener('click',()=>{const on=!wetSet.has(cur.id);
  if(on){spreadFromWall();wetReact()}else{wetQ.length=0;toast('Dry — the water’s gone, runs stop')}});
 $('#prevS').addEventListener('click',()=>step(-1));$('#nextS').addEventListener('click',()=>step(1));
 $('#sName').addEventListener('click',()=>openSheet('surfSheet'));
-$('#penBtn').addEventListener('click',()=>openSheet('penSheet'));
+$('#penBtn').addEventListener('click',()=>openSheet('penSheet'));{const fp=$('#fsPen');if(fp)fp.addEventListener('click',()=>openSheet('penSheet'))}{const fd=$('#fsDry');if(fd)fd.addEventListener('click',()=>$('#dryBtn').click())}
 $('#infoBtn').addEventListener('click',()=>{renderReact();openSheet('infoSheet')});
 $('#mixOpen').addEventListener('click',e=>{e.stopPropagation();openMix()});
 $('#brewBtn').addEventListener('click',()=>{openMix()});

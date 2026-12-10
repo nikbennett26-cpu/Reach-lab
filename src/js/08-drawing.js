@@ -34,7 +34,7 @@ const _ccK={k:'',v:''};const curCol=()=>{if(!(pen.dirtAmt>.05))return color;cons
    Pressing it flat (mush) and fraying wear the shape too. One function so every place that draws the nib agrees. */
 function chWear(){return pen.metal?0:clamp(Math.max(pen.round||0,(pen.mush||0)*.85,(pen.fray||0)*.5))}
 function chiselWT(sc){const fr=pen.metal?0:pen.fray||0,wv=chWear(),w0=pen.w*MM,t0=pen.th*MM,
- w=w0*(1+fr*.15)*(1-.22*wv)*sc*(1-leanNow*.28),t=(t0*(1+fr*.5)+Math.max(0,w0-t0)*.45*wv)*Math.max(.35,sc)*(1-leanNow*.6);return {w,t,rr:Math.min(t,w)/2*clamp(wv*1.6)}}
+ w=w0*(1+fr*.15)*(1-.22*wv)*sc*(1-leanNow*.28),t=(t0*(1+fr*.5)+Math.max(0,w0-t0)*.45*wv)*Math.max(.35,sc)*(1-leanNow*.6);return {w,t,rr:Math.min(t,w)/2*Math.max(pen.metal?0:.85,clamp(wv*1.6))}}
 function chiselSweep(x,y){if(!stroke)return;const ctx=tipCtx||stk.x,a=angle*Math.PI/180,{w,t,rr}=chiselWT(curScale),hw=w/2,ht=t/2,c=Math.cos(a),n=Math.sin(a),P=stroke.cs;
  stroke.cs={x,y,hw,ht,rr,c,n};if(!P)return;const dd=Math.hypot(x-P.x,y-P.y);if(dd<.05||dd>Math.max(w,t)*2.2)return;
  const pts=[];for(const Q of [P,stroke.cs]){const r=Math.min(Q.rr||0,Q.hw,Q.ht);for(const[u,v]of[[-1,-1],[1,-1],[1,1],[-1,1]]){if(r<.3){pts.push([Q.x+Q.c*u*Q.hw-Q.n*v*Q.ht,Q.y+Q.n*u*Q.hw+Q.c*v*Q.ht]);continue}const cu=u*(Q.hw-r),cv=v*(Q.ht-r);for(const f of [0,.5,1]){const ang=f*Math.PI/2,du=u*r*Math.cos(ang),dv=v*r*Math.sin(ang),U=cu+du,V=cv+dv;pts.push([Q.x+Q.c*U-Q.n*V,Q.y+Q.n*U+Q.c*V])}}}
@@ -111,6 +111,7 @@ window.__rlRattle=rattleOn;
 const SHK_SLICES=[[0,.55],[.565,.86],[.865,1.19],[1.195,1.49],[1.495,1.82],[1.82,2.34],[2.345,2.62]];
 let SHK_BUF=null,SHK_LOADING=false,SHK_LAST=-1;
 function shkLoad(){if(SHK_BUF||SHK_LOADING||!AC)return;SHK_LOADING=true;try{const bin=atob(SHK_B64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);const pr=AC.decodeAudioData(u.buffer,b=>{SHK_BUF=b},()=>{SHK_LOADING=false});if(pr&&pr.catch)pr.catch(()=>{})}catch(_){SHK_LOADING=false}}
+/* the Mixed bar runs from the lowest usable mix: 0% on the bar is a 70% mix inside the engine (anything lower made rubbish strokes); the correction pen is left as it was */function mixE(p){p=p||pen;const m=p.mix==null?1:p.mix;return p.ink==='fluid'?m:.7+.3*m}
 function rattle(){if(!AC||muted)return;shkLoad();const mix=clamp(pen&&pen.mix!=null?pen.mix:1,0,1),emp=clamp(1-(pen&&pen.life!=null?pen.life:1),0,1);
  if(!SHK_BUF){rattleOn(AC,AC.currentTime,mix,emp);return}
  let k;do{k=Math.floor(Math.random()*SHK_SLICES.length)}while(k===SHK_LAST&&SHK_SLICES.length>1);SHK_LAST=k;

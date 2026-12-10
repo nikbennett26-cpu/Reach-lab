@@ -5,5 +5,5 @@ function inkPat(s,col,q){const qk=Math.round(clamp(q)*20)/20,key=col+'|'+qk;if(s
  for(let k=0;k<s.h.length;k++){const a=clamp((s.h[k]-lo)/.14);im.data[k*4]=rgb[0];im.data[k*4+1]=rgb[1];im.data[k*4+2]=rgb[2];im.data[k*4+3]=255*a*a*(3-2*a)}
  x.putImageData(im,0,0);const p=stk.x.createPattern(c,'repeat');p.setTransform(IP_MAT);return s.pats[key]=p}
 function isOpaqueInk(ink){return ink===INK.oil||ink===INK.alcpaint||ink===INK.water||ink===INK.fluid||ink===INK.solid}
-function inkAlpha(ink,s){if(isOpaqueInk(ink)){let cv=1;try{cv=Math.min(1,.3+.8*inkProfile().cover)}catch(_){}/* Cover rating: a lean paint (low pigment load) lets the wall show through */return ((!s.wet||pen.ruff)?1:ink.wthin)*cv}if(ink.gloss)return (s.absorb>.3||lum(s.mean)>.6?.97:.8)*(s.wet&&!pen.ruff?ink.wthin:1);return ink.opacity*(s.wet&&!pen.ruff?ink.wthin:1)*(ink.comp!=='multiply'&&!ink.chrome&&lum(s.mean)<.3?.88:1)}
+function inkAlpha(ink,s){if(isOpaqueInk(ink)){let cv=1;try{cv=Math.min(1,.3+.8*inkProfile().cover)}catch(_){}/* Cover rating: a lean paint (low pigment load) lets the wall show through */return ((!s.wet||pen.ruff)?1:ink.wthin)*cv}if(ink.gloss)return (s.absorb>.3||lum(s.mean)>.6?.97:.8)*(s.wet&&!pen.ruff?ink.wthin:1);return ink.opacity*(s.wet&&!pen.ruff?ink.wthin:1)*(ink.comp!=='multiply'&&!ink.chrome&&lum(s.mean)<.3&&pen.brand!=='REF'?.88:1)}
 
