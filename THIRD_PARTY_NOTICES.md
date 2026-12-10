@@ -1,6 +1,6 @@
 # Third-party notices
 
-Reach Lab bundles these fonts (embedded in `index.html`, no network requests):
+Handstyle Studio bundles these fonts (embedded in `index.html`, no network requests):
 
 | Font | Designer / foundry | Licence |
 |---|---|---|

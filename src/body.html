@@ -1,9 +1,9 @@
 </style>
 </head>
 <body>
-<div id="rotNote" hidden role="alert"><div><svg viewBox="0 0 64 64" width="64" height="64" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="18" width="48" height="30" rx="4"/><circle cx="52" cy="33" r="1.5" fill="#fff"/><path d="M26 10c4-4 12-4 16 0M40 6l2 4-4 2"/></svg><b>Turn your iPad sideways</b><span>Reach Lab only works in landscape.</span></div></div>
-<div id="intro" role="dialog" aria-label="Reach Lab"><div class="in">
- <img id="introPen" alt="Reach Lab marker" src="@@DATAURI:image/jpeg:intro-pen.jpg@@">
+<div id="rotNote" hidden role="alert"><div><svg viewBox="0 0 64 64" width="64" height="64" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="18" width="48" height="30" rx="4"/><circle cx="52" cy="33" r="1.5" fill="#fff"/><path d="M26 10c4-4 12-4 16 0M40 6l2 4-4 2"/></svg><b>Turn your iPad sideways</b><span>Handstyle Studio only works in landscape.</span></div></div>
+<div id="intro" role="dialog" aria-label="Handstyle Studio"><div class="in">
+ <img id="introPen" alt="Handstyle Studio marker" src="@@DATAURI:image/jpeg:intro-pen.jpg@@">
  
  <p class="tg">Practise your handstyle with ink that drips, pools and dries like the real thing.</p>
  <ol class="steps"><li><b>Pick a pen and ink.</b> Choose a pen, then fill it with black or white ink.</li><li><b>Squeeze and write.</b> Watch the bar. Green is safe. Red means it will drip.</li><li><b>Wet, tilt and buff.</b> Wipe it and go again. Unlock the Brew Lab and every pen when you want more.</li></ol>
@@ -44,7 +44,7 @@
  <div id="playHud" role="region" aria-label="Playback"><i class="pdot"></i><span id="playLbl">Replaying</span><button id="playVidBtn" type="button" hidden>Rec video</button><button id="playStop" type="button">Stop</button></div>
  <div id="gRing" hidden></div><div id="guide" hidden role="dialog" aria-live="polite"><b id="gT"></b><span id="gB"></span><div class="gr"><span class="gn" id="gN"></span><span><button class="gs" id="gSkip" type="button">Skip guide</button><button id="gNext" type="button">Next</button></span></div></div>
 <div id="toast" role="status"></div>
- <noscript><div style="position:fixed;inset:0;z-index:99;display:flex;align-items:center;justify-content:center;padding:24px;background:#0b0b0b;color:#eee;font:16px/1.5 -apple-system,Helvetica,Arial,sans-serif;text-align:center"><div style="max-width:440px"><h1 style="font:700 30px/1.1 -apple-system,Helvetica,Arial,sans-serif;margin:0 0 12px;letter-spacing:.02em">REACH LAB <span style="opacity:.6">by RSM</span></h1><p>This preview can’t run apps — it has JavaScript switched off.</p><p><b>On a Mac:</b> double-click the file, or right-click → Open With → Safari or Chrome.</p><p><b>On iPhone / iPad:</b> the Files preview can’t run it. Open the Reach Lab link in Claude, or open this file from a browser.</p></div></div></noscript>
+ <noscript><div style="position:fixed;inset:0;z-index:99;display:flex;align-items:center;justify-content:center;padding:24px;background:#0b0b0b;color:#eee;font:16px/1.5 -apple-system,Helvetica,Arial,sans-serif;text-align:center"><div style="max-width:440px"><h1 style="font:700 30px/1.1 -apple-system,Helvetica,Arial,sans-serif;margin:0 0 12px;letter-spacing:.02em">HANDSTYLE STUDIO <span style="opacity:.6">by RSM</span></h1><p>This preview can’t run apps — it has JavaScript switched off.</p><p><b>On a Mac:</b> double-click the file, or right-click → Open With → Safari or Chrome.</p><p><b>On iPhone / iPad:</b> the Files preview can’t run it. Open the Handstyle Studio link in Claude, or open this file from a browser.</p></div></div></noscript>
 <div id="scrim"></div>
 
  <section class="sheet" id="mixSheet" aria-label="Brew Lab"><div class="grab"></div>
@@ -67,8 +67,8 @@
   <div id="mxMine"></div>
   <div class="mxbar"><div class="mxtip" id="mxTip" hidden></div><span id="mxDot" aria-hidden="true"></span><div class="mxbtns"><button class="btn" id="mxCancel">Cancel</button><button class="btn pri" id="mxBottle">Bottle it</button></div></div>
  </section>
- <section class="sheet" id="paySheet" aria-label="Unlock ReachLab"><div class="grab"></div>
-  <h2>Unlock ReachLab</h2>
+ <section class="sheet" id="paySheet" aria-label="Unlock Handstyle Studio"><div class="grab"></div>
+  <h2>Unlock Handstyle Studio</h2>
   <p class="small" id="payWhy"></p>
   <ul class="paylist"><li>Every pen and size</li><li>Brew Lab: mix any colour and ink</li><li>New surfaces as they are added</li></ul>
   <p class="small">One payment. No subscription. Yours for good.</p>
@@ -114,7 +114,7 @@
   <span class="lbl sg">App &amp; help</span><div class="row"><button class="btn" id="fsBtn">Full screen</button><button class="btn" id="snd" aria-pressed="true">Sound on</button><button class="btn" id="musBtn" aria-pressed="true">Music: on</button><button class="btn" id="coachBtn">Quick start</button><button class="btn" id="getAppBtn">Get the app</button><button class="btn" id="dlApp" hidden>Download app (HTML)</button></div>
   <div id="tipsBox"><div class="row" style="justify-content:space-between;align-items:center"><span class="lbl">Tips <span style="opacity:.6;text-transform:none">· red dot = new</span></span><button class="btn" id="tipsClear">Clear</button></div><ol id="tipsList" class="small" style="margin:0 0 12px;padding-left:20px;max-height:180px;overflow:auto;line-height:1.45"><li style="opacity:.6">Tips from your drawing show up here.</li></ol></div>
   <div class="small" style="width:100%;text-align:center;opacity:.5;margin-top:4px">Fonts: Barlow, Barlow Condensed, Archivo Black and Poppins, used under the SIL Open Font License 1.1.</div>
-  <div class="small" id="buildTag" style="width:100%;text-align:center;opacity:.6;margin-top:6px">Reach Lab by RSM · version @@VERSION@@</div>
+  <div class="small" id="buildTag" style="width:100%;text-align:center;opacity:.6;margin-top:6px">Handstyle Studio · version @@VERSION@@</div>
   <p class="small">Built on published fluid physics (thin-film flow, contact-line pinning, capillary and gravity spreading, drying), worked in real units and checked against real drip footage. Pens are modelled on real ones. Dry times are sped up, and surface values are estimates, not lab measurements.</p>
  </section>
 
@@ -131,15 +131,15 @@
  <div class="shv" id="vidView" hidden><div class="shc"><video id="vidPrev" controls playsinline loop style="max-width:100%;max-height:66dvh;border-radius:10px;background:#000"></video><p id="vidNote">Replay video ready — share with friends or save to phone storage.</p><div class="row" style="justify-content:center"><button class="btn pri" id="vidShareBtn">Share video</button><button class="btn" id="vidSaveBtn">Save to phone</button><button class="btn" id="vidClose">Done</button></div></div></div>
  <div id="cal" hidden style="position:fixed;inset:0;z-index:60;background:rgba(10,10,12,.88);touch-action:none"><div id="calTxt" style="position:absolute;left:0;right:0;top:18%;text-align:center;color:#eee;font:600 17px/1.4 Barlow,system-ui,sans-serif;padding:0 24px"></div><div id="calDot" style="position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;border:2px solid #ff3d1f;pointer-events:none"><div style="position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px;border-radius:50%;background:#ff3d1f"></div></div><button class="btn" id="calReset" style="position:absolute;left:50%;bottom:8%;transform:translateX(-50%)">Reset to none</button></div>
  <div class="coach" id="getApp" hidden role="dialog" aria-labelledby="gaT"><div class="card">
-  <div style="display:flex;gap:14px;align-items:center;margin:0 0 12px"><img src="@@DATAURI:image/png:get-app-icon.png@@" width="56" height="56" alt="Reach Lab" style="display:block;border-radius:16px"><div><h2 id="gaT" style="margin:0">Get the app</h2><div class="small" style="margin-top:4px">Full screen, no browser bars, your icon on the Home Screen.</div></div></div>
-  <div id="gaInstall" hidden><p style="margin:0 0 14px">Install Reach Lab on this device and it opens like any other app.</p></div>
-  <ol id="gaIOS" hidden><li>Tap <b>Share</b> <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><path d="M12 3v12M8 7l4-4 4 4M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7"/></svg> in the browser bar.</li><li>Scroll and tap <b>Add to Home Screen</b>.</li><li>Tap <b>Add</b>. Reach Lab is now on your Home Screen.</li></ol>
+  <div style="display:flex;gap:14px;align-items:center;margin:0 0 12px"><img src="@@DATAURI:image/png:get-app-icon.png@@" width="56" height="56" alt="Handstyle Studio" style="display:block;border-radius:16px"><div><h2 id="gaT" style="margin:0">Get the app</h2><div class="small" style="margin-top:4px">Full screen, no browser bars, your icon on the Home Screen.</div></div></div>
+  <div id="gaInstall" hidden><p style="margin:0 0 14px">Install Handstyle Studio on this device and it opens like any other app.</p></div>
+  <ol id="gaIOS" hidden><li>Tap <b>Share</b> <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><path d="M12 3v12M8 7l4-4 4 4M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7"/></svg> in the browser bar.</li><li>Scroll and tap <b>Add to Home Screen</b>.</li><li>Tap <b>Add</b>. Handstyle Studio is now on your Home Screen.</li></ol>
   <ol id="gaOther" hidden><li>Open the browser menu <b>⋮</b>.</li><li>Tap <b>Install app</b> or <b>Add to Home screen</b>.</li></ol>
   <div id="gaClaude" hidden><p style="margin:0 0 10px">To put it on a Home Screen, open the public link in Safari or Chrome, then add it from there. Send the same link to your friends.</p><p class="small" style="margin:0 0 12px;word-break:break-all"><a id="gaLink" target="_blank" rel="noopener" style="color:#ddd"></a></p></div>
   <div class="row" style="justify-content:flex-end;gap:8px;flex-wrap:wrap"><button class="btn" id="gaLater">Not now</button><button class="btn" id="gaCopy" hidden>Copy link</button><button class="btn" id="gaDl" hidden>Download file</button><button class="btn pri" id="gaGo" hidden>Install</button><button class="btn pri" id="gaOk" hidden>Done</button></div>
  </div></div>
  <div class="coach" id="coach" hidden><div class="card">
-  <h2>How Reach Lab works</h2>
+  <h2>How Handstyle Studio works</h2>
   <ol>
    <li><b>Make your ink.</b> Open <b>Brew</b>. Pick a base, add a colour, add extras. Fill a pen with it.</li>
    <li><b>Some mixes fail.</b> Oil in water or tar with no thinner will split, spit or clog the nib. Like real life.</li>

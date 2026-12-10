@@ -1,8 +1,8 @@
 /* ---------- "Get the app" pop-up: install / Add to Home Screen / download ---------- */
-const PUBLIC_URL='https://raw.githack.com/nikbennett26-cpu/reach-lab/main/index.html';/* a fresh stamp on every link so a phone browser never reopens an old saved copy */const liveURL=()=>PUBLIC_URL+'?v='+Date.now().toString(36);
-const onWeb=/githack\.com$|github\.io$/.test(location.hostname);
+const PUBLIC_URL='https://handstylestudio.com/app/';/* a fresh stamp on every link so a phone browser never reopens an old saved copy */const liveURL=()=>PUBLIC_URL+'?v='+Date.now().toString(36);
+const onWeb=/githack\.com$|github\.io$|(^|\.)handstylestudio\.com$/.test(location.hostname);
 if(onWeb){const l=document.createElement('link');l.rel='manifest';l.href='manifest.webmanifest';document.head.appendChild(l)}
-let bip=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();bip=e});addEventListener('appinstalled',()=>{bip=null;$('#getApp').hidden=true;toast('Reach Lab installed')});
+let bip=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();bip=e});addEventListener('appinstalled',()=>{bip=null;$('#getApp').hidden=true;toast('Handstyle Studio installed')});
 const isStandalone=()=>{try{return navigator.standalone||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches}catch(_){return false}};
 const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const inClaude=!onWeb&&!!(window.claude||/claude|anthropic/.test(location.hostname));

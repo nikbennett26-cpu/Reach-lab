@@ -4,12 +4,12 @@ function loadImg(src){return new Promise(r=>{const i=new Image();i.onload=()=>r(
 async function captioned(srcs,cap){const ims=(await Promise.all(srcs.map(loadImg))).filter(Boolean);if(!ims.length)return null;const h=Math.max(...ims.map(i=>i.height)),gap=ims.length>1?Math.round(h*.02):0,w=ims.reduce((a,i)=>a+i.width*(h/i.height),0)+gap*(ims.length-1);
  const c=document.createElement('canvas');c.width=Math.round(w);c.height=h;const x=c.getContext('2d');x.fillStyle='#0b0b0b';x.fillRect(0,0,c.width,h);let px0=0;for(const i of ims){const iw=i.width*(h/i.height);x.drawImage(i,px0,0,iw,h);px0+=iw+gap}
  const fs=Math.max(14,Math.round(h*.026)),g=x.createLinearGradient(0,h-fs*4,0,h);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.72)');x.fillStyle=g;x.fillRect(0,h-fs*4,c.width,fs*4);
- x.font=`700 ${fs}px 'Barlow Condensed',sans-serif`;x.fillStyle='#f2efe8';x.textBaseline='bottom';x.fillText('REACH LAB BY RSM',fs*.8,h-fs*1.75);x.font=`500 ${Math.round(fs*.78)}px Barlow,sans-serif`;x.fillStyle='rgba(242,239,232,.82)';x.fillText(cap,fs*.8,h-fs*.6);
+ x.font=`700 ${fs}px 'Barlow Condensed',sans-serif`;x.fillStyle='#f2efe8';x.textBaseline='bottom';x.fillText('HANDSTYLE STUDIO',fs*.8,h-fs*1.75);x.font=`500 ${Math.round(fs*.78)}px Barlow,sans-serif`;x.fillStyle='rgba(242,239,232,.82)';x.fillText(cap,fs*.8,h-fs*.6);
  return c.toDataURL('image/jpeg',.9)}
 async function shareImg(url,name){try{const blob=await (await fetch(url)).blob(),file=new File([blob],name,{type:'image/jpeg'});
-  if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Reach Lab by RSM'});return}}catch(e){if(e&&e.name==='AbortError')return}
+  if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Handstyle Studio'});return}}catch(e){if(e&&e.name==='AbortError')return}
  shareFile={url,name};const v=$('#shareView');$('#shareImg').src=url;$('#shareDl').hidden=false;v.hidden=false}
-async function shareWall(){const cap=`${cur.name} · ${fmtT(new Date().toISOString())}`;const u=await captioned([bookSnap(true)],cap);if(u)shareImg(u,'reach-lab-wall.jpg')}
+async function shareWall(){const cap=`${cur.name} · ${fmtT(new Date().toISOString())}`;const u=await captioned([bookSnap(true)],cap);if(u)shareImg(u,'handstyle-studio-wall.jpg')}
 
 
 /* fast-forward every drying process on the wall */

@@ -198,8 +198,8 @@ cv.addEventListener('pointerdown',()=>{if(document.body.classList.contains('fs-t
 document.addEventListener('fullscreenchange',()=>{layFs=performance.now()+2500;layKeep=!!document.fullscreenElement;layout();setTimeout(()=>{try{layout()}catch(_){}},900);fsGapSoon();if(!document.fullscreenElement&&document.body.classList.contains('fs')){document.body.classList.remove('fs');fsToolsOff();fsLedge();}});
 $('#dryNow').addEventListener('click',()=>{closeSheets();dryNow()});
 (async()=>{for(let i=0;i<40&&dlNS===null;i++)await new Promise(r=>setTimeout(r,250));if(dlNS&&!document.documentElement.classList.contains('inapp')&&!(typeof isStandalone==='function'&&isStandalone()))$('#dlApp').hidden=false})();
-$('#dlApp').addEventListener('click',async()=>{if(!dlNS)return;let html=null;try{const r=await fetch(location.href,{cache:'no-store'});const t=await r.text();if(/^\s*<!DOCTYPE html>/i.test(t)&&t.includes('Reach Lab'))html=t}catch(_){}
- if(!html){toast('Couldn’t read the app file here');return}try{await dlNS.save({filename:'reach-lab.html',data:new Blob([html],{type:'text/html'})});toast('App saved — open the file in a browser to use it offline')}catch(e){if(e&&e.code!=='declined')toast('Saving isn’t available here')}});
+$('#dlApp').addEventListener('click',async()=>{if(!dlNS)return;let html=null;try{const r=await fetch(location.href,{cache:'no-store'});const t=await r.text();if(/^\s*<!DOCTYPE html>/i.test(t)&&t.includes('Handstyle Studio'))html=t}catch(_){}
+ if(!html){toast('Couldn’t read the app file here');return}try{await dlNS.save({filename:'handstyle-studio.html',data:new Blob([html],{type:'text/html'})});toast('App saved — open the file in a browser to use it offline')}catch(e){if(e&&e.code!=='declined')toast('Saving isn’t available here')}});
 $('#wallShare').addEventListener('click',()=>{closeSheets();shareWall()});
 $('#shareClose').addEventListener('click',()=>{$('#shareView').hidden=true});
 function blobToB64(blob){
@@ -224,13 +224,13 @@ function bindTap(el,fn){
  el.addEventListener('click',run,true);
  el.addEventListener('touchend',run,{passive:false,capture:true});
 }
-/* native Android save/share: stream the blob over in chunks; native writes to Gallery (Movies|Pictures/ReachLab) or opens the share sheet */
+/* native Android save/share: stream the blob over in chunks; native writes to Gallery (Movies|Pictures/HandstyleStudio) or opens the share sheet */
 let rlSaving=false;
 async function nativeSave(blob,filename,mime,wantShare){
  if(rlSaving){toast('Still saving the last file…');return false}
  const B=window.AndroidBridge,CH=768*1024;
  const m=String(mime||'').split(';')[0].trim().toLowerCase()||(/\.mp4$/i.test(filename)?'video/mp4':/\.webm$/i.test(filename)?'video/webm':/\.jpe?g$/i.test(filename)?'image/jpeg':'application/octet-stream');
- const n=String(filename||'reachlab-file').replace(/[\\/:*?"<>|]/g,'_');
+ const n=String(filename||'handstyle-studio-file').replace(/[\\/:*?"<>|]/g,'_');
  rlSaving=true;
  try{
   toast(wantShare?'Preparing to share…':'Saving to phone…');
@@ -258,7 +258,7 @@ async function saveOrShareBlob(blob,filename,wantShare){
    return await nativeSave(blob,filename,mime,!!wantShare);
   }
   if(/[?&]app=android/.test(location.search)){
-   toast('Update the ReachLab app to save videos — this build has no save bridge');
+   toast('Update the Handstyle Studio app to save videos — this build has no save bridge');
    return false;
   }
   if(dlNS&&!wantShare){
@@ -269,7 +269,7 @@ async function saveOrShareBlob(blob,filename,wantShare){
   if(wantShare&&navigator.share){
    const file=new File([blob],filename,{type:mime});
    if(!navigator.canShare||navigator.canShare({files:[file]})){
-    await navigator.share({files:[file],title:'Reach Lab'});
+    await navigator.share({files:[file],title:'Handstyle Studio'});
     return true;
    }
   }
