@@ -455,10 +455,16 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;bor
   <div class="surf" id="surfs" role="group"></div>
  </section>
 
+ <section class="sheet" id="inkSheet" aria-label="Inks and paints"><div class="grab"></div>
+  <h2>Inks &amp; paints</h2><p class="hint" id="inkHint"></p>
+  <div class="chips" id="inkKinds" role="group" aria-label="Kind" style="margin:0 -4px 10px;padding:2px 4px"></div>
+  <p class="hint" id="inkAbout" style="margin:-2px 0 10px"></p>
+  <div class="cgrid" id="inkGrid"></div>
+ </section>
  <section class="sheet" id="colorSheet" aria-label="Colours"><div class="grab"></div>
   <h2 id="colTitle">Colours</h2><p class="hint" id="colHint"></p>
   <div class="cgrid" id="cgrid"></div>
-  <div id="cbrewBox" hidden><span class="lbl sg">Your brews</span><div class="cgrid" id="cbrews"></div></div>
+  <div id="cbrewBox" hidden style="display:none!important"><span class="lbl sg">Your brews</span><div class="cgrid" id="cbrews"></div></div>
  </section>
 
  <section class="sheet" id="moreSheet" aria-label="Settings"><div class="grab"></div>
@@ -475,7 +481,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;bor
   <span class="lbl sg">App &amp; help</span><div class="row"><button class="btn" id="fsBtn">Full screen</button><button class="btn" id="snd" aria-pressed="true">Sound on</button><button class="btn" id="musBtn" aria-pressed="true">Music: on</button><button class="btn" id="coachBtn">Quick start</button><button class="btn" id="getAppBtn">Get the app</button><button class="btn" id="dlApp" hidden>Download app (HTML)</button></div>
   <div id="tipsBox"><div class="row" style="justify-content:space-between;align-items:center"><span class="lbl">Tips <span style="opacity:.6;text-transform:none">· red dot = new</span></span><button class="btn" id="tipsClear">Clear</button></div><ol id="tipsList" class="small" style="margin:0 0 12px;padding-left:20px;max-height:180px;overflow:auto;line-height:1.45"><li style="opacity:.6">Tips from your drawing show up here.</li></ol></div>
   <div class="small" style="width:100%;text-align:center;opacity:.5;margin-top:4px">Fonts: Barlow, Barlow Condensed, Archivo Black and Poppins, used under the SIL Open Font License 1.1.</div>
-  <div class="small" id="buildTag" style="width:100%;text-align:center;opacity:.6;margin-top:6px">Handstyle Studio · version 7.99.226</div>
+  <div class="small" id="buildTag" style="width:100%;text-align:center;opacity:.6;margin-top:6px">Handstyle Studio · version 7.99.227</div>
   <p class="small">Built on published fluid physics (thin-film flow, contact-line pinning, capillary and gravity spreading, drying), worked in real units and checked against real drip footage. Pens are modelled on real ones. Dry times are sped up, and surface values are estimates, not lab measurements.</p>
  </section>
 
@@ -1769,7 +1775,7 @@ function wetDyeCurtain(s,ink,col,dcol){
  /* SHEET WASH: the water film takes the dissolved dye down as a faint continuous curtain hanging from the whole stroke (its top traces the letters), breaking into broad
     translucent ribbons where the film is thicker (real wet tags: a pale curtain hangs under every stroke, the thin
     tendrils above are only its strongest threads). Strength and reach follow the wall's own wetness field. */
- const sheets=[];
+ const sheets=[,'inkSheet'];
  if(WET_SHEET>0){let ts=0;const sStep=Math.max(2,rr*.3),maxSh=LOWGPU?220:460;
   for(let i=2;i<Pt.length&&sheets.length<maxSh;i+=2){const ax=Pt[i-2],ay=Pt[i-1],sl=Math.hypot(Pt[i]-ax,Pt[i+1]-ay);
    for(;ts<=sl&&sheets.length<maxSh;ts+=sStep*(.7+Math.random()*.6)){const k=sl?ts/sl:0,px=ax+(Pt[i]-ax)*k,py=ay+(Pt[i+1]-ay)*k,wk0=WET_FLOOR+(1-WET_FLOOR)*wetF(px,py);/* the whole tag is on a wet wall: drier patches give a shorter, fainter curtain, never none */
@@ -4922,7 +4928,7 @@ function dryNow(){
 function fmtT(t){const d=new Date(t);return d.toLocaleDateString(undefined,{day:'numeric',month:'short'})+' '+d.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'})}
 
 const BOTTLES=[];
-try{const mx=JSON.parse(localStorage.getItem('rlMixes')||'[]');for(const m of mx)if(m&&m.id&&!BOTTLES.find(b=>b.id===m.id))BOTTLES.unshift(m)}catch(_){}
+/* old Brew Lab mixes are not loaded while the Brew Lab is off (they stay saved for when it comes back) */
 /* brews saved before the buff took the brew's own colour: give them that colour too (after the colourant tables exist) */setTimeout(()=>{try{for(const b of BOTTLES)if(b&&b.recipe&&b.props&&b.props.buff)b.props.buff.tint=mixColor(recipeM(b.recipe))}catch(_){}},0);
 /* an empty squeezer stops calling itself empty once it has ink in it */
 function penNm(p){const n=p.name||'';return p.empty&&p.fill&&(p.life??1)>0?n.replace(/^Empty\s+/i,'').replace(/^./,c=>c.toUpperCase()):n}
@@ -5213,7 +5219,7 @@ function bottleMix(){const r=mixRead(MX),n=($('#mxName').value||'').trim()||'My 
  closeSheets();if(pen.empty||pen.fillReq)setTimeout(()=>{renderFill()},0)}
 function renderFill(){const box=$('#fillBox');if(!box)return;box.hidden=!(pen.empty||pen.fillReq);if(!(pen.empty||pen.fillReq))return;
  ensureStd();const _mo=$('#mixOpen');if(_mo)_mo.textContent=proOn()?'Brew a batch':'Brew a batch · Pro';const _bl=BOTTLES.filter(b=>b.brand==='Standard'&&(proOn()||b.free)),el=$('#bottles');if(!_bl.length){el.innerHTML=`<div class="small" style="opacity:.75;padding:6px 0">No store refills — mix a custom batch in the <b>Brew Lab</b> to fill this pen.</div>`;return}
- let _kh='';el.innerHTML=_bl.map(b=>(b.kind&&b.kind!==_kh?`<div class="lbl" style="margin:10px 0 4px;opacity:.8">${esc(_kh=b.kind)}</div>`:'')+`<button class="bt" data-bt="${esc(b.id)}" aria-pressed="${pen.fill===b.id}"><i style="background:${esc(b.colors[0])}"></i><b>${esc(b.brand==='Standard'?b.name.split(' · ')[0]:b.brand+' '+b.name)}</b><span>${esc(b.note)}</span></button>`).join('')}
+ if(true){el.innerHTML=`<button class="bt" id="inkOpen2" style="grid-template-columns:1fr"><b>Choose ink or paint</b><span>Alcohol ink, oil-based paint or paint</span></button>`;return}let _kh='';el.innerHTML=_bl.map(b=>(b.kind&&b.kind!==_kh?`<div class="lbl" style="margin:10px 0 4px;opacity:.8">${esc(_kh=b.kind)}</div>`:'')+`<button class="bt" data-bt="${esc(b.id)}" aria-pressed="${pen.fill===b.id}"><i style="background:${esc(b.colors[0])}"></i><b>${esc(b.brand==='Standard'?b.name.split(' · ')[0]:b.brand+' '+b.name)}</b><span>${esc(b.note)}</span></button>`).join('')}
 /* Future Juice: thin, fast ink dries to a surface-dependent colour; pooled ink stays violet-blue */
 const FJ={glass:['#b8ae4e','#bab6df'],wplastic:['#b3aa4c','#b6b2dc'],plastic:['#a9a24c','#a9a5d2']};
 const futDry=s=>FJ[s.id]||FJ.glass;const shifts=[];
@@ -5246,7 +5252,7 @@ function cname(c){if(pen.cNames&&pen.cNames[c])return pen.cNames[c];if(pen.fb2&&
 function renderCSheet(){const html=pen.colors.map(c=>`<button class="cs" data-c="${c}" aria-pressed="${c===color}"><i style="background:${pen.fb2&&FB2[c]?`linear-gradient(135deg,${FB2[c][0]} 50%,${c} 50%)`:c}"></i>${cname(c)}${pen.cInk&&pen.cInk[c]?(/shiny|gold|silver|bronze/i.test(cname(c))?'':pen.cInk[c]==='chrome'?' · shiny':' · metallic')+(proOn()?'':' · Pro'):METAL[c]?' · metallic':''}</button>`).join('');
  $('#cgrid').innerHTML=html;$('#colTitle').textContent='Colours';$('#colHint').textContent=`${pen.brand} ${penNm(pen)} — ${pen.colors.length} colour${pen.colors.length>1?'s':''}`+((pen.empty||pen.fillReq)&&!pen.fill?'. Fill it with an ink first.':'');const _cd=$('#colDot');if(_cd)_cd.style.background=color}
 /* FIRST TIME: an empty pen can't draw, so say so plainly and put the one action that fixes it under the thumb */
-function emptyCta(on){let e=document.getElementById('emptyCta');if(!e){e=document.createElement('div');e.id='emptyCta';e.innerHTML='<b>This pen is empty</b><span id="emptyTx"></span><button class="btn pri" id="emptyGo"></button>';document.body.appendChild(e);e.querySelector('#emptyGo').addEventListener('click',()=>{e.hidden=true;if(proOn())openMix();else showRefills('Pick black or white ink to fill this pen')})}{const tx=e.querySelector('#emptyTx'),go=e.querySelector('#emptyGo');if(tx)tx.textContent=proOn()?'Mix an ink in Brew Lab to fill it.':'Pick black or white ink to fill it.';if(go)go.textContent=proOn()?'Brew your first ink':'Choose an ink'}const intro=document.getElementById('intro');const up=intro&&intro.offsetParent!==null;e.hidden=!on||up||(typeof down!=='undefined'&&down)}
+function emptyCta(on){let e=document.getElementById('emptyCta');if(!e){e=document.createElement('div');e.id='emptyCta';e.innerHTML='<b>This pen is empty</b><span id="emptyTx"></span><button class="btn pri" id="emptyGo"></button>';document.body.appendChild(e);e.querySelector('#emptyGo').addEventListener('click',()=>{e.hidden=true;openInk()})}{const tx=e.querySelector('#emptyTx'),go=e.querySelector('#emptyGo');if(tx)tx.textContent=proOn()?'Pick an ink or paint to fill it.':'Pick black or white to fill it.';if(go)go.textContent='Choose ink'}const intro=document.getElementById('intro');const up=intro&&intro.offsetParent!==null;e.hidden=!on||up||(typeof down!=='undefined'&&down)}
 function renderColors(){try{applyColInk()}catch(_){}renderFill();renderCSheet();/* a pen with nothing brewed into it has no colour yet, so no swatch until the Brew Lab has made one */const _noCol=(pen.empty||pen.fillReq)&&!pen.fill;try{emptyCta(_noCol)}catch(_){}$('#colors').innerHTML=_noCol?'':`<button class="sw" style="background:${esc(color)}" data-c="${esc(color)}" aria-label="Colour: ${cname(color)} — change" aria-pressed="true"></button>${pen.colors.length>1?`<span class="ccount">${pen.colors.length}</span>`:''}`;
  $('#angleBox').style.display=pen.tip==='chisel'?'':'none';$('#angleV').innerHTML=angleArt(angle);const fb=$('#flip');fb.hidden=!pen.ends;$('#newnib').hidden=!!(pen.metal||INK[pen.ink].solid||pen.ink==='etch'&&pen.tip==='needle');$('#vsBox').hidden=!pen.adjust;if(pen.adjust){$('#vs').value=pen.vs;$('#vsV').textContent=['Trickle','Low','Medium','High','Flood'][pen.vs-1]}if(pen.ends)fb.textContent='Flip to '+pen.ends[1-(pen.end||0)].tip;showFlow();showMix();showHint()}
 function meter(id,lbl,txt,w,cls){$(id).style.width=clamp(w)*100+'%';$(id).className=cls||'';$(lbl).textContent=txt}
@@ -5292,7 +5298,7 @@ function goSurface(a,b,c){ageDrop();const r=goSurfaceInner(a,b,c);prepSnap();ret
 function goSurfaceInner(s){if(s===cur)return;for(const L of bleedL){const g=baked.x;g.save();g.setTransform(1,0,0,1,0,0);g.globalAlpha=L.a*(L.slow?sm(clamp((performance.now()-L.t0)/L.dur)):1);g.drawImage(L.c,L.x,L.y);g.restore();freeC(L.c);if(L.free)L.free()}bleedL.length=0;wetQ.length=0;chromes.forEach(finChrome);chromes.length=0;const k0=bkey();freeBoard(boards[k0]);boards[k0]=snap();recent.unshift(k0);for(const id of recent.splice(6))if(!recent.includes(id))delete boards[id];
 cur=s;resetBoard();const b=boards[bkey()];if(b){for(const [o,c] of [[baked,b[0]],[idm,b[1]]]){o.x.save();o.x.setTransform(1,0,0,1,0,0);o.x.drawImage(c,0,0);o.x.restore()}if(b[2]&&b[2].length===inkG.length){inkG.set(b[2]);colG=b[3]}if(b[7]&&b[7].length===LM.length)LM.set(b[7]);if(b[8]){const c=satC().getContext('2d');c.save();c.setTransform(1,0,0,1,0,0);c.drawImage(b[8],0,0);c.restore();satOn=true}putMetal(b[4]);putFJ(b[6]);putEtch(b[5])}
  renderSurfs();renderReact();save();compose();dirty=false}
-const sheets=['penSheet','surfSheet','moreSheet','infoSheet','colorSheet','mixSheet','paySheet'];
+const sheets=['penSheet','surfSheet','moreSheet','infoSheet','colorSheet','mixSheet','paySheet','inkSheet'];
 function openSheet(id){{const e=$('#'+id);e.style.transform='';e.style.transition=''}$('#'+id).scrollTop=0;for(const x of sheets)$('#'+x).classList.toggle('open',x===id);$('#scrim').classList.add('on')}
 (()=>{let y0=null,el=null;document.addEventListener('touchstart',e=>{const sh=e.target.closest&&e.target.closest('.sheet.open');if(!sh||sh.scrollTop>0){y0=null;return}el=sh;y0=e.touches[0].clientY},{passive:true});document.addEventListener('touchmove',e=>{if(y0===null||!el)return;const d=e.touches[0].clientY-y0;if(d>0&&el.scrollTop<=0){el.style.transition='none';el.style.transform=`translateY(${d}px)`}},{passive:true});document.addEventListener('touchend',e=>{if(y0===null||!el)return;const d=(e.changedTouches[0]||{}).clientY-y0;el.style.transition='';el.style.transform='';if(d>90)closeSheets();y0=null;el=null});document.addEventListener('touchcancel',()=>{if(el){el.style.transition='';el.style.transform=''}y0=null;el=null})})();
 function closeSheets(){for(const x of sheets){const e=$('#'+x);e.classList.remove('open');/* a drag that was cancelled midway (iPad does this) leaves its inline slide-down on the panel, which keeps it on screen even though it is closed */e.style.transform='';e.style.transition=''}$('#scrim').classList.remove('on')}
@@ -5459,7 +5465,7 @@ bindTap($('#shareDl'),async()=>{
  const blob=await (await fetch(shareFile.url)).blob();
  await saveOrShareBlob(blob,shareFile.name,false);
 });
-$('#bottles').addEventListener('click',e=>{const b=e.target.closest('.bt');if(!b)return;const B=BOTTLES.find(q=>q.id===b.dataset.bt),had=pen.fill&&pen.fill!==B.id;fillPen(pen,B);toast(`${had?'Emptied and refilled':'Filled'} ${penNm(pen)} with ${B.brand} ${B.name} — squeeze to start`);setTimeout(closeSheets,350)});
+$('#bottles').addEventListener('click',e=>{if(e.target.closest('#inkOpen2')){closeSheets();setTimeout(openInk,200);return}const b=e.target.closest('.bt');if(!b)return;const B=BOTTLES.find(q=>q.id===b.dataset.bt),had=pen.fill&&pen.fill!==B.id;fillPen(pen,B);toast(`${had?'Emptied and refilled':'Filled'} ${penNm(pen)} with ${B.brand} ${B.name} — squeeze to start`);setTimeout(closeSheets,350)});
 $('#colors').addEventListener('click',()=>{renderCSheet();openSheet('colorSheet')});
 const pickC=close=>e=>{const b=e.target.closest('.cs');if(!b)return;if(colInkLocked(b.dataset.c)){showPay('Metallic and shiny colours are part of Pro.');return}color=b.dataset.c;renderColors();renderReact();save();if(close){closeSheets();toast(cname(color))}};
 $('#cgrid').addEventListener('click',pickC(true));
@@ -5562,7 +5568,15 @@ $('#sName').addEventListener('click',()=>openSheet('surfSheet'));
 $('#penBtn').addEventListener('click',()=>openSheet('penSheet'));{const fp=$('#fsPen');if(fp)fp.addEventListener('click',()=>openSheet('penSheet'))}{const fd=$('#fsDry');if(fd)fd.addEventListener('click',()=>$('#dryBtn').click())}
 $('#infoBtn').addEventListener('click',()=>{renderReact();openSheet('infoSheet')});
 $('#mixOpen').addEventListener('click',e=>{e.stopPropagation();openMix()});
-$('#brewBtn').addEventListener('click',()=>{/* INK: the ink shelf, on its own button (Brew Lab is off for now) */if(pen.empty||pen.fillReq)showRefills();else toast(pen.inkLabel?('This pen comes filled: '+pen.inkLabel+'. Pick a squeezer to choose an ink'):'This pen comes filled. Pick a squeezer to choose an ink')});
+/* INK SHEET: the ink shelf on its own button. Pick the kind, then the colour */let inkK=null;const INK_ABOUT={'Alcohol ink':'See-through dye. Fast-drying, stains deep, runs easily.','Oil-based paint':'Solid, glossy and hard to buff. Slow to dry, thick drips.','Paint':'Solid and quick-drying. Covers well, lighter shades.'};
+function renderInk(){ensureStd();const L=BOTTLES.filter(b=>b.brand==='Standard'),K=[...new Set(L.map(b=>b.kind))];const cur=L.find(b=>b.id===pen.fill);if(!inkK||!K.includes(inkK))inkK=cur?cur.kind:K[0];
+ $('#inkKinds').innerHTML=K.map(k=>`<button class="t solo bf" data-ik="${esc(k)}" aria-pressed="${k===inkK}">${esc(k)}</button>`).join('');$('#inkAbout').textContent=INK_ABOUT[inkK]||'';
+ $('#inkHint').textContent=`Fill your ${penNm(pen).replace(/^Empty\s+/i,'')}`+(cur?` — now: ${cur.label}`:'');
+ $('#inkGrid').innerHTML=L.filter(b=>b.kind===inkK).map(b=>{const lk=!proOn()&&!b.free;return `<button class="cs" data-ib="${esc(b.id)}" aria-pressed="${pen.fill===b.id}"${lk?' aria-label="Locked"':''}><i style="background:${esc(b.colors[0])}${/silver/i.test(b.name)?';background-image:linear-gradient(135deg,#f4f6f8,#9aa1a8 45%,#e8ebee 60%,#7d848b)':''}"></i>${esc(b.name.split(' · ')[0])}${lk?' 🔒':''}</button>`}).join('')}
+function openInk(){if(!(pen.empty||pen.fillReq)){toast(pen.inkLabel?('This pen comes filled: '+pen.inkLabel+'. Pick a squeezer to choose an ink'):'This pen comes filled. Pick a squeezer to choose an ink');return}renderInk();openSheet('inkSheet')}
+$('#brewBtn').addEventListener('click',openInk);
+$('#inkKinds').addEventListener('click',e=>{const b=e.target.closest('[data-ik]');if(!b)return;inkK=b.dataset.ik;renderInk()});
+$('#inkGrid').addEventListener('click',e=>{const b=e.target.closest('[data-ib]');if(!b)return;const B=BOTTLES.find(q=>q.id===b.dataset.ib);if(!B)return;if(!proOn()&&!B.free){showPay('All inks and paints come with Pro. Black and white are free.');return}const had=pen.fill&&pen.fill!==B.id;fillPen(pen,B);toast(`${had?'Emptied and refilled':'Filled'} with ${B.label} — squeeze to start`);renderInk();setTimeout(closeSheets,350)});
 $('#mxCancel').addEventListener('click',()=>{closeSheets();openSheet('penSheet')});$('#mxBottle').addEventListener('click',bottleMix);
 for(const [id,k] of [['#mxBase','base']])$(id).addEventListener('click',e=>{const b=e.target.closest('.btn');if(!b)return;MX[k]=b.dataset.v;renderMix()});
 for(const [id,k] of [['#mxPot','pot'],['#mxBind','bind'],['#mxThin','thin']])$(id).addEventListener('input',e=>{MX[k]=+e.target.value;renderMix()});
@@ -5685,7 +5699,7 @@ try{ensureStd()}catch(_){}
 /* RZ30: one pen, every colour of the range. Flat colours are its oil paint; the metallic and shiny swatches swap the paint in
    the barrel for metal-flake paint or mirror chrome, made by the same brew chemistry as everything else */
 try{const p=PENS.find(q=>q.id==='bpm85');if(p){const mk=rc=>{const r=mixRead({base:'paint',pot:75,bind:28,thin:30,pigs:new Set(rc),add:new Set(),amt:{}});return {ink:r.t,props:r.pr}};p._var={oil:{ink:'oil',props:null},chrome:mk(['alu'])};applyColInk()}}catch(e){console.warn('rz30',e)}
-try{const st=JSON.parse(localStorage.getItem('mtb')||'{}');for(const p of PENS)if(p.empty||p.fillReq){const b=st.fills&&BOTTLES.find(q=>q.id===st.fills[p.id]);if(b)fillPen(p,b,true);else p.life=0}if(pen.fill)color=pen.colors.includes(st.color)?st.color:pen.colors[0]}catch(e){}
+try{const st=JSON.parse(localStorage.getItem('mtb')||'{}');try{ensureStd()}catch(_){}for(const p of PENS)if(p.empty||p.fillReq){const b=st.fills&&BOTTLES.find(q=>q.id===st.fills[p.id]);if(b)fillPen(p,b,true);else p.life=0}if(pen.fill)color=pen.colors.includes(st.color)?st.color:pen.colors[0]}catch(e){}
 try{localStorage.setItem('rlDef46','1');localStorage.setItem('rlDef47','1');save()}catch(_){}
 
 renderTypes();renderBrands();renderRack();renderColors();renderSurfs();renderTop();doLayout();renderReact();
