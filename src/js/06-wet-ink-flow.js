@@ -15,8 +15,8 @@ let LD=null;function ldCtx(){const w=Math.max(1,Math.ceil(baked.c.width/2)),h=Ma
 function chiselHW(){if(pen.tip!=='chisel'||!pen.th||!stroke)return R();const v=Math.hypot(stroke.vx||0,stroke.vy||0);if(v<.02)return R();const tx=stroke.vx/v,ty=stroke.vy/v,nx=-ty,ny=tx,a=angle*Math.PI/180,ux=Math.cos(a),uy=Math.sin(a),W=pen.w*MM/2*(1-leanNow*.28),T=Math.max(.5,pen.th*MM/2*(1-leanNow*.6));return clamp(Math.abs(W*(nx*ux+ny*uy))+Math.abs(T*(-nx*uy+ny*ux)),T,R())}
 function stampK(){const k=INK[pen.ink];if(!k||k.solid)return 1;const st=pen.tip==='chisel'?Math.max(.9,pen.th*MM*.11):Math.max(.6,pen.w*MM*(pen.dauber?.18:pen.w>12?.12:.15));return clamp(st/Math.max(.6,pen.w*MM*.28),.05,1.5)}
 function loadDeposit(x,y,spd,f,kS){if(demo)return;const c=ldCtx(),r=pen.w*MM/2*curScale;const pe=lastPT==='pen'?pressNow:.45+.55*pressNow;
- let st=1;if(stroke){const lp=stroke.ldP;stroke.ldL=(stroke.ldL||0)+(lp?Math.hypot(x-lp.x,y-lp.y):0);stroke.ldP={x,y};st=1+2.4*Math.exp(-stroke.ldL/(r*1.6+2))}
- c.globalAlpha=Math.min(.6,(.003+.2*Math.pow(pe,2.4))*Math.min(1.4,f)*st/(1+Math.min(3,spd)*1.7))*(kS||1);c.fillStyle='#fff';c.beginPath();c.arc(x,y,r*(st>1.4?1.08:1),0,TAU);c.fill();c.globalAlpha=1}
+ let st=1;if(stroke){const lp=stroke.ldP;stroke.ldL=(stroke.ldL||0)+(lp?Math.hypot(x-lp.x,y-lp.y):0);stroke.ldP={x,y};st=1+(pen.squeeze?1.3:2.4)*Math.exp(-stroke.ldL/(r*1.6+2))}
+ c.globalAlpha=Math.min(.6,(.003+.2*Math.pow(pe,2.4))*Math.min(1.4,f)*st/(1+Math.min(3,spd)*1.7))*(kS||1);c.fillStyle='#fff';c.beginPath();c.arc(x,y,r*(st>1.4?(pen.squeeze?.78:1.08):1)/* a squeezer's landing dot sits inside the line */,0,TAU);c.fill();c.globalAlpha=1}
 /* steel-tip paint pens lay a thick self-levelling line of enamel-like paint: glossy, with a raised edge */
 function metalPaint(){return !!pen.metal&&!DYEINK[pen.ink]&&!INK[pen.ink].chrome&&!INK[pen.ink].solid}
 function flowable(){const k=INK[pen.ink];return !!k&&!k.solid&&!k.etch&&!pen.dauber&&(!pen.metal||metalPrimed())}
