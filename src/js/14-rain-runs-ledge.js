@@ -36,7 +36,7 @@ function ledgeLetGo(x,y,vol,r,col){const n=vol>1.3?2:1;for(let k=0;k<n;k++){cons
    the pool drops back to the brim (outflow ~ excess^1.5, like a weir). Once the flow is weak the thread necks and breaks into drops,
    and those get further apart as it slows, until the last bead lets go and the ledge stops: it only drips again if more ink arrives. */
 const spills=[];
-function ledgeSpill(x,y,ex,r,col){if(!col||col[0]!=='#'||ex<=0)return;ex*=.5;col=darkSplat(col);for(const s of spills)if(Math.abs(s.x-x)<9){s.ex+=ex;s.col=col;s.r=Math.max(s.r,r||1);return}if(spills.length>6)return;spills.push({x,y,ex,r:r||1.5,col,t:0,hang:.35+Math.random()*.5,acc:0,dv:.14+Math.random()*.08,head:null,on:false,w:1,reach:false})}
+function ledgeSpill(x,y,ex,r,col){if(!col||col[0]!=='#'||ex<=0)return;ex*=.5;col=darkSplat(col);for(const s of spills)if(Math.abs(s.x-x)<9){s.ex+=ex;s.col=col;s.r=Math.max(s.r,r||1);return}if(spills.length>6)return;spills.push({x,y,ex,r:r||1.5,col,t:0,hang:.2+Math.random()*1.1,acc:0,dv:.1+Math.random()*.3,head:null,on:false,w:1,reach:false})}
 function ledgeThread(x,y,q,col){col=darkSplat(col);for(const s of spills)if(s.ext&&Math.abs(s.x-x)<22){s.q=Math.max(q,s.q*.9);s.life=.3;if(Math.abs(s.x-x)<5){s.col=col;s.y=y}return}if(spills.length>12)return;spills.push({x,y,ext:1,q,life:.3,col,r:2,t:1,hang:0,acc:0,dv:1,ex:1,head:null,on:false,w:1,reach:false})}
 function spillDrop(s,r){const b=falls.length;dropFall(s.x+(Math.random()-.5)*1.4,s.y,r,s.col);if(falls.length>b)falls[falls.length-1].hang=.04}
 function runSpills(dt){for(let i=spills.length-1;i>=0;i--){const s=spills[i];
@@ -45,7 +45,7 @@ function runSpills(dt){for(let i=spills.length-1;i>=0;i--){const s=spills[i];
   s.t+=dt;if(s.t<s.hang)continue;
   const Q=.65*Math.pow(Math.max(s.ex,0),1.5)+.07,q=Math.min(s.ex,Q*dt);s.ex-=q;
   if(Q>.32){if(!s.on){s.on=true;s.reach=false;const b=falls.length;dropFall(s.x,s.y,Math.min(3.6,s.r*1.2+.9),s.col);if(falls.length>b){const f=falls[falls.length-1];f.hang=.05;f.sp=s;s.head=f}}s.w=Math.min(3.4,.9+Q*2.4)}
-  else{if(s.on){s.on=false;if(s.head)s.head.sp=null;s.head=null;s.reach=false}s.acc+=q;if(s.acc>=s.dv){spillDrop(s,Math.min(3.6,Math.max(1.4,1.3+s.acc*4.5)));s.acc-=s.dv;s.dv=.14+Math.random()*.08}}
+  else{if(s.on){s.on=false;if(s.head)s.head.sp=null;s.head=null;s.reach=false}s.acc+=q;if(s.acc>=s.dv){spillDrop(s,Math.min(3.6,Math.max(1.4,1.3+s.acc*4.5)));s.acc-=s.dv;s.dv=.1+Math.random()*.3}}
   if(s.ex<.015){if(!s.on&&s.acc>.05)spillDrop(s,Math.min(3,1.2+s.acc*3.5));if(s.head)s.head.sp=null;spills.splice(i,1)}}
  if(spills.length)dirty=true}
 function drawSpills(x){for(const s of spills){x.fillStyle=s.col;
@@ -307,7 +307,7 @@ const _lamC=new WeakMap();
 function lplLam(P,k){const rh=P.rh[Math.max(0,Math.min(P.n-1,k))]||rhFor(pen.ink);let l=_lamC.get(rh);if(l==null){l=Math.max(10,Math.min(30,fingerGap(rh,shelfHcap(rh))*MM*.32));_lamC.set(rh,l)}return l}
 function lplH(P,n,t){const v=Math.sin((n+1)*12.9898+(P.seed||0)*78.233+t*37.719)*43758.5453;return v-Math.floor(v)}
 function lplSpS(P,k){let a=0,w=0;for(let m=-2;m<=2;m++){const kk=k+m,ww=3-Math.abs(m);a+=ww*((kk>=0&&kk<P.n)?(P.sp[kk]||0):0);w+=ww}return a/w}
-function lplLobe(P,xm){const k=Math.max(0,Math.min(P.n-1,Math.floor(xm/C))),lam=lplLam(P,k),ph=lplH(P,0,9)*lam,bd=m=>(m+.36*(lplH(P,m,1)-.5))*lam+ph;let n=Math.floor((xm-ph)/lam);while(xm<bd(n))n--;while(xm>=bd(n+1))n++;const a=bd(n),b=bd(n+1),kc=Math.max(0,Math.min(P.n-1,Math.floor((a+b)/C/2)));return{a,b,d:Math.max(1.4,(1.2+lplSpS(P,kc))*(.45+1.1*lplH(P,n,2)))}}
+function lplLobe(P,xm){const k=Math.max(0,Math.min(P.n-1,Math.floor(xm/C))),lam=lplLam(P,k),ph=lplH(P,0,9)*lam,bd=m=>(m+.78*(lplH(P,m,1)-.5))*lam+ph;let n=Math.floor((xm-ph)/lam);while(xm<bd(n))n--;while(xm>=bd(n+1))n++;const a=bd(n),b=bd(n+1),kc=Math.max(0,Math.min(P.n-1,Math.floor((a+b)/C/2)));return{a,b,d:Math.max(1.2,(1.2+lplSpS(P,kc))*(.3+1.8*Math.pow(lplH(P,n,2),1.6)))}}
 function lplLobeDepth(P,xm){return lplLobe(P,xm).d}
 /* drawing the plain-ledge pool: a bead along the top edge, the coat it leaves down the front face, and the drop gathering under it */
 function drawLplC(){const P=LPL;if(!lplC)lplC=document.createElement('canvas');const top=Math.max(0,Math.floor(P.y-24)),cw=Math.round(W*dpr),ch=Math.round(Math.min(H-top,P.h*1.3+64)*dpr);let fresh=false;if(lplC.width!==cw||lplC.height!==ch||P.top!==top){lplC.width=cw;lplC.height=ch;P.top=top;fresh=true}
