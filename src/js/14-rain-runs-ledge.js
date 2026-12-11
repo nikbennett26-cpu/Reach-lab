@@ -36,7 +36,7 @@ function ledgeLetGo(x,y,vol,r,col){const n=vol>1.3?2:1;for(let k=0;k<n;k++){cons
    the pool drops back to the brim (outflow ~ excess^1.5, like a weir). Once the flow is weak the thread necks and breaks into drops,
    and those get further apart as it slows, until the last bead lets go and the ledge stops: it only drips again if more ink arrives. */
 const spills=[];
-function ledgeSpill(x,y,ex,r,col){if(!col||col[0]!=='#'||ex<=0)return;col=darkSplat(col);for(const s of spills)if(Math.abs(s.x-x)<9){s.ex+=ex;s.col=col;s.r=Math.max(s.r,r||1);return}if(spills.length>12)return;spills.push({x,y,ex,r:r||1.5,col,t:0,hang:.35+Math.random()*.5,acc:0,dv:.14+Math.random()*.08,head:null,on:false,w:1,reach:false})}
+function ledgeSpill(x,y,ex,r,col){if(!col||col[0]!=='#'||ex<=0)return;ex*=.5;col=darkSplat(col);for(const s of spills)if(Math.abs(s.x-x)<9){s.ex+=ex;s.col=col;s.r=Math.max(s.r,r||1);return}if(spills.length>6)return;spills.push({x,y,ex,r:r||1.5,col,t:0,hang:.35+Math.random()*.5,acc:0,dv:.14+Math.random()*.08,head:null,on:false,w:1,reach:false})}
 function ledgeThread(x,y,q,col){col=darkSplat(col);for(const s of spills)if(s.ext&&Math.abs(s.x-x)<22){s.q=Math.max(q,s.q*.9);s.life=.3;if(Math.abs(s.x-x)<5){s.col=col;s.y=y}return}if(spills.length>12)return;spills.push({x,y,ext:1,q,life:.3,col,r:2,t:1,hang:0,acc:0,dv:1,ex:1,head:null,on:false,w:1,reach:false})}
 function spillDrop(s,r){const b=falls.length;dropFall(s.x+(Math.random()-.5)*1.4,s.y,r,s.col);if(falls.length>b)falls[falls.length-1].hang=.04}
 function runSpills(dt){for(let i=spills.length-1;i>=0;i--){const s=spills[i];
@@ -241,7 +241,7 @@ function shelfHcap(rh){const lc=Math.sqrt(rh.gam/(rh.rho*9.81))*1000;return 2*lc
 function tateV(rh,rNeck){return 2*Math.PI*(rNeck*1e-3)*rh.gam/(rh.rho*9.81)*1e9}/* mm³ */
 function lplNeed(){if(!ledgeLive())return null;const L=LDG();if(L.sl||L.stone)return null;const n=Math.ceil(W/C)+1;
  if(!LPL.v||LPL.n!==n||LPL.y!==L.y)Object.assign(LPL,{n,y:L.y,h:L.h,v:new Float32Array(n),c:new Array(n),rh:new Array(n),ev:new Float32Array(n),sp:new Float32Array(n),hg:new Float32Array(n),inn:new Float32Array(n),t:0,live:0,last:0,dirty:true,seed:Math.random()*1e3,rt:null,thr:null,coat:null});return LPL}
-function ledPoolAdd(d,xw,col,re){const P=lplNeed();if(!P)return false;const i=clamp(Math.floor(xw/C),0,P.n-1),V=Math.max(.3,Math.max(0,d.vol)*VK),rh=d.rh||rhFor(d.ty||pen.ink);
+function ledPoolAdd(d,xw,col,re){const P=lplNeed();if(!P)return false;const i=clamp(Math.floor(xw/C),0,P.n-1),V=Math.max(.3,Math.max(0,d.vol)*VK*.6),rh=d.rh||rhFor(d.ty||pen.ink);
  const old=P.v[i];P.v[i]+=V;P.ev[i]=P.ev[i]*old/(old+V);/* fresh paint mixes into what's there */P.c[i]=(P.c[i]&&old>V*.5&&typeof col==='string'&&col[0]==='#')?mixHex(P.c[i],col,V/(old+V)):col;P.rh[i]=rh;
  P.inn[i]=Math.max(P.inn[i],Math.min(2.5,re||d.r||1));P.last=performance.now();P.live=1;P.dirty=true;dirty=true;markInk(xw,P.y,(re||1)*2,d.id,col);return true}
 /* one step of the puddles along a shelf. Each strip holds V = reach·dx·h_cap (a puddle stands at its natural height, so what it
