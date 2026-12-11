@@ -38,7 +38,7 @@ function bottleMix(){const r=mixRead(MX),n=($('#mxName').value||'').trim()||'My 
  closeSheets();if(pen.empty||pen.fillReq)setTimeout(()=>{renderFill()},0)}
 function renderFill(){const box=$('#fillBox');if(!box)return;box.hidden=!(pen.empty||pen.fillReq);if(!(pen.empty||pen.fillReq))return;
  ensureStd();const _mo=$('#mixOpen');if(_mo)_mo.textContent=proOn()?'Brew a batch':'Brew a batch · Pro';const _bl=BOTTLES.filter(b=>b.brand==='Standard'&&(proOn()||b.free)),el=$('#bottles');if(!_bl.length){el.innerHTML=`<div class="small" style="opacity:.75;padding:6px 0">No store refills — mix a custom batch in the <b>Brew Lab</b> to fill this pen.</div>`;return}
- el.innerHTML=_bl.map(b=>`<button class="bt" data-bt="${esc(b.id)}" aria-pressed="${pen.fill===b.id}"><i style="background:${esc(b.colors[0])}"></i><b>${esc(b.brand==='Standard'?b.name.split(' · ')[0]:b.brand+' '+b.name)}</b><span>${esc(b.note)}</span></button>`).join('')}
+ let _kh='';el.innerHTML=_bl.map(b=>(b.kind&&b.kind!==_kh?`<div class="lbl" style="margin:10px 0 4px;opacity:.8">${esc(_kh=b.kind)}</div>`:'')+`<button class="bt" data-bt="${esc(b.id)}" aria-pressed="${pen.fill===b.id}"><i style="background:${esc(b.colors[0])}"></i><b>${esc(b.brand==='Standard'?b.name.split(' · ')[0]:b.brand+' '+b.name)}</b><span>${esc(b.note)}</span></button>`).join('')}
 /* Future Juice: thin, fast ink dries to a surface-dependent colour; pooled ink stays violet-blue */
 const FJ={glass:['#b8ae4e','#bab6df'],wplastic:['#b3aa4c','#b6b2dc'],plastic:['#a9a24c','#a9a5d2']};
 const futDry=s=>FJ[s.id]||FJ.glass;const shifts=[];
@@ -399,7 +399,7 @@ $('#sName').addEventListener('click',()=>openSheet('surfSheet'));
 $('#penBtn').addEventListener('click',()=>openSheet('penSheet'));{const fp=$('#fsPen');if(fp)fp.addEventListener('click',()=>openSheet('penSheet'))}{const fd=$('#fsDry');if(fd)fd.addEventListener('click',()=>$('#dryBtn').click())}
 $('#infoBtn').addEventListener('click',()=>{renderReact();openSheet('infoSheet')});
 $('#mixOpen').addEventListener('click',e=>{e.stopPropagation();openMix()});
-$('#brewBtn').addEventListener('click',()=>{openMix()});
+$('#brewBtn').addEventListener('click',()=>{/* INK: the ink shelf, on its own button (Brew Lab is off for now) */if(pen.empty||pen.fillReq)showRefills();else toast(pen.inkLabel?('This pen comes filled: '+pen.inkLabel+'. Pick a squeezer to choose an ink'):'This pen comes filled. Pick a squeezer to choose an ink')});
 $('#mxCancel').addEventListener('click',()=>{closeSheets();openSheet('penSheet')});$('#mxBottle').addEventListener('click',bottleMix);
 for(const [id,k] of [['#mxBase','base']])$(id).addEventListener('click',e=>{const b=e.target.closest('.btn');if(!b)return;MX[k]=b.dataset.v;renderMix()});
 for(const [id,k] of [['#mxPot','pot'],['#mxBind','bind'],['#mxThin','thin']])$(id).addEventListener('input',e=>{MX[k]=+e.target.value;renderMix()});
