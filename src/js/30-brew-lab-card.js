@@ -297,7 +297,7 @@ bindTap($('#shareDl'),async()=>{
  await saveOrShareBlob(blob,shareFile.name,false);
 });
 $('#bottles').addEventListener('click',e=>{if(e.target.closest('#inkOpen2')){closeSheets();setTimeout(openInk,200);return}const b=e.target.closest('.bt');if(!b)return;const B=BOTTLES.find(q=>q.id===b.dataset.bt),had=pen.fill&&pen.fill!==B.id;fillPen(pen,B);toast(`${had?'Emptied and refilled':'Filled'} ${penNm(pen)} with ${B.brand} ${B.name} — squeeze to start`);setTimeout(closeSheets,350)});
-$('#colors').addEventListener('click',()=>{renderCSheet();openSheet('colorSheet')});
+$('#colors').addEventListener('click',()=>{/* quick colour change: a fillable pen opens the ink sheet on its own kind, so a tap swaps the colour */if((pen.empty||pen.fillReq)&&typeof openInk==='function'){openInk();return}renderCSheet();openSheet('colorSheet')});
 const pickC=close=>e=>{const b=e.target.closest('.cs');if(!b)return;if(colInkLocked(b.dataset.c)){showPay('Metallic and shiny colours are part of Pro.');return}color=b.dataset.c;renderColors();renderReact();save();if(close){closeSheets();toast(cname(color))}};
 $('#cgrid').addEventListener('click',pickC(true));
 $('#lean').addEventListener('input',e=>{leanSet=+e.target.value/60;leanNow=Math.max(leanSet,leanSen);$('#leanV').innerHTML=leanArt(+e.target.value/60);try{localStorage.setItem('mtbLean',e.target.value)}catch(_){}});
