@@ -273,7 +273,7 @@ function sepFringe(s,ink){if(demo||!stroke||!ink||ink.etch||ink.chrome||ink.soli
  const ab=clamp(s.absorb||0),bl=(1.8+3.2*ab+(s.wet?2:0))*D,c=document.createElement('canvas');c.width=W2;c.height=H2;const x=c.getContext('2d');try{x.filter=`blur(${bl}px)`}catch(_){}x.drawImage(stk.c,X,Y,W2,H2,0,0,W2,H2);x.filter='none';
  /* keep the ring outside the line, plus a hair of overlap so it reads as the line's own edge */x.globalCompositeOperation='destination-out';x.drawImage(stk.c,X,Y,W2,H2,0,0,W2,H2);x.globalCompositeOperation='source-in';x.fillStyle=t.sepC;x.fillRect(0,0,W2,H2);
  const b=baked.x;b.save();b.setTransform(1,0,0,1,0,0);b.globalAlpha=Math.min(.85,t.sep*(1.5+.6*ab))*mixF();b.drawImage(c,X,Y);b.restore();freeC(c)}
-function applyInk(x,ink,s){x.globalCompositeOperation=ink.comp;const base=inkAlpha(ink,s)*mixF()*primeF();x.globalAlpha=(isOpaqueInk(ink)&&(!s.wet||pen.ruff)&&mixF()*primeF()>.82)?inkAlpha(ink,s):base;}
+function applyInk(x,ink,s){x.globalCompositeOperation=ink.comp;const base=inkAlpha(ink,s)*mixF()*primeF();x.globalAlpha=(isOpaqueInk(ink)&&(!s.wet||pen.ruff)&&mixF()*primeF()>.82)?inkAlpha(ink,s):base;/* a squeezer or rollerball lays down a full, solid line: no thinning from the mix */if(pen&&!pen.metal&&((pen.squeeze&&pen.tip==='round')||pen.tip==='roller')&&pen.ink!=='fluid')x.globalAlpha=Math.max(x.globalAlpha,.97);}
 
 /* wet non-porous wall: the film repels the ink — it reticulates into droplets (pinholes inside, satellite beads at the edge) */
 const THICK=()=>['oil','alcpaint','water','solid','fluid'].includes(pen.ink)||!!pen.gloss;
@@ -761,7 +761,7 @@ try{/* SQUEEZER BRUSH (reference photo): a loaded squeezer lays a dense matte ch
  const P=stroke.pts,n=P.length,hw=R(),dp=dpr,X=stk.x,col=deepCol(curCol(),1),b=sBox(),ch=v=>parseInt(col.substr(v,2),16),lm=(.3*ch(1)+.59*ch(3)+.11*ch(5))/255,sh=k=>'#'+[1,3,5].map(v=>('0'+Math.round(ch(v)*k).toString(16)).slice(-2)).join('');
  if(b&&b[2]>2&&b[3]>2){const cc=document.createElement('canvas');cc.width=b[2];cc.height=b[3];cc.getContext('2d').drawImage(stk.c,b[0],b[1],b[2],b[3],0,0,b[2],b[3]);
   X.save();X.setTransform(1,0,0,1,0,0);X.globalCompositeOperation='source-over';X.globalAlpha=.92;X.drawImage(cc,b[0],b[1]);X.drawImage(cc,b[0],b[1]);X.globalAlpha=.7;X.drawImage(cc,b[0],b[1]);
-  X.globalCompositeOperation='source-atop';X.globalAlpha=1;if(lm<.5){X.fillStyle='rgba(30,30,32,.62)'}else{X.fillStyle=deepCol(col,.4);X.globalAlpha=.65}X.fillRect(b[0],b[1],b[2],b[3]);X.restore()}
+  X.globalCompositeOperation='source-atop';X.globalAlpha=1;if(lm<.5){X.fillStyle='rgba(12,12,14,.93)'}else{X.fillStyle=deepCol(col,.3);X.globalAlpha=.85}X.fillRect(b[0],b[1],b[2],b[3]);X.restore()}
  let tot=0;for(let i=0;i+3<n;i+=2)tot+=Math.hypot(P[i+2]-P[i],P[i+3]-P[i+1]);
  X.save();X.setTransform(dp,0,0,dp,0,0);X.globalCompositeOperation='source-atop';
  /* wet pools: deepest where the nib landed, then a few patches along the line */
