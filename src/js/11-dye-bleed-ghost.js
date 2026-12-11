@@ -114,7 +114,7 @@ function wetDyeCurtain(s,ink,col,dcol){
  /* SHEET WASH: the water film takes the dissolved dye down as a faint continuous curtain hanging from the whole stroke (its top traces the letters), breaking into broad
     translucent ribbons where the film is thicker (real wet tags: a pale curtain hangs under every stroke, the thin
     tendrils above are only its strongest threads). Strength and reach follow the wall's own wetness field. */
- const sheets=[];
+ const sheets=[,'inkSheet'];
  if(WET_SHEET>0){let ts=0;const sStep=Math.max(2,rr*.3),maxSh=LOWGPU?220:460;
   for(let i=2;i<Pt.length&&sheets.length<maxSh;i+=2){const ax=Pt[i-2],ay=Pt[i-1],sl=Math.hypot(Pt[i]-ax,Pt[i+1]-ay);
    for(;ts<=sl&&sheets.length<maxSh;ts+=sStep*(.7+Math.random()*.6)){const k=sl?ts/sl:0,px=ax+(Pt[i]-ax)*k,py=ay+(Pt[i+1]-ay)*k,wk0=WET_FLOOR+(1-WET_FLOOR)*wetF(px,py);/* the whole tag is on a wet wall: drier patches give a shorter, fainter curtain, never none */
