@@ -12,11 +12,14 @@ function proSet(on){try{on?localStorage.setItem('rlPro','1'):localStorage.remove
  if(on)ensureChrome();try{renderRack();renderSurfs();renderFill();renderColors();renderTop();renderReact();save()}catch(_){}}
 let _std=false;
 /* the two standard inks everybody gets: plain black and plain white, mixed the same way as a Brew Lab batch */
-function ensureStd(){ensureChrome();if(_std)return;_std=true;for(const[id,name,pig]of[['std-black','Black ink','nig'],['std-white','White ink','tio2']]){try{const m={base:'alcohol',pot:65,bind:25,thin:35,pigs:new Set([pig]),add:new Set(),amt:{}},r=mixRead(m);
- BOTTLES.push({id,brand:'Standard',name,ink:r.t,colors:[r.mc],props:r.pr,humect:0,gloss:0,shift:0,shake:r.kd==='paint'?1:0,juice:+r.juice.toFixed(2),label:name+' — standard mix',note:'Standard mix',recipe:{base:'alcohol',pot:65,bind:25,thin:35,pigs:[pig],amt:{[pig]:1},add:[]}})}catch(e){}}}
+function ensureStd(){if(_std)return;_std=true;/* THE INK SHELF (Brew Lab is off for now): three kinds of ink, six colours each. Free: black and white */
+ const KINDS=[['alcohol','alcohol','Alcohol ink',{black:'nig',white:'tio2',red:'sred',blue:'pblu',yellow:'syel',silver:'alu'}],['oil','oil','Oil-based paint',{black:'cblk',white:'tio2',red:'cadred',blue:'ultrab',yellow:'hansa',silver:'alu'}],['paint','paint','Paint',{black:'cblk',white:'tio2',red:'cadred',blue:'ultrab',yellow:'hansa',silver:'alu'}]];
+ const NAMES={silver:'Silver',white:'White',black:'Black',red:'Red',blue:'Blue',yellow:'Yellow'};
+ for(const[k,base,kn,pg]of KINDS)for(const c of['silver','white','black','red','blue','yellow']){const pig=pg[c],id=k==='alcohol'&&c==='black'?'std-black':k==='alcohol'&&c==='white'?'std-white':'std-'+k+'-'+c;try{const pot=base==='alcohol'&&c!=='white'&&c!=='silver'?65:75,bind=base==='alcohol'?25:28,thin=base==='alcohol'?35:30,m={base,pot,bind,thin,pigs:new Set([pig]),add:new Set(),amt:{[pig]:1}},r=mixRead(m);
+  BOTTLES.push({id,brand:'Standard',kind:kn,free:c==='black'||c==='white',name:NAMES[c]+' · '+kn,ink:r.t,colors:[r.mc],props:r.pr,humect:0,gloss:0,shift:0,shake:r.kd!=='dye'?1:0,juice:+r.juice.toFixed(2),label:NAMES[c]+' '+kn.toLowerCase(),note:kn,recipe:{base,pot,bind,thin,pigs:[pig],amt:{[pig]:1},add:[]}})}catch(e){}}}
+function ensureChrome(){}
 /* a ready-made chrome paint for Pro: silver flake in a paint base, mixed like a Brew Lab batch (K-60 / mercury chrome style) */
-let _chr=false;function ensureChrome(){if(_chr||!proOn())return;_chr=true;try{const rc={base:'paint',pot:75,bind:28,thin:30,pigs:['alu'],amt:{alu:1},add:[]},m={base:rc.base,pot:rc.pot,bind:rc.bind,thin:rc.thin,pigs:new Set(rc.pigs),add:new Set(),amt:rc.amt},r=mixRead(m);
- BOTTLES.push({id:'std-chrome',brand:'Standard',name:'Chrome paint',ink:r.t,colors:[r.mc],props:r.pr,humect:0,gloss:0,shift:0,shake:1,juice:+r.juice.toFixed(2),label:'Chrome paint — mirror silver',note:'Mirror chrome. Shake it well, best on smooth walls.',recipe:rc})}catch(e){_chr=false}}
+let _chr=false;
 function showPay(why){const w=$('#payWhy');if(w)w.textContent=why||'';let pr='';try{pr=window.RLBilling&&window.RLBilling.price?String(window.RLBilling.price()||''):''}catch(_){}$('#payBuy').textContent=pr?'Unlock for '+pr:'Unlock';closeSheets();openSheet('paySheet')}
 function payBuy(){const B=window.RLBilling;if(!B){toast('Buying is not available in this build.');return}try{B.buy()}catch(_){toast('Could not start the purchase.')}}
 function payRestore(){const B=window.RLBilling;if(!B){toast('Restoring is not available in this build.');return}try{B.restore()}catch(_){toast('Could not check for a purchase.')}}

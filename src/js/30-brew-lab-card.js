@@ -37,8 +37,8 @@ function bottleMix(){const r=mixRead(MX),n=($('#mxName').value||'').trim()||'My 
  if(pen.empty||pen.fillReq){fillPen(pen,B);toast(`${n} bottled and loaded into the ${penNm(pen)}`)}else toast(`${n} bottled — pick an empty marker to fill it`);
  closeSheets();if(pen.empty||pen.fillReq)setTimeout(()=>{renderFill()},0)}
 function renderFill(){const box=$('#fillBox');if(!box)return;box.hidden=!(pen.empty||pen.fillReq);if(!(pen.empty||pen.fillReq))return;
- ensureStd();const _mo=$('#mixOpen');if(_mo)_mo.textContent=proOn()?'Brew a batch':'Brew a batch · Pro';const _bl=proOn()?BOTTLES:BOTTLES.filter(b=>b.brand==='Standard'),el=$('#bottles');if(!_bl.length){el.innerHTML=`<div class="small" style="opacity:.75;padding:6px 0">No store refills — mix a custom batch in the <b>Brew Lab</b> to fill this pen.</div>`;return}
- el.innerHTML=_bl.map(b=>`<button class="bt" data-bt="${esc(b.id)}" aria-pressed="${pen.fill===b.id}"><i style="background:${esc(b.colors[0])}"></i><b>${esc(b.brand)} ${esc(b.name)}</b><span>${esc(b.note)}</span></button>`).join('')}
+ ensureStd();const _mo=$('#mixOpen');if(_mo)_mo.textContent=proOn()?'Brew a batch':'Brew a batch · Pro';const _bl=BOTTLES.filter(b=>b.brand==='Standard'&&(proOn()||b.free)),el=$('#bottles');if(!_bl.length){el.innerHTML=`<div class="small" style="opacity:.75;padding:6px 0">No store refills — mix a custom batch in the <b>Brew Lab</b> to fill this pen.</div>`;return}
+ el.innerHTML=_bl.map(b=>`<button class="bt" data-bt="${esc(b.id)}" aria-pressed="${pen.fill===b.id}"><i style="background:${esc(b.colors[0])}"></i><b>${esc(b.brand==='Standard'?b.name.split(' · ')[0]:b.brand+' '+b.name)}</b><span>${esc(b.note)}</span></button>`).join('')}
 /* Future Juice: thin, fast ink dries to a surface-dependent colour; pooled ink stays violet-blue */
 const FJ={glass:['#b8ae4e','#bab6df'],wplastic:['#b3aa4c','#b6b2dc'],plastic:['#a9a24c','#a9a5d2']};
 const futDry=s=>FJ[s.id]||FJ.glass;const shifts=[];

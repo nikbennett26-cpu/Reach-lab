@@ -31,7 +31,7 @@ const GSTEPS=[
  ['#moreBtn','Step 6: More','Replay, record video, settings and help.']
 ];
 let gI=-1,gOff=null,gT=0;
-/* free users have no Brew Lab, so its step is skipped for them */function gSteps(){return proOn()?GSTEPS:GSTEPS.filter(s=>s[0]!=='#brewBtn')}
+/* free users have no Brew Lab, so its step is skipped for them */function gSteps(){return GSTEPS.filter(s=>s[0]!=='#brewBtn')/* Brew Lab is off for now */}
 function guideDone(){try{localStorage.setItem('rlGuide','1')}catch(_){}gI=-1;clearTimeout(gT);if(gOff){gOff();gOff=null}$('#guide').hidden=true;$('#gRing').hidden=true}
 function guideShow(i){
  clearTimeout(gT);if(gOff){gOff();gOff=null}

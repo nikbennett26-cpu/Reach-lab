@@ -33,7 +33,7 @@
   </nav>
   <footer class="tools pn" role="group" aria-label="Tools">
    <button class="tb" data-tool="draw" aria-pressed="true"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l3.5-1 10-10-2.5-2.5-10 10L4 20z"/><path d="M13.5 5.5l2.5 2.5M16 3l5 5-2 2-5-5z"/></svg>Marker</button>
-   <button class="tb" id="brewBtn" aria-label="Brew Lab"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v5.5L5.2 17.6A2 2 0 0 0 7 20.5h10a2 2 0 0 0 1.8-2.9L14 8.5V3"/><path d="M7.5 14.5h9"/></svg>Brew</button>
+   <button class="tb" id="brewBtn" aria-label="Brew Lab" hidden style="display:none"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v5.5L5.2 17.6A2 2 0 0 0 7 20.5h10a2 2 0 0 0 1.8-2.9L14 8.5V3"/><path d="M7.5 14.5h9"/></svg>Brew</button>
    <button class="tb" data-tool="buff" aria-pressed="false"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="7" width="16" height="11" rx="3"/><circle cx="9" cy="11" r="1"/><circle cx="14.5" cy="13" r="1.3"/><circle cx="10.5" cy="15" r=".8"/><path d="M7 4.5c1-1 2 1 3 0s2 1 3 0"/></svg><span class="bfl">Buff</span></button>
    <button class="tb" id="wipeT" aria-label="Wipe wall clean"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16"/><path d="M6 16l8-11 5 4-7 9H8z"/></svg>Wipe</button>
    <button class="tb" id="sName" aria-label="Choose surface"></button>
@@ -84,7 +84,7 @@
   <p class="hint" id="hint"></p>
   <div class="row"><div id="angleBox"><label class="lbl" for="angle">Chisel angle — or twist two fingers on the wall</label><span id="angleV" class="artbox"></span><br><input id="angle" type="range" min="0" max="180" value="40"></div></div>
   <div class="row" id="leanBox"><div><label class="lbl" for="lean">Lean — a tilting stylus adds to this</label><span id="leanV" class="artbox"></span><br><input id="lean" type="range" min="0" max="60" step="5" value="0"></div></div>
-  <div class="row" id="fillBox" hidden><div style="width:100%"><div class="row" style="justify-content:space-between;align-items:center;margin:0 0 6px"><span class="lbl">Fill with ink</span><button class="btn pri" id="mixOpen">Brew a batch</button></div><div class="bottles" id="bottles"></div></div></div>
+  <div class="row" id="fillBox" hidden><div style="width:100%"><div class="row" style="justify-content:space-between;align-items:center;margin:0 0 6px"><span class="lbl">Fill with ink</span><button class="btn pri" id="mixOpen" hidden style="display:none">Brew a batch</button></div><div class="bottles" id="bottles"></div></div></div>
   <div class="row" id="vsBox" hidden><div><label class="lbl" for="vs">Flow valve: <span id="vsV"></span></label><br><input id="vs" type="range" min="1" max="5" step="1" value="3"></div></div>
   <div class="row"><button class="btn" id="flip" hidden>Flip end</button><button class="btn pri" id="newnib">New nib</button><button class="btn" id="newpen">New pen</button></div>
  </section>
