@@ -765,7 +765,7 @@ try{/* SQUEEZER BRUSH (reference photo): a loaded squeezer lays a dense matte ch
  let tot=0;for(let i=0;i+3<n;i+=2)tot+=Math.hypot(P[i+2]-P[i],P[i+3]-P[i+1]);
  X.save();X.setTransform(dp,0,0,dp,0,0);X.globalCompositeOperation='source-atop';
  /* wet pools: deepest where the nib landed, then a few patches along the line */
- {const at=[0];for(let k=0;k<2+Math.min(3,Math.floor(tot/(hw*10)));k++)at.push(2*Math.floor(Math.random()*(n/2-1)));for(const i of at){const x=P[i],y=P[i+1],r=hw*(i===0?1.15:.9+.7*Math.random()),g=X.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,lr<.16?sh(.18):rsh(.82));g.addColorStop(.6,lr<.16?sh(.28):rsh(.9));g.addColorStop(1,'rgba(0,0,0,0)');X.globalAlpha=lr<.16?.8:.35;X.fillStyle=g;X.beginPath();X.arc(x,y,r,0,TAU);X.fill()}}
+ {const at=[];for(let k=0;k<0;k++)at.push(2*Math.floor(Math.random()*(n/2-1)));for(const i of at){const x=P[i],y=P[i+1],r=hw*(i===0?1.15:.9+.7*Math.random()),g=X.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,lr<.16?sh(.18):rsh(.82));g.addColorStop(.6,lr<.16?sh(.28):rsh(.9));g.addColorStop(1,'rgba(0,0,0,0)');X.globalAlpha=lr<.16?.8:.35;X.fillStyle=g;X.beginPath();X.arc(x,y,r,0,TAU);X.fill()}}
  X.restore();
  X.save();X.setTransform(dp,0,0,dp,0,0);X.globalCompositeOperation='destination-out';
  /* matte grain through the body, and a soft ragged edge */
