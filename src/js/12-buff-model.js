@@ -16,9 +16,12 @@ const washTint=c=>{const h=hex(c),m=(h[0]+h[1]+h[2])/3,sat=h.map(v=>Math.max(0,M
 var gvR,grainV;
 function gvMark(a,b,c,d){if(!gvR)gvR=[a,b,c,d];else{if(a<gvR[0])gvR[0]=a;if(b<gvR[1])gvR[1]=b;if(c>gvR[2])gvR[2]=c;if(d>gvR[3])gvR[3]=d}}
 function gvAll(){gvR=[-1e9,-1e9,1e9,1e9]}
+/* GHK: the buffed ghost, its returned passes and the smear pre-flattened into one layer while a marker stroke is down, so drawing over a buffed tag lays one full-screen pass a frame, not five. On a pale wall it is an opaque multiply factor (white = no change), on a dark one a plain source-over stack; only the strip the new ink touched is rebuilt */
+let gvRect=null,ghkOk=false,ghkKey='';const GHK=document.createElement('canvas'),ghkX=GHK.getContext('2d');
+function ghkBuild(dk,r){const Wc=ghostV.c.width,Hc=ghostV.c.height;if(GHK.width!==Wc||GHK.height!==Hc){GHK.width=Wc;GHK.height=Hc;r=null}const g=ghkX;g.save();g.setTransform(1,0,0,1,0,0);if(r){g.beginPath();g.rect(r[0],r[1],r[2]-r[0],r[3]-r[1]);g.clip()}g.globalCompositeOperation='source-over';g.globalAlpha=1;if(dk)g.clearRect(0,0,Wc,Hc);else{g.fillStyle='#fff';g.fillRect(0,0,Wc,Hc)}g.globalCompositeOperation=dk?'source-over':'multiply';g.drawImage(ghostV.c,0,0);for(let _g=gRet;_g>.02;_g-=1){g.globalAlpha=Math.min(1,_g);g.drawImage(ghostV.c,0,0)}g.globalAlpha=1;if(smearOn&&smearC.c.width)g.drawImage(smearC.c,0,0);g.restore();ghkOk=true}
 function gvUpdate(){const Wc=ghostC.c.width,Hc=ghostC.c.height;if(!Wc||!Hc)return;
  if(ghostV.c.width!==Wc||ghostV.c.height!==Hc){ghostV.c.width=Wc;ghostV.c.height=Hc;gvAll()}if(!gvR)return;
- const P=dpr,pd=Math.ceil(8*P),X0=Math.max(0,Math.floor(gvR[0]*P)-pd),Y0=Math.max(0,Math.floor(gvR[1]*P)-pd),X1=Math.min(Wc,Math.ceil(gvR[2]*P)+pd),Y1=Math.min(Hc,Math.ceil(gvR[3]*P)+pd);gvR=null;if(X1<=X0||Y1<=Y0)return;
+ const P=dpr,pd=Math.ceil(8*P),X0=Math.max(0,Math.floor(gvR[0]*P)-pd),Y0=Math.max(0,Math.floor(gvR[1]*P)-pd),X1=Math.min(Wc,Math.ceil(gvR[2]*P)+pd),Y1=Math.min(Hc,Math.ceil(gvR[3]*P)+pd);gvR=null;if(X1<=X0||Y1<=Y0)return;gvRect=gvRect?[Math.min(gvRect[0],X0),Math.min(gvRect[1],Y0),Math.max(gvRect[2],X1),Math.max(gvRect[3],Y1)]:[X0,Y0,X1,Y1];
  const w=X1-X0,h=Y1-Y0,g=ghostV.x,bp=Math.ceil(5*P),sx0=Math.max(0,X0-bp),sy0=Math.max(0,Y0-bp),sw=Math.min(Wc,X1+bp)-sx0,sh=Math.min(Hc,Y1+bp)-sy0;
  g.save();g.setTransform(1,0,0,1,0,0);g.beginPath();g.rect(X0,Y0,w,h);g.clip();g.clearRect(X0,Y0,w,h);g.globalCompositeOperation='source-over';g.globalAlpha=1;g.drawImage(ghostC.c,X0,Y0,w,h,X0,Y0,w,h);
  if(idm.c.width===Wc&&idm.c.height===Hc){g.globalCompositeOperation='destination-out';g.drawImage(idm.c,X0,Y0,w,h,X0,Y0,w,h);

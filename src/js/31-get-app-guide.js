@@ -23,15 +23,17 @@ setTimeout(maybeGetApp,2500);
 /* FIRST-RUN GUIDE: one small callout at a time, pointing at a real button. A step finishes when that button is used (or Next);
    once every step is done or skipped it never shows again (Quick start in More replays it). */
 const GSTEPS=[
- ['#penBtn','Step 1: Pick a pen','Tap here to choose a pen, then pick an ink to fill it.'],
- ['#brewBtn','Step 2: Make ink','Tap Brew. Mix a colour, then fill your pen.'],
- ['#status','Step 3: Watch the gauges','Shows ink left and flow. Drag the flow bar to squeeze harder.'],
+ ['#penBtn','Step 1: Pick a pen','Tap here to choose a pen and its nib.'],
+ ['#brewBtn','Step 2: Pick an ink','Tap Ink and pick a bottle to fill your pen. It goes straight back to the marker, ready to draw.'],
+ ['#status','Step 3: Watch the gauges','Shows ink left and flow. Drag the flow bar to squeeze harder. Red means it will drip.'],
  ['#cv','Step 4: Write','Draw with your finger. Tilt the phone to steer drips.'],
- ['#wipeT','Step 5: Wipe','Clears the wall to start again.'],
- ['#moreBtn','Step 6: More','Replay, record video, settings and help.']
+ ['[data-tool="buff"]','Step 5: Buff','Rub over a tag to buff it. The ink smears in its own colour, and a ghost comes back as it dries.'],
+ ['#sName','Step 6: Surface','Change the wall: tiles, metal boxes, a tube carriage, a shop window and more.'],
+ ['#wipeT','Step 7: Wipe','Clears the wall to start again.'],
+ ['#moreBtn','Step 8: More','Replay, record video, settings and help.']
 ];
 let gI=-1,gOff=null,gT=0;
-/* free users have no Brew Lab, so its step is skipped for them */function gSteps(){return GSTEPS.filter(s=>s[0]!=='#brewBtn')/* Brew Lab is off for now */}
+/* free users have no Brew Lab, so its step is skipped for them */function gSteps(){return GSTEPS}
 function guideDone(){try{localStorage.setItem('rlGuide','1')}catch(_){}gI=-1;clearTimeout(gT);if(gOff){gOff();gOff=null}$('#guide').hidden=true;$('#gRing').hidden=true}
 function guideShow(i){
  clearTimeout(gT);if(gOff){gOff();gOff=null}
