@@ -1325,7 +1325,7 @@ const C=8;let GW=1,GH_=1,water=new Float32Array(1),waterOn=false;const waterCv=d
 let wg=new Float32Array(1),wt=new Float32Array(1),wgOn=false;
 function markWet(x,y,r,amt,tau){for(let gy=Math.max(0,Math.floor((y-r)/C));gy<=Math.min(GH_-1,Math.floor((y+r)/C));gy++)for(let gx=Math.max(0,Math.floor((x-r)/C));gx<=Math.min(GW-1,Math.floor((x+r)/C));gx++){if(Math.hypot(gx*C+C/2-x,gy*C+C/2-y)<r+C*.5){const i=gy*GW+gx;if(amt>=wg[i]){wg[i]=amt;wt[i]=tau}}}wgOn=true}
 let washG=new Float32Array(1),buffPass=new Float32Array(1),inkG=new Uint8Array(1),colG=[];
-function markInk(x,y,r,ti,col,fresh){for(let gy=Math.max(0,Math.floor((y-r)/C));gy<=Math.min(GH_-1,Math.floor((y+r)/C));gy++)for(let gx=Math.max(0,Math.floor((x-r)/C));gx<=Math.min(GW-1,Math.floor((x+r)/C));gx++){if(Math.hypot(gx*C+C/2-x,gy*C+C/2-y)<r+C*.5){const i=gy*GW+gx;inkG[i]=ti;colG[i]=col;if(fresh){washG[i]=0}}}}
+function markInk(x,y,r,ti,col,fresh){for(let gy=Math.max(0,Math.floor((y-r)/C));gy<=Math.min(GH_-1,Math.floor((y+r)/C));gy++)for(let gx=Math.max(0,Math.floor((x-r)/C));gx<=Math.min(GW-1,Math.floor((x+r)/C));gx++){if(Math.hypot(gx*C+C/2-x,gy*C+C/2-y)<r+C*.5){const i=gy*GW+gx;inkG[i]=ti;colG[i]=col;buffPass[i]=0;if(fresh){washG[i]=0}}}}
 /* ---------- WET-INK FLOW (thin-film model) ----------
    Ink lands as a film of some height in each 8px cell. A thin film is pinned by surface tension; anything above that
    is mobile and runs downhill, so ink collects at the bottom edges of letters, at slow spots, stroke ends and where you
@@ -1524,7 +1524,7 @@ function mixHex(a,b,t){const A=hex(a),B=hex(b);return '#'+A.map((v,i)=>Math.roun
 const CAST=(ty,col)=>{if(!col||col[0]!=='#'||lum(hex(col))>.22)return null;const _ws=(stroke&&stroke.s)||(typeof cur!=='undefined'?cur:null),_sp=!_ws||_ws.wet||_ws.absorb>.3;/* after the pen lifts there is no stroke, so look at the wall itself: before, ink still flowing after a stroke turned violet even on dry plastic */if(ty==='stain'||ty==='bleed')return _sp?'#4a3592':null;/* the violet undertone only shows where the dye can spread: a wet or porous wall, never dry plastic */if(ty==='alcohol'||ty==='flow'||ty==='future')return _sp?'#2c3d84':null;/* same rule: on dry plastic a thin black run stays black (reference photos) */return null};
 const thinCol=(ty,col,k)=>{const c=CAST(ty,col);return c?mixHex(col,c,k):col};
 /* a nib that picked up another wet colour writes a mix of the two (pigment mixing, so yellow + blue goes green, not grey), clearing as it writes on */
-const _ccK={k:'',v:''};const curCol=()=>{if(!(pen.dirtAmt>.05))return color;const t=Math.round(pen.dirtAmt*10)/10,k=color+pen.dirtCol+t;if(_ccK.k!==k){_ccK.k=k;try{_ccK.v=kmMix([{c:color,ts:1-t},{c:pen.dirtCol,ts:t}])}catch(_){_ccK.v=mixHex(color,pen.dirtCol,t)}}return _ccK.v};
+const _ccK={k:'',v:''};const curCol=()=>{if(!(pen.dirtAmt>.05))return color;const t=Math.round(pen.dirtAmt*48)/48/* fine steps: picked-up colour fades smoothly into the ink, no bands */,k=color+pen.dirtCol+t;if(_ccK.k!==k){_ccK.k=k;try{_ccK.v=kmMix([{c:color,ts:1-t},{c:pen.dirtCol,ts:t}])}catch(_){_ccK.v=mixHex(color,pen.dirtCol,t)}}return _ccK.v};
 /* CHISEL AS A SWEPT SHAPE: the edge is not a row of separate rectangles - the nib drags its whole flat face along the path, so each step
    fills the convex hull of the nib at its last position and its new one. Edges stay straight and crisp, turns and twists sweep smoothly. */
 /* CHISEL WEAR: a fibre chisel (PX-30 style) doesn't stay a chisel. Use rounds the corners first, then the blade itself blunts:
@@ -3226,7 +3226,7 @@ function nibCarryIn(){const w=pen&&pen.wetPick;if(!w||!w.col)return undefined;pe
 const WMIX={alcohol:.9,stain:.9,bleed:.9,future:.8,water:.85,flow:.7,alcpaint:.55,oil:.68,fluid:.6,chrome:.15,solid:.1,etch:0};
 function rewet(x,y){if(demo||!stroke)return;const km=WMIX[pen.ink]??.5;if(!FAM(pen.ink)&&!km)return;const pv=stroke.rw;stroke.rw={x,y};if(!pv)return;const dd=Math.hypot(x-pv.x,y-pv.y);if(dd<.5)return;stroke.rwA=(stroke.rwA||0)+dd;
  const pk=stroke.pick;if(pk&&pk.a>.015){const q=stroke.pq||(stroke.pq=[]);if(q.length<600)q.push({x,y,r:R()*curScale*1.18,col:pk.col,a:pk.a,mul:INK[pen.ink].comp==='multiply'});pk.a*=Math.exp(-dd/(pk.L||(16+R()*1.5)))}
- if(stroke.rwA<3.5)return;stroke.rwA=0;const cc=colG[inkCell(x,y)];if(!cc||cc[0]!=='#'||cc===curCol())return;const wv=wetAt(x,y),ty=inkAt(x,y);
+ if(stroke.rwA<3.5)return;stroke.rwA=0;const cc=colG[inkCell(x,y)];if(!cc||cc[0]!=='#'||cc===curCol())return;const wv=wetAt(x,y),ty=inkAt(x,y);/* a buffed wall that has dried: the old colour is only a stain now, nothing to pick up */if(wv<=.05&&buffPass[inkCell(x,y)]>.5)return;
  if(wv>.05){/* still wet/tacky: true wet-on-wet Kubelka-Munk colour mixing across both tags */
   const wEff=clamp((wv-.05)/.55,.22,1),cr=carrier(),mar=cr==='alcohol'?1:cr==='water'?.5:0,m=Math.max(.35,km)*wEff*(1-.45*mar);
   /* SOLVENT PUSH (Marangoni): an alcohol or water brew has lower surface tension than the wet ink it crosses, so it shoves
@@ -3366,7 +3366,7 @@ function seg(a,b,e,dt){const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);if(d<.01)
   stroke.wd=(stroke.wd||0)+d;if(stroke.wd>6){stroke.wd=0;const w=wetAt(b.x,b.y);
    if(w>.25&&stroke.n>6){const sol=['alcohol','alcpaint','flow','chrome','fluid','oil'].includes(pen.ink);smear(baked,a,b,w*(sol?.5:.32),R()*1.1);if(sol){restoreBg(b,w*.05,R()*.8);if(!saidSolv++)toast('The solvent is lifting the wet ink underneath')}}
    const wc=colG[inkCell(b.x,b.y)],ownDye=!!CAST(pen.ink,color);if(w>.12&&wc&&wc[0]==='#'&&!(ownDye&&stroke&&stroke.s&&stroke.s.wet)){const d0=hex(wc),C=hex(color),dist=Math.abs(d0[0]-C[0])+Math.abs(d0[1]-C[1])+Math.abs(d0[2]-C[2]);
-    if(dist>90&&!sameHue(d0,C)){const hx='#'+[d0[0],d0[1],d0[2]].map(v=>Math.min(255,Math.round(v/24)*24).toString(16).padStart(2,'0')).join('');pen.dirtCol=pen.dirtAmt>.05?mixHex(pen.dirtCol,hx,.3):hx;const a0=pen.dirtAmt||0;pen.dirtAmt=Math.min(carrier()==='alcohol'?.25:.55,a0+w*(carrier()==='alcohol'?.04:.08));
+    if(dist>90&&!sameHue(d0,C)){const hx='#'+[d0[0],d0[1],d0[2]].map(v=>Math.min(255,Math.round(v/6)*6).toString(16).padStart(2,'0')).join('');pen.dirtCol=pen.dirtAmt>.05?mixHex(pen.dirtCol,hx,.14):hx;/* small steps so the picked-up colour drifts, it doesn't jump */const a0=pen.dirtAmt||0;pen.dirtAmt=Math.min(carrier()==='alcohol'?.25:.55,a0+w*(carrier()==='alcohol'?.04:.08));
      if(a0<.2&&pen.dirtAmt>=.2)toast('The nib picked up wet colour — it runs clean as you keep drawing')}}}
   if(pen.dirtAmt>0)pen.dirtAmt=Math.max(0,pen.dirtAmt-d*.0012);pen.idle=0;if(pen.tipDry>0)pen.tipDry=Math.max(0,pen.tipDry-d*.0035);
   if(pen.tip==='chisel'&&!pen.metal){const r0=pen.round||0;pen.round=Math.min(1,r0+.7*d*(1+surfAt(b.x,b.y).rough*2)/((pen.ink==='oil'&&pen.valve?7000:18000)*(feltMk(pen)?4:1)));if(r0<.4&&pen.round>=.4)toast((pen.ink==='oil'&&pen.valve?'The nib is wearing — rounder and fatter now. ':'')+'The chisel corners are rounding off — thick-to-thin is fading')}}
@@ -4477,7 +4477,7 @@ function paintOverheadGlare(ctx,cw,ch,maskCanvas,strength,sc){sc=sc||1;/* sc<1: 
  ctx.globalCompositeOperation='source-over';
 }
 function lightLayers(){const P=dpr,sc=.5,cw=Math.ceil(W*P*sc),ch=Math.ceil(H*P*sc);if(!LCOMB||LCOMB.width!==cw||LCOMB.height!==ch){LCOMB=document.createElement('canvas');LCOMB.width=cw;LCOMB.height=ch;LMASK=document.createElement('canvas');LMASK.width=cw;LMASK.height=ch}
- const x=LCOMB.getContext('2d'),m=LMASK.getContext('2d'),nowL=performance.now(),gFade=(wgOn2&&GLW)?(GLW.fade??1):0;if(down&&nowL-(lightLayers._t||0)<250)return;/* mid-stroke: reuse the last glare (pixel read-backs stall the GPU) */lightLayers._t=nowL;
+ const x=LCOMB.getContext('2d'),m=LMASK.getContext('2d'),nowL=performance.now(),gFade=(wgOn2&&GLW)?(GLW.fade??1):0;if(down&&nowL-(lightLayers._t||0)<250)return;/* wet shine: 30 updates a second is plenty for a soft glare that follows the tilt */if(!down&&nowL-(lightLayers._t||0)<32)return;/* mid-stroke: reuse the last glare (pixel read-backs stall the GPU) */lightLayers._t=nowL;
  m.setTransform(1,0,0,1,0,0);m.globalCompositeOperation='copy';m.clearRect(0,0,cw,ch);m.globalCompositeOperation='source-over';
  let maxS=0;
  if(satOn&&SAT){m.globalAlpha=1;m.drawImage(SAT,0,0,SAT.width,SAT.height,0,0,cw,ch);maxS=Math.max(maxS,1)}
@@ -5176,7 +5176,7 @@ async function shareWall(){const cap=`${cur.name} · ${fmtT(new Date().toISOStri
 let fastDry=false,dryLit=false,dryHold=0;
 function dryNow(){
  const wasWet=wetSet.has(cur.id);if(wasWet){wetSet.delete(cur.id);bands[0].s=V(cur);renderSurfs();renderReact();save()}
- fastDry=true;dirty=true;dryHold=performance.now()+1500;try{/* everything on the wall is now drying: nothing counts as wet ink any more, so the next lines dry with their own rings */window.__dyeUpT=0;if(typeof WID!=='undefined'&&WID){WID.x.clearRect(0,0,WID.c.width,WID.c.height);WID.t=0}}catch(_){}
+ fastDry=true;dirty=true;dryHold=performance.now()+1500;/* the buff's wet solvent on the wall dries off too */try{if(fw)for(let i=0;i<fw.length;i++)if(fw[i]>0)fw[i]*=.2;if(wg)for(let i=0;i<wg.length;i++)wg[i]*=.2}catch(_){}try{/* everything on the wall is now drying: nothing counts as wet ink any more, so the next lines dry with their own rings */window.__dyeUpT=0;if(typeof WID!=='undefined'&&WID){WID.x.clearRect(0,0,WID.c.width,WID.c.height);WID.t=0}}catch(_){}
  toast(wasWet?'Wall drying off — speeding up ink cure…':'Fast-drying…');
 }
 

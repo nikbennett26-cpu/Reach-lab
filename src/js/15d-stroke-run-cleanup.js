@@ -1,0 +1,54 @@
+/* where runs have ever been laid (one flag per wet-grid cell), so the run clean-up at pen lift can be skipped outright when no
+   run touches the letter — which is most letters — instead of doing ~15 redraws of its box every time */
+let runCov=null;function runCovMark(x,y){if(!runCov||runCov.length!==GW*GH_)runCov=new Uint8Array(GW*GH_);const cx=(x/C)|0,cy=(y/C)|0;if(cx<0||cy<0||cx>=GW||cy>=GH_)return;runCov[cy*GW+cx]=1;if(cx>0)runCov[cy*GW+cx-1]=1;if(cx<GW-1)runCov[cy*GW+cx+1]=1}
+function runCovHit(){if(!runCov||runCov.length!==GW*GH_)return true;const p=R()*3+14,x0=Math.max(0,((stroke.x0-p)/C)|0),x1=Math.min(GW-1,((stroke.x1+p)/C)|0),y0=Math.max(0,((stroke.y0-p)/C)|0),y1=Math.min(GH_-1,((stroke.y1+p*1.6)/C)|0);for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)if(runCov[y*GW+x])return true;return false}
+function wipeRunsUnder(){if(!RUNL.c.width||!runCovHit())return;const bx=baked.x;if(tmp.c.width!==bg.c.width||tmp.c.height!==bg.c.height){tmp.c.width=bg.c.width;tmp.c.height=bg.c.height}const tx=tmp.x,bb=sBox(),Bx=(c,cv,dy=0,dx=0)=>c.drawImage(cv,bb[0],bb[1],bb[2],bb[3],bb[0]+dx,bb[1]+dy,bb[2],bb[3]);tx.save();tx.setTransform(1,0,0,1,0,0);sClip(tx);
+ /* the letter's solid body only (shrunk a touch from its soft edge), so the bit of run right at the edge stays joined on */
+ const e=tcan2(tmp.c.width,tmp.c.height);e.save();e.setTransform(1,0,0,1,0,0);sClip(e);e.globalCompositeOperation='copy';Bx(e,stk.c);e.globalCompositeOperation='source-over';for(let q=0;q<5;q++)Bx(e,stk.c);e.restore();
+ const k=2.2*dpr,D=(cv,dy)=>Bx(tx,cv,dy);tx.globalCompositeOperation='copy';D(e.canvas,-k);/* the band at the letter's lower edge is wiped in a ramp, not kept as a hard 2 px strip: a hard strip left a little box of run showing through the edge where every run starts */tx.globalCompositeOperation='source-over';tx.globalAlpha=.36;for(const f of [.06,.3,.55,.8])D(e.canvas,-k*f);tx.globalAlpha=1;tx.globalCompositeOperation='destination-in';D(e.canvas,0);/* only the letter's lower edge is kept back (where runs leave it); its sides are cleared fully, so a run grazing the side of a letter never shows */Bx(tx,RUNL.c);
+ const ix=idm.x;ix.save();ix.setTransform(1,0,0,1,0,0);sClip(ix);ix.globalCompositeOperation='destination-out';for(const [ox,oy] of [[0,0],[1,0],[-1,0],[0,1],[0,-1]])Bx(ix,tmp.c,oy,ox);ix.restore();
+ tx.globalCompositeOperation='source-in';Bx(tx,bg.c);tx.restore();bx.save();bx.setTransform(1,0,0,1,0,0);sClip(bx);Bx(bx,tmp.c);bx.restore();
+ const rl=RUNL.x;rl.save();rl.setTransform(1,0,0,1,0,0);sClip(rl);rl.globalCompositeOperation='destination-out';Bx(rl,stk.c);Bx(rl,stk.c);rl.restore()}
+/* colour picked up from wet ink part-way through a letter shows in the marks laid down after that point; the whole-letter passes at
+   lift (settling, bevel, rims, blends) use the colour the nib had when the letter started, or they would recolour the start of it too */
+function end(){if(!stroke)return;const dA=pen.dirtAmt,dC=pen.dirtCol;if(stroke.dirt0!==undefined){pen.dirtAmt=stroke.dirt0<.05?0:(stroke.dirt0+(dA||0))/2;pen.dirtCol=stroke.dirtCol0}try{endBody()}finally{pen.dirtAmt=dA;pen.dirtCol=dC}}
+/* CAPILLARY CORNER WEBBING: where a wet stroke folds back on itself, or two wet lines meet at an acute angle, the liquid doesn't
+   keep the sharp notch - surface tension fills it with a concave web whose edge is an arc of constant curvature (the meniscus
+   sphere rolled into the corner: a morphological closing of the wet ink). How far it reaches is the capillary fill radius:
+   a juiced, thin ink bridges a few millimetres, a thick or starved one hardly at all. Not on thirsty walls or starved nibs. */
+function cornerWeb(){
+ if(demo||tool!=='draw'||!stroke||!stroke.s||(stroke.n||0)<8||!stroke.ink)return;
+ const ink=stroke.ink,s=stroke.s;if(ink.solid||ink.etch||ink.fluid||pen.dauber||s.absorb>.35||pen.tipDry>.2)return;
+ if(stroke.gaps&&stroke.gaps.length)return;/* a starved, streaky line keeps its gaps */
+ const lvl=Math.max(stroke.lv||0,pen.squeeze?(pen.sat||0):pen.valve?(pen.flow||0):flowNow(null));if(lvl<.7)return;
+ const fl=fluidOf(pen.ink),rMm=(.6+1.5*clamp(lvl-.5,0,.9))*clamp(1.25-.45*fl.mu,.45,1.1),rPx=Math.min(9,rMm*MM);if(rPx<2.6)return;
+ const pad=Math.ceil(rPx*2+4);let X0=Math.max(0,Math.floor(stroke.x0-pad)),Y0=Math.max(0,Math.floor(stroke.y0-pad)),X1=Math.min(W,Math.ceil(stroke.x1+pad)),Y1=Math.min(H,Math.ceil(stroke.y1+pad));
+ const cw=X1-X0,ch=Y1-Y0;if(cw<8||ch<8)return;const sc=Math.min(.5,Math.sqrt(220000/(cw*ch)));const w=Math.max(4,Math.round(cw*sc)),h=Math.max(4,Math.round(ch*sc));if(sc<.2)return;
+ const wc=document.createElement('canvas');wc.width=w;wc.height=h;const x=wc.getContext('2d',{willReadFrequently:true});
+ x.drawImage(stk.c,X0*dpr,Y0*dpr,cw*dpr,ch*dpr,0,0,w,h);
+ /* older letters that are still wet join in: their ink only counts where the wall is still shining wet */
+ try{let anyW=false;for(const k in WET)if(WET[k].active&&k!=='etch'&&WET[k].c.width>2)anyW=true;
+  if(anyW){const t=document.createElement('canvas');t.width=w;t.height=h;const tx=t.getContext('2d');tx.drawImage(baked.c,X0*dpr,Y0*dpr,cw*dpr,ch*dpr,0,0,w,h);
+   const u=document.createElement('canvas');u.width=w;u.height=h;const ux=u.getContext('2d');for(const k in WET)if(WET[k].active&&k!=='etch'&&WET[k].c.width>2)ux.drawImage(WET[k].c,X0*dpr,Y0*dpr,cw*dpr,ch*dpr,0,0,w,h);
+   tx.globalCompositeOperation='destination-in';tx.drawImage(u,0,0);x.drawImage(t,0,0)}}catch(_){}
+ const im=x.getImageData(0,0,w,h),D=im.data,N=w*h,M=new Uint8Array(N);let nM=0;for(let i=0;i<N;i++)if(D[i*4+3]>110){M[i]=1;nM++}if(nM<20)return;
+ const rr=rPx*sc,INF=1e9,dist=(on)=>{/* chamfer 3-4 distance to the nearest 'on' pixel, in pixels */const d=new Float32Array(N);for(let i=0;i<N;i++)d[i]=on[i]?0:INF;
+  for(let y=0;y<h;y++)for(let xx=0;xx<w;xx++){const i=y*w+xx;let v=d[i];if(v===0)continue;if(xx>0)v=Math.min(v,d[i-1]+1);if(y>0){v=Math.min(v,d[i-w]+1);if(xx>0)v=Math.min(v,d[i-w-1]+1.3333);if(xx<w-1)v=Math.min(v,d[i-w+1]+1.3333)}d[i]=v}
+  for(let y=h-1;y>=0;y--)for(let xx=w-1;xx>=0;xx--){const i=y*w+xx;let v=d[i];if(v===0)continue;if(xx<w-1)v=Math.min(v,d[i+1]+1);if(y<h-1){v=Math.min(v,d[i+w]+1);if(xx<w-1)v=Math.min(v,d[i+w+1]+1.3333);if(xx>0)v=Math.min(v,d[i+w-1]+1.3333)}d[i]=v}
+  return d};
+ const d1=dist(M),Dl=new Uint8Array(N);for(let i=0;i<N;i++)Dl[i]=d1[i]<=rr?0:1;/* 1 = outside the dilated ink: the erosion measures from here */
+ const d2=dist(Dl),Wb=new Uint8Array(N);let nW=0;for(let i=0;i<N;i++)if(!M[i]&&d2[i]>rr){Wb[i]=1;nW++}
+ if(nW<4||nW>nM*.4)return;
+ const out=x.createImageData(w,h),O=out.data;for(let i=0;i<N;i++)if(Wb[i]){O[i*4]=O[i*4+1]=O[i*4+2]=255;O[i*4+3]=255}x.putImageData(out,0,0);
+ const W2=Math.ceil(cw*dpr),H2=Math.ceil(ch*dpr),c2=document.createElement('canvas');c2.width=W2;c2.height=H2;const y2=c2.getContext('2d');
+ y2.imageSmoothingEnabled=true;try{y2.filter=`blur(${(.8*dpr).toFixed(2)}px)`}catch(_){}y2.drawImage(wc,0,0,W2,H2);y2.filter='none';
+ y2.globalCompositeOperation='source-in';y2.setTransform(dpr,0,0,dpr,-X0*dpr,-Y0*dpr);y2.fillStyle=inkPat(s,curCol(),0);y2.fillRect(X0,Y0,cw,ch);
+ const X=stk.x;X.save();X.setTransform(1,0,0,1,0,0);X.drawImage(c2,X0*dpr,Y0*dpr);X.restore();
+ stroke.x0=Math.min(stroke.x0,X0);stroke.y0=Math.min(stroke.y0,Y0);stroke.x1=Math.max(stroke.x1,X1);stroke.y1=Math.max(stroke.y1,Y1);dirty=true}
+/* NIB ENDS (reference tags ERASE THE CITY, RETRI, PRK): where the nib lands and where it lifts it rests for a moment and
+   lets out a little more ink, so a paint or ink stroke has slightly fuller, rounder ends than its middle. A juicier pen and a
+   pause before lifting make a bigger end. Chisels end square; metal tips and sticks don't pool. */
+function nibEnds(){const S=stroke;if(!S||demo||tool!=='draw'||!S.p0||!last)return;const ik=INK[pen.ink];if(pen.metal||ik.solid||ik.etch||ik.chrome||pen.multi||pen.tip==='chisel'||pen.w<2||(pen.life??1)<.15)return;
+ const r=R(),Lx=last.x-S.p0.x,Ly=last.y-S.p0.y;if(Math.hypot(Lx,Ly)<r*3)return;const s=S.s||surfAt(last.x,last.y);
+ const load=pen.squeeze?clamp(((pen.sat??0)-.55)/.6):pen.valve?clamp((pen.flow??1)-.45):.45,dw=clamp((performance.now()-(lastMove||0))/600);
+ /* unmixed squeezer ink is thin all the way through: no fat dark ends */if((pen.squeeze&&pen.tip==='round'&&!pen.metal&&pen.ink!=='fluid'&&pen.brand!=='REF')||(feltMk(pen)&&unmixK(pen)>.1))return;/* squeezers (and under-shaken felt markers): the round foam tip already ends round; an extra blob only left a visible contact circle */try{blob(S.p0.x,S.p0.y,r*(.82+.05*load),s);blob(last.x,last.y,r*(1.05+.14*load+.14*dw)*(pen.squeeze?.8:1),s)}catch(_){}}
