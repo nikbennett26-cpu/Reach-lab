@@ -377,8 +377,7 @@ body.inkbar #status{display:none!important}
 body.inkbar #penMini{display:none}
 body.inkbar .bar.top{padding-bottom:12px}
 #inkTank{flex:none;align-self:center;width:34px;height:28px;margin:0 2px 0 3px;padding:0;border-radius:6px;border:1px solid #555;background:#333;position:relative;overflow:hidden;cursor:pointer}
-#inkTank i{position:absolute;left:0;right:0;bottom:0;display:block;transition:height .35s ease,background .35s ease,opacity .35s}
-#inkTank .tm{height:2px;bottom:0;transition:bottom .35s ease}
+#inkTank canvas{position:absolute;left:0;top:0;display:block}
 #inkTank.shk{animation:tankShk .45s ease}
 @keyframes tankShk{0%,100%{transform:none}20%{transform:rotate(-9deg)}45%{transform:rotate(8deg)}70%{transform:rotate(-5deg)}}
 #nibG{flex:none;align-self:center;width:11px;height:16px;margin-right:2px}
@@ -388,13 +387,16 @@ body.inkbar .bar.top{padding-bottom:12px}
 #sqEdge .ef.hot{background:#e0362c}#sqEdge .ef.low{background:#c9a227}
 #sqEdge .et{position:absolute;top:-3px;width:4px;height:11px;margin-left:-2px;border-radius:2px;background:#fff}
 #sqEdge.off{cursor:default}#sqEdge.off .et{display:none}#sqEdge.off .ef{background:#666}
-@media (prefers-reduced-motion:reduce){#inkTank.shk{animation:none}#inkTank i{transition:none}}
+@media (prefers-reduced-motion:reduce){#inkTank.shk{animation:none}}
 
 /* bottom bar matches the ink top bar: same width, corners and button tiles; the active tool is the brighter tile */
 body.inkbar .tools.pn{border-radius:16px;padding:4px;grid-template-columns:repeat(6,1fr)}
 body.inkbar .tools .tb{border-radius:10px;margin:0 1px;background:linear-gradient(rgba(255,255,255,.07),rgba(255,255,255,.03)),var(--p2);box-shadow:inset 0 1px 0 rgba(255,255,255,.07)}
 body.inkbar .tools .tb[aria-pressed=true]{color:#fff;background:linear-gradient(rgba(255,255,255,.17),rgba(255,255,255,.09)),var(--p2);box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
 body.inkbar .tools .tb[aria-pressed=true]::before{display:none}
+
+/* one-line pen name in the ink bar (the ink is on line 2) */
+body.inkbar .bar.top .pt b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12.5px;letter-spacing:.01em}
 </style>
 </head>
 <body>
@@ -517,7 +519,7 @@ body.inkbar .tools .tb[aria-pressed=true]::before{display:none}
   <span class="lbl sg">App &amp; help</span><div class="row"><button class="btn" id="fsBtn">Full screen</button><button class="btn" id="snd" aria-pressed="true">Sound on</button><button class="btn" id="musBtn" aria-pressed="true">Music: on</button><button class="btn" id="coachBtn">Quick start</button><button class="btn" id="getAppBtn">Get the app</button><button class="btn" id="dlApp" hidden>Download app (HTML)</button></div>
   <div id="tipsBox"><div class="row" style="justify-content:space-between;align-items:center"><span class="lbl">Tips <span style="opacity:.6;text-transform:none">· red dot = new</span></span><button class="btn" id="tipsClear">Clear</button></div><ol id="tipsList" class="small" style="margin:0 0 12px;padding-left:20px;max-height:180px;overflow:auto;line-height:1.45"><li style="opacity:.6">Tips from your drawing show up here.</li></ol></div>
   <div class="small" style="width:100%;text-align:center;opacity:.5;margin-top:4px">Fonts: Barlow, Barlow Condensed, Archivo Black and Poppins, used under the SIL Open Font License 1.1.</div>
-  <div class="small" id="buildTag" style="width:100%;text-align:center;opacity:.6;margin-top:6px">Handstyle Studio · version 7.99.300</div>
+  <div class="small" id="buildTag" style="width:100%;text-align:center;opacity:.6;margin-top:6px">Handstyle Studio · version 7.99.301</div>
   <p class="small">Built on published fluid physics (thin-film flow, contact-line pinning, capillary and gravity spreading, drying), worked in real units and checked against real drip footage. Pens are modelled on real ones. Dry times are sped up, and surface values are estimates, not lab measurements.</p>
  </section>
 
@@ -5602,11 +5604,11 @@ function renderSurfs(){const box=$('#surfs');box.innerHTML='';for(const s of SUR
  const wt=wetSet.has(cur.id),wb=$('#wetBtn');$('#wetTxt').textContent=wt?'Wet':'Dry';wb.setAttribute('aria-pressed',wt);{const wo=$('#wetOpt');if(wo){wo.textContent='Wet surface: '+(wt?'on':'off');wo.setAttribute('aria-pressed',wt)}}
  $('#sName').innerHTML=`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg><span class="snm">Surface</span>`;$('#sName').title=`Surface: ${cur.name}`;$('#sName').setAttribute('aria-label',`Choose surface (now ${cur.name})`);const sh=$('#surfHint');if(sh)sh.textContent=`Now on ${cur.name}. Each surface keeps its own work while you switch.`}
 function renderCap(){const b=$('#capBtn');if(!b)return;b.setAttribute('aria-pressed',pen.capped);b.title=pen.capped?'Capped':'Cap off — the tip dries if left'}
-function renderTop(){statusVis();renderCap();$('#penMini').innerHTML=penSVG(pen);$('#penName').textContent=`${pen.brand?pen.brand+' ':''}${penNm(pen)}`.replace(/\s+\d+(\.\d+)?\s*mm$/i,'');renderPenTip()}
+function renderTop(){statusVis();renderCap();$('#penMini').innerHTML=penSVG(pen);$('#penName').textContent=`${pen.brand?pen.brand+' ':''}${penNm(pen)}`;renderPenTip()}
 /* the pen card: line 1 the pen, line 2 a dot of the colour, the ink's short name and the nib (the long recipe text lives in the info sheet) */
 function renderPenTip(){const el=$('#penTip');if(!el)return;const nib=`${pen.w}mm ${pen.tip==='chisel'?'chisel':pen.tip==='needle'?'needle':pen.tip==='roller'?'roller':'round'}`;
  const lab=pen.inkLabel||INK[pen.ink].label,empty=/^empty/i.test(lab)||(pen.empty&&!pen.fill),cn=(()=>{try{return cname(color)}catch(_){return ''}})(),ink=empty?'Empty':pen.fill?lab.split(/\s+[—–-]\s+|\s*\(/)[0].trim():(cn||lab.split(/\s+[—–-]\s+|\s*\(/)[0].trim()),col=typeof color==='string'?color:'#888';/* your own brew shows its name, a shop pen shows its colour */
- el.innerHTML=`<i class="pdot" style="background:${empty?'transparent':col.replace(/[^#a-zA-Z0-9(),.% ]/g,'')}"></i><span></span>`;el.lastChild.textContent=`${ink} · ${nib}`}
+ el.innerHTML=`<i class="pdot" style="background:${empty?'transparent':col.replace(/[^#a-zA-Z0-9(),.% ]/g,'')}"></i><span></span>`;el.lastChild.textContent=ink/* line 2 is the ink only: the pen and its nib are on line 1 */}
 const boards={},recent=[];
 function freeBoard(b){if(b){b.gone=1;for(const k of [0,1,4,5,6,8])if(b[k]&&b[k].getContext)freeC(b[k])}}
 /* SAVED WALLS: each wall you leave keeps a copy of its picture (2-3 full screens). Keeping up to six of those as live layers ate
@@ -5952,7 +5954,7 @@ $('#coachOk').addEventListener('click',()=>{coach.hidden=true;try{localStorage.s
 (function(){
  const tb=document.querySelector('.bar.top');if(!tb)return;
  const tank=document.createElement('button');tank.id='inkTank';tank.type='button';tank.setAttribute('aria-label','Ink tank');
- tank.innerHTML='<i class="tf"></i><i class="ts"></i><i class="tm"></i>';
+ tank.innerHTML='<canvas></canvas>';
  const nib=document.createElementNS('http://www.w3.org/2000/svg','svg');nib.id='nibG';nib.setAttribute('viewBox','0 0 14 20');nib.setAttribute('aria-hidden','true');
  nib.innerHTML='<path d="M2 1H12V10L7 19L2 10Z"/>';
  const edge=document.createElement('div');edge.id='sqEdge';edge.setAttribute('role','slider');edge.setAttribute('aria-label','Squeeze');
@@ -5962,7 +5964,26 @@ $('#coachOk').addEventListener('click',()=>{coach.hidden=true;try{localStorage.s
  tb.appendChild(edge);document.body.classList.add('inkbar');
  const hx=c=>{if(typeof c!=='string'||c[0]!=='#')return[136,136,136];if(c.length===4)c='#'+c[1]+c[1]+c[2]+c[2]+c[3]+c[3];return[1,3,5].map(i=>parseInt(c.substr(i,2),16)||0)};
  const mixW=(rgb,k)=>'rgb('+rgb.map(v=>Math.round(v+(255-v)*k)).join(',')+')';
- const tf=tank.querySelector('.tf'),ts=tank.querySelector('.ts'),tm=tank.querySelector('.tm'),ef=edge.querySelector('.ef'),et=edge.querySelector('.et'),np=nib.querySelector('path');
+ const tc=tank.querySelector('canvas'),tx=tc.getContext('2d'),ef=edge.querySelector('.ef'),et=edge.querySelector('.et'),np=nib.querySelector('path');
+
+ /* SLOSH: the tank is drawn on a small canvas. The ink surface follows the phone's tilt on a spring, so it swings past and
+    settles, and a quick move or a shake sends a ripple across it. Only draws while something is moving. */
+ const TK={life:1,col:[136,136,136],sep:0,ang:0,v:0,amp:0,ph:0,dirty:1};
+ function drawTank(){const r=tank.getBoundingClientRect(),W=Math.max(1,r.width-2),H=Math.max(1,r.height-2),dp=Math.min(3,devicePixelRatio||1);
+  if(tc.width!==Math.round(W*dp)||tc.height!==Math.round(H*dp)){tc.width=Math.round(W*dp);tc.height=Math.round(H*dp);tc.style.width=W+'px';tc.style.height=H+'px'}
+  const x=tx;x.setTransform(dp,0,0,dp,0,0);x.clearRect(0,0,W,H);if(TK.life<=.003)return;
+  const c=TK.col,full='rgb('+c.join(',')+')',sep=TK.sep,lv=H-TK.life*H,sl=Math.tan(TK.ang),N=14;
+  const surf=(px,k)=>lv+(px-W/2)*sl*k+TK.amp*Math.sin(px*.45+TK.ph)*k;
+  const fill=(k,top,col)=>{x.beginPath();x.moveTo(0,H);for(let i=0;i<=N;i++){const px=W*i/N;x.lineTo(px,Math.min(H,top(px,k)))}x.lineTo(W,H);x.closePath();x.fillStyle=col;x.fill()};
+  fill(1,surf,sep>.02?mixW(c,.55*sep+.1):full);
+  if(sep>.02){const sh=TK.life*H*Math.min(1,.25+.4*sep);fill(.45,(px,k)=>H-sh+(px-W/2)*sl*k,full)}
+  x.beginPath();for(let i=0;i<=N;i++){const px=W*i/N,py=surf(px,1);i?x.lineTo(px,py):x.moveTo(px,py)}x.strokeStyle=mixW(c,.4);x.lineWidth=1.4;if(TK.life<.995)x.stroke()}
+ let lastT=performance.now();
+ function tick(now){requestAnimationFrame(tick);if(document.hidden)return;const dt=Math.min(.05,(now-lastT)/1000);lastT=now;
+  const tg=Math.max(-.55,Math.min(.55,-(typeof tilt!=='undefined'?(tilt.x||0):0)*1.1));
+  const a0=TK.ang;TK.v+=((tg-TK.ang)*60-TK.v*5.5)*dt;TK.ang+=TK.v*dt;TK.amp=Math.min(2.6,TK.amp*Math.pow(.25,dt)+Math.abs(TK.v)*dt*9);TK.ph+=dt*9;
+  if(Math.abs(TK.ang-a0)>.0004||TK.amp>.04||TK.dirty){TK.dirty=0;drawTank()}}
+ requestAnimationFrame(tick);
  let last='';
  function sync(){try{
   const empty=(pen.empty||pen.fillReq)&&!pen.fill,life=empty?0:clamp(pen.life??1),col=hx(typeof color==='string'?color:(pen.colors&&pen.colors[0])),
@@ -5970,11 +5991,7 @@ $('#coachOk').addEventListener('click',()=>{coach.hidden=true;try{localStorage.s
    fw=(document.getElementById('flowI')||{}).style?.width||'0%',fc=(document.getElementById('flowI')||{}).className||'',
    wear=pen.metal?0:clamp(Math.max(pen.fray||0,pen.round||0,pen.mush||0,pen.sw||0)),dry=clamp(pen.tipDry||0);
   const key=[empty,life.toFixed(3),col,mix.toFixed(2),can,fw,fc,wear.toFixed(2),dry.toFixed(2),!!pen.metal].join('|');if(key===last)return;last=key;
-  const c='rgb('+col.join(',')+')',sep=pen.shake?(1-mix):0;
-  /* settled pigment sinks to the bottom, the thin carrier above it goes pale */
-  tf.style.height=life*100+'%';tf.style.background=sep>.02?mixW(col,.55*sep+.1):c;
-  ts.style.height=(life*Math.min(1,.25+.4*sep)*100)+'%';ts.style.opacity=sep>.02?1:0;ts.style.background=c;
-  tm.style.bottom=life*100+'%';tm.style.opacity=life>.02&&life<.995?1:0;tm.style.background=mixW(col,.35);
+  TK.life=life;TK.col=col;TK.sep=pen.shake?(1-mix):0;TK.dirty=1;
   tank.setAttribute('aria-label',empty?'Empty tank':`Ink left ${Math.round(life*100)}%`+(pen.shake?`, mixed ${Math.round(mix*100)}%`:''));
   /* the nib: a sharp point when fresh, rounding off as it wears; grey when it dries out */
   const tip=19-7*wear,sh=3*wear;np.setAttribute('d',`M2 1H12V${10-sh}C12 ${10-sh+3*wear} ${9.5+wear} ${tip} 7 ${tip}C${4.5-wear} ${tip} 2 ${10-sh+3*wear} 2 ${10-sh}Z`);
@@ -5988,7 +6005,7 @@ $('#coachOk').addEventListener('click',()=>{coach.hidden=true;try{localStorage.s
  {const tl=document.querySelector('.tools'),fit=()=>{try{if(!tl)return;const w=tb.getBoundingClientRect().width;if(w>0){tl.style.setProperty('width',Math.round(w)+'px','important');tl.style.setProperty('max-width','calc(100vw - 8px)','important')}}catch(_){}};fit();try{new ResizeObserver(fit).observe(tb)}catch(_){}addEventListener('resize',fit);setTimeout(fit,400)}
  /* tap the tank: shake a pen that has a mixing ball, otherwise say how much is left */
  tank.addEventListener('click',e=>{e.stopPropagation();try{audio()}catch(_){}if((pen.empty||pen.fillReq)&&!pen.fill){showRefills('Pick an ink to fill '+penNm(pen));return}
-  if(pen.shake){pen.mix=1;tank.classList.remove('shk');void tank.offsetWidth;tank.classList.add('shk');showMix();save();toast('Shaken')}else toast(`Ink left ${Math.round((pen.life??1)*100)}%`)});
+  if(pen.shake){pen.mix=1;TK.v+=4;TK.amp=2.6;tank.classList.remove('shk');void tank.offsetWidth;tank.classList.add('shk');showMix();save();toast('Shaken')}else{TK.v+=2.5;toast(`Ink left ${Math.round((pen.life??1)*100)}%`)}});
  /* drag the bottom edge to squeeze, the same scale as the old Squeeze bar */
  let drag=null;const setT=cx=>{const r=edge.getBoundingClientRect(),t=clamp((cx-r.left)/Math.max(1,r.width));
   if(pen.squeeze){pen.sat=+Math.min(satCap(),(fineSq()?Math.pow(t,1.6):t)*satCap()).toFixed(2);showFlow()}else if(pen.valve){pen.flow=+(0.1+t*1.4).toFixed(2);showFlow()}};

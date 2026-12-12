@@ -107,11 +107,11 @@ function renderSurfs(){const box=$('#surfs');box.innerHTML='';for(const s of SUR
  const wt=wetSet.has(cur.id),wb=$('#wetBtn');$('#wetTxt').textContent=wt?'Wet':'Dry';wb.setAttribute('aria-pressed',wt);{const wo=$('#wetOpt');if(wo){wo.textContent='Wet surface: '+(wt?'on':'off');wo.setAttribute('aria-pressed',wt)}}
  $('#sName').innerHTML=`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg><span class="snm">Surface</span>`;$('#sName').title=`Surface: ${cur.name}`;$('#sName').setAttribute('aria-label',`Choose surface (now ${cur.name})`);const sh=$('#surfHint');if(sh)sh.textContent=`Now on ${cur.name}. Each surface keeps its own work while you switch.`}
 function renderCap(){const b=$('#capBtn');if(!b)return;b.setAttribute('aria-pressed',pen.capped);b.title=pen.capped?'Capped':'Cap off — the tip dries if left'}
-function renderTop(){statusVis();renderCap();$('#penMini').innerHTML=penSVG(pen);$('#penName').textContent=`${pen.brand?pen.brand+' ':''}${penNm(pen)}`.replace(/\s+\d+(\.\d+)?\s*mm$/i,'');renderPenTip()}
+function renderTop(){statusVis();renderCap();$('#penMini').innerHTML=penSVG(pen);$('#penName').textContent=`${pen.brand?pen.brand+' ':''}${penNm(pen)}`;renderPenTip()}
 /* the pen card: line 1 the pen, line 2 a dot of the colour, the ink's short name and the nib (the long recipe text lives in the info sheet) */
 function renderPenTip(){const el=$('#penTip');if(!el)return;const nib=`${pen.w}mm ${pen.tip==='chisel'?'chisel':pen.tip==='needle'?'needle':pen.tip==='roller'?'roller':'round'}`;
  const lab=pen.inkLabel||INK[pen.ink].label,empty=/^empty/i.test(lab)||(pen.empty&&!pen.fill),cn=(()=>{try{return cname(color)}catch(_){return ''}})(),ink=empty?'Empty':pen.fill?lab.split(/\s+[—–-]\s+|\s*\(/)[0].trim():(cn||lab.split(/\s+[—–-]\s+|\s*\(/)[0].trim()),col=typeof color==='string'?color:'#888';/* your own brew shows its name, a shop pen shows its colour */
- el.innerHTML=`<i class="pdot" style="background:${empty?'transparent':col.replace(/[^#a-zA-Z0-9(),.% ]/g,'')}"></i><span></span>`;el.lastChild.textContent=`${ink} · ${nib}`}
+ el.innerHTML=`<i class="pdot" style="background:${empty?'transparent':col.replace(/[^#a-zA-Z0-9(),.% ]/g,'')}"></i><span></span>`;el.lastChild.textContent=ink/* line 2 is the ink only: the pen and its nib are on line 1 */}
 const boards={},recent=[];
 function freeBoard(b){if(b){b.gone=1;for(const k of [0,1,4,5,6,8])if(b[k]&&b[k].getContext)freeC(b[k])}}
 /* SAVED WALLS: each wall you leave keeps a copy of its picture (2-3 full screens). Keeping up to six of those as live layers ate

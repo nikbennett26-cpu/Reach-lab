@@ -369,8 +369,7 @@ body.inkbar #status{display:none!important}
 body.inkbar #penMini{display:none}
 body.inkbar .bar.top{padding-bottom:12px}
 #inkTank{flex:none;align-self:center;width:34px;height:28px;margin:0 2px 0 3px;padding:0;border-radius:6px;border:1px solid #555;background:#333;position:relative;overflow:hidden;cursor:pointer}
-#inkTank i{position:absolute;left:0;right:0;bottom:0;display:block;transition:height .35s ease,background .35s ease,opacity .35s}
-#inkTank .tm{height:2px;bottom:0;transition:bottom .35s ease}
+#inkTank canvas{position:absolute;left:0;top:0;display:block}
 #inkTank.shk{animation:tankShk .45s ease}
 @keyframes tankShk{0%,100%{transform:none}20%{transform:rotate(-9deg)}45%{transform:rotate(8deg)}70%{transform:rotate(-5deg)}}
 #nibG{flex:none;align-self:center;width:11px;height:16px;margin-right:2px}
@@ -380,10 +379,13 @@ body.inkbar .bar.top{padding-bottom:12px}
 #sqEdge .ef.hot{background:#e0362c}#sqEdge .ef.low{background:#c9a227}
 #sqEdge .et{position:absolute;top:-3px;width:4px;height:11px;margin-left:-2px;border-radius:2px;background:#fff}
 #sqEdge.off{cursor:default}#sqEdge.off .et{display:none}#sqEdge.off .ef{background:#666}
-@media (prefers-reduced-motion:reduce){#inkTank.shk{animation:none}#inkTank i{transition:none}}
+@media (prefers-reduced-motion:reduce){#inkTank.shk{animation:none}}
 
 /* bottom bar matches the ink top bar: same width, corners and button tiles; the active tool is the brighter tile */
 body.inkbar .tools.pn{border-radius:16px;padding:4px;grid-template-columns:repeat(6,1fr)}
 body.inkbar .tools .tb{border-radius:10px;margin:0 1px;background:linear-gradient(rgba(255,255,255,.07),rgba(255,255,255,.03)),var(--p2);box-shadow:inset 0 1px 0 rgba(255,255,255,.07)}
 body.inkbar .tools .tb[aria-pressed=true]{color:#fff;background:linear-gradient(rgba(255,255,255,.17),rgba(255,255,255,.09)),var(--p2);box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
 body.inkbar .tools .tb[aria-pressed=true]::before{display:none}
+
+/* one-line pen name in the ink bar (the ink is on line 2) */
+body.inkbar .bar.top .pt b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12.5px;letter-spacing:.01em}
