@@ -398,3 +398,5 @@ body.inkbar .bar.top .pt b{display:block;white-space:nowrap;overflow:hidden;text
 #intro .cr{color:#a9a9a3}
 #intro #introGo{display:block;width:100%;background:transparent;color:#f6f5f0;border:1.5px solid rgba(255,255,255,.75);border-radius:999px;padding:15px 20px;box-shadow:none;font:700 20px/1 'Barlow Condensed',sans-serif;letter-spacing:.08em;text-transform:uppercase;text-align:center}
 #intro #introGo:active{background:rgba(255,255,255,.08)}
+/* the nib in the top bar is a button: a bigger invisible hit area around it */
+#nibG{padding:8px 6px;margin:-8px -4px -8px -6px;box-sizing:content-box;cursor:pointer}
