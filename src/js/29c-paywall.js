@@ -22,8 +22,8 @@ function ensureChrome(){}
 function ensureShiftInk(){try{if(BOTTLES.some(b=>b.id==='std-alcohol-shift'))return;const R=BOTTLES.find(b=>b.id==='std-alcohol-red');if(!R)return;const i=BOTTLES.indexOf(BOTTLES.find(b=>b.id==='std-black'))+1||BOTTLES.length;BOTTLES.splice(i,0,Object.assign({},R,{id:'std-alcohol-shift',name:'Dark to neon · Alcohol ink',label:'Dark to neon alcohol ink',colors:['#2c1418'],dryCol:'#e2ff2a',shift:2,free:false,recipe:Object.assign({},R.recipe)}))}catch(_){}}
 /* a ready-made chrome paint for Pro: silver flake in a paint base, mixed like a Brew Lab batch (K-60 / mercury chrome style) */
 let _chr=false;
-function showPay(why){const w=$('#payWhy');if(w)w.textContent=why||'';let pr='';try{pr=window.RLBilling&&window.RLBilling.price?String(window.RLBilling.price()||''):''}catch(_){}$('#payBuy').textContent=pr?'Unlock for '+pr:'Unlock';closeSheets();openSheet('paySheet')}
-function payBuy(){const B=window.RLBilling;if(!B){toast('Buying is not available in this build.');return}try{B.buy()}catch(_){toast('Could not start the purchase.')}}
+function showPay(why){const w=$('#payWhy');if(w)w.textContent=why||'';let pr='';try{pr=window.RLBilling&&window.RLBilling.price?String(window.RLBilling.price()||''):''}catch(_){}$('#payBuy').textContent=pr?'Unlock for '+pr:(stripeReady()?'Unlock for £1.99':'Unlock');closeSheets();openSheet('paySheet')}
+function payBuy(){const B=window.RLBilling;if(!B||!(B.price&&B.price())){payStripe();return}try{B.buy()}catch(_){toast('Could not start the purchase.')}}
 function payRestore(){const B=window.RLBilling;if(!B){toast('Restoring is not available in this build.');return}try{B.restore()}catch(_){toast('Could not check for a purchase.')}}
 /* called by the Android app */
 window.rlProResult=(ok,msg)=>{if(ok){proSet(true);closeSheets();toast('Handstyle Studio unlocked. Thank you!')}else if(msg)toast(msg)};
@@ -40,3 +40,15 @@ window.rlProSync=on=>{if(!on&&codeHeld())return;/* unlocked by a code, not by Pl
  try{const u=new URL(location.href),c=u.searchParams.get('unlock');if(c){u.searchParams.delete('unlock');history.replaceState(null,'',u.pathname+(u.search||'')+u.hash);setTimeout(()=>redeemCode(c),700)}}catch(_){}}
 $('#payBuy').addEventListener('click',payBuy);$('#payRestore').addEventListener('click',payRestore);$('#payNo').addEventListener('click',closeSheets);
 {let n=0,t=0;const bt=$('#buildTag');if(bt)bt.addEventListener('click',()=>{if(!RL_DEV_UNLOCK)return;const now=Date.now();n=now-t<1500?n+1:1;t=now;if(n>=7){n=0;proSet(!proOn());toast(proOn()?'Pro test unlock ON':'Pro test unlock OFF')}})}
+/* STRIPE (web, iPad, and the APK until it's on Google Play): Unlock opens Stripe's checkout. Stripe sends the buyer back to
+   handstylestudio.com/app/?paid=<checkout id>; the unlock service checks with Stripe that it was paid and returns an unlock
+   code, which is redeemed here and shown as a link for the buyer's other devices. */
+const STRIPE_LINK='https://buy.stripe.com/fZu9ATe0q8pE3WT3sbds400',UNLOCK_API='@@UNLOCK_API@@';
+function stripeReady(){return /^https:\/\//.test(UNLOCK_API)}
+function payStripe(){if(!stripeReady()){toast('Buying opens soon.');return}try{const w=window.open(STRIPE_LINK,'_blank');if(!w)location.href=STRIPE_LINK}catch(_){location.href=STRIPE_LINK}}
+function showMyCode(code){const link='https://handstylestudio.com/app/?unlock='+code;let d=document.getElementById('myCode');if(!d){d=document.createElement('div');d.id='myCode';d.setAttribute('role','dialog');d.setAttribute('aria-label','Your unlock');document.body.appendChild(d)}
+ d.innerHTML='<div class="mcBox"><b>Unlocked. Thank you!</b><p>Keep this link. Open it on your other phone or iPad to unlock them too.</p><input readonly><div class="row"><button class="btn pri" type="button">Copy link</button><button class="btn" type="button">Done</button></div></div>';
+ const inp=d.querySelector('input'),[cp,ok]=d.querySelectorAll('button');inp.value=link;cp.onclick=async()=>{try{await navigator.clipboard.writeText(link);toast('Link copied')}catch(_){inp.select();toast('Press and hold to copy')}};ok.onclick=()=>d.remove()}
+async function claimPaid(session){toast('Payment received — unlocking…');for(let k=0;k<4;k++){try{const r=await fetch(UNLOCK_API.replace(/\/$/,'')+'/claim?session='+encodeURIComponent(session));const j=await r.json().catch(()=>({}));if(r.ok&&j.code){if(await redeemCode(j.code)){try{localStorage.setItem('rlBuyCode',j.code)}catch(_){}showMyCode(j.code)}return}if(r.status===400||r.status===404)break}catch(_){}await new Promise(r=>setTimeout(r,1500*(k+1)))}
+ toast('We could not confirm the payment. Open the link in your Stripe receipt again, or get in touch.')}
+try{const u=new URL(location.href),s=u.searchParams.get('paid');if(s){u.searchParams.delete('paid');history.replaceState(null,'',u.pathname+(u.search||'')+u.hash);if(stripeReady())setTimeout(()=>claimPaid(s),900)}}catch(_){}
