@@ -38,6 +38,8 @@
  /* keep it in step with every place that already redraws the old bars */
  const _sf=showFlow,_sm=showMix;showFlow=function(){const r=_sf.apply(this,arguments);sync();return r};showMix=function(){const r=_sm.apply(this,arguments);sync();return r};
  setInterval(()=>{if(!document.hidden)sync()},350);sync();
+ /* the bottom bar takes the top bar's width so the two read as a pair */
+ {const tl=document.querySelector('.tools'),fit=()=>{try{if(!tl)return;const w=tb.getBoundingClientRect().width;if(w>0){tl.style.setProperty('width',Math.round(w)+'px','important');tl.style.setProperty('max-width','calc(100vw - 8px)','important')}}catch(_){}};fit();try{new ResizeObserver(fit).observe(tb)}catch(_){}addEventListener('resize',fit);setTimeout(fit,400)}
  /* tap the tank: shake a pen that has a mixing ball, otherwise say how much is left */
  tank.addEventListener('click',e=>{e.stopPropagation();try{audio()}catch(_){}if((pen.empty||pen.fillReq)&&!pen.fill){showRefills('Pick an ink to fill '+penNm(pen));return}
   if(pen.shake){pen.mix=1;tank.classList.remove('shk');void tank.offsetWidth;tank.classList.add('shk');showMix();save();toast('Shaken')}else toast(`Ink left ${Math.round((pen.life??1)*100)}%`)});

@@ -381,3 +381,9 @@ body.inkbar .bar.top{padding-bottom:12px}
 #sqEdge .et{position:absolute;top:-3px;width:4px;height:11px;margin-left:-2px;border-radius:2px;background:#fff}
 #sqEdge.off{cursor:default}#sqEdge.off .et{display:none}#sqEdge.off .ef{background:#666}
 @media (prefers-reduced-motion:reduce){#inkTank.shk{animation:none}#inkTank i{transition:none}}
+
+/* bottom bar matches the ink top bar: same width, corners and button tiles; the active tool is the brighter tile */
+body.inkbar .tools.pn{border-radius:16px;padding:4px;grid-template-columns:repeat(6,1fr)}
+body.inkbar .tools .tb{border-radius:10px;margin:0 1px;background:linear-gradient(rgba(255,255,255,.07),rgba(255,255,255,.03)),var(--p2);box-shadow:inset 0 1px 0 rgba(255,255,255,.07)}
+body.inkbar .tools .tb[aria-pressed=true]{color:#fff;background:linear-gradient(rgba(255,255,255,.17),rgba(255,255,255,.09)),var(--p2);box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+body.inkbar .tools .tb[aria-pressed=true]::before{display:none}
