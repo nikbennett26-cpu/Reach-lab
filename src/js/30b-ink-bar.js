@@ -102,7 +102,4 @@
  };
  if(img.complete&&img.naturalWidth)go();else img.addEventListener('load',go,{once:true});
 }catch(_){}})();
-/* the intro's start button wears the ink bar: a tank of white paint and the squeeze edge */
-(function(){try{const b=document.getElementById('introGo');if(!b)return;const t=b.textContent.trim();
- b.innerHTML='<span class="itk"><svg width="40" height="32" viewBox="0 0 40 32" aria-hidden="true"><path d="M0 12 Q10 9 20 12 T40 11 V32 H0Z" fill="#f8f8f5"/><path d="M0 12 Q10 9 20 12 T40 11" stroke="#ffffff" stroke-width="1.4" fill="none"/></svg></span><span class="itx"></span><span class="ied" aria-hidden="true"><i></i></span>';
- b.querySelector('.itx').textContent=t;const it=document.getElementById('intro');if(it)setTimeout(()=>it.classList.add('lit'),300)}catch(_){}})();
+
