@@ -12,7 +12,7 @@ function buffAt(a,b){
   if(fh){for(let gy=Math.max(0,Math.floor((b.y-R3)/C));gy<=Math.min(GH_-1,Math.floor((b.y+R3)/C));gy++)for(let gx=Math.max(0,Math.floor((b.x-R3)/C));gx<=Math.min(GW-1,Math.floor((b.x+R3)/C));gx++){const i=gy*GW+gx;if(fh[i]>0){fh[i]*=.22;fw[i]*=.55}}}}
  stripSheen(b,R2*1.25);
 
- const ty=inkAt(b.x,b.y),samp=sampleInkRGB(b.x,b.y,R2*.95);
+ const ty=inkAt(b.x,b.y),dyeB=!!(ty&&typeof DYEINK!=='undefined'&&DYEINK[ty]),samp=sampleInkRGB(b.x,b.y,R2*.95);
  const bm=buffMapAt(b.x,b.y,R2*.95)||(ty?buffOf(ty,null):null);
  /* the rag carries the smear character of whatever ink it has been lifting (from the brew's stats), blending as it moves between inks */
  if(bm){if(bm.body==null){const d=SMB[ty]||SMB.alcohol;bm.body=d[0];bm.spread=d[1];bm.drag=d[2]}const o=pad.sb;pad.sb=o?{body:o.body+(bm.body-o.body)*.35,spread:o.spread+(bm.spread-o.spread)*.35,drag:o.drag+(bm.drag-o.drag)*.35}:{body:bm.body,spread:bm.spread,drag:bm.drag}}
@@ -132,13 +132,13 @@ function buffAt(a,b){
    tx2.globalCompositeOperation='destination-in';tx2.drawImage(idm.c,X0,Y0,D,D,0,0,D,D);
    tx2.globalCompositeOperation='source-in';tx2.fillStyle=strokeTint;tx2.fillRect(0,0,D,D);
    tx2.globalCompositeOperation='source-over';
-   band(baked.x,s.id==='plastic'?'source-over':'multiply',clamp(.26+.30*firstK,.14,.56),TC2.c);
+   band(baked.x,(s.id==='plastic'||dyeB)?'source-over':'multiply',dyeB?clamp(.1+.22*firstK,.08,.3):clamp(.26+.30*firstK,.14,.56),TC2.c);/* a dye multiplied over itself pass after pass went near-black: alcohol letters stay their own deep colour (reference) */
   }
   band(idm.x,'destination-out',Math.min(.72,lift*(firstK>.2?.78:1.12)),idmSrc);
  }
 
  /* 2. LAYERED GHOST EVOLUTION: early buff passes drive/soften dissolved dye into the ghost; later passes gradually erode & shift it */
- const smooth=s.id==='glass'||s.id==='plastic'||s.id==='wplastic'||s.id==='gmetal'||s.id==='gbox';
+ const smooth=s.id==='glass'||s.id==='plastic'||s.id==='wplastic'||s.id==='gmetal'||s.id==='gbox'||s.id==='rbox'||s.id==='bbox';
  const por=Math.max(surfPorosity(s),bm?(bm.bite||0):0);
  if(samp&&hitCol&&layerN<2.4&&por>.2&&(!bm||bm.ghost>.2)){
   /* chemical solvent pushes a faint softened bloom of the thinned undertone into the wall ghost */
@@ -187,9 +187,9 @@ function buffAt(a,b){
   /* DRAG: a tacky smear trails out behind the rag in the direction of the rub — further and heavier the more binder/oil/tar there is */
   if(SB.drag>.22&&sl>2){const off=(6+26*SB.drag)*P,sx2=smearC.x;sx2.save();sx2.setTransform(1,0,0,1,0,0);sx2.globalAlpha=clamp(dep*.6*SB.drag,0,.3);sx2.drawImage(T.c,X0+ux*off,Y0+uy*off);if(SB.drag>.55){sx2.globalAlpha=clamp(dep*.3*SB.drag,0,.16);sx2.drawImage(T.c,X0+ux*off*2,Y0+uy*off*2)}sx2.restore()}
   /* soft organic mist cloud: denser & tighter on pass 1, airier on later passes */
-  const sx=smearC.x,rx=R2*(1.25+Math.random()*.75)*(.8+.9*SB.spread),ry=rx*(.36+Math.random()*.2)*(.8+.5*SB.spread);/* thin, runny brews spread the dissolved colour into a wide haze */
+  const sx=smearC.x,rx=R2*(1.25+Math.random()*.75)*(.8+.9*SB.spread)*(dyeB?1.6:1),ry=rx*(dyeB?.9+Math.random()*.25:.36+Math.random()*.2)*(.8+.5*SB.spread);/* alcohol dye (reference: rag over a purple tag) floods the whole rubbed patch as an even veil, not flat bands *//* thin, runny brews spread the dissolved colour into a wide haze */
   sx.save();sx.globalCompositeOperation='source-over';
-  sx.globalAlpha=clamp(dep*(.48+.24*firstK)*(.15+.75*SB.spread)*(1.1-.5*SB.body),0,.16);
+  sx.globalAlpha=clamp(dep*(.48+.24*firstK)*(.15+.75*SB.spread)*(1.1-.5*SB.body)*(dyeB?1.25:1),0,dyeB?.2:.16);
   sx.translate(mx+(Math.random()-.5)*10,my+(Math.random()-.5)*10);
   sx.rotate(th+(Math.random()-.5)*.35);
   sx.drawImage(feather(qh(...hex(wc))),-rx,-ry,2*rx,2*ry);
@@ -200,15 +200,15 @@ function buffAt(a,b){
  /* 4. PRESSURE-DRIVEN CHEMICAL BUFF RUN-OFF: balanced wash-off that ramps up cleanly when pressing harder or dwelling */
  /* solvent builds up in the wet patch while you work and only lets go from its LOWER EDGE, a few runs bunched where you dwelled or pressed:
     most are short and stall, a few go the distance; they're fat-headed and varied, and paler than the tag */
-{const dtP=pad.ptT?Math.min(.3,Math.max(0,(_nowB-pad.ptT)/1000)):0;pad.ptT=_nowB;const soak=clamp(.35+waterAt(b.x,b.y)*.9,.3,1);pad.pool=(pad.pool||0)+dtP*(.16+1.9*pSq)*soak*(.5+.5*clamp(pad.load,0,1))*(samp?1:.45)}/* solvent soaks in with TIME on the spot: stay put and it builds fast, a quick wipe barely wets it enough to run */
- if(upright&&pad.pool>1.25&&pad.col&&(!bm||bm.lift>.05)&&_nowB-(pad.dripT||0)>340){
+{const dtP=pad.ptT?Math.min(.3,Math.max(0,(_nowB-pad.ptT)/1000)):0;pad.ptT=_nowB;const soak=clamp(.35+waterAt(b.x,b.y)*.9,.3,1);pad.pool=(pad.pool||0)+dtP*(.16+1.9*pSq)*soak*(.5+.5*clamp(pad.load,0,1))*(samp?1:.45)*(dyeB?2.4:1)}/* solvent soaks in with TIME on the spot: stay put and it builds fast, a quick wipe barely wets it enough to run */
+ if(upright&&pad.pool>(dyeB?.55:1.25)&&pad.col&&(!bm||bm.lift>.05)&&_nowB-(pad.dripT||0)>(dyeB?150:340)){/* alcohol dye in solvent is thin: the wet patch sheds a whole fringe of coloured runs from its bottom edge */
   const smMean=s.mean||[235,235,232];
   const wallHex='#'+smMean.map(v=>clamp(Math.round(v),0,255).toString(16).padStart(2,'0')).join('');
   const baseCol=hitCol?mixHex(pad.col,hitCol,.5):pad.col;
-  const dilute=clamp(.12+(layerN-.6)*.08+pSq*.03+Math.random()*.1,.1,.62);
+  const dilute=clamp(.12+(layerN-.6)*.08+pSq*.03+Math.random()*.1,.1,.62)*(dyeB?.55:1);
   const dripCol=mixHex(washTint(baseCol),wallHex,dilute);
-  const dripAl=clamp((.62*layerDecay+(.1*pad.load))*(samp?1.05:.8)*(.9+.2*pSq),.28,.78);
-  pad.pool-=1.25;pad.dripT=_nowB;
+  const dripAl=clamp((.62*layerDecay+(.1*pad.load))*(samp?1.05:.8)*(.9+.2*pSq),dyeB?.45:.28,.8);
+  pad.pool-=dyeB?.55:1.25;pad.dripT=_nowB;
   /* find the bottom edge of the damp patch below the rag (follows gravity) */
   const Gd=gDir(),gm2=Math.hypot(Gd.x,Gd.y)||1,gx2=Gd.x/gm2,gy2=Gd.y/gm2;
   let sx0=b.x,sy0=b.y;
@@ -216,10 +216,10 @@ function buffAt(a,b){
   let ex=sx0,ey=b.y,k2=0;while(k2<110&&waterAt(ex+gx2*3,ey+gy2*3)>.12){ex+=gx2*3;ey+=gy2*3;k2+=3}
   ex+=(Math.random()-.5)*3;ey-=gy2*(8+Math.random()*18);/* start a little inside the patch so the run crosses the dye above its edge */
   if(!pad.runX)pad.runX=[];pad.runX.push(ex);if(pad.runX.length>3)pad.runX.shift();
-  const stall=Math.random()<.58;
+  const stall=Math.random()<(dyeB?.25:.58);
   const rr=Math.random();
   const dr=stall?.7+rr*.45:.75+rr*rr*.9+pSq*.2;
-  const vol=stall?.4+Math.random()*.5:.9+Math.random()*.9+pSq*.4;
+  const vol=(stall?.4+Math.random()*.5:.9+Math.random()*.9+pSq*.4)*(dyeB?1.5:1);
   drip(ex,ey,Math.max(.12,vol*(.6+.4*clamp(pad.load,0,1.15))*.25)/* a pressed rag lets go of a few mm³ of solvent per streak (more the longer it stays put) */,{ty:ty||'stain',col:dripCol,al:dripAl,r:dr,soft:1,wash:1,pickUp:1,delay:60+Math.random()*260,rh:solventRh()});
  }
 

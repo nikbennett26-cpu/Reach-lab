@@ -136,7 +136,9 @@ const _WEAR={};(function(){const i=new Image();i.src='data:image/png;base64,iVBO
 let _seamDark={t:0,v:false};
 function drawSeamOverlay(x){const w=x.canvas.width,h=x.canvas.height;if(!w||!h)return;const dp=(typeof dpr!=='undefined'&&dpr)?dpr:1;
  /* TagLab seam positions, exact */
- const hy=[Math.round(h*0.36),Math.round(h*0.70)],vx=[Math.round(w*0.56)];
+ /* the panel joints are in the wall above the ledge: they stop where the ledge starts, never running over it */
+ const yB=(()=>{try{if(typeof ledgeLive==='function'&&ledgeLive()){const sp=ledgeSpan();if(sp&&isFinite(sp.y0))return Math.max(0,Math.min(h,Math.round(sp.y0*dp)))}}catch(_){}return h})();
+ const hy=[Math.round(h*0.36),Math.round(h*0.70)].filter(Y=>Y<yB-2),vx=[Math.round(w*0.56)];
  const lw=Math.max(1,Math.round(dp));          /* TagLab lineWidth 1 */
  const gap=Math.max(1,Math.round(1.8*dp));     /* TagLab carve strip 1.8px */
  const haveBg=(typeof bg!=='undefined'&&bg&&bg.c&&bg.c.width===w&&bg.c.height===h);
@@ -146,13 +148,13 @@ function drawSeamOverlay(x){const w=x.canvas.width,h=x.canvas.height;if(!w||!h)r
  const dark=_seamDark.v;
  x.save();x.setTransform(1,0,0,1,0,0);
  /* carve: ReachLab bakes the wall into the ink layer, so restore the wall strip to break the tag at the seam */
- if(haveBg){hy.forEach(Y=>{const gy=Math.round(Y-gap/2);x.drawImage(bg.c,0,gy,w,gap,0,gy,w,gap);});vx.forEach(X=>{const gx=Math.round(X-gap/2);x.drawImage(bg.c,gx,0,gap,h,gx,0,gap,h);});}
+ if(haveBg){hy.forEach(Y=>{const gy=Math.round(Y-gap/2);x.drawImage(bg.c,0,gy,w,gap,0,gy,w,gap);});vx.forEach(X=>{const gx=Math.round(X-gap/2);x.drawImage(bg.c,gx,0,gap,yB,gx,0,gap,yB);});}
  /* seam bevel lines — TagLab exact alphas */
  x.lineWidth=lw;
  const dH=dark?'rgba(0,0,0,0.52)':'rgba(0,0,0,0.14)',lHi=dark?'rgba(255,255,255,0.05)':'rgba(255,255,255,0.65)';
  const dV=dark?'rgba(0,0,0,0.48)':'rgba(0,0,0,0.12)',lVi=dark?'rgba(255,255,255,0.04)':'rgba(255,255,255,0.60)';
  hy.forEach(Y=>{x.strokeStyle=dH;x.beginPath();x.moveTo(0,Y);x.lineTo(w,Y);x.stroke();x.strokeStyle=lHi;x.beginPath();x.moveTo(0,Y+lw);x.lineTo(w,Y+lw);x.stroke();});
- vx.forEach(X=>{x.strokeStyle=dV;x.beginPath();x.moveTo(X,0);x.lineTo(X,h);x.stroke();x.strokeStyle=lVi;x.beginPath();x.moveTo(X+lw,0);x.lineTo(X+lw,h);x.stroke();});
+ vx.forEach(X=>{x.strokeStyle=dV;x.beginPath();x.moveTo(X,0);x.lineTo(X,yB);x.stroke();x.strokeStyle=lVi;x.beginPath();x.moveTo(X+lw,0);x.lineTo(X+lw,yB);x.stroke();});
  x.restore();}
 function compose(){const x=dctx;x.save();x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.globalAlpha=1;x.drawImage(baked.c,0,0);{const dkSurf=cur&&cur.id==='plastic';x.save();x.globalCompositeOperation=dkSurf?'source-over':'multiply';x.globalAlpha=1;gvUpdate();x.drawImage(ghostV.c,0,0);x.globalCompositeOperation=dkSurf?'source-over':'multiply';x.globalAlpha=1;if(smearOn)x.drawImage(smearC.c,0,0);x.restore()}if(waterOn){x.imageSmoothingEnabled=true;x.drawImage(waterCv,0,0,GW*C*dpr,GH_*C*dpr)}for(const m of mist){x.globalAlpha=.7*(1-(performance.now()-m.t0)/420);x.fillStyle='#e6f2ff';x.beginPath();x.arc(m.x*dpr,m.y*dpr,m.s*dpr,0,TAU);x.fill()}x.globalAlpha=1;{const _nc=performance.now();for(const L of bleedL){if(!L.live&&L.t0>_nc)continue;runCut(L);if(L.live){L.upd(performance.now());x.globalAlpha=L.a}else x.globalAlpha=L.a*sm(clamp((performance.now()-L.t0)/L.dur));if(L.comp)x.globalCompositeOperation=L.comp;x.drawImage(L.c,L.x,L.y);if(L.comp)x.globalCompositeOperation='source-over'}}x.globalAlpha=1;for(const p of chromes){x.globalAlpha=sm(clamp((performance.now()-p.t0)/p.dur));x.drawImage(p.c,p.x,p.y)}x.globalAlpha=1;if(ewOn&&EWET.c.width){x.globalAlpha=ewA;x.drawImage(EWET.c,0,0);x.globalAlpha=1}if((etchOn&&etchL.c.width)||etS){if(etvDirty||ETV.width!==baked.c.width)renderETV(etS?etvP:0);x.globalAlpha=etK;x.drawImage(ETV,0,0);x.globalAlpha=1;if(etS)x.drawImage(ETW,0,0)}drawFJ(x);drawShift(x);drawFalls(x);drawLiveDrips(x);x.setTransform(1,0,0,1,0,0);drawShine(x);drawGloss(x);drawLight(x);drawTileWallFX(x);
  if(stroke){x.save();applyInk(x,stroke.ink,stroke.s);x.drawImage(stk.c,0,0);dyeLift(x,stroke.ink,stroke.s);x.globalCompositeOperation=stroke.ink.comp;
