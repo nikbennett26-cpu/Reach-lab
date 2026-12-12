@@ -119,6 +119,9 @@ const SURF=[
  {id:'rbox',name:'Red electric box',absorb:.005,rough:.03,repel:.7,flex:0,gx:1,scan:1,noLedge:1,noGrid:1,seamU:.662,seamW:.016,gen(u,v){
    /* red powder-coated steel cabinet (Nik's scan): fine orange-peel only, the doors, hinges and gap come from the photo */
    const k=n(128,128,u,v),op=n(48,48,u,v),l=1+.035*op+.025*k;return[.4+.1*op,191*l,65*l,33*l]}},
+ {id:'bbox',name:'Blue electric box',absorb:.005,rough:.03,repel:.7,flex:0,gx:1,scan:1,noLedge:1,noGrid:1,gen(u,v){
+   /* blue painted steel cabinet (Nik's scan): no panel grid and no ledge; its door gap sits off-screen on a phone, so no seam layer */
+   const k=n(128,128,u,v),op=n(48,48,u,v),l=1+.035*op+.025*k;return[.4+.1*op,70*l,120*l,170*l]}},
  {id:'tile',name:'Bathroom tile',absorb:.04,rough:.08,repel:.6,flex:0,gx:1,tileN:5,noLedge:1,
   /* tile runs floor to ceiling in the reference photos — no sill/shelf across it, so drips just run out past the bottom of the view */
   /* square ceramic tile with recessed grout joints: TILE_N tiles per texture repeat, each tile a touch
