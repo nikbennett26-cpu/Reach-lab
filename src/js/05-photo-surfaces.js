@@ -48,9 +48,9 @@ function bgPix(X,Y,w,h){const Wc=bg.c.width,Hc=bg.c.height;if(X<0||Y<0||X+w>Wc||
  if(X===0&&Y===0&&w===Wc&&h===Hc)return _bgD;const o=new Uint8ClampedArray(w*h*4);for(let y=0;y<h;y++){const s=((Y+y)*Wc+X)*4;o.set(_bgD.subarray(s,s+w*4),y*w*4)}return o}
 /* panel seam on the scanned box walls: the groove is a real gap between two sheets of steel, so paint can't bridge it.
    The groove strip of the photo is copied to its own layer and drawn back over the ink in compose(), which splits the tag */
-let seamC=null,seamOn=false;
+let seamC=null,seamOn=false,seamX=0,seamY=0;
 function buildSeam(b,im){const s=b.s,q=photoRect(s.id,im,b.w,b.h),u0=s.seamU-s.seamW/2,u1=s.seamU+s.seamW/2,x0=b.x+q.x+q.w*u0,w=q.w*(u1-u0);
- if(!seamC)seamC=document.createElement('canvas');seamC.width=Math.round(W*dpr);seamC.height=Math.round(H*dpr);const x=seamC.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);
+ /* only the thin groove strip is kept (not a full-screen layer), so drawing it over the ink each frame costs next to nothing */if(!seamC)seamC=document.createElement('canvas');seamX=Math.max(0,Math.floor((x0-1)*dpr));seamY=Math.max(0,Math.floor(b.y*dpr));seamC.width=Math.max(1,Math.ceil((w+2)*dpr));seamC.height=Math.max(1,Math.ceil(b.h*dpr));const x=seamC.getContext('2d');x.setTransform(dpr,0,0,dpr,-seamX,-seamY);
  x.save();x.beginPath();x.rect(x0,b.y,w,b.h);x.clip();drawPhoto(x,im,b.x,b.y,b.w,b.h,s.id);x.restore();
  /* feather the strip's sides so the paint shoulders either side of the groove blend into the letter */
  x.globalCompositeOperation='destination-in';const g=x.createLinearGradient(x0,0,x0+w,0);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.3,'#000');g.addColorStop(.7,'#000');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(x0,b.y,w,b.h);x.globalCompositeOperation='source-over';seamOn=true}
