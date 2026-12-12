@@ -54,7 +54,7 @@ let seamC=null,seamOn=false,seamX=0,seamY=0;
 let coverC=null,coverOn=false,coverYd=0,coverYc=1e9,coverArr=null,coverAW=0,coverAH=0;
 /* a wall can also carry a MASK of what stands in front of the glass or panel (a shop window's timber frame): the photo is cut by it
    into the cover layer, and runs stop where they meet it */
-const MSRC={shop:'@@DATAURI:image/png:mask-shop.png@@',tube:'@@DATAURI:image/png:mask-tube.png@@'/* seats + the cut-off window glass */},MIM={};
+const MSRC={rbox:'@@DATAURI:image/png:mask-rbox.png@@'/* the ledge along the top */,shop:'@@DATAURI:image/png:mask-shop.png@@',tube:'@@DATAURI:image/png:mask-tube.png@@'/* seats + the cut-off window glass */},MIM={};
 for(const id in MSRC){const im=new Image();im.onload=()=>{MIM[id]=im;try{if(bands&&bands[0]&&bands[0].s.id===id){renderBg();dirty=true}}catch(_){}};im.src=MSRC[id]}
 function coverHit(x,y){if(!coverOn)return false;if(coverArr){const i=Math.floor(y/4),j=Math.floor(x/4);if(i<0||j<0||i>=coverAH||j>=coverAW)return false;return coverArr[i*coverAW+j]>110}return y>coverYc-1}
 function buildCoverMask(b,im,mk){const s=b.s,q=photoRect(s.id,im,b.w,b.h);coverYd=0;coverYc=1e9;if(!coverC)coverC=document.createElement('canvas');coverC.width=Math.round(W*dpr);coverC.height=Math.round(H*dpr);const x=coverC.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);drawPhoto(x,im,b.x,b.y,b.w,b.h,s.id);x.globalCompositeOperation='destination-in';x.drawImage(mk,b.x+q.x,b.y+q.y,q.w,q.h);x.globalCompositeOperation='source-over';
