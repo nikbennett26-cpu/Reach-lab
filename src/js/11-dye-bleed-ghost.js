@@ -246,7 +246,7 @@ function getBloomNoise(ctx){
  }
  return ctx.createPattern(BLOOMNZ,'repeat');
 }
-function organicBloom(s,col){
+function organicBloom(s,col){if(pen&&pen.dryCol)return;
  if(demo||!stroke||!s)return;
  const ink=INK[pen.ink];if(!ink||ink.solid||ink.etch||ink.chrome||ink.fluid)return;
  const juice=Math.max(stroke.lv||0,pen.squeeze?(pen.sat||0):pen.valve?(pen.flow||0):flowNow(null));
