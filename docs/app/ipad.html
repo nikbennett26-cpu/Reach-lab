@@ -529,7 +529,7 @@ body.inkbar .tools .tb{min-width:0}
   <span class="lbl sg">App &amp; help</span><div class="row"><button class="btn" id="fsBtn">Full screen</button><button class="btn" id="snd" aria-pressed="true">Sound on</button><button class="btn" id="musBtn" aria-pressed="true">Music: on</button><button class="btn" id="coachBtn">Quick start</button><button class="btn" id="getAppBtn">Get the app</button><button class="btn" id="dlApp" hidden>Download app (HTML)</button></div>
   <div id="tipsBox"><div class="row" style="justify-content:space-between;align-items:center"><span class="lbl">Tips <span style="opacity:.6;text-transform:none">· red dot = new</span></span><button class="btn" id="tipsClear">Clear</button></div><ol id="tipsList" class="small" style="margin:0 0 12px;padding-left:20px;max-height:180px;overflow:auto;line-height:1.45"><li style="opacity:.6">Tips from your drawing show up here.</li></ol></div>
   <div class="small" style="width:100%;text-align:center;opacity:.5;margin-top:4px">Fonts: Barlow, Barlow Condensed, Archivo Black and Poppins, used under the SIL Open Font License 1.1.</div>
-  <div class="small" id="buildTag" style="width:100%;text-align:center;opacity:.6;margin-top:6px">Handstyle Studio · version 7.99.302</div>
+  <div class="small" id="buildTag" style="width:100%;text-align:center;opacity:.6;margin-top:6px">Handstyle Studio · version 7.99.303</div>
   <p class="small">Built on published fluid physics (thin-film flow, contact-line pinning, capillary and gravity spreading, drying), worked in real units and checked against real drip footage. Pens are modelled on real ones. Dry times are sped up, and surface values are estimates, not lab measurements.</p>
  </section>
 
@@ -5078,7 +5078,7 @@ function drawShine(x){if(!metalOn||!metal.c.width)return;const w=Math.ceil(metal
  if(gC.width!==w||gC.height!==h){shC.width=gC.width=shC2.width=w;shC.height=gC.height=shC2.height=h;shineDirty=true}
  const now=performance.now(),moved=Math.abs(tilt.x-shT.x)+Math.abs(tilt.y-shT.y)>.012;
  if((shineDirty||moved)&&now-shT.t>66&&!down){buildShine();shineDirty=false;shT={x:tilt.x,y:tilt.y,t:now}}
- x.save();x.globalCompositeOperation='lighter';x.globalAlpha=(1-.6*(typeof etchAgeA==='number'?etchAgeA:0))*.68/* softer: the full-strength glint blew chrome out to white */;/* old chrome oxidises and dulls */x.drawImage(gC,0,0,metal.c.width,metal.c.height);x.restore()}
+ x.save();x.globalCompositeOperation='lighter';x.globalAlpha=(1-.6*(typeof etchAgeA==='number'?etchAgeA:0))*.34/* halved again (7.99.303): the glint was still too bright */;/* old chrome oxidises and dulls */x.drawImage(gC,0,0,metal.c.width,metal.c.height);x.restore()}
 
 
 /* Glass etch: eats into glass/glaze and frosts it — lives on its own layer that buffing can't touch */

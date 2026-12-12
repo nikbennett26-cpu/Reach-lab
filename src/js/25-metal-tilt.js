@@ -113,7 +113,7 @@ function drawShine(x){if(!metalOn||!metal.c.width)return;const w=Math.ceil(metal
  if(gC.width!==w||gC.height!==h){shC.width=gC.width=shC2.width=w;shC.height=gC.height=shC2.height=h;shineDirty=true}
  const now=performance.now(),moved=Math.abs(tilt.x-shT.x)+Math.abs(tilt.y-shT.y)>.012;
  if((shineDirty||moved)&&now-shT.t>66&&!down){buildShine();shineDirty=false;shT={x:tilt.x,y:tilt.y,t:now}}
- x.save();x.globalCompositeOperation='lighter';x.globalAlpha=(1-.6*(typeof etchAgeA==='number'?etchAgeA:0))*.68/* softer: the full-strength glint blew chrome out to white */;/* old chrome oxidises and dulls */x.drawImage(gC,0,0,metal.c.width,metal.c.height);x.restore()}
+ x.save();x.globalCompositeOperation='lighter';x.globalAlpha=(1-.6*(typeof etchAgeA==='number'?etchAgeA:0))*.34/* halved again (7.99.303): the glint was still too bright */;/* old chrome oxidises and dulls */x.drawImage(gC,0,0,metal.c.width,metal.c.height);x.restore()}
 
 
 /* Glass etch: eats into glass/glaze and frosts it — lives on its own layer that buffing can't touch */
