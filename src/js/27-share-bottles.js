@@ -16,7 +16,7 @@ async function shareWall(){const cap=`${cur.name} · ${fmtT(new Date().toISOStri
 let fastDry=false,dryLit=false,dryHold=0;
 function dryNow(){
  const wasWet=wetSet.has(cur.id);if(wasWet){wetSet.delete(cur.id);bands[0].s=V(cur);renderSurfs();renderReact();save()}
- fastDry=true;dirty=true;dryHold=performance.now()+1500;
+ fastDry=true;dirty=true;dryHold=performance.now()+1500;try{/* everything on the wall is now drying: nothing counts as wet ink any more, so the next lines dry with their own rings */window.__dyeUpT=0;if(typeof WID!=='undefined'&&WID){WID.x.clearRect(0,0,WID.c.width,WID.c.height);WID.t=0}}catch(_){}
  toast(wasWet?'Wall drying off — speeding up ink cure…':'Fast-drying…');
 }
 
