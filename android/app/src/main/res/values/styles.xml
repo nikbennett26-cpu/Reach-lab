@@ -5,5 +5,5 @@
     <item name="android:navigationBarColor">#000000</item>
     <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
   </style>
-  <color name="bg">#f9f9f9</color>
+  <color name="bg">#1b1b1b</color>
 </resources>
