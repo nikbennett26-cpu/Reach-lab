@@ -107,7 +107,7 @@ const SURF=[
     rg.addColorStop(0,warm?'rgba(255,238,205,.32)':'rgba(18,22,25,.38)');rg.addColorStop(1,warm?'rgba(255,238,205,0)':'rgba(18,22,25,0)');x.fillStyle=rg;x.fillRect(cx-rr,cy-rr,2*rr,2*rr)}
    x.globalCompositeOperation='screen';for(let i=0;i<4;i++){const sx=X+Q()*W*1.2,wd=40+Q()*140;x.globalAlpha=.05+Q()*.08;x.fillStyle='#fff';x.beginPath();x.moveTo(sx,Y);x.lineTo(sx+wd,Y);x.lineTo(sx+wd-H*.55,Y+H);x.lineTo(sx-H*.55,Y+H);x.fill()}
    x.globalAlpha=.35;const e=x.createLinearGradient(X,Y,X,Y+H*.06);e.addColorStop(0,'rgba(255,255,255,.5)');e.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=e;x.fillRect(X,Y,W,H*.06);x.restore()}},
- {id:'plastic',name:'Black plastic',absorb:0,rough:.02,repel:.7,flex:.2,gx:1,gen(u,v){const k=n(128,128,u,v);return[n(20,20,u,v),38+5*k,40+5*k,45+5*k]}},
+ {id:'plastic',name:'Black metal',absorb:0,rough:.02,repel:.7,flex:.2,gx:1,gen(u,v){const k=n(128,128,u,v);return[n(20,20,u,v),38+5*k,40+5*k,45+5*k]}},
  {id:'wplastic',name:'White plastic',absorb:0,rough:.02,repel:.7,flex:.2,gx:1,gen(u,v){const k=n(128,128,u,v),m=n(16,16,u,v);return[n(20,20,u,v),238+6*k-4*m,238+6*k-4*m,234+6*k-4*m]}},
  /* painted steel street furniture (reference photos): enamel over sheet steel, so ink sits on top like plastic,
     but the paint is old — scraped, buffed and scratched, with ghosts of earlier tags and grime that collects low */
