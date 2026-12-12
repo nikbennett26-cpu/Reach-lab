@@ -201,14 +201,14 @@ function buffAt(a,b){
  /* solvent builds up in the wet patch while you work and only lets go from its LOWER EDGE, a few runs bunched where you dwelled or pressed:
     most are short and stall, a few go the distance; they're fat-headed and varied, and paler than the tag */
 {const dtP=pad.ptT?Math.min(.3,Math.max(0,(_nowB-pad.ptT)/1000)):0;pad.ptT=_nowB;const soak=clamp(.35+waterAt(b.x,b.y)*.9,.3,1);pad.pool=(pad.pool||0)+dtP*(.16+1.9*pSq)*soak*(.5+.5*clamp(pad.load,0,1))*(samp?1:.45)*(dyeB?2.4:1)}/* solvent soaks in with TIME on the spot: stay put and it builds fast, a quick wipe barely wets it enough to run */
- if(upright&&pad.pool>(dyeB?.55:1.25)&&pad.col&&(!bm||bm.lift>.05)&&_nowB-(pad.dripT||0)>(dyeB?150:340)){/* alcohol dye in solvent is thin: the wet patch sheds a whole fringe of coloured runs from its bottom edge */
+ if(upright&&pad.pool>(dyeB?.55:1.25)/.7/* 30% fewer buff runs */&&pad.col&&(!bm||bm.lift>.05)&&_nowB-(pad.dripT||0)>(dyeB?150:340)){/* alcohol dye in solvent is thin: the wet patch sheds a whole fringe of coloured runs from its bottom edge */
   const smMean=s.mean||[235,235,232];
   const wallHex='#'+smMean.map(v=>clamp(Math.round(v),0,255).toString(16).padStart(2,'0')).join('');
   const baseCol=pad.col;
   const dilute=clamp(.12+(layerN-.6)*.08+pSq*.03+Math.random()*.1,.1,.62)*(dyeB?.55:1);
   const dripCol=mixHex(baseCol,mixHex(mixHex(baseCol,'#ffffff',.3),wallHex,.5),clamp((layerN-1.4)*.16,0,.55));/* the ink's own colour until repeated passes thin it */
   const dripAl=clamp((.62*layerDecay+(.1*pad.load))*(samp?1.05:.8)*(.9+.2*pSq),dyeB?.45:.28,.8);
-  pad.pool-=dyeB?.55:1.25;pad.dripT=_nowB;
+  pad.pool-=(dyeB?.55:1.25)/.7;pad.dripT=_nowB;
   /* find the bottom edge of the damp patch below the rag (follows gravity) */
   const Gd=gDir(),gm2=Math.hypot(Gd.x,Gd.y)||1,gx2=Gd.x/gm2,gy2=Gd.y/gm2;
   let sx0=b.x,sy0=b.y;
