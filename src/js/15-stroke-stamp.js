@@ -128,7 +128,7 @@ function seg(a,b,e,dt){const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);if(d<.01)
   const L0=pen.life;pen.life=Math.max(0,pen.life-use/(7500*(pen.cap||10)));if(L0>.15&&pen.life<=.15)toast('Running low — the barrel is nearly empty');if(L0>0&&pen.life===0)toast('Empty. Time for a new pen');
   if(!pen.metal){const F0=pen.fray;pen.fray=Math.min(1,pen.fray+(d*s.rough*s.rough*Math.min(spd,3)/2000+d*(1+Math.min(spd,3)*.25)*(DYEINK[pen.ink]?6e-6:pen.dauber?2.5e-6:pen.squeeze?3e-6:4e-6)*(1+pressNow*.6))*(feltMk(pen)?.25:1)/* a chisel's felt takes many tags to chew up */);if(F0<.3&&pen.fray>=.3)toast('The tip is starting to fray');if(F0<.7&&pen.fray>=.7)toast('Tip badly frayed — lines go ragged')}}
  dirty=true}
-const chromes=[],CHQ={glass:1,plastic:.95,wplastic:.95};
+const chromes=[],CHQ={glass:1,plastic:.95,wplastic:.95,gmetal:.85,gbox:.9};
 function makeChrome(s){const pad=4,x0=Math.max(0,Math.floor((stroke.x0-pad)*dpr)),y0=Math.max(0,Math.floor((stroke.y0-pad)*dpr)),x1=Math.min(stk.c.width,Math.ceil((stroke.x1+pad)*dpr)),y1=Math.min(stk.c.height,Math.ceil((stroke.y1+pad)*dpr)),w=x1-x0,h=y1-y0;if(w<2||h<2)return;
  const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.drawImage(stk.c,x0,y0,w,h,0,0,w,h);
  x.globalCompositeOperation='source-in';const gw=baked.c.width,gh=baked.c.height,shX=(tilt&&tilt.x?clamp(tilt.x,-.6,.6):grav.live?clamp(grav.x,-.5,.5):0)*gw*.12,shY=(tilt&&tilt.y?clamp(tilt.y,-.6,.6):grav.live?clamp(grav.y-1,-.5,.5):0)*gh*.14,g=x.createLinearGradient(-x0+shX,-y0+shY,gw*.14-x0+shX,gh-y0+shY);
@@ -590,7 +590,7 @@ let _e2=null;function tcan2(w,h){if(!_e2)_e2=document.createElement('canvas').ge
 /* DEWETTING: on slick, low-energy surfaces (plastic, greasy steel, glass, glaze) a thin film can't stay spread — surface
    tension pulls it back into islands, so the line breaks into a patchy, beaded film. Water-based paint (high surface
    tension) does it most, even at full flow; thin alcohol dyes when the nib is starved; heavy paint barely */
-const SLICK={plastic:1,wplastic:1,glass:.6};
+const SLICK={plastic:1,wplastic:1,glass:.6,gmetal:.85,gbox:.95};
 /* COFFEE RING: as a dye film dries, it evaporates fastest at the edge and the dye is carried there — a darker rim
    forms round the line on non-absorbent walls, fading in as it dries */
 /* ===== BREW TEXTURES: what particular ingredients do to the dried film =====

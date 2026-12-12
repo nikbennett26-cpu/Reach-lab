@@ -40,7 +40,7 @@ var CLOUDN;
 function surfPorosity(s){
  const id=(s&&s.id)||(cur&&cur.id)||'';
  if(id==='wplastic'||id==='stairs')return 1.0;
- if(id==='plastic')return .68;
+ if(id==='plastic'||id==='gbox')return .68;if(id==='gmetal')return .75;
  if(id==='glass')return .25;
  return .85;
 }
