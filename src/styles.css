@@ -392,7 +392,7 @@ body.inkbar .bar.top .pt b{display:block;white-space:nowrap;overflow:hidden;text
 
 /* intro, option A: the logo painted in white on the black metal wall; the start button is an ink bar */
 #intro{background:#232323 url('@@DATAURI:image/jpeg:photo-plastic.jpg@@') center/cover;color:#f2f1ec}
-#intro .introSvg,#intro #introPen{filter:invert(1) drop-shadow(0 2px 0 rgba(0,0,0,.3))}
+#intro #introPen{filter:invert(1)}
 #intro .tg{color:#d8d8d2;font-family:Barlow,sans-serif;font-size:16px}
 #intro .steps{color:#e2e2dc}
 #intro .cr{color:#a9a9a3}
