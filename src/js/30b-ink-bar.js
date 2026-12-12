@@ -88,15 +88,17 @@
   /* sample every stroke into points once */
   const ns='http://www.w3.org/2000/svg',pe=document.createElementNS(ns,'path');
   const ST=S.map(d=>{pe.setAttribute('d',d);const L=pe.getTotalLength(),n=Math.max(2,Math.ceil(L/5)),pts=[];for(let i=0;i<=n;i++){const q=pe.getPointAtLength(L*i/n);pts.push([q.x*k,q.y*k])}return{pts,L,done:0}});
-  const tot=ST.reduce((a,s)=>a+s.L,0);let t=0;for(const s of ST){s.t0=t;s.d=Math.max(90,s.L/tot*1900);t+=s.d+45}const tS=t,END=tS+650;
-  const ease=u=>u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;let start=0,fin=false;
+  /* tagged, not drawn: one fast, steady hand. Each stroke runs at the same speed, the pen hops to the next one in the time
+     it takes to travel there, and the whole word takes about a second and a quarter */
+  const tot=ST.reduce((a,s)=>a+s.L,0),sp=tot/1150;let t=0,px=null;for(const s of ST){const p0=s.pts[0];if(px)t+=Math.max(16,Math.min(60,Math.hypot(p0[0]-px[0],p0[1]-px[1])/k/(sp*3.2)));s.t0=t;s.d=Math.max(40,s.L/sp);t+=s.d;px=s.pts[s.pts.length-1]}const tS=t-120,END=tS+420;
+  const ease=u=>u+.06*Math.sin(Math.PI*u)*(1-2*u);/* nearly constant speed: a flick in, a flick out */let start=0,fin=false;
   function frame(now){if(!start){start=now;window.__iwS=now}const e=now-start;
    for(const s of ST){if(e<s.t0||s.done>=s.pts.length-1)continue;const to=Math.round(ease(Math.min(1,(e-s.t0)/s.d))*(s.pts.length-1));if(to>s.done){vx.beginPath();vx.moveTo(s.pts[s.done][0],s.pts[s.done][1]);for(let i=s.done+1;i<=to;i++)vx.lineTo(s.pts[i][0],s.pts[i][1]);vx.stroke();s.done=to}}
-   if(e>=tS){const sa=Math.min(1,(e-tS)/500);vx.clearRect(0,sy,W,H-sy);vx.globalAlpha=sa;vx.drawImage(off,0,sy,W,H-sy,0,sy,W,H-sy);vx.globalAlpha=1}
+   if(e>=tS){const sa=Math.min(1,(e-tS)/400);vx.clearRect(0,sy,W,H-sy);vx.globalAlpha=sa;vx.drawImage(off,0,sy,W,H-sy,0,sy,W,H-sy);vx.globalAlpha=1}
    if(e<END)requestAnimationFrame(frame);else{vx.clearRect(0,0,W,H);vx.drawImage(off,0,0);fin=true;dispatchEvent(new Event('rl-introdone'))}}
   if(matchMedia('(prefers-reduced-motion: reduce)').matches){vx.drawImage(off,0,0);dispatchEvent(new Event('rl-introdone'));return}
   /* start once the page has settled, so the app loading underneath doesn't steal frames */
-  let calm=0,last=0;const wait=now=>{if(last&&now-last<20)calm++;else calm=0;last=now;if(calm>=6)requestAnimationFrame(frame);else requestAnimationFrame(wait)};requestAnimationFrame(wait);
+  let calm=0,last=0;const wait=now=>{if(last&&now-last<20)calm++;else calm=0;last=now;if(calm>=15)requestAnimationFrame(frame);else requestAnimationFrame(wait)};requestAnimationFrame(wait);
  };
  if(img.complete&&img.naturalWidth)go();else img.addEventListener('load',go,{once:true});
 }catch(_){}})();
