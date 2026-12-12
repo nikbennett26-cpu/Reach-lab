@@ -390,6 +390,12 @@ body.inkbar .bar.top{padding-bottom:12px}
 #sqEdge .et{position:absolute;top:-3px;width:4px;height:11px;margin-left:-2px;border-radius:2px;background:#fff}
 #sqEdge.off{cursor:default}#sqEdge.off .et{display:none}#sqEdge.off .ef{background:#666}
 @media (prefers-reduced-motion:reduce){#inkTank.shk{animation:none}#inkTank i{transition:none}}
+
+/* bottom bar matches the ink top bar: same width, corners and button tiles; the active tool is the brighter tile */
+body.inkbar .tools.pn{border-radius:16px;padding:4px;grid-template-columns:repeat(6,1fr)}
+body.inkbar .tools .tb{border-radius:10px;margin:0 1px;background:linear-gradient(rgba(255,255,255,.07),rgba(255,255,255,.03)),var(--p2);box-shadow:inset 0 1px 0 rgba(255,255,255,.07)}
+body.inkbar .tools .tb[aria-pressed=true]{color:#fff;background:linear-gradient(rgba(255,255,255,.17),rgba(255,255,255,.09)),var(--p2);box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+body.inkbar .tools .tb[aria-pressed=true]::before{display:none}
 </style>
 </head>
 <body>
@@ -513,7 +519,7 @@ body.inkbar .bar.top{padding-bottom:12px}
   <span class="lbl sg">App &amp; help</span><div class="row"><button class="btn" id="fsBtn">Full screen</button><button class="btn" id="snd" aria-pressed="true">Sound on</button><button class="btn" id="musBtn" aria-pressed="true">Music: on</button><button class="btn" id="coachBtn">Quick start</button><button class="btn" id="getAppBtn">Get the app</button><button class="btn" id="dlApp" hidden>Download app (HTML)</button></div>
   <div id="tipsBox"><div class="row" style="justify-content:space-between;align-items:center"><span class="lbl">Tips <span style="opacity:.6;text-transform:none">· red dot = new</span></span><button class="btn" id="tipsClear">Clear</button></div><ol id="tipsList" class="small" style="margin:0 0 12px;padding-left:20px;max-height:180px;overflow:auto;line-height:1.45"><li style="opacity:.6">Tips from your drawing show up here.</li></ol></div>
   <div class="small" style="width:100%;text-align:center;opacity:.5;margin-top:4px">Fonts: Barlow, Barlow Condensed, Archivo Black and Poppins, used under the SIL Open Font License 1.1.</div>
-  <div class="small" id="buildTag" style="width:100%;text-align:center;opacity:.6;margin-top:6px">Handstyle Studio · version 7.99.299</div>
+  <div class="small" id="buildTag" style="width:100%;text-align:center;opacity:.6;margin-top:6px">Handstyle Studio · version 7.99.300</div>
   <p class="small">Built on published fluid physics (thin-film flow, contact-line pinning, capillary and gravity spreading, drying), worked in real units and checked against real drip footage. Pens are modelled on real ones. Dry times are sped up, and surface values are estimates, not lab measurements.</p>
  </section>
 
@@ -5877,6 +5883,8 @@ $('#coachOk').addEventListener('click',()=>{coach.hidden=true;try{localStorage.s
  /* keep it in step with every place that already redraws the old bars */
  const _sf=showFlow,_sm=showMix;showFlow=function(){const r=_sf.apply(this,arguments);sync();return r};showMix=function(){const r=_sm.apply(this,arguments);sync();return r};
  setInterval(()=>{if(!document.hidden)sync()},350);sync();
+ /* the bottom bar takes the top bar's width so the two read as a pair */
+ {const tl=document.querySelector('.tools'),fit=()=>{try{if(!tl)return;const w=tb.getBoundingClientRect().width;if(w>0){tl.style.setProperty('width',Math.round(w)+'px','important');tl.style.setProperty('max-width','calc(100vw - 8px)','important')}}catch(_){}};fit();try{new ResizeObserver(fit).observe(tb)}catch(_){}addEventListener('resize',fit);setTimeout(fit,400)}
  /* tap the tank: shake a pen that has a mixing ball, otherwise say how much is left */
  tank.addEventListener('click',e=>{e.stopPropagation();try{audio()}catch(_){}if((pen.empty||pen.fillReq)&&!pen.fill){showRefills('Pick an ink to fill '+penNm(pen));return}
   if(pen.shake){pen.mix=1;tank.classList.remove('shk');void tank.offsetWidth;tank.classList.add('shk');showMix();save();toast('Shaken')}else toast(`Ink left ${Math.round((pen.life??1)*100)}%`)});
