@@ -67,25 +67,38 @@
  edge.addEventListener('click',e=>{e.stopPropagation();if(edge.classList.contains('off'))toast('Felt nib — steady flow')});
 })();
 
-/* INTRO WRITE-ON (7.99.305): the HANDSTYLE logo is painted in stroke by stroke, like it is being written by hand,
-   then STUDIO fades up. The logo PNG is revealed through an SVG mask of thick brush paths traced over its letters. */
+/* INTRO WRITE-ON (7.99.307): the HANDSTYLE logo is painted on stroke by stroke, like it is written by hand, then STUDIO
+   fades up. Drawn on a canvas on requestAnimationFrame (smooth at 60fps): each frame adds only the new bit of each brush
+   stroke to a mask, then shows the white logo through that mask - two quick blits a frame, nothing re-rasterised. */
 (function(){try{
- const img=document.getElementById('introPen');if(!img||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const img=document.getElementById('introPen');if(!img)return;
  const S=[/* H */'M75 58 L80 228','M140 32 L150 248','M32 152 L182 140',/* A */'M214 56 L172 232','M214 56 L242 230','M158 186 L258 166',
   /* N */'M266 228 L266 66','M272 66 L332 216','M332 216 L332 42',/* D */'M366 48 L370 218','M362 52 C415 62 450 100 446 150 C440 196 405 214 366 216',
   /* S */'M524 58 C488 56 458 78 462 112 C468 146 520 140 522 180 C524 212 478 218 456 186',/* T */'M498 70 L634 62','M566 74 L556 242',
   /* Y */'M580 92 L624 172','M694 46 L612 244',/* L */'M690 52 L662 214 L736 204',/* E */'M740 66 L752 226','M736 70 L828 62','M742 136 L812 126','M746 222 L842 186'];
- const ns='http://www.w3.org/2000/svg',W=876,H=340,svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.setAttribute('class','introSvg');svg.setAttribute('role','img');svg.setAttribute('aria-label','Handstyle Studio');
- const id='iw'+Math.random().toString(36).slice(2,7);
- svg.innerHTML=`<defs><mask id="${id}" maskUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}"><g fill="none" stroke="#fff" stroke-width="46" stroke-linecap="round" stroke-linejoin="round"></g><rect class="st" x="0" y="250" width="${W}" height="${H-250}" fill="#fff" opacity="0"/><rect class="all" x="0" y="0" width="${W}" height="${H}" fill="#fff" opacity="0"/></mask></defs><image href="${img.getAttribute('src')}" x="0" y="0" width="${W}" height="${H}" mask="url(#${id})"/>`;
- const g=svg.querySelector('g'),paths=S.map(d=>{const p=document.createElementNS(ns,'path');p.setAttribute('d',d);g.appendChild(p);return p});
- svg.style.cssText='display:block;width:'+(img.getBoundingClientRect().width||Math.min(380,innerWidth*.88))+'px;max-width:100%;height:auto;margin:0 auto';
- img.replaceWith(svg);
- const L=paths.map(p=>{const l=p.getTotalLength();p.style.strokeDasharray=l;p.style.strokeDashoffset=l;return l}),tot=L.reduce((a,b)=>a+b,0);
- let t=250;paths.forEach((p,i)=>{const d=Math.max(90,L[i]/tot*1900);setTimeout(()=>{p.style.transition=`stroke-dashoffset ${d}ms cubic-bezier(.45,.05,.4,1)`;p.style.strokeDashoffset=0},t);t+=d+45});
- const st=svg.querySelector('.st'),all=svg.querySelector('.all');
- setTimeout(()=>{st.style.transition='opacity .5s';st.setAttribute('opacity','1')},t);
- setTimeout(()=>{all.style.transition='opacity .3s';all.setAttribute('opacity','1')},t+500);
+ const LW=876,LH=340,cv=document.createElement('canvas');cv.className='introCv';cv.setAttribute('role','img');cv.setAttribute('aria-label','Handstyle Studio');
+ const cssW=Math.min(img.getBoundingClientRect().width||innerWidth*.9,640),dp=Math.min(2,devicePixelRatio||1),W=Math.round(cssW*dp),H=Math.round(cssW*LH/LW*dp),k=W/LW;
+ cv.width=W;cv.height=H;cv.style.cssText=`display:block;width:${cssW}px;height:${cssW*LH/LW}px;margin:0 0 22px 50%;transform:translateX(-50%)`;
+ const go=()=>{
+  /* the logo, whitened once */
+  const off=document.createElement('canvas');off.width=W;off.height=H;const ox=off.getContext('2d');ox.drawImage(img,0,0,W,H);ox.globalCompositeOperation='source-in';ox.fillStyle='#f6f5f0';ox.fillRect(0,0,W,H);
+  const vx=cv.getContext('2d');img.replaceWith(cv);
+  /* stroking with the logo as the paint reveals it exactly under the brush: each frame only draws the new bit */
+  vx.lineCap='round';vx.lineJoin='round';vx.lineWidth=46*k;vx.strokeStyle=vx.createPattern(off,'no-repeat');const sy=Math.round(258*k);
+  /* sample every stroke into points once */
+  const ns='http://www.w3.org/2000/svg',pe=document.createElementNS(ns,'path');
+  const ST=S.map(d=>{pe.setAttribute('d',d);const L=pe.getTotalLength(),n=Math.max(2,Math.ceil(L/5)),pts=[];for(let i=0;i<=n;i++){const q=pe.getPointAtLength(L*i/n);pts.push([q.x*k,q.y*k])}return{pts,L,done:0}});
+  const tot=ST.reduce((a,s)=>a+s.L,0);let t=0;for(const s of ST){s.t0=t;s.d=Math.max(90,s.L/tot*1900);t+=s.d+45}const tS=t,END=tS+650;
+  const ease=u=>u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;let start=0,fin=false;
+  function frame(now){if(!start){start=now;window.__iwS=now}const e=now-start;
+   for(const s of ST){if(e<s.t0||s.done>=s.pts.length-1)continue;const to=Math.round(ease(Math.min(1,(e-s.t0)/s.d))*(s.pts.length-1));if(to>s.done){vx.beginPath();vx.moveTo(s.pts[s.done][0],s.pts[s.done][1]);for(let i=s.done+1;i<=to;i++)vx.lineTo(s.pts[i][0],s.pts[i][1]);vx.stroke();s.done=to}}
+   if(e>=tS){const sa=Math.min(1,(e-tS)/500);vx.clearRect(0,sy,W,H-sy);vx.globalAlpha=sa;vx.drawImage(off,0,sy,W,H-sy,0,sy,W,H-sy);vx.globalAlpha=1}
+   if(e<END)requestAnimationFrame(frame);else{vx.clearRect(0,0,W,H);vx.drawImage(off,0,0);fin=true;dispatchEvent(new Event('rl-introdone'))}}
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){vx.drawImage(off,0,0);dispatchEvent(new Event('rl-introdone'));return}
+  /* start once the page has settled, so the app loading underneath doesn't steal frames */
+  let calm=0,last=0;const wait=now=>{if(last&&now-last<20)calm++;else calm=0;last=now;if(calm>=6)requestAnimationFrame(frame);else requestAnimationFrame(wait)};requestAnimationFrame(wait);
+ };
+ if(img.complete&&img.naturalWidth)go();else img.addEventListener('load',go,{once:true});
 }catch(_){}})();
 /* the intro's start button wears the ink bar: a tank of white paint and the squeeze edge */
 (function(){try{const b=document.getElementById('introGo');if(!b)return;const t=b.textContent.trim();

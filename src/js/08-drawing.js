@@ -132,7 +132,7 @@ function musStop(){const s=MUS.src,g=MUS.gain;MUS.src=null;MUS.gain=null;if(!s)r
 function musVol(v){MUS.vol=v;try{localStorage.setItem('rlMusicVol',String(v))}catch(_){}if(MUS.gain&&AC){MUS.gain.gain.cancelScheduledValues(AC.currentTime);MUS.gain.gain.setTargetAtTime(v*.8,AC.currentTime,.08)}}
 window.__rlMus=()=>({pos:AC?+AC.currentTime.toFixed(1):null,loop:!!(MUS.src&&MUS.src.loop),on:MUS.on,playing:!!MUS.src,loaded:!!MUS.buf,state:AC&&AC.state,gain:MUS.gain?+MUS.gain.gain.value.toFixed(3):null,dur:MUS.buf?+MUS.buf.duration.toFixed(1):null});
 function musKick(){if(MUS.on&&!muted){musGo()}}
-addEventListener('load',()=>setTimeout(musKick,600));
+addEventListener('load',()=>{/* the beat is decoded after the intro logo has written itself, so decoding doesn't stutter it */let k=0;const go=()=>{if(!k++)setTimeout(musKick,150)};addEventListener('rl-introdone',go,{once:true});setTimeout(go,document.getElementById('introPen')?15000:600)});
 for(const ev of ['pointerdown','touchend','keydown'])addEventListener(ev,function once(){if(AC&&AC.state==='suspended'){try{AC.resume()}catch(_){}}musKick()},{capture:true,passive:true});
 document.addEventListener('visibilitychange',()=>{try{if(!AC)return;if(document.hidden)AC.suspend();else if(MUS.on&&!muted)AC.resume()}catch(_){}});
 function clack(){/* off */}
