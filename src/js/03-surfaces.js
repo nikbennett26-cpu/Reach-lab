@@ -111,7 +111,7 @@ const SURF=[
  {id:'wplastic',name:'White plastic',absorb:0,rough:.02,repel:.7,flex:.2,gx:1,gen(u,v){const k=n(128,128,u,v),m=n(16,16,u,v);return[n(20,20,u,v),238+6*k-4*m,238+6*k-4*m,234+6*k-4*m]}},
  /* painted steel street furniture (reference photos): enamel over sheet steel, so ink sits on top like plastic,
     but the paint is old — scraped, buffed and scratched, with ghosts of earlier tags and grime that collects low */
- {id:'gmetal',name:'Grey utility box',absorb:.01,rough:.03/* under SMOOTH()'s .05 so strokes use the cheap flat fill, not a texture pattern (that lagged while drawing) */,repel:.65,flex:0,gx:1,scan:1,scene:sceneGreyBox,gen(u,v){
+ {id:'gmetal',name:'Grey utility box',noLedge:1,noGrid:1,absorb:.01,rough:.03/* under SMOOTH()'s .05 so strokes use the cheap flat fill, not a texture pattern (that lagged while drawing) */,repel:.65,flex:0,gx:1,scan:1,scene:sceneGreyBox,gen(u,v){
    /* fine paint grain and a faint orange peel; the scratches, runs and ghosts are drawn once over the whole wall (sceneGreyBox) */
    const k=n(128,128,u,v),op=n(40,40,u,v),m=n(8,8,u,v),b=152+4*k+3*op-5*m;return[.4+.12*op+.06*k,b-1,b+1,b-1]}},
  {id:'gbox',name:'Green electric box',absorb:.005,rough:.03,repel:.7,flex:0,gx:1,scan:1,noLedge:1,noGrid:1,seamU:.3805,seamW:.032,scene:sceneGreenBox,gen(u,v){
