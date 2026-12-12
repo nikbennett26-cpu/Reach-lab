@@ -43,7 +43,7 @@ $('#payBuy').addEventListener('click',payBuy);$('#payRestore').addEventListener(
 /* STRIPE (web, iPad, and the APK until it's on Google Play): Unlock opens Stripe's checkout. Stripe sends the buyer back to
    handstylestudio.com/app/?paid=<checkout id>; the unlock service checks with Stripe that it was paid and returns an unlock
    code, which is redeemed here and shown as a link for the buyer's other devices. */
-const STRIPE_LINK='https://buy.stripe.com/fZu9ATe0q8pE3WT3sbds400',UNLOCK_API='@@UNLOCK_API@@';
+const STRIPE_LINK='https://buy.stripe.com/fZu9ATe0q8pE3WT3sbds400',UNLOCK_API='https://broken-tree-c0c3handstyle-unlock.nikbennett26.workers.dev';
 function stripeReady(){return /^https:\/\//.test(UNLOCK_API)}
 function payStripe(){if(!stripeReady()){toast('Buying opens soon.');return}try{const w=window.open(STRIPE_LINK,'_blank');if(!w)location.href=STRIPE_LINK}catch(_){location.href=STRIPE_LINK}}
 function showMyCode(code){const link='https://handstylestudio.com/app/?unlock='+code;let d=document.getElementById('myCode');if(!d){d=document.createElement('div');d.id='myCode';d.setAttribute('role','dialog');d.setAttribute('aria-label','Your unlock');document.body.appendChild(d)}

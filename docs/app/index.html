@@ -539,7 +539,7 @@ body.inkbar .bar.top .pt b{display:block;white-space:nowrap;overflow:hidden;text
   <span class="lbl sg">App &amp; help</span><div class="row"><button class="btn" id="fsBtn">Full screen</button><button class="btn" id="snd" aria-pressed="true">Sound on</button><button class="btn" id="musBtn" aria-pressed="true">Music: on</button><button class="btn" id="coachBtn">Quick start</button><button class="btn" id="getAppBtn">Get the app</button><button class="btn" id="dlApp" hidden>Download app (HTML)</button></div>
   <div id="tipsBox"><div class="row" style="justify-content:space-between;align-items:center"><span class="lbl">Tips <span style="opacity:.6;text-transform:none">· red dot = new</span></span><button class="btn" id="tipsClear">Clear</button></div><ol id="tipsList" class="small" style="margin:0 0 12px;padding-left:20px;max-height:180px;overflow:auto;line-height:1.45"><li style="opacity:.6">Tips from your drawing show up here.</li></ol></div>
   <div class="small" style="width:100%;text-align:center;opacity:.5;margin-top:4px">Fonts: Barlow, Barlow Condensed, Archivo Black and Poppins, used under the SIL Open Font License 1.1.</div>
-  <div class="small" id="buildTag" style="width:100%;text-align:center;opacity:.6;margin-top:6px">Handstyle Studio · version 7.99.313</div>
+  <div class="small" id="buildTag" style="width:100%;text-align:center;opacity:.6;margin-top:6px">Handstyle Studio · version 7.99.314</div>
   <p class="small">Built on published fluid physics (thin-film flow, contact-line pinning, capillary and gravity spreading, drying), worked in real units and checked against real drip footage. Pens are modelled on real ones. Dry times are sped up, and surface values are estimates, not lab measurements.</p>
  </section>
 
@@ -5527,7 +5527,7 @@ $('#payBuy').addEventListener('click',payBuy);$('#payRestore').addEventListener(
 /* STRIPE (web, iPad, and the APK until it's on Google Play): Unlock opens Stripe's checkout. Stripe sends the buyer back to
    handstylestudio.com/app/?paid=<checkout id>; the unlock service checks with Stripe that it was paid and returns an unlock
    code, which is redeemed here and shown as a link for the buyer's other devices. */
-const STRIPE_LINK='https://buy.stripe.com/fZu9ATe0q8pE3WT3sbds400',UNLOCK_API='@@UNLOCK_API@@';
+const STRIPE_LINK='https://buy.stripe.com/fZu9ATe0q8pE3WT3sbds400',UNLOCK_API='https://broken-tree-c0c3handstyle-unlock.nikbennett26.workers.dev';
 function stripeReady(){return /^https:\/\//.test(UNLOCK_API)}
 function payStripe(){if(!stripeReady()){toast('Buying opens soon.');return}try{const w=window.open(STRIPE_LINK,'_blank');if(!w)location.href=STRIPE_LINK}catch(_){location.href=STRIPE_LINK}}
 function showMyCode(code){const link='https://handstylestudio.com/app/?unlock='+code;let d=document.getElementById('myCode');if(!d){d=document.createElement('div');d.id='myCode';d.setAttribute('role','dialog');d.setAttribute('aria-label','Your unlock');document.body.appendChild(d)}
