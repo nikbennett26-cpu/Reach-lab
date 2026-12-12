@@ -128,7 +128,7 @@ function stampDripBuff(d,x0,y0,x1,y1,r,s){
  if(op>=.008){
   const col=typeof d.col==='string'&&d.col[0]==='#'?d.col:'#18181c';
   const isDk=lum(hex(col))<.22;
-  const gTint=bp.tint||(isDk&&(d.ty==='stain'||d.ty==='bleed')?'#5e24c4':isDk&&(d.ty==='alcohol'||d.ty==='flow')?'#2044a8':col);
+  const gTint=col;
   const gx=ghostC.x;gx.save();gx.lineCap='round';gx.strokeStyle=gTint;gx.globalAlpha=op;gx.lineWidth=Math.max(1.8,r*2.1);
   gx.beginPath();gx.moveTo(x0,y0);gx.lineTo(x1,y1);gx.stroke();gx.restore();
  }
@@ -160,7 +160,7 @@ function stampGhost(s,ink){
  try{tx.filter=`blur(${(2*P).toFixed(1)}px)`}catch(_){}
  tx.drawImage(snap,0,0);tx.filter='none';const snap0=snap;
  const isDk=typeof col==='string'&&col[0]==='#'&&lum(hex(col))<.22;
- const gTint=bp.tint||(isDk&&(inkNow==='stain'||inkNow==='bleed')?'#5e24c4':isDk&&(inkNow==='alcohol'||inkNow==='flow')?'#2044a8':col);
+ const gTint=col;/* every colour ghosts as itself */
  if(typeof gTint==='string'&&gTint[0]==='#'){
   tx.globalCompositeOperation='source-in';tx.fillStyle=gTint;tx.fillRect(0,0,w,h);
  }

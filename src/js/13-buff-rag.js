@@ -45,7 +45,7 @@ function buffAt(a,b){
  const smCol=sampleSmearRGB(b.x,b.y,R2*.85);
  if(samp){
   let rgbHex='#'+[samp[0],samp[1],samp[2]].map(v=>v.toString(16).padStart(2,'0')).join('');
-  if(bm&&bm.tint){rgbHex=mixHex(rgbHex,bm.tint,lum([samp[0],samp[1],samp[2]])<.25?.76:.62)}
+  /* (the rag carries the ink's own colour: a brew's separate ghost tint no longer recolours the wash) */
   /* If wiping across an existing coloured smudge (e.g. red over blue), blend both colours via Kubelka-Munk */
   if(smCol&&typeof kmMix==='function'){rgbHex=kmMix([{c:rgbHex,ts:1.35},{c:smCol,ts:.85}])}
   hitCol=rgbHex;
@@ -125,7 +125,7 @@ function buffAt(a,b){
   const tintSrc=hitCol||pad.col;
   if(tintSrc&&tintSrc[0]==='#'){
    const deepCol=mixHex(tintSrc,'#0e0818',.16);
-   const paleCol=mixHex(washTint(tintSrc),'#ffffff',.16);
+   const paleCol=mixHex(tintSrc,'#ffffff',.3);
    const strokeTint=firstK>.05?mixHex(paleCol,deepCol,.82*firstK):paleCol;
    const TC2=tcan(D,'ragT'),tx2=TC2.x;
    tx2.globalCompositeOperation='copy';tx2.drawImage(idmSrc||M.c,0,0);
@@ -145,7 +145,7 @@ function buffAt(a,b){
   const gPush=clamp(.055*(bm?bm.ghost:.6)*por*layerDecay,0,.08);
   const T=tcan(D,'ragG'),tx=T.x;
   tx.globalCompositeOperation='copy';tx.drawImage(M.c,0,0);
-  tx.globalCompositeOperation='source-in';tx.fillStyle=washTint(hitCol);tx.fillRect(0,0,D,D);
+  tx.globalCompositeOperation='source-in';tx.fillStyle=pad.col||hitCol;tx.fillRect(0,0,D,D);/* the ghost is the ink's colour, not the wall-tinted sample */
   tx.globalCompositeOperation='destination-in';tx.drawImage(idm.c,X0,Y0,D,D,0,0,D,D);
   tx.globalCompositeOperation='source-over';
   band(ghostC.x,'source-over',gPush,T.c);
@@ -162,11 +162,11 @@ function buffAt(a,b){
  const smErode=(layerN<1.6?.07:layerN<3.2?.16:.24)*(1-.52*stk2)*(1-.4*SB.drag)*(1-.3*SB.body);/* a heavy, tacky smear is harder to wipe back off */
  smearOn=true;band(smearC.x,'destination-out',smErode);
  if((pad.load||0)>.025&&pad.col){
-  const lightWc=washTint(pad.col);
-  const deepSrc=hitCol?mixHex(pad.col,hitCol,.62):pad.col;
+  const lightWc=mixHex(pad.col,'#ffffff',.3);/* diluted = a paler shade of the SAME ink (washTint's boosted saturation shifted deep reds to orange) */
+  const deepSrc=pad.col;/* every ink: the dissolved wash is the ink's own colour (the sample under the rag includes the wall, which muddied it); it only pales as passes dilute it */
   /* pass 1: rich, dense saturated dye cloud hugging the letters; later passes: lighter, more transparent veil */
   const lateFade=clamp((layerN-2.0)*.12,0,.34);
-  let wc=firstK>.04?mixHex(lightWc,deepSrc,.82*firstK):mixHex(lightWc,'#ffffff',lateFade*.75);
+  let wc=firstK>.04?mixHex(lightWc,deepSrc,Math.min(1,1.2*firstK)):mixHex(lightWc,'#ffffff',lateFade*.75);/* the first passes carry the ink's own colour; it pales only as later passes dilute it */
   /* a thick, loaded smear stays deep in colour; a thin, runny one goes pale and watery */
   wc=SB.body>.5?mixHex(wc,deepSrc,clamp((SB.body-.5)*.9,0,.45)):mixHex(wc,lightWc,clamp((.5-SB.body)*1.2,0,.5));
   const smK=bm?.35+.65*bm.smear:.85;
@@ -204,9 +204,9 @@ function buffAt(a,b){
  if(upright&&pad.pool>(dyeB?.55:1.25)&&pad.col&&(!bm||bm.lift>.05)&&_nowB-(pad.dripT||0)>(dyeB?150:340)){/* alcohol dye in solvent is thin: the wet patch sheds a whole fringe of coloured runs from its bottom edge */
   const smMean=s.mean||[235,235,232];
   const wallHex='#'+smMean.map(v=>clamp(Math.round(v),0,255).toString(16).padStart(2,'0')).join('');
-  const baseCol=hitCol?mixHex(pad.col,hitCol,.5):pad.col;
+  const baseCol=pad.col;
   const dilute=clamp(.12+(layerN-.6)*.08+pSq*.03+Math.random()*.1,.1,.62)*(dyeB?.55:1);
-  const dripCol=mixHex(washTint(baseCol),wallHex,dilute);
+  const dripCol=mixHex(baseCol,mixHex(mixHex(baseCol,'#ffffff',.3),wallHex,.5),clamp((layerN-1.4)*.16,0,.55));/* the ink's own colour until repeated passes thin it */
   const dripAl=clamp((.62*layerDecay+(.1*pad.load))*(samp?1.05:.8)*(.9+.2*pSq),dyeB?.45:.28,.8);
   pad.pool-=dyeB?.55:1.25;pad.dripT=_nowB;
   /* find the bottom edge of the damp patch below the rag (follows gravity) */
