@@ -352,3 +352,14 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;bor
 
 .fsx,.fst{width:40px!important;height:40px!important;min-width:40px!important;padding:0!important;right:max(10px,env(safe-area-inset-right))!important}.fsx{top:max(10px,env(safe-area-inset-top))!important}#fsTools{top:calc(max(10px,env(safe-area-inset-top)) + 48px)!important}#fsPen{top:calc(max(10px,env(safe-area-inset-top)) + 96px)!important}#fsDry{top:calc(max(10px,env(safe-area-inset-top)) + 144px)!important}
 
+
+/* compact top bar: about a fifth smaller, so it covers less of the wall */
+.bar.top{padding:3px 4px}
+.bar.top .ib{min-width:38px;min-height:38px}
+.bar.top .penbtn{min-height:38px;padding:2px 8px 2px 5px}
+.bar.top .ib svg,.bar.top .ib .ico{width:18px;height:18px}
+.bar.top .sw{width:27px;height:27px}
+.bar.top .pt b{font-size:13px}
+.bar.top .pt small{font-size:11px}
+.bar.top.pn{border-radius:16px}
+.bar.top .ib,.bar.top .penbtn{border-radius:10px}
