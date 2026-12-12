@@ -56,6 +56,21 @@ const SURF=[
    x.globalAlpha=.35;const e=x.createLinearGradient(X,Y,X,Y+H*.06);e.addColorStop(0,'rgba(255,255,255,.5)');e.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=e;x.fillRect(X,Y,W,H*.06);x.restore()}},
  {id:'plastic',name:'Black plastic',absorb:0,rough:.02,repel:.7,flex:.2,gx:1,gen(u,v){const k=n(128,128,u,v);return[n(20,20,u,v),38+5*k,40+5*k,45+5*k]}},
  {id:'wplastic',name:'White plastic',absorb:0,rough:.02,repel:.7,flex:.2,gx:1,gen(u,v){const k=n(128,128,u,v),m=n(16,16,u,v);return[n(20,20,u,v),238+6*k-4*m,238+6*k-4*m,234+6*k-4*m]}},
+ /* painted steel street furniture (reference photos): enamel over sheet steel, so ink sits on top like plastic,
+    but the paint is old — scraped, buffed and scratched, with ghosts of earlier tags and grime that collects low */
+ {id:'gmetal',name:'Grey utility box',absorb:.01,rough:.05,repel:.65,flex:0,gx:1,gen(u,v){
+   const k=n(128,128,u,v),m=n(12,12,u,v),dirt=clamp(Math.pow(n(3,3,u,v),1.3)*.9),
+    /* scratches: thin streaks keyed into the paint, mostly sideways from keys and buffing pads */
+    sc=Math.pow(n(5,90,u+.3,v),10)*.9+Math.pow(n(70,6,u,v+.7),12)*.6,
+    /* old white scuffs and half-buffed tag ghosts sitting in the paint */
+    sf=Math.pow(n(7,9,u+1.7,v+2.2),5)*.8,gh=Math.pow(n(10,4,u+4.1,v+.9),6)*.5,
+    b=150+5*k-6*m-26*dirt+34*sf-12*gh+16*sc;
+   return[.35+.08*k-.25*sc,b-1,b+1,b-1]}},
+ {id:'gbox',name:'Green electric box',absorb:.005,rough:.03,repel:.7,flex:0,gx:1,gen(u,v){
+   /* satin green enamel: fine orange-peel texture, a soft sun-faded wash and the odd chip down to grey primer */
+   const k=n(128,128,u,v),op=n(48,48,u,v),fade=n(2,3,u,v),chip=Math.pow(n(26,26,u+2.3,v+5.1),14),sc=Math.pow(n(6,60,u+.5,v),14)*.5,
+    l=1+.04*op+.03*k+.1*fade+.25*sc;
+   const r=46*l,g=106*l,bl=80*l;return[.4+.1*op-.3*chip,r+(150-r)*chip*.8,g+(156-g)*chip*.8,bl+(150-bl)*chip*.8]}},
  {id:'tile',name:'Bathroom tile',absorb:.04,rough:.08,repel:.6,flex:0,gx:1,tileN:5,noLedge:1,
   /* tile runs floor to ceiling in the reference photos — no sill/shelf across it, so drips just run out past the bottom of the view */
   /* square ceramic tile with recessed grout joints: TILE_N tiles per texture repeat, each tile a touch

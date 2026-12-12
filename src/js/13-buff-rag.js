@@ -138,7 +138,7 @@ function buffAt(a,b){
  }
 
  /* 2. LAYERED GHOST EVOLUTION: early buff passes drive/soften dissolved dye into the ghost; later passes gradually erode & shift it */
- const smooth=s.id==='glass'||s.id==='plastic'||s.id==='wplastic';
+ const smooth=s.id==='glass'||s.id==='plastic'||s.id==='wplastic'||s.id==='gmetal'||s.id==='gbox';
  const por=Math.max(surfPorosity(s),bm?(bm.bite||0):0);
  if(samp&&hitCol&&layerN<2.4&&por>.2&&(!bm||bm.ghost>.2)){
   /* chemical solvent pushes a faint softened bloom of the thinned undertone into the wall ghost */
