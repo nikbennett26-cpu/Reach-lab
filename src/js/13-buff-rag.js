@@ -225,7 +225,7 @@ function buffAt(a,b){
 
  /* 5. Leave the scrubbed patch damp with solvent — harder press squeezes more cleaning agent onto the wall */
  const solvAmt=.20+pSq*.34;
- for(let k=0,n=Math.max(1,Math.ceil(sl/10));k<=n;k++){const f=k/n;addWater({x:p0.x+(b.x-p0.x)*f,y:p0.y+(b.y-p0.y)*f},RW*(.46+.12*pSq),solvAmt)}pad.dampT=nowR;
+ for(let k=0,n=Math.max(1,Math.ceil(sl/10));k<=n;k++){const f=k/n;addWater({x:p0.x+(b.x-p0.x)*f,y:p0.y+(b.y-p0.y)*f},RW*(.46+.12*pSq),solvAmt)}pad.dampT=nowR;gRet=Math.max(0,gRet-.08)/* fresh solvent hides it again */;
  dirty=true;
 }
 
