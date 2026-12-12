@@ -400,3 +400,11 @@ body.inkbar .bar.top .pt b{display:block;white-space:nowrap;overflow:hidden;text
 #intro #introGo:active{background:rgba(255,255,255,.08)}
 /* the nib in the top bar is a button: a bigger invisible hit area around it */
 #nibG{padding:8px 6px;margin:-8px -4px -8px -6px;box-sizing:content-box;cursor:pointer}
+
+/* the 'your unlock' card after paying */
+#myCode{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.55);padding:20px}
+#myCode .mcBox{background:#1a1a1a;color:#f2f1ec;border-radius:16px;padding:18px;max-width:380px;width:100%;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+#myCode b{font:700 22px/1.1 'Barlow Condensed',sans-serif;letter-spacing:.04em;text-transform:uppercase}
+#myCode p{margin:8px 0 12px;color:#cfcfcf}
+#myCode input{width:100%;box-sizing:border-box;background:#262626;color:#eee;border:1px solid #444;border-radius:10px;padding:10px;font-size:13px;margin-bottom:12px}
+#myCode .row{display:flex;gap:8px}
