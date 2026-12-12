@@ -116,10 +116,10 @@ const SURF=[
    const k=n(128,128,u,v),op=n(40,40,u,v),m=n(8,8,u,v),b=152+4*k+3*op-5*m;return[.4+.12*op+.06*k,b-1,b+1,b-1]}},
  {id:'gbox',name:'Green electric box',absorb:.005,rough:.03,repel:.7,flex:0,gx:1,scan:1,noLedge:1,noGrid:1,seamU:.3805,seamW:.032,scene:sceneGreenBox,gen(u,v){
    const k=n(128,128,u,v),op=n(48,48,u,v),l=1+.035*op+.025*k;return[.4+.1*op,46*l,106*l,80*l]}},
- {id:'rbox',name:'Red electric box',absorb:.005,rough:.03,repel:.7,flex:0,gx:1,scan:1,noLedge:1,noGrid:1,seamU:.662,seamW:.016,gen(u,v){
+ {id:'rbox',name:'Steel door',absorb:.005,rough:.03,repel:.7,flex:0,gx:1,scan:1,noLedge:1,noGrid:1,seamU:.662,seamW:.016,gen(u,v){
    /* red powder-coated steel cabinet (Nik's scan): fine orange-peel only, the doors, hinges and gap come from the photo */
    const k=n(128,128,u,v),op=n(48,48,u,v),l=1+.035*op+.025*k;return[.4+.1*op,191*l,65*l,33*l]}},
- {id:'bbox',name:'Blue electric box',absorb:.005,rough:.03,repel:.7,flex:0,gx:1,scan:1,noLedge:1,noGrid:1,seamU:.336,seamW:.014,gen(u,v){
+ {id:'bbox',name:'Donation bin',absorb:.005,rough:.03,repel:.7,flex:0,gx:1,scan:1,noLedge:1,noGrid:1,seamU:.336,seamW:.014,gen(u,v){
    /* blue painted steel cabinet (Nik's scan, cropped to a phone-shaped slice with the frame top and bottom and the door gap
       left of centre): no panel grid, no ledge; the door gap splits the tag */
    const k=n(128,128,u,v),op=n(48,48,u,v),l=1+.035*op+.025*k;return[.4+.1*op,70*l,120*l,170*l]}},
