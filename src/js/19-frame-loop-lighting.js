@@ -31,7 +31,7 @@ if(tool==='draw'&&pen.brand!=='REF'&&!pen.squeeze&&!stroke.ink.solid&&!pen.daube
  if(bleedL.length&&bleedL.some(L=>!L.live&&now>L.t0&&now<L.t0+L.dur+80))dirty=true;
  if(bleedL.length&&!fastDry){const runsOn=drips.some(d=>!d.soft&&!d.wash&&!d.et&&!d.led&&!d.dead),since=now-lastUpT;if(down||since<1200||(runsOn&&since<7000)/* the ring shows soon even while runs are still falling */)for(const L of bleedL)if(!L.live&&!L.slowFD/* a colour change keeps developing while you write: holding it reset it and made it jump */&&L.t0<now+60)L.t0=now+60}
  if(fastDry&&!down&&bleedL.length)for(const L of bleedL)if(!L.live&&!L.slowFD)L.t0-=Math.min(.1,dt)*1000*11/* quick dry is a time-lapse: the drying ring forms at the same 12x speed */;
- for(let i=bleedL.length-1;i>=0;i--){const L=bleedL[i];if(now-L.t0>=L.dur&&!(L.top&&(now-L.t0<9000||bleedL.some(q=>!q.top&&q.t0<=L.t0)))){const g=baked.x;g.save();g.setTransform(1,0,0,1,0,0);g.globalAlpha=L.a;g.drawImage(L.c,L.x,L.y);g.restore();bleedL.splice(i,1);freeC(L.c);if(L.free)L.free()}dirty=true}
+ for(let i=bleedL.length-1;i>=0;i--){const L=bleedL[i];if(now-L.t0>=L.dur&&!(L.top&&(now-L.t0<9000||bleedL.some(q=>!q.top&&q.t0<=L.t0)))){const g=baked.x;g.save();g.setTransform(1,0,0,1,0,0);g.globalAlpha=L.a;if(L.comp)g.globalCompositeOperation=L.comp;g.drawImage(L.c,L.x,L.y);g.restore();bleedL.splice(i,1);freeC(L.c);if(L.free)L.free()}dirty=true}
  /* (a top layer waits only for OLDER layers under it: waiting for every layer meant that while you kept tagging they never settled,
     and dozens piled up, each redrawn every frame) — and a hard limit: past 14 layers being drawn, or about 6 screens of them in memory, the oldest settle
     into the wall early, at their finished strength */
