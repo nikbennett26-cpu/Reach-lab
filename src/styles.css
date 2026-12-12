@@ -399,7 +399,7 @@ body.inkbar .bar.top .pt b{display:block;white-space:nowrap;overflow:hidden;text
 #intro #introGo{display:flex;align-items:center;gap:12px;background:#1a1a1a;color:#fff;border:0;border-radius:16px;padding:8px 14px 15px 8px;position:relative;box-shadow:0 8px 22px rgba(0,0,0,.35);font:700 21px/1 'Barlow Condensed',sans-serif;letter-spacing:.06em;text-transform:uppercase;text-align:left}
 #introGo .itk{width:40px;height:32px;border-radius:7px;border:1px solid #555;background:#333;overflow:hidden;flex:none;display:block}
 #introGo .itx{flex:1}
-#introGo .iar{color:#888;font-weight:600}
+#introGo::after{content:'→';color:#888;font-weight:600}
 #introGo .ied{position:absolute;left:10px;right:10px;bottom:5px;height:4px;border-radius:2px;background:#2c2c2c;overflow:hidden}
 #introGo .ied i{display:block;height:4px;width:0;background:#2d9a4e;border-radius:2px;transition:width 1.6s ease .4s}
 #intro.lit #introGo .ied i{width:45%}
