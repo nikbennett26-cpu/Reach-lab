@@ -123,6 +123,9 @@ const SURF=[
    /* blue painted steel cabinet (Nik's scan, cropped to a phone-shaped slice with the frame top and bottom and the door gap
       left of centre): no panel grid, no ledge; the door gap splits the tag */
    const k=n(128,128,u,v),op=n(48,48,u,v),l=1+.035*op+.025*k;return[.4+.1*op,70*l,120*l,170*l]}},
+ {id:'tube',name:'Tube carriage',absorb:0,rough:.02,repel:.72,flex:.1,gx:1,scan:1,noLedge:1,noGrid:1,gen(u,v){
+   /* glossy cream carriage panel (Nik's photo, cropped to the panel: no seats, signs or logos) */
+   const k=n(128,128,u,v),op=n(40,40,u,v),l=1+.02*op+.015*k;return[.4+.08*op,199*l,183*l,161*l]}},
  {id:'tile',name:'Bathroom tile',absorb:.04,rough:.08,repel:.6,flex:0,gx:1,tileN:5,noLedge:1,
   /* tile runs floor to ceiling in the reference photos — no sill/shelf across it, so drips just run out past the bottom of the view */
   /* square ceramic tile with recessed grout joints: TILE_N tiles per texture repeat, each tile a touch
