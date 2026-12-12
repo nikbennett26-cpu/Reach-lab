@@ -107,14 +107,14 @@ const SURF=[
     rg.addColorStop(0,warm?'rgba(255,238,205,.32)':'rgba(18,22,25,.38)');rg.addColorStop(1,warm?'rgba(255,238,205,0)':'rgba(18,22,25,0)');x.fillStyle=rg;x.fillRect(cx-rr,cy-rr,2*rr,2*rr)}
    x.globalCompositeOperation='screen';for(let i=0;i<4;i++){const sx=X+Q()*W*1.2,wd=40+Q()*140;x.globalAlpha=.05+Q()*.08;x.fillStyle='#fff';x.beginPath();x.moveTo(sx,Y);x.lineTo(sx+wd,Y);x.lineTo(sx+wd-H*.55,Y+H);x.lineTo(sx-H*.55,Y+H);x.fill()}
    x.globalAlpha=.35;const e=x.createLinearGradient(X,Y,X,Y+H*.06);e.addColorStop(0,'rgba(255,255,255,.5)');e.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=e;x.fillRect(X,Y,W,H*.06);x.restore()}},
- {id:'plastic',name:'Black metal',absorb:0,rough:.02,repel:.7,flex:.2,gx:1,gen(u,v){const k=n(128,128,u,v);return[n(20,20,u,v),38+5*k,40+5*k,45+5*k]}},
+ {id:'plastic',name:'Black metal',scan:1,absorb:0,rough:.02,repel:.7,flex:.2,gx:1,gen(u,v){const k=n(128,128,u,v);return[n(20,20,u,v),38+5*k,40+5*k,45+5*k]}},
  {id:'wplastic',name:'White plastic',absorb:0,rough:.02,repel:.7,flex:.2,gx:1,gen(u,v){const k=n(128,128,u,v),m=n(16,16,u,v);return[n(20,20,u,v),238+6*k-4*m,238+6*k-4*m,234+6*k-4*m]}},
  /* painted steel street furniture (reference photos): enamel over sheet steel, so ink sits on top like plastic,
     but the paint is old — scraped, buffed and scratched, with ghosts of earlier tags and grime that collects low */
- {id:'gmetal',name:'Grey utility box',absorb:.01,rough:.05,repel:.65,flex:0,gx:1,scene:sceneGreyBox,gen(u,v){
+ {id:'gmetal',name:'Grey utility box',absorb:.01,rough:.05,repel:.65,flex:0,gx:1,scan:1,scene:sceneGreyBox,gen(u,v){
    /* fine paint grain and a faint orange peel; the scratches, runs and ghosts are drawn once over the whole wall (sceneGreyBox) */
    const k=n(128,128,u,v),op=n(40,40,u,v),m=n(8,8,u,v),b=152+4*k+3*op-5*m;return[.4+.12*op+.06*k,b-1,b+1,b-1]}},
- {id:'gbox',name:'Green electric box',absorb:.005,rough:.03,repel:.7,flex:0,gx:1,scene:sceneGreenBox,gen(u,v){
+ {id:'gbox',name:'Green electric box',absorb:.005,rough:.03,repel:.7,flex:0,gx:1,scan:1,noLedge:1,seamU:.3805,seamW:.032,scene:sceneGreenBox,gen(u,v){
    const k=n(128,128,u,v),op=n(48,48,u,v),l=1+.035*op+.025*k;return[.4+.1*op,46*l,106*l,80*l]}},
  {id:'tile',name:'Bathroom tile',absorb:.04,rough:.08,repel:.6,flex:0,gx:1,tileN:5,noLedge:1,
   /* tile runs floor to ceiling in the reference photos — no sill/shelf across it, so drips just run out past the bottom of the view */
