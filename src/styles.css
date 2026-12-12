@@ -363,3 +363,21 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;bor
 .bar.top .pt small{font-size:11px}
 .bar.top.pn{border-radius:16px}
 .bar.top .ib,.bar.top .penbtn{border-radius:10px}
+
+/* ink bar: tank + nib + squeeze edge inside the top bar; the separate gauge row is hidden */
+body.inkbar #status{display:none!important}
+body.inkbar #penMini{display:none}
+body.inkbar .bar.top{padding-bottom:12px}
+#inkTank{flex:none;align-self:center;width:34px;height:28px;margin:0 2px 0 3px;padding:0;border-radius:6px;border:1px solid #555;background:#333;position:relative;overflow:hidden;cursor:pointer}
+#inkTank i{position:absolute;left:0;right:0;bottom:0;display:block;transition:height .35s ease,background .35s ease,opacity .35s}
+#inkTank .tm{height:2px;bottom:0;transition:bottom .35s ease}
+#inkTank.shk{animation:tankShk .45s ease}
+@keyframes tankShk{0%,100%{transform:none}20%{transform:rotate(-9deg)}45%{transform:rotate(8deg)}70%{transform:rotate(-5deg)}}
+#nibG{flex:none;align-self:center;width:11px;height:16px;margin-right:2px}
+#sqEdge{position:absolute;left:10px;right:10px;bottom:4px;height:5px;border-radius:3px;background:#2c2c2c;touch-action:none;cursor:ew-resize}
+#sqEdge::before{content:'';position:absolute;left:0;right:0;top:-9px;bottom:-6px}
+#sqEdge .ef{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:#2d9a4e;transition:width .12s}
+#sqEdge .ef.hot{background:#e0362c}#sqEdge .ef.low{background:#c9a227}
+#sqEdge .et{position:absolute;top:-3px;width:4px;height:11px;margin-left:-2px;border-radius:2px;background:#fff}
+#sqEdge.off{cursor:default}#sqEdge.off .et{display:none}#sqEdge.off .ef{background:#666}
+@media (prefers-reduced-motion:reduce){#inkTank.shk{animation:none}#inkTank i{transition:none}}
