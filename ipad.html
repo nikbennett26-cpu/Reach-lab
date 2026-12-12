@@ -416,7 +416,7 @@ body.inkbar .tools .tb{min-width:0}
 #intro #introGo{display:flex;align-items:center;gap:12px;background:#1a1a1a;color:#fff;border:0;border-radius:16px;padding:8px 14px 15px 8px;position:relative;box-shadow:0 8px 22px rgba(0,0,0,.35);font:700 21px/1 'Barlow Condensed',sans-serif;letter-spacing:.06em;text-transform:uppercase;text-align:left}
 #introGo .itk{width:40px;height:32px;border-radius:7px;border:1px solid #555;background:#333;overflow:hidden;flex:none;display:block}
 #introGo .itx{flex:1}
-#introGo .iar{color:#888;font-weight:600}
+#introGo::after{content:'→';color:#888;font-weight:600}
 #introGo .ied{position:absolute;left:10px;right:10px;bottom:5px;height:4px;border-radius:2px;background:#2c2c2c;overflow:hidden}
 #introGo .ied i{display:block;height:4px;width:0;background:#2d9a4e;border-radius:2px;transition:width 1.6s ease .4s}
 #intro.lit #introGo .ied i{width:45%}
@@ -543,7 +543,7 @@ body.inkbar .tools .tb{min-width:0}
   <span class="lbl sg">App &amp; help</span><div class="row"><button class="btn" id="fsBtn">Full screen</button><button class="btn" id="snd" aria-pressed="true">Sound on</button><button class="btn" id="musBtn" aria-pressed="true">Music: on</button><button class="btn" id="coachBtn">Quick start</button><button class="btn" id="getAppBtn">Get the app</button><button class="btn" id="dlApp" hidden>Download app (HTML)</button></div>
   <div id="tipsBox"><div class="row" style="justify-content:space-between;align-items:center"><span class="lbl">Tips <span style="opacity:.6;text-transform:none">· red dot = new</span></span><button class="btn" id="tipsClear">Clear</button></div><ol id="tipsList" class="small" style="margin:0 0 12px;padding-left:20px;max-height:180px;overflow:auto;line-height:1.45"><li style="opacity:.6">Tips from your drawing show up here.</li></ol></div>
   <div class="small" style="width:100%;text-align:center;opacity:.5;margin-top:4px">Fonts: Barlow, Barlow Condensed, Archivo Black and Poppins, used under the SIL Open Font License 1.1.</div>
-  <div class="small" id="buildTag" style="width:100%;text-align:center;opacity:.6;margin-top:6px">Handstyle Studio · version 7.99.305</div>
+  <div class="small" id="buildTag" style="width:100%;text-align:center;opacity:.6;margin-top:6px">Handstyle Studio · version 7.99.306</div>
   <p class="small">Built on published fluid physics (thin-film flow, contact-line pinning, capillary and gravity spreading, drying), worked in real units and checked against real drip footage. Pens are modelled on real ones. Dry times are sped up, and surface values are estimates, not lab measurements.</p>
  </section>
 
@@ -5958,7 +5958,7 @@ $('#coachOk').addEventListener('click',()=>{coach.hidden=true;try{localStorage.s
 }catch(_){}})();
 /* the intro's start button wears the ink bar: a tank of white paint and the squeeze edge */
 (function(){try{const b=document.getElementById('introGo');if(!b)return;const t=b.textContent.trim();
- b.innerHTML='<span class="itk"><svg width="40" height="32" viewBox="0 0 40 32" aria-hidden="true"><path d="M0 12 Q10 9 20 12 T40 11 V32 H0Z" fill="#f8f8f5"/><path d="M0 12 Q10 9 20 12 T40 11" stroke="#ffffff" stroke-width="1.4" fill="none"/></svg></span><span class="itx"></span><span class="iar" aria-hidden="true">→</span><span class="ied" aria-hidden="true"><i></i></span>';
+ b.innerHTML='<span class="itk"><svg width="40" height="32" viewBox="0 0 40 32" aria-hidden="true"><path d="M0 12 Q10 9 20 12 T40 11 V32 H0Z" fill="#f8f8f5"/><path d="M0 12 Q10 9 20 12 T40 11" stroke="#ffffff" stroke-width="1.4" fill="none"/></svg></span><span class="itx"></span><span class="ied" aria-hidden="true"><i></i></span>';
  b.querySelector('.itx').textContent=t;const it=document.getElementById('intro');if(it)setTimeout(()=>it.classList.add('lit'),300)}catch(_){}})();
 /* ---------- "Get the app" pop-up: install / Add to Home Screen / download ---------- */
 const PUBLIC_URL='https://handstylestudio.com/app/';/* a fresh stamp on every link so a phone browser never reopens an old saved copy */const liveURL=()=>PUBLIC_URL+'?v='+Date.now().toString(36);
