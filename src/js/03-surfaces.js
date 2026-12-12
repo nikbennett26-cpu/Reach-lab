@@ -114,8 +114,11 @@ const SURF=[
  {id:'gmetal',name:'Grey utility box',absorb:.01,rough:.05,repel:.65,flex:0,gx:1,scan:1,scene:sceneGreyBox,gen(u,v){
    /* fine paint grain and a faint orange peel; the scratches, runs and ghosts are drawn once over the whole wall (sceneGreyBox) */
    const k=n(128,128,u,v),op=n(40,40,u,v),m=n(8,8,u,v),b=152+4*k+3*op-5*m;return[.4+.12*op+.06*k,b-1,b+1,b-1]}},
- {id:'gbox',name:'Green electric box',absorb:.005,rough:.03,repel:.7,flex:0,gx:1,scan:1,noLedge:1,seamU:.3805,seamW:.032,scene:sceneGreenBox,gen(u,v){
+ {id:'gbox',name:'Green electric box',absorb:.005,rough:.03,repel:.7,flex:0,gx:1,scan:1,noLedge:1,noGrid:1,seamU:.3805,seamW:.032,scene:sceneGreenBox,gen(u,v){
    const k=n(128,128,u,v),op=n(48,48,u,v),l=1+.035*op+.025*k;return[.4+.1*op,46*l,106*l,80*l]}},
+ {id:'rbox',name:'Red electric box',absorb:.005,rough:.03,repel:.7,flex:0,gx:1,scan:1,noLedge:1,noGrid:1,seamU:.662,seamW:.016,gen(u,v){
+   /* red powder-coated steel cabinet (Nik's scan): fine orange-peel only, the doors, hinges and gap come from the photo */
+   const k=n(128,128,u,v),op=n(48,48,u,v),l=1+.035*op+.025*k;return[.4+.1*op,191*l,65*l,33*l]}},
  {id:'tile',name:'Bathroom tile',absorb:.04,rough:.08,repel:.6,flex:0,gx:1,tileN:5,noLedge:1,
   /* tile runs floor to ceiling in the reference photos — no sill/shelf across it, so drips just run out past the bottom of the view */
   /* square ceramic tile with recessed grout joints: TILE_N tiles per texture repeat, each tile a touch
