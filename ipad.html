@@ -481,7 +481,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;bor
   <span class="lbl sg">App &amp; help</span><div class="row"><button class="btn" id="fsBtn">Full screen</button><button class="btn" id="snd" aria-pressed="true">Sound on</button><button class="btn" id="musBtn" aria-pressed="true">Music: on</button><button class="btn" id="coachBtn">Quick start</button><button class="btn" id="getAppBtn">Get the app</button><button class="btn" id="dlApp" hidden>Download app (HTML)</button></div>
   <div id="tipsBox"><div class="row" style="justify-content:space-between;align-items:center"><span class="lbl">Tips <span style="opacity:.6;text-transform:none">· red dot = new</span></span><button class="btn" id="tipsClear">Clear</button></div><ol id="tipsList" class="small" style="margin:0 0 12px;padding-left:20px;max-height:180px;overflow:auto;line-height:1.45"><li style="opacity:.6">Tips from your drawing show up here.</li></ol></div>
   <div class="small" style="width:100%;text-align:center;opacity:.5;margin-top:4px">Fonts: Barlow, Barlow Condensed, Archivo Black and Poppins, used under the SIL Open Font License 1.1.</div>
-  <div class="small" id="buildTag" style="width:100%;text-align:center;opacity:.6;margin-top:6px">Handstyle Studio · version 7.99.264</div>
+  <div class="small" id="buildTag" style="width:100%;text-align:center;opacity:.6;margin-top:6px">Handstyle Studio · version 7.99.265</div>
   <p class="small">Built on published fluid physics (thin-film flow, contact-line pinning, capillary and gravity spreading, drying), worked in real units and checked against real drip footage. Pens are modelled on real ones. Dry times are sped up, and surface values are estimates, not lab measurements.</p>
  </section>
 
@@ -650,6 +650,59 @@ function rustBands(N,colB){if(_rustB&&_rustBN===N)return _rustB;_rustBN=N;const 
    xc=clamp(colB[j]+side*.018+jit*.014,.02,.98),w=.016+hs(k,41.9)*.018,seed=k*53.7+9.1;
   bands.push({xc,w,seed})}
  return _rustB=bands}
+/* seeded scatter for the painted-box walls: drawn once over the whole wall (not the repeating tile), so
+   scratches, old paint runs and buffed ghosts never line up in a visible grid */
+function boxRng(seed){let r=seed>>>0||1;return()=>(r=(Math.imul(r,1103515245)+12345)>>>0)/4294967296}
+/* a hand-made scratch: a slightly wandering line, lit edge plus a hairline shadow so it reads as cut into the paint */
+function boxScratch(x,Q,X,Y,W,H,ang,len,lw,a,lit){const sx=X+Q()*W,sy=Y+Q()*H,n=4+Math.floor(Q()*4);let px=sx,py=sy;const pts=[[px,py]];
+ for(let i=0;i<n;i++){const t=ang+(Q()-.5)*.25;px+=Math.cos(t)*len/n;py+=Math.sin(t)*len/n;pts.push([px,py])}
+ const path=(dx,dy)=>{x.beginPath();x.moveTo(pts[0][0]+dx,pts[0][1]+dy);for(let i=1;i<pts.length;i++)x.lineTo(pts[i][0]+dx,pts[i][1]+dy)};
+ x.lineCap='round';x.lineWidth=lw;x.strokeStyle=`rgba(20,22,22,${(a*.45).toFixed(3)})`;path(.7,.9);x.stroke();
+ x.strokeStyle=`rgba(${lit},${(a).toFixed(3)})`;path(0,0);x.stroke()}
+/* a raised bead of old paint (rivet-sized blob or a short run): soft shadow under, lit cap on top */
+function boxBump(x,cx,cy,r,len,base){x.save();x.fillStyle='rgba(0,0,0,.18)';x.beginPath();x.ellipse(cx+r*.35,cy+r*.45+len*.5,r,r+len*.5,0,0,TAU);x.fill();
+ const g=x.createLinearGradient(cx-r,cy-r,cx+r,cy+r+len);g.addColorStop(0,`rgba(${base[0]+40},${base[1]+40},${base[2]+40},.9)`);g.addColorStop(.55,`rgba(${base[0]},${base[1]},${base[2]},.9)`);g.addColorStop(1,`rgba(${base[0]-30},${base[1]-30},${base[2]-30},.9)`);
+ x.fillStyle=g;x.beginPath();x.ellipse(cx,cy+len*.5,r,r+len*.5,0,0,TAU);x.fill();x.fillStyle='rgba(255,255,255,.35)';x.beginPath();x.arc(cx-r*.35,cy-r*.3,r*.3,0,TAU);x.fill();x.restore()}
+/* a buffed-out old tag: loose looping strokes left as a faint stain in the paint */
+function boxGhostTag(x,Q,cx,cy,sz,col){x.save();x.strokeStyle=col;x.lineCap='round';x.lineJoin='round';const k=2+Math.floor(Q()*3);
+ for(let j=0;j<k;j++){x.lineWidth=sz*(.05+Q()*.06);x.beginPath();let px=cx+(j-k/2)*sz*.45,py=cy+(Q()-.5)*sz*.3;x.moveTo(px,py);
+  for(let i=0;i<5;i++){const qx=px+(Q()-.3)*sz*.6,qy=py+(Q()-.5)*sz*.9;px+=(Q()-.2)*sz*.35;py+=(Q()-.5)*sz*.5;x.quadraticCurveTo(qx,qy,px,py)}x.stroke()}x.restore()}
+function sceneGreyBox(x,X,Y,W,H){const Q=boxRng(731),S=Math.min(W,H);x.save();
+ /* uneven grime and buffed patches: big soft blotches, darker low down where dirt splashes up */
+ for(let i=0;i<22;i++){const cx=X+Q()*W,cy=Y+H*Math.pow(Q(),.7),rr=S*(.08+Q()*.35),dk=Q()<.6,rg=x.createRadialGradient(cx,cy,0,cx,cy,rr),a=dk?.05+.1*((cy-Y)/H):.08;
+  rg.addColorStop(0,dk?`rgba(40,42,40,${a.toFixed(3)})`:`rgba(235,236,232,${a.toFixed(3)})`);rg.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=rg;x.fillRect(cx-rr,cy-rr,2*rr,2*rr)}
+ /* panel door inset: a pressed recess a little in from the edges, shadowed top-left and lit bottom-right */
+ {const m=S*.06,top=Y+H*.2,l=X+m,r=X+W-m,b=Y+H-m*1.6;x.lineWidth=2.2;x.strokeStyle='rgba(30,32,32,.32)';x.beginPath();x.moveTo(l,b);x.lineTo(l,top);x.lineTo(r,top);x.stroke();
+  x.strokeStyle='rgba(240,240,236,.35)';x.beginPath();x.moveTo(r+1.5,top+1.5);x.lineTo(r+1.5,b+1.5);x.lineTo(l+1.5,b+1.5);x.stroke();
+  x.lineWidth=1.2;x.strokeStyle='rgba(240,240,236,.28)';x.beginPath();x.moveTo(l+2.5,b);x.lineTo(l+2.5,top+2.5);x.lineTo(r,top+2.5);x.stroke()}
+ /* ghosts of buffed tags: a mix of lighter scrubbed patches and dark solvent stains */
+ for(let i=0;i<7;i++)boxGhostTag(x,Q,X+Q()*W,Y+Q()*H,S*(.15+Q()*.25),Q()<.5?'rgba(250,250,246,.07)':'rgba(30,30,32,.05)');
+ /* a couple of old white paint-marker scrapes, mostly worn off */
+ for(let i=0;i<3;i++)boxGhostTag(x,Q,X+Q()*W,Y+Q()*H*.6,S*(.08+Q()*.12),'rgba(252,252,250,.16)');
+ /* scratches: lots of short keyed ones in every direction, a few long sweeping ones, clusters of parallel scuffs */
+ for(let i=0;i<260;i++)boxScratch(x,Q,X,Y,W,H,Q()*TAU,S*(.01+Math.pow(Q(),2.5)*.12),.5+Q()*.9,.18+Q()*.35,'238,240,236');
+ for(let i=0;i<14;i++)boxScratch(x,Q,X,Y,W,H,(Q()-.5)*1.2,S*(.2+Q()*.5),.8+Q()*.8,.25+Q()*.25,'244,245,240');
+ for(let c=0;c<6;c++){const cx=X+Q()*W,cy=Y+Q()*H,ang=Q()*TAU,len=S*(.04+Q()*.1),ca=Math.cos(ang),sa=Math.sin(ang);x.lineCap='round';x.lineWidth=.6;for(let i=0;i<8;i++){const o=(i-4)*2.2,sx=cx-sa*o,sy=cy+ca*o,l=len*(.6+Q()*.4);x.strokeStyle='rgba(236,238,234,.22)';x.beginPath();x.moveTo(sx,sy);x.lineTo(sx+ca*l,sy+sa*l);x.stroke()}}
+ /* raised dots and short runs of old over-painting all over the door */
+ for(let i=0;i<150;i++){const r=.8+Math.pow(Q(),3)*3.2;boxBump(x,X+Q()*W,Y+Q()*H,r,Q()<.15?r*(2+Q()*5):0,[150,152,150])}
+ x.restore()}
+function sceneGreenBox(x,X,Y,W,H){const Q=boxRng(412),S=Math.min(W,H);x.save();
+ /* daylight across satin enamel: brighter up top-left, falling off to the lower right */
+ {const g=x.createLinearGradient(X,Y,X+W*.6,Y+H);g.addColorStop(0,'rgba(255,255,240,.10)');g.addColorStop(.5,'rgba(255,255,240,0)');g.addColorStop(1,'rgba(0,20,10,.16)');x.fillStyle=g;x.fillRect(X,Y,W,H)}
+ /* sun-faded and weathered patches in the paint */
+ for(let i=0;i<14;i++){const cx=X+Q()*W,cy=Y+Q()*H,rr=S*(.1+Q()*.3),lt=Q()<.5,rg=x.createRadialGradient(cx,cy,0,cx,cy,rr);rg.addColorStop(0,lt?'rgba(150,200,170,.07)':'rgba(10,40,25,.09)');rg.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=rg;x.fillRect(cx-rr,cy-rr,2*rr,2*rr)}
+ /* raised cast lettering on the housing: lit top edge, shadow under, same green */
+ {x.font=`700 ${Math.round(S*.17)}px Arial, sans-serif`;x.textBaseline='alphabetic';const lines=[['KV',X+W*.08,Y+H*.62],['400 V',X+W*.08,Y+H*.62+S*.21]];
+  for(const[t,tx,ty]of lines){x.fillStyle='rgba(5,25,15,.38)';x.fillText(t,tx+2.5,ty+3);x.fillStyle='rgba(190,230,205,.35)';x.fillText(t,tx-1.2,ty-1.4);x.fillStyle='#2f6c53';x.fillText(t,tx,ty)}}
+ /* a buffed white tag ghost and dusty rain tracks */
+ for(let i=0;i<4;i++)boxGhostTag(x,Q,X+Q()*W,Y+Q()*H*.7,S*(.15+Q()*.2),'rgba(220,245,230,.05)');
+ for(let i=0;i<20;i++){const sx=X+Q()*W,sy=Y+Q()*H*.8,L=S*(.05+Q()*.25),g=x.createLinearGradient(0,sy,0,sy+L);g.addColorStop(0,'rgba(200,225,210,.12)');g.addColorStop(1,'rgba(200,225,210,0)');x.strokeStyle=g;x.lineWidth=1+Q()*2;x.beginPath();x.moveTo(sx,sy);x.lineTo(sx+(Q()-.5)*3,sy+L);x.stroke()}
+ /* fine dust specks and a few scratches */
+ for(let i=0;i<400;i++){x.fillStyle=`rgba(215,235,220,${(.08+Q()*.2).toFixed(3)})`;const r=.4+Q()*Q()*1.4;x.beginPath();x.arc(X+Q()*W,Y+Q()*H,r,0,TAU);x.fill()}
+ for(let i=0;i<40;i++)boxScratch(x,Q,X,Y,W,H,Q()*TAU,S*(.02+Math.pow(Q(),2)*.15),.5+Q()*.6,.12+Q()*.2,'170,205,185');
+ /* chips through to grey primer, each with a lit lower lip */
+ for(let i=0;i<18;i++){const cx=X+Q()*W,cy=Y+Q()*H,r=1+Q()*Q()*5;x.fillStyle='rgba(155,160,152,.85)';x.beginPath();for(let k=0;k<7;k++){const t=k/7*TAU,rr=r*(.6+Q()*.6);k?x.lineTo(cx+Math.cos(t)*rr,cy+Math.sin(t)*rr):x.moveTo(cx+Math.cos(t)*rr,cy+Math.sin(t)*rr)}x.closePath();x.fill();x.strokeStyle='rgba(10,30,20,.4)';x.lineWidth=.8;x.stroke()}
+ x.restore()}
 const SURF=[
  {id:'glass',name:'Glass window',absorb:0,rough:0,repel:.8,flex:0,gx:1,gen(u,v){const k=n(32,32,u,v),f=n(128,128,u,v);return[k,104+6*f,110+6*f,114+6*f]},
   scene(x,X,Y,W,H){let r=11;const Q=()=>(r=(Math.imul(r,1103515245)+12345)>>>0)/4294967296;x.save();
@@ -662,19 +715,11 @@ const SURF=[
  {id:'wplastic',name:'White plastic',absorb:0,rough:.02,repel:.7,flex:.2,gx:1,gen(u,v){const k=n(128,128,u,v),m=n(16,16,u,v);return[n(20,20,u,v),238+6*k-4*m,238+6*k-4*m,234+6*k-4*m]}},
  /* painted steel street furniture (reference photos): enamel over sheet steel, so ink sits on top like plastic,
     but the paint is old — scraped, buffed and scratched, with ghosts of earlier tags and grime that collects low */
- {id:'gmetal',name:'Grey utility box',absorb:.01,rough:.05,repel:.65,flex:0,gx:1,gen(u,v){
-   const k=n(128,128,u,v),m=n(12,12,u,v),dirt=clamp(Math.pow(n(3,3,u,v),1.3)*.9),
-    /* scratches: thin streaks keyed into the paint, mostly sideways from keys and buffing pads */
-    sc=Math.pow(n(5,90,u+.3,v),10)*.9+Math.pow(n(70,6,u,v+.7),12)*.6,
-    /* old white scuffs and half-buffed tag ghosts sitting in the paint */
-    sf=Math.pow(n(7,9,u+1.7,v+2.2),5)*.8,gh=Math.pow(n(10,4,u+4.1,v+.9),6)*.5,
-    b=150+5*k-6*m-26*dirt+34*sf-12*gh+16*sc;
-   return[.35+.08*k-.25*sc,b-1,b+1,b-1]}},
- {id:'gbox',name:'Green electric box',absorb:.005,rough:.03,repel:.7,flex:0,gx:1,gen(u,v){
-   /* satin green enamel: fine orange-peel texture, a soft sun-faded wash and the odd chip down to grey primer */
-   const k=n(128,128,u,v),op=n(48,48,u,v),fade=n(2,3,u,v),chip=Math.pow(n(26,26,u+2.3,v+5.1),14),sc=Math.pow(n(6,60,u+.5,v),14)*.5,
-    l=1+.04*op+.03*k+.1*fade+.25*sc;
-   const r=46*l,g=106*l,bl=80*l;return[.4+.1*op-.3*chip,r+(150-r)*chip*.8,g+(156-g)*chip*.8,bl+(150-bl)*chip*.8]}},
+ {id:'gmetal',name:'Grey utility box',absorb:.01,rough:.05,repel:.65,flex:0,gx:1,scene:sceneGreyBox,gen(u,v){
+   /* fine paint grain and a faint orange peel; the scratches, runs and ghosts are drawn once over the whole wall (sceneGreyBox) */
+   const k=n(128,128,u,v),op=n(40,40,u,v),m=n(8,8,u,v),b=152+4*k+3*op-5*m;return[.4+.12*op+.06*k,b-1,b+1,b-1]}},
+ {id:'gbox',name:'Green electric box',absorb:.005,rough:.03,repel:.7,flex:0,gx:1,scene:sceneGreenBox,gen(u,v){
+   const k=n(128,128,u,v),op=n(48,48,u,v),l=1+.035*op+.025*k;return[.4+.1*op,46*l,106*l,80*l]}},
  {id:'tile',name:'Bathroom tile',absorb:.04,rough:.08,repel:.6,flex:0,gx:1,tileN:5,noLedge:1,
   /* tile runs floor to ceiling in the reference photos — no sill/shelf across it, so drips just run out past the bottom of the view */
   /* square ceramic tile with recessed grout joints: TILE_N tiles per texture repeat, each tile a touch
