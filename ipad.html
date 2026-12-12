@@ -398,6 +398,14 @@ body.inkbar .tools .tb[aria-pressed=true]::before{display:none}
 
 /* one-line pen name in the ink bar (the ink is on line 2) */
 body.inkbar .bar.top .pt b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12.5px;letter-spacing:.01em}
+
+/* iPad: both bars shrink to fit their contents (no stretched gap after the pen name, no wide tool tiles) */
+@media (min-width:760px){
+body.inkbar .bar.top{width:max-content;max-width:min(560px,calc(100vw - 24px))}
+body.inkbar .bar.top .penbtn{flex:0 1 auto;max-width:260px;min-width:170px}
+body.inkbar .tools.pn{grid-template-columns:repeat(6,1fr)}
+body.inkbar .tools .tb{min-width:0}
+}
 </style>
 </head>
 <body>
