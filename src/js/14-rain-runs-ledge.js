@@ -647,7 +647,7 @@ function nibCarryIn(){const w=pen&&pen.wetPick;if(!w||!w.col)return undefined;pe
 const WMIX={alcohol:.9,stain:.9,bleed:.9,future:.8,water:.85,flow:.7,alcpaint:.55,oil:.68,fluid:.6,chrome:.15,solid:.1,etch:0};
 function rewet(x,y){if(demo||!stroke)return;const km=WMIX[pen.ink]??.5;if(!FAM(pen.ink)&&!km)return;const pv=stroke.rw;stroke.rw={x,y};if(!pv)return;const dd=Math.hypot(x-pv.x,y-pv.y);if(dd<.5)return;stroke.rwA=(stroke.rwA||0)+dd;
  const pk=stroke.pick;if(pk&&pk.a>.015){const q=stroke.pq||(stroke.pq=[]);if(q.length<600)q.push({x,y,r:R()*curScale*1.18,col:pk.col,a:pk.a,mul:INK[pen.ink].comp==='multiply'});pk.a*=Math.exp(-dd/(pk.L||(16+R()*1.5)))}
- if(stroke.rwA<3.5)return;stroke.rwA=0;const cc=colG[inkCell(x,y)];if(!cc||cc[0]!=='#'||cc===curCol())return;const wv=wetAt(x,y),ty=inkAt(x,y);
+ if(stroke.rwA<3.5)return;stroke.rwA=0;const cc=colG[inkCell(x,y)];if(!cc||cc[0]!=='#'||cc===curCol())return;const wv=wetAt(x,y),ty=inkAt(x,y);/* a buffed wall that has dried: the old colour is only a stain now, nothing to pick up */if(wv<=.05&&buffPass[inkCell(x,y)]>.5)return;
  if(wv>.05){/* still wet/tacky: true wet-on-wet Kubelka-Munk colour mixing across both tags */
   const wEff=clamp((wv-.05)/.55,.22,1),cr=carrier(),mar=cr==='alcohol'?1:cr==='water'?.5:0,m=Math.max(.35,km)*wEff*(1-.45*mar);
   /* SOLVENT PUSH (Marangoni): an alcohol or water brew has lower surface tension than the wet ink it crosses, so it shoves
