@@ -66,3 +66,28 @@
  const end=e=>{if(drag!==null&&(e.pointerId===drag)){drag=null;save()}};edge.addEventListener('pointerup',end);edge.addEventListener('pointercancel',end);
  edge.addEventListener('click',e=>{e.stopPropagation();if(edge.classList.contains('off'))toast('Felt nib — steady flow')});
 })();
+
+/* INTRO WRITE-ON (7.99.305): the HANDSTYLE logo is painted in stroke by stroke, like it is being written by hand,
+   then STUDIO fades up. The logo PNG is revealed through an SVG mask of thick brush paths traced over its letters. */
+(function(){try{
+ const img=document.getElementById('introPen');if(!img||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const S=[/* H */'M75 58 L80 228','M140 32 L150 248','M32 152 L182 140',/* A */'M214 56 L172 232','M214 56 L242 230','M158 186 L258 166',
+  /* N */'M266 228 L266 66','M272 66 L332 216','M332 216 L332 42',/* D */'M366 48 L370 218','M362 52 C415 62 450 100 446 150 C440 196 405 214 366 216',
+  /* S */'M524 58 C488 56 458 78 462 112 C468 146 520 140 522 180 C524 212 478 218 456 186',/* T */'M498 70 L634 62','M566 74 L556 242',
+  /* Y */'M580 92 L624 172','M694 46 L612 244',/* L */'M690 52 L662 214 L736 204',/* E */'M740 66 L752 226','M736 70 L828 62','M742 136 L812 126','M746 222 L842 186'];
+ const ns='http://www.w3.org/2000/svg',W=876,H=340,svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.setAttribute('class','introSvg');svg.setAttribute('role','img');svg.setAttribute('aria-label','Handstyle Studio');
+ const id='iw'+Math.random().toString(36).slice(2,7);
+ svg.innerHTML=`<defs><mask id="${id}" maskUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}"><g fill="none" stroke="#fff" stroke-width="46" stroke-linecap="round" stroke-linejoin="round"></g><rect class="st" x="0" y="250" width="${W}" height="${H-250}" fill="#fff" opacity="0"/><rect class="all" x="0" y="0" width="${W}" height="${H}" fill="#fff" opacity="0"/></mask></defs><image href="${img.getAttribute('src')}" x="0" y="0" width="${W}" height="${H}" mask="url(#${id})"/>`;
+ const g=svg.querySelector('g'),paths=S.map(d=>{const p=document.createElementNS(ns,'path');p.setAttribute('d',d);g.appendChild(p);return p});
+ svg.style.cssText='display:block;width:'+(img.getBoundingClientRect().width||Math.min(380,innerWidth*.88))+'px;max-width:100%;height:auto;margin:0 auto';
+ img.replaceWith(svg);
+ const L=paths.map(p=>{const l=p.getTotalLength();p.style.strokeDasharray=l;p.style.strokeDashoffset=l;return l}),tot=L.reduce((a,b)=>a+b,0);
+ let t=250;paths.forEach((p,i)=>{const d=Math.max(90,L[i]/tot*1900);setTimeout(()=>{p.style.transition=`stroke-dashoffset ${d}ms cubic-bezier(.45,.05,.4,1)`;p.style.strokeDashoffset=0},t);t+=d+45});
+ const st=svg.querySelector('.st'),all=svg.querySelector('.all');
+ setTimeout(()=>{st.style.transition='opacity .5s';st.setAttribute('opacity','1')},t);
+ setTimeout(()=>{all.style.transition='opacity .3s';all.setAttribute('opacity','1')},t+500);
+}catch(_){}})();
+/* the intro's start button wears the ink bar: a tank of white paint and the squeeze edge */
+(function(){try{const b=document.getElementById('introGo');if(!b)return;const t=b.textContent.trim();
+ b.innerHTML='<span class="itk"><svg width="40" height="32" viewBox="0 0 40 32" aria-hidden="true"><path d="M0 12 Q10 9 20 12 T40 11 V32 H0Z" fill="#f8f8f5"/><path d="M0 12 Q10 9 20 12 T40 11" stroke="#ffffff" stroke-width="1.4" fill="none"/></svg></span><span class="itx"></span><span class="iar" aria-hidden="true">→</span><span class="ied" aria-hidden="true"><i></i></span>';
+ b.querySelector('.itx').textContent=t;const it=document.getElementById('intro');if(it)setTimeout(()=>it.classList.add('lit'),300)}catch(_){}})();
