@@ -427,11 +427,25 @@ body.inkbar .tools .tb{min-width:0}
 #myCode input{width:100%;box-sizing:border-box;background:#262626;color:#eee;border:1px solid #444;border-radius:10px;padding:10px;font-size:13px;margin-bottom:12px}
 #myCode .row{display:flex;gap:8px}
 
-/* iPad: the ink bar sits at the bottom beside the tool bar, the pair centred together (ink bar left, tools right) */
-@media (min-width:900px) and (min-height:600px){
-body.inkbar .bar.top{top:auto;bottom:max(8px,env(safe-area-inset-bottom));left:calc(50% - 444px);right:auto;margin:0;width:440px;max-width:440px;box-sizing:border-box}
-body.inkbar .bar.top .penbtn{flex:1 1 auto;min-width:0;max-width:none}
-body.inkbar .tools.pn{width:440px;box-sizing:border-box;position:relative;left:224px;min-height:55px;align-items:stretch}
+/* iPad: ONE bottom bar. Top row: the pen (tank, name, ink), its long squeeze bar and the colour; bottom row: eight equal
+   buttons (Marker, Ink, Dry, Buff, Wipe, Surface, Info, More). Built from the ink bar stacked on the tool bar, one solid unit. */
+.tools .tb.dup{display:none}
+@media (min-width:760px) and (min-height:600px){
+body.inkbar .bar.top,body.inkbar .tools.pn{background:#191919;-webkit-backdrop-filter:none;backdrop-filter:none;border:0}
+body.inkbar .bar.top{top:auto;bottom:calc(max(8px,env(safe-area-inset-bottom)) + 50px);left:calc(50% - 280px);right:auto;margin:0;width:560px;max-width:560px;height:38px;box-sizing:border-box;padding:7px 12px 0 12px;gap:9px;border-radius:20px 20px 0 0;box-shadow:0 -6px 18px rgba(0,0,0,.22)}
+body.inkbar .tools.pn{width:560px;box-sizing:border-box;position:relative;left:0;height:50px;min-height:0;padding:3px 8px 7px;gap:3px;border-radius:0 0 20px 20px;box-shadow:0 8px 18px rgba(0,0,0,.3);grid-template-columns:repeat(8,1fr)!important;align-items:stretch}
+body.inkbar .bar.top #inkTank{width:24px;height:24px;margin:0;border-radius:6px}
+body.inkbar .bar.top .penbtn{flex:0 1 auto;min-width:0;max-width:250px;min-height:0;height:28px;padding:0 4px;background:none;box-shadow:none}
+body.inkbar .bar.top .pt{display:flex;align-items:baseline;gap:8px;white-space:nowrap;overflow:hidden}
+body.inkbar .bar.top .pt b{font-size:13px}body.inkbar .bar.top .pt small{font-size:12px;overflow:hidden;text-overflow:ellipsis}
+body.inkbar .bar.top #dryBtn,body.inkbar .bar.top #fsTop,body.inkbar .bar.top #infoBtn{display:none}
+body.inkbar .bar.top #colors{order:9;margin-left:0}body.inkbar .bar.top #sqEdge{order:8}body.inkbar .bar.top #colors .sw{width:18px;height:18px}
+body.inkbar .bar.top #sqEdge{position:relative;left:auto;right:auto;bottom:auto;flex:1 1 auto;align-self:center;height:5px;margin:0 6px}
+body.inkbar .tools .tb.dup{display:flex;flex-direction:column;align-items:center;justify-content:center}
+body.inkbar .tools .tb{min-height:0;height:auto;font-size:9.5px;padding:2px 1px 1px;gap:1px;border-radius:10px}
+body.inkbar .tools .tb svg,body.inkbar .tools .tb .ico{width:18px;height:18px}
+body.inkbar .tools [data-tool=draw]{order:1}body.inkbar .tools #brewBtn{order:2}body.inkbar .tools .dup.dry{order:3}body.inkbar .tools [data-tool=buff]{order:4}
+body.inkbar .tools #wipeT{order:5}body.inkbar .tools #sName,body.inkbar .tools #wetBtn{order:6}body.inkbar .tools .dup.info{order:7}body.inkbar .tools #moreBtn{order:8}
 }
 </style>
 </head>
@@ -6084,7 +6098,8 @@ $('#coachOk').addEventListener('click',()=>{coach.hidden=true;try{localStorage.s
  };
  if(img.complete&&img.naturalWidth)go();else img.addEventListener('load',go,{once:true});
 }catch(_){}})();
-
+/* iPad one-bar layout: Dry and Info join the button row (copies that press the real buttons, which stay in the ink bar for phones) */
+(()=>{const tl=document.querySelector('.tools');if(!tl)return;for(const [id,cls,lbl] of [['dryBtn','dry','Dry'],['infoBtn','info','Info']]){const o=document.getElementById(id);if(!o)continue;const b=document.createElement('button');b.className='tb dup '+cls;b.type='button';b.setAttribute('aria-label',o.getAttribute('aria-label')||lbl);b.innerHTML=(o.querySelector('svg')?o.querySelector('svg').outerHTML:'')+lbl;b.addEventListener('click',e=>{e.stopPropagation();o.click()});tl.appendChild(b)}})();
 /* ---------- "Get the app" pop-up: install / Add to Home Screen / download ---------- */
 const PUBLIC_URL='https://handstylestudio.com/app/';/* a fresh stamp on every link so a phone browser never reopens an old saved copy */const liveURL=()=>PUBLIC_URL+'?v='+Date.now().toString(36);
 const onWeb=/githack\.com$|github\.io$|(^|\.)handstylestudio\.com$/.test(location.hostname);
