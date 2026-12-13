@@ -1141,10 +1141,15 @@ function photoRect(id,im,W2,H2){
   const r=Math.max(W2/im.width,H2/im.height),w=im.width*r,h=im.height*r;
   return{x:(W2-w)/2,y:-h*.24,w,h};
  }
+ /* flat panel scans on a wide screen: fit the panel's height and repeat it (mirrored) across, so you see whole panels instead of
+    a close-up of one */if(TILE_SURF[id]&&W2>H2*1.05){const r=H2/im.height,w=im.width*r,h=im.height*r;if(w<W2*.9)return{x:(W2-w)/2,y:0,w,h,tile:true}}
  const r=Math.max(W2/im.width,H2/im.height),w=im.width*r,h=im.height*r;
  return{x:(W2-w)/2,y:(H2-h)/2,w,h};
 }
-function drawPhoto(x,im,X,Y,W2,H2,id){const q=photoRect(id,im,W2,H2);x.drawImage(im,X+q.x,Y+q.y,q.w,q.h);if(q.y+q.h<H2){/* run the bottom edge on down cleanly */const sh=im.height*.06;x.drawImage(im,0,im.height-sh,im.width,sh,X+q.x,Y+q.y+q.h-1,q.w,H2-(q.y+q.h)+2)}}
+const TILE_SURF={gmetal:1,gbox:1,bbox:1};
+/* every copy of a tiled panel across the wall: [left x, mirrored?] (the centre one is the original way round) */
+function photoTiles(q,W2){if(!q.tile)return[[q.x,false]];const out=[];for(let k=-Math.ceil((q.x+1)/q.w);q.x+k*q.w<W2;k++)out.push([q.x+k*q.w,!!(k&1)]);return out}
+function drawPhoto(x,im,X,Y,W2,H2,id){const q=photoRect(id,im,W2,H2);if(q.tile){for(const [tx,mir] of photoTiles(q,W2)){if(mir){x.save();x.translate(X+tx+q.w,0);x.scale(-1,1);x.drawImage(im,0,Y+q.y,q.w,q.h);x.restore()}else x.drawImage(im,X+tx,Y+q.y,q.w,q.h)}return}x.drawImage(im,X+q.x,Y+q.y,q.w,q.h);if(q.y+q.h<H2){/* run the bottom edge on down cleanly */const sh=im.height*.06;x.drawImage(im,0,im.height-sh,im.width,sh,X+q.x,Y+q.y+q.h-1,q.w,H2-(q.y+q.h)+2)}}
 function stairsRailGeom(){
  const im=PHI.stairs;
  if(im&&W&&H){
@@ -1180,6 +1185,10 @@ function buildCoverMask(b,im,mk){const s=b.s,q=photoRect(s.id,im,b.w,b.h);coverY
  try{coverAW=Math.ceil(W/4);coverAH=Math.ceil(H/4);const t=document.createElement('canvas');t.width=coverAW;t.height=coverAH;const tx=t.getContext('2d',{willReadFrequently:true});tx.drawImage(coverC,0,0,coverAW,coverAH);const d=tx.getImageData(0,0,coverAW,coverAH).data;coverArr=new Uint8Array(coverAW*coverAH);for(let i=0;i<coverArr.length;i++)coverArr[i]=d[i*4+3]}catch(_){coverArr=null}coverOn=true}
 function buildCover(b,im){const s=b.s,q=photoRect(s.id,im,b.w,b.h),yc=Math.max(b.y,b.y+q.y+q.h*s.coverV);coverYc=yc;coverYd=Math.floor(yc*dpr);if(!coverC)coverC=document.createElement('canvas');coverC.width=Math.round(W*dpr);coverC.height=Math.max(1,Math.round(H*dpr)-coverYd);const x=coverC.getContext('2d');x.setTransform(dpr,0,0,dpr,0,-coverYd);x.save();x.beginPath();x.rect(b.x,yc,b.w,b.y+b.h-yc);x.clip();drawPhoto(x,im,b.x,b.y,b.w,b.h,s.id);x.restore();coverOn=true}
 function buildSeam(b,im){const s=b.s,q=photoRect(s.id,im,b.w,b.h),u0=s.seamU-s.seamW/2,u1=s.seamU+s.seamW/2,x0=b.x+q.x+q.w*u0,w=q.w*(u1-u0);
+ if(q.tile){/* a groove in every copy of the panel: one wall-wide strip layer holding all of them */const sw=q.w*(u1-u0),xs=photoTiles(q,b.w).map(([tx,mir])=>b.x+tx+q.w*(mir?1-u1:u0));if(!seamC)seamC=document.createElement('canvas');seamX=0;seamY=Math.max(0,Math.floor(b.y*dpr));seamC.width=Math.ceil(W*dpr);seamC.height=Math.max(1,Math.ceil(b.h*dpr));const x=seamC.getContext('2d');x.setTransform(dpr,0,0,dpr,0,-seamY);
+  x.save();x.beginPath();for(const sx of xs)x.rect(sx,b.y,sw,b.h);x.clip();drawPhoto(x,im,b.x,b.y,b.w,b.h,s.id);x.restore();x.globalCompositeOperation='destination-in';
+  const m=document.createElement('canvas');m.width=seamC.width;m.height=seamC.height;const mx=m.getContext('2d');mx.setTransform(dpr,0,0,dpr,0,-seamY);for(const sx of xs){const g=mx.createLinearGradient(sx,0,sx+sw,0);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.3,'#000');g.addColorStop(.7,'#000');g.addColorStop(1,'rgba(0,0,0,0)');mx.fillStyle=g;mx.fillRect(sx,b.y,sw,b.h)}
+  x.setTransform(1,0,0,1,0,0);x.drawImage(m,0,0);x.globalCompositeOperation='source-over';seamOn=true;return}
  /* only the thin groove strip is kept (not a full-screen layer), so drawing it over the ink each frame costs next to nothing */if(!seamC)seamC=document.createElement('canvas');seamX=Math.max(0,Math.floor((x0-1)*dpr));seamY=Math.max(0,Math.floor(b.y*dpr));seamC.width=Math.max(1,Math.ceil((w+2)*dpr));seamC.height=Math.max(1,Math.ceil(b.h*dpr));const x=seamC.getContext('2d');x.setTransform(dpr,0,0,dpr,-seamX,-seamY);
  x.save();x.beginPath();x.rect(x0,b.y,w,b.h);x.clip();drawPhoto(x,im,b.x,b.y,b.w,b.h,s.id);x.restore();
  /* feather the strip's sides so the paint shoulders either side of the groove blend into the letter */
