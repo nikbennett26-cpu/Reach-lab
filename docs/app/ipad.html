@@ -6093,8 +6093,10 @@ $('#coachOk').addEventListener('click',()=>{coach.hidden=true;try{localStorage.s
   if(matchMedia('(prefers-reduced-motion: reduce)').matches){vx.drawImage(off,0,0);dispatchEvent(new Event('rl-introdone'));return}
   /* start once the page has settled, so the app loading underneath doesn't steal frames */
   /* (Low Power Mode caps Safari at 30fps, so a steady 30fps counts as calm too, and it never waits more than 1.5s) */
-  let calm=0,last=0,first=0;const wait=now=>{if(!first)first=now;if(last&&now-last<45)calm++;else calm=0;last=now;if(calm>=15||now-first>1500)requestAnimationFrame(frame);else requestAnimationFrame(wait)};requestAnimationFrame(wait);
-  setTimeout(()=>{if(!fin){fin=true;try{if(cv.isConnected)cv.replaceWith(img)}catch(_){}dispatchEvent(new Event('rl-introdone'))}},3000);/* rAF paused (tab hidden): just show it */
+  const t00=performance.now();let calm=0,last=0,first=0;const wait=now=>{if(!first)first=now;if(last&&now-last<45)calm++;else calm=0;last=now;if(calm>=15||now-first>1500)requestAnimationFrame(frame);else requestAnimationFrame(wait)};requestAnimationFrame(wait);
+  /* safety: only if the animation never got going (frames paused, tab hidden) or stalled long past its end. A fixed 3 s cut-off
+     fired mid-animation on a busy iPad (it waits for a calm moment first), so the logo just popped up instead of being written */
+  const dog=setInterval(()=>{if(fin){clearInterval(dog);return}const n=performance.now();if((!start&&n-t00>5000)||(start&&n-start>END+1500)){fin=true;clearInterval(dog);try{if(cv.isConnected)cv.replaceWith(img)}catch(_){}dispatchEvent(new Event('rl-introdone'))}},500);
  };
  if(img.complete&&img.naturalWidth)go();else img.addEventListener('load',go,{once:true});
 }catch(_){}})();
