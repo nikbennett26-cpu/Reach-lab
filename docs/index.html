@@ -3,159 +3,57 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Handstyle Studio | Real pens. Real inks. Real drips.</title>
-<meta name="description" content="A wall to practise your handstyle on. Real pens, real inks, real drips. For phone, iPad and stylus. Free to start.">
+<title>Handstyle Studio | Practise your handstyle</title>
+<meta name="description" content="A wall to practise your handstyle on. Pens, inks and drips that behave like the real thing, on your phone or iPad. Free to start.">
 <meta property="og:title" content="Handstyle Studio">
-<meta property="og:description" content="A wall to practise your handstyle on. Real pens, real inks, real drips.">
-<meta property="og:image" content="https://handstylestudio.com/img/screen.jpg">
-<meta name="theme-color" content="#1a1a1a">
+<meta property="og:description" content="A wall to practise your handstyle on. Pens, inks and drips that behave like the real thing.">
+<meta property="og:image" content="https://handstylestudio.com/img/wall.jpg">
+<meta name="theme-color" content="#000000">
 <link rel="icon" type="image/png" href="img/icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preload" as="image" href="img/wall.jpg" media="(min-width:701px) and (orientation:landscape)">
+<link rel="preload" as="image" href="img/wall-tag.jpg" media="(max-width:700px),(orientation:portrait)">
 <style>
 @font-face{font-family:Barlow;font-weight:400;font-display:swap;src:url(fonts/barlow-400.woff2) format('woff2')}
-@font-face{font-family:Barlow;font-weight:500;font-display:swap;src:url(fonts/barlow-500.woff2) format('woff2')}
 @font-face{font-family:'Barlow Condensed';font-weight:600;font-display:swap;src:url(fonts/barlow-cond-600.woff2) format('woff2')}
-@font-face{font-family:'Barlow Condensed';font-weight:700;font-display:swap;src:url(fonts/barlow-cond-700.woff2) format('woff2')}
-:root{--wall:#eceae4;--ink:#141414;--mute:#5d5c56;--bar:#1a1a1a;--tile:#262626;--line:#2e2e2e;--load:#e01b1b}
 *{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{margin:0;background:var(--wall);color:var(--ink);font:18px/1.55 Barlow,system-ui,sans-serif;overflow-x:hidden;padding-bottom:0}
+html,body{margin:0;min-height:100%;background:#000;color:#ecebe6;font:17px/1.5 Barlow,system-ui,sans-serif}
 a{color:inherit}
-.cn{font-family:'Barlow Condensed','Arial Narrow',sans-serif}
-.wrap{max-width:1120px;margin:0 auto;padding:0 22px}
-:focus-visible{outline:2px solid var(--load);outline-offset:3px}
-
-
-/* hero */
-.hero{padding:64px 0 30px;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:64px;align-items:end}
-h1{margin:0;font:700 clamp(60px,8.6vw,132px)/.86 'Barlow Condensed',sans-serif;letter-spacing:-.015em;text-transform:uppercase}
-h1 .l{display:block;position:relative;width:max-content}
-.lede{font-size:19px;max-width:34ch;margin:0 0 22px;color:#2a2a28}
-.cta{display:inline-flex;align-items:center;gap:10px;text-decoration:none;background:var(--ink);color:#fff;border-radius:12px;padding:15px 22px;font:700 19px/1 'Barlow Condensed',sans-serif;letter-spacing:.05em;text-transform:uppercase}
-.cta i{width:12px;height:12px;border-radius:50%;background:var(--load);transition:background .4s}
-.acts{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
-@media (max-width:520px){.acts .cta{flex:1 1 100%;justify-content:center}}
-.cta.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
-
-/* load an ink: picking a swatch changes the ink across the page */
-.load{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:44px 0 0;padding:16px 0;border-top:2px solid var(--ink);border-bottom:2px solid var(--ink)}
-.load p{margin:0;font:600 16px/1 'Barlow Condensed',sans-serif;letter-spacing:.08em;text-transform:uppercase}
-.sws{display:flex;gap:10px;flex-wrap:wrap}
-.sw{width:34px;height:34px;border-radius:50%;border:0;cursor:pointer;box-shadow:inset 0 0 0 3px rgba(0,0,0,.25),inset 0 2px 3px rgba(255,255,255,.35);position:relative}
-.sw[aria-pressed=true]::after{content:'';position:absolute;inset:-5px;border-radius:50%;border:2px solid var(--ink)}
-.load small{color:var(--mute);font-size:15px}
-
-.shot{margin:46px 0 0;background:var(--bar);border-radius:26px;padding:14px;box-shadow:0 24px 60px rgba(0,0,0,.22)}
-.shot img{display:block;width:100%;height:auto;border-radius:14px}
-
-/* what it does, set like the label on a paint tin */
-.spec{margin:90px 0 0}
-.spec h2,.get h2{font:700 clamp(40px,6vw,72px)/.9 'Barlow Condensed',sans-serif;text-transform:uppercase;margin:0 0 22px;letter-spacing:-.01em}
-.plate{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:2px solid var(--ink)}
-.plate div{padding:16px 18px 20px;border-right:1px solid var(--ink);border-bottom:1px solid var(--ink);background:#f4f3ee}
-.plate div:nth-child(3n){border-right:0}
-.plate div:nth-last-child(-n+3){border-bottom:0}
-.plate b{display:block;font:700 26px/1 'Barlow Condensed',sans-serif;text-transform:uppercase;margin-bottom:8px}
-.plate b::before{content:'';display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--load);margin-right:9px;vertical-align:3px;transition:background .4s}
-.plate span{font-size:16px;color:#33332f;line-height:1.5}
-
-.photos{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:14px;margin:90px 0 0}
-.photos img{display:block;width:100%;height:100%;object-fit:cover;border-radius:16px;min-height:300px}
-.cap{font-size:14px;color:var(--mute);margin:10px 0 0}
-
-/* get it */
-.get{margin:90px 0 0;background:var(--bar);color:#eee;border-radius:26px;padding:clamp(26px,5vw,56px)}
-.get .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px}
-.get p{margin:0 0 14px;color:#cfcfcf}
-.get .price{font:600 22px/1.3 Barlow,sans-serif;color:#fff;max-width:28ch}
-.get h3{font:700 22px/1 'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.04em;margin:0 0 12px;color:#fff}
-.steps{margin:0 0 26px;padding:0;list-style:none;counter-reset:s}
-.steps li{counter-increment:s;display:flex;gap:12px;padding:10px 0;border-top:1px solid #333;color:#ddd}
-.steps li::before{content:counter(s);font:700 20px/1.1 'Barlow Condensed',sans-serif;color:var(--load);min-width:14px;transition:color .4s}
-.get .cta{background:#fff;color:var(--ink)}
-.get .buy{background:transparent;color:#fff;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.75)}
-.get .buy i{display:none}
-.get .note{font-size:15px;color:#9a9a9a}
-footer{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:34px 0 30px;font-size:15px;color:var(--mute)}
-
-@media (max-width:820px){
- .hero{grid-template-columns:1fr;gap:26px;padding-top:44px}
- .plate{grid-template-columns:1fr}
- .plate div{border-right:0!important;border-bottom:1px solid var(--ink)!important}
- .plate div:last-child{border-bottom:0!important}
- .photos{grid-template-columns:1fr}
- .get .cols{grid-template-columns:1fr;gap:10px}
+:focus-visible{outline:2px solid #ecebe6;outline-offset:3px}
+/* wide screens: the whole painted wall fills the page; the words sit low in the right-hand corner, on the bare black panel */
+.wall{position:fixed;inset:0;background:#000 url(img/wall.jpg) left center/cover no-repeat}
+.wall::after{content:"";position:absolute;inset:0;background:radial-gradient(70% 70% at 100% 100%,rgba(0,0,0,.72),rgba(0,0,0,0) 70%)}
+main{position:relative;min-height:100vh;min-height:100dvh}
+.say{position:absolute;right:max(3.5vw,env(safe-area-inset-right));bottom:max(6vh,env(safe-area-inset-bottom));width:min(330px,28vw)}
+.tag{display:none}
+h1{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.lead{margin:0 0 22px;font-size:18px;color:#d2d0c9}
+.btn{display:block;text-align:center;text-decoration:none;font:600 17px/1 'Barlow Condensed',sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:16px 18px;border-radius:999px;margin-bottom:11px}
+.b1{background:#ecebe6;color:#000}
+.b2{box-shadow:inset 0 0 0 1.5px rgba(236,235,230,.6)}
+.small{margin:14px 0 0;font-size:14px;color:#9c9a93}
+/* phones: the tag cropped tight, set on black, with the words underneath */
+@media (max-width:700px),(orientation:portrait){
+ .wall{display:none}
+ main{padding:0 24px max(36px,env(safe-area-inset-bottom))}
+ .tag{display:block;margin:0 -24px 6px;aspect-ratio:900/829;background:url(img/wall-tag.jpg) center top/100% auto no-repeat;-webkit-mask:linear-gradient(#000 78%,transparent);mask:linear-gradient(#000 78%,transparent)}
+ .say{position:static;width:auto;max-width:520px;margin:0 auto}
+ .tag{max-width:820px;margin-left:auto;margin-right:auto}
 }
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media (max-width:700px) and (orientation:landscape){.tag{max-width:60vh;margin:0 auto 6px}}
 </style>
 </head>
 <body>
-
-<main class="wrap">
- <header class="hero">
-  <h1 id="tag"><span class="l">Real pens.</span><span class="l">Real inks.</span><span class="l">Real drips.</span></h1>
-  <div>
-   <p class="lede">A wall to practise your handstyle on. The pens, inks and drips behave like the real things, on your phone or iPad.</p>
-   <div class="acts"><a class="cta" href="app/"><i></i>Open the app</a><a class="cta ghost" href="#get">Add to home screen</a></div>
-  </div>
- </header>
-
- <section class="load" aria-label="Pick an ink">
-  <p>Load an ink</p>
-  <div class="sws" id="sws"></div>
-  <small id="swName">Red paint</small>
- </section>
-
- <figure class="shot" style="margin-left:0;margin-right:0"><img src="img/screen.jpg" alt="Handstyle Studio on iPad: I LOVE GRAFFITI written on a dark metal wall in black, red, orange and yellow, every letter running with drips" width="2732" height="2048"></figure>
-
- <section class="spec">
-  <h2>What it does</h2>
-  <div class="plate">
-   <div><b>Pens</b><span>Bullet, chisel, needle, squeezer and rollerball. Squeeze harder and more comes out.</span></div>
-   <div><b>Inks</b><span>Alcohol inks, oil-based inks and paint. Each one flows, drips and dries its own way.</span></div>
-   <div><b>Drips</b><span>Ink pools, then runs. Runs follow each other down the same wet line.</span></div>
-   <div><b>Buff</b><span>Rub a tag out with a solvent rag. The ink smears in its own colour and the ghost comes back.</span></div>
-   <div><b>Walls</b><span>Tiles, metal boxes, a steel door, a tube carriage, a shop window and more.</span></div>
-   <div><b>Trace</b><span>Trace your own tag and write it again until it flows.</span></div>
-  </div>
- </section>
-
- <section class="photos" aria-label="Made in the app">
-  <img src="img/orange.jpg" alt="Orange and white tags layered on a dark wall with drips" loading="lazy">
-  <img src="img/brew.jpg" alt="Overlapping dark tags over a wash of red, yellow and purple ink" loading="lazy">
- </section>
- <p class="cap">Both made in the app.</p>
-
- <section class="get" id="get">
-  <h2>Get it</h2>
-  <div class="cols">
-   <div>
-    <p class="price">Free to start. One payment of £1.99 unlocks every pen, every ink and every wall.</p>
-    <p>The free kit: an 8 mm marker, a 3 mm squeezer, black and white ink. No subscription, no ads, no account.</p>
-    <div class="acts"><a class="cta" href="https://buy.stripe.com/fZu9ATe0q8pE3WT3sbds400">Unlock for £1.99</a></div>
-    <p class="note" style="margin-top:14px">Secure payment by Stripe. After paying you go straight back to the app, unlocked, with a code to unlock your other devices.</p>
-   </div>
-   <div>
-    <h3>iPad and iPhone</h3>
-    <ol class="steps"><li>Open handstylestudio.com/app in Safari.</li><li>Tap Share, then Add to Home Screen.</li><li>Open it from the icon. It runs full screen.</li></ol>
-    <h3>Android</h3>
-    <p>The Play Store version is on its way. The web app works now.</p>
-   </div>
-  </div>
- </section>
-
- <footer><span>Handstyle Studio. Beat by @Hashfinger.</span><a href="privacy.html">Privacy policy</a></footer>
+<div class="wall" role="img" aria-label="Handstyle Studio written in white paint on a black metal wall, dripping"></div>
+<main>
+ <h1>Handstyle Studio</h1>
+ <div class="tag" role="img" aria-label="Handstyle Studio written in white paint on black metal, dripping"></div>
+ <div class="say">
+  <p class="lead">A wall to practise your handstyle on. Pens, inks and drips that behave like the real thing, on your phone or iPad.</p>
+  <a class="btn b1" href="app/">Open the app</a>
+  <a class="btn b2" href="https://buy.stripe.com/fZu9ATe0q8pE3WT3sbds400">Unlock everything for £1.99</a>
+  <p class="small">Free to start. No account, no ads. On iPad or iPhone, open it in Safari and add it to your home screen. <a href="privacy.html">Privacy</a></p>
+ </div>
 </main>
-
-<script>
-(function(){
- var INKS=[['Red paint','#e01b1b'],['Black paint','#121212'],['White paint','#f8f8f5'],['Blue paint','#1446d6'],['Yellow paint','#ffcc00'],['Silver paint','#bfc4c9'],['Violet alcohol ink','#3c0c8f'],['Red alcohol ink','#850b18']];/* the app's own standard inks */
- var root=document.documentElement,sws=document.getElementById('sws'),nm=document.getElementById('swName');
- function load(i){root.style.setProperty('--load',INKS[i][1]);nm.textContent=INKS[i][0];
-  [].forEach.call(sws.children,function(b,j){b.setAttribute('aria-pressed',j===i)});try{localStorage.setItem('hsInk',i)}catch(e){}}
- INKS.forEach(function(k,i){var b=document.createElement('button');b.className='sw';b.type='button';b.style.background=k[1];b.setAttribute('aria-label',k[0]);b.onclick=function(){load(i)};sws.appendChild(b)});
- var saved=0;try{saved=+localStorage.getItem('hsInk')||0}catch(e){}load(Math.min(saved,INKS.length-1));
-})();
-</script>
 </body>
 </html>
