@@ -25,18 +25,6 @@ a{color:inherit}
 .wrap{max-width:1120px;margin:0 auto;padding:0 22px}
 :focus-visible{outline:2px solid var(--load);outline-offset:3px}
 
-/* the nav is the app's ink bar: a tank that drains as you scroll down the page */
-.inkbar{position:sticky;top:10px;z-index:20;margin:10px auto 0;max-width:1120px;padding:0 12px}
-.ib{display:flex;align-items:center;gap:10px;background:var(--bar);color:#eee;border-radius:14px;padding:7px 8px 13px 7px;position:relative;box-shadow:0 6px 18px rgba(0,0,0,.18)}
-.tank{width:38px;height:30px;border-radius:7px;border:1px solid #555;background:#333;flex:none;overflow:hidden;cursor:pointer;padding:0}
-.tank canvas{display:block}
-.nib{width:11px;height:16px;flex:none;fill:#dcdcdc}
-.who{flex:1;min-width:0;line-height:1.1}
-.who b{display:block;font:700 15px/1.1 'Barlow Condensed',sans-serif;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.who span{font-size:13px;color:#9d9d9d}
-.open{flex:none;text-decoration:none;background:linear-gradient(rgba(255,255,255,.08),rgba(255,255,255,.03)),var(--tile);border-radius:10px;padding:8px 14px;font:600 15px/1 'Barlow Condensed',sans-serif;letter-spacing:.05em;text-transform:uppercase;box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
-.edge{position:absolute;left:10px;right:10px;bottom:5px;height:4px;border-radius:2px;background:#2c2c2c;overflow:hidden}
-.edge i{display:block;height:100%;width:0;background:#2d9a4e;border-radius:2px}
 
 /* hero */
 .hero{padding:64px 0 30px;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:64px;align-items:end}
@@ -97,20 +85,11 @@ footer{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;paddin
  .plate div:last-child{border-bottom:0!important}
  .photos{grid-template-columns:1fr}
  .get .cols{grid-template-columns:1fr;gap:10px}
- .open{padding:8px 11px;font-size:14px}
 }
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
-
-<div class="inkbar"><div class="ib">
- <button class="tank" type="button" aria-label="Shake the tank"><canvas width="76" height="60"></canvas></button>
- <svg class="nib" viewBox="0 0 14 20" aria-hidden="true"><path d="M2 1H12V10L7 19L2 10Z"/></svg>
- <div class="who"><b>Handstyle Studio</b><span id="inkName">Red paint</span></div>
- <a class="open" href="#get">Get it</a>
- <div class="edge" aria-hidden="true"><i id="edge"></i></div>
-</div></div>
 
 <main class="wrap">
  <header class="hero">
@@ -171,32 +150,11 @@ footer{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;paddin
 <script>
 (function(){
  var INKS=[['Red paint','#e01b1b'],['Black paint','#121212'],['White paint','#f8f8f5'],['Blue paint','#1446d6'],['Yellow paint','#ffcc00'],['Silver paint','#bfc4c9'],['Violet alcohol ink','#3c0c8f'],['Red alcohol ink','#850b18']];/* the app's own standard inks */
- var root=document.documentElement,sws=document.getElementById('sws'),nm=document.getElementById('swName'),inkName=document.getElementById('inkName');
- var tank=document.querySelector('.tank'),cv=tank.querySelector('canvas'),cx=cv.getContext('2d'),col=INKS[0][1];
- var T={lv:1,ang:0,v:0,amp:0,ph:0,dirty:1,tilt:0};
- function hx(c){return[1,3,5].map(function(i){return parseInt(c.substr(i,2),16)})}
- function pale(c,k){return'rgb('+hx(c).map(function(v){return Math.round(v+(255-v)*k)}).join(',')+')'}
- function load(i,quiet){col=INKS[i][1];root.style.setProperty('--load',col);nm.textContent=INKS[i][0];inkName.textContent=INKS[i][0];
-  [].forEach.call(sws.children,function(b,j){b.setAttribute('aria-pressed',j===i)});if(!quiet){T.v+=3;T.amp=2.4}T.dirty=1;try{localStorage.setItem('hsInk',i)}catch(e){}}
+ var root=document.documentElement,sws=document.getElementById('sws'),nm=document.getElementById('swName');
+ function load(i){root.style.setProperty('--load',INKS[i][1]);nm.textContent=INKS[i][0];
+  [].forEach.call(sws.children,function(b,j){b.setAttribute('aria-pressed',j===i)});try{localStorage.setItem('hsInk',i)}catch(e){}}
  INKS.forEach(function(k,i){var b=document.createElement('button');b.className='sw';b.type='button';b.style.background=k[1];b.setAttribute('aria-label',k[0]);b.onclick=function(){load(i)};sws.appendChild(b)});
- var saved=0;try{saved=+localStorage.getItem('hsInk')||0}catch(e){}load(Math.min(saved,INKS.length-1),true);
-
- /* the tank drains as you read; the edge fills */
- var edge=document.getElementById('edge');
- function onScroll(){var h=document.documentElement.scrollHeight-innerHeight,p=h>0?Math.min(1,Math.max(0,scrollY/h)):0;T.lv=1-.85*p;edge.style.width=(p*100)+'%';T.dirty=1}
- addEventListener('scroll',onScroll,{passive:true});onScroll();
- var lastY=scrollY;addEventListener('scroll',function(){var d=scrollY-lastY;lastY=scrollY;T.v+=Math.max(-1.2,Math.min(1.2,d*.01))},{passive:true});
- addEventListener('deviceorientation',function(e){if(e.gamma!=null)T.tilt=Math.max(-.55,Math.min(.55,-e.gamma/60))});
- tank.onclick=function(){T.v+=4;T.amp=2.6};
-
- function draw(){var W=38,H=30,dp=2;cx.setTransform(dp,0,0,dp,0,0);cx.clearRect(0,0,W,H);var lv=H-T.lv*H,sl=Math.tan(T.ang),N=14,i,px;
-  function s(px){return lv+(px-W/2)*sl+T.amp*Math.sin(px*.45+T.ph)}
-  cx.beginPath();cx.moveTo(0,H);for(i=0;i<=N;i++){px=W*i/N;cx.lineTo(px,Math.min(H,s(px)))}cx.lineTo(W,H);cx.closePath();cx.fillStyle=col;cx.fill();
-  cx.beginPath();for(i=0;i<=N;i++){px=W*i/N;i?cx.lineTo(px,s(px)):cx.moveTo(px,s(px))}cx.strokeStyle=pale(col,.4);cx.lineWidth=1.4;cx.stroke()}
- var lt=performance.now();
- (function tick(now){requestAnimationFrame(tick);var dt=Math.min(.05,(now-lt)/1000);lt=now;var a0=T.ang;
-  T.v+=((T.tilt-T.ang)*60-T.v*5.5)*dt;T.ang+=T.v*dt;T.amp=Math.min(2.6,T.amp*Math.pow(.25,dt)+Math.abs(T.v)*dt*9);T.ph+=dt*9;
-  if(Math.abs(T.ang-a0)>.0004||T.amp>.04||T.dirty){T.dirty=0;draw()}})(lt);
+ var saved=0;try{saved=+localStorage.getItem('hsInk')||0}catch(e){}load(Math.min(saved,INKS.length-1));
 })();
 </script>
 </body>
