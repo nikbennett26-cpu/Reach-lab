@@ -408,3 +408,10 @@ body.inkbar .bar.top .pt b{display:block;white-space:nowrap;overflow:hidden;text
 #myCode p{margin:8px 0 12px;color:#cfcfcf}
 #myCode input{width:100%;box-sizing:border-box;background:#262626;color:#eee;border:1px solid #444;border-radius:10px;padding:10px;font-size:13px;margin-bottom:12px}
 #myCode .row{display:flex;gap:8px}
+/* OPENING SCREEN (7.99.327): the painted Handstyle Studio wall, the same as the website. The photo carries the name, so the
+   written-on logo is gone; the words and the button sit low in the right-hand corner (bottom-centre on an upright screen). */
+#intro{background:radial-gradient(70% 70% at 100% 100%,rgba(0,0,0,.72),rgba(0,0,0,0) 70%),#000 url('@@DATAURI:image/jpeg:intro-wall.jpg@@') left center/cover no-repeat;place-items:end end;padding:0 max(4vw,env(safe-area-inset-right)) max(6vh,env(safe-area-inset-bottom)) 24px}
+#intro #introPen,#intro .introCv{display:none}
+#intro .in{text-align:left;max-width:340px}#intro .tg{margin-top:0}
+@media (orientation:portrait){#intro{background:linear-gradient(rgba(0,0,0,0) 45%,rgba(0,0,0,.6) 72%,rgba(0,0,0,.85)),#000 url('@@DATAURI:image/jpeg:intro-wall-tall.jpg@@') center top/100% auto no-repeat;place-items:end center;padding:0 24px max(28px,env(safe-area-inset-bottom))}}
+
