@@ -427,10 +427,11 @@ body.inkbar .tools .tb{min-width:0}
 #myCode input{width:100%;box-sizing:border-box;background:#262626;color:#eee;border:1px solid #444;border-radius:10px;padding:10px;font-size:13px;margin-bottom:12px}
 #myCode .row{display:flex;gap:8px}
 
-/* iPad: the ink bar sits at the bottom beside the tool bar, the pair centred together (tools left, ink bar right) */
+/* iPad: the ink bar sits at the bottom beside the tool bar, the pair centred together (ink bar left, tools right) */
 @media (min-width:900px) and (min-height:600px){
-body.inkbar .bar.top{top:auto;bottom:max(8px,env(safe-area-inset-bottom));left:calc(50% + 4px);right:auto;margin:0;width:404px;max-width:404px;box-sizing:border-box}
-body.inkbar .tools.pn{width:404px;box-sizing:border-box;position:relative;left:-208px;min-height:55px;align-items:stretch}
+body.inkbar .bar.top{top:auto;bottom:max(8px,env(safe-area-inset-bottom));left:calc(50% - 444px);right:auto;margin:0;width:440px;max-width:440px;box-sizing:border-box}
+body.inkbar .bar.top .penbtn{flex:1 1 auto;min-width:0;max-width:none}
+body.inkbar .tools.pn{width:440px;box-sizing:border-box;position:relative;left:224px;min-height:55px;align-items:stretch}
 }
 </style>
 </head>
