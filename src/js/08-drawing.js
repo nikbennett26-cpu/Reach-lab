@@ -8,7 +8,7 @@ function tiltFeed(){if(!grav.live||gMode!=='auto')return 1;const G=gDir();return
 function flowNow(e){return flowNow0(e)*tiltFeed()}
 function flowNow0(e){
  if(pen.valve)return pen.flow;
- if(pen.squeeze){const sk=stroke&&stroke.sunk&&performance.now()-stroke.sunk<750?.28:1,sat=pen.sat??0,satK=clamp(.14+sat*.86,.14,1),extra=Math.max(0,sat-1)*.9;if(e&&e.pointerType==='pen'&&e.pressure>0)return (clamp(.3+e.pressure)*satK+extra)*lifeF()*sk;return (Math.min(1,.85+(performance.now()-downT)/120)*satK+extra)*lifeF()*sk}
+ if(pen.squeeze){const sk=stroke&&stroke.sunk&&performance.now()-stroke.sunk<750?.28:1,sat=pen.sat??0,satK=clamp(.14+sat*.86,.14,1),extra=Math.max(0,sat-1)*.9;if(e&&e.pointerType==='pen'&&e.pressure>0)return (clamp(.3+pressNow)*satK+extra)*lifeF()*sk;/* the smoothed pressure, blended along the line: the raw reading jumps from one Pencil sample to the next and beaded fast lines */return (Math.min(1,.85+(performance.now()-downT)/120)*satK+extra)*lifeF()*sk}
  return lifeF()*(lastPT==='pen'&&down?.7+.6*pressNow:1)/* stylus: pressing a felt nib harder pushes more ink */}
 const DYEINK={alcohol:1,stain:1,bleed:1,flow:1,future:1};let tipCtx=null,saidMush=0,saidSunk=0,saidRev=0;
 let leanSet=0,leanSen=0,leanNow=0;
