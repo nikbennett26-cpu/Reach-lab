@@ -539,7 +539,7 @@ body.inkbar .bar.top .pt b{display:block;white-space:nowrap;overflow:hidden;text
   <span class="lbl sg">App &amp; help</span><div class="row"><button class="btn" id="fsBtn">Full screen</button><button class="btn" id="snd" aria-pressed="true">Sound on</button><button class="btn" id="musBtn" aria-pressed="true">Music: on</button><button class="btn" id="coachBtn">Quick start</button><button class="btn" id="getAppBtn">Get the app</button><button class="btn" id="dlApp" hidden>Download app (HTML)</button></div>
   <div id="tipsBox"><div class="row" style="justify-content:space-between;align-items:center"><span class="lbl">Tips <span style="opacity:.6;text-transform:none">· red dot = new</span></span><button class="btn" id="tipsClear">Clear</button></div><ol id="tipsList" class="small" style="margin:0 0 12px;padding-left:20px;max-height:180px;overflow:auto;line-height:1.45"><li style="opacity:.6">Tips from your drawing show up here.</li></ol></div>
   <div class="small" style="width:100%;text-align:center;opacity:.5;margin-top:4px">Fonts: Barlow, Barlow Condensed, Archivo Black and Poppins, used under the SIL Open Font License 1.1.</div>
-  <div class="small" id="buildTag" style="width:100%;text-align:center;opacity:.6;margin-top:6px">Handstyle Studio · version 7.99.317</div>
+  <div class="small" id="buildTag" style="width:100%;text-align:center;opacity:.6;margin-top:6px">Handstyle Studio · version 7.99.318</div>
   <p class="small">Built on published fluid physics (thin-film flow, contact-line pinning, capillary and gravity spreading, drying), worked in real units and checked against real drip footage. Pens are modelled on real ones. Dry times are sped up, and surface values are estimates, not lab measurements.</p>
  </section>
 
@@ -6079,19 +6079,20 @@ $('#coachOk').addEventListener('click',()=>{coach.hidden=true;try{localStorage.s
  const LW=876,LH=340,cv=document.createElement('canvas');cv.className='introCv';cv.setAttribute('role','img');cv.setAttribute('aria-label','Handstyle Studio');
  const cssW=Math.min(img.getBoundingClientRect().width||innerWidth*.9,640),dp=Math.min(2,devicePixelRatio||1),W=Math.round(cssW*dp),H=Math.round(cssW*LH/LW*dp),k=W/LW;
  cv.width=W;cv.height=H;cv.style.cssText=`display:block;width:${cssW}px;height:${cssW*LH/LW}px;margin:0 0 22px 50%;transform:translateX(-50%)`;
- const go=()=>{
+ const go=()=>{try{go2()}catch(_){/* anything odd: show the plain logo */try{if(cv.isConnected)cv.replaceWith(img)}catch(__){}dispatchEvent(new Event('rl-introdone'))}};
+ const go2=()=>{
   /* the logo, whitened once */
   const off=document.createElement('canvas');off.width=W;off.height=H;const ox=off.getContext('2d');ox.drawImage(img,0,0,W,H);ox.globalCompositeOperation='source-in';ox.fillStyle='#f6f5f0';ox.fillRect(0,0,W,H);
-  const vx=cv.getContext('2d');img.replaceWith(cv);
+  const vx=cv.getContext('2d');
   /* stroking with the logo as the paint reveals it exactly under the brush: each frame only draws the new bit */
   vx.lineCap='round';vx.lineJoin='round';vx.lineWidth=46*k;vx.strokeStyle=vx.createPattern(off,'no-repeat');const sy=Math.round(258*k);
   /* sample every stroke into points once */
-  const ns='http://www.w3.org/2000/svg',pe=document.createElementNS(ns,'path');
-  const ST=S.map(d=>{pe.setAttribute('d',d);const L=pe.getTotalLength(),n=Math.max(2,Math.ceil(L/5)),pts=[];for(let i=0;i<=n;i++){const q=pe.getPointAtLength(L*i/n);pts.push([q.x*k,q.y*k])}return{pts,L,done:0}});
+  const ns='http://www.w3.org/2000/svg',sv=document.createElementNS(ns,'svg'),pe=document.createElementNS(ns,'path');sv.setAttribute('style','position:absolute;width:0;height:0;overflow:hidden');sv.appendChild(pe);document.body.appendChild(sv);/* Safari only measures paths that are in the page */
+  const ST=S.map(d=>{pe.setAttribute('d',d);const L=pe.getTotalLength(),n=Math.max(2,Math.ceil(L/5)),pts=[];for(let i=0;i<=n;i++){const q=pe.getPointAtLength(L*i/n);pts.push([q.x*k,q.y*k])}return{pts,L,done:0}});sv.remove();if(!ST.every(q=>q.L>0&&isFinite(q.L)))throw 0;
   /* tagged, not drawn: one fast, steady hand. Each stroke runs at the same speed, the pen hops to the next one in the time
      it takes to travel there, and the whole word takes about a second and a quarter */
   const tot=ST.reduce((a,s)=>a+s.L,0),sp=tot/1150;let t=0,px=null;for(const s of ST){const p0=s.pts[0];if(px)t+=Math.max(16,Math.min(60,Math.hypot(p0[0]-px[0],p0[1]-px[1])/k/(sp*3.2)));s.t0=t;s.d=Math.max(40,s.L/sp);t+=s.d;px=s.pts[s.pts.length-1]}const tS=t-120,END=tS+420;
-  const ease=u=>u+.06*Math.sin(Math.PI*u)*(1-2*u);/* nearly constant speed: a flick in, a flick out */let start=0,fin=false;
+  img.replaceWith(cv);const ease=u=>u+.06*Math.sin(Math.PI*u)*(1-2*u);/* nearly constant speed: a flick in, a flick out */let start=0,fin=false;
   function frame(now){if(fin)return;if(!start){start=now;window.__iwS=now}const e=now-start;
    for(const s of ST){if(e<s.t0||s.done>=s.pts.length-1)continue;const to=Math.round(ease(Math.min(1,(e-s.t0)/s.d))*(s.pts.length-1));if(to>s.done){vx.beginPath();vx.moveTo(s.pts[s.done][0],s.pts[s.done][1]);for(let i=s.done+1;i<=to;i++)vx.lineTo(s.pts[i][0],s.pts[i][1]);vx.stroke();s.done=to}}
    if(e>=tS){const sa=Math.min(1,(e-tS)/400);vx.clearRect(0,sy,W,H-sy);vx.globalAlpha=sa;vx.drawImage(off,0,sy,W,H-sy,0,sy,W,H-sy);vx.globalAlpha=1}
