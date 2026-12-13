@@ -1,3 +1,9 @@
+/* the buff's smear colour: same hue as the ink, lifted towards a clean mid shade (a thin film of dissolved dye over a light wall) */
+function smearLift(c){try{const [r,g,b]=hex(c).map(v=>v/255),mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2,d=mx-mn;if(d<.04||l>.5)return c;
+ let h=0;const sa=d/(1-Math.abs(2*l-1));if(mx===r)h=((g-b)/d)%6;else if(mx===g)h=(b-r)/d+2;else h=(r-g)/d+4;h*=60;if(h<0)h+=360;
+ const L=l+(.5-l)*.42,S=Math.min(1,sa*1.04),C=(1-Math.abs(2*L-1))*S,X=C*(1-Math.abs((h/60)%2-1)),m=L-C/2;
+ const [R,G,B]=h<60?[C,X,0]:h<120?[X,C,0]:h<180?[0,C,X]:h<240?[0,X,C]:h<300?[X,0,C]:[C,0,X];
+ return '#'+[R,G,B].map(v=>Math.round((v+m)*255).toString(16).padStart(2,'0')).join('')}catch(_){return c}}
 let buffMark=new Int32Array(1),buffGain=new Float32Array(1);
 /* share of the rag's lift a recessed grout joint is shielded from, per hit (one pass hits a spot ~15 times); and how much of the
    dissolved ink the rag carries soaks into the joints it passes over, per hit */
@@ -163,7 +169,7 @@ function buffAt(a,b){
  smearOn=true;band(smearC.x,'destination-out',smErode);
  if((pad.load||0)>.025&&pad.col){
   const lightWc=mixHex(pad.col,'#ffffff',.3);/* diluted = a paler shade of the SAME ink (washTint's boosted saturation shifted deep reds to orange) */
-  const deepSrc=pad.col;/* every ink: the dissolved wash is the ink's own colour (the sample under the rag includes the wall, which muddied it); it only pales as passes dilute it */
+  const deepSrc=smearLift(pad.col);/* dissolved dye spreads thin: it reads as a lighter, cleaner shade of the same hue, not a darker muddier one (a deep red went brown) *//* every ink: the dissolved wash is the ink's own colour (the sample under the rag includes the wall, which muddied it); it only pales as passes dilute it */
   /* pass 1: rich, dense saturated dye cloud hugging the letters; later passes: lighter, more transparent veil */
   const lateFade=clamp((layerN-2.0)*.12,0,.34);
   let wc=firstK>.04?mixHex(lightWc,deepSrc,Math.min(1,1.2*firstK)):mixHex(lightWc,'#ffffff',lateFade*.75);/* the first passes carry the ink's own colour; it pales only as later passes dilute it */
@@ -177,7 +183,7 @@ function buffAt(a,b){
   tx.globalCompositeOperation='source-over';
   grainLock(tx,X0,Y0,D,D);
   /* RAG STREAKS: fibre tracks and darker ridges where the rag edge pushes dissolved ink — lined along the rub, never an even haze */
-  {const [sax,say]=toL(qa),[sbx,sby]=toL(qb),ridge=mixHex(deepSrc,'#10081a',.22);
+  {const [sax,say]=toL(qa),[sbx,sby]=toL(qb),ridge=mixHex(deepSrc,'#10081a',.1);
    tx.save();tx.lineCap='round';
    for(const f of pad.stk){const o=f.o*RW*P*.4,e=8*P;tx.beginPath();tx.moveTo(sax-ux*e+nx*o,say-uy*e+ny*o);tx.lineTo(sbx+ux*e+nx*o,sby+uy*e+ny*o);tx.lineWidth=f.w*.9*P;
     if(f.g){tx.globalCompositeOperation='destination-out';tx.globalAlpha=Math.min(.85,f.a*stK)}else{tx.globalCompositeOperation='source-over';tx.strokeStyle=ridge;tx.globalAlpha=f.a*.5*stK}
