@@ -166,7 +166,7 @@ function buffAt(a,b){
     and blend smoothly into the darker base layers instead of wiping them out abruptly. */
  const stk2=pad.stick||0;
  const smErode=(layerN<1.6?.07:layerN<3.2?.16:.24)*(1-.52*stk2)*(1-.4*SB.drag)*(1-.3*SB.body);/* a heavy, tacky smear is harder to wipe back off */
- smearOn=true;band(smearC.x,'destination-out',smErode);
+ smearOn=true;smWet=1;{const r=[X0,Y0,X0+M.c.width,Y0+M.c.height];smB=smB?[Math.min(smB[0],r[0]),Math.min(smB[1],r[1]),Math.max(smB[2],r[2]),Math.max(smB[3],r[3])]:r}band(smearC.x,'destination-out',smErode);
  if((pad.load||0)>.025&&pad.col){
   const lightWc=mixHex(pad.col,'#ffffff',.3);/* diluted = a paler shade of the SAME ink (washTint's boosted saturation shifted deep reds to orange) */
   const deepSrc=smearLift(pad.col);/* dissolved dye spreads thin: it reads as a lighter, cleaner shade of the same hue, not a darker muddier one (a deep red went brown) *//* every ink: the dissolved wash is the ink's own colour (the sample under the rag includes the wall, which muddied it); it only pales as passes dilute it */
