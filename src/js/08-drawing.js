@@ -9,13 +9,13 @@ function flowNow(e){return flowNow0(e)*tiltFeed()}
 function flowNow0(e){
  if(pen.valve)return pen.flow;
  if(pen.squeeze){const sk=stroke&&stroke.sunk&&performance.now()-stroke.sunk<750?.28:1,sat=pen.sat??0,satK=clamp(.14+sat*.86,.14,1),extra=Math.max(0,sat-1)*.9;if(e&&e.pointerType==='pen'&&e.pressure>0)return (clamp(.3+e.pressure)*satK+extra)*lifeF()*sk;return (Math.min(1,.85+(performance.now()-downT)/120)*satK+extra)*lifeF()*sk}
- return lifeF()}
+ return lifeF()*(lastPT==='pen'&&down?.7+.6*pressNow:1)/* stylus: pressing a felt nib harder pushes more ink */}
 const DYEINK={alcohol:1,stain:1,bleed:1,flow:1,future:1};let tipCtx=null,saidMush=0,saidSunk=0,saidRev=0;
 let leanSet=0,leanSen=0,leanNow=0;
 let curScale=1,tipScale=1,flickStarve=0,pressNow=.35,pBase=0,saidPress=0,saidSolv=0;
 /* Apple Pencil: a normal grip already sits 30-55 deg off upright. Only a deliberate extra lean past that counts as leaning the nib. */
 function readLean(e){let l=-1;if(e.pointerType==='pen'){let tl=-1;if(typeof e.altitudeAngle==='number'&&e.altitudeAngle>0&&e.altitudeAngle<Math.PI/2+.01)tl=90-e.altitudeAngle*180/Math.PI;else if(e.tiltX||e.tiltY){const tx=Math.tan((e.tiltX||0)*Math.PI/180),ty=Math.tan((e.tiltY||0)*Math.PI/180);tl=Math.atan(Math.hypot(tx,ty))*180/Math.PI}if(tl>=0)l=clamp((tl-55)/25)}if(l>=0)leanSen=leanSen*.7+l*.3;leanNow=Math.max(leanSet,leanSen)}
-let lastPT='pen';function readPress(e){if(!e)return;lastPT=e.pointerType||lastPT;readLean(e);let p=-1;if(e.pointerType==='pen'&&e.pressure>0)p=e.pressure;else if(e.pointerType==='touch'){const sz=((e.width||0)+(e.height||0))/2;
+let lastPT='pen';function readPress(e){if(!e)return;lastPT=e.pointerType||lastPT;readLean(e);let p=-1;if(e.pointerType==='pen'&&e.pressure>0)p=clamp(Math.pow(e.pressure/.65,.85));/* a stylus rarely reports above ~0.65 in normal writing: map that to full pressure so pushing harder is felt */else if(e.pointerType==='touch'){const sz=((e.width||0)+(e.height||0))/2;
  if(sz>2){if(!pBase||sz<pBase)pBase=sz;else pBase+=(sz-pBase)*.0008;p=clamp((sz/pBase-1)/.42)*.82+.18}if(e.pressure>0&&e.pressure!==.5&&e.pressure!==1)p=Math.max(p,e.pressure);/* a finger has no real pressure: on a squeezer, slowing down is how you lean on the bottle (more paint goes into each bit of line), so a slow finger reads as a firmer squeeze and a fast one as a light touch */if(pen&&pen.squeeze&&stroke&&performance.now()-downT>150){const sk=1-clamp(((stroke.v||0)-.15)/.5);p=Math.max(p,.25+.5*sk)}/* REACHLAB-FIX 2: not at touchdown, where every finger is at speed 0 */}
  if(p>=0){if(stroke&&!stroke.landDone){stroke.pPeak=Math.max(stroke.pPeak||0,p);if(stroke.tDown&&(e.timeStamp||performance.now())-stroke.tDown>=90){const S1=stroke;setTimeout(()=>{if(stroke===S1)landPulse(S1)},0)}}pressNow=pressNow*.6+p*.4;if(!saidPress&&p>.65){saidPress=1;toast('Pressure picked up — press harder for fatter, wetter lines')}}}
 function mixHex(a,b,t){const A=hex(a),B=hex(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('')}
