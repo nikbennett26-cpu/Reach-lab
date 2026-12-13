@@ -414,4 +414,5 @@ body.inkbar .bar.top .pt b{display:block;white-space:nowrap;overflow:hidden;text
 #intro #introPen,#intro .introCv{display:none}
 #intro .in{text-align:left;max-width:340px}#intro .tg{margin-top:0}
 @media (orientation:portrait){#intro{background:linear-gradient(rgba(0,0,0,0) 45%,rgba(0,0,0,.6) 72%,rgba(0,0,0,.85)),#000 url('@@DATAURI:image/jpeg:intro-wall-tall.jpg@@') center top/100% auto no-repeat;place-items:end center;padding:0 24px max(28px,env(safe-area-inset-bottom))}}
-
+/* wet walls are switched off for now */
+#wetOpt,#wetBtn{display:none!important}
