@@ -30,7 +30,7 @@ function flushPen(){if(!penQ.length)return;const q=penQ;penQ=[];if(!down||!strok
    barely at all, so the line keeps up with the hand. Reset at every pen-down. */
 let pF=null;function penSmooth(p){const t=p.t;const raw={x:p.x,y:p.y,t};if(pF&&pF.s===stroke)pF.raw=raw;if(!pF||!down||!stroke||pF.s!==stroke){pF={s:stroke,x:p.x,y:p.y,dx:0,dy:0,t,raw};return}
  const dt=Math.max(1,t-pF.t)/1000,al=c=>{const r=2*Math.PI*c*dt;return r/(r+1)},ad=al(1);
- const dx=(p.x-pF.x)/dt,dy=(p.y-pF.y)/dt;pF.dx+=(dx-pF.dx)*ad;pF.dy+=(dy-pF.dy)*ad;const sp=Math.hypot(pF.dx,pF.dy),a=al(2.2+.012*sp);
+ const dx=(p.x-pF.x)/dt,dy=(p.y-pF.y)/dt;pF.dx+=(dx-pF.dx)*ad;pF.dy+=(dy-pF.dy)*ad;const sp=Math.hypot(pF.dx,pF.dy),a=al(3+.02*sp);
  pF.x+=(p.x-pF.x)*a;pF.y+=(p.y-pF.y)*a;pF.t=t;p.x=pF.x;p.y=pF.y}
 const mv=e=>{if(e.type==='pointermove'&&RAW&&down&&e.pointerId===downId&&!twist){if(ptrs.has(e.pointerId))ptrs.set(e.pointerId,pt(e));return}if(ptrs.has(e.pointerId))ptrs.set(e.pointerId,pt(e));
  if(twist&&ptrs.size===2){const [p,q]=[...ptrs.values()],d=Math.atan2(q.y-p.y,q.x-p.x)-twist.a0;setAngle(twist.base+d*180/Math.PI);twist.mid={x:(p.x+q.x)/2,y:(p.y+q.y)/2};dirty=true;return}

@@ -97,7 +97,7 @@ let saidRepel=0;
 /* RUNS GO UNDER LETTERS: a run that crossed bare wall where a new letter now sits is wiped back to wall first, fully —
    even under a see-through dye — and forgotten from the ink map, so it never shows or bleeds up through the letter.
    Older letters underneath are left alone. */
-let _e2=null;function tcan2(w,h){if(!_e2)_e2=document.createElement('canvas').getContext('2d');if(_e2.canvas.width!==w||_e2.canvas.height!==h){_e2.canvas.width=w;_e2.canvas.height=h}_e2.setTransform(1,0,0,1,0,0);return _e2}
+let _e2=null;function tcan2(w,h){if(!_e2)_e2=document.createElement('canvas').getContext('2d');if(_e2.canvas.width!==w||_e2.canvas.height!==h){_e2.canvas.width=w;_e2.canvas.height=h}_e2.setTransform(1,0,0,1,0,0);_e2.globalCompositeOperation='source-over';_e2.globalAlpha=1;_e2.filter='none';_e2.clearRect(0,0,w,h);/* a scratch canvas is always handed out empty: leftover pixels from an earlier stroke (even a wiped one) could be stamped back onto the wall */return _e2}
 /* CLEAN GLASS: a thin dye has nothing to soak into — the film pulls back (dewets) into patches and beads, leaving small
    bare holes, most where the nib was running dry */
 /* DEWETTING: on slick, low-energy surfaces (plastic, greasy steel, glass, glaze) a thin film can't stay spread — surface
