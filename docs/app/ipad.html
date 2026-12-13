@@ -2529,7 +2529,7 @@ function buffAt(a,b){
     and blend smoothly into the darker base layers instead of wiping them out abruptly. */
  const stk2=pad.stick||0;
  const smErode=(layerN<1.6?.07:layerN<3.2?.16:.24)*(1-.52*stk2)*(1-.4*SB.drag)*(1-.3*SB.body);/* a heavy, tacky smear is harder to wipe back off */
- band(smearC.x,'destination-out',smErode);
+ smearOn=true;band(smearC.x,'destination-out',smErode);
  if((pad.load||0)>.025&&pad.col){
   const lightWc=mixHex(pad.col,'#ffffff',.3);/* diluted = a paler shade of the SAME ink (washTint's boosted saturation shifted deep reds to orange) */
   const deepSrc=pad.col;/* every ink: the dissolved wash is the ink's own colour (the sample under the rag includes the wall, which muddied it); it only pales as passes dilute it */
@@ -4256,7 +4256,7 @@ function uPut(b){undoing=true;try{resetBoard()}finally{undoing=false}
  if(b[2]&&b[2].length===inkG.length){inkG.set(b[2]);colG=b[3].slice()}if(b[7]&&b[7].length===LM.length)LM.set(b[7]);
  if(b[8]){const c=satC().getContext('2d');c.save();c.setTransform(1,0,0,1,0,0);c.drawImage(b[8],0,0);c.restore();satOn=true}
  putMetal(b[4]?cloneC(b[4]):null);putFJ(b[6]?cloneC(b[6]):null);putEtch(b[5]?cloneC(b[5]):null);
- if(b[12]&&b[12].length===washG.length)washG.set(b[12]);if(b[13]&&b[13].length===buffPass.length)buffPass.set(b[13]);
+ if(b[11])smearOn=true;if(b[12]&&b[12].length===washG.length)washG.set(b[12]);if(b[13]&&b[13].length===buffPass.length)buffPass.set(b[13]);
  if(b[14]){const M=needBM();if(M.m.length===b[14].length)M.m.forEach((q,i)=>{const x=q.x||q.getContext('2d');x.save();x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='copy';x.drawImage(b[14][i],0,0);x.restore()})}
  g3Dirty=true;lForce=true;slForce=true;try{compose()}catch(_){}dirty=true;prepSnap()}
 /* the wall as it was just before a tag starts is kept aside, and only becomes an undo step once the tag is finished */
@@ -6520,7 +6520,7 @@ async function rlRestore(){
   if(!st||st.v!==1||rlWiped)return;
   if(!(Date.now()-st.t<6*36e5)){RLDB.del().catch(()=>{});return}/* stale: an old wall never comes back */
   if(st.surf!==cur.id||st.W!==W||st.H!==H||Math.abs(st.dpr-dpr)>1e-6||st.inkG.length!==inkG.length)return;
-  const L=RL_LAYERS();
+  const L=RL_LAYERS();smearOn=true;
   for(const k in st.layers){const o=L[k],b=st.layers[k];if(!o||!b||!o.c.width)continue;
    const im=await createImageBitmap(b,{premultiplyAlpha:'none'});
    if(im.width!==o.c.width||im.height!==o.c.height){if(im.close)im.close();continue}
