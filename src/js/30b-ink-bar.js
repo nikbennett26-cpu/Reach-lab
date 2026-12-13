@@ -73,7 +73,7 @@
    fades up. Drawn on a canvas on requestAnimationFrame (smooth at 60fps): each frame adds only the new bit of each brush
    stroke to a mask, then shows the white logo through that mask - two quick blits a frame, nothing re-rasterised. */
 (function(){try{
- const img=document.getElementById('introPen');if(!img)return;
+ const img=document.getElementById('introPen');if(!img)return;if(getComputedStyle(img).display==='none'){setTimeout(()=>dispatchEvent(new Event('rl-introdone')),300);return}/* the wall photo is the logo now */
  const S=[/* H */'M75 58 L80 228','M140 32 L150 248','M32 152 L182 140',/* A */'M214 56 L172 232','M214 56 L242 230','M158 186 L258 166',
   /* N */'M266 228 L266 66','M272 66 L332 216','M332 216 L332 42',/* D */'M366 48 L370 218','M362 52 C415 62 450 100 446 150 C440 196 405 214 366 216',
   /* S */'M524 58 C488 56 458 78 462 112 C468 146 520 140 522 180 C524 212 478 218 456 186',/* T */'M498 70 L634 62','M566 74 L556 242',
