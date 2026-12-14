@@ -567,7 +567,7 @@ body.inkbar .tools #wipeT{order:5}body.inkbar .tools #sName,body.inkbar .tools #
   <span class="lbl sg">App &amp; help</span><div class="row"><button class="btn" id="fsBtn">Full screen</button><button class="btn" id="snd" aria-pressed="true">Sound on</button><button class="btn" id="musBtn" aria-pressed="true">Music: on</button><button class="btn" id="coachBtn">Quick start</button><button class="btn" id="getAppBtn">Get the app</button><button class="btn" id="dlApp" hidden>Download app (HTML)</button></div>
   <div id="tipsBox"><div class="row" style="justify-content:space-between;align-items:center"><span class="lbl">Tips <span style="opacity:.6;text-transform:none">· red dot = new</span></span><button class="btn" id="tipsClear">Clear</button></div><ol id="tipsList" class="small" style="margin:0 0 12px;padding-left:20px;max-height:180px;overflow:auto;line-height:1.45"><li style="opacity:.6">Tips from your drawing show up here.</li></ol></div>
   <div class="small" style="width:100%;text-align:center;opacity:.5;margin-top:4px">Fonts: Barlow, Barlow Condensed, Archivo Black and Poppins, used under the SIL Open Font License 1.1.</div>
-  <div class="small" id="buildTag" style="width:100%;text-align:center;opacity:.6;margin-top:6px">Handstyle Studio · version 7.99.350</div>
+  <div class="small" id="buildTag" style="width:100%;text-align:center;opacity:.6;margin-top:6px">Handstyle Studio · version 7.99.351</div>
   <p class="small">Built on published fluid physics (thin-film flow, contact-line pinning, capillary and gravity spreading, drying), worked in real units and checked against real drip footage. Pens are modelled on real ones. Dry times are sped up, and surface values are estimates, not lab measurements.</p>
  </section>
 
@@ -817,7 +817,7 @@ const SURF=[
    /* blue painted steel cladding on an industrial unit (Nik's photos): a portrait shot for phones and a landscape one for iPad and
       desktop (unitL). The ledge along the top and the rail along the bottom are masked, so they stand in front of the ink */
    const k=n(128,128,u,v),op=n(48,48,u,v),l=1+.035*op+.025*k;return[.4+.1*op,100*l,142*l,160*l]}},
- {id:'tmap',name:'Tube map',runOver:1,refl:1,absorb:0,rough:.01,repel:.78,flex:.05,gx:1,scan:1,noLedge:1,noGrid:1,gen(u,v){
+ {id:'tmap',name:'Tube map',runOver:1,absorb:0,rough:.01,repel:.78,flex:.05,gx:1,scan:1,noLedge:1,noGrid:1,gen(u,v){
    /* a tube map behind a perspex sheet in a steel station frame (Nik's photos: portrait for phones, landscape for iPad and desktop, tmapL,
       straightened): ink sits on the perspex like glass; the frame is masked, so it stands in front of the ink */
    const k=n(128,128,u,v),op=n(40,40,u,v),l=1+.02*op+.015*k;return[.3+.05*op,226*l,226*l,222*l]}},
@@ -1005,7 +1005,8 @@ function doLayout(){
  cvR=null;const r=(cv.parentElement||cv).getBoundingClientRect();const w=Math.round(r.width),h=Math.round(r.height);if(w<10||h<10)return;
  /* the viewer's own bars/banners coming and going only nudge the height: keep the wall exactly as it is (pin the canvas
     to its size) rather than rebuilding it — rebuilding is only for a real change (rotation, new window width) */
- if(W&&w===W&&Math.abs(h-H)<H*.22&&!(layFs&&h!==H&&performance.now()<layFs)){if(h!==H){cv.style.height=H+'px';cv.style.bottom='auto'}else{cv.style.height='';cv.style.bottom=''}cvR=null;try{fsGapFill()}catch(_){}return}
+ let nineL=false;try{const im=cur&&phFor(cur.id);nineL=!!(im&&im.width&&photoRect(cur.id,im,w,h).nine)}catch(_){}/* the tube map on a phone is laid round the screen edge and keeps the ink on the map: always rebuilt, never pinned (pinning left a cut-off wall with a strip of copied poster under it in full screen) */
+ if(W&&w===W&&!nineL&&Math.abs(h-H)<H*.22&&!(layFs&&h!==H&&performance.now()<layFs)){if(h!==H){cv.style.height=H+'px';cv.style.bottom='auto'}else{cv.style.height='';cv.style.bottom=''}cvR=null;try{fsGapFill()}catch(_){}return}
  cv.style.height='';cv.style.bottom='';cv.style.removeProperty('top');
  const keep=W&&(w===W&&h===H);if(keep)return;if(down)resetPointerState();
  /* an aged wall is rebuilt from its un-aged state, then aged again at the same setting — otherwise the whole-wall wear gets carried over as a box */
@@ -1150,28 +1151,15 @@ function photoRect(id,im,W2,H2){
   const r=Math.max(W2/im.width,H2/im.height),w=im.width*r,h=im.height*r;
   return{x:(W2-w)/2,y:-h*.24,w,h};
  }
- /* a framed poster (the tube map) is shown whole, centred: the screen around it is the station wall */if(id==='tmap'&&W2<H2)/* phone: the steel frame runs round all four edges of the screen and the map fills the inside (cropped to fit), so nothing of the frame is cut off and no wall shows */return{x:0,y:0,w:W2,h:H2,nine:{l:72/1449,t:172/2576,r:73/1449,b:172/2576,band:[2214/2576,2240/2576]/* the blank cream strip between the key and the Mayor of London line */,px:Math.round(Math.max(16,Math.min(W2,H2)*.075))}};if(id==='tmap'){const r=Math.min(W2/im.width,H2/im.height),w=im.width*r,h=im.height*r;return{x:(W2-w)/2,y:(H2-h)/2,w,h,fit:true}}
+ /* a framed poster (the tube map) is shown whole, centred: the screen around it is the station wall */if(id==='tmap'&&W2<H2)/* phone: the steel frame runs round all four edges of the screen and the map fills the inside (cropped to fit), so nothing of the frame is cut off and no wall shows */return{x:0,y:0,w:W2,h:H2,nine:{l:72/1449,t:172/2576,r:73/1449,b:172/2576,bands:[[1742/2576,1767/2576,.5],[2220/2576,2247/2576,.5]]/* the blank cream strip between the key and the Mayor of London line */,px:Math.round(Math.max(16,Math.min(W2,H2)*.075))}};if(id==='tmap'){const r=Math.min(W2/im.width,H2/im.height),w=im.width*r,h=im.height*r;return{x:(W2-w)/2,y:(H2-h)/2,w,h,fit:true}}
  const r=Math.max(W2/im.width,H2/im.height),w=im.width*r,h=im.height*r;
  return{x:(W2-w)/2,y:(H2-h)/2,w,h};
 }
 function fitWall(x,X,Y,W2,H2){/* dark tiled station wall round a framed poster */x.save();const g=x.createLinearGradient(X,Y,X,Y+H2);g.addColorStop(0,'#2f3032');g.addColorStop(1,'#242527');x.fillStyle=g;x.fillRect(X,Y,W2,H2);x.strokeStyle='rgba(0,0,0,.35)';x.lineWidth=1;for(let yy=Y;yy<Y+H2;yy+=22){x.beginPath();x.moveTo(X,yy+.5);x.lineTo(X+W2,yy+.5);x.stroke()}for(let yy=Y,r=0;yy<Y+H2;yy+=22,r++)for(let xx=X+(r&1?22:0);xx<X+W2;xx+=44){x.beginPath();x.moveTo(xx+.5,yy);x.lineTo(xx+.5,yy+22);x.stroke()}x.restore()}
 /* where the map's own pixels land on screen in the 9-slice layout (screen = o + photo px * k): used to keep ink on the same spot of the map when the screen size changes */
 function nineMap(im,W2,H2,n){const iw=im.width,ih=im.height,L=n.l*iw,T=n.t*ih,R0=n.r*iw,B0=n.b*ih,f=n.px,cw=iw-L-R0,ch=ih-T-B0,dw=W2-2*f,dh=H2-2*f;if(dw/dh<cw/ch){const k=dw/cw;return{k,ox:f-L*k,oy:f-T*k}}const s=Math.max(dw/cw,dh/ch),sw=dw/s,sh=dh/s;return{k:s,ox:f-(L+(cw-sw)/2)*s,oy:f-(T+(ch-sh)/2)*s}}
-/* PERSPEX REFLECTION (the tube map): the station's ceiling tubes reflected in the perspex - long soft bands of cool light and a faint
-   broad sheen, over the map and the ink (ink sits on the sheet) and under the frame. Built once at half size; tilting slides it across
-   the sheet the way a reflection moves when you walk past a real frame */
-let reflC=null,reflK='';
-function buildRefl(w,h){const c=reflC||(reflC=document.createElement('canvas'));c.width=w;c.height=h;const x=c.getContext('2d');x.clearRect(0,0,w,h);
- const sh=x.createLinearGradient(0,0,w,h);sh.addColorStop(0,'rgba(235,248,242,0)');sh.addColorStop(.42,'rgba(235,248,242,.1)');sh.addColorStop(.58,'rgba(235,248,242,.1)');sh.addColorStop(1,'rgba(235,248,242,0)');x.fillStyle=sh;x.fillRect(0,0,w,h);
- const t=document.createElement('canvas'),tx=t.getContext('2d');
- for(const [yf,th,al,ang,x0,x1] of [[.22,.04,.34,-.07,.05,.95],[.47,.06,.26,-.06,0,1],[.74,.035,.2,-.08,.15,.85]]){const L=w*1.3,T=Math.max(4,h*th);t.width=Math.ceil(L);t.height=Math.ceil(T*3);
-  tx.clearRect(0,0,t.width,t.height);const g=tx.createLinearGradient(0,0,0,t.height);g.addColorStop(0,'rgba(232,247,240,0)');g.addColorStop(.42,`rgba(232,247,240,${al})`);g.addColorStop(.5,`rgba(246,252,249,${al*1.25})`);g.addColorStop(.58,`rgba(232,247,240,${al})`);g.addColorStop(1,'rgba(232,247,240,0)');tx.fillStyle=g;tx.fillRect(0,0,t.width,t.height);
-  tx.globalCompositeOperation='destination-in';const e=tx.createLinearGradient(0,0,t.width,0);e.addColorStop(0,'rgba(0,0,0,0)');e.addColorStop(x0+.08,'#000');e.addColorStop(x1-.08,'#000');e.addColorStop(1,'rgba(0,0,0,0)');tx.fillStyle=e;tx.fillRect(0,0,t.width,t.height);tx.globalCompositeOperation='source-over';
-  x.save();x.translate(w/2,h*yf);x.rotate(ang);x.drawImage(t,-t.width/2,-t.height/2);x.restore()}}
-function drawRefl(x){const s=bands[0]&&bands[0].s;if(!lightOn||!s||!s.refl)return;const cw=cv.width,ch=cv.height,w=Math.max(8,Math.round(cw*.8)),h=Math.max(8,Math.round(ch*.8)),k=w+'x'+h;if(reflK!==k){buildRefl(w,h);reflK=k}
- const ox=-cw*.3+(((tilt&&tilt.x)||0)*.28)*cw,oy=-ch*.3+(((tilt&&tilt.y)||0)*.22)*ch;x.save();x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.globalCompositeOperation='screen';x.drawImage(reflC,ox,oy,cw*1.6,ch*1.6);x.restore()}
 function drawNine(x,im,X,Y,W2,H2,n){/* 9-slice: the photo's frame corners and edges laid round the screen edge, the map inside cover-fitted */const iw=im.width,ih=im.height,L=n.l*iw,T=n.t*ih,R0=n.r*iw,B0=n.b*ih,f=n.px,cw=iw-L-R0,ch=ih-T-B0,dw=W2-2*f,dh=H2-2*f,s=Math.max(dw/cw,dh/ch),sw=dw/s,sh=dh/s;
- if(dw/dh<cw/ch){/* the screen is narrower than the poster: keep its full width (no logo or names cut off) and make up the extra height with the blank perspex below the map, laid in mirrored bands */const k=dw/cw,b0=n.band?n.band[0]*ih:T+ch*.89,b1=n.band?n.band[1]*ih:T+ch,topS=b0-T,botS=T+ch-b1,topD=topS*k,botD=botS*k;if(topD+botD>=dh)x.drawImage(im,L,T,cw,dh/k,X+f,Y+f,dw,dh);else{/* the poster above and below a blank strip at its own scale; the blank strip (n.band) drawn taller to make up the screen's extra height */x.drawImage(im,L,T,cw,topS,X+f,Y+f,dw,topD);x.drawImage(im,L,b0,cw,b1-b0,X+f,Y+f+topD,dw,dh-topD-botD);if(botS>0)x.drawImage(im,L,b1,cw,botS,X+f,Y+f+dh-botD,dw,botD)}}else x.drawImage(im,L+(cw-sw)/2,T+(ch-sh)/2,sw,sh,X+f,Y+f,dw,dh);
+ if(dw/dh<cw/ch){/* the screen is narrower than the poster: keep its full width (no logo or names cut off) and make up the extra height by drawing blank strips of the poster taller — shared between the gap under the map and the blank perspex at the bottom, so the map sits more central rather than leaving one big empty stretch at the bottom */const k=dw/cw,E=dh-ch*k,bs=(n.bands||[[.89*ch/ih+T/ih,(T+ch)/ih,1]]).map(b=>[b[0]*ih,b[1]*ih,b[2]]);let sy=T,dy=Y+f;const seg=(a,b,h)=>{if(b>a&&h>0)x.drawImage(im,L,a,cw,b-a,X+f,dy,dw,h);dy+=h};for(const b of bs){seg(sy,b[0],(b[0]-sy)*k);seg(b[0],b[1],(b[1]-b[0])*k+E*b[2]);sy=b[1]}seg(sy,T+ch,Y+f+dh-dy)}else x.drawImage(im,L+(cw-sw)/2,T+(ch-sh)/2,sw,sh,X+f,Y+f,dw,dh);
  x.drawImage(im,0,0,L,T,X,Y,f,f);x.drawImage(im,iw-R0,0,R0,T,X+W2-f,Y,f,f);x.drawImage(im,0,ih-B0,L,B0,X,Y+H2-f,f,f);x.drawImage(im,iw-R0,ih-B0,R0,B0,X+W2-f,Y+H2-f,f,f);
  x.drawImage(im,L,0,cw,T,X+f,Y,dw,f);x.drawImage(im,L,ih-B0,cw,B0,X+f,Y+H2-f,dw,f);x.drawImage(im,0,T,L,ch,X,Y+f,f,dh);x.drawImage(im,iw-R0,T,R0,ch,X+W2-f,Y+f,f,dh)}
 function drawPhoto(x,im,X,Y,W2,H2,id){const q=photoRect(id,im,W2,H2);if(q.nine){drawNine(x,im,X,Y,W2,H2,q.nine);return}if(q.fit){fitWall(x,X,Y,W2,H2);x.drawImage(im,X+q.x,Y+q.y,q.w,q.h);return}x.drawImage(im,X+q.x,Y+q.y,q.w,q.h);if(q.y+q.h<H2){/* run the bottom edge on down cleanly */const sh=im.height*.06;x.drawImage(im,0,im.height-sh,im.width,sh,X+q.x,Y+q.y+q.h-1,q.w,H2-(q.y+q.h)+2)}}
@@ -5092,7 +5080,6 @@ function compose(){const x=dctx;x.save();x.setTransform(1,0,0,1,0,0);x.globalCom
  if(isGlassPhoto()&&CP.v){if(typeof tilt!=='undefined'&&tilt&&Math.abs((tilt.x||0)-cillTilt)>.04)cillDirty=true;{const dk=poolDry(CP);if(dk<1&&performance.now()-(CP.rt||0)>350){CP.rt=performance.now();cillDirty=true;dirty=true}}drawCill();x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.globalCompositeOperation='source-over';x.drawImage(cillC,0,0)}
   if(LPL.v&&ledgeLive()&&!LDG().sl&&!LDG().stone){try{drawLplC();x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.globalCompositeOperation='source-over';x.drawImage(lplC,0,Math.round(LPL.top*dpr))}catch(e){if(!window.__lpErr){window.__lpErr=1;console.warn('ledge pool',e)}}}
  if(SPOOL.length&&bands[0]&&bands[0].s.id==='stairs'){for(const P of SPOOL)if(P&&poolDry(P)<1&&performance.now()-(P.rt||0)>350){P.rt=performance.now();stDirty=true;dirty=true}drawStairPools();x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.globalCompositeOperation='source-over';x.drawImage(stC,0,0)}
- drawRefl(x);
  if(coverOn&&coverC&&coverC.width){x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.globalCompositeOperation='source-over';x.drawImage(coverC,0,coverYd)}
  if(overOn&&overL.c.width){x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.globalCompositeOperation='source-over';x.drawImage(overL.c,0,0)}
  if(seamOn&&seamC&&seamC.width){x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.globalCompositeOperation='source-over';x.drawImage(seamC,seamX,seamY)}
