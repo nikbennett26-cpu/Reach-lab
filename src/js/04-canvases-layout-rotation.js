@@ -28,7 +28,8 @@ function doLayout(){
  cvR=null;const r=(cv.parentElement||cv).getBoundingClientRect();const w=Math.round(r.width),h=Math.round(r.height);if(w<10||h<10)return;
  /* the viewer's own bars/banners coming and going only nudge the height: keep the wall exactly as it is (pin the canvas
     to its size) rather than rebuilding it — rebuilding is only for a real change (rotation, new window width) */
- if(W&&w===W&&Math.abs(h-H)<H*.22&&!(layFs&&h!==H&&performance.now()<layFs)){if(h!==H){cv.style.height=H+'px';cv.style.bottom='auto'}else{cv.style.height='';cv.style.bottom=''}cvR=null;try{fsGapFill()}catch(_){}return}
+ let nineL=false;try{const im=cur&&phFor(cur.id);nineL=!!(im&&im.width&&photoRect(cur.id,im,w,h).nine)}catch(_){}/* the tube map on a phone is laid round the screen edge and keeps the ink on the map: always rebuilt, never pinned (pinning left a cut-off wall with a strip of copied poster under it in full screen) */
+ if(W&&w===W&&!nineL&&Math.abs(h-H)<H*.22&&!(layFs&&h!==H&&performance.now()<layFs)){if(h!==H){cv.style.height=H+'px';cv.style.bottom='auto'}else{cv.style.height='';cv.style.bottom=''}cvR=null;try{fsGapFill()}catch(_){}return}
  cv.style.height='';cv.style.bottom='';cv.style.removeProperty('top');
  const keep=W&&(w===W&&h===H);if(keep)return;if(down)resetPointerState();
  /* an aged wall is rebuilt from its un-aged state, then aged again at the same setting — otherwise the whole-wall wear gets carried over as a box */
