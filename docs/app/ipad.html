@@ -826,7 +826,7 @@ const SURF=[
    /* blue painted steel cladding on an industrial unit (Nik's landscape photo for iPad): the ledge along the top and the rail
       along the bottom are masked, so they stand in front of the ink */
    const k=n(128,128,u,v),op=n(48,48,u,v),l=1+.035*op+.025*k;return[.4+.1*op,100*l,142*l,160*l]}},
- {id:'tmap',name:'Tube map',runOver:1,absorb:0,rough:.01,repel:.78,flex:.05,gx:1,scan:1,noLedge:1,noGrid:1,gen(u,v){
+ {id:'tmap',name:'Tube map',runOver:1,refl:1,absorb:0,rough:.01,repel:.78,flex:.05,gx:1,scan:1,noLedge:1,noGrid:1,gen(u,v){
    /* a tube map behind a perspex sheet in a steel station frame (Nik's landscape photo, straightened): ink sits on the perspex like glass;
       the frame and the wall round it are masked */
    const k=n(128,128,u,v),op=n(40,40,u,v),l=1+.02*op+.015*k;return[.3+.05*op,226*l,226*l,222*l]}},
@@ -1166,6 +1166,19 @@ function photoRect(id,im,W2,H2){
 const TILE_SURF={}/* the green box photo now shows the whole box with its surroundings, so it is no longer repeated across */;
 /* every copy of a tiled panel across the wall: [left x, mirrored?] (the centre one is the original way round) */
 function photoTiles(q,W2){if(!q.tile)return[[q.x,false]];const out=[];for(let k=-Math.ceil((q.x+1)/q.w);q.x+k*q.w<W2;k++)out.push([q.x+k*q.w,!!(k&1)]);return out}
+/* PERSPEX REFLECTION (the tube map): the station's ceiling tubes reflected in the perspex - long soft bands of cool light and a faint
+   broad sheen, over the map and the ink (ink sits on the sheet) and under the frame. Built once at half size; tilting slides it across
+   the sheet the way a reflection moves when you walk past a real frame */
+let reflC=null,reflK='';
+function buildRefl(w,h){const c=reflC||(reflC=document.createElement('canvas'));c.width=w;c.height=h;const x=c.getContext('2d');x.clearRect(0,0,w,h);
+ const sh=x.createLinearGradient(0,0,w,h);sh.addColorStop(0,'rgba(235,248,242,0)');sh.addColorStop(.42,'rgba(235,248,242,.1)');sh.addColorStop(.58,'rgba(235,248,242,.1)');sh.addColorStop(1,'rgba(235,248,242,0)');x.fillStyle=sh;x.fillRect(0,0,w,h);
+ const t=document.createElement('canvas'),tx=t.getContext('2d');
+ for(const [yf,th,al,ang,x0,x1] of [[.22,.04,.34,-.07,.05,.95],[.47,.06,.26,-.06,0,1],[.74,.035,.2,-.08,.15,.85]]){const L=w*1.3,T=Math.max(4,h*th);t.width=Math.ceil(L);t.height=Math.ceil(T*3);
+  tx.clearRect(0,0,t.width,t.height);const g=tx.createLinearGradient(0,0,0,t.height);g.addColorStop(0,'rgba(232,247,240,0)');g.addColorStop(.42,`rgba(232,247,240,${al})`);g.addColorStop(.5,`rgba(246,252,249,${al*1.25})`);g.addColorStop(.58,`rgba(232,247,240,${al})`);g.addColorStop(1,'rgba(232,247,240,0)');tx.fillStyle=g;tx.fillRect(0,0,t.width,t.height);
+  tx.globalCompositeOperation='destination-in';const e=tx.createLinearGradient(0,0,t.width,0);e.addColorStop(0,'rgba(0,0,0,0)');e.addColorStop(x0+.08,'#000');e.addColorStop(x1-.08,'#000');e.addColorStop(1,'rgba(0,0,0,0)');tx.fillStyle=e;tx.fillRect(0,0,t.width,t.height);tx.globalCompositeOperation='source-over';
+  x.save();x.translate(w/2,h*yf);x.rotate(ang);x.drawImage(t,-t.width/2,-t.height/2);x.restore()}}
+function drawRefl(x){const s=bands[0]&&bands[0].s;if(!lightOn||!s||!s.refl)return;const cw=cv.width,ch=cv.height,w=Math.max(8,Math.round(cw*.8)),h=Math.max(8,Math.round(ch*.8)),k=w+'x'+h;if(reflK!==k){buildRefl(w,h);reflK=k}
+ const ox=-cw*.3+(((tilt&&tilt.x)||0)*.28)*cw,oy=-ch*.3+(((tilt&&tilt.y)||0)*.22)*ch;x.save();x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.globalCompositeOperation='screen';x.drawImage(reflC,ox,oy,cw*1.6,ch*1.6);x.restore()}
 function fitWall(x,X,Y,W2,H2){/* dark tiled station wall round a framed poster */x.save();const g=x.createLinearGradient(X,Y,X,Y+H2);g.addColorStop(0,'#2f3032');g.addColorStop(1,'#242527');x.fillStyle=g;x.fillRect(X,Y,W2,H2);x.strokeStyle='rgba(0,0,0,.35)';x.lineWidth=1;for(let yy=Y;yy<Y+H2;yy+=22){x.beginPath();x.moveTo(X,yy+.5);x.lineTo(X+W2,yy+.5);x.stroke()}for(let yy=Y,r=0;yy<Y+H2;yy+=22,r++)for(let xx=X+(r&1?22:0);xx<X+W2;xx+=44){x.beginPath();x.moveTo(xx+.5,yy);x.lineTo(xx+.5,yy+22);x.stroke()}x.restore()}
 function drawPhoto(x,im,X,Y,W2,H2,id){const q=photoRect(id,im,W2,H2);if(q.fit){fitWall(x,X,Y,W2,H2);x.drawImage(im,X+q.x,Y+q.y,q.w,q.h);return}if(q.tile){for(const [tx,mir] of photoTiles(q,W2)){if(mir){x.save();x.translate(X+tx+q.w,0);x.scale(-1,1);x.drawImage(im,0,Y+q.y,q.w,q.h);x.restore()}else x.drawImage(im,X+tx,Y+q.y,q.w,q.h)}return}x.drawImage(im,X+q.x,Y+q.y,q.w,q.h);if(q.y+q.h<H2){/* run the bottom edge on down cleanly */const sh=im.height*.06;x.drawImage(im,0,im.height-sh,im.width,sh,X+q.x,Y+q.y+q.h-1,q.w,H2-(q.y+q.h)+2)}}
 function stairsRailGeom(){
@@ -5032,6 +5045,7 @@ function compose(){const x=dctx;x.save();x.setTransform(1,0,0,1,0,0);x.globalCom
  if(isGlassPhoto()&&CP.v){if(typeof tilt!=='undefined'&&tilt&&Math.abs((tilt.x||0)-cillTilt)>.04)cillDirty=true;{const dk=poolDry(CP);if(dk<1&&performance.now()-(CP.rt||0)>350){CP.rt=performance.now();cillDirty=true;dirty=true}}drawCill();x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.globalCompositeOperation='source-over';x.drawImage(cillC,0,0)}
   if(LPL.v&&ledgeLive()&&!LDG().sl&&!LDG().stone){try{drawLplC();x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.globalCompositeOperation='source-over';x.drawImage(lplC,0,Math.round(LPL.top*dpr))}catch(e){if(!window.__lpErr){window.__lpErr=1;console.warn('ledge pool',e)}}}
  if(SPOOL.length&&bands[0]&&bands[0].s.id==='stairs'){for(const P of SPOOL)if(P&&poolDry(P)<1&&performance.now()-(P.rt||0)>350){P.rt=performance.now();stDirty=true;dirty=true}drawStairPools();x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.globalCompositeOperation='source-over';x.drawImage(stC,0,0)}
+ drawRefl(x);
  if(coverOn&&coverC&&coverC.width){x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.globalCompositeOperation='source-over';x.drawImage(coverC,0,coverYd)}
  if(overOn&&overL.c.width){x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.globalCompositeOperation='source-over';x.drawImage(overL.c,0,0)}
  if(seamOn&&seamC&&seamC.width){x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.globalCompositeOperation='source-over';x.drawImage(seamC,seamX,seamY)}
