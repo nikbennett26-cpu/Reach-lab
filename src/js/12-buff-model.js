@@ -53,7 +53,7 @@ function surfPorosity(s){
  const id=(s&&s.id)||(cur&&cur.id)||'';
  if(id==='wplastic'||id==='stairs')return 1.0;
  if(id==='plastic'||id==='gbox')return .68;if(id==='door')return .75;
- if(id==='glass'||id==='shop')return .25;if(id==='unit')return .75;if(id==='rbox')return .68;if(id==='tube')return 1/* a strong ink leaves a heavy stain on a tube carriage panel */;
+ if(id==='glass'||id==='shop'||id==='tmap')return .25;if(id==='unit')return .75;if(id==='rbox')return .68;if(id==='tube')return 1/* a strong ink leaves a heavy stain on a tube carriage panel */;
  return .85;
 }
 function surfGhostErode(s){
