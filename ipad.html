@@ -5217,7 +5217,7 @@ const glC=document.createElement('canvas'),glX=glC.getContext('2d');glC.width=gl
 function needGl(){if(glL.c.width!==baked.c.width||glL.c.height!==baked.c.height){glL.c.width=baked.c.width;glL.c.height=baked.c.height;glL.x.setTransform(dpr,0,0,dpr,0,0)}return glL}
 function drawGloss(x){if(!glossOn||!glL.c.width)return;const w=Math.ceil(glL.c.width/2),h=Math.ceil(glL.c.height/2);if(glC.width!==w||glC.height!==h){glC.width=w;glC.height=h;glDirty=true}
  const now=performance.now(),mv=Math.abs(tilt.x-glT.x)+Math.abs(tilt.y-glT.y)>.012;
- if((glDirty||mv)&&now-glT.t>55&&!down){paintOverheadGlare(glX,w,h,glL.c,.92,.5);glDirty=false;glT={x:tilt.x,y:tilt.y,t:now}}
+ if((glDirty||mv)&&now-glT.t>55&&!down){paintOverheadGlare(glX,w,h,glL.c,.92,.5);underGlint(glX,w,h);glDirty=false;glT={x:tilt.x,y:tilt.y,t:now}}
  x.save();x.globalCompositeOperation='screen';x.globalAlpha=.88;x.drawImage(glC,0,0,glL.c.width,glL.c.height);x.restore()}
 /* COLOUR SHIFT: interference-pigment ink — the whole mark swings toward blue-violet as the viewing angle changes */
 const shL={c:document.createElement('canvas')};shL.x=shL.c.getContext('2d');shL.c.width=shL.c.height=0;let shiftOn=false,shDirty=true,shT2={k:-1,t:0};
@@ -5226,10 +5226,11 @@ function needSh(){if(shL.c.width!==baked.c.width||shL.c.height!==baked.c.height)
 function drawShift(x){if(!shiftOn||!shL.c.width)return;const k=window.__shNeon?sm(clamp((Math.hypot(tilt.x,tilt.y)-.35)/.45))/* only at a real angle */:sm(clamp((Math.hypot(tilt.x,tilt.y)-.08)/.4));if(k<.02)return;const w=Math.ceil(shL.c.width/2),h=Math.ceil(shL.c.height/2);if(sfC.width!==w||sfC.height!==h){sfC.width=w;sfC.height=h;shDirty=true}
  if(shDirty){sfX.setTransform(1,0,0,1,0,0);sfX.globalCompositeOperation='copy';sfX.drawImage(shL.c,0,0,w,h);if(window.__shNeon){sfX.globalCompositeOperation='source-over';for(const[ox,oy]of[[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1]])sfX.drawImage(shL.c,ox*1.5,oy*1.5,w,h)}sfX.globalCompositeOperation='source-in';const g=sfX.createLinearGradient(0,0,w,h);if(window.__shNeon){/* colour-change ink seen at an angle: the dark base shows again, with a bronze sheen where the light catches it */g.addColorStop(0,'#1a120c');g.addColorStop(1,'#1a120c')/* plain dark: no highlight band */}else{g.addColorStop(0,'#3f6bff');g.addColorStop(.5,'#6a4fe0');g.addColorStop(1,'#2fa4ff')}sfX.fillStyle=g;sfX.fillRect(0,0,w,h);sfX.globalCompositeOperation='source-over';shDirty=false}
  x.save();x.globalAlpha=(window.__shNeon?.8:.78)*k;x.drawImage(sfC,0,0,shL.c.width,shL.c.height);x.restore()}
+function underGlint(x,w,h){/* under station fluorescent tubes a gloss highlight or a chrome glint is the tubes' own cool, faintly green white, not daylight white */if(!(cur&&cur.id==='tmap'))return;x.save();x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-atop';x.globalAlpha=.38;x.fillStyle='#c9ecd9';x.fillRect(0,0,w,h);x.restore()}
 function drawShine(x){if(!metalOn||!metal.c.width)return;const w=Math.ceil(metal.c.width/2),h=Math.ceil(metal.c.height/2);
  if(gC.width!==w||gC.height!==h){shC.width=gC.width=shC2.width=w;shC.height=gC.height=shC2.height=h;shineDirty=true}
  const now=performance.now(),moved=Math.abs(tilt.x-shT.x)+Math.abs(tilt.y-shT.y)>.012;
- if((shineDirty||moved)&&now-shT.t>66&&!down){buildShine();shineDirty=false;shT={x:tilt.x,y:tilt.y,t:now}}
+ if((shineDirty||moved)&&now-shT.t>66&&!down){buildShine();underGlint(gX,w,h);shineDirty=false;shT={x:tilt.x,y:tilt.y,t:now}}
  x.save();x.globalCompositeOperation='lighter';x.globalAlpha=(1-.6*(typeof etchAgeA==='number'?etchAgeA:0))*.34/* halved again (7.99.303): the glint was still too bright */;/* old chrome oxidises and dulls */x.drawImage(gC,0,0,metal.c.width,metal.c.height);x.restore()}
 
 
