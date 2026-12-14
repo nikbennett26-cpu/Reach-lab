@@ -37,10 +37,24 @@ h1{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
  .wall::after{background:linear-gradient(rgba(0,0,0,0) 45%,rgba(0,0,0,.55) 70%,rgba(0,0,0,.82))}
  .say{left:max(24px,env(safe-area-inset-left));right:max(24px,env(safe-area-inset-right));bottom:max(30px,env(safe-area-inset-bottom));width:auto;max-width:460px;margin:0 auto}
 }
+/* the street lamp, its dust and fresh drips are drawn over the photo; the photo itself stays the fallback */
+#gl,#fx{position:fixed;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+.lead{color:#ecebe6;text-shadow:0 1px 0 #000,0 2px 0 rgba(0,0,0,.85),0 3px 0 rgba(0,0,0,.6),0 8px 18px rgba(0,0,0,.95)}
+.small{text-shadow:0 1px 0 #000,0 2px 8px #000}
+.btn{transition:transform .12s,box-shadow .12s}
+.b1{background:linear-gradient(#fbfaf6,#e6e4dc 55%,#cfccc2);box-shadow:inset 0 2px 0 #fff,inset 0 -2px 0 rgba(0,0,0,.12),0 5px 0 #8f8c83,0 6px 0 #5e5c56,0 18px 26px rgba(0,0,0,.8)}
+.b2{background:linear-gradient(rgba(255,255,255,.14),rgba(255,255,255,.04));backdrop-filter:blur(4px);box-shadow:inset 0 0 0 1.5px rgba(236,235,230,.6),inset 0 2px 0 rgba(255,255,255,.25),0 5px 0 #2a2a2a,0 6px 0 #111,0 18px 26px rgba(0,0,0,.8)}
+.btn:hover{transform:translateY(-2px)}
+.btn:active{transform:translateY(5px)}
+.b1:active{box-shadow:inset 0 2px 0 #fff,0 1px 0 #8f8c83,0 6px 10px rgba(0,0,0,.7)}
+.b2:active{box-shadow:inset 0 0 0 1.5px rgba(236,235,230,.6),0 1px 0 #2a2a2a,0 6px 10px rgba(0,0,0,.7)}
+@media (prefers-reduced-motion:reduce){.btn{transition:none}}
 </style>
 </head>
 <body>
 <div class="wall" role="img" aria-label="Handstyle Studio written in white paint on a black metal wall, dripping"></div>
+<canvas id="gl" aria-hidden="true"></canvas>
+<canvas id="fx" aria-hidden="true"></canvas>
 <main>
  <h1>Handstyle Studio</h1>
   <div class="say">
@@ -50,5 +64,75 @@ h1{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
   <p class="small">Free to start. No account, no ads. On iPad or iPhone, open it in Safari and add it to your home screen. <a href="privacy.html">Privacy</a></p>
  </div>
 </main>
+<script>
+{
+/* A sodium street lamp over the painted wall: it lights the tag orange, flickers now and then, dust drifts through its beam,
+   fresh drips run on from the painted ones and a tap on the wall drops more paint. The photo behind stays as it is if WebGL is missing. */
+const SETS={
+ w:{img:'img/wall.jpg',nrm:'img/wall-n.jpg',W:2200,H:1238,lamp:[560,-60],drips:[[262,752,11],[569,622,10],[737,605,10],[1126,655,10],[522,1078,9],[856,935,10]]},
+ p:{img:'img/wall-phone.jpg',nrm:'img/wall-phone-n.jpg',W:1080,H:1920,lamp:[540,-60],drips:[[464,513,9],[920,540,9],[213,620,9],[544,1282,9],[693,1281,9],[340,1373,8]]}
+};
+const tall=matchMedia('(max-width:700px),(orientation:portrait)'),reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const fc=document.getElementById('fx'),fx=fc.getContext('2d');let gl=null;try{gl=document.getElementById('gl').getContext('webgl',{antialias:false})}catch(_){}
+let set=null,texI=null,texN=null,prog=null,uni={},vw=0,vh=0,dpr=1,cov={s:1,ox:0,oy:0};
+const t0=performance.now(),load=src=>new Promise((r,j)=>{const i=new Image();i.onload=()=>r(i);i.onerror=j;i.src=src});
+const pick=()=>tall.matches?SETS.p:SETS.w;
+const VS='attribute vec2 p;varying vec2 v;uniform vec2 sc,of;void main(){v=(p*.5+.5);v.y=1.-v.y;v=v*sc+of;gl_Position=vec4(p,0.,1.);}';
+const FS=`precision mediump float;varying vec2 v;uniform sampler2D ti,tn;uniform vec2 L,ar;uniform float I;
+void main(){if(v.y>1.||v.y<0.||v.x>1.||v.x<0.){gl_FragColor=vec4(0.,0.,0.,1.);return;}
+ vec3 c=texture2D(ti,v).rgb;vec4 n=texture2D(tn,v);float P=n.r;vec2 g=(vec2(n.b,n.g)-.5)*2.;
+ vec3 N=normalize(vec3(-g*1.6,1.));vec2 d=(L-v)*ar;vec3 Lv=normalize(vec3(d,.55));vec3 H=normalize(Lv+vec3(0.,0.,1.));
+ float pool=exp(-(d.x*d.x*2.4+d.y*d.y*.55)*1.5);float df=max(dot(N,Lv),0.);
+ float sp=(pow(max(dot(N,H),0.),60.)*(.15+1.6*P)+pow(max(dot(N,H),0.),10.)*.12*P)*pool;vec3 na=vec3(1.,.63,.25);
+ gl_FragColor=vec4(c*vec3(.22,.25,.32)*.75+c*na*pool*1.55*I*(.75+.45*df)+na*sp*1.3*I,1.);}`;
+function sh(t,s){const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);return o}
+function tex(im){const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,im);return t}
+function initGL(){prog=gl.createProgram();gl.attachShader(prog,sh(gl.VERTEX_SHADER,VS));gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(prog);if(!gl.getProgramParameter(prog,gl.LINK_STATUS)){gl=null;return}gl.useProgram(prog);
+ const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);const a=gl.getAttribLocation(prog,'p');gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);
+ for(const n of ['ti','tn','L','ar','I','sc','of'])uni[n]=gl.getUniformLocation(prog,n);gl.uniform1i(uni.ti,0);gl.uniform1i(uni.tn,1)}
+/* the same framing as the page's photo: wide screens cover-fit from the left, tall screens fit the width from the top */
+function layout(){dpr=Math.min(1.5,devicePixelRatio||1);vw=innerWidth;vh=innerHeight;for(const c of [gl&&gl.canvas,fc])if(c){c.width=Math.round(vw*dpr);c.height=Math.round(vh*dpr)}
+ if(set===SETS.p)cov={s:vw/set.W,ox:0,oy:0};else{const s=Math.max(vw/set.W,vh/set.H);cov={s,ox:0,oy:(vh-set.H*s)/2}}makeMotes()}
+const toX=x=>cov.ox+x*cov.s,toY=y=>cov.oy+y*cov.s;
+let I=1,flick=[],nextF=2.5;
+function lampLevel(t,dt){if(reduce)return 1;if(!flick.length&&t>nextF){const k=Math.random();flick=k<.6?[[.05,.25],[.07,1],[.04,.45],[.10,1]]:k<.85?[[.04,.3],[.05,.95],[.05,.2],[.06,.8],[.03,.15],[.25,1]]:[[.6,.35],[.08,.7],[.05,.3],[.4,1]];nextF=t+2.5+Math.random()*6;flick.T=0}
+ let target=1;if(flick.length){flick.T+=dt;let acc=0;for(const [d,l] of flick){acc+=d;if(flick.T<acc){target=l;break}}if(flick.T>=acc)flick.length=0}
+ I+=(target-I)*(target<I?.55:.35);return Math.max(.08,I+.025*Math.sin(t*628)*Math.random())}
+function draw(now){const t=(now-t0)/1000,dt=Math.min(.05,(now-(draw.p||now))/1000);draw.p=now;const lv=lampLevel(t,dt);
+ if(gl&&texI){gl.viewport(0,0,gl.canvas.width,gl.canvas.height);const s=cov.s;gl.uniform2f(uni.sc,vw/(set.W*s),vh/(set.H*s));gl.uniform2f(uni.of,-cov.ox/(set.W*s),-cov.oy/(set.H*s));gl.uniform1f(uni.I,lv);
+  gl.uniform2f(uni.L,set.lamp[0]/set.W,set.lamp[1]/set.H);gl.uniform2f(uni.ar,set.W/set.H,1);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,texI);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,texN);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}
+ fx.setTransform(dpr,0,0,dpr,0,0);fx.clearRect(0,0,vw,vh);drawDrips(t,lv);drawBeam(lv);drawMotes(t,lv);if(!reduce)requestAnimationFrame(draw)}
+function beam(){return{lx:toX(set.lamp[0]),ly:toY(set.lamp[1]),len:vh*1.15,half:.42}}
+function inBeam(x,y){const b=beam(),dy=y-b.ly;if(dy<=0)return 0;const w=dy*Math.tan(b.half),dx=Math.abs(x-b.lx);return Math.max(0,1-dx/w)**1.1*Math.exp(-dy/(vh*1.3))}
+function drawBeam(lv){const b=beam();fx.save();fx.globalCompositeOperation='lighter';const g=fx.createLinearGradient(0,b.ly,0,b.ly+b.len);g.addColorStop(0,`rgba(255,160,60,${.24*lv})`);g.addColorStop(.55,`rgba(255,150,55,${.08*lv})`);g.addColorStop(1,'rgba(255,150,55,0)');
+ const w=b.len*Math.tan(b.half);fx.fillStyle=g;fx.filter='blur(18px)';fx.beginPath();fx.moveTo(b.lx-18,b.ly);fx.lineTo(b.lx+18,b.ly);fx.lineTo(b.lx+w,b.ly+b.len);fx.lineTo(b.lx-w,b.ly+b.len);fx.closePath();fx.fill();fx.filter='none';
+ const gy=Math.max(b.ly,-10),gr=fx.createRadialGradient(b.lx,gy,0,b.lx,gy,vh*.32);gr.addColorStop(0,`rgba(255,200,120,${.55*lv})`);gr.addColorStop(.15,`rgba(255,150,60,${.22*lv})`);gr.addColorStop(1,'rgba(255,140,50,0)');fx.fillStyle=gr;fx.fillRect(0,0,vw,vh*.4);fx.restore()}
+let M=[];
+function spawn(m,top){const b=beam(),y=top?b.ly+Math.random()*30:b.ly+Math.random()*vh*1.05,w=Math.max(10,(y-b.ly)*Math.tan(b.half));m.x=b.lx+(Math.random()*2-1)*w*.95;m.y=y;return m}
+function makeMotes(){const n=Math.round(Math.min(320,vw*vh/3600));M=Array.from({length:n},()=>spawn({r:.55+Math.random()**3*1.2,vx:(Math.random()-.5)*.12,vy:.03+Math.random()*.1,ph:Math.random()*6.3,f:.4+Math.random()*.9},0))}
+function drawMotes(t,lv){if(reduce)return;fx.save();fx.globalCompositeOperation='lighter';
+ for(const m of M){m.x+=m.vx+Math.sin(t*.35*m.f+m.ph)*.16;m.y+=m.vy+Math.cos(t*.29*m.f+m.ph)*.07;if(m.y>vh+10||inBeam(m.x,m.y)<.005&&Math.random()<.02)spawn(m,m.y>vh);
+  const b=inBeam(m.x,m.y);if(b<.02)continue;const tw=.5+.5*Math.max(0,Math.sin(t*2.6*m.f+m.ph))**3,a=Math.min(1,(.25+b*3)*tw*lv);if(a<.03)continue;
+  fx.fillStyle=`rgba(255,${190+Math.round(40*tw)},${120+Math.round(60*tw)},${a})`;fx.beginPath();fx.arc(m.x,m.y,m.r,0,7);fx.fill();fx.fillStyle=`rgba(255,170,80,${a*.18})`;fx.beginPath();fx.arc(m.x,m.y,m.r*3,0,7);fx.fill()}fx.restore()}
+let D=[];
+function addDrip(x,y,w,delay,max){D.push({x,y,w,len:0,max:max||55+Math.random()*85,start:delay,stick:0,wob:Math.random()*9})}
+function makeDrips(){D=[];set.drips.forEach(([x,y,w],i)=>addDrip(x,y,w,1+i*.9+Math.random()*1.2))}
+function drawDrips(t,lv){const s=cov.s;
+ for(const d of D){if(d.start<0)d.start=t;if(!reduce&&t>d.start&&d.len<d.max){if(d.stick>0)d.stick-=1/60;else{const left=1-d.len/d.max;d.len+=(.25+1.4*left)*(.6+.4*Math.sin(t*1.7+d.wob));if(Math.random()<.006)d.stick=.4+Math.random()*.9}}
+  if(reduce)d.len=d.max*.6;if(d.len<1)continue;
+  const w=d.w*s,x0=d.x,y0=d.y-4,sway=yy=>Math.sin((yy+d.wob*20)/55)*1.4,mid=y0+d.len/2,ax=(set.lamp[0]-x0)/set.H,ay=(set.lamp[1]-mid)/set.H,pool=Math.exp(-(ax*ax*2.4+ay*ay*.55)*1.5);
+  const col=k=>`rgb(${Math.min(255,k*(.17+1.55*pool*lv))|0},${Math.min(255,k*(.19+.98*pool*lv))|0},${Math.min(255,k*(.24+.39*pool*lv))|0})`;
+  fx.lineCap='round';fx.lineJoin='round';const path=()=>{fx.beginPath();for(let k=0;k<=d.len;k+=4)fx.lineTo(toX(x0+sway(k)),toY(y0+k))};
+  path();fx.strokeStyle='rgba(0,0,0,.35)';fx.lineWidth=w*1.18;fx.stroke();
+  path();const g=fx.createLinearGradient(toX(x0)-w/2,0,toX(x0)+w/2,0);g.addColorStop(0,col(170));g.addColorStop(.5,col(235));g.addColorStop(1,col(180));fx.strokeStyle=g;fx.lineWidth=w*.92;fx.stroke();
+  const side=Math.sign(set.lamp[0]-x0)||1,bx=toX(x0+sway(d.len)),by=toY(y0+d.len)+w*.35,br=w*.78;
+  fx.beginPath();fx.arc(bx,by,br,0,7);fx.fillStyle=col(225);fx.fill();fx.beginPath();fx.arc(bx+side*br*.3,by-br*.4,br*.3,0,7);fx.fillStyle=`rgba(255,215,160,${.25+.7*pool*lv})`;fx.fill()}}
+addEventListener('pointerdown',e=>{if(!set||e.target.closest('a,.say'))return;addDrip((e.clientX-cov.ox)/cov.s,(e.clientY-cov.oy)/cov.s,7+Math.random()*4,-1,70+Math.random()*120);if(D.length>40)D.splice(set.drips.length,1);if(reduce)requestAnimationFrame(draw)});
+async function start(){set=pick();try{const [a,b]=await Promise.all([load(set.img),load(set.nrm)]);if(gl&&!prog)initGL();if(gl){texI=tex(a);texN=tex(b)}}catch(_){gl=null}if(!gl)document.getElementById('gl').style.display='none';layout();makeDrips()}
+let rs=0;addEventListener('resize',()=>{clearTimeout(rs);rs=setTimeout(()=>{if(pick()!==set)start();else layout()},150)});
+start().then(()=>requestAnimationFrame(draw));
+}
+
+</script>
 </body>
 </html>
