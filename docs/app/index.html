@@ -561,15 +561,15 @@ body.inkbar .tools #wipeT{order:5}body.inkbar .tools #sName,body.inkbar .tools #
   <div style="margin:-4px 0 10px"><div style="width:100%"><label class="lbl" for="ageR">Age the wall — <span id="ageV">fresh</span></label><input type="range" id="ageR" min="0" max="100" value="0" style="width:100%"></div></div>
   <span class="lbl sg">Drips &amp; touch</span><div class="row"><button class="btn" id="upright" aria-pressed="true">Drips: on</button><button class="btn" id="calBtn">Calibrate touch</button></div>
   <span class="lbl sg">Practice</span><div class="row"><button class="btn pri" id="traceWall">Trace this tag</button></div>
-  <div id="traceAWrap" hidden style="margin:-4px 0 10px"><label class="lbl" for="traceA">Guide strength — <span id="traceAV">35%</span></label><input type="range" id="traceA" min="5" max="80" value="35" style="width:100%" disabled></div>
+  <div id="traceAWrap" style="margin:-4px 0 10px"><label class="lbl" for="traceA">Guide strength — <span id="traceAV">35%</span></label><input type="range" id="traceA" min="5" max="80" value="35" style="width:100%" disabled></div>
   <span class="lbl sg">Share &amp; record</span><div class="row"><button class="btn pri" id="playBtn">Replay tag</button><button class="btn pri" id="playRecShareBtn">Record video</button><button class="btn" id="wallShare">Share wall</button></div>
-  <span class="lbl sg">Save &amp; restore</span><div class="row"><button class="btn" id="brewSave">Back up brews</button><button class="btn" id="brewLoad">Load brews</button><input type="file" id="brewFile" accept="application/json,.json" hidden><button class="btn" id="tagSave">Save tag recording</button><button class="btn" id="tagLoad">Play a tag recording</button><input type="file" id="tagFile" accept="application/json,.json" hidden></div>
+  <span class="lbl sg">Save &amp; restore</span><div class="row"><button class="btn" id="brewSave" hidden>Back up brews</button><button class="btn" id="brewLoad" hidden>Load brews</button><input type="file" id="brewFile" accept="application/json,.json" hidden><button class="btn" id="tagSave">Save tag recording</button><button class="btn" id="tagLoad">Play a tag recording</button><input type="file" id="tagFile" accept="application/json,.json" hidden></div>
   <div style="margin:2px 0 10px"><label class="lbl" for="musR">Music volume — <span id="musV">50%</span></label><input type="range" id="musR" min="0" max="100" value="50" style="width:100%"></div>
   <p class="small" style="opacity:.7;margin:2px 0 10px">Beat by @Hashfinger</p>
   <span class="lbl sg">App &amp; help</span><div class="row"><button class="btn" id="fsBtn">Full screen</button><button class="btn" id="snd" aria-pressed="true">Sound on</button><button class="btn" id="musBtn" aria-pressed="true">Music: on</button><button class="btn" id="coachBtn">Quick start</button><button class="btn" id="getAppBtn">Get the app</button><button class="btn" id="dlApp" hidden>Download app (HTML)</button></div>
   <div id="tipsBox"><div class="row" style="justify-content:space-between;align-items:center"><span class="lbl">Tips <span style="opacity:.6;text-transform:none">· red dot = new</span></span><button class="btn" id="tipsClear">Clear</button></div><ol id="tipsList" class="small" style="margin:0 0 12px;padding-left:20px;max-height:180px;overflow:auto;line-height:1.45"><li style="opacity:.6">Tips from your drawing show up here.</li></ol></div>
   <div class="small" style="width:100%;text-align:center;opacity:.5;margin-top:4px">Fonts: Barlow, Barlow Condensed, Archivo Black and Poppins, used under the SIL Open Font License 1.1.</div>
-  <div class="small" id="buildTag" style="width:100%;text-align:center;opacity:.6;margin-top:6px">Handstyle Studio · version 7.99.358</div>
+  <div class="small" id="buildTag" style="width:100%;text-align:center;opacity:.6;margin-top:6px">Handstyle Studio · version 7.99.359</div>
   <p class="small">Built on published fluid physics (thin-film flow, contact-line pinning, capillary and gravity spreading, drying), worked in real units and checked against real drip footage. Pens are modelled on real ones. Dry times are sped up, and surface values are estimates, not lab measurements.</p>
  </section>
 
@@ -599,7 +599,7 @@ body.inkbar .tools #wipeT{order:5}body.inkbar .tools #sName,body.inkbar .tools #
   <h2>How Handstyle Studio works</h2>
   <ol>
    <li><b>Make your ink.</b> Tap <b>Ink</b>. Pick a base, add a colour, add extras. Fill a pen with it.</li>
-   <li><b>Some mixes fail.</b> Oil in water or tar with no thinner will split, spit or clog the nib. Like real life.</li>
+   
    <li><b>Squeeze and write.</b> Hold still or press harder to push more ink out. The bar shows when it will drip: <b>green</b> stays put, <b>amber</b> drips a little, <b>red</b> drips a lot.</li>
    <li><b>Drips are real.</b> Thick brews run slowly. Thin brews run far. A drip stops when its ink runs out or skins over.</li>
    <li><b>Dry it fast.</b> Tap <b>Dry</b> (the drop) to dry the wall and set the ink.</li>
@@ -6556,7 +6556,7 @@ function traceFromWall(){if(!idm.c.width)return false;const c=traceMk(idm.c.widt
 function drawTrace(x){if(!TRACE||!TRACE.on||!TRACE.c)return;const P=dpr,cw=Math.round(W*P),ch=Math.round(H*P);x.save();x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.globalAlpha=TRACE.a;
  if(TRACE.w===W&&TRACE.h===H)x.drawImage(TRACE.c,0,0);else{/* the screen has turned since the guide was made: fit it, don't stretch it */const s=Math.min(cw/TRACE.c.width,ch/TRACE.c.height),dw=TRACE.c.width*s,dh=TRACE.c.height*s;x.drawImage(TRACE.c,(cw-dw)/2,(ch-dh)/2,dw,dh)}
  x.restore()}
-function traceUI(){{const b=document.getElementById('traceWall'),w=document.getElementById('traceAWrap');if(b)b.textContent=TRACE.c?'Stop tracing':'Trace this tag';if(w)w.hidden=!TRACE.c}const t=document.getElementById('traceToggle'),r=document.getElementById('traceA'),v=document.getElementById('traceAV');
+function traceUI(){{const b=document.getElementById('traceWall'),w=document.getElementById('traceAWrap');if(b)b.textContent=TRACE.c?'Stop tracing':'Trace this tag';}const t=document.getElementById('traceToggle'),r=document.getElementById('traceA'),v=document.getElementById('traceAV');
  if(t){t.disabled=!TRACE.c;t.textContent=TRACE.c?(TRACE.on?'Guide: on':'Guide: off'):'Guide: none';t.setAttribute('aria-pressed',TRACE.on?'true':'false')}
  if(r)r.disabled=!TRACE.c;if(v)v.textContent=Math.round(TRACE.a*100)+'%';const cl=document.getElementById('traceClear');if(cl)cl.disabled=!TRACE.c}
 (()=>{const q=id=>document.getElementById(id);
