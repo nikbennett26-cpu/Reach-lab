@@ -436,3 +436,5 @@ body.inkbar .tools #wipeT{order:5}body.inkbar .tools #sName,body.inkbar .tools #
 @media (orientation:portrait){#intro{background:linear-gradient(rgba(0,0,0,0) 45%,rgba(0,0,0,.6) 72%,rgba(0,0,0,.85)),#000 url('@@DATAURI:image/jpeg:intro-wall-tall.jpg@@') center top/100% auto no-repeat;place-items:end center;padding:0 24px max(28px,env(safe-area-inset-bottom))}}
 /* wet walls are switched off for now */
 #wetOpt,#wetBtn{display:none!important}
+
+.btn.busy{pointer-events:none;opacity:.9}.btn.busy::before{content:'';width:14px;height:14px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:btnspin .7s linear infinite}@keyframes btnspin{to{transform:rotate(360deg)}}.btn.ok{background:#1d6b3a!important;border-color:#33c26a!important;color:#fff!important;animation:btnpop .28s ease-out}@keyframes btnpop{0%{transform:scale(.94)}60%{transform:scale(1.05)}100%{transform:scale(1)}}

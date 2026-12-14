@@ -90,7 +90,7 @@ function closeVidModal(){
 }
 bindTap($('#vidClose'),closeVidModal);
 bindTap($('#vidShareBtn'),async()=>{if(lastVidBlob)await saveOrShareBlob(lastVidBlob,lastVidName,true)});
-bindTap($('#vidSaveBtn'),async()=>{if(lastVidBlob)await saveOrShareBlob(lastVidBlob,lastVidName,false)});
+bindTap($('#vidSaveBtn'),()=>savePress($('#vidSaveBtn'),async()=>lastVidBlob?await saveOrShareBlob(lastVidBlob,lastVidName,false):false));
 function stopPlayVideo(){
  if(playRecMR&&playRecMR.state==='recording'){try{playRecMR.stop()}catch(_){}}
  const vb=$('#playVidBtn');if(vb)vb.textContent='Rec video';
