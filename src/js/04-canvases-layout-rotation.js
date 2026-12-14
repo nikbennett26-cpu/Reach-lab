@@ -14,7 +14,7 @@ const WET={};for(const k in TAUS){WET[k]={...mk(),active:false,acc:0,until:0};WE
 function wetC(k){const w=WET[k];if(w.c.width!==baked.c.width||w.c.height!==baked.c.height){w.c.width=baked.c.width;w.c.height=baked.c.height;w.x.setTransform(dpr,0,0,dpr,0,0)}return w}
 let W=0,H=0,bands=[],compare=false,cur=SURF.find(s=>s.id==='wplastic')||SURF.find(s=>s.id==='glass'),cmpSet=['wplastic'];
 let pen=PENS.find(p=>p.id==='eptroller3')||PENS.find(p=>p.id==='ept10')||PENS[0],color=pen.colors[0],tool='draw',angle=40;
-try{const st=JSON.parse(localStorage.getItem('mtb')||'{}');/* new defaults (4 mm ball squeezer on white plastic): applied once, then your own last pen/wall is remembered again */if(!localStorage.getItem('rlDef46')){delete st.pen;delete st.color;delete st.cur;delete st.cmp}/* start pen is now the 3 mm squeezer: reset the remembered pen once (walls are kept) */if(!localStorage.getItem('rlDef47')){delete st.pen;delete st.color}if(Array.isArray(st.wet))wetSet=new Set()/* wet walls are switched off for now (st.wet kept in saves) */;if(st.pen)pen=PENS.find(p=>p.id===st.pen)||pen;color=pen.colors.includes(st.color)?st.color:pen.colors[0];if(st.cmp){const cs=st.cmp.filter(i=>!HIDE_SURF.has(i));cmpSet=cs.length?cs:['wplastic']}if(st.cur)cur=SURF_UI.find(s=>s.id===st.cur)||cur;if(!proOn()){if(!freePenId(pen.id)){pen=PENS.find(p=>p.id==='eptroller3')||pen;color=pen.colors[0]}if(!freeSurfId(cur.id))cur=SURF_UI.find(s=>s.id==='wplastic')||cur;cmpSet=cmpSet.filter(i=>freeSurfId(i));if(!cmpSet.length)cmpSet=['wplastic']}if(st.wear)for(const p of PENS){const w=st.wear[p.id];if(w){p.life=w[0];p.fray=w[1];p.round=w[2]||0;p.mush=w[3]||0}}}catch(e){}
+try{const st=JSON.parse(localStorage.getItem('mtb')||'{}');/* new defaults (4 mm ball squeezer on white plastic): applied once, then your own last pen/wall is remembered again */if(!localStorage.getItem('rlDef46')){delete st.pen;delete st.color;delete st.cur;delete st.cmp}/* start pen is now the 3 mm squeezer: reset the remembered pen once (walls are kept) */if(!localStorage.getItem('rlDef47')){delete st.pen;delete st.color}if(Array.isArray(st.wet))wetSet=new Set()/* wet walls are switched off for now (st.wet kept in saves) */;if(st.pen)pen=PENS.find(p=>p.id===st.pen)||pen;color=pen.colors.includes(st.color)?st.color:pen.colors[0];if(st.cmp){const cs=st.cmp.filter(i=>!HIDE_SURF.has(i)&&SURF.some(q=>q.id===i))/* a removed wall (the donation bin) drops out of a saved set */;cmpSet=cs.length?cs:['wplastic']}if(st.cur)cur=SURF_UI.find(s=>s.id===st.cur)||cur;if(!proOn()){if(!freePenId(pen.id)){pen=PENS.find(p=>p.id==='eptroller3')||pen;color=pen.colors[0]}if(!freeSurfId(cur.id))cur=SURF_UI.find(s=>s.id==='wplastic')||cur;cmpSet=cmpSet.filter(i=>freeSurfId(i));if(!cmpSet.length)cmpSet=['wplastic']}if(st.wear)for(const p of PENS){const w=st.wear[p.id];if(w){p.life=w[0];p.fray=w[1];p.round=w[2]||0;p.mush=w[3]||0}}}catch(e){}
 const save=()=>{try{localStorage.setItem('mtb',JSON.stringify({wet:[...wetSet],pen:pen.id,color,cmp:cmpSet,cur:cur.id,compare,fills:Object.fromEntries(PENS.filter(p=>p.fill).map(p=>[p.id,p.fill])),wear:Object.fromEntries(PENS.map(p=>[p.id,[+p.life.toFixed(3),+p.fray.toFixed(3),+(p.round||0).toFixed(3),+(p.mush||0).toFixed(3)]]))}))}catch(e){}};
 
 /* RESIZE: switching apps, the app switcher, bars showing/hiding and rotation all resize the page. Nothing is touched
@@ -69,7 +69,7 @@ function doLayout(){
   grids={GW,GH_,inkG,colG,washG,LM,LMW,LMH,LD:LD?(()=>{const c=document.createElement('canvas');c.width=LD.width;c.height=LD.height;c.getContext('2d').drawImage(LD,0,0);return c})():null};
  }
  /* compute old photo frame before mutating W, H */
- const im0=PHI[cur&&cur.id];
+ const im0=cur?phFor(cur.id):null;
  const q0=(oldW&&oldH&&im0&&im0.width&&im0.height)?photoRect(cur.id,im0,oldW,oldH):null;
  W=w;H=h;
  for(const wt of Object.values(WET)){wt.c.width=wt.c.height=1;wt.active=false}
@@ -79,7 +79,7 @@ function doLayout(){
  baked.x.drawImage(bg.c,0,0,W,H);
  let dx0=0,dy0=0,sc=1,dw0=old?old.width/dpr:W,dh0=old?old.height/dpr:H;
  if(old&&oldW&&oldH){
-  if(q0&&im0&&im0.width&&im0.height){
+  if(q0&&im0&&im0.width&&im0.height&&phFor(cur.id)===im0/* a wall with its own landscape photo swaps pictures on rotating: the old framing no longer applies, so the plain mapping below is used */){
    const q1=photoRect(cur.id,im0,W,H);sc=Math.min(q1.w/q0.w,q1.h/q0.h);
    const cx0=q0.x+q0.w/2,cy0=q0.y+q0.h*(cur.id==='glass'?CILL:.5);
    const cx1=q1.x+q1.w/2,cy1=q1.y+q1.h*(cur.id==='glass'?CILL:.5);
