@@ -1,3 +1,6 @@
+/* desktop and tablet one-bar layout (as on iPad): Dry and Info join the button row (copies that press the real buttons, which stay in the
+   pen bar on phones). They only show on screens at least 760x600 (see the one-bar block in styles.css) */
+(()=>{const tl=document.querySelector('.tools');if(!tl)return;for(const [id,cls,lbl] of [['dryBtn','dry','Dry'],['infoBtn','info','Info']]){const o=document.getElementById(id);if(!o)continue;const b=document.createElement('button');b.className='tb dup '+cls;b.type='button';b.setAttribute('aria-label',o.getAttribute('aria-label')||lbl);b.innerHTML=(o.querySelector('svg')?o.querySelector('svg').outerHTML:'')+lbl;b.addEventListener('click',e=>{e.stopPropagation();o.click()});tl.appendChild(b)}})();
 /* ---------- "Get the app" pop-up: install / Add to Home Screen / download ---------- */
 const PUBLIC_URL='https://handstylestudio.com/app/';/* a fresh stamp on every link so a phone browser never reopens an old saved copy */const liveURL=()=>PUBLIC_URL+'?v='+Date.now().toString(36);
 const onWeb=/githack\.com$|github\.io$|(^|\.)handstylestudio\.com$/.test(location.hostname);
