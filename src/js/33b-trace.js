@@ -15,7 +15,7 @@ function traceFromWall(){if(!idm.c.width)return false;const c=traceMk(idm.c.widt
 function drawTrace(x){if(!TRACE||!TRACE.on||!TRACE.c)return;const P=dpr,cw=Math.round(W*P),ch=Math.round(H*P);x.save();x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.globalAlpha=TRACE.a;
  if(TRACE.w===W&&TRACE.h===H)x.drawImage(TRACE.c,0,0);else{/* the screen has turned since the guide was made: fit it, don't stretch it */const s=Math.min(cw/TRACE.c.width,ch/TRACE.c.height),dw=TRACE.c.width*s,dh=TRACE.c.height*s;x.drawImage(TRACE.c,(cw-dw)/2,(ch-dh)/2,dw,dh)}
  x.restore()}
-function traceUI(){{const b=document.getElementById('traceWall'),w=document.getElementById('traceAWrap');if(b)b.textContent=TRACE.c?'Stop tracing':'Trace this tag';if(w)w.hidden=!TRACE.c}const t=document.getElementById('traceToggle'),r=document.getElementById('traceA'),v=document.getElementById('traceAV');
+function traceUI(){{const b=document.getElementById('traceWall'),w=document.getElementById('traceAWrap');if(b)b.textContent=TRACE.c?'Stop tracing':'Trace this tag';}const t=document.getElementById('traceToggle'),r=document.getElementById('traceA'),v=document.getElementById('traceAV');
  if(t){t.disabled=!TRACE.c;t.textContent=TRACE.c?(TRACE.on?'Guide: on':'Guide: off'):'Guide: none';t.setAttribute('aria-pressed',TRACE.on?'true':'false')}
  if(r)r.disabled=!TRACE.c;if(v)v.textContent=Math.round(TRACE.a*100)+'%';const cl=document.getElementById('traceClear');if(cl)cl.disabled=!TRACE.c}
 (()=>{const q=id=>document.getElementById(id);
