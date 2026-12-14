@@ -167,6 +167,7 @@ function compose(){const x=dctx;x.save();x.setTransform(1,0,0,1,0,0);x.globalCom
  if(isGlassPhoto()&&CP.v){if(typeof tilt!=='undefined'&&tilt&&Math.abs((tilt.x||0)-cillTilt)>.04)cillDirty=true;{const dk=poolDry(CP);if(dk<1&&performance.now()-(CP.rt||0)>350){CP.rt=performance.now();cillDirty=true;dirty=true}}drawCill();x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.globalCompositeOperation='source-over';x.drawImage(cillC,0,0)}
   if(LPL.v&&ledgeLive()&&!LDG().sl&&!LDG().stone){try{drawLplC();x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.globalCompositeOperation='source-over';x.drawImage(lplC,0,Math.round(LPL.top*dpr))}catch(e){if(!window.__lpErr){window.__lpErr=1;console.warn('ledge pool',e)}}}
  if(SPOOL.length&&bands[0]&&bands[0].s.id==='stairs'){for(const P of SPOOL)if(P&&poolDry(P)<1&&performance.now()-(P.rt||0)>350){P.rt=performance.now();stDirty=true;dirty=true}drawStairPools();x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.globalCompositeOperation='source-over';x.drawImage(stC,0,0)}
+ drawRefl(x);
  if(coverOn&&coverC&&coverC.width){x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.globalCompositeOperation='source-over';x.drawImage(coverC,0,coverYd)}
  if(overOn&&overL.c.width){x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.globalCompositeOperation='source-over';x.drawImage(overL.c,0,0)}
  if(seamOn&&seamC&&seamC.width){x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.globalCompositeOperation='source-over';x.drawImage(seamC,seamX,seamY)}
