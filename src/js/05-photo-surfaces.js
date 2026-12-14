@@ -17,7 +17,7 @@ function photoRect(id,im,W2,H2){
   const r=Math.max(W2/im.width,H2/im.height),w=im.width*r,h=im.height*r;
   return{x:(W2-w)/2,y:-h*.24,w,h};
  }
- /* a framed poster (the tube map) is shown whole, centred: the screen around it is the station wall */if(id==='tmap'){const r=Math.min(W2/im.width,(H2-(W2<H2?150:0))/im.height),w=im.width*r,h=im.height*r;return{x:(W2-w)/2,y:(H2-h)/2,w,h,fit:true}}
+ /* a framed poster (the tube map) is shown whole, centred: the screen around it is the station wall */if(id==='tmap'){const r=W2<H2?Math.max(W2/im.width,H2*.88/im.height)/* phone: the poster fills most of the height (a little of the frame's sides is cut off) instead of leaving wide bands of wall */:Math.min(W2/im.width,H2/im.height),w=im.width*r,h=im.height*r;return{x:(W2-w)/2,y:(H2-h)/2,w,h,fit:true}}
  const r=Math.max(W2/im.width,H2/im.height),w=im.width*r,h=im.height*r;
  return{x:(W2-w)/2,y:(H2-h)/2,w,h};
 }
