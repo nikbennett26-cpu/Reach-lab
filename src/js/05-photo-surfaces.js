@@ -17,7 +17,7 @@ function photoRect(id,im,W2,H2){
   const r=Math.max(W2/im.width,H2/im.height),w=im.width*r,h=im.height*r;
   return{x:(W2-w)/2,y:-h*.24,w,h};
  }
- /* a framed poster (the tube map) is shown whole, centred: the screen around it is the station wall */if(id==='tmap'&&W2<H2)/* phone: the steel frame runs round all four edges of the screen and the map fills the inside (cropped to fit), so nothing of the frame is cut off and no wall shows */return{x:0,y:0,w:W2,h:H2,nine:{l:55/1400,t:55/1906,r:56/1400,b:55/1906,px:Math.round(Math.max(14,Math.min(W2,H2)*.05))}};if(id==='tmap'){const r=Math.min(W2/im.width,H2/im.height),w=im.width*r,h=im.height*r;return{x:(W2-w)/2,y:(H2-h)/2,w,h,fit:true}}
+ /* a framed poster (the tube map) is shown whole, centred: the screen around it is the station wall */if(id==='tmap'&&W2<H2)/* phone: the steel frame runs round all four edges of the screen and the map fills the inside (cropped to fit), so nothing of the frame is cut off and no wall shows */return{x:0,y:0,w:W2,h:H2,nine:{l:94/1152,t:108/2048,r:96/1152,b:106/2048,px:Math.round(Math.max(16,Math.min(W2,H2)*.075))}};if(id==='tmap'){const r=Math.min(W2/im.width,H2/im.height),w=im.width*r,h=im.height*r;return{x:(W2-w)/2,y:(H2-h)/2,w,h,fit:true}}
  const r=Math.max(W2/im.width,H2/im.height),w=im.width*r,h=im.height*r;
  return{x:(W2-w)/2,y:(H2-h)/2,w,h};
 }
