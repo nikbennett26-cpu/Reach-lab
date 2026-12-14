@@ -114,15 +114,18 @@ const SURF=[
  {id:'door',name:'Fire door',noLedge:1,noGrid:1,absorb:.01,rough:.03,repel:.65,flex:0,gx:1,scan:1,gen(u,v){
    /* a painted steel fire door (Nik's photo): the sign and the handle are masked, so ink goes behind them */
    const k=n(96,96,u,v),l=1+.03*k;return[.3,72*l,78*l,82*l]}},
- {id:'gbox',name:'Green electric box',absorb:.005,rough:.03,repel:.7,flex:0,gx:1,scan:1,noLedge:1,noGrid:1,seamU:.3805,seamW:.032,scene:sceneGreenBox,gen(u,v){
-   const k=n(128,128,u,v),op=n(48,48,u,v),l=1+.035*op+.025*k;return[.4+.1*op,46*l,106*l,80*l]}},
+ {id:'gbox',name:'Green electric box',absorb:.005,rough:.03,repel:.7,flex:0,gx:1,scan:1,noLedge:1,noGrid:1,scene:sceneGreenBox,gen(u,v){
+   /* green electricity substation box (Nik's photos): a portrait shot of the two doors for phones and a landscape shot of the whole
+      box for iPad and desktop (gboxL). The lid, the bottom rail and plinth, everything outside the box and the door handle are masked,
+      so they stand in front of the ink */
+   const k=n(128,128,u,v),op=n(48,48,u,v),l=1+.035*op+.025*k;return[.4+.1*op,42*l,80*l,62*l]}},
  {id:'rbox',name:'Steel door',absorb:.005,rough:.03,repel:.7,flex:0,gx:1,scan:1,noLedge:1,noGrid:1,seamU:.662,seamW:.016,gen(u,v){
    /* red powder-coated steel cabinet (Nik's scan): fine orange-peel only, the doors, hinges and gap come from the photo */
    const k=n(128,128,u,v),op=n(48,48,u,v),l=1+.035*op+.025*k;return[.4+.1*op,191*l,65*l,33*l]}},
- {id:'bbox',name:'Donation bin',absorb:.005,rough:.03,repel:.7,flex:0,gx:1,scan:1,noLedge:1,noGrid:1,seamU:.336,seamW:.014,gen(u,v){
-   /* blue painted steel cabinet (Nik's scan, cropped to a phone-shaped slice with the frame top and bottom and the door gap
-      left of centre): no panel grid, no ledge; the door gap splits the tag */
-   const k=n(128,128,u,v),op=n(48,48,u,v),l=1+.035*op+.025*k;return[.4+.1*op,70*l,120*l,170*l]}},
+ {id:'unit',name:'Industrial unit',absorb:.005,rough:.03,repel:.7,flex:0,gx:1,scan:1,noLedge:1,noGrid:1,gen(u,v){
+   /* blue painted steel cladding on an industrial unit (Nik's photos): a portrait shot for phones and a landscape one for iPad and
+      desktop (unitL). The ledge along the top and the rail along the bottom are masked, so they stand in front of the ink */
+   const k=n(128,128,u,v),op=n(48,48,u,v),l=1+.035*op+.025*k;return[.4+.1*op,100*l,142*l,160*l]}},
  {id:'tube',name:'Tube carriage',absorb:0,rough:.02,repel:.72,flex:.1,gx:1,scan:1,noLedge:1,noGrid:1,coverV:.861/* the seats: unpaintable, runs stop at them */,gen(u,v){
    /* glossy cream carriage panel (Nik's photo, cropped to the panel: no seats, signs or logos) */
    const k=n(128,128,u,v),op=n(40,40,u,v),l=1+.02*op+.015*k;return[.4+.08*op,199*l,183*l,161*l]}},
