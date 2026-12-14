@@ -133,7 +133,7 @@ const SURF=[
  {id:'tube',name:'Tube carriage',absorb:0,rough:.02,repel:.72,flex:.1,gx:1,scan:1,noLedge:1,noGrid:1,coverV:.861/* the seats: unpaintable, runs stop at them */,gen(u,v){
    /* glossy cream carriage panel (Nik's photo, cropped to the panel: no seats, signs or logos) */
    const k=n(128,128,u,v),op=n(40,40,u,v),l=1+.02*op+.015*k;return[.4+.08*op,199*l,183*l,161*l]}},
- {id:'shop',name:'Shop window',absorb:0,rough:.01,repel:.8,flex:0,gx:1,scan:1,noLedge:1,noGrid:1,gen(u,v){
+ {id:'shop',name:'Shop window',runOverZone:[.2172,.95,1,1]/* on the iPad/desktop photo a run reaching the bottom of the glass drops over the window frame and its sill (the frame's sides, the pipes and the plant still stop it) */,absorb:0,rough:.01,repel:.8,flex:0,gx:1,scan:1,noLedge:1,noGrid:1,gen(u,v){
    /* shop-front plate glass in a painted timber frame (Nik's photo; the stickers on the side pane are removed) */
    const k=n(128,128,u,v),op=n(40,40,u,v),l=1+.02*op+.015*k;return[.3+.05*op,80*l,76*l,72*l]}},
  {id:'tile',name:'Bathroom tile',absorb:.04,rough:.08,repel:.6,flex:0,gx:1,tileN:5,noLedge:1,
