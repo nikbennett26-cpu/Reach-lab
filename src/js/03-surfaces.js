@@ -126,7 +126,7 @@ const SURF=[
    /* blue painted steel cladding on an industrial unit (Nik's photos): a portrait shot for phones and a landscape one for iPad and
       desktop (unitL). The ledge along the top and the rail along the bottom are masked, so they stand in front of the ink */
    const k=n(128,128,u,v),op=n(48,48,u,v),l=1+.035*op+.025*k;return[.4+.1*op,100*l,142*l,160*l]}},
- {id:'tmap',name:'Tube map',absorb:0,rough:.01,repel:.78,flex:.05,gx:1,scan:1,noLedge:1,noGrid:1,gen(u,v){
+ {id:'tmap',name:'Tube map',runOver:1,absorb:0,rough:.01,repel:.78,flex:.05,gx:1,scan:1,noLedge:1,noGrid:1,gen(u,v){
    /* a tube map behind a perspex sheet in a steel station frame (Nik's photos: portrait for phones, landscape for iPad and desktop, tmapL,
       straightened): ink sits on the perspex like glass; the frame is masked, so it stands in front of the ink */
    const k=n(128,128,u,v),op=n(40,40,u,v),l=1+.02*op+.015*k;return[.3+.05*op,226*l,226*l,222*l]}},
