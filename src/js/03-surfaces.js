@@ -114,8 +114,11 @@ const SURF=[
  {id:'door',name:'Fire door',noLedge:1,noGrid:1,absorb:.01,rough:.03,repel:.65,flex:0,gx:1,scan:1,gen(u,v){
    /* a painted steel fire door (Nik's photo): the sign and the handle are masked, so ink goes behind them */
    const k=n(96,96,u,v),l=1+.03*k;return[.3,72*l,78*l,82*l]}},
- {id:'gbox',name:'Green electric box',absorb:.005,rough:.03,repel:.7,flex:0,gx:1,scan:1,noLedge:1,noGrid:1,seamU:.3805,seamW:.032,scene:sceneGreenBox,gen(u,v){
-   const k=n(128,128,u,v),op=n(48,48,u,v),l=1+.035*op+.025*k;return[.4+.1*op,46*l,106*l,80*l]}},
+ {id:'gbox',name:'Green electric box',absorb:.005,rough:.03,repel:.7,flex:0,gx:1,scan:1,noLedge:1,noGrid:1,scene:sceneGreenBox,gen(u,v){
+   /* green electricity substation box (Nik's photos): a portrait shot of the two doors for phones and a landscape shot of the whole
+      box for iPad and desktop (gboxL). The lid, the bottom rail and plinth, everything outside the box and the door handle are masked,
+      so they stand in front of the ink */
+   const k=n(128,128,u,v),op=n(48,48,u,v),l=1+.035*op+.025*k;return[.4+.1*op,42*l,80*l,62*l]}},
  {id:'rbox',name:'Steel door',absorb:.005,rough:.03,repel:.7,flex:0,gx:1,scan:1,noLedge:1,noGrid:1,seamU:.662,seamW:.016,gen(u,v){
    /* red powder-coated steel cabinet (Nik's scan): fine orange-peel only, the doors, hinges and gap come from the photo */
    const k=n(128,128,u,v),op=n(48,48,u,v),l=1+.035*op+.025*k;return[.4+.1*op,191*l,65*l,33*l]}},
