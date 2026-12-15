@@ -1,5 +1,5 @@
 /* ---------- metallic shine: silver / gold / chrome catch a light that moves with the phone ---------- */
-const METAL={'#b9bdc2':'silver','#c4c8cc':'silver','#c9a24a':'gold','#a3a8ad':'silver'};
+const METAL={'#b9bdc2':'silver','#c4c8cc':'silver','#c9a24a':'gold','#a3a8ad':'silver','#c0c5ca':'silver','#a8790e':'gold','#8a4a1c':'gold'/* RZ30 (PX-30 style) metallics: flat metallic paint, not chrome */};
 let metalOn=false;const tilt={x:0,y:0,tx:0,ty:0};let gyro=false,gyroAsked=false,flakeC=null;
 /* the glazed tile glint wants a true mirror, not the chrome-ink light: chrome's tilt (above) is zeroed to
    whatever angle you're CURRENTLY holding every few seconds (oriB.g+=...*.008), so a phone held at a steady
