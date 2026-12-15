@@ -576,7 +576,7 @@ body.inkbar .tools #wipeT{order:5}body.inkbar .tools #sName,body.inkbar .tools #
   <span class="lbl sg">App &amp; help</span><div class="row"><button class="btn" id="fsBtn">Full screen</button><button class="btn" id="snd" aria-pressed="true">Sound on</button><button class="btn" id="musBtn" aria-pressed="true">Music: on</button><button class="btn" id="coachBtn">Quick start</button><button class="btn" id="getAppBtn">Get the app</button><button class="btn" id="dlApp" hidden>Download app (HTML)</button></div>
   <div id="tipsBox"><div class="row" style="justify-content:space-between;align-items:center"><span class="lbl">Tips <span style="opacity:.6;text-transform:none">· red dot = new</span></span><button class="btn" id="tipsClear">Clear</button></div><ol id="tipsList" class="small" style="margin:0 0 12px;padding-left:20px;max-height:180px;overflow:auto;line-height:1.45"><li style="opacity:.6">Tips from your drawing show up here.</li></ol></div>
   <div class="small" style="width:100%;text-align:center;opacity:.5;margin-top:4px">Fonts: Barlow, Barlow Condensed, Archivo Black and Poppins, used under the SIL Open Font License 1.1.</div>
-  <div class="small" id="buildTag" style="width:100%;text-align:center;opacity:.6;margin-top:6px">Handstyle Studio · version 7.99.367</div>
+  <div class="small" id="buildTag" style="width:100%;text-align:center;opacity:.6;margin-top:6px">Handstyle Studio · version 7.99.368</div>
   <p class="small">Built on published fluid physics (thin-film flow, contact-line pinning, capillary and gravity spreading, drying), worked in real units and checked against real drip footage. Pens are modelled on real ones. Dry times are sped up, and surface values are estimates, not lab measurements.</p>
  </section>
 
@@ -1644,7 +1644,7 @@ function puddlePath(X,x,y,r,sag,seed,irr,crown){const N=36,G=gDir(),gm=Math.hypo
  X.moveTo((pts[0][0]+pts[N-1][0])/2,(pts[0][1]+pts[N-1][1])/2);for(let i=0;i<N;i++){const p=pts[i],q=pts[(i+1)%N];X.quadraticCurveTo(p[0],p[1],(p[0]+q[0])/2,(p[1]+q[1])/2)}X.closePath()}
 /* seconds a nib has to sit off the wall before its first touch blots (ink pooled in the felt) */
 const SIT_BLOT_S=30;
-function blob(x,y,r,s){g3Mark(x,y,x,y,Math.max(r,R())*1.8+8);if(stroke)poolNote(x,y,Math.max(r,R())*1.25);const ctx=stk.x;ctx.fillStyle=inkPat(s,color,0);ctx.beginPath();
+function blob(x,y,r,s){g3Mark(x,y,x,y,Math.max(r,R())*1.8+8);if(stroke)poolNote(x,y,Math.max(r,R())*1.25);const ctx=stk.x;ctx.fillStyle=inkPat(s,curCol(),0);ctx.beginPath();
  /* a chisel pools along its own edge: a slanted, spread-out dab of the nib's shape, not a circle */
  if(pen.tip==='chisel'){const k=Math.max(.6,r/Math.max(.1,R())),a=angle*Math.PI/180,w=pen.w*MM*(1+(k-1)*.35),t=pen.th*MM*(1+Math.max(0,k-.6)*1.6);
   ctx.save();ctx.translate(x,y);ctx.rotate(a);for(let i=0;i<4;i++){const ox=(Math.random()-.5)*w*.08,oy=(Math.random()-.5)*t*.25,ww=w*(.9+Math.random()*.1),tt=t*(.85+Math.random()*.15);if(ctx.roundRect)ctx.roundRect(ox-ww/2,oy-tt/2,ww,tt,tt*.45);else ctx.rect(ox-ww/2,oy-tt/2,ww,tt)}
@@ -6184,8 +6184,8 @@ function drawDrips(t){const s=cov.s;
 const say=flt,aim={x:0,y:0},cur={x:0,y:0};
 onMove=e=>{aim.x=e.clientX/innerWidth-.5;aim.y=e.clientY/innerHeight-.5};addEventListener('pointermove',onMove);
 onTilt=e=>{if(e.gamma==null)return;aim.x=Math.max(-.5,Math.min(.5,e.gamma/60));aim.y=Math.max(-.5,Math.min(.5,(e.beta-45)/60))};addEventListener('deviceorientation',onTilt);
-function floaty(t){if(reduce)return;cur.x+=(aim.x-cur.x)*.04;cur.y+=(aim.y-cur.y)*.04;const by=Math.sin(t*.7)*3.2+Math.sin(t*1.7)*.8,bx=Math.sin(t*.43)*1.8;
- say.style.transform=`perspective(900px) translate3d(${(bx+cur.x*7).toFixed(2)}px,${(by+cur.y*5).toFixed(2)}px,0) rotateX(${(-cur.y*5.5+Math.sin(t*.55)*1.1).toFixed(2)}deg) rotateY(${(cur.x*6.5+Math.sin(t*.37)*1.4).toFixed(2)}deg)`}
+function floaty(t){if(reduce)return;cur.x+=(aim.x-cur.x)*.04;cur.y+=(aim.y-cur.y)*.04;const by=Math.sin(t*.7)*7+Math.sin(t*1.7)*1.5,bx=Math.sin(t*.43)*4;
+ say.style.transform=`perspective(900px) translate3d(${(bx+cur.x*7).toFixed(2)}px,${(by+cur.y*5).toFixed(2)}px,0) rotateX(${(-cur.y*5.5+Math.sin(t*.55)*2.4).toFixed(2)}deg) rotateY(${(cur.x*6.5+Math.sin(t*.37)*3).toFixed(2)}deg)`}
 const t0=performance.now();
 function draw(now){if(it.hidden){stop();return}const t=(now-t0)/1000,dt=Math.min(.05,(now-(draw.p||now))/1000);draw.p=now;floaty(t);fx.setTransform(dpr,0,0,dpr,0,0);fx.clearRect(0,0,vw,vh);if(photo){drawLanterns(lanternLevel(t,dt));if(!reduce)drawMotes(t)}if(!reduce)requestAnimationFrame(draw)}
 async function start(){set=pick();set.img=bgUrl();try{photo=await load(set.img);readLight(photo)}catch(_){photo=null}layout();if(photo)makeDrips()}
