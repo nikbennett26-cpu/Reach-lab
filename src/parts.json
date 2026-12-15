@@ -28,6 +28,7 @@
  "js/19-frame-loop-lighting.js",
  "js/20-stairwell-light.js",
  "js/21-drip-beads.js",
+ "js/22a-dry-texture.js",
  "js/22-glass-3d-compose.js",
  "js/23-ui.js",
  "js/24-wet-spread.js",
