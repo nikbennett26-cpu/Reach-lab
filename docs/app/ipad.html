@@ -4578,10 +4578,14 @@ function wetEnv(w,now){if(!w||!w.active)return 0;const dur=Math.max(400,(w.until
 function glossFade(rate){if(!wgOn2||!GLW)return;const now=performance.now(),dt=(now-wgT2)/1000;if(dt<.016)return;wgT2=now;const r=rate||DRYALL,ddt=dt*r,tau=GLW.tau||((.9+(TAUS[pen.ink]||1.5)*.7)*(CURE[pen.ink]||1)),maxAge=tau*4.2;GLW.age=(GLW.age||0)+ddt;const t=clamp(GLW.age/maxAge,0,1);GLW.fade=Math.exp(-GLW.age/(tau*1.15))*(1-sm(clamp((t-.55)/.45,0,1)));const g=GLW.getContext('2d'),k=1-Math.exp(-ddt/(tau*1.4));if(k>.035){g.globalCompositeOperation='destination-out';g.globalAlpha=Math.min(.5,k);g.fillRect(0,0,GLW.width,GLW.height);g.globalAlpha=1;g.globalCompositeOperation='source-over'}if(GLW.fade<.008||GLW.age>=maxAge){g.clearRect(0,0,GLW.width,GLW.height);GLW.fade=0;wgOn2=false}}
 let LCOMB=null,LMASK=null,lAt=0,lTilt=[9,9],lForce=true;
 /* one combined light layer at half resolution: wall reflection + catch-lights, added in one draw */
+/* LIGHT ON THE PAINT, PER WALL: what lights the wall decides the shape of the shine on wet paint.
+   lamp (night alley): a small, hot spot; daylight: a broad soft sheen; fluorescent tubes (Underground): long thin streaks. */
+const LPROF={alley:{rx:.72,ry:.72,k:1.25},shop:{rx:.8,ry:.8,k:1.15},tmap:{rx:3.4,ry:.38,k:1.1},tube:{rx:3.4,ry:.38,k:1.1},unit:{rx:2.1,ry:2.4,k:.72},gbox:{rx:2.1,ry:2.4,k:.72},rbox:{rx:2.1,ry:2.4,k:.72},door:{rx:2.1,ry:2.4,k:.72},plastic:{rx:1.8,ry:2,k:.8},wplastic:{rx:1.8,ry:2,k:.8},stairs:{rx:1.6,ry:1.8,k:.8}},LP0={rx:1,ry:1,k:1};
+const lprof=()=>(cur&&LPROF[cur.id])||LP0;
 function paintOverheadGlare(ctx,cw,ch,maskCanvas,strength,sc){sc=sc||1;/* sc<1: work at reduced resolution (the glare is soft; far fewer pixels to read back and shade) */
  const tx=clamp((tilt&&tilt.x)||0,-1,1),ty=clamp((tilt&&tilt.y)||0,-1,1);
  const gx=Math.ceil(cw*sc)*(.50+tx*.82),gy=Math.ceil(ch*sc)*(.36+ty*.72);
- const rx=Math.ceil(cw*sc)*.15,ry=Math.ceil(ch*sc)*.11;
+ const LP=lprof();strength*=LP.k;const rx=Math.ceil(cw*sc)*.15*LP.rx,ry=Math.ceil(ch*sc)*.11*LP.ry;
  /* Full cw x ch height-field with tight 1.05px dome blur so thin 1-3px drips keep sharp 3D meniscus normals,
     accelerated by a coarse stride-4 bounding-box pass so blank wall pixels cost almost zero CPU */
  const nw=Math.max(16,Math.ceil(cw*sc)),nh=Math.max(16,Math.ceil(ch*sc));
