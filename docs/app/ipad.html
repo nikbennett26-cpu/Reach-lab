@@ -461,6 +461,10 @@ body.inkbar .tools #wipeT{order:5}body.inkbar .tools #sName,body.inkbar .tools #
 #intro #inFx{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;z-index:0}
 #intro .in{position:relative;z-index:2}
 #intro .flt{will-change:transform;transform-style:preserve-3d}#intro .flt .tg{transform:translateZ(9px)}#intro .flt .steps{transform:translateZ(6px)}#intro .flt #introGo{transform:translateZ(20px)}#intro .flt .cr{transform:translateZ(4px)}
+
+/* iPad tool row: the selected tool (Marker or Buff) and a running quick dry are lit in the accent colour, so it's clear what's on */
+body.inkbar .tools .tb[aria-pressed=true],body .tools .tb[aria-pressed=true]{color:#fff;background:var(--acc);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 0 0 1px rgba(255,61,31,.5)}
+body.inkbar .tools .tb[aria-pressed=true] .ico,body .tools .tb[aria-pressed=true] .ico{fill:none;stroke:#fff}
 </style>
 </head>
 <body>
@@ -6245,7 +6249,7 @@ $('#coachOk').addEventListener('click',()=>{coach.hidden=true;try{localStorage.s
  if(img.complete&&img.naturalWidth)go();else img.addEventListener('load',go,{once:true});
 }catch(_){}})();
 /* iPad one-bar layout: Dry and Info join the button row (copies that press the real buttons, which stay in the ink bar for phones) */
-(()=>{const tl=document.querySelector('.tools');if(!tl)return;for(const [id,cls,lbl] of [['dryBtn','dry','Dry'],['infoBtn','info','Info']]){const o=document.getElementById(id);if(!o)continue;const b=document.createElement('button');b.className='tb dup '+cls;b.type='button';b.setAttribute('aria-label',o.getAttribute('aria-label')||lbl);b.innerHTML=(o.querySelector('svg')?o.querySelector('svg').outerHTML:'')+lbl;b.addEventListener('click',e=>{e.stopPropagation();o.click()});tl.appendChild(b)}})();
+(()=>{const tl=document.querySelector('.tools');if(!tl)return;for(const [id,cls,lbl] of [['dryBtn','dry','Dry'],['infoBtn','info','Info']]){const o=document.getElementById(id);if(!o)continue;const b=document.createElement('button');b.className='tb dup '+cls;b.type='button';b.setAttribute('aria-label',o.getAttribute('aria-label')||lbl);b.innerHTML=(o.querySelector('svg')?o.querySelector('svg').outerHTML:'')+lbl;b.addEventListener('click',e=>{e.stopPropagation();o.click()});if(id==='dryBtn'){/* the copy lights up while quick dry runs, like the original */const sync=()=>b.setAttribute('aria-pressed',o.getAttribute('aria-pressed')==='true'||o.classList.contains('on')?'true':'false');sync();new MutationObserver(sync).observe(o,{attributes:true,attributeFilter:['aria-pressed','class']})}tl.appendChild(b)}})();
 /* ---------- "Get the app" pop-up: install / Add to Home Screen / download ---------- */
 const PUBLIC_URL='https://handstylestudio.com/app/';/* a fresh stamp on every link so a phone browser never reopens an old saved copy */const liveURL=()=>PUBLIC_URL+'?v='+Date.now().toString(36);
 const onWeb=/githack\.com$|github\.io$|(^|\.)handstylestudio\.com$/.test(location.hostname);
@@ -6829,7 +6833,7 @@ function readLight(im){LW=160;LH=Math.round(160*set.H/set.W);const c=document.cr
 function lightAt(sx,sy){if(!lum)return[0,0,0,0];const px=Math.max(0,Math.min(LW-1,((sx-cov.ox)/cov.s)/set.W*LW|0)),py=Math.max(0,Math.min(LH-1,((sy-cov.oy)/cov.s)/set.H*LH|0)),i=(py*LW+px)*4,r=lum[i],g=lum[i+1],b=lum[i+2];return[r,g,b,(r*.3+g*.59+b*.11)/255]}
 
 /* the red lantern's bulb is failing: a soft glow that breathes, and every few seconds it stutters - dimming the lantern and its reflection in the puddle */
-let lv=1,lf=[],lnext=2.5;
+let lv=1,lf=[],lnext=.9;
 function lanternLevel(t,dt){if(reduce)return 1;if(!lf.length&&t>lnext){const k=Math.random();lf=k<.55?[[.05,.3],[.06,1],[.05,.4],[.12,1]]:k<.85?[[.04,.25],[.04,.9],[.05,.15],[.07,.85],[.04,.2],[.2,1]]:[[.5,.35],[.07,.8],[.05,.3],[.35,1]];lf.T=0;lnext=t+3+Math.random()*6}
  let tg=1;if(lf.length){lf.T+=dt;let a=0;for(const [d,l] of lf){a+=d;if(lf.T<a){tg=l;break}}if(lf.T>=a)lf.length=0}
  lv+=(tg-lv)*(tg<lv?.6:.35);return lv*(.94+.04*Math.sin(t*9.1)+.02*Math.sin(t*31))}
@@ -6848,6 +6852,7 @@ function drawGlows(t){if(!set.glows)return;const P=reduce?.6:.5+.5*Math.sin(t*1.
 let ST=[],stSpr=null;
 function steamSprite(){const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,225,205,.55)');g.addColorStop(.5,'rgba(255,215,190,.2)');g.addColorStop(1,'rgba(255,210,185,0)');x.fillStyle=g;x.fillRect(0,0,64,64);return c}
 function drawSteam(t,dt){const S=set.steam;if(!S||reduce)return;if(!stSpr)stSpr=steamSprite();const s=cov.s;
+ if(!ST.warm){ST.warm=1;/* already steaming when the page opens: start with puffs part-way through their rise */for(let i=0;i<18;i++){const max=4+Math.random()*3,life=Math.random()*max,k=life/max,vx=S[2]*(18+Math.random()*14),vy=-(24+Math.random()*18);ST.push({x:S[0]+(Math.random()-.5)*60+vx*life,y:S[1]+(Math.random()-.5)*20+vy*life*(1-k*.25),a:0,r:22+Math.random()*18+life*14,vx,vy,ph:Math.random()*6,life,max})}}
  if(ST.length<26&&Math.random()<dt*7)ST.push({x:S[0]+(Math.random()-.5)*60,y:S[1]+(Math.random()-.5)*20,a:0,r:22+Math.random()*18,vx:S[2]*(18+Math.random()*14),vy:-(24+Math.random()*18),ph:Math.random()*6,life:0,max:4+Math.random()*3});
  fx.save();fx.globalCompositeOperation='screen';
  for(let i=ST.length-1;i>=0;i--){const p=ST[i];p.life+=dt;if(p.life>p.max){ST.splice(i,1);continue}const k=p.life/p.max;p.x+=(p.vx+Math.sin(t*.8+p.ph)*8)*dt;p.y+=p.vy*dt*(1-k*.5);p.r+=dt*14;
@@ -6860,10 +6865,10 @@ function drawPuddles(t){if(!set.puddles||!photo||reduce)return;const q=photo.wid
  fx.restore()}
 /* DRIP: every 8-10 s a bead swells on the air-con unit's edge (the awning's on the wide photo), lets go, falls with a short blur,
    and lands in the puddle: a tiny splash, rings that spread and fade, and the reflection in the water wobbles where it hit */
-let DR={next:2.5,ph:0,k:0,v:0,hit:-1,sp:[]};
+let DR={next:.5,ph:0,k:0,v:0,hit:-1,sp:[],first:1}/* the first drop forms straight away, so something happens before Start is tapped */;
 function drawDrop(t,dt){const D=set.drop;if(!D||reduce)return;const s=cov.s,u=Math.max(1,s*2.2);fx.save();
  if(DR.ph===0&&t>DR.next){DR.ph=1;DR.k=0}
- if(DR.ph===1){DR.k+=dt/1.8;const r=u*(.6+1.5*DR.k),X=toX(D[0]),Y=toY(D[1])+r*.9;fx.fillStyle='rgba(170,190,200,.55)';fx.beginPath();fx.ellipse(X,Y,r*.8,r,0,0,7);fx.fill();fx.fillStyle='rgba(255,250,235,.8)';fx.beginPath();fx.arc(X-r*.25,Y-r*.3,Math.max(.6,r*.28),0,7);fx.fill();if(DR.k>=1){DR.ph=2;DR.k=0;DR.v=0}}
+ if(DR.ph===1){DR.k+=dt/(DR.first?1:1.8);const r=u*(.6+1.5*DR.k),X=toX(D[0]),Y=toY(D[1])+r*.9;fx.fillStyle='rgba(170,190,200,.55)';fx.beginPath();fx.ellipse(X,Y,r*.8,r,0,0,7);fx.fill();fx.fillStyle='rgba(255,250,235,.8)';fx.beginPath();fx.arc(X-r*.25,Y-r*.3,Math.max(.6,r*.28),0,7);fx.fill();if(DR.k>=1){DR.ph=2;DR.k=0;DR.v=0;DR.first=0}}
  if(DR.ph===2){DR.v+=dt*2.2;DR.k+=DR.v*dt;const k=Math.min(1,DR.k),X=toX(D[0]+(D[2]-D[0])*k),Y=toY(D[1]+(D[3]-D[1])*k),L=Math.min(26*u,u*(3+DR.v*16));
   const g=fx.createLinearGradient(X,Y-L,X,Y);g.addColorStop(0,'rgba(220,230,240,0)');g.addColorStop(1,'rgba(235,240,245,.75)');fx.strokeStyle=g;fx.lineWidth=Math.max(1,u*1.3);fx.lineCap='round';fx.beginPath();fx.moveTo(X,Y-L);fx.lineTo(X,Y);fx.stroke();
   fx.fillStyle='rgba(255,252,240,.9)';fx.beginPath();fx.arc(X,Y,Math.max(.8,u*.9),0,7);fx.fill();
@@ -6876,7 +6881,7 @@ function drawDrop(t,dt){const D=set.drop;if(!D||reduce)return;const s=cov.s,u=Ma
   if(e>2){DR.ph=0;DR.next=t+8+Math.random()*2}}
  fx.restore()}
 /* HEADLIGHTS: every 20 s or so a car passes the end of the alley and a soft wash of light sweeps across it */
-let HL={next:6,k:-1,dir:1};
+let HL={next:2,k:-1,dir:1};
 function drawSweep(t,dt){const W=set.sweep;if(!W||reduce)return;if(HL.k<0&&t>HL.next){HL.k=0;HL.dir=Math.random()<.5?1:-1}if(HL.k<0)return;HL.k+=dt/2.2;if(HL.k>=1){HL.k=-1;HL.next=t+16+Math.random()*8;return}
  const k=HL.k,u=HL.dir>0?k:1-k,cx=W[0]+(W[1]-W[0])*u,cy=W[2]+W[3]*.55,a=Math.sin(k*Math.PI)**1.5,X=toX(cx),Y=toY(cy),R=W[3]*1.1*cov.s;
  fx.save();fx.globalCompositeOperation='lighter';fx.translate(X,Y);fx.scale(1.6,.75);const g=fx.createRadialGradient(0,0,0,0,0,R);g.addColorStop(0,`rgba(255,240,215,${.2*a})`);g.addColorStop(.5,`rgba(255,230,200,${.07*a})`);g.addColorStop(1,'rgba(255,225,190,0)');fx.fillStyle=g;fx.beginPath();fx.arc(0,0,R,0,7);fx.fill();fx.restore()}
