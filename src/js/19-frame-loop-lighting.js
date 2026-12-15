@@ -249,6 +249,7 @@ function paintGlareCPU(ctx,cw,ch,maskCanvas,strength,sc){sc=sc||1;/* sc<1: work 
  ctx.drawImage(maskCanvas,0,0,maskCanvas.width,maskCanvas.height,0,0,cw,ch);
  ctx.globalCompositeOperation='source-over';
 }
+let lUpAt=0;addEventListener('pointerup',()=>{lUpAt=performance.now()},true);
 function lightLayers(){const P=dpr,sc=.5,cw=Math.ceil(W*P*sc),ch=Math.ceil(H*P*sc);if(!LCOMB||LCOMB.width!==cw||LCOMB.height!==ch){LCOMB=document.createElement('canvas');LCOMB.width=cw;LCOMB.height=ch;LMASK=document.createElement('canvas');LMASK.width=cw;LMASK.height=ch}
  const x=LCOMB.getContext('2d'),m=LMASK.getContext('2d'),nowL=performance.now(),gFade=(wgOn2&&GLW)?(GLW.fade??1):0;if(down&&lightLayers._t)return;/* never while writing: the read-back stalls the GPU and the line lags - the shine catches up the moment the pen lifts *//* wet shine: 30 updates a second is plenty for a soft glare that follows the tilt */if(!down&&nowL-(lightLayers._t||0)<66)return;/* mid-stroke: reuse the last glare (pixel read-backs stall the GPU) */lightLayers._t=nowL;
  m.setTransform(1,0,0,1,0,0);m.globalCompositeOperation='copy';m.clearRect(0,0,cw,ch);m.globalCompositeOperation='source-over';
@@ -268,5 +269,5 @@ function lightLayers(){const P=dpr,sc=.5,cw=Math.ceil(W*P*sc),ch=Math.ceil(H*P*s
  x.globalCompositeOperation='source-over'}
 function drawLight(x){if(!W||!lightOn)return;const k=W+'x'+H;if(litKey!==k){litKey=k;freeC(ENV);freeC(ENVB);freeC(LIT);ENV=ENVB=LIT=null;lForce=true;slForce=true}if(!ENV)buildEnv();if(!LIT)buildLit();
  const now=performance.now(),tv=[tilt.x||0,tilt.y||0],moved=Math.abs(tv[0]-lTilt[0])+Math.abs(tv[1]-lTilt[1])>.01,busy=wgOn2||Object.values(WET).some(w=>w.active);
- /* never rebuild mid-stroke (keeps drawing smooth); while ink dries, refresh smoothly so wet sheen melts away */const lInt=((moved||busy)?(LOWGPU?50:33):(LOWGPU?220:140))*[1,1.8,3,3][QA.lvl];if(!down&&(lForce||(now-lAt>lInt&&(moved||busy)))){lightLayers();lAt=now;lTilt=tv;lForce=false}
+ /* never rebuild mid-stroke (keeps drawing smooth); while ink dries, refresh smoothly so wet sheen melts away */const lInt=(moved?(LOWGPU?50:33):busy?(LOWGPU?220:150)/* drying sheen fades over seconds: a few refreshes a second is plenty (at 30 a second this rebuild filled every frame between strokes) */:(LOWGPU?220:140))*[1,1.8,3,3][QA.lvl];if(!down&&now-lUpAt>350&&(lForce||(now-lAt>lInt&&(moved||busy)/* leave the moment after a stroke free, when the next one usually starts */))){lightLayers();lAt=now;lTilt=tv;lForce=false}
  const P=dpr;x.save();x.imageSmoothingEnabled=true;x.globalCompositeOperation='screen';x.drawImage(LCOMB,0,0,W*P,H*P);x.restore()}
