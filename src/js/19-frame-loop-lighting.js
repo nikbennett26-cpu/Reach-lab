@@ -160,10 +160,14 @@ function glGlareInit(){if(GLG.ok!==null)return GLG.ok;try{if(window.__noGLG)thro
  const tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);
  for(const k of ['m','px','sz','H','G','invR','st'])GLG.u[k]=gl.getUniformLocation(pr,k);gl.uniform1i(GLG.u.m,0);
  c.addEventListener('webglcontextlost',e=>{e.preventDefault();GLG.ok=false});Object.assign(GLG,{c,gl,pr,tex,ok:true})}catch(e){GLG.ok=false}return GLG.ok}
-function glGlare(cw,ch,maskCanvas,strength){if(!glGlareInit())return null;try{const {gl,c,u}=GLG;if(c.width!==cw||c.height!==ch){c.width=cw;c.height=ch}gl.viewport(0,0,cw,ch);
+/* LIGHT ON THE PAINT, PER WALL: what lights the wall decides the shape of the shine on wet paint.
+   lamp (night alley): a small, hot spot; daylight: a broad soft sheen; fluorescent tubes (Underground): long thin streaks. */
+const LPROF={alley:{rx:.72,ry:.72,k:1.25},shop:{rx:.8,ry:.8,k:1.15},tmap:{rx:3.4,ry:.38,k:1.1},tube:{rx:3.4,ry:.38,k:1.1},unit:{rx:2.1,ry:2.4,k:.72},gbox:{rx:2.1,ry:2.4,k:.72},rbox:{rx:2.1,ry:2.4,k:.72},door:{rx:2.1,ry:2.4,k:.72},plastic:{rx:1.8,ry:2,k:.8},wplastic:{rx:1.8,ry:2,k:.8},stairs:{rx:1.6,ry:1.8,k:.8}},LP0={rx:1,ry:1,k:1};
+const lprof=()=>(cur&&LPROF[cur.id])||LP0;
+function glGlare(cw,ch,maskCanvas,strength){if(!glGlareInit())return null;const LP=lprof();strength*=LP.k;try{const {gl,c,u}=GLG;if(c.width!==cw||c.height!==ch){c.width=cw;c.height=ch}gl.viewport(0,0,cw,ch);
  gl.bindTexture(gl.TEXTURE_2D,GLG.tex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,maskCanvas);
  const tx=clamp((tilt&&tilt.x)||0,-1,1),ty=clamp((tilt&&tilt.y)||0,-1,1);let lx=-tx*1.35+.12,ly=-ty*1.35-1.05,lz=.62;const lL=Math.hypot(lx,ly,lz)||1;lx/=lL;ly/=lL;lz/=lL;let hx=lx,hy=ly,hz=lz+1;const hL=Math.hypot(hx,hy,hz)||1;
- gl.uniform2f(u.px,1/maskCanvas.width,1/maskCanvas.height);gl.uniform2f(u.sz,cw,ch);gl.uniform3f(u.H,hx/hL,hy/hL,hz/hL);gl.uniform2f(u.G,cw*(.5+tx*.82),ch*(.36+ty*.72));gl.uniform2f(u.invR,1/Math.max(1,cw*.15*1.1),1/Math.max(1,ch*.11*1.1));gl.uniform1f(u.st,strength);
+ gl.uniform2f(u.px,1/maskCanvas.width,1/maskCanvas.height);gl.uniform2f(u.sz,cw,ch);gl.uniform3f(u.H,hx/hL,hy/hL,hz/hL);gl.uniform2f(u.G,cw*(.5+tx*.82),ch*(.36+ty*.72));gl.uniform2f(u.invR,1/Math.max(1,cw*.15*1.1*LP.rx),1/Math.max(1,ch*.11*1.1*LP.ry));gl.uniform1f(u.st,strength);
  gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);return c}catch(e){GLG.ok=false;return null}}
 /* The glare can be drawn by the graphics chip (WebGL) or by the processor. Which is quicker depends on the phone (a phone with no
    real graphics chip runs WebGL in software, where it's the slower of the two), so the app times both on this device and keeps
@@ -177,7 +181,7 @@ function paintOverheadGlare(ctx,cw,ch,maskCanvas,strength,sc){const canGL=(!sc||
 function paintGlareCPU(ctx,cw,ch,maskCanvas,strength,sc){sc=sc||1;/* sc<1: work at reduced resolution (the glare is soft; far fewer pixels to read back and shade) */
  const tx=clamp((tilt&&tilt.x)||0,-1,1),ty=clamp((tilt&&tilt.y)||0,-1,1);
  const gx=Math.ceil(cw*sc)*(.50+tx*.82),gy=Math.ceil(ch*sc)*(.36+ty*.72);
- const rx=Math.ceil(cw*sc)*.15,ry=Math.ceil(ch*sc)*.11;
+ const LP=lprof();strength*=LP.k;const rx=Math.ceil(cw*sc)*.15*LP.rx,ry=Math.ceil(ch*sc)*.11*LP.ry;
  /* Full cw x ch height-field with tight 1.05px dome blur so thin 1-3px drips keep sharp 3D meniscus normals,
     accelerated by a coarse stride-4 bounding-box pass so blank wall pixels cost almost zero CPU */
  const nw=Math.max(16,Math.ceil(cw*sc)),nh=Math.max(16,Math.ceil(ch*sc));
