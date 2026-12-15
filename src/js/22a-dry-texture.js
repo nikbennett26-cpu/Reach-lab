@@ -21,9 +21,9 @@ function dtxBuild(){const W2=Math.max(1,baked.c.width>>1),H2=Math.max(1,baked.c.
  /* how much relief each wall has under paint: glass, perspex and glazed tile are smooth (their print and reflections are not relief) */const TK=DTXK[cur&&cur.id]??.6;if(TK<=0){DTX.ok=false;return}const rough=TK>=.9?clamp(((cur&&cur.rough)||0)*4+((cur&&cur.absorb)||0)*1.5):0,sc=W2/W;
  for(let y=1;y<H2-1;y++){const gy=Math.min(GH_-1,Math.floor(y/sc/C));for(let x=1;x<W2-1;x++){const i=y*W2+x,j=i*4,df=Math.abs(P[j]-G[j])+Math.abs(P[j+1]-G[j+1])+Math.abs(P[j+2]-G[j+2]);if(df<18)continue;
   const gx=Math.min(GW-1,Math.floor(x/sc/C)),g=gate[inkG[gy*GW+gx]]??1,m=Math.min(1,(df-18)/60)*g;if(m<=0)continue;
-  const r=Rl[i],v=128+Math.max(-110,Math.min(110,r*2.2));o[j]=o[j+1]=o[j+2]=v;o[j+3]=m*215;
+  const r=Rl[i],v=128+Math.max(-80,Math.min(80,r*1.2*TK));o[j]=o[j+1]=o[j+2]=v;o[j+3]=m*170;/* about half (7.99.378): it came through too much */
   /* pits deep enough that the nib skipped them stay bare wall */
-  if(rough>0&&r<-9){const a=Math.min(1,(-r-9)/18)*rough*m*.8;q[j]=G[j];q[j+1]=G[j+1];q[j+2]=G[j+2];q[j+3]=a*255}}}
+  if(rough>0&&r<-9){const a=Math.min(1,(-r-12)/20)*rough*m*.4;q[j]=G[j];q[j+1]=G[j+1];q[j+2]=G[j+2];q[j+3]=a*255}}}
  cx.putImageData(O,0,0);px.putImageData(Q,0,0);DTX.ok=true}
 function dtxTick(){if(down||!baked.c.width)return;const now=performance.now();if(DTX.dirty&&now-DTX.upT>2200){DTX.dirty=false;try{dtxBuild();dirty=true}catch(_){DTX.ok=false}}}
 function drawDryTex(x,w,h){if(!DTX.ok||!DTX.c.width)return;x.save();x.imageSmoothingEnabled=true;x.globalAlpha=1;x.globalCompositeOperation='source-over';x.drawImage(DTX.p,0,0,w,h);x.globalCompositeOperation='soft-light';x.drawImage(DTX.c,0,0,w,h);x.restore()}
