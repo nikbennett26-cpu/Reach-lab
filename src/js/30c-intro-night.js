@@ -73,6 +73,16 @@ function drawSign(t){const G=set.sign;if(!G||reduce)return;const x0=toX(G[0]),y0
  if(Math.random()<.004)sgB=.12+Math.random()*.1;sgB*=.9;const v=.05+.025*Math.sin(t*7.3)+.015*Math.sin(t*23.1)+.02*Math.sin(t*1.1)-sgB;
  fx.save();if(v>0){fx.globalCompositeOperation='lighter';fx.fillStyle=`rgba(200,255,215,${v})`;fx.fillRect(x0,y0,w,h);const R=Math.max(w,h)*.75,g=fx.createRadialGradient(x0+w/2,y0+h/2,0,x0+w/2,y0+h/2,R);g.addColorStop(0,`rgba(160,255,190,${v*.5})`);g.addColorStop(1,'rgba(160,255,190,0)');fx.fillStyle=g;fx.fillRect(x0+w/2-R,y0+h/2-R,R*2,R*2)}
  else{fx.fillStyle=`rgba(0,10,4,${-v*1.6})`;fx.fillRect(x0,y0,w,h)}fx.restore()}
+/* MOTHS round the shop's wall lamp: two small dark flutters that circle it, dart in, bump the glass and wheel off again - lit warm when they cross the light */
+const MO=[{a:0,r:1,ph:0,sp:2.4,bump:0},{a:3,r:1.6,ph:2.1,sp:-1.9,bump:0}];
+function drawMoths(t,dt){const G=set.glows&&set.glows[0];if(!G||reduce)return;const s=cov.s,L=Math.max(G[2],G[3],16/s);fx.save();
+ for(const m of MO){m.a+=dt*m.sp*(1+.6*Math.sin(t*1.7+m.ph));if(Math.random()<dt*.35){m.bump=1}m.bump=Math.max(0,m.bump-dt*1.6);
+  const rr=L*(1.6+1.1*Math.sin(t*.9+m.ph)+.6*Math.sin(t*3.1+m.ph*2))*(1-.7*Math.sin(m.bump*Math.PI))*m.r,x=G[0]+Math.cos(m.a)*rr*1.1+Math.sin(t*7+m.ph)*3,y=G[1]+Math.sin(m.a)*rr*.75+Math.sin(t*5.3+m.ph)*4,
+   X=toX(x),Y=toY(y),z=Math.max(2,2.4*s*2.2),near=Math.max(0,1-Math.hypot(x-G[0],y-G[1])/(L*3)),fl=Math.abs(Math.sin(t*38+m.ph*5));
+  fx.fillStyle=`rgba(${30+190*near|0},${24+150*near|0},${18+100*near|0},${.75})`;
+  fx.beginPath();fx.ellipse(X-z*.9,Y,z*(.5+.9*fl),z*.55,-.5,0,7);fx.ellipse(X+z*.9,Y,z*(.5+.9*fl),z*.55,.5,0,7);fx.fill();
+  fx.beginPath();fx.ellipse(X,Y,z*.45,z*.8,0,0,7);fx.fill()}
+ fx.restore()}
 /* dust */
 let M=[];
 function makeMotes(){const n=Math.round(Math.min(260,vw*vh/4200));M=Array.from({length:n},()=>({x:Math.random()*vw,y:Math.random()*vh,r:.45+Math.random()**3*1.1,vx:(Math.random()-.5)*.12,vy:.02+Math.random()*.08,ph:Math.random()*6.3,f:.4+Math.random()*.9}))}
@@ -103,7 +113,7 @@ onTilt=e=>{if(e.gamma==null)return;aim.x=Math.max(-.5,Math.min(.5,e.gamma/60));a
 function floaty(t){if(reduce)return;cur.x+=(aim.x-cur.x)*.04;cur.y+=(aim.y-cur.y)*.04;const by=Math.sin(t*.7)*7+Math.sin(t*1.7)*1.5,bx=Math.sin(t*.43)*4;
  say.style.transform=`perspective(900px) translate3d(${(bx+cur.x*7).toFixed(2)}px,${(by+cur.y*5).toFixed(2)}px,0) rotateX(${(-cur.y*5.5+Math.sin(t*.55)*2.4).toFixed(2)}deg) rotateY(${(cur.x*6.5+Math.sin(t*.37)*3).toFixed(2)}deg)`}
 const t0=performance.now();
-function draw(now){if(it.hidden){stop();return}const t=(now-t0)/1000,dt=Math.min(.05,(now-(draw.p||now))/1000);draw.p=now;floaty(t);fx.setTransform(dpr,0,0,dpr,0,0);fx.clearRect(0,0,vw,vh);if(photo){drawPuddles(t);drawSweep(t,dt);drawSign(t);drawLanterns(lanternLevel(t,dt));drawGlows(t);drawSteam(t,dt);drawDrop(t,dt);if(!reduce)drawMotes(t)}if(!reduce)requestAnimationFrame(draw)}
+function draw(now){if(it.hidden){stop();return}const t=(now-t0)/1000,dt=Math.min(.05,(now-(draw.p||now))/1000);draw.p=now;floaty(t);fx.setTransform(dpr,0,0,dpr,0,0);fx.clearRect(0,0,vw,vh);if(photo){drawPuddles(t);drawSweep(t,dt);drawSign(t);drawLanterns(lanternLevel(t,dt));drawGlows(t);drawMoths(t,dt);drawSteam(t,dt);drawDrop(t,dt);if(!reduce)drawMotes(t)}if(!reduce)requestAnimationFrame(draw)}
 async function start(){set=pick();set.img=bgUrl();try{photo=await load(set.img);readLight(photo)}catch(_){photo=null}layout();if(photo)makeDrips()}
 let rs=0;onResize=()=>{clearTimeout(rs);rs=setTimeout(()=>{if(it.hidden)return;if(pick()!==set)start();else layout()},150)};addEventListener('resize',onResize);
 start().then(()=>requestAnimationFrame(draw));
