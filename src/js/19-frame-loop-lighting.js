@@ -259,7 +259,11 @@ function lightLayers(){const P=dpr,sc=.5,cw=Math.ceil(W*P*sc),ch=Math.ceil(H*P*s
  if(gFade>.005){m.globalAlpha=gFade;m.drawImage(GLW,0,0,GLW.width,GLW.height,0,0,cw,ch);maxS=Math.max(maxS,gFade)}
  for(const k in WET){const wk=WET[k];if(k==='etch')continue;if(wk.active){const env=wetEnv(wk,nowL);if(env>.005){m.globalAlpha=.85*env;m.drawImage(wk.c,0,0,wk.c.width,wk.c.height,0,0,cw,ch);maxS=Math.max(maxS,env)}}}
  m.globalAlpha=1;try{m.filter='none'}catch(_){}
- if(maxS>.005){paintOverheadGlare(x,cw,ch,LMASK,Math.min(1,.95*maxS))}
+ if(maxS>.005){paintOverheadGlare(x,cw,ch,LMASK,Math.min(1,.95*maxS));
+  /* keep the shine ON the paint: the glare is worked out on softened, half-size paint, which spread a faint glow a few px past
+     every thin drip once the daylight sheen got broad. Trim it to the paint pulled in by one pixel. */
+  const sh=lightLayers._s||(lightLayers._s=document.createElement('canvas'));if(sh.width!==cw||sh.height!==ch){sh.width=cw;sh.height=ch}const sx=sh.getContext('2d');sx.setTransform(1,0,0,1,0,0);sx.filter='none';sx.globalCompositeOperation='copy';sx.drawImage(LMASK,0,0);sx.globalCompositeOperation='destination-in';for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]])sx.drawImage(LMASK,dx,dy);
+  x.save();x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='destination-in';x.drawImage(sh,0,0);x.restore()}
  else{x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,cw,ch)}
  x.globalCompositeOperation='source-over'}
 function drawLight(x){if(!W||!lightOn)return;const k=W+'x'+H;if(litKey!==k){litKey=k;freeC(ENV);freeC(ENVB);freeC(LIT);ENV=ENVB=LIT=null;lForce=true;slForce=true}if(!ENV)buildEnv();if(!LIT)buildLit();
