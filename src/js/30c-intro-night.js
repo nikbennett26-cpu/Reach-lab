@@ -10,8 +10,8 @@ let stopped=false,onMove=null,onTilt=null,onResize=null;function stop(){if(stopp
 
 /* the photo stays exactly as shot: on top of it only three things move - fresh drips run from the tag, dust drifts in the alley's own light, and the words float */
 const SETS={
- w:{img:'',W:2576,H:1449,pos:[0,.5],lanterns:[[2469,742,66,80,1],[1345,740,44,60,.75],[2459,1422,34,16,.6,1]],glows:[[1757,712,22,26,1],[1620,712,18,22,.55,1]],steam:[2440,930,-.25],puddles:[[1971,1168,300,34],[1600,1398,200,51],[2371,1398,143,48]],drop:[1290,88,1330,1300],sweep:[2080,2440,800,190],sign:[1814,71,1976,512],drips:[]},
- p:{img:'',W:1449,H:2576,pos:[0,.5],lanterns:[[1421,1288,32,60,1],[716,1290,28,50,.8],[1427,1981,20,14,.6,1]],glows:[[957,1255,14,22,1],[870,1257,12,22,.55,1]],steam:[1185,1480,-.45],puddles:[[825,1972,200,74],[750,2222,412,106]],drop:[770,585,832,2003],sweep:[1040,1460,1250,200],sign:[1000,567,1107,1043],drips:[]}
+ w:{img:'',W:2576,H:1449,pos:[0,.5],lanterns:[[2469,742,66,80,1],[1345,740,44,60,.75],[2459,1422,34,16,.6,1]],glows:[[1757,712,22,26,1],[1620,712,18,22,.55,1]],steam:[2440,930,-.25],puddles:[[1971,1168,300,34],[1600,1398,200,51],[2371,1398,143,48]],drop:[1720,592,1722,1424],sweep:[2080,2440,800,190],sign:[1814,71,1976,512],drips:[]},
+ p:{img:'',W:1449,H:2576,pos:[0,.5],lanterns:[[1421,1288,32,60,1],[716,1290,28,50,.8],[1427,1981,20,14,.6,1]],glows:[[957,1255,14,22,1],[870,1257,12,22,.55,1]],steam:[1185,1480,-.45],puddles:[[825,1972,200,74],[750,2222,412,106]],drop:[770,585,880,2008],sweep:[1040,1460,1250,200],sign:[1000,567,1107,1043],drips:[]}
 };
 const tall=matchMedia('(orientation:portrait)'),reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const fc=mkEl('canvas','inFx'),fx=fc.getContext('2d');let set=null,vw=0,vh=0,dpr=1,cov={s:1,ox:0,oy:0},lum=null,LW=0,LH=0,photo=null;
@@ -50,18 +50,26 @@ function drawSteam(t,dt){const S=set.steam;if(!S||reduce)return;if(!stSpr)stSpr=
  fx.restore()}
 /* PUDDLES: the lights reflected in them wobble very slightly, as if the water is never quite still */
 function drawPuddles(t){if(!set.puddles||!photo||reduce)return;const q=photo.width/set.W,s=cov.s;fx.save();
- for(const [x,y,w,h] of set.puddles){const step=2;for(let yy=0;yy<h;yy+=step){const off=Math.sin(yy*.55+t*2.3)*1.1+Math.sin(yy*.21-t*1.3)*.7,e=Math.min(1,yy/6,(h-yy)/6);if(e<=0)continue;fx.globalAlpha=e;
+ for(const [x,y,w,h] of set.puddles){const step=2;for(let yy=0;yy<h;yy+=step){let off=Math.sin(yy*.55+t*2.3)*1.1+Math.sin(yy*.21-t*1.3)*.7,e=Math.min(1,yy/6,(h-yy)/6);if(DR.ph===3&&set.drop){const e=t-DR.hit,dY=Math.abs(y+yy-set.drop[3]);if(e<2.2&&set.drop[2]>=x&&set.drop[2]<=x+w&&dY<26){off+=Math.sin(dY*.9-e*14)*3.2*(1-e/2.2)**2*(1-dY/26)}}if(e<=0)continue;fx.globalAlpha=e;
    fx.drawImage(photo,x*q,(y+yy)*q,w*q,step*q,toX(x+off),toY(y+yy),w*s,step*s+.6)}}
  fx.restore()}
-/* AIR-CON DRIP: every 8-10 s one drop falls from the unit and lands with a single small ring */
-let DR={next:3,y:-1,ring:-1};
-function drawDrop(t,dt){const D=set.drop;if(!D||reduce)return;const s=cov.s;
- if(DR.y<0&&DR.ring<0&&t>DR.next){DR.y=0;DR.v=0}
- if(DR.y>=0){DR.v+=dt*2.6;DR.y+=DR.v*dt;const k=Math.min(1,DR.y),X=toX(D[0]+(D[2]-D[0])*k),Y=toY(D[1]+(D[3]-D[1])*k),L=Math.min(14,4+DR.v*9);
-  fx.save();fx.strokeStyle='rgba(215,230,240,.6)';fx.lineWidth=Math.max(1,1.6*s*2);fx.lineCap='round';fx.beginPath();fx.moveTo(X,Y-L);fx.lineTo(X,Y);fx.stroke();fx.restore();
-  if(DR.y>=1){DR.y=-1;DR.ring=0}}
- if(DR.ring>=0){DR.ring+=dt/1.1;const k=DR.ring,X=toX(D[2]),Y=toY(D[3]),R=(4+k*30)*s*2;fx.save();fx.strokeStyle=`rgba(225,235,240,${.45*(1-k)})`;fx.lineWidth=1;fx.beginPath();fx.ellipse(X,Y,R,R*.28,0,0,7);fx.stroke();
-  if(k<.25){fx.fillStyle=`rgba(230,240,245,${.5*(1-k*4)})`;fx.beginPath();fx.arc(X,Y-k*14*s*2,1.3,0,7);fx.fill()}fx.restore();if(k>=1){DR.ring=-1;DR.next=t+8+Math.random()*2}}}
+/* DRIP: every 8-10 s a bead swells on the air-con unit's edge (the awning's on the wide photo), lets go, falls with a short blur,
+   and lands in the puddle: a tiny splash, rings that spread and fade, and the reflection in the water wobbles where it hit */
+let DR={next:2.5,ph:0,k:0,v:0,hit:-1,sp:[]};
+function drawDrop(t,dt){const D=set.drop;if(!D||reduce)return;const s=cov.s,u=Math.max(1,s*2.2);fx.save();
+ if(DR.ph===0&&t>DR.next){DR.ph=1;DR.k=0}
+ if(DR.ph===1){DR.k+=dt/1.8;const r=u*(.6+1.5*DR.k),X=toX(D[0]),Y=toY(D[1])+r*.9;fx.fillStyle='rgba(170,190,200,.55)';fx.beginPath();fx.ellipse(X,Y,r*.8,r,0,0,7);fx.fill();fx.fillStyle='rgba(255,250,235,.8)';fx.beginPath();fx.arc(X-r*.25,Y-r*.3,Math.max(.6,r*.28),0,7);fx.fill();if(DR.k>=1){DR.ph=2;DR.k=0;DR.v=0}}
+ if(DR.ph===2){DR.v+=dt*2.2;DR.k+=DR.v*dt;const k=Math.min(1,DR.k),X=toX(D[0]+(D[2]-D[0])*k),Y=toY(D[1]+(D[3]-D[1])*k),L=Math.min(26*u,u*(3+DR.v*16));
+  const g=fx.createLinearGradient(X,Y-L,X,Y);g.addColorStop(0,'rgba(220,230,240,0)');g.addColorStop(1,'rgba(235,240,245,.75)');fx.strokeStyle=g;fx.lineWidth=Math.max(1,u*1.3);fx.lineCap='round';fx.beginPath();fx.moveTo(X,Y-L);fx.lineTo(X,Y);fx.stroke();
+  fx.fillStyle='rgba(255,252,240,.9)';fx.beginPath();fx.arc(X,Y,Math.max(.8,u*.9),0,7);fx.fill();
+  if(DR.k>=1){DR.ph=3;DR.hit=t;DR.sp=[0,1,2,3].map(i=>({vx:(i-1.5)*(.5+Math.random()*.6),vy:-(2.2+Math.random()*1.6)}))}}
+ if(DR.ph===3){const e=t-DR.hit,X=toX(D[2]),Y=toY(D[3]);
+  if(e<.42){fx.fillStyle=`rgba(240,245,250,${.85*(1-e/.42)})`;for(const p of DR.sp){const px=X+p.vx*e*30*u,py=Y+(p.vy*e+5.5*e*e)*30*u;fx.beginPath();fx.arc(px,py,Math.max(.6,u*.55),0,7);fx.fill()}}
+  for(let i=0;i<3;i++){const ee=e-i*.22;if(ee<=0||ee>1.6)continue;const k=ee/1.6,R=(3+ee*26)*u*(1-i*.12),a=(1-k)**1.6*(.55-i*.12);
+   fx.lineWidth=Math.max(.8,u*.7);fx.globalCompositeOperation='lighter';fx.strokeStyle=`rgba(255,235,205,${a})`;fx.beginPath();fx.ellipse(X,Y,R,R*.26,0,Math.PI,2*Math.PI);fx.stroke();
+   fx.globalCompositeOperation='source-over';fx.strokeStyle=`rgba(0,0,0,${a*.6})`;fx.beginPath();fx.ellipse(X,Y+u*.6,R,R*.26,0,0,Math.PI);fx.stroke()}
+  if(e>2){DR.ph=0;DR.next=t+8+Math.random()*2}}
+ fx.restore()}
 /* HEADLIGHTS: every 20 s or so a car passes the end of the alley and a soft wash of light sweeps across it */
 let HL={next:6,k:-1,dir:1};
 function drawSweep(t,dt){const W=set.sweep;if(!W||reduce)return;if(HL.k<0&&t>HL.next){HL.k=0;HL.dir=Math.random()<.5?1:-1}if(HL.k<0)return;HL.k+=dt/2.2;if(HL.k>=1){HL.k=-1;HL.next=t+16+Math.random()*8;return}
