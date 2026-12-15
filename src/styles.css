@@ -444,4 +444,4 @@ body.inkbar .tools #wipeT{order:5}body.inkbar .tools #sName,body.inkbar .tools #
 @media (orientation:portrait){#intro{background:linear-gradient(rgba(0,0,0,0) 40%,rgba(0,0,0,.6) 64%,rgba(0,0,0,.88)),#000 url('@@DATAURI:image/jpeg:intro-wall-tall.jpg@@') left center/cover no-repeat}}
 #intro #inFx{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;z-index:0}
 #intro .in{position:relative;z-index:2}
-#intro .flt{will-change:transform;transform-style:preserve-3d}#intro .flt .tg{transform:translateZ(17px)}#intro .flt .steps{transform:translateZ(12px)}#intro .flt #introGo{transform:translateZ(39px)}#intro .flt .cr{transform:translateZ(8px)}
+#intro .flt{will-change:transform;transform-style:preserve-3d}#intro .flt .tg{transform:translateZ(9px)}#intro .flt .steps{transform:translateZ(6px)}#intro .flt #introGo{transform:translateZ(20px)}#intro .flt .cr{transform:translateZ(4px)}

@@ -1,4 +1,4 @@
-/* START SCREEN: the alley photo as shot, with only a little life on top - the red lantern flickers, fresh drips run from the tag,
+/* START SCREEN: the alley photo as shot, with only a little life on top - the red lantern flickers,
    dust drifts where the alley is lit, and the words float. Self-contained; it stops for good when the start screen closes. */
 (()=>{const it=document.getElementById('intro');if(!it||it.hidden)return;const inn=it.querySelector('.in');if(!inn)return;
 const mkEl=(t,id)=>{const e=document.createElement(t);e.id=id;e.setAttribute('aria-hidden','true');it.insertBefore(e,it.firstChild);return e};
@@ -7,9 +7,11 @@ const bgUrl=()=>{const m=/url\(["']?([^"')]+)["']?\)/.exec(getComputedStyle(it).
 let stopped=false,onMove=null,onTilt=null,onResize=null;function stop(){if(stopped)return;stopped=true;if(onMove)removeEventListener('pointermove',onMove);if(onTilt)removeEventListener('deviceorientation',onTilt);if(onResize)removeEventListener('resize',onResize);document.getElementById('inFx')?.remove()}
 
 /* the photo stays exactly as shot: on top of it only three things move - fresh drips run from the tag, dust drifts in the alley's own light, and the words float */
+
+/* the photo stays exactly as shot: on top of it only three things move - fresh drips run from the tag, dust drifts in the alley's own light, and the words float */
 const SETS={
- w:{img:'',W:2576,H:1449,pos:[0,.5],lanterns:[[2306,707,48,62,1],[2046,730,20,26,.7],[2302,1310,40,22,.6,1]],drips:[[330,905,8],[512,1254,9],[850,1229,10],[890,1216,9],[936,827,6],[480,1337,8]]},
- p:{img:'',W:1449,H:2576,pos:[0,.5],lanterns:[[1366,1300,33,52,1],[1189,1305,12,14,.6],[1365,1815,22,12,.6,1]],drips:[[350,1936,5],[226,1831,5],[453,1736,5],[244,1763,5],[213,1626,6],[481,1408,4]]}
+ w:{img:'',W:2576,H:1449,pos:[0,.5],lanterns:[[2469,742,66,80,1],[2125,740,30,40,.8],[1345,740,44,60,.75],[2459,1422,34,16,.6,1],[2119,1188,28,12,.5,1]],drips:[]},
+ p:{img:'',W:1449,H:2576,pos:[0,.5],lanterns:[[1421,1288,32,60,1],[1190,1290,20,40,.7],[716,1290,28,50,.8],[1427,1981,20,14,.6,1]],drips:[]}
 };
 const tall=matchMedia('(orientation:portrait)'),reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const fc=mkEl('canvas','inFx'),fx=fc.getContext('2d');let set=null,vw=0,vh=0,dpr=1,cov={s:1,ox:0,oy:0},lum=null,LW=0,LH=0,photo=null;
@@ -58,10 +60,10 @@ function drawDrips(t){const s=cov.s;
 const say=flt,aim={x:0,y:0},cur={x:0,y:0};
 onMove=e=>{aim.x=e.clientX/innerWidth-.5;aim.y=e.clientY/innerHeight-.5};addEventListener('pointermove',onMove);
 onTilt=e=>{if(e.gamma==null)return;aim.x=Math.max(-.5,Math.min(.5,e.gamma/60));aim.y=Math.max(-.5,Math.min(.5,(e.beta-45)/60))};addEventListener('deviceorientation',onTilt);
-function floaty(t){if(reduce)return;cur.x+=(aim.x-cur.x)*.05;cur.y+=(aim.y-cur.y)*.05;const by=Math.sin(t*.8)*6.2+Math.sin(t*1.9)*1.7,bx=Math.sin(t*.47)*3.4;
- say.style.transform=`perspective(800px) translate3d(${(bx+cur.x*14.6).toFixed(2)}px,${(by+cur.y*11.2).toFixed(2)}px,0) rotateX(${(-cur.y*11.2+Math.sin(t*.6)*2.24).toFixed(2)}deg) rotateY(${(cur.x*13.4+Math.sin(t*.41)*2.8).toFixed(2)}deg) rotateZ(${(Math.sin(t*.33)*.67).toFixed(2)}deg)`}
+function floaty(t){if(reduce)return;cur.x+=(aim.x-cur.x)*.04;cur.y+=(aim.y-cur.y)*.04;const by=Math.sin(t*.7)*3.2+Math.sin(t*1.7)*.8,bx=Math.sin(t*.43)*1.8;
+ say.style.transform=`perspective(900px) translate3d(${(bx+cur.x*7).toFixed(2)}px,${(by+cur.y*5).toFixed(2)}px,0) rotateX(${(-cur.y*5.5+Math.sin(t*.55)*1.1).toFixed(2)}deg) rotateY(${(cur.x*6.5+Math.sin(t*.37)*1.4).toFixed(2)}deg)`}
 const t0=performance.now();
-function draw(now){if(it.hidden){stop();return}const t=(now-t0)/1000,dt=Math.min(.05,(now-(draw.p||now))/1000);draw.p=now;floaty(t);fx.setTransform(dpr,0,0,dpr,0,0);fx.clearRect(0,0,vw,vh);if(photo){drawLanterns(lanternLevel(t,dt));drawDrips(t);if(!reduce)drawMotes(t)}if(!reduce)requestAnimationFrame(draw)}
+function draw(now){if(it.hidden){stop();return}const t=(now-t0)/1000,dt=Math.min(.05,(now-(draw.p||now))/1000);draw.p=now;floaty(t);fx.setTransform(dpr,0,0,dpr,0,0);fx.clearRect(0,0,vw,vh);if(photo){drawLanterns(lanternLevel(t,dt));if(!reduce)drawMotes(t)}if(!reduce)requestAnimationFrame(draw)}
 async function start(){set=pick();set.img=bgUrl();try{photo=await load(set.img);readLight(photo)}catch(_){photo=null}layout();if(photo)makeDrips()}
 let rs=0;onResize=()=>{clearTimeout(rs);rs=setTimeout(()=>{if(it.hidden)return;if(pick()!==set)start();else layout()},150)};addEventListener('resize',onResize);
 start().then(()=>requestAnimationFrame(draw));
