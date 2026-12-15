@@ -2379,7 +2379,7 @@ function stampDripBuff(d,x0,y0,x1,y1,r,s){
   mx.beginPath();mx.moveTo(x0,y0);mx.lineTo(x1,y1);mx.stroke();mx.restore();
  }
  /* Also stamp a soft ghost of the drip onto ghostC using the brew's true undertone so drips ghost & buff in colour */
- const por=Math.max(surfPorosity(s),bp.bite||0),op=clamp(.22*bp.ghost*por,0,.22);
+ const por=Math.max(surfPorosity(s),bp.bite||0),op=(d.props&&d.props.ghostDye)?clamp(.5*bp.ghost*Math.max(por,.6),0,.45):clamp(.22*bp.ghost*por,0,.22);
  if(op>=.008){
   const col=(d.props&&d.props.ghostDye)||(typeof d.col==='string'&&d.col[0]==='#'?d.col:'#18181c');
   const isDk=lum(hex(col))<.22;
@@ -2407,7 +2407,7 @@ function stampGhost(s,ink){
  if(ink.etch)return;
  /* how much colourant soaks in: the ink's chemistry x the surface's porosity — a chemical bite gets into glass & plastic too */
  const por=Math.max(surfPorosity(s),bp.bite||0);
- const op=clamp(.25*bp.ghost*por,0,.25);if(op<.008)return;
+ const gDye=pen.props&&pen.props.ghostDye/* a stirred-in violet dye bites into smooth walls too: a strong purple ghost */,op=gDye?clamp(.55*bp.ghost*Math.max(por,.6),0,.5):clamp(.25*bp.ghost*por,0,.25);if(op<.008)return;
  /* the faint stain is blurred and tinted a frame later (from a snapshot of the letter), so lifting the pen stays smooth */
  const snap=document.createElement('canvas');snap.width=w;snap.height=h;snap.getContext('2d').drawImage(stk.c,x0,y0,w,h,0,0,w,h);
  const col=(pen.props&&pen.props.ghostDye)||curCol(),inkNow=pen.ink;liftJob(()=>{
