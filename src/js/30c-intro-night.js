@@ -10,8 +10,8 @@ let stopped=false,onMove=null,onTilt=null,onResize=null;function stop(){if(stopp
 
 /* the photo stays exactly as shot: on top of it only three things move - fresh drips run from the tag, dust drifts in the alley's own light, and the words float */
 const SETS={
- w:{img:'',W:2576,H:1449,pos:[0,.5],lanterns:[[2469,742,66,80,1],[1345,740,44,60,.75],[2459,1422,34,16,.6,1]],glows:[[1757,712,22,26,1],[1620,712,18,22,.55,1]],drips:[]},
- p:{img:'',W:1449,H:2576,pos:[0,.5],lanterns:[[1421,1288,32,60,1],[716,1290,28,50,.8],[1427,1981,20,14,.6,1]],glows:[[957,1255,14,22,1],[870,1257,12,22,.55,1]],drips:[]}
+ w:{img:'',W:2576,H:1449,pos:[0,.5],lanterns:[[2469,742,66,80,1],[1345,740,44,60,.75],[2459,1422,34,16,.6,1]],glows:[[1757,712,22,26,1],[1620,712,18,22,.55,1]],steam:[2440,930,-.25],puddles:[[1971,1168,300,34],[1600,1398,200,51],[2371,1398,143,48]],drop:[1290,88,1330,1300],sweep:[2080,2440,800,190],sign:[1814,71,1976,512],drips:[]},
+ p:{img:'',W:1449,H:2576,pos:[0,.5],lanterns:[[1421,1288,32,60,1],[716,1290,28,50,.8],[1427,1981,20,14,.6,1]],glows:[[957,1255,14,22,1],[870,1257,12,22,.55,1]],steam:[1185,1480,-.45],puddles:[[825,1972,200,74],[750,2222,412,106]],drop:[770,585,832,2003],sweep:[1040,1460,1250,200],sign:[1000,567,1107,1043],drips:[]}
 };
 const tall=matchMedia('(orientation:portrait)'),reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const fc=mkEl('canvas','inFx'),fx=fc.getContext('2d');let set=null,vw=0,vh=0,dpr=1,cov={s:1,ox:0,oy:0},lum=null,LW=0,LH=0,photo=null;
@@ -39,6 +39,40 @@ function drawGlows(t){if(!set.glows)return;const P=reduce?.6:.5+.5*Math.sin(t*1.
   let g=fx.createRadialGradient(X,Y,0,X,Y,R*1.3);g.addColorStop(0,`rgba(255,226,170,${(.1+.22*P)*str})`);g.addColorStop(1,'rgba(255,200,130,0)');fx.fillStyle=g;fx.beginPath();fx.ellipse(X,Y,RX*1.3,RY*1.3,0,0,7);fx.fill();
   const H=R*(refl?3:6.5);g=fx.createRadialGradient(X,Y,0,X,Y,H);g.addColorStop(0,`rgba(255,180,100,${(.06+.2*P)*str})`);g.addColorStop(.45,`rgba(255,160,80,${(.02+.05*P)*str})`);g.addColorStop(1,'rgba(255,150,70,0)');fx.fillStyle=g;fx.beginPath();fx.arc(X,Y,H,0,7);fx.fill()}
  fx.restore()}
+/* STEAM drifting out of the ramen shop past its lantern, lit warm by it: soft puffs that rise, spread and fade */
+let ST=[],stSpr=null;
+function steamSprite(){const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,225,205,.55)');g.addColorStop(.5,'rgba(255,215,190,.2)');g.addColorStop(1,'rgba(255,210,185,0)');x.fillStyle=g;x.fillRect(0,0,64,64);return c}
+function drawSteam(t,dt){const S=set.steam;if(!S||reduce)return;if(!stSpr)stSpr=steamSprite();const s=cov.s;
+ if(ST.length<26&&Math.random()<dt*7)ST.push({x:S[0]+(Math.random()-.5)*60,y:S[1]+(Math.random()-.5)*20,a:0,r:22+Math.random()*18,vx:S[2]*(18+Math.random()*14),vy:-(24+Math.random()*18),ph:Math.random()*6,life:0,max:4+Math.random()*3});
+ fx.save();fx.globalCompositeOperation='screen';
+ for(let i=ST.length-1;i>=0;i--){const p=ST[i];p.life+=dt;if(p.life>p.max){ST.splice(i,1);continue}const k=p.life/p.max;p.x+=(p.vx+Math.sin(t*.8+p.ph)*8)*dt;p.y+=p.vy*dt*(1-k*.5);p.r+=dt*14;
+  const a=.32*Math.min(1,k*4)*(1-k)**1.4,R=p.r*s;fx.globalAlpha=a;fx.drawImage(stSpr,toX(p.x)-R,toY(p.y)-R,R*2,R*2)}
+ fx.restore()}
+/* PUDDLES: the lights reflected in them wobble very slightly, as if the water is never quite still */
+function drawPuddles(t){if(!set.puddles||!photo||reduce)return;const q=photo.width/set.W,s=cov.s;fx.save();
+ for(const [x,y,w,h] of set.puddles){const step=2;for(let yy=0;yy<h;yy+=step){const off=Math.sin(yy*.55+t*2.3)*1.1+Math.sin(yy*.21-t*1.3)*.7,e=Math.min(1,yy/6,(h-yy)/6);if(e<=0)continue;fx.globalAlpha=e;
+   fx.drawImage(photo,x*q,(y+yy)*q,w*q,step*q,toX(x+off),toY(y+yy),w*s,step*s+.6)}}
+ fx.restore()}
+/* AIR-CON DRIP: every 8-10 s one drop falls from the unit and lands with a single small ring */
+let DR={next:3,y:-1,ring:-1};
+function drawDrop(t,dt){const D=set.drop;if(!D||reduce)return;const s=cov.s;
+ if(DR.y<0&&DR.ring<0&&t>DR.next){DR.y=0;DR.v=0}
+ if(DR.y>=0){DR.v+=dt*2.6;DR.y+=DR.v*dt;const k=Math.min(1,DR.y),X=toX(D[0]+(D[2]-D[0])*k),Y=toY(D[1]+(D[3]-D[1])*k),L=Math.min(14,4+DR.v*9);
+  fx.save();fx.strokeStyle='rgba(215,230,240,.6)';fx.lineWidth=Math.max(1,1.6*s*2);fx.lineCap='round';fx.beginPath();fx.moveTo(X,Y-L);fx.lineTo(X,Y);fx.stroke();fx.restore();
+  if(DR.y>=1){DR.y=-1;DR.ring=0}}
+ if(DR.ring>=0){DR.ring+=dt/1.1;const k=DR.ring,X=toX(D[2]),Y=toY(D[3]),R=(4+k*30)*s*2;fx.save();fx.strokeStyle=`rgba(225,235,240,${.45*(1-k)})`;fx.lineWidth=1;fx.beginPath();fx.ellipse(X,Y,R,R*.28,0,0,7);fx.stroke();
+  if(k<.25){fx.fillStyle=`rgba(230,240,245,${.5*(1-k*4)})`;fx.beginPath();fx.arc(X,Y-k*14*s*2,1.3,0,7);fx.fill()}fx.restore();if(k>=1){DR.ring=-1;DR.next=t+8+Math.random()*2}}}
+/* HEADLIGHTS: every 20 s or so a car passes the end of the alley and a soft wash of light sweeps across it */
+let HL={next:6,k:-1,dir:1};
+function drawSweep(t,dt){const W=set.sweep;if(!W||reduce)return;if(HL.k<0&&t>HL.next){HL.k=0;HL.dir=Math.random()<.5?1:-1}if(HL.k<0)return;HL.k+=dt/2.2;if(HL.k>=1){HL.k=-1;HL.next=t+16+Math.random()*8;return}
+ const k=HL.k,u=HL.dir>0?k:1-k,cx=W[0]+(W[1]-W[0])*u,cy=W[2]+W[3]*.55,a=Math.sin(k*Math.PI)**1.5,X=toX(cx),Y=toY(cy),R=W[3]*1.1*cov.s;
+ fx.save();fx.globalCompositeOperation='lighter';fx.translate(X,Y);fx.scale(1.6,.75);const g=fx.createRadialGradient(0,0,0,0,0,R);g.addColorStop(0,`rgba(255,240,215,${.2*a})`);g.addColorStop(.5,`rgba(255,230,200,${.07*a})`);g.addColorStop(1,'rgba(255,225,190,0)');fx.fillStyle=g;fx.beginPath();fx.arc(0,0,R,0,7);fx.fill();fx.restore()}
+/* VINYL RECORDS sign: its tubes hum - a slight, uneven buzz in the brightness, steadier than the lantern */
+let sgB=0;
+function drawSign(t){const G=set.sign;if(!G||reduce)return;const x0=toX(G[0]),y0=toY(G[1]),x1=toX(G[2]),y1=toY(G[3]),w=x1-x0,h=y1-y0;
+ if(Math.random()<.004)sgB=.12+Math.random()*.1;sgB*=.9;const v=.05+.025*Math.sin(t*7.3)+.015*Math.sin(t*23.1)+.02*Math.sin(t*1.1)-sgB;
+ fx.save();if(v>0){fx.globalCompositeOperation='lighter';fx.fillStyle=`rgba(200,255,215,${v})`;fx.fillRect(x0,y0,w,h);const R=Math.max(w,h)*.75,g=fx.createRadialGradient(x0+w/2,y0+h/2,0,x0+w/2,y0+h/2,R);g.addColorStop(0,`rgba(160,255,190,${v*.5})`);g.addColorStop(1,'rgba(160,255,190,0)');fx.fillStyle=g;fx.fillRect(x0+w/2-R,y0+h/2-R,R*2,R*2)}
+ else{fx.fillStyle=`rgba(0,10,4,${-v*1.6})`;fx.fillRect(x0,y0,w,h)}fx.restore()}
 /* dust */
 let M=[];
 function makeMotes(){const n=Math.round(Math.min(260,vw*vh/4200));M=Array.from({length:n},()=>({x:Math.random()*vw,y:Math.random()*vh,r:.45+Math.random()**3*1.1,vx:(Math.random()-.5)*.12,vy:.02+Math.random()*.08,ph:Math.random()*6.3,f:.4+Math.random()*.9}))}
@@ -69,7 +103,7 @@ onTilt=e=>{if(e.gamma==null)return;aim.x=Math.max(-.5,Math.min(.5,e.gamma/60));a
 function floaty(t){if(reduce)return;cur.x+=(aim.x-cur.x)*.04;cur.y+=(aim.y-cur.y)*.04;const by=Math.sin(t*.7)*7+Math.sin(t*1.7)*1.5,bx=Math.sin(t*.43)*4;
  say.style.transform=`perspective(900px) translate3d(${(bx+cur.x*7).toFixed(2)}px,${(by+cur.y*5).toFixed(2)}px,0) rotateX(${(-cur.y*5.5+Math.sin(t*.55)*2.4).toFixed(2)}deg) rotateY(${(cur.x*6.5+Math.sin(t*.37)*3).toFixed(2)}deg)`}
 const t0=performance.now();
-function draw(now){if(it.hidden){stop();return}const t=(now-t0)/1000,dt=Math.min(.05,(now-(draw.p||now))/1000);draw.p=now;floaty(t);fx.setTransform(dpr,0,0,dpr,0,0);fx.clearRect(0,0,vw,vh);if(photo){drawLanterns(lanternLevel(t,dt));drawGlows(t);if(!reduce)drawMotes(t)}if(!reduce)requestAnimationFrame(draw)}
+function draw(now){if(it.hidden){stop();return}const t=(now-t0)/1000,dt=Math.min(.05,(now-(draw.p||now))/1000);draw.p=now;floaty(t);fx.setTransform(dpr,0,0,dpr,0,0);fx.clearRect(0,0,vw,vh);if(photo){drawPuddles(t);drawSweep(t,dt);drawSign(t);drawLanterns(lanternLevel(t,dt));drawGlows(t);drawSteam(t,dt);drawDrop(t,dt);if(!reduce)drawMotes(t)}if(!reduce)requestAnimationFrame(draw)}
 async function start(){set=pick();set.img=bgUrl();try{photo=await load(set.img);readLight(photo)}catch(_){photo=null}layout();if(photo)makeDrips()}
 let rs=0;onResize=()=>{clearTimeout(rs);rs=setTimeout(()=>{if(it.hidden)return;if(pick()!==set)start();else layout()},150)};addEventListener('resize',onResize);
 start().then(()=>requestAnimationFrame(draw));
