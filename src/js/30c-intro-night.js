@@ -10,8 +10,8 @@ let stopped=false,onMove=null,onTilt=null,onResize=null;function stop(){if(stopp
 
 /* the photo stays exactly as shot: on top of it only three things move - fresh drips run from the tag, dust drifts in the alley's own light, and the words float */
 const SETS={
- w:{img:'',W:2576,H:1449,pos:[0,.5],lanterns:[[2469,742,66,80,1],[2125,740,30,40,.8],[1345,740,44,60,.75],[2459,1422,34,16,.6,1],[2119,1188,28,12,.5,1]],drips:[]},
- p:{img:'',W:1449,H:2576,pos:[0,.5],lanterns:[[1421,1288,32,60,1],[1190,1290,20,40,.7],[716,1290,28,50,.8],[1427,1981,20,14,.6,1]],drips:[]}
+ w:{img:'',W:2576,H:1449,pos:[0,.5],lanterns:[[2469,742,66,80,1],[1345,740,44,60,.75],[2459,1422,34,16,.6,1]],drips:[]},
+ p:{img:'',W:1449,H:2576,pos:[0,.5],lanterns:[[1421,1288,32,60,1],[716,1290,28,50,.8],[1427,1981,20,14,.6,1]],drips:[]}
 };
 const tall=matchMedia('(orientation:portrait)'),reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const fc=mkEl('canvas','inFx'),fx=fc.getContext('2d');let set=null,vw=0,vh=0,dpr=1,cov={s:1,ox:0,oy:0},lum=null,LW=0,LH=0,photo=null;
