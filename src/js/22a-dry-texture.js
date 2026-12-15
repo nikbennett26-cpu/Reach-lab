@@ -12,23 +12,29 @@ function dtxRelief(w,h){const key=(cur&&cur.id)+'|'+w+'x'+h;if(DTX.relKey===key&
  const B=new Float32Array(w*h);for(let y=0;y<h;y++){let a=0;for(let x=0;x<w;x++){a+=L[y*w+x];if(x>=7)a-=L[y*w+x-7];B[y*w+x]=a/Math.min(x+1,7)}}
  const R=new Float32Array(w*h);for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const i=y*w+x,s=(L[i-w-1]+L[i-w]*.5+L[i-1]*.5)-(L[i+w+1]+L[i+w]*.5+L[i+1]*.5);R[i]=s*.5+(L[i]-B[i])*.18/* mostly the slope (real bumps); little raw light/dark, or a dark bolt head or rust patch printed through as a dark blot */}
  DTX.rel=R;DTX.relKey=key}
-function dtxRead(W2,H2){const t=DTX.t||(DTX.t=document.createElement('canvas'));if(t.width!==W2||t.height!==H2){t.width=W2;t.height=H2}const tx=DTX.tx||(DTX.tx=t.getContext('2d',{willReadFrequently:true}));tx.setTransform(1,0,0,1,0,0);tx.globalCompositeOperation='copy';tx.drawImage(baked.c,0,0,W2,H2);return tx.getImageData(0,0,W2,H2).data}
+function dtxRead(W2,H2,x0=0,y0=0,w=W2,h=H2){const t=DTX.t||(DTX.t=document.createElement('canvas'));if(t.width!==W2||t.height!==H2){t.width=W2;t.height=H2}const tx=DTX.tx||(DTX.tx=t.getContext('2d',{willReadFrequently:true}));tx.setTransform(1,0,0,1,0,0);tx.globalCompositeOperation='copy';tx.drawImage(baked.c,0,0,W2,H2);return tx.getImageData(x0,y0,w,h).data}
+/* only the part of the wall written on since the last pass is read back and worked on (the letters' box, and everything below
+   it where runs go): reading the whole wall back cost a noticeable stall just as you started the next letter */
+addEventListener('pointermove',e=>{if(!down)return;try{const r=cvRect(),x=e.clientX-r.left,y=e.clientY-r.top,B=DTX.box||(DTX.box={x0:x,y0:y,x1:x});if(x<B.x0)B.x0=x;if(x>B.x1)B.x1=x;if(y<B.y0)B.y0=y}catch(_){}},true);
 /* the texture is pressed INTO the wall's paint once, for the paint laid since last time (it used to be redrawn over the whole
    wall every frame, which cost as much as the drawing itself) */
-function dtxBuild(){const W2=Math.max(1,baked.c.width>>1),H2=Math.max(1,baked.c.height>>1);if(!bg.c.width)return;dtxRelief(W2,H2);
- const P=dtxRead(W2,H2),G=DTX.bgD,Rl=DTX.rel,V=DTX.prev;if(!V||V.length!==P.length){DTX.prev=P.slice();return}
- for(const k of ['c','p'])if(DTX[k].width!==W2||DTX[k].height!==H2){DTX[k].width=W2;DTX[k].height=H2}
- const cx=DTX.c.getContext('2d'),px=DTX.p.getContext('2d'),O=cx.createImageData(W2,H2),Q=px.createImageData(W2,H2),o=O.data,q=Q.data;
+function dtxBuild(){const W2=Math.max(1,baked.c.width>>1),H2=Math.max(1,baked.c.height>>1);if(!bg.c.width)return;dtxRelief(W2,H2);const V=DTX.prev;
+ if(!V||V.length!==W2*H2*4){DTX.prev=dtxRead(W2,H2).slice();DTX.box=null;return}
+ const sc=W2/W,B=DTX.box;DTX.box=null;let rx0=1,ry0=1,rx1=W2-1;const ry1=H2-1;if(B){rx0=Math.max(1,Math.floor((B.x0-70)*sc));rx1=Math.min(W2-1,Math.ceil((B.x1+70)*sc));ry0=Math.max(1,Math.floor((B.y0-70)*sc))}
+ const rw=rx1-rx0,rh=ry1-ry0;if(rw<2||rh<2)return;const P=dtxRead(W2,H2,rx0,ry0,rw,rh),G=DTX.bgD,Rl=DTX.rel;
+ for(const k of ['c','p'])if(DTX[k].width!==rw||DTX[k].height!==rh){DTX[k].width=rw;DTX[k].height=rh}
+ const cx=DTX.c.getContext('2d'),px=DTX.p.getContext('2d'),O=cx.createImageData(rw,rh),Q=px.createImageData(rw,rh),o=O.data,q=Q.data;
  const keys=Object.keys(INK),gate=new Float32Array(keys.length+1);for(let i=0;i<keys.length;i++){const k=keys[i],I=INK[k];gate[i+1]=DYEINK[k]?.2:I.chrome||I.etch?.35:1}
- /* how much relief each wall has under paint: glass, perspex and glazed tile are smooth (their print and reflections are not relief) */const TK=DTXK[cur&&cur.id]??.6;if(TK<=0){DTX.prev=P.slice();return}const rough=TK>=.9?clamp(((cur&&cur.rough)||0)*4+((cur&&cur.absorb)||0)*1.5):0,sc=W2/W;let any=0;
- for(let y=1;y<H2-1;y++){const gy=Math.min(GH_-1,Math.floor(y/sc/C));for(let x=1;x<W2-1;x++){const i=y*W2+x,j=i*4;
-  const ch=Math.abs(P[j]-V[j])+Math.abs(P[j+1]-V[j+1])+Math.abs(P[j+2]-V[j+2]);if(ch<14)continue;/* only paint laid since the last pass */
-  const df=Math.abs(P[j]-G[j])+Math.abs(P[j+1]-G[j+1])+Math.abs(P[j+2]-G[j+2]);if(df<18)continue;
-  const gx=Math.min(GW-1,Math.floor(x/sc/C)),g=gate[inkG[gy*GW+gx]]??1,m=Math.min(1,(df-18)/60)*Math.min(1,(ch-14)/30)*g;if(m<=0)continue;any=1;
-  const r=Rl[i],v=128+Math.max(-48,Math.min(48,r*1.6*TK));o[j]=o[j+1]=o[j+2]=v;o[j+3]=m*170;
+ const patch=D=>{for(let y=0;y<rh;y++){const a=((ry0+y)*W2+rx0)*4;V.set(D.subarray(y*rw*4,(y+1)*rw*4),a)}};
+ /* how much relief each wall has under paint: glass, perspex and glazed tile are smooth (their print and reflections are not relief) */const TK=DTXK[cur&&cur.id]??.6;if(TK<=0){patch(P);return}const rough=TK>=.9?clamp(((cur&&cur.rough)||0)*4+((cur&&cur.absorb)||0)*1.5):0;let any=0;
+ for(let y=0;y<rh;y++){const Y=ry0+y,gy=Math.min(GH_-1,Math.floor(Y/sc/C));for(let x=0;x<rw;x++){const X=rx0+x,i=Y*W2+X,j=i*4,l=(y*rw+x)*4;
+  const ch=Math.abs(P[l]-V[j])+Math.abs(P[l+1]-V[j+1])+Math.abs(P[l+2]-V[j+2]);if(ch<14)continue;/* only paint laid since the last pass */
+  const df=Math.abs(P[l]-G[j])+Math.abs(P[l+1]-G[j+1])+Math.abs(P[l+2]-G[j+2]);if(df<18)continue;
+  const gx=Math.min(GW-1,Math.floor(X/sc/C)),g=gate[inkG[gy*GW+gx]]??1,m=Math.min(1,(df-18)/60)*Math.min(1,(ch-14)/30)*g;if(m<=0)continue;any=1;
+  const r=Rl[i],v=128+Math.max(-48,Math.min(48,r*1.6*TK));o[l]=o[l+1]=o[l+2]=v;o[l+3]=m*170;
   /* pits deep enough that the nib skipped them stay bare wall */
-  if(rough>0&&r<-12){const a=Math.min(1,(-r-12)/20)*rough*m*.4;q[j]=G[j];q[j+1]=G[j+1];q[j+2]=G[j+2];q[j+3]=a*255}}}
- if(any){cx.putImageData(O,0,0);px.putImageData(Q,0,0);const b=baked.x;b.save();b.setTransform(1,0,0,1,0,0);b.globalAlpha=1;b.imageSmoothingEnabled=true;b.globalCompositeOperation='source-over';b.drawImage(DTX.p,0,0,baked.c.width,baked.c.height);b.globalCompositeOperation='soft-light';b.drawImage(DTX.c,0,0,baked.c.width,baked.c.height);b.restore();DTX.prev=dtxRead(W2,H2).slice()}else DTX.prev=P.slice()}
+  if(rough>0&&r<-12){const a=Math.min(1,(-r-12)/20)*rough*m*.4;q[l]=G[j];q[l+1]=G[j+1];q[l+2]=G[j+2];q[l+3]=a*255}}}
+ if(any){cx.putImageData(O,0,0);px.putImageData(Q,0,0);const b=baked.x,k=baked.c.width/W2;b.save();b.setTransform(1,0,0,1,0,0);b.globalAlpha=1;b.imageSmoothingEnabled=true;b.globalCompositeOperation='source-over';b.drawImage(DTX.p,rx0*k,ry0*k,rw*k,rh*k);b.globalCompositeOperation='soft-light';b.drawImage(DTX.c,rx0*k,ry0*k,rw*k,rh*k);b.restore();patch(dtxRead(W2,H2,rx0,ry0,rw,rh))}else patch(P)}
 function dtxTick(){if(down||!baked.c.width||!bg.c.width)return;const k=(cur&&cur.id)+'|'+baked.c.width+'x'+baked.c.height;
  /* a new wall, a loaded or restored one: whatever is on it already has its texture - start counting from here */
  if(k!==DTX.key){DTX.key=k;try{DTX.prev=dtxRead(Math.max(1,baked.c.width>>1),Math.max(1,baked.c.height>>1)).slice()}catch(_){DTX.prev=null}return}
