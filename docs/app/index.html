@@ -576,7 +576,7 @@ body.inkbar .tools #wipeT{order:5}body.inkbar .tools #sName,body.inkbar .tools #
   <span class="lbl sg">App &amp; help</span><div class="row"><button class="btn" id="fsBtn">Full screen</button><button class="btn" id="snd" aria-pressed="true">Sound on</button><button class="btn" id="musBtn" aria-pressed="true">Music: on</button><button class="btn" id="coachBtn">Quick start</button><button class="btn" id="getAppBtn">Get the app</button><button class="btn" id="dlApp" hidden>Download app (HTML)</button></div>
   <div id="tipsBox"><div class="row" style="justify-content:space-between;align-items:center"><span class="lbl">Tips <span style="opacity:.6;text-transform:none">· red dot = new</span></span><button class="btn" id="tipsClear">Clear</button></div><ol id="tipsList" class="small" style="margin:0 0 12px;padding-left:20px;max-height:180px;overflow:auto;line-height:1.45"><li style="opacity:.6">Tips from your drawing show up here.</li></ol></div>
   <div class="small" style="width:100%;text-align:center;opacity:.5;margin-top:4px">Fonts: Barlow, Barlow Condensed, Archivo Black and Poppins, used under the SIL Open Font License 1.1.</div>
-  <div class="small" id="buildTag" style="width:100%;text-align:center;opacity:.6;margin-top:6px">Handstyle Studio · version 7.99.383</div>
+  <div class="small" id="buildTag" style="width:100%;text-align:center;opacity:.6;margin-top:6px">Handstyle Studio · version 7.99.384</div>
   <p class="small">Built on published fluid physics (thin-film flow, contact-line pinning, capillary and gravity spreading, drying), worked in real units and checked against real drip footage. Pens are modelled on real ones. Dry times are sped up, and surface values are estimates, not lab measurements.</p>
  </section>
 
@@ -2776,7 +2776,16 @@ function beadLight(ctx,x,y,r,fs,d,an){if(r<1.2||typeof fs!=='string'||fs[0]!=='#
  ctx.restore()}
 let chW=0;function chanNear(x,y,rad,id){let best=null,bd=rad,bw=0;const now=performance.now();for(const b of [Math.floor(y/8),Math.floor(y/8)+1]){const a=RCH.get(b);if(!a)continue;for(const e of a){if(e[1]===id)continue;const w=1-(now-(e[2]||0))/(e[3]||9000);if(w<.04)continue;const d=Math.abs(e[0]-x)-w*2;if(d<bd){bd=d;best=e[0];bw=w}}}chW=bw;return best}
 function chanClear(){RCH.clear();rchN=0}
-function surfGrad(s,x,y){if(!s||!s.h)return{gx:0,gy:0};const ix=((Math.round(x*dpr)%TS)+TS)%TS,iy=((Math.round(y*dpr)%TS)+TS)%TS;const xp=(ix+1)%TS,xm=(ix-1+TS)%TS,yp=(iy+1)%TS,ym=(iy-1+TS)%TS;return{gx:s.h[iy*TS+xp]-s.h[iy*TS+xm],gy:s.h[yp*TS+ix]-s.h[ym*TS+ix]}}
+/* RUNS FOLLOW THE REAL WALL: on a photo wall the run used to wander over a made-up noise tile, so it ignored the seams, ribs and
+   rivets you could see. This height map is read off the wall photo itself (its fine light/dark relief: seams and grooves are dark,
+   bolt heads and rib tops light), so a run slides into a groove and follows it, and steps round a bolt instead of through it. */
+let PHM=null;const PHK=2.5;
+function phmFor(s){if(PHM&&PHM.s===s&&PHM.bw===bg.c.width&&PHM.bh===bg.c.height)return PHM;if(!s||typeof PHSRC==='undefined'||!PHSRC[s.id]||!bg||!bg.c||!bg.c.width)return null;/* glass, perspex and glazed tile are smooth: the print and reflections in their photos are not relief */if(typeof DTXK!=='undefined'&&(DTXK[s.id]??.6)<.5)return null;const w=Math.max(8,Math.round(W)),h=Math.max(8,Math.round(H)),key=s.id+'|'+w+'x'+h+'|'+bg.c.width;if(PHM&&PHM.key===key)return PHM;
+ try{const mk2=()=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c},a=mk2(),b=mk2(),ax=a.getContext('2d',{willReadFrequently:true}),bx=b.getContext('2d',{willReadFrequently:true});
+  ax.filter='blur(3px)'/* a groove pulls in runs from a few px either side, like a real seam's shoulder */;ax.drawImage(bg.c,0,0,w,h);bx.filter='blur(9px)';bx.drawImage(bg.c,0,0,w,h);const A=ax.getImageData(0,0,w,h).data,B=bx.getImageData(0,0,w,h).data,m=new Float32Array(w*h);let ss=0;
+  for(let i=0;i<w*h;i++){const j=i*4,v=(A[j]*.3+A[j+1]*.59+A[j+2]*.11)-(B[j]*.3+B[j+1]*.59+B[j+2]*.11);m[i]=v;ss+=v*v}const sd=Math.sqrt(ss/(w*h))||1;for(let i=0;i<w*h;i++)m[i]=Math.max(-2.5,Math.min(2.5,m[i]/sd));
+  PHM={key,w,h,m,s,bw:bg.c.width,bh:bg.c.height}}catch(_){PHM=null}return PHM}
+function surfGrad(s,x,y){{const P=phmFor(s);if(P){const xi=Math.max(1,Math.min(P.w-2,Math.round(x))),yi=Math.max(1,Math.min(P.h-2,Math.round(y))),i=yi*P.w+xi,M=P.m;return{gx:(M[i-1]-M[i+1])*.5*PHK,gy:(M[i-P.w]-M[i+P.w])*.5*PHK}/* the run code reads h as depth: a dark seam is deep */}}if(!s||!s.h)return{gx:0,gy:0};const ix=((Math.round(x*dpr)%TS)+TS)%TS,iy=((Math.round(y*dpr)%TS)+TS)%TS;const xp=(ix+1)%TS,xm=(ix-1+TS)%TS,yp=(iy+1)%TS,ym=(iy-1+TS)%TS;return{gx:s.h[iy*TS+xp]-s.h[iy*TS+xm],gy:s.h[yp*TS+ix]-s.h[ym*TS+ix]}}
 /* LEDGE FEED: after a run's head lands on the ledge, the wet run above it keeps draining into the pool in a few pulses, so the pool
    keeps growing for a moment and can fill up and spill over the front later, not only at the instant of arrival */
 const ledFeed=[];function runLedFeed(){if(!ledFeed.length)return;const now=performance.now();for(let i=ledFeed.length-1;i>=0;i--){const f=ledFeed[i];if(now<f.next)continue;if(!ledgeLive()){ledFeed.splice(i,1);continue}f.d.vol=f.dv;f.d.v0=Math.max(f.d.v0||0,f.dv);try{ledgeHit(f.d,f.x,f.col,f.r*(.7+.3*f.n/6))}catch(_){}dirty=true;f.n--;f.next=now+f.gap;f.gap*=1.25;if(f.n<=0)ledFeed.splice(i,1)}}
@@ -3146,7 +3155,7 @@ function runDrips(dt){exRead=0;runFalls(dt);runLedFeed();runLip(dt);try{runShelv
   /* WANDER: a real run never goes laser-straight — it drifts a little side to side, more on rough walls and when it's slow,
      and grit kicks it sideways in short jinks (it hesitates for a moment as it goes round) */
   if(d.em&&!d.soft&&!d.onStep&&!d.led&&s.h){
-   const _hg=surfGrad(s,d.x,d.y),_nxH=-d.gy,_nyH=d.gx,_latH=-(_hg.gx*_nxH+_hg.gy*_nyH)*sp2*dt*(s.id==='stairs'?1.35:(.35+s.rough*1.8));
+   const _hg=surfGrad(s,d.x,d.y),_nxH=-d.gy,_nyH=d.gx,_latH=-(_hg.gx*_nxH+_hg.gy*_nyH)*sp2*dt*(s.id==='stairs'?1.35:PHM&&PHM.key.startsWith(s.id+'|')?1.5/* a real seam or rib holds a run firmly */:(.35+s.rough*1.8));
    d.x+=_nxH*clamp(_latH,-1.1,1.1);d.y+=_nyH*clamp(_latH,-1.1,1.1);
   }
   if(d.em&&!d.soft&&!d.onStep&&!d.led&&s.id!=='stairs'){const stp=sp2*dt,tv=(d.tr||0),A=((d.rh?.01:.07)+s.rough*.6+s.absorb*.2)*(d.wet?.55:1)*(1+18/(sp2+12))*(d.thick?.8:1),
