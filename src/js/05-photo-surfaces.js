@@ -249,7 +249,7 @@ function ledgeHit(d,xw,col,re){if(d&&d.dcol)col=d.dcol;/* a colour-change ink po
    if(wgOn2&&GLW){const gx=GLW.getContext('2d');gx.save();gx.setTransform(dpr,0,0,dpr,0,0);gx.fillStyle='#fff';gx.globalAlpha=Math.min(1,.85*a0);drawPoolMask(gx);gx.restore()}
    if(satOn&&SAT&&!L0.stone){const sx=SAT.getContext('2d');sx.save();sx.setTransform(dpr,0,0,dpr,0,0);sx.fillStyle='#fff';sx.globalAlpha=Math.min(1,.82*a0);drawPoolMask(sx);sx.restore()}
    if(glossOn&&glL.c.width&&!L0.stone){const glx=glL.x;glx.save();glx.fillStyle='#fff';glx.globalAlpha=Math.min(1,.85*a0);drawPoolMask(glx);glx.restore();glDirty=true}
-   if((d.ink&&(d.ink.chrome||d.ink.future||METAL[c0]))||(d.props&&d.props.pearl)){const _prlL=!!(d.props&&d.props.pearl),mxL=need(metal).x;mxL.save();mxL.fillStyle='#fff';mxL.globalAlpha=((d.ink&&d.ink.chrome?1:_prlL?.62:d.ink&&d.ink.future?.2:.85))*a0;drawPoolMask(mxL);mxL.restore();metalOn=true;shineDirty=true}
+   if((d.ink&&(d.ink.chrome||d.ink.future||METAL[c0]))||(d.props&&d.props.pearl)){const _prlL=!!(d.props&&d.props.pearl),mxL=need(metal).x;mxL.save();mxL.fillStyle='#fff';mxL.globalAlpha=((d.ink&&d.ink.chrome?1:_prlL?.62:d.ink&&d.ink.future?.2:.55))*a0;drawPoolMask(mxL);mxL.restore();metalOn=true;shineDirty=true}
    lForce=true;slForce=true;
   }
  }
