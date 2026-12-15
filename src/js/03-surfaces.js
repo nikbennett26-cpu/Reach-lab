@@ -126,6 +126,10 @@ const SURF=[
    /* blue painted steel cladding on an industrial unit (Nik's photos): a portrait shot for phones and a landscape one for iPad and
       desktop (unitL). The ledge along the top and the rail along the bottom are masked, so they stand in front of the ink */
    const k=n(128,128,u,v),op=n(48,48,u,v),l=1+.035*op+.025*k;return[.4+.1*op,100*l,142*l,160*l]}},
+ {id:'alley',name:'Alley steel',absorb:.03,rough:.08,repel:.6,flex:0,gx:1,scan:1,noLedge:1,noGrid:1,gen(u,v){
+   /* rusty dark-green steel panels in a back alley at night (Nik's photos, the wall from the landing page): portrait for phones, landscape for iPad and desktop (alleyL).
+      The corrugated sheet along the top and the bolt heads are masked, so they stand in front of the ink. Pens are lit by the alley's night light, not daylight (underLit) */
+   const k=n(128,128,u,v),op=n(48,48,u,v),l=1+.05*op+.035*k;return[.45+.12*op,38*l,44*l,36*l]}},
  {id:'tmap',name:'Tube map',runOver:1,absorb:0,rough:.01,repel:.78,flex:.05,gx:1,scan:1,noLedge:1,noGrid:1,gen(u,v){
    /* a tube map behind a perspex sheet in a steel station frame (Nik's photos: portrait for phones, landscape for iPad and desktop, tmapL,
       straightened): ink sits on the perspex like glass; the frame is masked, so it stands in front of the ink */

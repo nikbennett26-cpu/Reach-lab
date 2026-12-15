@@ -103,7 +103,7 @@ let _e2=null;function tcan2(w,h){if(!_e2)_e2=document.createElement('canvas').ge
 /* DEWETTING: on slick, low-energy surfaces (plastic, greasy steel, glass, glaze) a thin film can't stay spread — surface
    tension pulls it back into islands, so the line breaks into a patchy, beaded film. Water-based paint (high surface
    tension) does it most, even at full flow; thin alcohol dyes when the nib is starved; heavy paint barely */
-const SLICK={plastic:1,wplastic:1,glass:.6,door:.85,gbox:.95,unit:.85,rbox:.95,tube:1,shop:.6,tmap:.7}/* how slick each wall is: sets the strength of a drying dye's dark edge rim. Weathered paint like the fire door; powder coat like the green box; the carriage's coated panel like plastic; shop glass like glass */;
+const SLICK={plastic:1,wplastic:1,glass:.6,door:.85,gbox:.95,unit:.85,rbox:.95,tube:1,shop:.6,tmap:.7,alley:.85}/* how slick each wall is: sets the strength of a drying dye's dark edge rim. Weathered paint like the fire door; powder coat like the green box; the carriage's coated panel like plastic; shop glass like glass */;
 /* COFFEE RING: as a dye film dries, it evaporates fastest at the edge and the dye is carried there — a darker rim
    forms round the line on non-absorbent walls, fading in as it dries */
 /* ===== BREW TEXTURES: what particular ingredients do to the dried film =====
