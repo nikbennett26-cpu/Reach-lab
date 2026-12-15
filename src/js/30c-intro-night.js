@@ -10,8 +10,8 @@ let stopped=false,onMove=null,onTilt=null,onResize=null;function stop(){if(stopp
 
 /* the photo stays exactly as shot: on top of it only three things move - fresh drips run from the tag, dust drifts in the alley's own light, and the words float */
 const SETS={
- w:{img:'',W:2576,H:1449,pos:[0,.5],lanterns:[[2469,742,66,80,1],[1345,740,44,60,.75],[2459,1422,34,16,.6,1]],drips:[]},
- p:{img:'',W:1449,H:2576,pos:[0,.5],lanterns:[[1421,1288,32,60,1],[716,1290,28,50,.8],[1427,1981,20,14,.6,1]],drips:[]}
+ w:{img:'',W:2576,H:1449,pos:[0,.5],lanterns:[[2469,742,66,80,1],[1345,740,44,60,.75],[2459,1422,34,16,.6,1]],glows:[[1757,712,22,26,1],[1620,712,18,22,.55,1]],drips:[]},
+ p:{img:'',W:1449,H:2576,pos:[0,.5],lanterns:[[1421,1288,32,60,1],[716,1290,28,50,.8],[1427,1981,20,14,.6,1]],glows:[[957,1255,14,22,1],[870,1257,12,22,.55,1]],drips:[]}
 };
 const tall=matchMedia('(orientation:portrait)'),reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const fc=mkEl('canvas','inFx'),fx=fc.getContext('2d');let set=null,vw=0,vh=0,dpr=1,cov={s:1,ox:0,oy:0},lum=null,LW=0,LH=0,photo=null;
@@ -32,6 +32,12 @@ function drawLanterns(L){if(!set.lanterns)return;fx.save();
  for(const [x,y,rx,ry,str,refl] of set.lanterns){const X=toX(x),Y=toY(y),RX=rx*cov.s,RY=ry*cov.s,dim=(1-L)*str;
   if(dim>.01){fx.globalCompositeOperation='source-over';const g=fx.createRadialGradient(X,Y,0,X,Y,Math.max(RX,RY)*1.5);g.addColorStop(0,`rgba(18,2,2,${.78*dim})`);g.addColorStop(.6,`rgba(18,2,2,${.6*dim})`);g.addColorStop(1,'rgba(18,2,2,0)');fx.fillStyle=g;fx.beginPath();fx.ellipse(X,Y,RX*1.5,RY*1.5,0,0,7);fx.fill()}
   if(!refl){fx.globalCompositeOperation='lighter';const R=Math.max(RX,RY)*3.2,h=fx.createRadialGradient(X,Y,0,X,Y,R);h.addColorStop(0,`rgba(255,70,40,${.16*L*str})`);h.addColorStop(1,'rgba(255,60,30,0)');fx.fillStyle=h;fx.beginPath();fx.arc(X,Y,R,0,7);fx.fill()}}
+ fx.restore()}
+/* the shop's wall lamp (and its reflection in the door glass) breathes: a slow warm pulse that softly lights the wall round it, never a flicker */
+function drawGlows(t){if(!set.glows)return;const P=reduce?.6:.5+.5*Math.sin(t*1.45)*(.85+.15*Math.sin(t*.37));fx.save();fx.globalCompositeOperation='lighter';
+ for(const [x,y,rx,ry,str,refl] of set.glows){const X=toX(x),Y=toY(y),RX=rx*cov.s,RY=ry*cov.s,R=Math.max(RX,RY);
+  let g=fx.createRadialGradient(X,Y,0,X,Y,R*1.3);g.addColorStop(0,`rgba(255,226,170,${(.1+.22*P)*str})`);g.addColorStop(1,'rgba(255,200,130,0)');fx.fillStyle=g;fx.beginPath();fx.ellipse(X,Y,RX*1.3,RY*1.3,0,0,7);fx.fill();
+  const H=R*(refl?3:6.5);g=fx.createRadialGradient(X,Y,0,X,Y,H);g.addColorStop(0,`rgba(255,180,100,${(.06+.2*P)*str})`);g.addColorStop(.45,`rgba(255,160,80,${(.02+.05*P)*str})`);g.addColorStop(1,'rgba(255,150,70,0)');fx.fillStyle=g;fx.beginPath();fx.arc(X,Y,H,0,7);fx.fill()}
  fx.restore()}
 /* dust */
 let M=[];
@@ -63,7 +69,7 @@ onTilt=e=>{if(e.gamma==null)return;aim.x=Math.max(-.5,Math.min(.5,e.gamma/60));a
 function floaty(t){if(reduce)return;cur.x+=(aim.x-cur.x)*.04;cur.y+=(aim.y-cur.y)*.04;const by=Math.sin(t*.7)*7+Math.sin(t*1.7)*1.5,bx=Math.sin(t*.43)*4;
  say.style.transform=`perspective(900px) translate3d(${(bx+cur.x*7).toFixed(2)}px,${(by+cur.y*5).toFixed(2)}px,0) rotateX(${(-cur.y*5.5+Math.sin(t*.55)*2.4).toFixed(2)}deg) rotateY(${(cur.x*6.5+Math.sin(t*.37)*3).toFixed(2)}deg)`}
 const t0=performance.now();
-function draw(now){if(it.hidden){stop();return}const t=(now-t0)/1000,dt=Math.min(.05,(now-(draw.p||now))/1000);draw.p=now;floaty(t);fx.setTransform(dpr,0,0,dpr,0,0);fx.clearRect(0,0,vw,vh);if(photo){drawLanterns(lanternLevel(t,dt));if(!reduce)drawMotes(t)}if(!reduce)requestAnimationFrame(draw)}
+function draw(now){if(it.hidden){stop();return}const t=(now-t0)/1000,dt=Math.min(.05,(now-(draw.p||now))/1000);draw.p=now;floaty(t);fx.setTransform(dpr,0,0,dpr,0,0);fx.clearRect(0,0,vw,vh);if(photo){drawLanterns(lanternLevel(t,dt));drawGlows(t);if(!reduce)drawMotes(t)}if(!reduce)requestAnimationFrame(draw)}
 async function start(){set=pick();set.img=bgUrl();try{photo=await load(set.img);readLight(photo)}catch(_){photo=null}layout();if(photo)makeDrips()}
 let rs=0;onResize=()=>{clearTimeout(rs);rs=setTimeout(()=>{if(it.hidden)return;if(pick()!==set)start();else layout()},150)};addEventListener('resize',onResize);
 start().then(()=>requestAnimationFrame(draw));
