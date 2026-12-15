@@ -71,7 +71,7 @@ function buildShine(){const w=shC.width,h=shC.height,sx=shX,a=.62,ux=Math.cos(a)
    const Mc=ca.getImageData(0,0,qw,qh).data,Hd=cb.getImageData(0,0,qw,qh).data,img=co.createImageData(qw,qh),O=img.data,Sg=Math.max(2.2,rq*1.7)/255*.5;
    const nrm=(x,y,z)=>{const l=Math.hypot(x,y,z)||1;return[x/l,y/l,z/l]};
    const [lx,ly,lz]=nrm(-.42+tilt.x*.85,-.5+tilt.y*.85,.78),[vx,vy,vz]=nrm(-tilt.x*.3,-tilt.y*.3,1),[hx,hy,hz]=nrm(lx+vx,ly+vy,lz+vz),F0=.5,tyT=tilt.y*.35;
-   for(let y=0;y<qh;y++){const y1=y>0?y-1:0,y2=y<qh-1?y+1:y;for(let x=0;x<qw;x++){const i=y*qw+x,m=Mc[i*4+3];if(m<6)continue;
+   for(let y=0;y<qh;y++){const y1=y>0?y-1:0,y2=y<qh-1?y+1:y;for(let x=0;x<qw;x++){const i=y*qw+x,m=Mc[i*4+3];if(m<6)continue;/* only chrome INK is a thick liquid-metal bead; silver/gold paint (laid at .55, ~.91 three coats deep) is a flat film: no tube, no rim */const cm=m<228?0:m>250?1:(m-228)/22;if(cm<=0)continue;
     const x1=x>0?x-1:0,x2=x<qw-1?x+1:x,gx=(Hd[(y*qw+x2)*4+3]-Hd[(y*qw+x1)*4+3])*Sg,gy=(Hd[(y2*qw+x)*4+3]-Hd[(y1*qw+x)*4+3])*Sg;
     const il=1/Math.sqrt(gx*gx+gy*gy+1),nx=-gx*il,ny=-gy*il,nz=il;
     let cv=nx*vx+ny*vy+nz*vz;if(cv<0)cv=0;const t=1-cv,t2=t*t,fr=F0+(1-F0)*t2*t2*t;
@@ -85,7 +85,7 @@ function buildShine(){const w=shC.width,h=shC.height,sx=shX,a=.62,ux=Math.cos(a)
     const ir=Mc[i*4]/255,ig=Mc[i*4+1]/255,ib=Mc[i*4+2]/255,imx=Math.max(ir,ig,ib,.08),nr=ir/imx,ng=ig/imx,nb=ib/imx,tw=.6,
      baseR=.6*(1-tw)+nr*tw,baseG=.74*(1-tw)+ng*tw,baseB=.93*(1-tw)+nb*tw,
      k=fr*.3,rr=(baseR+(.97-baseR)*u)*k+sp,gg=(baseG+(.97-baseG)*u)*k+sp,bb=(baseB+(.99-baseB)*u)*k+sp;
-    O[i*4]=rr>1?255:rr*255;O[i*4+1]=gg>1?255:gg*255;O[i*4+2]=bb>1?255:bb*255;O[i*4+3]=m}}
+    O[i*4]=rr>1?255:rr*255;O[i*4+1]=gg>1?255:gg*255;O[i*4+2]=bb>1?255:bb*255;O[i*4+3]=m*cm}}
    co.putImageData(img,0,0);gX.save();gX.imageSmoothingEnabled=true;gX.globalAlpha=.8;gX.drawImage(chQ.o,0,0,w,h);gX.restore()}
   /* 3. pinhole bubbles & settled speckle on the thick middle of the ink */
   if(!specC){const S=170,c=document.createElement('canvas');c.width=c.height=S;const q=c.getContext('2d');let r=424242;const rnd=()=>(r=(Math.imul(r,1103515245)+12345)>>>0)/4294967296;
