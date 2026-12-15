@@ -138,7 +138,7 @@ function stampDripBuff(d,x0,y0,x1,y1,r,s){
  /* Also stamp a soft ghost of the drip onto ghostC using the brew's true undertone so drips ghost & buff in colour */
  const por=Math.max(surfPorosity(s),bp.bite||0),op=clamp(.22*bp.ghost*por,0,.22);
  if(op>=.008){
-  const col=typeof d.col==='string'&&d.col[0]==='#'?d.col:'#18181c';
+  const col=(d.props&&d.props.ghostDye)/* a stirred-in dye stains deeper than the ink's own colour and is what's left after a buff */||(typeof d.col==='string'&&d.col[0]==='#'?d.col:'#18181c');
   const isDk=lum(hex(col))<.22;
   const gTint=col;
   const gx=ghostC.x;gx.save();gx.lineCap='round';gx.strokeStyle=gTint;gx.globalAlpha=op;gx.lineWidth=Math.max(1.8,r*2.1);
@@ -167,12 +167,12 @@ function stampGhost(s,ink){
  const op=clamp(.25*bp.ghost*por,0,.25);if(op<.008)return;
  /* the faint stain is blurred and tinted a frame later (from a snapshot of the letter), so lifting the pen stays smooth */
  const snap=document.createElement('canvas');snap.width=w;snap.height=h;snap.getContext('2d').drawImage(stk.c,x0,y0,w,h,0,0,w,h);
- const col=curCol(),inkNow=pen.ink;liftJob(()=>{
+ const col=(pen.props&&pen.props.ghostDye)||curCol(),inkNow=pen.ink;liftJob(()=>{
  const c=document.createElement('canvas');c.width=w;c.height=h;const tx=c.getContext('2d');
  try{tx.filter=`blur(${(2*P).toFixed(1)}px)`}catch(_){}
  tx.drawImage(snap,0,0);tx.filter='none';const snap0=snap;
  const isDk=typeof col==='string'&&col[0]==='#'&&lum(hex(col))<.22;
- const gTint=col;/* every colour ghosts as itself */
+ const gTint=col;/* every colour ghosts as itself (or as a dye stirred into it) */
  if(typeof gTint==='string'&&gTint[0]==='#'){
   tx.globalCompositeOperation='source-in';tx.fillStyle=gTint;tx.fillRect(0,0,w,h);
  }
