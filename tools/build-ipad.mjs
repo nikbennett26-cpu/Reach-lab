@@ -68,7 +68,7 @@ patch('run kink at gaps', 'if(d.lipY<ly&&d.y>=ly){d.x+=(Math.random()<.5?-1:1)*(
 patch('pen steps only at the alley lip', '/* the nib steps sideways where it rides over a panel lip */const LY=lipYs();',
   "/* the nib steps sideways where it rides over a panel lip */const LY=cur&&cur.id==='alley'?lipYs():null/* only the alley's one deep lip steps the pen line; the shutter's many shallow gaps only kink runs */;");
 patch('runOverHere zone key', 'function runOverHere(d){try{const b=bands[0],s=b.s,z=s.runOverZone;', "function runOverHere(d,zk){try{const b=bands[0],s=b.s,z=s[zk||'runOverZone'];");
-patch('runs cross the gaps', 'else if(coverOn&&coverHit(d.x,d.y)){d.dead=1;continue}', "else if(coverOn&&coverHit(d.x,d.y)&&!runOverHere(d,'gapZone')){d.dead=1;continue}");
+patch('runs cross the gaps', 'else if(coverOn&&coverHit(d.x,d.y)&&!seamHere(d.x,d.y)){d.dead=1;continue}', "else if(coverOn&&coverHit(d.x,d.y)&&!seamHere(d.x,d.y)&&!runOverHere(d,'gapZone')){d.dead=1;continue}");
 
 // ---- undo / redo and palm handling ----
 patch('undo system', '\n\n/* ---------- pointer: draw, two-finger twist ---------- */', '\n' + rd('undo.js') + '/* ---------- pointer: draw, two-finger twist ---------- */');
