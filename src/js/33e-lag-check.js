@@ -8,14 +8,14 @@
   for(const n of NAMES){try{const f=eval(n);if(typeof f!=='function')continue;orig[n]=f;const w=function(){if(!LG.on)return f.apply(this,arguments);const t=performance.now();try{return f.apply(this,arguments)}finally{LG.fn[n]=(LG.fn[n]||0)+performance.now()-t}};eval(n+'=w')}catch(_){}}
   const C=CanvasRenderingContext2D.prototype;for(const[k,acc]of[['getImageData','gi'],['putImageData','pi'],['drawImage','di']]){const f=C[k];C[k]=function(){if(!LG.on)return f.apply(this,arguments);const t=performance.now();try{return f.apply(this,arguments)}finally{LG[acc][0]++;LG[acc][1]+=performance.now()-t}}}
   addEventListener('pointermove',e=>{if(LG.on&&down&&LG.pend==null)LG.pend=e.timeStamp},true);
-  addEventListener('pointerdown',e=>{if(LG.on)LG.pend=e.timeStamp},true);
+  addEventListener('pointerdown',e=>{if(LG.on){LG.pend=e.timeStamp;if(e.pointerType==='touch')LG.touch=Math.round(e.width||0)+'\u00d7'+Math.round(e.height||0)}},true);
   }
  let lagRAF=0;const tick=now=>{lagRAF=0;if(!LG.on)return;if(LG.prev)LG.fr.push(now-LG.prev);LG.prev=now;if(LG.pend!=null){const l=now-LG.pend;if(l>=0&&l<5000)LG.lat.push(l);LG.pend=null}if(now-LG.t0>1000)show(now);if(LG.on)lagRAF=requestAnimationFrame(tick)};
  const med=a=>{if(!a.length)return 0;const s=a.slice().sort((x,y)=>x-y);return s[s.length>>1]},mx=a=>a.length?Math.max(...a):0,f0=v=>Math.round(v);
  function show(now){const dt=(now-LG.t0)/1000;LG.t0=now;const fr=LG.fr,lat=LG.lat;
   const top=Object.entries(LG.fn).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([k,v])=>k+' '+f0(v/dt));
   const s=cur&&cur.id||'?',sz=cv.width+'×'+cv.height+' @'+(Math.round(dpr*100)/100);
-  const line1=s+' · '+sz+(down?' · drawing':'');
+  const line1=s+' · '+sz+(down?' · drawing':'')+(LG.touch?' · touch '+LG.touch+' px (palm over 80)':'');
   const line2=f0(fr.length/dt)+' fps · frame '+f0(med(fr))+' / worst '+f0(mx(fr))+' ms';
   const line3=lat.length?'finger→draw '+f0(med(lat))+' / worst '+f0(mx(lat))+' ms':'finger→draw —';
   const line4='read-backs '+LG.gi[0]+' ('+f0(LG.gi[1]/dt)+' ms/s) · uploads '+LG.pi[0]+' ('+f0(LG.pi[1]/dt)+') · drawImage '+f0(LG.di[1]/dt)+' ms/s';

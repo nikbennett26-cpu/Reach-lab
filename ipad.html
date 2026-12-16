@@ -463,6 +463,15 @@ body.inkbar .tools #wipeT{order:5}body.inkbar .tools #sName,body.inkbar .tools #
 @keyframes hsTagIn{from{opacity:0;translate:0 4px}to{opacity:1;translate:0 0}}
 @media(prefers-reduced-motion:reduce){#intro.rdy .tg span{animation:none}}
 
+/* PHONE BARS: drawing is the default (no Marker button: Buff is an on/off mode), the pen card opens pens and inks (no separate Ink
+   button), pen info lives in More (or press and hold the pen card), full screen sits in the bottom bar */
+@media (min-width:760px) and (min-height:600px){.tools .tb.fsb{display:none}}
+@media (max-width:759px),(max-height:599px){.tools [data-tool="draw"],.tools #brewBtn{display:none!important}.bar.top #infoBtn,.bar.top #fsTop{display:none!important}body.inkbar .tools.pn,.tools{grid-template-columns:repeat(5,1fr)}.tools .tb[aria-pressed=true]{color:#fff}.tools .tb[aria-pressed=true] .ico{stroke:#fff;stroke-width:2.1;filter:drop-shadow(0 0 4px rgba(255,255,255,.85)) drop-shadow(0 0 9px rgba(255,255,255,.45))}}
+/* upright phones: both bars shrink to what they hold, centred, so more of the wall shows round them */
+@media (max-width:759px) and (orientation:portrait){.bar.top{left:0;right:0;margin:0 auto;width:fit-content;max-width:calc(100vw - 24px)}.bar.top .penbtn{flex:0 1 auto;min-width:0}.bar.top .pt{min-width:150px;max-width:190px}.dock{left:0;right:0;margin:0 auto;width:340px;max-width:calc(100vw - 24px)}.dock .tools{width:100%}.tools .tb{white-space:nowrap}body.inkbar .tools.pn,.tools{grid-template-columns:repeat(5,1fr)}}
+/* which mode you're in when it isn't drawing */
+#modeChip{position:fixed;left:0;right:0;margin:0 auto;width:fit-content;top:calc(env(safe-area-inset-top,0px) + 74px);z-index:40;background:rgba(20,20,20,.82);color:#fff;font:600 13px/1 Barlow,system-ui,sans-serif;letter-spacing:.04em;padding:8px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.25);pointer-events:none}#modeChip[hidden]{display:none}
+
 /* iPad tool row: the selected tool (Marker or Buff) and a running quick dry get a bright, glowing icon, so it's clear what's on */
 body.inkbar .tools .tb[aria-pressed=true],body .tools .tb[aria-pressed=true]{color:#fff;background:linear-gradient(rgba(255,255,255,.07),rgba(255,255,255,.03)),var(--p2);box-shadow:inset 0 1px 0 rgba(255,255,255,.07)}
 body.inkbar .tools .tb[aria-pressed=true] .ico,body .tools .tb[aria-pressed=true] .ico{fill:none;stroke:#fff;stroke-width:2.1;filter:drop-shadow(0 0 4px rgba(255,255,255,.85)) drop-shadow(0 0 9px rgba(255,255,255,.45))}
@@ -506,12 +515,13 @@ body.inkbar .tools .tb[aria-pressed=true] .ico,body .tools .tb[aria-pressed=true
    <button class="tb" id="wipeT" aria-label="Wipe wall clean"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16"/><path d="M6 16l8-11 5 4-7 9H8z"/></svg>Wipe</button>
    <button class="tb" id="sName" aria-label="Choose surface"></button>
    <button class="tb" id="wetBtn" aria-pressed="false" aria-label="Wet surface" style="display:none"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3s6 6.5 6 11a6 6 0 01-12 0c0-4.5 6-11 6-11z"/></svg><span id="wetTxt">Dry</span></button>
+   <button class="tb fsb" id="fsBottom" aria-label="Full screen"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Full</button>
    <button class="tb" id="moreBtn" aria-label="More"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>More</button>
   </footer>
  </div>
  <div id="playHud" role="region" aria-label="Playback"><i class="pdot"></i><span id="playLbl">Replaying</span><button id="playVidBtn" type="button" hidden>Rec video</button><button id="playStop" type="button">Stop</button></div>
  <div id="gRing" hidden></div><div id="guide" hidden role="dialog" aria-live="polite"><b id="gT"></b><span id="gB"></span><div class="gr"><span class="gn" id="gN"></span><span><button class="gs" id="gSkip" type="button">Skip guide</button><button id="gNext" type="button">Next</button></span></div></div>
-<div id="toast" role="status"></div>
+<div id="modeChip" role="status" hidden></div><div id="toast" role="status"></div>
  <noscript><div style="position:fixed;inset:0;z-index:99;display:flex;align-items:center;justify-content:center;padding:24px;background:#0b0b0b;color:#eee;font:16px/1.5 -apple-system,Helvetica,Arial,sans-serif;text-align:center"><div style="max-width:440px"><h1 style="font:700 30px/1.1 -apple-system,Helvetica,Arial,sans-serif;margin:0 0 12px;letter-spacing:.02em">HANDSTYLE STUDIO <span style="opacity:.6">by RSM</span></h1><p>This preview can’t run apps — it has JavaScript switched off.</p><p><b>On a Mac:</b> double-click the file, or right-click → Open With → Safari or Chrome.</p><p><b>On iPhone / iPad:</b> the Files preview can’t run it. Open the Handstyle Studio link in Claude, or open this file from a browser.</p></div></div></noscript>
 <div id="scrim"></div>
 
@@ -586,10 +596,10 @@ body.inkbar .tools .tb[aria-pressed=true] .ico,body .tools .tb[aria-pressed=true
   <span class="lbl sg">Save &amp; restore</span><div class="row"><button class="btn" id="brewSave" hidden>Back up brews</button><button class="btn" id="brewLoad" hidden>Load brews</button><input type="file" id="brewFile" accept="application/json,.json" hidden><button class="btn" id="tagSave">Save tag recording</button><button class="btn" id="tagLoad">Play a tag recording</button><input type="file" id="tagFile" accept="application/json,.json" hidden></div>
   <div style="margin:2px 0 10px"><label class="lbl" for="musR">Music volume — <span id="musV">50%</span></label><input type="range" id="musR" min="0" max="100" value="50" style="width:100%"></div>
   <p class="small" style="opacity:.7;margin:2px 0 10px">Beat by @Hashfinger</p>
-  <span class="lbl sg">App &amp; help</span><div class="row"><button class="btn" id="fsBtn">Full screen</button><button class="btn" id="snd" aria-pressed="true">Sound on</button><button class="btn" id="musBtn" aria-pressed="true">Music: on</button><button class="btn" id="lagBtn" aria-pressed="false">Lag check: off</button><button class="btn" id="coachBtn">Quick start</button><button class="btn" id="getAppBtn">Get the app</button><button class="btn" id="dlApp" hidden>Download app (HTML)</button></div>
+  <span class="lbl sg">App &amp; help</span><div class="row"><button class="btn" id="fsBtn">Full screen</button><button class="btn" id="snd" aria-pressed="true">Sound on</button><button class="btn" id="musBtn" aria-pressed="true">Music: on</button><button class="btn" id="infoMore">How this pen reacts</button><button class="btn" id="lagBtn" aria-pressed="false">Lag check: off</button><button class="btn" id="coachBtn">Quick start</button><button class="btn" id="getAppBtn">Get the app</button><button class="btn" id="dlApp" hidden>Download app (HTML)</button></div>
   <div id="tipsBox"><div class="row" style="justify-content:space-between;align-items:center"><span class="lbl">Tips <span style="opacity:.6;text-transform:none">· red dot = new</span></span><button class="btn" id="tipsClear">Clear</button></div><ol id="tipsList" class="small" style="margin:0 0 12px;padding-left:20px;max-height:180px;overflow:auto;line-height:1.45"><li style="opacity:.6">Tips from your drawing show up here.</li></ol></div>
   <div class="small" style="width:100%;text-align:center;opacity:.5;margin-top:4px">Fonts: Barlow, Barlow Condensed, Archivo Black and Poppins, used under the SIL Open Font License 1.1.</div>
-  <div class="small" id="buildTag" style="width:100%;text-align:center;opacity:.6;margin-top:6px">Handstyle Studio · version 7.99.402</div>
+  <div class="small" id="buildTag" style="width:100%;text-align:center;opacity:.6;margin-top:6px">Handstyle Studio · version 7.99.403</div>
   <p class="small">Built on published fluid physics (thin-film flow, contact-line pinning, capillary and gravity spreading, drying), worked in real units and checked against real drip footage. Pens are modelled on real ones. Dry times are sped up, and surface values are estimates, not lab measurements.</p>
  </section>
 
@@ -4540,7 +4550,8 @@ function resetBoard(){mergeSpot.clear();if(overL.c.width){overL.x.save();overL.x
    through on top of whatever you drew next, on any surface, looking like a leftover tag from somewhere else. */
  for(const p of spreads){freeC(p.c);freeC(p.o);if(p.src!==p.c)freeC(p.src)}spreads.length=0;try{resetPointerState()}catch(_){}try{liftQ.length=0;/* letters still waiting for their ghost/texture pass belong to the old wall: drop them, or the next letter's lift runs them and the wiped tag ghosts back */for(const j of lookQ)if(j.sn&&j.sn.c){freeC(j.sn.c);j.sn.c=null}lookQ.length=0;lookQ.length=0;stopRuns.length=0;if(runCov)runCov.fill(0);pickQ.length=0;pen.dirtAmt=0;pen.wetPick=null}catch(_){}FLK.length=0;ledFeed.length=0;if(RZ){RZ.width=RZ.height=0}slFixTouched=false;slFixDirty=true;if(shL.c.width){shL.x.save();shL.x.setTransform(1,0,0,1,0,0);shL.x.clearRect(0,0,shL.c.width,shL.c.height);shL.x.restore();shiftOn=false;shDirty=true}if(glL.c.width){glL.x.save();glL.x.setTransform(1,0,0,1,0,0);glL.x.clearRect(0,0,glL.c.width,glL.c.height);glL.x.restore();glossOn=false;glDirty=true}if(washG)washG.fill(0);if(typeof putFJ==='function')putFJ(null);setTimeout(prepSnap,0);drips.length=0;if(typeof usedPens!=='undefined')usedPens.clear();if(typeof etches!=='undefined'){etches.length=0;putEtch(null)}if(EWET.c.width){EWET.x.save();EWET.x.setTransform(1,0,0,1,0,0);EWET.x.clearRect(0,0,EWET.c.width,EWET.c.height);EWET.x.restore()}if(EMASK.c.width){EMASK.x.save();EMASK.x.setTransform(1,0,0,1,0,0);EMASK.x.clearRect(0,0,EMASK.c.width,EMASK.c.height);EMASK.x.restore()}etS=null;etBB=null;etvDirty=true;ewOn=false;ewRuns.length=0;if(typeof shifts!=='undefined')shifts.length=0;putMetal(null);if(typeof spreads!=='undefined')spreads.length=0;if(inkG)inkG.fill(0);if(buffPass)buffPass.fill(0);if(typeof bleedL!=='undefined')bleedL.length=0;pad.load=0;pad.col=null;pad.th=0;pad.str=null;pad.stick=0;pad.lp=null;pad.fib=null;gvAll();if(BM)for(const q of BM.m)q.x.clearRect(0,0,BM.w,BM.h);for(const gc of [ghost,ghostC,ghostV,smearC]){gc.x.save();gc.x.setTransform(1,0,0,1,0,0);gc.x.clearRect(0,0,gc.c.width,gc.c.height);gc.x.restore()}if(typeof bleedQ!=='undefined'){bleedQ.length=0;ghostSeen.clear()}if(typeof blooms!=='undefined')blooms.length=0;if(water)water.fill(0);waterOn=false;if(typeof wetQ!=='undefined')wetQ.length=0;chromes.length=0;buildBands();renderBg();baked.x.save();baked.x.setTransform(1,0,0,1,0,0);baked.x.clearRect(0,0,baked.c.width,baked.c.height);baked.x.drawImage(bg.c,0,0);baked.x.restore();
  idm.x.save();idm.x.setTransform(1,0,0,1,0,0);idm.x.clearRect(0,0,idm.c.width,idm.c.height);idm.x.restore();if(SAT){const c=SAT.getContext('2d');c.save();c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,SAT.width,SAT.height);c.restore();satOn=false}clearWet();/* a new wall starts with no wet gloss, no wet film still waiting to run and no buff load map from the last wall */try{if(GLW){const g=GLW.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,GLW.width,GLW.height)}wgOn2=false;lForce=true;g3Dirty=true;slForce=true}catch(_){}if(colG)colG.fill(null);if(wg){wg.fill(0);wgOn=false}ledP={};cillReset();if(RUNL.c.width){RUNL.x.save();RUNL.x.setTransform(1,0,0,1,0,0);RUNL.x.clearRect(0,0,RUNL.c.width,RUNL.c.height);RUNL.x.restore()}if(pool.c.width){pool.x.save();pool.x.setTransform(1,0,0,1,0,0);pool.x.clearRect(0,0,pool.c.width,pool.c.height);pool.x.restore()}if(typeof ageSnap!=='undefined'&&ageSnap)ageDrop();if(typeof LD!=='undefined'&&LD){const c=LD.getContext('2d');c.save();c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,LD.width,LD.height);c.restore()}if(fh){fh.fill(0);fw.fill(0);fid.fill(0);fcol.fill(null);fRad.fill(0);fk.fill(0);frt.fill(0);flowOn=false}if(typeof falls!=='undefined')falls.length=0;if(typeof spills!=='undefined')spills.length=0;for(const c of [LCOMB,LMASK,g3Out,g3All,g3Opq,g3Dye]){if(c&&c.width){const x=c.getContext('2d');x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,c.width,c.height)}}g3Key='';g3Dirty=true;lForce=true;slForce=true;for(const o of [stk,shine])if(o&&o.c&&o.c.width){o.x.save();o.x.setTransform(1,0,0,1,0,0);o.x.clearRect(0,0,o.c.width,o.c.height);o.x.restore()}shineDirty=true;for(const o of [ovl,rimA,rimB])if(o.c.width){o.x.save();o.x.setTransform(1,0,0,1,0,0);o.x.clearRect(0,0,o.c.width,o.c.height);o.x.restore()}if(fh){fh.fill(0);fw.fill(0);ft.fill(3);fid.fill(0);fcol.fill(null);fRad.fill(0);fk.fill(0);fcd.fill(0);fax.fill(0);fay.fill(0);frt.fill(0);flowOn=false}if(LD){const c=LD.getContext('2d');c.save();c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,LD.width,LD.height);c.restore()}mist.length=0;LM.fill(0);hist.length=0;try{uClear()}catch(_){}dirty=true}
-/* UNDO / REDO (iPad): two-finger tap takes back the last tag or buff, three-finger tap puts it back. A copy of the wall is kept
+
+/* UNDO / REDO: two-finger tap takes back the last tag or buff, three-finger tap puts it back. A copy of the wall is kept
    after each tag (the dry wall: ink, buff marks, metal/etch layers), up to three steps back, using the same save and restore as
    switching walls. Undoing rewinds the whole wall to that moment, so drips that ran since go too, and wet ink comes back dry. */
 const UND=[],RED=[];let undoing=false,uPend=null;
@@ -4556,7 +4567,7 @@ function uPut(b){undoing=true;try{resetBoard()}finally{undoing=false}
  g3Dirty=true;lForce=true;slForce=true;try{compose()}catch(_){}dirty=true;prepSnap()}
 /* the wall as it was just before a tag starts is kept aside, and only becomes an undo step once the tag is finished */
 function uBefore(){if(undoing)return;uFree(uPend);uPend=null;try{uPend=uSnap()}catch(_){}}
-function uAfter(){if(undoing||!uPend)return;UND.push(uPend);uPend=null;while(UND.length>3)uFree(UND.shift());while(RED.length)uFree(RED.pop())}
+function uAfter(){if(undoing||!uPend)return;UND.push(uPend);uPend=null;try{if(!localStorage.getItem('rlUndoHint')&&matchMedia('(pointer:coarse)').matches){localStorage.setItem('rlUndoHint','1');setTimeout(()=>toast('Tip: tap two fingers to undo, three to redo'),900)}}catch(_){}while(UND.length>3)uFree(UND.shift());while(RED.length)uFree(RED.pop())}
 function uDrop(){uFree(uPend);uPend=null}
 function uClear(){if(undoing)return;uDrop();while(UND.length)uFree(UND.pop());while(RED.length)uFree(RED.pop())}
 function undoStep(){uDrop();if(down||!UND.length){toast('Nothing to undo');return}let c=null;try{c=uSnap()}catch(_){}if(c)RED.push(c);const b=UND.pop();uPut(b);uFree(b);toast('Undone')}
@@ -4636,9 +4647,18 @@ vv.addEventListener('resize',unzoomSoon,{passive:true});document.addEventListene
 /* iPad: landscape only. A web page can't lock the screen there, so upright it shows a "turn sideways" card over everything and stops the pen */
 {const isIpad=/iPad/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),rn=document.getElementById('rotNote');
  if(isIpad&&rn){const chk=()=>{const up=innerHeight>innerWidth;if(up&&rn.hidden){try{resetPointerState()}catch(_){}}rn.hidden=!up};try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})}catch(_){}
+  addEventListener('resize',chk);addEventListener('orientationchange',()=>setTimeout(chk,150));chk()}
+ /* PHONES are upright only: turned sideways they show a "turn it upright" card (Android's own lock is tried too) */
+ else if(rn&&matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<600){const b=rn.querySelector('b'),sp=rn.querySelector('span');if(b)b.textContent='Turn your phone upright';{const sv=rn.querySelector('svg');if(sv)sv.style.transform='rotate(90deg)'}if(sp)sp.textContent='Handstyle Studio works upright on phones.';
+  const chk=()=>{const side=innerWidth>innerHeight;if(side&&rn.hidden){try{resetPointerState()}catch(_){}}rn.hidden=!side};try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('portrait').catch(()=>{})}catch(_){}
   addEventListener('resize',chk);addEventListener('orientationchange',()=>setTimeout(chk,150));chk()}}
 cv.addEventListener('wheel',e=>{if(pen.tip!=='chisel')return;e.preventDefault();setAngle(angle+(e.deltaY>0?5:-5))},{passive:false});
-/* TAP GESTURES (iPad): two fingers tapped together = undo, three = redo. Only quick taps that don't move count, so a
+/* PALM GUARD ON THE BARS (iPad): for 3 seconds after the Pencil was on the glass, a finger or palm touching the bottom bars
+   is ignored (a resting writing hand used to switch tools). The Pencil itself can always use them. */
+(function(){let blockT=0;const inBars=t=>t&&t.closest&&t.closest('.bar.top,.dock,.tools');
+ addEventListener('pointerdown',e=>{if(e.pointerType==='pen'&&inBars(e.target))blockT=0;if(e.pointerType!=='touch'||!inBars(e.target))return;if(performance.now()-lastPenT<3000){blockT=performance.now();e.stopPropagation();e.preventDefault()}},true);
+ for(const t of ['click','pointerup','touchend'])addEventListener(t,e=>{if(performance.now()-blockT<800&&inBars(e.target)){e.stopPropagation();e.preventDefault()}},true)})();
+/* TAP GESTURES: two fingers tapped together = undo, three = redo. Only quick taps that don't move count, so a
    two-finger twist on a chisel or a slow press still works as before. The Pencil never triggers them. */
 let tapT0=-1e9,lastPenT=-1e9,saidPalm=0;for(const t of ['pointerdown','pointermove'])cv.addEventListener(t,e=>{if(e.pointerType==='pen')lastPenT=performance.now()},true);
 (function(){let G=null;const now=()=>performance.now();
@@ -4647,11 +4667,6 @@ let tapT0=-1e9,lastPenT=-1e9,saidPalm=0;for(const t of ['pointerdown','pointermo
  const end=e=>{if(!G||e.pointerType!=='touch'||!G.ids.has(e.pointerId))return;G.ids.delete(e.pointerId);if(G.ids.size)return;const g=G;G=null;
   if(g.n>=2&&g.n<=3&&!g.moved&&!g.bad&&!g.palm&&now()-g.t0<450&&now()-lastPenT>800)setTimeout(()=>{try{g.n===2?undoStep():redoStep()}catch(err){console.warn(err)}},30)};
  addEventListener('pointerup',end,true);addEventListener('pointercancel',end,true)})();
-/* PALM GUARD ON THE BARS (iPad): for 3 seconds after the Pencil was on the glass, a finger or palm touching the bottom bars
-   is ignored (a resting writing hand used to switch tools). The Pencil itself can always use them. */
-(function(){let blockT=0;const inBars=t=>t&&t.closest&&t.closest('.bar.top,.dock,.tools');
- addEventListener('pointerdown',e=>{if(e.pointerType==='pen'&&inBars(e.target))blockT=0;if(e.pointerType!=='touch'||!inBars(e.target))return;if(performance.now()-lastPenT<3000){blockT=performance.now();e.stopPropagation();e.preventDefault()}},true);
- for(const t of ['click','pointerup','touchend'])addEventListener(t,e=>{if(performance.now()-blockT<800&&inBars(e.target)){e.stopPropagation();e.preventDefault()}},true)})();
 
 /* ---------- frame loop: dwell bleed, drying sheen ---------- */
 let prev=performance.now(),bgTick=0;
@@ -6277,7 +6292,9 @@ try{const v=+(localStorage.getItem('mtbLean')||0);leanSet=v/60;$('#lean').value=
 $('#angle').addEventListener('input',e=>{angle=+e.target.value;$('#angleV').innerHTML=angleArt(angle)});
 /* picking a pen or an ink means you want to write: drop back to the marker tool (not buff/wipe) */
 function goMarker(){try{if(tool==='draw')return;const b=document.querySelector('[data-tool="draw"]');if(b)b.click();else tool='draw'}catch(_){}}
-document.querySelectorAll('[data-tool]').forEach(b=>b.addEventListener('click',ev=>{tool=b.dataset.tool;document.body.classList.toggle('rlNoPen',tool!=='draw');document.querySelectorAll('[data-tool]').forEach(x=>x.setAttribute('aria-pressed',x===b))}));
+/* Buff is an on/off mode: tap it again (or touch the pen card) and you're back to drawing */
+function modeUpd(){const c=$('#modeChip');if(!c)return;const on=tool==='buff';c.hidden=!on;if(on)c.textContent='Buffing \u00b7 tap Buff to stop'}
+document.querySelectorAll('[data-tool]').forEach(b=>b.addEventListener('click',ev=>{const t=b.dataset.tool;tool=(t!=='draw'&&tool===t)?'draw':t;document.body.classList.toggle('rlNoPen',tool!=='draw');document.querySelectorAll('[data-tool]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.tool===tool));modeUpd()}));
 $('#brands').addEventListener('click',e=>{const b=e.target.closest('[data-b]');if(!b)return;brandF=b.dataset.b;renderBrands();renderRack()});$('#ptypes').addEventListener('click',e=>{const b=e.target.closest('[data-pt]');if(!b)return;typeF=b.dataset.pt;renderTypes();renderBrands();renderRack()});
 $('#flip').addEventListener('click',()=>{if(!pen.ends)return;audio();pen.end=1-(pen.end||0);applyEnd(pen);clack();renderRack();renderTop();renderColors();renderReact();toast(`Now using the ${pen.tip} end`)});
 {const b=$('#lightBtn');const sync=()=>{b.textContent=lightOn?'Light & reflections: on':'Light & reflections: off';b.setAttribute('aria-pressed',lightOn)};sync();b.addEventListener('click',()=>{lightOn=!lightOn;try{localStorage.setItem('rlLight',lightOn?'1':'0')}catch(e){}sync();renderBg();const t=document.createElement('canvas');t.width=bg.c.width;t.height=bg.c.height;const tx=t.getContext('2d');tx.drawImage(bg.c,0,0);tx.globalCompositeOperation='destination-out';tx.drawImage(idm.c,0,0);baked.x.save();baked.x.setTransform(1,0,0,1,0,0);baked.x.drawImage(t,0,0);baked.x.restore();freeC(t);lForce=true;g3Dirty=true;slForce=true;dirty=true})}
@@ -6370,7 +6387,10 @@ $('#wetBtn').addEventListener('click',()=>{const on=!wetSet.has(cur.id);
  if(on){spreadFromWall();wetReact()}else{wetQ.length=0;toast('Dry — the water’s gone, runs stop')}});
 $('#prevS').addEventListener('click',()=>step(-1));$('#nextS').addEventListener('click',()=>step(1));
 $('#sName').addEventListener('click',()=>openSheet('surfSheet'));
-$('#penBtn').addEventListener('click',()=>openSheet('penSheet'));{const fp=$('#fsPen');if(fp)fp.addEventListener('click',()=>openSheet('penSheet'))}{const fd=$('#fsDry');if(fd)fd.addEventListener('click',()=>$('#dryBtn').click())}
+{/* the pen card: tap = pens and inks (and back to drawing); press and hold = how this pen reacts */const pb=$('#penBtn');let lpT=0,lpDone=false;
+ pb.addEventListener('pointerdown',()=>{lpDone=false;clearTimeout(lpT);lpT=setTimeout(()=>{lpDone=true;try{$('#infoBtn').click()}catch(_){}},550)});for(const t of ['pointerup','pointercancel','pointerleave'])pb.addEventListener(t,()=>clearTimeout(lpT));
+ pb.addEventListener('click',e=>{if(lpDone){lpDone=false;e.stopImmediatePropagation();e.preventDefault();return}try{goMarker()}catch(_){}},true)}
+$('#penBtn').addEventListener('click',()=>openSheet('penSheet'));{const f=$('#fsBottom');if(f)f.addEventListener('click',()=>{try{$('#fsTop').click()}catch(_){}});const im=$('#infoMore');if(im)im.addEventListener('click',()=>{try{$('#infoBtn').click()}catch(_){}})}{const fp=$('#fsPen');if(fp)fp.addEventListener('click',()=>openSheet('penSheet'))}{const fd=$('#fsDry');if(fd)fd.addEventListener('click',()=>$('#dryBtn').click())}
 $('#infoBtn').addEventListener('click',()=>{renderReact();openSheet('infoSheet')});
 $('#mixOpen').addEventListener('click',e=>{e.stopPropagation();openMix()});
 /* INK SHEET: the ink shelf on its own button. Pick the kind, then the colour */let inkK=null;const INK_ABOUT={'Alcohol ink':'See-through dye. Fast-drying, stains deep, runs easily.','Oil-based paint':'Solid, glossy and hard to buff. Slow to dry, thick drips.','Paint':'Solid and quick-drying. Covers well, lighter shades.'};
@@ -7088,14 +7108,14 @@ function tagPlay(txt){let o;try{o=JSON.parse(txt)}catch(_){toast('That file isn\
   for(const n of NAMES){try{const f=eval(n);if(typeof f!=='function')continue;orig[n]=f;const w=function(){if(!LG.on)return f.apply(this,arguments);const t=performance.now();try{return f.apply(this,arguments)}finally{LG.fn[n]=(LG.fn[n]||0)+performance.now()-t}};eval(n+'=w')}catch(_){}}
   const C=CanvasRenderingContext2D.prototype;for(const[k,acc]of[['getImageData','gi'],['putImageData','pi'],['drawImage','di']]){const f=C[k];C[k]=function(){if(!LG.on)return f.apply(this,arguments);const t=performance.now();try{return f.apply(this,arguments)}finally{LG[acc][0]++;LG[acc][1]+=performance.now()-t}}}
   addEventListener('pointermove',e=>{if(LG.on&&down&&LG.pend==null)LG.pend=e.timeStamp},true);
-  addEventListener('pointerdown',e=>{if(LG.on)LG.pend=e.timeStamp},true);
+  addEventListener('pointerdown',e=>{if(LG.on){LG.pend=e.timeStamp;if(e.pointerType==='touch')LG.touch=Math.round(e.width||0)+'\u00d7'+Math.round(e.height||0)}},true);
   }
  let lagRAF=0;const tick=now=>{lagRAF=0;if(!LG.on)return;if(LG.prev)LG.fr.push(now-LG.prev);LG.prev=now;if(LG.pend!=null){const l=now-LG.pend;if(l>=0&&l<5000)LG.lat.push(l);LG.pend=null}if(now-LG.t0>1000)show(now);if(LG.on)lagRAF=requestAnimationFrame(tick)};
  const med=a=>{if(!a.length)return 0;const s=a.slice().sort((x,y)=>x-y);return s[s.length>>1]},mx=a=>a.length?Math.max(...a):0,f0=v=>Math.round(v);
  function show(now){const dt=(now-LG.t0)/1000;LG.t0=now;const fr=LG.fr,lat=LG.lat;
   const top=Object.entries(LG.fn).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([k,v])=>k+' '+f0(v/dt));
   const s=cur&&cur.id||'?',sz=cv.width+'×'+cv.height+' @'+(Math.round(dpr*100)/100);
-  const line1=s+' · '+sz+(down?' · drawing':'');
+  const line1=s+' · '+sz+(down?' · drawing':'')+(LG.touch?' · touch '+LG.touch+' px (palm over 80)':'');
   const line2=f0(fr.length/dt)+' fps · frame '+f0(med(fr))+' / worst '+f0(mx(fr))+' ms';
   const line3=lat.length?'finger→draw '+f0(med(lat))+' / worst '+f0(mx(lat))+' ms':'finger→draw —';
   const line4='read-backs '+LG.gi[0]+' ('+f0(LG.gi[1]/dt)+' ms/s) · uploads '+LG.pi[0]+' ('+f0(LG.pi[1]/dt)+') · drawImage '+f0(LG.di[1]/dt)+' ms/s';

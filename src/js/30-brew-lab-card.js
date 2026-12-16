@@ -304,7 +304,9 @@ try{const v=+(localStorage.getItem('mtbLean')||0);leanSet=v/60;$('#lean').value=
 $('#angle').addEventListener('input',e=>{angle=+e.target.value;$('#angleV').innerHTML=angleArt(angle)});
 /* picking a pen or an ink means you want to write: drop back to the marker tool (not buff/wipe) */
 function goMarker(){try{if(tool==='draw')return;const b=document.querySelector('[data-tool="draw"]');if(b)b.click();else tool='draw'}catch(_){}}
-document.querySelectorAll('[data-tool]').forEach(b=>b.addEventListener('click',ev=>{tool=b.dataset.tool;document.body.classList.toggle('rlNoPen',tool!=='draw');document.querySelectorAll('[data-tool]').forEach(x=>x.setAttribute('aria-pressed',x===b))}));
+/* Buff is an on/off mode: tap it again (or touch the pen card) and you're back to drawing */
+function modeUpd(){const c=$('#modeChip');if(!c)return;const on=tool==='buff';c.hidden=!on;if(on)c.textContent='Buffing \u00b7 tap Buff to stop'}
+document.querySelectorAll('[data-tool]').forEach(b=>b.addEventListener('click',ev=>{const t=b.dataset.tool;tool=(t!=='draw'&&tool===t)?'draw':t;document.body.classList.toggle('rlNoPen',tool!=='draw');document.querySelectorAll('[data-tool]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.tool===tool));modeUpd()}));
 $('#brands').addEventListener('click',e=>{const b=e.target.closest('[data-b]');if(!b)return;brandF=b.dataset.b;renderBrands();renderRack()});$('#ptypes').addEventListener('click',e=>{const b=e.target.closest('[data-pt]');if(!b)return;typeF=b.dataset.pt;renderTypes();renderBrands();renderRack()});
 $('#flip').addEventListener('click',()=>{if(!pen.ends)return;audio();pen.end=1-(pen.end||0);applyEnd(pen);clack();renderRack();renderTop();renderColors();renderReact();toast(`Now using the ${pen.tip} end`)});
 {const b=$('#lightBtn');const sync=()=>{b.textContent=lightOn?'Light & reflections: on':'Light & reflections: off';b.setAttribute('aria-pressed',lightOn)};sync();b.addEventListener('click',()=>{lightOn=!lightOn;try{localStorage.setItem('rlLight',lightOn?'1':'0')}catch(e){}sync();renderBg();const t=document.createElement('canvas');t.width=bg.c.width;t.height=bg.c.height;const tx=t.getContext('2d');tx.drawImage(bg.c,0,0);tx.globalCompositeOperation='destination-out';tx.drawImage(idm.c,0,0);baked.x.save();baked.x.setTransform(1,0,0,1,0,0);baked.x.drawImage(t,0,0);baked.x.restore();freeC(t);lForce=true;g3Dirty=true;slForce=true;dirty=true})}
@@ -397,7 +399,10 @@ $('#wetBtn').addEventListener('click',()=>{const on=!wetSet.has(cur.id);
  if(on){spreadFromWall();wetReact()}else{wetQ.length=0;toast('Dry — the water’s gone, runs stop')}});
 $('#prevS').addEventListener('click',()=>step(-1));$('#nextS').addEventListener('click',()=>step(1));
 $('#sName').addEventListener('click',()=>openSheet('surfSheet'));
-$('#penBtn').addEventListener('click',()=>openSheet('penSheet'));{const fp=$('#fsPen');if(fp)fp.addEventListener('click',()=>openSheet('penSheet'))}{const fd=$('#fsDry');if(fd)fd.addEventListener('click',()=>$('#dryBtn').click())}
+{/* the pen card: tap = pens and inks (and back to drawing); press and hold = how this pen reacts */const pb=$('#penBtn');let lpT=0,lpDone=false;
+ pb.addEventListener('pointerdown',()=>{lpDone=false;clearTimeout(lpT);lpT=setTimeout(()=>{lpDone=true;try{$('#infoBtn').click()}catch(_){}},550)});for(const t of ['pointerup','pointercancel','pointerleave'])pb.addEventListener(t,()=>clearTimeout(lpT));
+ pb.addEventListener('click',e=>{if(lpDone){lpDone=false;e.stopImmediatePropagation();e.preventDefault();return}try{goMarker()}catch(_){}},true)}
+$('#penBtn').addEventListener('click',()=>openSheet('penSheet'));{const f=$('#fsBottom');if(f)f.addEventListener('click',()=>{try{$('#fsTop').click()}catch(_){}});const im=$('#infoMore');if(im)im.addEventListener('click',()=>{try{$('#infoBtn').click()}catch(_){}})}{const fp=$('#fsPen');if(fp)fp.addEventListener('click',()=>openSheet('penSheet'))}{const fd=$('#fsDry');if(fd)fd.addEventListener('click',()=>$('#dryBtn').click())}
 $('#infoBtn').addEventListener('click',()=>{renderReact();openSheet('infoSheet')});
 $('#mixOpen').addEventListener('click',e=>{e.stopPropagation();openMix()});
 /* INK SHEET: the ink shelf on its own button. Pick the kind, then the colour */let inkK=null;const INK_ABOUT={'Alcohol ink':'See-through dye. Fast-drying, stains deep, runs easily.','Oil-based paint':'Solid, glossy and hard to buff. Slow to dry, thick drips.','Paint':'Solid and quick-drying. Covers well, lighter shades.'};

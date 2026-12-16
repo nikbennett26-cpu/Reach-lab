@@ -24,6 +24,7 @@
  "js/15e-stroke-flow-stamp.js",
  "js/16-finger-tools.js",
  "js/17-history-reset.js",
+ "js/17b-undo.js",
  "js/18-pointer-input.js",
  "js/19-frame-loop-lighting.js",
  "js/20-stairwell-light.js",

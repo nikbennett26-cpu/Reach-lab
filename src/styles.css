@@ -452,3 +452,12 @@ body.inkbar .tools #wipeT{order:5}body.inkbar .tools #sName,body.inkbar .tools #
 #intro.rdy .tg span:nth-child(3){animation-delay:.7s}
 @keyframes hsTagIn{from{opacity:0;translate:0 4px}to{opacity:1;translate:0 0}}
 @media(prefers-reduced-motion:reduce){#intro.rdy .tg span{animation:none}}
+
+/* PHONE BARS: drawing is the default (no Marker button: Buff is an on/off mode), the pen card opens pens and inks (no separate Ink
+   button), pen info lives in More (or press and hold the pen card), full screen sits in the bottom bar */
+@media (min-width:760px) and (min-height:600px){.tools .tb.fsb{display:none}}
+@media (max-width:759px),(max-height:599px){.tools [data-tool="draw"],.tools #brewBtn{display:none!important}.bar.top #infoBtn,.bar.top #fsTop{display:none!important}body.inkbar .tools.pn,.tools{grid-template-columns:repeat(5,1fr)}.tools .tb[aria-pressed=true]{color:#fff}.tools .tb[aria-pressed=true] .ico{stroke:#fff;stroke-width:2.1;filter:drop-shadow(0 0 4px rgba(255,255,255,.85)) drop-shadow(0 0 9px rgba(255,255,255,.45))}}
+/* upright phones: both bars shrink to what they hold, centred, so more of the wall shows round them */
+@media (max-width:759px) and (orientation:portrait){.bar.top{left:0;right:0;margin:0 auto;width:fit-content;max-width:calc(100vw - 24px)}.bar.top .penbtn{flex:0 1 auto;min-width:0}.bar.top .pt{min-width:150px;max-width:190px}.dock{left:0;right:0;margin:0 auto;width:340px;max-width:calc(100vw - 24px)}.dock .tools{width:100%}.tools .tb{white-space:nowrap}body.inkbar .tools.pn,.tools{grid-template-columns:repeat(5,1fr)}}
+/* which mode you're in when it isn't drawing */
+#modeChip{position:fixed;left:0;right:0;margin:0 auto;width:fit-content;top:calc(env(safe-area-inset-top,0px) + 74px);z-index:40;background:rgba(20,20,20,.82);color:#fff;font:600 13px/1 Barlow,system-ui,sans-serif;letter-spacing:.04em;padding:8px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.25);pointer-events:none}#modeChip[hidden]{display:none}

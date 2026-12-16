@@ -5,7 +5,7 @@
 // What the iPad keeps of its own:
 //  - walls: the two-leaf fire door (with the gap between the doors), the tube carriage with windows and seats, the blue roller shutter
 //    (slat gaps paint can't fill; runs kink, carry on below, or get swallowed by a groove) and the tube map stood back on warm tiles
-//  - two-finger tap = undo, three-finger tap = redo; palm rejection after the Pencil; palm guard on the bottom bars
+//  - palm rejection after the Pencil; palm guard on the bottom bars (two-finger undo / three-finger redo are shared with phones)
 //  - the tool row lights the selected tool's icon (and Dry while quick dry runs)
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -70,17 +70,12 @@ patch('pen steps only at the alley lip', '/* the nib steps sideways where it rid
 patch('runOverHere zone key', 'function runOverHere(d){try{const b=bands[0],s=b.s,z=s.runOverZone;', "function runOverHere(d,zk){try{const b=bands[0],s=b.s,z=s[zk||'runOverZone'];");
 patch('runs cross the gaps', 'else if(coverOn&&coverHit(d.x,d.y)&&!seamHere(d.x,d.y)){d.dead=1;continue}', "else if(coverOn&&coverHit(d.x,d.y)&&!seamHere(d.x,d.y)&&!runOverHere(d,'gapZone')){d.dead=1;continue}");
 
-// ---- undo / redo and palm handling ----
-patch('undo system', '\n\n/* ---------- pointer: draw, two-finger twist ---------- */', '\n' + rd('undo.js') + '/* ---------- pointer: draw, two-finger twist ---------- */');
-patch('undo cleared with the wall', 'mist.length=0;LM.fill(0);hist.length=0;dirty=true}\n', 'mist.length=0;LM.fill(0);hist.length=0;try{uClear()}catch(_){}dirty=true}\n');
-patch('palm rejection + undo point', "if(down&&e.pointerType==='touch'&&typeof lastPT!=='undefined'&&lastPT==='pen')return;setTimeout(audio,0);try{cv.setPointerCapture(e.pointerId)}catch(_){}",
-  "if(down&&e.pointerType==='touch'&&typeof lastPT!=='undefined'&&lastPT==='pen')return;/* PALM REJECTION (iPad): for 10 seconds after the Pencil was last on the glass, a single touch is a resting palm and draws nothing. Two fingers still twist a chisel. */if(e.pointerType==='touch'&&performance.now()-lastPenT<10000){ptrs.set(e.pointerId,pt(e));if(ptrs.size<2){if(!saidPalm++)toast('Using the Pencil: your palm and fingers won\\u2019t draw for a few seconds');return}}setTimeout(audio,0);try{cv.setPointerCapture(e.pointerId)}catch(_){}if(!ptrs.size&&!(down&&e.pointerType==='touch'))try{uBefore()}catch(_){}");
-patch('undo step after a tag', 'else if(tool===\'buff\'){lForce=true;g3Dirty=true;slForce=true;dirty=true}recEnd();prepSnap()};', 'else if(tool===\'buff\'){lForce=true;g3Dirty=true;slForce=true;dirty=true}recEnd();prepSnap();uAfter()};');
-patch('two fingers drop the undo point', ' if(ptrs.size===2){if(stroke)abortStroke();down=false;', ' if(ptrs.size===2){if(stroke)abortStroke();uDrop();down=false;');
-patch('three fingers drop the undo point', ' if(ptrs.size>2){ptrs.clear();twist=null;down=false;if(stroke)abortStroke();', ' if(ptrs.size>2){ptrs.clear();twist=null;down=false;if(stroke)abortStroke();uDrop();');
+// ---- palm handling (undo/redo taps are in the shared engine) ----
+patch('palm rejection', "if(down&&e.pointerType==='touch'&&typeof lastPT!=='undefined'&&lastPT==='pen')return;setTimeout(audio,0);",
+  "if(down&&e.pointerType==='touch'&&typeof lastPT!=='undefined'&&lastPT==='pen')return;/* PALM REJECTION (iPad): for 10 seconds after the Pencil was last on the glass, a single touch is a resting palm and draws nothing. Two fingers still twist a chisel. */if(e.pointerType==='touch'&&performance.now()-lastPenT<10000){ptrs.set(e.pointerId,pt(e));if(ptrs.size<2){if(!saidPalm++)toast('Using the Pencil: your palm and fingers won\\u2019t draw for a few seconds');return}}setTimeout(audio,0);");
 { const k = "cv.addEventListener('wheel',e=>{if(pen.tip!=='chisel')return;"; const i = html.indexOf(k);
   if (i < 0 || html.indexOf(k, i + 1) >= 0) { console.error('iPad: wheel anchor'); process.exit(1); }
-  const j = html.indexOf('\n', i) + 1; html = html.slice(0, j) + rd('gestures.js') + html.slice(j); }
+  const j = html.indexOf('\n', i) + 1; html = html.slice(0, j) + rd('palm.js') + html.slice(j); }
 
 // ---- tool row: the Dry copy follows quick dry; the selected tool's icon glows ----
 patch('dry copy follows quick dry', "b.addEventListener('click',e=>{e.stopPropagation();o.click()});tl.appendChild(b)}})();",
