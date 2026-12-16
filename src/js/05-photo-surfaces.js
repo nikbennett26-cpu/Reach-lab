@@ -66,7 +66,9 @@ function stairsStepAt(x,y){const g=stairsRailGeom();if(!g.photo)return null;
  return null}
 /* the plain wall (no ink) read back from the GPU once and kept until the wall is redrawn: every pen lift, the buff and the
    colour check used to read it back again (each read-back stalls the GPU on a phone) */
-let _bgD=null,_bgK='';
+let _bgD=null,_bgK='';let _bgWarmKey='';
+function warmAlleyCache(){const key=(grainV||0)+'|'+bg.c.width+'x'+bg.c.height;if(_bgWarmKey===key||!bands[0]||bands[0].s.id!=='alley'||!bg.c.width||!bg.c.height)return;_bgWarmKey=key;const job=()=>{if(key!==((grainV||0)+'|'+bg.c.width+'x'+bg.c.height)||!bands[0]||bands[0].s.id!=='alley')return;if(down){_bgWarmKey='';return}try{bgPix(0,0,bg.c.width,bg.c.height)}catch(_){_bgWarmKey=''}};if(typeof requestIdleCallback==='function')requestIdleCallback(job);else setTimeout(job,80)}
+
 function bgPix(X,Y,w,h){const Wc=bg.c.width,Hc=bg.c.height;if(X<0||Y<0||X+w>Wc||Y+h>Hc)return bg.x.getImageData(X,Y,w,h).data;const k=(grainV||0)+'|'+Wc+'x'+Hc;if(_bgK!==k||!_bgD){_bgD=null;_bgD=bg.x.getImageData(0,0,Wc,Hc).data;_bgK=k}
  if(X===0&&Y===0&&w===Wc&&h===Hc)return _bgD;const o=new Uint8ClampedArray(w*h*4);for(let y=0;y<h;y++){const s=((Y+y)*Wc+X)*4;o.set(_bgD.subarray(s,s+w*4),y*w*4)}return o}
 /* panel seam on the scanned box walls: the groove is a real gap between two sheets of steel, so paint can't bridge it.

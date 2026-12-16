@@ -462,14 +462,14 @@ function runDrips(dt){exRead=0;runFalls(dt);runLedFeed();runLip(dt);try{runShelv
   if(window.HSPhysicsV6&&SEAMS&&d.em&&!d.soft&&!d.et&&!d.wash&&!d.led&&!(bands&&bands[0]&&bands[0].s&&bands[0].s.noGrid)&&d.y>_v6prevY&&d.gy>.35){
    const _hh=baked.c.height/dpr,_edge=window.HSPhysicsV8?(ledgeLive()?Math.max(0,Math.min(_hh,Math.round((ledgeSpan()?.y0??_hh)*dpr)/dpr)):_hh):(ledgeLive()?ledgeY(d.x):_hh);
    for(const _f of [.36,.70]){const _sy=Math.round(baked.c.height*_f)/dpr,_bit=_f===.36?1:2;if(_sy>=_edge-2/dpr||(d._v6seam&_bit)||_v6prevY>=_sy||d.y<_sy)continue;
-    d._v6seam=(d._v6seam||0)|_bit;d.y=_sy+.12;d.spd*=.4;const _take=Math.min(.14,Math.max(0,d.vol)*.08);d.vol-=_take;
-    if(_take>.003)d.wq={x:d.x,y:_sy,hz:true,L:clamp(_take*48,1.2,8),w:.8};
-    if(!d.stl){d.stl=nowT+clamp(190/Math.max(.45,d.vol),45,300);d.rS=d.r;d.stk=.12;}break;
+    d._v6seam=(d._v6seam||0)|_bit;/* V90: preserve the travelled segment across the seam, no backward snap. */d.spd*=.72;const _take=Math.min(.075,Math.max(0,d.vol)*.045);d.vol-=_take;
+    if(_take>.003)d.wq={x:d.x,y:_sy,hz:true,L:clamp(_take*32,.8,3.2),w:.55};
+    if(!d.stl){d.stl=nowT+clamp(65/Math.max(.45,d.vol),18,95);d.rS=d.r;d.stk=.04;}break;
    }
   }
   if(window.HSPhysicsV8&&SEAMS&&d.em&&!d.soft&&!d.et&&!d.wash&&!d.led&&!(bands[0]&&bands[0].s.noGrid)&&d.gy>.35){
    const seamX=Math.round(baked.c.width*.56)/dpr,span=ledgeLive()?ledgeSpan():null,seamEnd=span&&Number.isFinite(span.y0)?span.y0:H;
-   const dx=seamX-d.x,reach=Math.min(5,1.8+d.r);if(d.y<seamEnd&&Math.abs(dx)<reach){d.x+=dx*Math.min(.45,dt*7)*(1-Math.abs(dx)/reach);}
+   const dx=seamX-d.x,reach=Math.min(2.8,.65+d.r);if(d.y<seamEnd&&Math.abs(dx)<reach){d.x+=clamp(dx*Math.min(.20,dt*3)*(1-Math.abs(dx)/reach),-.18,.18);}
   }
   /* WANDER: a real run never goes laser-straight — it drifts a little side to side, more on rough walls and when it's slow,
      and grit kicks it sideways in short jinks (it hesitates for a moment as it goes round) */
@@ -485,7 +485,7 @@ function runDrips(dt){exRead=0;runFalls(dt);runLedFeed();runLip(dt);try{runShelv
     d.x+=nx*(lat+kick+wDr);d.y+=ny*(lat+kick+wDr)}
   /* BRANCHING: a fat run meeting a bump or rib on a rough wall can split around it - part of the bead goes one way, part the other. Never on glass or smooth plastic */
   if((window.HSPhysicsV9||!window.HSPhysicsV8||!fastDry)&&d.em&&!d.soft&&!d.et&&!d.wash&&!d.led&&!d.onStep&&!stalled&&!d.brn&&d.r>1.35&&d.vol>.45&&vr>.3&&drips.length<220&&(s.rough>.08||s.id==='stairs')){const hg=s.h?surfGrad(s,d.x,d.y):{gx:0,gy:0},bump=Math.hypot(hg.gx,hg.gy),pB=sp2*dt*.0035*(s.rough*2.2+(s.id==='stairs'?.6:0))*(1+bump*6)*clamp((d.r-1.2)/1.4)*(fl.mu>1.4?.6:1);
-   if(Math.random()<pB){d.brn=1;const side=Math.random()<.5?-1:1,nx=-d.gy,ny=d.gx,sh=.42+Math.random()*.16,kid=Object.assign({},d,{x:d.x+nx*side*d.r*.9,y:d.y+ny*side*d.r*.9,lx:d.x,ly:d.y,vol:d.vol*sh,v0:d.v0*sh,r:Math.max(.6,d.r*.78),rT:0,rS:0,rBk:0,stl:0,pts:[],uid:0,hz:null,brn:1,kq:1.4+Math.random()*2.2,kqd:side,spd:(d.spd||0)*.8,gx:d.gx+nx*side*.35,gy:d.gy+ny*side*.35,pg:d.pg?Object.assign({},d.pg):null,settled:0});
+   if((bump>.09||s.id==='stairs')&&Math.random()<pB){d.brn=1;const side=Math.random()<.5?-1:1,nx=-d.gy,ny=d.gx,sh=.42+Math.random()*.16,kid=Object.assign({},d,{x:d.x+nx*side*d.r*.9,y:d.y+ny*side*d.r*.9,lx:d.x,ly:d.y,vol:d.vol*sh,v0:d.v0*sh,r:Math.max(.6,d.r*.78),rT:0,rS:0,rBk:0,stl:0,pts:[],uid:0,hz:null,brn:1,kq:1.4+Math.random()*2.2,kqd:side,spd:(d.spd||0)*.8,gx:d.gx+nx*side*.35,gy:d.gy+ny*side*.35,pg:d.pg?Object.assign({},d.pg):null,settled:0});
     d.vol*=1-sh;d.v0*=1-sh;d.r=Math.max(.6,d.r*.86);d.kq=1+Math.random()*1.6;d.kqd=-side;drips.push(kid)}}
   /* PICK-UP: a run crossing paint that's still wet takes some of that colour with it, so it streaks two-tone below */
   if(d.em&&!d.et&&(!d.soft||d.pickUp)&&typeof d.col==='string'&&d.col[0]==='#'&&(d.pick=(d.pick||0)+dt)>.05){d.pick=0;const ci=inkCell(d.x,d.y+d.r),cc=colG[ci],wv=wetAt(d.x,d.y+d.r);if(cc&&typeof cc==='string'&&cc[0]==='#'&&cc!==d.col&&wv>.25&&!d.c0){d.c0=d.col}if(cc&&typeof cc==='string'&&cc[0]==='#'&&cc!==d.col&&wv>.25){d.col=mixHex(d.col,cc,Math.min(d.pickUp?.5:.35,(d.pickUp?.22:.12)*wv));if(d.pg){d.pg.lite=mixHex(d.pg.lite,cc,.1);d.pg.deep=mixHex(d.pg.deep,cc,.1)}}}

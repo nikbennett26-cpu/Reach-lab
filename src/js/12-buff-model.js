@@ -78,16 +78,16 @@ function surfGhostErode(s){
 var SMB={alcohol:[.45,.7,.25],stain:[.6,.75,.3],bleed:[.6,.85,.3],flow:[.4,.8,.25],future:[.45,.7,.25],water:[.35,.6,.15],alcpaint:[.7,.4,.35],oil:[.75,.35,.7],fluid:[.85,.2,.4],chrome:[.55,.35,.3],solid:[.9,.15,.85],etch:[0,0,0]};
 function smb(b,ty){if(b&&b.body==null){const d=SMB[ty]||SMB.alcohol;b.body=d[0];b.spread=d[1];b.drag=d[2]}return b}
 var BUFFK={
- alcohol:{lift:.9,ghost:.5,hold:.2,smear:.85,stick:.1,bite:0},
- stain:{lift:.86,ghost:.95,hold:.55,smear:.95,stick:.15,bite:.1},
+ alcohol:{lift:.96,ghost:.43,hold:.17,smear:.88,stick:.08,bite:0},
+ stain:{lift:.83,ghost:.95,hold:.66,smear:.95,stick:.15,bite:.1},
  bleed:{lift:.86,ghost:.9,hold:.6,smear:1,stick:.15,bite:.1},
  flow:{lift:.8,ghost:.38,hold:.2,smear:.75,stick:.2,bite:0},
  future:{lift:.85,ghost:.5,hold:.25,smear:.75,stick:.1,bite:0},
  water:{lift:.9,ghost:.06,hold:0,smear:.35,stick:.05,bite:0},
  alcpaint:{lift:.72,ghost:.12,hold:.05,smear:.45,stick:.15,bite:0},
- oil:{lift:.45,ghost:.18,hold:.12,smear:.65,stick:.6,bite:0},
+ oil:{lift:.36,ghost:.13,hold:.12,smear:.48,stick:.64,bite:0},
  fluid:{lift:.55,ghost:.03,hold:0,smear:.3,stick:.2,bite:0},
- chrome:{lift:.62,ghost:.05,hold:0,smear:.4,stick:.1,bite:0},
+ chrome:{lift:.46,ghost:.09,hold:.08,smear:.35,stick:.24,bite:0},
  solid:{lift:.3,ghost:.12,hold:.1,smear:.9,stick:.75,bite:0},
  etch:{lift:0,ghost:0,hold:1,smear:0,stick:0,bite:1}};
 /* from a Brew Lab recipe: base, every colourant (dye vs mineral pigment vs metal flake, its stain strength), load,
@@ -155,7 +155,7 @@ var buffSaid=new Set();function buffSay(k,msg){if(buffSaid.has(k))return;buffSai
 function stampGhost(s,ink){
  if(stroke)gvMark(stroke.x0-10,stroke.y0-10,stroke.x1+10,stroke.y1+10);
  if(demo||!stroke||!ink)return;
- const bp=buffOf(pen.ink,pen.props);
+ const bp=(!pen.props?.buff&&silverFinishActive())?buffOf('chrome',null):buffOf(pen.ink,pen.props);
  const P=dpr,pad=Math.ceil(6*P);
  const x0=Math.max(0,Math.floor(stroke.x0*P)-pad),y0=Math.max(0,Math.floor(stroke.y0*P)-pad);
  const w=Math.min(stk.c.width-x0,Math.ceil((stroke.x1-stroke.x0)*P)+pad*2);

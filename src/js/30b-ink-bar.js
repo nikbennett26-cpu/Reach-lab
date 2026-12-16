@@ -9,7 +9,7 @@
  tank.innerHTML='<canvas></canvas>';
  const nib=document.createElementNS('http://www.w3.org/2000/svg','svg');nib.id='nibG';nib.setAttribute('viewBox','0 0 14 20');nib.setAttribute('aria-hidden','true');
  nib.innerHTML='<path d="M2 1H12V10L7 19L2 10Z"/>';
- const edge=document.createElement('div');edge.id='sqEdge';edge.setAttribute('role','slider');edge.setAttribute('aria-label','Squeeze');
+ const edge=document.createElement('div');edge.id='sqEdge';edge.setAttribute('role','slider');edge.setAttribute('aria-label','Squeeze');edge.tabIndex=0;edge.setAttribute('aria-orientation','horizontal');
  edge.innerHTML='<i class="ef"></i><i class="et"></i>';
  const pb=document.getElementById('penBtn');
  if(pb&&pb.parentElement===tb){tb.insertBefore(tank,pb);tb.insertBefore(nib,pb)}else{tb.prepend(nib);tb.prepend(tank)}
@@ -48,7 +48,7 @@
   /* the nib: a sharp point when fresh, rounding off as it wears; grey when it dries out */
   const tip=19-7*wear,sh=3*wear;np.setAttribute('d',`M2 1H12V${10-sh}C12 ${10-sh+3*wear} ${9.5+wear} ${tip} 7 ${tip}C${4.5-wear} ${tip} 2 ${10-sh+3*wear} 2 ${10-sh}Z`);
   np.style.fill=pen.metal?'#b9c0c7':dry>.2?'#7a7a7a':'#dcdcdc';
-  edge.classList.toggle('off',!can);ef.style.width=can?fw:(empty?'0%':'66%');ef.className='ef '+fc;et.style.left=fw;
+  edge.classList.toggle('off',!can);edge.tabIndex=can?0:-1;edge.setAttribute('aria-disabled',String(!can));edge.setAttribute('aria-label',pen.squeeze?'Squeeze':'Ink flow');edge.setAttribute('aria-valuemin',pen.squeeze?'0':'10');edge.setAttribute('aria-valuemax',String(pen.squeeze?Math.round(satCap()*100):150));edge.setAttribute('aria-valuenow',String(Math.round((pen.squeeze?(pen.sat??0):(pen.flow??1))*100)));edge.title=can?`${pen.squeeze?'Squeeze':'Ink flow'} ${Math.round((pen.squeeze?(pen.sat??0):(pen.flow??1))*100)}%`:'Steady flow';ef.style.width=can?fw:(empty?'0%':'66%');ef.className='ef '+fc;et.style.left=fw;
  }catch(_){}}
  /* keep it in step with every place that already redraws the old bars */
  const _sf=showFlow,_sm=showMix;showFlow=function(){const r=_sf.apply(this,arguments);sync();return r};showMix=function(){const r=_sm.apply(this,arguments);sync();return r};
@@ -63,9 +63,10 @@
  /* drag the bottom edge to squeeze, the same scale as the old Squeeze bar */
  let drag=null;const setT=cx=>{const r=edge.getBoundingClientRect(),t=clamp((cx-r.left)/Math.max(1,r.width));
   if(pen.squeeze){pen.sat=+Math.min(satCap(),(fineSq()?Math.pow(t,1.6):t)*satCap()).toFixed(2);showFlow()}else if(pen.valve){pen.flow=+(0.1+t*1.4).toFixed(2);showFlow()}};
+ edge.addEventListener('keydown',e=>{if(edge.classList.contains('off'))return;const delta=({ArrowLeft:-.05,ArrowDown:-.05,ArrowRight:.05,ArrowUp:.05,PageDown:-.15,PageUp:.15})[e.key];if(delta===undefined&&e.key!=='Home'&&e.key!=='End')return;e.preventDefault();const lo=pen.squeeze?0:.1,hi=pen.squeeze?satCap():1.5,v=pen.squeeze?(pen.sat??0):(pen.flow??1),next=+(e.key==='Home'?lo:e.key==='End'?hi:clamp(v+delta,lo,hi)).toFixed(2);if(pen.squeeze)pen.sat=next;else if(pen.valve)pen.flow=next;showFlow();save()});
  edge.addEventListener('pointerdown',e=>{if(edge.classList.contains('off'))return;e.stopPropagation();e.preventDefault();drag=e.pointerId;try{edge.setPointerCapture(e.pointerId)}catch(_){}setT(e.clientX)});
  edge.addEventListener('pointermove',e=>{if(drag===e.pointerId){e.stopPropagation();setT(e.clientX)}});
- const end=e=>{if(drag!==null&&(e.pointerId===drag)){drag=null;save()}};edge.addEventListener('pointerup',end);edge.addEventListener('pointercancel',end);
+ const end=e=>{if(drag!==null&&(e.pointerId===drag)){drag=null;save()}};edge.addEventListener('pointerup',end);edge.addEventListener('pointercancel',end);edge.addEventListener('lostpointercapture',end);
  edge.addEventListener('click',e=>{e.stopPropagation();if(edge.classList.contains('off'))toast('Felt nib — steady flow')});
 })();
 
