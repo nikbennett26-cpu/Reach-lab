@@ -24,20 +24,20 @@ function readLight(im){LW=160;LH=Math.round(160*set.H/set.W);const c=document.cr
 function lightAt(sx,sy){if(!lum)return[0,0,0,0];const px=Math.max(0,Math.min(LW-1,((sx-cov.ox)/cov.s)/set.W*LW|0)),py=Math.max(0,Math.min(LH-1,((sy-cov.oy)/cov.s)/set.H*LH|0)),i=(py*LW+px)*4,r=lum[i],g=lum[i+1],b=lum[i+2];return[r,g,b,(r*.3+g*.59+b*.11)/255]}
 
 /* the red lantern's bulb is failing: a soft glow that breathes, and every few seconds it stutters - dimming the lantern and its reflection in the puddle */
-let lv=1,lf=[],lnext=.9;
-function lanternLevel(t,dt){if(reduce)return 1;if(!lf.length&&t>lnext){const k=Math.random();lf=k<.55?[[.05,.3],[.06,1],[.05,.4],[.12,1]]:k<.85?[[.04,.25],[.04,.9],[.05,.15],[.07,.85],[.04,.2],[.2,1]]:[[.5,.35],[.07,.8],[.05,.3],[.35,1]];lf.T=0;lnext=t+3+Math.random()*6}
+let lv=1,lf=[],lnext=1.6;
+function lanternLevel(t,dt){if(reduce)return 1;if(!lf.length&&t>lnext){const k=Math.random();lf=k<.55?[[.05,.3],[.06,1],[.05,.4],[.12,1]]:k<.85?[[.04,.25],[.04,.9],[.05,.15],[.07,.85],[.04,.2],[.2,1]]:[[.5,.35],[.07,.8],[.05,.3],[.35,1]];lf.T=0;lnext=t+6+Math.random()*9}
  let tg=1;if(lf.length){lf.T+=dt;let a=0;for(const [d,l] of lf){a+=d;if(lf.T<a){tg=l;break}}if(lf.T>=a)lf.length=0}
- lv+=(tg-lv)*(tg<lv?.6:.35);return lv*(.94+.04*Math.sin(t*9.1)+.02*Math.sin(t*31))}
+ lv+=(tg-lv)*(tg<lv?.38:.22);return lv*(.88+.085*Math.sin(t*1.1)+.012*Math.sin(t*9.1))}
 function drawLanterns(L){if(!set.lanterns)return;fx.save();
  for(const [x,y,rx,ry,str,refl] of set.lanterns){const X=toX(x),Y=toY(y),RX=rx*cov.s,RY=ry*cov.s,dim=(1-L)*str;
   if(dim>.01){fx.globalCompositeOperation='source-over';const g=fx.createRadialGradient(X,Y,0,X,Y,Math.max(RX,RY)*1.5);g.addColorStop(0,`rgba(18,2,2,${.78*dim})`);g.addColorStop(.6,`rgba(18,2,2,${.6*dim})`);g.addColorStop(1,'rgba(18,2,2,0)');fx.fillStyle=g;fx.beginPath();fx.ellipse(X,Y,RX*1.5,RY*1.5,0,0,7);fx.fill()}
-  if(!refl){fx.globalCompositeOperation='lighter';const R=Math.max(RX,RY)*3.2,h=fx.createRadialGradient(X,Y,0,X,Y,R);h.addColorStop(0,`rgba(255,70,40,${.16*L*str})`);h.addColorStop(1,'rgba(255,60,30,0)');fx.fillStyle=h;fx.beginPath();fx.arc(X,Y,R,0,7);fx.fill()}}
+  if(!refl){fx.globalCompositeOperation='lighter';const R=Math.max(RX,RY)*5.2,h=fx.createRadialGradient(X,Y,0,X,Y,R);h.addColorStop(0,`rgba(255,70,40,${.34*L*str})`);h.addColorStop(.38,`rgba(255,86,40,${.13*L*str})`);h.addColorStop(1,'rgba(255,60,30,0)');fx.fillStyle=h;fx.beginPath();fx.arc(X,Y,R,0,7);fx.fill()}}
  fx.restore()}
 /* the shop's wall lamp (and its reflection in the door glass) breathes: a slow warm pulse that softly lights the wall round it, never a flicker */
-function drawGlows(t){if(!set.glows)return;const P=reduce?.6:.5+.5*Math.sin(t*1.45)*(.85+.15*Math.sin(t*.37));fx.save();fx.globalCompositeOperation='lighter';
+function drawGlows(t){if(!set.glows)return;const P=reduce?.6:.58+.42*Math.sin(t*.62)*(.85+.15*Math.sin(t*.23));fx.save();fx.globalCompositeOperation='lighter';
  for(const [x,y,rx,ry,str,refl] of set.glows){const X=toX(x),Y=toY(y),RX=rx*cov.s,RY=ry*cov.s,R=Math.max(RX,RY);
   let g=fx.createRadialGradient(X,Y,0,X,Y,R*1.3);g.addColorStop(0,`rgba(255,226,170,${(.1+.22*P)*str})`);g.addColorStop(1,'rgba(255,200,130,0)');fx.fillStyle=g;fx.beginPath();fx.ellipse(X,Y,RX*1.3,RY*1.3,0,0,7);fx.fill();
-  const H=R*(refl?3:6.5);g=fx.createRadialGradient(X,Y,0,X,Y,H);g.addColorStop(0,`rgba(255,180,100,${(.06+.2*P)*str})`);g.addColorStop(.45,`rgba(255,160,80,${(.02+.05*P)*str})`);g.addColorStop(1,'rgba(255,150,70,0)');fx.fillStyle=g;fx.beginPath();fx.arc(X,Y,H,0,7);fx.fill()}
+  const H=R*(refl?5:12);g=fx.createRadialGradient(X,Y,0,X,Y,H);g.addColorStop(0,`rgba(255,180,100,${(.13+.30*P)*str})`);g.addColorStop(.45,`rgba(255,160,80,${(.04+.11*P)*str})`);g.addColorStop(1,'rgba(255,150,70,0)');fx.fillStyle=g;fx.beginPath();fx.arc(X,Y,H,0,7);fx.fill()}
  fx.restore()}
 /* STEAM drifting out of the ramen shop past its lantern, lit warm by it: soft puffs that rise, spread and fade */
 let ST=[],stSpr=null;
@@ -72,16 +72,16 @@ function drawDrop(t,dt){const D=set.drop;if(!D||reduce)return;const s=cov.s,u=Ma
   if(e>2){DR.ph=0;DR.next=t+8+Math.random()*2}}
  fx.restore()}
 /* HEADLIGHTS: every 20 s or so a car passes the end of the alley and a soft wash of light sweeps across it */
-let HL={next:2,k:-1,dir:1};
-function drawSweep(t,dt){const W=set.sweep;if(!W||reduce)return;if(HL.k<0&&t>HL.next){HL.k=0;HL.dir=Math.random()<.5?1:-1}if(HL.k<0)return;HL.k+=dt/2.2;if(HL.k>=1){HL.k=-1;HL.next=t+16+Math.random()*8;return}
- const k=HL.k,u=HL.dir>0?k:1-k,cx=W[0]+(W[1]-W[0])*u,cy=W[2]+W[3]*.55,a=Math.sin(k*Math.PI)**1.5,X=toX(cx),Y=toY(cy),R=W[3]*1.1*cov.s;
- fx.save();fx.globalCompositeOperation='lighter';fx.translate(X,Y);fx.scale(1.6,.75);const g=fx.createRadialGradient(0,0,0,0,0,R);g.addColorStop(0,`rgba(255,240,215,${.2*a})`);g.addColorStop(.5,`rgba(255,230,200,${.07*a})`);g.addColorStop(1,'rgba(255,225,190,0)');fx.fillStyle=g;fx.beginPath();fx.arc(0,0,R,0,7);fx.fill();fx.restore()}
+let HL={next:.65,k:-1,dir:1};
+function drawSweep(t,dt){const W=set.sweep;if(!W||reduce)return;if(HL.k<0&&t>HL.next){HL.k=0;HL.dir=Math.random()<.5?1:-1}if(HL.k<0)return;HL.k+=dt/3.2;if(HL.k>=1){HL.k=-1;HL.next=t+8+Math.random()*6;return}
+ const k=HL.k,u=HL.dir>0?k:1-k,cx=W[0]+(W[1]-W[0])*u,cy=W[2]+W[3]*.55,a=Math.sin(k*Math.PI)**1.5,X=toX(cx),Y=toY(cy),R=W[3]*2.1*cov.s;
+ fx.save();fx.globalCompositeOperation='lighter';fx.translate(X,Y);fx.scale(1.6,.75);const g=fx.createRadialGradient(0,0,0,0,0,R);g.addColorStop(0,`rgba(255,240,215,${.46*a})`);g.addColorStop(.5,`rgba(255,230,200,${.16*a})`);g.addColorStop(1,'rgba(255,225,190,0)');fx.fillStyle=g;fx.beginPath();fx.arc(0,0,R,0,7);fx.fill();fx.restore()}
 /* VINYL RECORDS sign: its tubes hum - a slight, uneven buzz in the brightness, steadier than the lantern */
 let sgB=0;
 function drawSign(t){const G=set.sign;if(!G||reduce)return;const x0=toX(G[0]),y0=toY(G[1]),x1=toX(G[2]),y1=toY(G[3]),w=x1-x0,h=y1-y0;
- if(Math.random()<.004)sgB=.12+Math.random()*.1;sgB*=.9;const v=.05+.025*Math.sin(t*7.3)+.015*Math.sin(t*23.1)+.02*Math.sin(t*1.1)-sgB;
- fx.save();if(v>0){fx.globalCompositeOperation='lighter';fx.fillStyle=`rgba(200,255,215,${v})`;fx.fillRect(x0,y0,w,h);const R=Math.max(w,h)*.75,g=fx.createRadialGradient(x0+w/2,y0+h/2,0,x0+w/2,y0+h/2,R);g.addColorStop(0,`rgba(160,255,190,${v*.5})`);g.addColorStop(1,'rgba(160,255,190,0)');fx.fillStyle=g;fx.fillRect(x0+w/2-R,y0+h/2-R,R*2,R*2)}
- else{fx.fillStyle=`rgba(0,10,4,${-v*1.6})`;fx.fillRect(x0,y0,w,h)}fx.restore()}
+ if(Math.random()<.004)sgB=.12+Math.random()*.1;sgB*=.9;const v=.12+.035*Math.sin(t*7.3)+.015*Math.sin(t*23.1)+.035*Math.sin(t*1.1)-sgB;
+ fx.save();if(v>0){fx.globalCompositeOperation='lighter';const R=Math.max(w,h)*1.05,g=fx.createRadialGradient(x0+w/2,y0+h/2,0,x0+w/2,y0+h/2,R);g.addColorStop(0,`rgba(160,255,190,${v*.85})`);g.addColorStop(1,'rgba(160,255,190,0)');fx.fillStyle=g;fx.fillRect(x0+w/2-R,y0+h/2-R,R*2,R*2)}
+ else{const R=Math.max(w,h)*.62,cx=x0+w/2,cy=y0+h/2,g=fx.createRadialGradient(cx,cy,0,cx,cy,R);g.addColorStop(0,`rgba(0,10,4,${-v*.9})`);g.addColorStop(1,'rgba(0,10,4,0)');fx.fillStyle=g;fx.fillRect(cx-R,cy-R,R*2,R*2)}fx.restore()}
 /* MOTHS round the shop's wall lamp: two small dark flutters that circle it, dart in, bump the glass and wheel off again - lit warm when they cross the light */
 const MO=[{a:0,r:1,ph:0,sp:2.4,bump:0},{a:3,r:1.6,ph:2.1,sp:-1.9,bump:0}];
 function drawMoths(t,dt){const G=set.glows&&set.glows[0];if(!G||reduce)return;const s=cov.s,L=Math.max(G[2],G[3],16/s);fx.save();
@@ -119,7 +119,7 @@ function drawDrips(t){const s=cov.s;
 const say=flt,aim={x:0,y:0},cur={x:0,y:0};
 onMove=e=>{aim.x=e.clientX/innerWidth-.5;aim.y=e.clientY/innerHeight-.5};addEventListener('pointermove',onMove);
 onTilt=e=>{if(e.gamma==null)return;aim.x=Math.max(-.5,Math.min(.5,e.gamma/60));aim.y=Math.max(-.5,Math.min(.5,(e.beta-45)/60))};addEventListener('deviceorientation',onTilt);
-function floaty(t){if(reduce)return;cur.x+=(aim.x-cur.x)*.04;cur.y+=(aim.y-cur.y)*.04;const by=Math.sin(t*.7)*7+Math.sin(t*1.7)*1.5,bx=Math.sin(t*.43)*4;
+function floaty(t){if(reduce)return;cur.x+=(aim.x-cur.x)*.04;cur.y+=(aim.y-cur.y)*.04;const by=Math.sin(t*.55)*3+Math.sin(t*1.1)*.7,bx=Math.sin(t*.34)*2;
  say.style.transform=`perspective(900px) translate3d(${(bx+cur.x*7).toFixed(2)}px,${(by+cur.y*5).toFixed(2)}px,0) rotateX(${(-cur.y*5.5+Math.sin(t*.55)*2.4).toFixed(2)}deg) rotateY(${(cur.x*6.5+Math.sin(t*.37)*3).toFixed(2)}deg)`}
 const t0=performance.now();
 function draw(now){if(it.hidden){stop();return}const t=(now-t0)/1000,dt=Math.min(.05,(now-(draw.p||now))/1000);draw.p=now;floaty(t);fx.setTransform(dpr,0,0,dpr,0,0);fx.clearRect(0,0,vw,vh);if(photo){drawPuddles(t);drawSweep(t,dt);drawSign(t);drawLanterns(lanternLevel(t,dt));drawGlows(t);drawMoths(t,dt);drawSteam(t,dt);drawDrop(t,dt);if(!reduce)drawMotes(t)}if(!reduce)requestAnimationFrame(draw)}

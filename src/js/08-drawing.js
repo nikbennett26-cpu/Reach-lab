@@ -15,9 +15,16 @@ let leanSet=0,leanSen=0,leanNow=0;
 let curScale=1,tipScale=1,flickStarve=0,pressNow=.35,pressSlow=.35,pBase=0,saidPress=0,saidSolv=0;
 /* Apple Pencil: a normal grip already sits 30-55 deg off upright. Only a deliberate extra lean past that counts as leaning the nib. */
 function readLean(e){let l=-1;if(e.pointerType==='pen'){let tl=-1;if(typeof e.altitudeAngle==='number'&&e.altitudeAngle>0&&e.altitudeAngle<Math.PI/2+.01)tl=90-e.altitudeAngle*180/Math.PI;else if(e.tiltX||e.tiltY){const tx=Math.tan((e.tiltX||0)*Math.PI/180),ty=Math.tan((e.tiltY||0)*Math.PI/180);tl=Math.atan(Math.hypot(tx,ty))*180/Math.PI}if(tl>=0)l=clamp((tl-55)/25)}if(l>=0)leanSen=leanSen*.7+l*.3;leanNow=Math.max(leanSet,leanSen)}
-let lastPT='pen';function readPress(e){if(!e)return;lastPT=e.pointerType||lastPT;readLean(e);let p=-1;if(e.pointerType==='pen'&&e.pressure>0)p=clamp(Math.pow(e.pressure/.65,.85));/* a stylus rarely reports above ~0.65 in normal writing: map that to full pressure so pushing harder is felt */else if(e.pointerType==='touch'){const sz=((e.width||0)+(e.height||0))/2;
- if(sz>2){if(!pBase||sz<pBase)pBase=sz;else pBase+=(sz-pBase)*.0008;p=clamp((sz/pBase-1)/.42)*.82+.18}if(e.pressure>0&&e.pressure!==.5&&e.pressure!==1)p=Math.max(p,e.pressure);/* a finger has no real pressure: on a squeezer, slowing down is how you lean on the bottle (more paint goes into each bit of line), so a slow finger reads as a firmer squeeze and a fast one as a light touch */if(pen&&pen.squeeze&&stroke&&performance.now()-downT>150){const sk=1-clamp(((stroke.v||0)-.15)/.5);p=Math.max(p,.25+.5*sk)}/* REACHLAB-FIX 2: not at touchdown, where every finger is at speed 0 */}
- if(p>=0){if(stroke&&!stroke.landDone){stroke.pPeak=Math.max(stroke.pPeak||0,p);if(stroke.tDown&&(e.timeStamp||performance.now())-stroke.tDown>=90){const S1=stroke;setTimeout(()=>{if(stroke===S1)landPulse(S1)},0)}}pressSlow=e.pointerType==='pen'?(down&&stroke?pressSlow*.975+p*.025:p):pressSlow;pressNow=e.pointerType==='pen'?pressNow*.84+p*.16/* the Pencil reports ~240 times a second: ease over ~25 ms, or each little wobble of the hand swells and thins the line */:pressNow*.6+p*.4;if(!saidPress&&p>.65){saidPress=1;toast('Pressure picked up — press harder for fatter, wetter lines')}}}
+let lastPT='pen',hs45PressureT=0;function readPress(e){if(!e)return;const prevPT=lastPT;lastPT=e.pointerType||lastPT;readLean(e);const t=Number.isFinite(e.timeStamp)&&e.timeStamp>0?e.timeStamp:performance.now(),fresh=e.type==='pointerdown'||prevPT!==lastPT||!hs45PressureT||t-hs45PressureT>180,dt=Math.max(1,Math.min(50,t-hs45PressureT));hs45PressureT=t;let p=-1;
+ if(lastPT==='pen'&&e.pressure>0)p=clamp(Math.pow(e.pressure/.65,.85));
+ else if(lastPT==='touch'){const sz=((e.width||0)+(e.height||0))/2;
+ if(sz>2){if(!pBase||sz<pBase)pBase=sz;else pBase+=(sz-pBase)*.0008;p=clamp((sz/pBase-1)/.42)*.82+.18}if(e.pressure>0&&e.pressure!==.5&&e.pressure!==1)p=Math.max(p,e.pressure);
+ if(p<0)p=.35;/* devices without usable contact-area or force data get a neutral touch, not the previous pen's pressure */
+ if(pen&&pen.squeeze&&stroke&&!fresh&&performance.now()-downT>150){const sk=1-clamp(((stroke.v||0)-.15)/.5);p=Math.max(p,.25+.5*sk)} }
+ else if(lastPT==='mouse')p=.35;
+ if(p>=0){if(stroke&&!stroke.landDone){stroke.pPeak=Math.max(stroke.pPeak||0,p);if(stroke.tDown&&(e.timeStamp||performance.now())-stroke.tDown>=90){const S1=stroke;setTimeout(()=>{if(stroke===S1)landPulse(S1)},0)}}
+ if(fresh){pressNow=p;pressSlow=p}else{const a=1-Math.exp(-dt/(lastPT==='pen'?24:32)),b=1-Math.exp(-dt/160);pressNow+=(p-pressNow)*a;pressSlow+=(p-pressSlow)*b;}
+ if(!saidPress&&p>.65){saidPress=1;toast('Pressure picked up — press harder for fatter, wetter lines')}}}
 function mixHex(a,b,t){const A=hex(a),B=hex(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('')}
 /* BLACK INK UNDERTONES (real formulation data): dye blacks are blends — a yellow-brown dye with black, violet and/or blue
    dyes. Fresh and thick they read black; where the film is thin (edges, runs, buff washes) or after the yellow-brown part
@@ -167,7 +174,7 @@ function tapPrime(){if(tool!=='draw'||!stroke||!stroke.p0||!last)return;const no
  if(!saidTap++)toast('Priming — dab the tip to push ink in. The line runs solid again');uiDirty=true}
 function pump(p){if(!pen.valve)return;const lf=lifeF();if(lf<=0){toast('Empty — nothing left to prime. Grab a new pen');return}
  const was=pen.flow;pen.flow=Math.min(1.5,pen.flow+.14*lf);clack();
- if(p&&stroke){if(pen.flow>1.15){blob(p.x,p.y,R()*(1+Math.min(.2,(pen.flow-1.1)*.6)),surfAt(p.x,p.y));drip(p.x,p.y+R()*.6,1.4*INK[pen.ink].drip);pen.flow=Math.max(1.05,pen.flow-.12);if(!stroke.flooded){stroke.flooded=1;toast('Flooding — lift the tip')}}
+ if(p&&stroke){if(pen.flow>1.15){blob(p.x,p.y,R()*(1+Math.min(.2,(pen.flow-1.1)*.6)),surfAt(p.x,p.y));drip(p.x,p.y+R()*.6,1.4*INK[pen.ink].drip);pen.flow=Math.max(1.05,pen.flow-(pen.tip==='bullet'&&pen.id==='otr4001e'?.025:.12));if(!stroke.flooded){stroke.flooded=1;toast('Flooding — lift the tip')}}
   else{if(pen.flow>=.55)stamp(p.x,p.y,0,null);if(was<.55&&pen.flow>=.55)toast('Valve open — ink is flowing')}}
  else if(pen.flow>1.1)toast('Flooded — the next touch will blob');showFlow();dirty=true}
 let motionAsked=0;

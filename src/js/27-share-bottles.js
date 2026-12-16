@@ -16,7 +16,7 @@ async function shareWall(){const cap=`${cur.name} · ${fmtT(new Date().toISOStri
 let fastDry=false,dryLit=false,dryHold=0;
 function dryNow(){
  const wasWet=wetSet.has(cur.id);if(wasWet){wetSet.delete(cur.id);bands[0].s=V(cur);renderSurfs();renderReact();save()}
- fastDry=true;dirty=true;dryHold=performance.now()+1500;/* the buff's wet solvent on the wall dries off too */try{if(fw)for(let i=0;i<fw.length;i++)if(fw[i]>0)fw[i]*=.2;if(wg)for(let i=0;i<wg.length;i++)wg[i]*=.2}catch(_){}try{/* everything on the wall is now drying: nothing counts as wet ink any more, so the next lines dry with their own rings */window.__dyeUpT=0;if(typeof WID!=='undefined'&&WID){WID.x.clearRect(0,0,WID.c.width,WID.c.height);WID.t=0}}catch(_){}
+ fastDry=true;dirty=true;dryHold=performance.now()+1500;if(window.HSPhysicsV7&&!window.HSPhysicsV9){for(let i=drips.length-1;i>=0;i--){const d=drips[i];if(!d._run&&!d.em&&!d.soft&&!d.wash&&!d.et&&!d.led){drips.splice(i,1);continue}d.srcCell=-1;if(!d.soft&&!d.wash&&!d.et&&!d.led&&d.rh)d.ev=Math.max(d.ev||0,.55)}}/* the buff's wet solvent on the wall dries off too */try{if(!window.HSPhysicsV9){if(fw)for(let i=0;i<fw.length;i++)if(fw[i]>0)fw[i]*=.2;if(wg)for(let i=0;i<wg.length;i++)wg[i]*=.2}}catch(_){}try{/* everything on the wall is now drying: nothing counts as wet ink any more, so the next lines dry with their own rings */if(!window.HSPhysicsV9){window.__dyeUpT=0;if(typeof WID!=='undefined'&&WID){WID.x.clearRect(0,0,WID.c.width,WID.c.height);WID.t=0}}}catch(_){}
  toast(wasWet?'Wall drying off — speeding up ink cure…':'Fast-drying…');
 }
 

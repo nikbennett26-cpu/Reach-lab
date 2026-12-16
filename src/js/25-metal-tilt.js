@@ -47,15 +47,15 @@ function buildShine(){const w=shC.width,h=shC.height,sx=shX,a=.62,ux=Math.cos(a)
     into the base instead of catching the eye as a glint. Lightening it first keeps every metal's own warm/cool
     cast (silver stays silvery, gold stays gold-ish) but gives it the tonal separation a highlight needs. */
  sx.globalCompositeOperation='source-over';sx.globalAlpha=1;sx.clearRect(0,0,w,h);sx.drawImage(metal.c,0,0,w,h);
- sx.globalCompositeOperation='source-atop';sx.fillStyle='rgba(255,255,255,.55)';sx.fillRect(0,0,w,h);
- sx.globalCompositeOperation='destination-in';sx.fillStyle=band(L*.14);sx.fillRect(0,0,w,h);
- gX.globalCompositeOperation='lighter';gX.globalAlpha=.2;gX.drawImage(shC,0,0);
+ sx.globalCompositeOperation='source-atop';sx.fillStyle='rgba(255,255,255,.38)';sx.fillRect(0,0,w,h);
+ sx.globalCompositeOperation='destination-in';sx.fillStyle=band(L*.19);sx.fillRect(0,0,w,h);
+ gX.globalCompositeOperation='lighter';gX.globalAlpha=.28;gX.drawImage(shC,0,0);
  /* tight specular streak */
- sx.globalCompositeOperation='source-over';sx.clearRect(0,0,w,h);sx.drawImage(metal.c,0,0,w,h);sx.globalCompositeOperation='source-in';sx.fillStyle='#fff';sx.fillRect(0,0,w,h);sx.globalCompositeOperation='destination-in';sx.fillStyle=band(L*.035);sx.fillRect(0,0,w,h);
- gX.globalAlpha=.26;gX.drawImage(shC,0,0);
+ sx.globalCompositeOperation='source-over';sx.clearRect(0,0,w,h);sx.drawImage(metal.c,0,0,w,h);sx.globalCompositeOperation='source-in';sx.fillStyle='#fff';sx.fillRect(0,0,w,h);sx.globalCompositeOperation='destination-in';sx.fillStyle=band(L*.024);sx.fillRect(0,0,w,h);
+ gX.globalAlpha=.32;gX.drawImage(shC,0,0);
  /* metal flakes glint as the angle changes */
  sx.globalCompositeOperation='source-over';sx.clearRect(0,0,w,h);sx.drawImage(metal.c,0,0,w,h);sx.globalCompositeOperation='destination-in';const p=sx.createPattern(flakes(),'repeat');sx.translate(tilt.x*30*dpr,tilt.y*30*dpr);sx.fillStyle=p;sx.fillRect(-100*dpr,-100*dpr,w+200*dpr,h+200*dpr);sx.setTransform(1,0,0,1,0,0);sx.fillStyle=band(L*.1);sx.fillRect(0,0,w,h);
- gX.globalAlpha=.4;gX.drawImage(shC,0,0);gX.globalAlpha=1;
+ gX.globalAlpha=.24;gX.drawImage(shC,0,0);gX.globalAlpha=1;
  /* LIQUID-METAL TEXTURE: thick glassy rim, reflected-room horizon, pinhole bubbles — all read off the metal ink's own shape */
  {const s2=shX2,k=dpr/2;let br=10;try{br=R()}catch(_){}
   s2.setTransform(1,0,0,1,0,0);s2.globalCompositeOperation='source-over';s2.globalAlpha=1;s2.clearRect(0,0,w,h);blurDraw(s2,metal.c,Math.max(1.4,br*k*.34),w,h);
@@ -70,29 +70,29 @@ function buildShine(){const w=shC.width,h=shC.height,sx=shX,a=.62,ux=Math.cos(a)
    cb.setTransform(1,0,0,1,0,0);cb.globalCompositeOperation='source-over';cb.globalAlpha=1;cb.clearRect(0,0,qw,qh);blurDraw(cb,metal.c,Math.max(1.1,rq*.55),qw,qh);
    const Mc=ca.getImageData(0,0,qw,qh).data,Hd=cb.getImageData(0,0,qw,qh).data,img=co.createImageData(qw,qh),O=img.data,Sg=Math.max(2.2,rq*1.7)/255*.5;
    const nrm=(x,y,z)=>{const l=Math.hypot(x,y,z)||1;return[x/l,y/l,z/l]};
-   const [lx,ly,lz]=nrm(-.42+tilt.x*.85,-.5+tilt.y*.85,.78),[vx,vy,vz]=nrm(-tilt.x*.3,-tilt.y*.3,1),[hx,hy,hz]=nrm(lx+vx,ly+vy,lz+vz),F0=.5,tyT=tilt.y*.35;
+   const [lx,ly,lz]=nrm(-.42+tilt.x*.85,-.5+tilt.y*.85,.78),[vx,vy,vz]=nrm(-tilt.x*.3,-tilt.y*.3,1),[hx,hy,hz]=nrm(lx+vx,ly+vy,lz+vz),F0=.62,tyT=tilt.y*.35;
    for(let y=0;y<qh;y++){const y1=y>0?y-1:0,y2=y<qh-1?y+1:y;for(let x=0;x<qw;x++){const i=y*qw+x,m=Mc[i*4+3];if(m<6)continue;/* only chrome INK is a thick liquid-metal bead; silver/gold paint (laid at .66: .88 two coats, .96 three coats deep) is a flat film: no tube, no rim */const cm=m<247?0:m>253?1:(m-247)/6;if(cm<=0)continue;
     const x1=x>0?x-1:0,x2=x<qw-1?x+1:x,gx=(Hd[(y*qw+x2)*4+3]-Hd[(y*qw+x1)*4+3])*Sg,gy=(Hd[(y2*qw+x)*4+3]-Hd[(y1*qw+x)*4+3])*Sg;
     const il=1/Math.sqrt(gx*gx+gy*gy+1),nx=-gx*il,ny=-gy*il,nz=il;
     let cv=nx*vx+ny*vy+nz*vz;if(cv<0)cv=0;const t=1-cv,t2=t*t,fr=F0+(1-F0)*t2*t2*t;
-    let nh=nx*hx+ny*hy+nz*hz;if(nh<0)nh=0;const sp=.34*Math.pow(nh,80)+.05*Math.pow(nh,9);
+    let nh=nx*hx+ny*hy+nz*hz;if(nh<0)nh=0;const sp=.30*Math.pow(nh,100)+.085*Math.pow(nh,12);
     let u=.5+(2*cv*ny-vy)*.9+tyT;u=u<0?0:u>1?1:u;u=u*u*(3-2*u);
     /* this reflection's face-on colour was a fixed cool blue-silver tint (.6/.74/.93) for every metal ink —
        right for silver/chrome, but gold's own reflectance is warm, so the fixed cool tint washed gold toward
        the same silvery-blue look as it dried: "gold dries silver". Pull the face-on tint toward the ink's own
        hue (normalised so overall brightness doesn't change); grazing angles still brighten toward white the
        same way for every metal, which is the physically correct, colour-independent part of the effect. */
-    const ir=Mc[i*4]/255,ig=Mc[i*4+1]/255,ib=Mc[i*4+2]/255,imx=Math.max(ir,ig,ib,.08),nr=ir/imx,ng=ig/imx,nb=ib/imx,tw=.6,
-     baseR=.6*(1-tw)+nr*tw,baseG=.74*(1-tw)+ng*tw,baseB=.93*(1-tw)+nb*tw,
+    const ir=Mc[i*4]/255,ig=Mc[i*4+1]/255,ib=Mc[i*4+2]/255,imx=Math.max(ir,ig,ib,.08),nr=ir/imx,ng=ig/imx,nb=ib/imx,tw=.8,
+     baseR=.78*(1-tw)+nr*tw,baseG=.82*(1-tw)+ng*tw,baseB=.88*(1-tw)+nb*tw,
      k=fr*.3,rr=(baseR+(.97-baseR)*u)*k+sp,gg=(baseG+(.97-baseG)*u)*k+sp,bb=(baseB+(.99-baseB)*u)*k+sp;
     O[i*4]=rr>1?255:rr*255;O[i*4+1]=gg>1?255:gg*255;O[i*4+2]=bb>1?255:bb*255;O[i*4+3]=m*cm}}
-   co.putImageData(img,0,0);gX.save();gX.imageSmoothingEnabled=true;gX.globalAlpha=.52/* toned down (7.99.377): read as too thick and shiny */;gX.drawImage(chQ.o,0,0,w,h);gX.restore()}
+   co.putImageData(img,0,0);gX.save();gX.imageSmoothingEnabled=true;gX.globalAlpha=.43/* toned down (7.99.377): read as too thick and shiny */;gX.drawImage(chQ.o,0,0,w,h);gX.restore()}
   /* 3. pinhole bubbles & settled speckle on the thick middle of the ink */
   if(!specC){const S=170,c=document.createElement('canvas');c.width=c.height=S;const q=c.getContext('2d');let r=424242;const rnd=()=>(r=(Math.imul(r,1103515245)+12345)>>>0)/4294967296;
    for(let i=0;i<46;i++){const x=rnd()*S,y=rnd()*S,rr=.7+rnd()*rnd()*2.6;q.fillStyle=`rgba(255,255,255,${.35+rnd()*.5})`;q.beginPath();q.arc(x,y,rr,0,6.283);q.fill();if(rr>1.5){q.strokeStyle='rgba(255,255,255,.7)';q.lineWidth=.6;q.beginPath();q.arc(x-rr*.25,y-rr*.25,rr*.55,3.4,4.9);q.stroke()}}
    for(let i=0;i<260;i++){q.fillStyle=`rgba(255,255,255,${.12+rnd()*.25})`;q.fillRect(rnd()*S,rnd()*S,.8,.8)}specC=c}
   sx.globalCompositeOperation='source-over';sx.clearRect(0,0,w,h);sx.drawImage(metal.c,0,0,w,h);sx.globalCompositeOperation='destination-in';sx.save();sx.translate(tilt.x*9,tilt.y*9);sx.fillStyle=sx.createPattern(specC,'repeat');sx.fillRect(-60,-60,w+120,h+120);sx.restore();sx.globalCompositeOperation='destination-in';sx.drawImage(shC2,0,0);sx.drawImage(shC2,0,0);
-  gX.globalAlpha=.5;gX.drawImage(shC,0,0);gX.globalAlpha=1}
+  gX.globalAlpha=.22;gX.drawImage(shC,0,0);gX.globalAlpha=1}
  sx.restore()}
 /* GLOSS: wet-look highlight on glossy inks — a soft white specular that slides with tilt. No metal hue, no flakes. */
 const glL={c:document.createElement('canvas')};glL.x=glL.c.getContext('2d');glL.c.width=glL.c.height=0;let glossOn=false,glDirty=true,glT={x:9,y:9,t:0};
