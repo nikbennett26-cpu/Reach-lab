@@ -3,7 +3,7 @@
    (the nib skips them). Built from the bare wall (bg) and what has been painted (baked differs from bg), gated by ink type (paints
    and oil; dyes already stain into the wall). Rebuilt only when you stop - about 2 s after the pen lifts, the way it dries - never
    while writing, so it costs nothing mid-stroke. */
-const DTXK={sticker:.2,glass:0,tmap:0,shop:0,tube:.15,tile:.15,plastic:.5,wplastic:.5,door:.8,gbox:.8,rbox:.8,unit:1,alley:1,stairs:1.2};const DTX={c:document.createElement('canvas'),p:document.createElement('canvas'),key:'',rel:null,bgD:null,relKey:'',upT:0,dirty:false,prev:null};
+const DTXK={reddoor:.8,sticker:.2,glass:0,tmap:0,shop:0,tube:.15,tile:.15,plastic:.5,wplastic:.5,door:.8,gbox:.8,rbox:.8,unit:1,alley:1,stairs:1.2};const DTX={c:document.createElement('canvas'),p:document.createElement('canvas'),key:'',rel:null,bgD:null,relKey:'',upT:0,dirty:false,prev:null};
 addEventListener('pointerup',()=>{DTX.upT=performance.now();DTX.dirty=true},true);
 function dtxRelief(w,h){const key=(cur&&cur.id)+'|'+w+'x'+h+'|'+grainV;if(DTX.relKey===key&&DTX.rel)return;
  const t=document.createElement('canvas');t.width=w;t.height=h;const tx=t.getContext('2d',{willReadFrequently:true});tx.drawImage(bg.c,0,0,w,h);const d=tx.getImageData(0,0,w,h).data;DTX.bgD=d;
