@@ -41,11 +41,12 @@ const line = async (x0, y0, x1, y1, dl = 10) => { const n = Math.max(2, Math.rou
 const lum = (x, y, w, h) => p.evaluate(([x, y, w, h]) => { const c = document.querySelector('#cv'), k = c.width / c.getBoundingClientRect().width, d = c.getContext('2d').getImageData(x * k, y * k, w * k, h * k).data; let s = 0; for (let i = 0; i < d.length; i += 4) s += d[i] + d[i + 1] + d[i + 2]; return s / (d.length / 4) / 3; }, [x, y, w, h]);
 for (const x of [80, 140, 200, 260]) await line(x, 320, x, 440);
 await sleep(2500);
-const before = await lum(70, 370, 200, 12);
+/* measured on the ink itself (the four line cores), not the bare wall between them: a buff that leaves a pigment-laden smear on the bare wall (V111+) still has to lift the ink */const coreLum = async () => { let s = 0; for (const x of [80, 140, 200, 260]) s += await lum(x - 6, 370, 12, 12); return s / 4; };
+const before = await coreLum();
 await p.evaluate(() => document.querySelector('[data-tool=buff]').click()); await sleep(200);
 for (let r = 0; r < 4; r++) await line(40, 372 + r * 3, 300, 374 + r * 3, 16);
 await sleep(600);
-const after = await lum(70, 370, 200, 12);
+const after = await coreLum();
 if (!(after > before + 8)) fail(`buff did not lift ink (lum ${before.toFixed(1)} -> ${after.toFixed(1)})`);
 await p.evaluate(() => document.querySelector('[data-tool=draw]')?.click()); await sleep(150);
 await line(320, 300, 320, 420);
