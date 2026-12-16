@@ -31,4 +31,6 @@ if (process.argv.includes('--check')) {
   mkdirSync(join(root, 'docs/app'), { recursive: true });
   writeFileSync(join(root, 'docs/app/index.html'), html);
   console.log('built index.html (' + html.length + ' bytes from ' + parts.length + ' parts)');
+  // the iPad page is the same engine with the iPad's own walls and touch handling on top (see tools/build-ipad.mjs)
+  await import('./build-ipad.mjs');
 }

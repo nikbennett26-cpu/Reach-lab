@@ -1,0 +1,6 @@
+function fitWall(x,X,Y,W2,H2){/* the Underground's tiled wall round the framed map: warm glazed tiles (matched to the tiles at the photo's edge) in stacked rows,
+ each a touch different, with dark grout and a soft sheen from the station lights */x.save();const th=Math.max(40,H2*.24),tw=th*1.9,g=x.createLinearGradient(X,Y,X,Y+H2);g.addColorStop(0,'#8d7259');g.addColorStop(.5,'#9a7d61');g.addColorStop(1,'#7a604b');x.fillStyle=g;x.fillRect(X,Y,W2,H2);
+ let r=9;const Q=()=>(r=(Math.imul(r,1103515245)+12345)>>>0)/4294967296;
+ for(let yy=Y-th*.3,row=0;yy<Y+H2;yy+=th,row++)for(let xx=X-tw*.4;xx<X+W2;xx+=tw){const v=Q();x.fillStyle=v<.5?`rgba(255,240,220,${(.02+v*.08).toFixed(3)})`:`rgba(40,25,15,${((v-.5)*.12).toFixed(3)})`;x.fillRect(xx,yy,tw,th);const sg=x.createLinearGradient(xx,yy,xx,yy+th);sg.addColorStop(0,'rgba(255,245,230,.10)');sg.addColorStop(.35,'rgba(255,245,230,0)');sg.addColorStop(1,'rgba(0,0,0,.08)');x.fillStyle=sg;x.fillRect(xx,yy,tw,th)}
+ x.fillStyle='rgba(28,20,14,.55)';for(let yy=Y-th*.3;yy<Y+H2;yy+=th)x.fillRect(X,yy-1.5,W2,3);for(let xx=X-tw*.4;xx<X+W2;xx+=tw)x.fillRect(xx-1.5,Y,3,H2);
+ x.restore()}
