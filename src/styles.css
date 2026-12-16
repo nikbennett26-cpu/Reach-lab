@@ -157,7 +157,11 @@ td.num{text-align:right;white-space:nowrap}
 body.fs #status{opacity:.85;pointer-events:none;transform:none}body.fs #status .sbar[data-bar=flow]{pointer-events:auto}body.fs #status .sbar:not([data-bar=flow]),body.fs #status .lbl{display:none}body.fs.drawing #status{opacity:.55}
 body.rlNoPen #status{display:none}
 
-.ib#dryBtn.on{background:var(--acc);color:#fff}
+.ib#dryBtn.on{background:linear-gradient(rgba(255,255,255,.17),rgba(255,255,255,.09)),var(--p2);color:#fff}
+/* V106: reuse Buff's white active glow; keep ink colour and original controls. */
+body.hsDryActive #dryBtn .ico,body.hsDryActive #fsDry .ico,body.hsDryActive .tools .dup.dry .ico{stroke:#fff;stroke-width:2.1;filter:drop-shadow(0 0 4px rgba(255,255,255,.85)) drop-shadow(0 0 9px rgba(255,255,255,.45))}
+#colors .sw[aria-pressed=true]{outline-color:#fff;filter:drop-shadow(0 0 3px rgba(255,255,255,.65))}
+body.hsDryActive #colors .sw[aria-pressed=true]{filter:drop-shadow(0 0 4px rgba(255,255,255,.85)) drop-shadow(0 0 9px rgba(255,255,255,.45))}
 
 /* ergonomics: every top-bar button is at least 48 px wide and tall */
 .bar.top .ib{min-width:48px;min-height:48px}

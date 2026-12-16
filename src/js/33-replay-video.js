@@ -205,7 +205,7 @@ function runPlaybackSeq(seq,extraBrews){
      begin(p,null);feed(p,null);
      if(stroke&&!(pen.valve&&pen.flow<.35))stamp(p.x,p.y,0,null);
     }else if(curS.tool==='buff'){
-     ageDrop();pad.load=0;pad.col=null;pad.stk=null;pad.sb=null;pad.passId=(pad.passId||0)+1;pad.pool=0;pad.ptT=0;pad.runX=null;pad.holdT=0;pad.holdSq=0;pad.sqAcc=0;buffAt(p,p);
+     ageDrop();pad.load=0;pad.col=null;pad.dyeWash=false;pad.stk=null;pad.sb=null;pad.passId=(pad.passId||0)+1;pad.pool=0;pad.ptT=0;pad.runX=null;pad.holdT=0;pad.holdSq=0;pad.sqAcc=0;buffAt(p,p);
     }
     pi=1;phase='draw';tPhase=now;dirty=true;
    }

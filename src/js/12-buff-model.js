@@ -204,16 +204,20 @@ function sampleSmearRGB(bx,by,r){
 }
 function sampleInkRGB(bx,by,r){
  const P=dpr,cx=Math.round(bx*P),cy=Math.round(by*P),rp=Math.max(4,Math.round(r*P));
- const x0=Math.max(0,cx-rp),y0=Math.max(0,cy-rp),x1=Math.min(baked.c.width,cx+rp),y1=Math.min(baked.c.height,cy+rp);
+ const x0=Math.max(0,cx-rp),y0=Math.max(0,cy-rp),x1=Math.min(idm.c.width,cx+rp),y1=Math.min(idm.c.height,cy+rp);
  const w=x1-x0,h=y1-y0;if(w<2||h<2)return null;
- let bd,id;try{bd=baked.x.getImageData(x0,y0,w,h).data;id=idm.x.getImageData(x0,y0,w,h).data}catch(_){return null}
- const step=Math.max(2,Math.floor(Math.max(w,h)/14));
- let sr=0,sg=0,sb=0,cnt=0;
+ let id;try{id=idm.x.getImageData(x0,y0,w,h).data}catch(_){return null}
+ const step=Math.max(2,Math.floor(Math.max(w,h)/14)),types=Object.keys(INK),weights=new Float32Array(types.length+1);
+ let sr=0,sg=0,sb=0,wt=0,cnt=0;
  for(let y=0;y<h;y+=step)for(let x=0;x<w;x+=step){
-  const dx=(x0+x)-cx,dy=(y0+y)-cy;if(dx*dx+dy*dy>rp*rp)continue;
-  const k=(y*w+x)*4;
-  if(id[k+3]>40){sr+=bd[k];sg+=bd[k+1];sb+=bd[k+2];cnt++}
+  const dx=x0+x-cx,dy=y0+y-cy;if(dx*dx+dy*dy>rp*rp)continue;
+  const k=(y*w+x)*4,alpha=id[k+3]/255;if(alpha<=40/255)continue;
+  const gx=Math.floor((x0+x)/P/C),gy=Math.floor((y0+y)/P/C);if(gx<0||gx>=GW||gy<0||gy>=GH_)continue;
+  const ci=gy*GW+gx,co=colG[ci],ti=inkG[ci];
+  if(!ti||typeof co!=='string'||!/^#[0-9a-f]{6}$/i.test(co))continue;
+  const rgb=hex(co);sr+=rgb[0]*alpha;sg+=rgb[1]*alpha;sb+=rgb[2]*alpha;wt+=alpha;cnt++;weights[ti]+=alpha;
  }
- if(!cnt)return null;
- return [Math.round(sr/cnt),Math.round(sg/cnt),Math.round(sb/cnt),cnt];
+ if(!wt)return null;
+ let t=0;for(let i=1;i<weights.length;i++)if(weights[i]>weights[t])t=i;
+ return [Math.round(sr/wt),Math.round(sg/wt),Math.round(sb/wt),cnt,types[t-1]||null];
 }

@@ -18,7 +18,7 @@ function buffAt(a,b){
   if(fh){for(let gy=Math.max(0,Math.floor((b.y-R3)/C));gy<=Math.min(GH_-1,Math.floor((b.y+R3)/C));gy++)for(let gx=Math.max(0,Math.floor((b.x-R3)/C));gx<=Math.min(GW-1,Math.floor((b.x+R3)/C));gx++){const i=gy*GW+gx;if(fh[i]>0){fh[i]*=.22;fw[i]*=.55}}}}
  stripSheen(b,R2*1.25);
 
- const ty=inkAt(b.x,b.y),dyeB=!!(ty&&typeof DYEINK!=='undefined'&&DYEINK[ty]),samp=sampleInkRGB(b.x,b.y,R2*.95);
+ const samp=sampleInkRGB(b.x,b.y,R2*.95),ty=samp?samp[4]:inkAt(b.x,b.y),dyeB=!!(ty&&typeof DYEINK!=='undefined'&&DYEINK[ty]);
  const bm=buffMapAt(b.x,b.y,R2*.95)||(ty?buffOf(ty,null):null);
  /* the rag carries the smear character of whatever ink it has been lifting (from the brew's stats), blending as it moves between inks */
  if(bm){if(bm.body==null){const d=SMB[ty]||SMB.alcohol;bm.body=d[0];bm.spread=d[1];bm.drag=d[2]}const o=pad.sb;pad.sb=o?{body:o.body+(bm.body-o.body)*.35,spread:o.spread+(bm.spread-o.spread)*.35,drag:o.drag+(bm.drag-o.drag)*.35}:{body:bm.body,spread:bm.spread,drag:bm.drag}}
@@ -45,30 +45,31 @@ function buffAt(a,b){
   }
  }
  const layerN=passCnt?passAvg/passCnt:1;
+ const dyeFirst=clamp((2.65-layerN)/1.10,0,1); /* V111: retain the first-wipe character through overlapping rag stamps. */
  const layerDecay=Math.exp(-(Math.max(0,layerN-.5))*.34); /* 1.0 on pass 1 -> ~0.71 pass 2 -> ~0.50 pass 3 -> fainter each layer */
 
  let hitCol=null;
  const smCol=sampleSmearRGB(b.x,b.y,R2*.85);
  if(samp){
-  pad.dyeWash=!!(ty&&DYEINK[ty]);
+  if(ty)pad.dyeWash=!!DYEINK[ty];
   let rgbHex='#'+[samp[0],samp[1],samp[2]].map(v=>v.toString(16).padStart(2,'0')).join('');
   /* (the rag carries the ink's own colour: a brew's separate ghost tint no longer recolours the wash) */
   /* If wiping across an existing coloured smudge (e.g. red over blue), blend both colours via Kubelka-Munk */
-  if(smCol&&typeof kmMix==='function'){rgbHex=kmMix([{c:rgbHex,ts:1.35},{c:smCol,ts:.85}])}
+  if(smCol&&!pad.dyeWash){rgbHex=mixHex(rgbHex,smCol,.12)}
   hitCol=rgbHex;
   const gain=.28*(bm?.28+.82*bm.smear:1)*(.45+.55*layerDecay)*(.55+.9*SB.body)*(1+1.3*clamp(1.38-layerN*.54,0,1)*clamp((bm?bm.ghost:.5)*1.4)),/* the first swipe grabs a rich load of wet dissolved dye straight away */cap=1.65+(bm?bm.stick*.55:0);
   if(pad.col){
    const bW=clamp(.18+.14*(bm?bm.smear:1),.18,.34);
-   pad.col=typeof kmMix==='function'?kmMix([{c:pad.col,ts:1-bW},{c:rgbHex,ts:bW}]):mixHex(pad.col,rgbHex,bW);
+   pad.col=mixHex(pad.col,rgbHex,bW);
   }else pad.col=rgbHex;
-  pad.load=Math.min(cap,(pad.load||0)+gain);pad.stick=bm?bm.stick:0;
+  pad.load=Math.min(cap,(pad.load||0)+gain*(pad.dyeWash?1+.85*dyeFirst:1));pad.stick=bm?bm.stick:0;
  }else if(smCol){
   /* Rag wiping over an existing smudge picks up & blends that colour into the rag */
-  if(pad.col){pad.col=typeof kmMix==='function'?kmMix([{c:pad.col,ts:.65},{c:smCol,ts:.35}]):mixHex(pad.col,smCol,.35)}
+  if(pad.col){pad.col=pad.dyeWash?pad.col:mixHex(pad.col,smCol,.20)}
   else{pad.col=smCol}
-  pad.load=Math.max(pad.load||0,.28)*(.95+.03*(pad.stick||0));
+  pad.load=pad.dyeWash?Math.max(pad.load||0,.08)*(.72+.24*dyeFirst):Math.max(pad.load||0,.28)*(.95+.03*(pad.stick||0));
  }else{
-  pad.load=Math.max(0,(pad.load||0)*(.92+.05*(pad.stick||0)));
+  pad.load=Math.max(0,(pad.load||0)*(pad.dyeWash?.88+.095*dyeFirst:.92+.05*(pad.stick||0)));
  }
 
  /* SMOOTH FEATHERED RAG FOOTPRINT (round caps + soft multi-stop cross-fade + blur — zero boxy rectangular edges) */
@@ -111,6 +112,12 @@ function buffAt(a,b){
  /* staining dyes hold their dark core on the early passes: ghost (stain) and hold (bite) resist the lift, easy-lift inks still wipe clean */
  const early=clamp((2.6-layerN)/1.6,0,1),resist=bm?clamp(1-(bm.ghost*.45+bm.hold*.35)*early,.25,1):1;
  let lift=clamp(baseLift*passCurve*resist*(.86+.30*pSq)*(1-.42*skate),0,.88);if(!isFinite(lift))lift=.3;
+ /* V104: lift the mobile dye film while preserving the separately stored ghost. */
+ if(dyeB&&baseLift>0){
+  /* V111: overlapping footprints must not each count as a complete first wipe. */
+  const exposure=clamp((sl+1.5)/Math.max(1,RW*.38),.055,1);
+  lift=clamp((lift*(.38+.95*(1-dyeFirst)+.18*pSq)+baseLift*.16*(1-dyeFirst))*exposure,0,.78);
+ }
  let idmSrc=null;
  if(lift>0){
   const T=tcan(D,'ragB'),tx=T.x;
@@ -131,15 +138,15 @@ function buffAt(a,b){
   /* pass 1: keep strokes deep, rich chromatic colour; later passes: lighten into a clean pale shade of the ink */
   const tintSrc=hitCol||pad.col;
   if(tintSrc&&tintSrc[0]==='#'){
-   const deepCol=mixHex(tintSrc,dyeB?'#000000':'#0e0818',dyeB?.08:.16);
+   const deepCol=dyeB?tintSrc:mixHex(tintSrc,'#0e0818',.16);
    const paleCol=mixHex(tintSrc,'#ffffff',.3);
-   const strokeTint=firstK>.05?mixHex(paleCol,deepCol,.82*firstK):paleCol;
+   const strokeTint=dyeB?mixHex(tintSrc,'#ffffff',.035+.22*(1-dyeFirst)):(firstK>.05?mixHex(paleCol,deepCol,.82*firstK):paleCol);
    const TC2=tcan(D,'ragT'),tx2=TC2.x;
    tx2.globalCompositeOperation='copy';tx2.drawImage(idmSrc||M.c,0,0);
    tx2.globalCompositeOperation='destination-in';tx2.drawImage(idm.c,X0,Y0,D,D,0,0,D,D);
    tx2.globalCompositeOperation='source-in';tx2.fillStyle=strokeTint;tx2.fillRect(0,0,D,D);
    tx2.globalCompositeOperation='source-over';
-   band(baked.x,(s.id==='plastic'||dyeB)?'source-over':'multiply',dyeB?clamp(.1+.22*firstK,.08,.3):clamp(.26+.30*firstK,.14,.56),TC2.c);/* a dye multiplied over itself pass after pass went near-black: alcohol letters stay their own deep colour (reference) */
+   band(baked.x,(s.id==='plastic'||dyeB)?'source-over':'multiply',dyeB?clamp(lift*.25,0,.035):clamp(.26+.30*firstK,.14,.56),TC2.c);/* a dye multiplied over itself pass after pass went near-black: alcohol letters stay their own deep colour (reference) */
   }
   band(idm.x,'destination-out',Math.min(.72,lift*(firstK>.2?.78:1.12)),idmSrc);
  }
@@ -167,35 +174,38 @@ function buffAt(a,b){
     and blend smoothly into the darker base layers instead of wiping them out abruptly. */
  const stk2=pad.stick||0,dyeWash=dyeB||!!pad.dyeWash;
  const smErode=(layerN<1.6?.07:layerN<3.2?.16:.24)*(1-.52*stk2)*(1-.4*SB.drag)*(1-.3*SB.body);/* a heavy, tacky smear is harder to wipe back off */
- smearOn=true;smWet=1;{const r=[X0,Y0,X0+M.c.width,Y0+M.c.height];smB=smB?[Math.min(smB[0],r[0]),Math.min(smB[1],r[1]),Math.max(smB[2],r[2]),Math.max(smB[3],r[3])]:r}band(smearC.x,'destination-out',dyeWash?Math.max(smErode,.18):Math.min(.48,smErode*(1+.45*clamp((layerN-2)/3))));
+ smearOn=true;smWet=1;{const r=[X0,Y0,X0+M.c.width,Y0+M.c.height];smB=smB?[Math.min(smB[0],r[0]),Math.min(smB[1],r[1]),Math.max(smB[2],r[2]),Math.max(smB[3],r[3])]:r}band(smearC.x,'destination-out',dyeWash?clamp((.012+.28*(1-dyeFirst))*clamp((sl+1.5)/Math.max(1,RW*.38),.055,1),0,.32):Math.min(.48,smErode*(1+.45*clamp((layerN-2)/3))));
  if((pad.load||0)>.025&&pad.col){
   const lightWc=mixHex(pad.col,'#ffffff',dyeB?.18:.3);/* diluted = a paler shade of the SAME ink (washTint's boosted saturation shifted deep reds to orange) */
-  const deepSrc=smearLift(pad.col);/* dissolved dye spreads thin: it reads as a lighter, cleaner shade of the same hue, not a darker muddier one (a deep red went brown) *//* every ink: the dissolved wash is the ink's own colour (the sample under the rag includes the wall, which muddied it); it only pales as passes dilute it */
+  const deepSrc=dyeWash?mixHex(pad.col,'#ffffff',.10):smearLift(pad.col);/* dissolved dye spreads thin: it reads as a lighter, cleaner shade of the same hue, not a darker muddier one (a deep red went brown) *//* every ink: the dissolved wash is the ink's own colour (the sample under the rag includes the wall, which muddied it); it only pales as passes dilute it */
   /* pass 1: rich, dense saturated dye cloud hugging the letters; later passes: lighter, more transparent veil */
   const lateFade=clamp((layerN-2.0)*.12,0,.34);
   let wc=firstK>.04?mixHex(lightWc,deepSrc,Math.min(1,1.2*firstK)):mixHex(lightWc,'#ffffff',lateFade*.75);/* the first passes carry the ink's own colour; it pales only as later passes dilute it */
   /* a thick, loaded smear stays deep in colour; a thin, runny one goes pale and watery */
   wc=SB.body>.5?mixHex(wc,deepSrc,clamp((SB.body-.5)*.9,0,.45)):mixHex(wc,lightWc,clamp((.5-SB.body)*1.2,0,.5));
   const smK=bm?.35+.65*bm.smear:.85;
-  const dep=(dyeWash?.48:1)*clamp((.032+.088*pad.load*smK)*(.42+.45*layerDecay+.78*firstK)*(1+.28*stk2)*(1+.45*skate)*(.45+1.05*SB.body)*(1.18-.45*SB.spread)*(1+.85*firstK*clamp((bm?bm.ghost:.5)*1.4))*(bm?.45+.55*clamp(bm.ghost*1.2+.2):1),0,.58);/* pass 1 drags a dark ink-and-solvent smear out from the letter edges */
+  const dep=(dyeWash?(.065+1.42*dyeFirst)*clamp((sl+2)/Math.max(1,RW*.24),.12,1):1)*clamp((.032+.088*pad.load*smK)*(.42+.45*layerDecay+.78*firstK)*(1+.28*stk2)*(1+.45*skate)*(.45+1.05*SB.body)*(1.18-.45*SB.spread)*(1+.85*firstK*clamp((bm?bm.ghost:.5)*1.4))*(bm?.45+.55*clamp(bm.ghost*1.2+.2):1),0,.58);/* pass 1 drags a dark ink-and-solvent smear out from the letter edges */
+  if(dyeWash){wc=mixHex(pad.col,'#ffffff',.045+.25*(1-dyeFirst));} /* pigment keeps its hue; alpha supplies most dilution */
   const T=tcan(D,'ragW'),tx=T.x;
   tx.globalCompositeOperation='copy';tx.drawImage(M.c,0,0);
   tx.globalCompositeOperation='source-in';tx.fillStyle=wc;tx.fillRect(0,0,D,D);
   tx.globalCompositeOperation='source-over';
   grainLock(tx,X0,Y0,D,D);
   /* RAG STREAKS: fibre tracks and darker ridges where the rag edge pushes dissolved ink — lined along the rub, never an even haze */
-  {const [sax,say]=toL(qa),[sbx,sby]=toL(qb),ridge=mixHex(deepSrc,'#10081a',.1);
+  {const [sax,say]=toL(qa),[sbx,sby]=toL(qb),ridge=dyeWash?mixHex(pad.col,'#ffffff',.18):mixHex(deepSrc,'#10081a',.1);
    tx.save();tx.lineCap='round';
    for(const f of pad.stk){const o=f.o*RW*P*.4,e=8*P;tx.beginPath();tx.moveTo(sax-ux*e+nx*o,say-uy*e+ny*o);tx.lineTo(sbx+ux*e+nx*o,sby+uy*e+ny*o);tx.lineWidth=f.w*.9*P;
-    if(f.g){tx.globalCompositeOperation='destination-out';tx.globalAlpha=Math.min(.85,f.a*stK*(dyeB?.62:1))}else{tx.globalCompositeOperation='source-over';tx.strokeStyle=ridge;tx.globalAlpha=f.a*(dyeWash?.065:.5)*stK}
+    if(f.g){tx.globalCompositeOperation='destination-out';tx.globalAlpha=Math.min(.85,f.a*stK*(dyeWash?.25:1))}else{tx.globalCompositeOperation='source-over';tx.strokeStyle=ridge;tx.globalAlpha=f.a*(dyeWash?.065:.5)*stK}
     tx.stroke()}
    tx.restore()}
   band(smearC.x,'source-over',dep,T.c);
+   /* V106: faint displaced cloth residue, only from loaded dye, no circular halo. */
+   if(dyeWash&&sl>2&&pad.load>.04){const vx=smearC.x,off=Math.min(RW*.48,sl*1.15)*P;vx.save();vx.setTransform(1,0,0,1,0,0);vx.globalCompositeOperation='source-over';vx.globalAlpha=Math.min(.22,dep*(.20+.60*dyeFirst));vx.drawImage(T.c,X0+ux*off,Y0+uy*off);vx.restore();}
   /* DRAG: a tacky smear trails out behind the rag in the direction of the rub — further and heavier the more binder/oil/tar there is */
   if(SB.drag>.22&&sl>2){const off=(6+26*SB.drag)*P,sx2=smearC.x;sx2.save();sx2.setTransform(1,0,0,1,0,0);sx2.globalAlpha=clamp(dep*.6*SB.drag,0,.3);sx2.drawImage(T.c,X0+ux*off,Y0+uy*off);if(SB.drag>.55){sx2.globalAlpha=clamp(dep*.3*SB.drag,0,.16);sx2.drawImage(T.c,X0+ux*off*2,Y0+uy*off*2)}sx2.restore()}
   /* soft organic mist cloud: denser & tighter on pass 1, airier on later passes */
   const sx=smearC.x,rx=R2*(1.25+Math.random()*.75)*(.8+.9*SB.spread)*(dyeB?1.32:1),ry=rx*(dyeB?.40+Math.random()*.18:.36+Math.random()*.2)*(.8+.5*SB.spread);/* alcohol dye (reference: rag over a purple tag) floods the whole rubbed patch as an even veil, not flat bands *//* thin, runny brews spread the dissolved colour into a wide haze */
-  if(!dyeWash){sx.save();sx.globalCompositeOperation='source-over';
+  if(!dyeWash&&ty){sx.save();sx.globalCompositeOperation='source-over';
   sx.globalAlpha=clamp(dep*(.48+.24*firstK)*(.15+.75*SB.spread)*(1.1-.5*SB.body)*(dyeB?.68:1),0,dyeB?.095:.16);
   sx.translate(mx+ux*rx*.13+(Math.random()-.5)*6,my+uy*rx*.13+(Math.random()-.5)*6);
   sx.rotate(th+(Math.random()-.5)*.35);
@@ -203,7 +213,7 @@ function buffAt(a,b){
   sx.restore();}
   /* V41: include the entire feathered wash and directional drag in the drying bounds. */
   {const reach=Math.ceil((Math.max(rx,ry)+12)*P),cx0=Math.round(mx*P),cy0=Math.round(my*P),dragPad=Math.ceil((SB.drag>.22?(6+26*SB.drag)*(SB.drag>.55?2:1):0)*P);smB=[Math.max(0,Math.min(smB[0],cx0-reach,X0-dragPad)),Math.max(0,Math.min(smB[1],cy0-reach,Y0-dragPad)),Math.min(smearC.c.width,Math.max(smB[2],cx0+reach,X0+D+dragPad)),Math.min(smearC.c.height,Math.max(smB[3],cy0+reach,Y0+D+dragPad))];}
-  pad.load=Math.max(0,pad.load-dep*.28);
+  pad.load=Math.max(0,pad.load-dep*(dyeWash?.22+.48*(1-dyeFirst):.28));
  }
 
  /* 4. PRESSURE-DRIVEN CHEMICAL BUFF RUN-OFF: balanced wash-off that ramps up cleanly when pressing harder or dwelling */
@@ -216,7 +226,7 @@ function buffAt(a,b){
   const baseCol=pad.col;
   const dilute=clamp(.12+(layerN-.6)*.08+pSq*.03+Math.random()*.1,.1,.62)*(dyeB?.55:1);
   const dripCol=mixHex(baseCol,mixHex(mixHex(baseCol,'#ffffff',.3),wallHex,.5),clamp((layerN-1.4)*.16,0,.55));/* the ink's own colour until repeated passes thin it */
-  const dripAl=clamp((.62*layerDecay+(.1*pad.load))*(samp?1.05:.8)*(.9+.2*pSq),dyeB?.45:.28,.8);
+  const dripAl=clamp((.62*layerDecay+(.1*pad.load))*(samp?1.05:.8)*(.9+.2*pSq),(dyeB||pad.dyeWash)?.18:.28,(dyeB||pad.dyeWash)?.48:.8);
   pad.pool-=(dyeB?.85:1.25)/.7;pad.dripT=_nowB;
   /* find the bottom edge of the damp patch below the rag (follows gravity) */
   const Gd=gDir(),gm2=Math.hypot(Gd.x,Gd.y)||1,gx2=Gd.x/gm2,gy2=Gd.y/gm2;
