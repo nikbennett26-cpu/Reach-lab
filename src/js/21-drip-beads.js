@@ -7,10 +7,10 @@ function drawLiveDrips(x){
  if(_nMov>14){/* REACHLAB FAST RUN DRAW: with many runs falling, draw each run's body as one filled path grouped by colour (one fill per colour) and drop the per-run shadow/rim/glint. This is what keeps the frame rate up while a tag drips - the fancy per-bead shading returns once only a few runs are left. */
   const _G=new Map(),_grp=(col,al,mul)=>{const k=col+'|'+(mul?1:0)+'|'+al.toFixed(2);let g=_G.get(k);if(!g){g={col,al,mul,pa:new Path2D()};_G.set(k,g)}return g.pa};
   for(const d of drips){
-   if(d.t0&&now<d.t0&&!d.soft&&!d.wash&&!d.et&&d.tc){const col=d.col;if(typeof col!=='string'||col[0]!=='#')continue;const p=clamp((now-d.tc)/Math.max(1,d.t0-d.tc)),r=Math.max(.8,(d.r||1)*(.45+.75*p)),[gx,gy]=runDir(d),cx=d.x+gx*r*.5*p,cy=d.y+gy*r*.5*p,pa=_grp(col,d.ink?Math.min(1,d.ink.opacity+.04):1,false);pa.moveTo(cx+r,cy);pa.ellipse(cx,cy,r,r*(1+.35*p),Math.atan2(gy,gx)-Math.PI/2,0,TAU);continue}
+   if(d.t0&&now<d.t0&&!d.soft&&!d.wash&&!d.et&&d.tc){if(window.HSPhysicsV10&&!lmOwn(d.x|0,d.y|0,d.sid)&&!smAt(d.x|0,d.y|0))continue;const col=d.col;if(typeof col!=='string'||col[0]!=='#')continue;const p=clamp((now-d.tc)/Math.max(1,d.t0-d.tc)),r=Math.max(.8,(d.r||1)*(.45+.75*p)),[gx,gy]=runDir(d),cx=d.x+gx*r*.5*p,cy=d.y+gy*r*.5*p,pa=_grp(col,d.ink?Math.min(1,d.ink.opacity+.04):1,false);pa.moveTo(cx+r,cy);pa.ellipse(cx,cy,r,r*(1+.35*p),Math.atan2(gy,gx)-Math.PI/2,0,TAU);continue}
    if(!d.lvis||d.dead||d.soft||d.et||d.wash||d.vol<=0||!d.lre)continue;
    const col=d.lcol||d.col;if(typeof col!=='string'||col[0]!=='#')continue;
-   const vr=clamp(d.vol/(d.v0||1)),hd=d.thick?1.22:1.12,rb=Math.min(Math.max(1.05,(d.r||1)*1.45)/* never a balloon: a real end bead is at most about one and a half times the run */,Math.max(1.05,d.lre*(.95+.28*(1-vr))*hd*(THICK()&&!DYEINK[d.ty]?1.3:1)/* paint runs end in a fat rounded bulb */));d.lrb=rb;
+   const vr=clamp(d.vol/(d.v0||1)),hd=d.thick?1.22:1.12,rb=Math.min(Math.max(1.05,(d.r||1)*1.45)/* never a balloon: a real end bead is at most about one and a half times the run */,Math.max(1.05,d.lre*(.95+.28*(1-vr))*hd*(d.ink&&!DYEINK[d.ty]?1.05:1)/* paint runs end in a fat rounded bulb */));d.lrb=rb;
    const [gx,gy]=runDir(d),an=Math.atan2(gy,gx),bx=d.lx+gx*rb*.34,by=d.ly+gy*rb*.34,nx=-gy,ny=gx;
    const pa=_grp(col,d.ink?Math.min(1,d.ink.opacity+.04):1,!!(d.ink&&d.ink.comp==='multiply'));
    const tw=Math.max(.45,Math.min(rb*.92,d.lre)),bx0=d.lx-gx*rb*2.4,by0=d.ly-gy*rb*2.4;
@@ -20,7 +20,7 @@ function drawLiveDrips(x){
   for(const g of _G.values()){x.globalCompositeOperation=g.mul?'multiply':'source-over';x.globalAlpha=g.al;x.fillStyle=g.col;x.fill(g.pa)}
   x.globalAlpha=1;x.globalCompositeOperation='source-over';x.restore();return}
  /* a run that hasn't let go yet: the bead swells on the letter's lower edge until it's heavy enough to fall */
- {const now=performance.now();for(const d of drips){if(!d.t0||now>=d.t0||d.soft||d.wash||d.et||!d.tc)continue;const col=d.col;if(typeof col!=='string'||col[0]!=='#')continue;
+ {const now=performance.now();for(const d of drips){if(!d.t0||now>=d.t0||d.soft||d.wash||d.et||!d.tc)continue;if(window.HSPhysicsV10&&!lmOwn(d.x|0,d.y|0,d.sid)&&!smAt(d.x|0,d.y|0))continue;const col=d.col;if(typeof col!=='string'||col[0]!=='#')continue;
   const p=clamp((now-d.tc)/Math.max(1,d.t0-d.tc)),r=Math.max(.8,(d.r||1)*(.45+.75*p)),[gx,gy]=runDir(d),cx=d.x+gx*r*.5*p,cy=d.y+gy*r*.5*p;
   x.globalCompositeOperation='source-over';x.globalAlpha=d.ink?Math.min(1,d.ink.opacity+.04):1;x.fillStyle=col;x.beginPath();x.ellipse(cx,cy,r,r*(1+.35*p),Math.atan2(gy,gx)-Math.PI/2,0,TAU);x.fill();
   if(lum(hex(col))<.85){x.globalAlpha=.35*p;x.fillStyle='#ffffff';x.beginPath();x.arc(cx-r*.35,cy-r*.2,Math.max(.35,r*.28),0,TAU);x.fill()}}x.globalAlpha=1}
@@ -29,7 +29,7 @@ function drawLiveDrips(x){
   if(!d.lvis||d.dead||d.soft||d.et||d.wash||d.vol<=0||!d.lre)continue;
   const col=d.lcol||d.col;if(typeof col!=='string'||col[0]!=='#')continue;
   const vr=clamp(d.vol/(d.v0||1)),hd=d.thick?1.22:1.12;
-  const rb=Math.min(Math.max(1.05,(d.r||1)*1.45)/* never a balloon: a real end bead is at most about one and a half times the run */,Math.max(1.05,d.lre*(.95+.28*(1-vr))*hd*(THICK()&&!DYEINK[d.ty]?1.3:1)/* paint runs end in a fat rounded bulb */));d.lrb=rb;
+  const rb=Math.min(!d.wet&&!d.soft&&!d.et&&!d.wash&&!d.led&&d.ink&&!d.ink.chrome?Math.max(.38,d.lre*1.12):Infinity,window.HSPhysicsV6?Math.max(.65,d.lre*1.22):Infinity,Math.max(1.05,(d.r||1)*1.45)/* never a balloon: a real end bead is at most about one and a half times the run */,Math.max(1.05,d.lre*(.95+.28*(1-vr))*hd*(d.ink&&!DYEINK[d.ty]?1.05:1)/* paint runs end in a fat rounded bulb */));d.lrb=rb;
   const [gx,gy]=runDir(d),an=Math.atan2(gy,gx);
   const bx=d.lx+gx*rb*.34,by=d.ly+gy*rb*.34;
   const nx=-gy,ny=gx,lv=lum(hex(col));
@@ -59,10 +59,10 @@ function drawLiveDrips(x){
    const lAng=Math.atan2(lyL,lxL),fRim=clamp((.24+.76*fallL)*(d.thick?.85:.68)*clamp(1.1-lv*1.3,.25,1)/* bright neon paint: a full-strength white glint makes the bead glow far brighter than the ink */,0,.95);
    x.globalCompositeOperation='screen';
    /* Grazing Schlick Fresnel rim wrapping the light-facing curved edge of the teardrop meniscus */
-   x.globalAlpha=fRim*.48;x.strokeStyle='rgba(245,250,255,1)';x.lineWidth=Math.max(.55,rb*.22);x.lineCap='round';
+   x.globalAlpha=fRim*.48*(window.HSPhysicsV18?wetShineK(d.ty)*(.7+.3*vr):1);x.strokeStyle='rgba(245,250,255,1)';x.lineWidth=Math.max(.55,rb*.22);x.lineCap='round';
    x.beginPath();x.arc(bx,by,rb*.86,lAng-.95,lAng+.95);x.stroke();
    /* Tight Blinn-Phong specular glint shifted along the curved dome toward the light vector */
-   x.globalAlpha=fRim*(d.thick?.82:.62);x.fillStyle='#f8fbff';
+   x.globalAlpha=fRim*(d.thick?.82:.62)*(window.HSPhysicsV18?wetShineK(d.ty)*(.7+.3*vr):1);x.fillStyle='#f8fbff';
    x.beginPath();x.ellipse(bx+lxL*rb*.42,by+lyL*rb*.48,Math.max(.4,rb*.22),Math.max(.6,rb*.40),an-Math.PI/2-.2,0,TAU);x.fill();
    x.globalCompositeOperation='source-over';
   }

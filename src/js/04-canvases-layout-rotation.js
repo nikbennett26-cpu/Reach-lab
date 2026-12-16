@@ -92,7 +92,7 @@ function doLayout(){
    if(!rotMin0)rotMin0=Math.min(oldW,oldH);const sN=Math.min(1,Math.min(W,H)/rotMin0);sc=Math.max(.05,sN/rotS);dx0=(W-oldW*sc)/2;dy0=(H-oldH*sc)/2;
   }
   const fsT=performance.now()<layFs&&w===oldW&&h!==oldH;if(fsT){sc=1;dx0=0;dy0=h-oldH}
-  let nineK=false;if(q0&&q0.nine&&im0&&phFor(cur.id)===im0){const q1=photoRect(cur.id,im0,W,H);if(q1.nine){/* the tube map on a phone: the ink stays on the same spot of the map, whatever the screen size (full screen on/off used to shrink it each time) */const a=nineMap(im0,oldW,oldH,q0.nine),b=nineMap(im0,W,H,q1.nine);sc=b.k/a.k;dx0=b.ox-a.ox*sc;dy0=b.oy-a.oy*sc;nineK=true}}/* entering OR leaving full screen (and every step of Safari's slide in between): same size, same bottom edge, so a round trip puts the tag back exactly where it was */
+  let nineK=false;if(!fsT&&q0&&q0.nine&&im0&&phFor(cur.id)===im0){const q1=photoRect(cur.id,im0,W,H);if(q1.nine){/* the tube map on a phone: the ink stays on the same spot of the map, whatever the screen size (full screen on/off used to shrink it each time) */const a=nineMap(im0,oldW,oldH,q0.nine),b=nineMap(im0,W,H,q1.nine);sc=b.k/a.k;dx0=b.ox-a.ox*sc;dy0=b.oy-a.oy*sc;nineK=true}}/* entering OR leaving full screen (and every step of Safari's slide in between): same size, same bottom edge, so a round trip puts the tag back exactly where it was */
   /* guarantee the entire painted tag fits inside the new viewport without cropping any edges on landscape<->portrait flips */
   if(fsT||nineK){/* only the bottom edge moved, or the ink follows the map: nothing to fit or clamp */}else if(bMaxX>bMinX&&bMaxY>bMinY){
    const minX=bMinX/dpr,maxX=bMaxX/dpr,minY=bMinY/dpr,maxY=bMaxY/dpr,tw=maxX-minX,th=maxY-minY,pad=8;
