@@ -6,7 +6,7 @@ const CILL=822/1024,CILLD=56/1024;/* back edge of the stone cill (where it meets
 function cillBase(H2=H){const b=ldgY!=null&&ldgY>H2*.45&&ldgY<H2-20?ldgY:Math.round(H2-Math.max(48,H2*.08));return b}
 /* where a surface photo is drawn: cover the wall in portrait, and in landscape keep natural aspect while framing the cill/stairs cleanly */
 function photoRect(id,im,W2,H2){
- /* the stickers are shown whole (none cut off), as big as fits with a hair of margin; the backing sheet runs on out to the screen edges */if(id==='sticker'){const B=im.width>im.height?[.0041,.0074,.9965,.9899]:[.0811,.015,.915,.9818]/* the stickers' own box in each photo */,bw=(B[2]-B[0])*im.width,bh=(B[3]-B[1])*im.height,r=Math.min(W2*.98/bw,H2*.98/bh),w=im.width*r,h=im.height*r;return{x:W2/2-(B[0]+B[2])/2*w,y:H2/2-(B[1]+B[3])/2*h,w,h,pad:true}}
+ /* the stickers are shown whole (none cut off), as big as fits with a hair of margin; the backing sheet runs on out to the screen edges */if(id==='sticker'){const B=im.width>im.height?[.0055,.0045,.9948,.993]:[.0736,.01,.9225,.9865]/* the stickers' own box in each photo */,bw=(B[2]-B[0])*im.width,bh=(B[3]-B[1])*im.height,r=Math.min(W2*.98/bw,H2*.98/bh),w=im.width*r,h=im.height*r;return{x:W2/2-(B[0]+B[2])/2*w,y:H2/2-(B[1]+B[3])/2*h,w,h,pad:true}}
  if(id==='glass'){
   const base=cillBase(H2),r=Math.max(W2/im.width,base/(im.height*CILL)),w=im.width*r,h=im.height*r;
   /* in landscape, cap excessive zoom so you still see plenty of window height above the cill */
