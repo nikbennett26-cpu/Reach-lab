@@ -1,4 +1,4 @@
-/* UNDO / REDO (iPad): two-finger tap takes back the last tag or buff, three-finger tap puts it back. A copy of the wall is kept
+/* UNDO / REDO: two-finger tap takes back the last tag or buff, three-finger tap puts it back. A copy of the wall is kept
    after each tag (the dry wall: ink, buff marks, metal/etch layers), up to three steps back, using the same save and restore as
    switching walls. Undoing rewinds the whole wall to that moment, so drips that ran since go too, and wet ink comes back dry. */
 const UND=[],RED=[];let undoing=false,uPend=null;
@@ -14,7 +14,7 @@ function uPut(b){undoing=true;try{resetBoard()}finally{undoing=false}
  g3Dirty=true;lForce=true;slForce=true;try{compose()}catch(_){}dirty=true;prepSnap()}
 /* the wall as it was just before a tag starts is kept aside, and only becomes an undo step once the tag is finished */
 function uBefore(){if(undoing)return;uFree(uPend);uPend=null;try{uPend=uSnap()}catch(_){}}
-function uAfter(){if(undoing||!uPend)return;UND.push(uPend);uPend=null;while(UND.length>3)uFree(UND.shift());while(RED.length)uFree(RED.pop())}
+function uAfter(){if(undoing||!uPend)return;UND.push(uPend);uPend=null;try{if(!localStorage.getItem('rlUndoHint')&&matchMedia('(pointer:coarse)').matches){localStorage.setItem('rlUndoHint','1');setTimeout(()=>toast('Tip: tap two fingers to undo, three to redo'),900)}}catch(_){}while(UND.length>3)uFree(UND.shift());while(RED.length)uFree(RED.pop())}
 function uDrop(){uFree(uPend);uPend=null}
 function uClear(){if(undoing)return;uDrop();while(UND.length)uFree(UND.pop());while(RED.length)uFree(RED.pop())}
 function undoStep(){uDrop();if(down||!UND.length){toast('Nothing to undo');return}let c=null;try{c=uSnap()}catch(_){}if(c)RED.push(c);const b=UND.pop();uPut(b);uFree(b);toast('Undone')}
