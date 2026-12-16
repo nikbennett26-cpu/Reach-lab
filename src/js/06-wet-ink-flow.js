@@ -170,5 +170,5 @@ function markLetters(){if(demo||!stroke)return;panelContactCut(panelContactGeom(
   for(let cy=cy0;cy<=cy1;cy++)for(let cx=cx0;cx<=cx1;cx++){const i=cy*LMW+cx;if(LM[i])continue;let u=0,d2=0,l=0,r=0;for(let k=1;k<=G;k++){if(!u&&cy-k>=0&&LM[i-k*LMW])u=1;if(!d2&&cy+k<LMH&&LM[i+k*LMW])d2=1;if(!l&&cx-k>=0&&LM[i-k])l=1;if(!r&&cx+k<LMW&&LM[i+k])r=1}if((u&&d2)||(l&&r))add.push(i)}for(const i of add)LM[i]=stroke.sid||lmSeq}}
 function initWater(){GW=Math.ceil(W/C)+1;GH_=Math.ceil(H/C)+1;water=new Float32Array(GW*GH_);inkG=new Uint8Array(GW*GH_);colG=new Array(GW*GH_);washG=new Float32Array(GW*GH_);buffPass=new Float32Array(GW*GH_);wg=new Float32Array(GW*GH_);wt=new Float32Array(GW*GH_).fill(1);flowAlloc();lmAlloc();waterCv.width=GW;waterCv.height=GH_;waterOn=false}
 const waterAt=(x,y)=>{const i=Math.floor(y/C)*GW+Math.floor(x/C);return water[i]||0};
-const surfAt=(x,y)=>{let s=bands[bands.length-1].s;for(const b of bands)if(x>=b.x&&x<b.x+b.w&&y>=b.y&&y<b.y+b.h){s=b.s;break}return !s.wet&&waterOn&&waterAt(x,y)>.15?wetOf(s):s};
+const surfAt=(x,y)=>{let s=bands[bands.length-1].s;for(const b of bands)if(x>=b.x&&x<b.x+b.w&&y>=b.y&&y<b.y+b.h){s=b.s;break}s=zoneSurf(s,x,y);return !s.wet&&waterOn&&waterAt(x,y)>.15?wetOf(s):s};
 

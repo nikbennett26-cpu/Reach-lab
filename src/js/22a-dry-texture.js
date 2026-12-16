@@ -3,14 +3,21 @@
    (the nib skips them). Built from the bare wall (bg) and what has been painted (baked differs from bg), gated by ink type (paints
    and oil; dyes already stain into the wall). Rebuilt only when you stop - about 2 s after the pen lifts, the way it dries - never
    while writing, so it costs nothing mid-stroke. */
-const DTXK={reddoor:.8,sticker:.2,glass:0,tmap:0,shop:0,tube:.15,tile:.15,plastic:.5,wplastic:.5,door:.8,gbox:.8,rbox:.8,unit:1,alley:1,stairs:1.2};const DTX={c:document.createElement('canvas'),p:document.createElement('canvas'),key:'',rel:null,bgD:null,relKey:'',upT:0,dirty:false,prev:null};
+const DTXK={reddoor:1.6,sticker:.2,glass:0,tmap:0,shop:0,tube:.15,tile:.15,plastic:.5,wplastic:.5,door:.8,gbox:.8,rbox:.8,unit:1,alley:1,stairs:1.2};const DTX={c:document.createElement('canvas'),p:document.createElement('canvas'),key:'',rel:null,bgD:null,relKey:'',upT:0,dirty:false,prev:null};
 addEventListener('pointerup',()=>{DTX.upT=performance.now();DTX.dirty=true},true);
+/* GROOVES: the wall's own dark lines - the gaps and frame edges, panel joints, the cracks of old peeling paint and scratches - traced from
+   the photo. When the paint dries it settles into them, so they read through the tag and it looks painted onto THIS door, not pasted on */
+const GRSRC={reddoor:'@@DATAURI:image/jpeg:groove-reddoor.jpg@@',reddoorL:'@@DATAURI:image/jpeg:groove-reddoor-l.jpg@@'},GRI={};
+for(const id in GRSRC){const im=new Image();im.onload=()=>{GRI[id]=im;DTX.relKey=''};im.src=GRSRC[id]}
 function dtxRelief(w,h){const key=(cur&&cur.id)+'|'+w+'x'+h+'|'+grainV;if(DTX.relKey===key&&DTX.rel)return;
  const t=document.createElement('canvas');t.width=w;t.height=h;const tx=t.getContext('2d',{willReadFrequently:true});tx.drawImage(bg.c,0,0,w,h);const d=tx.getImageData(0,0,w,h).data;DTX.bgD=d;
  const L=new Float32Array(w*h);for(let i=0;i<w*h;i++)L[i]=d[i*4]*.3+d[i*4+1]*.59+d[i*4+2]*.11;
  /* light from the top left: the slope of the wall's brightness reads as its relief; plus a little fine detail */
  const B=new Float32Array(w*h);for(let y=0;y<h;y++){let a=0;for(let x=0;x<w;x++){a+=L[y*w+x];if(x>=7)a-=L[y*w+x-7];B[y*w+x]=a/Math.min(x+1,7)}}
- const R=new Float32Array(w*h);for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const i=y*w+x,s=(L[i-w-1]+L[i-w]*.5+L[i-1]*.5)-(L[i+w+1]+L[i+w]*.5+L[i+1]*.5);R[i]=s*.5+(L[i]-B[i])*.18/* mostly the slope (real bumps); little raw light/dark, or a dark bolt head or rust patch printed through as a dark blot */}
+ /* a worked, scarred surface (the red door) also prints its flakes, scratches and grime through the paint */const hpK=(DTXK[cur&&cur.id]??.6)>1.25?.5:.18;
+ const R=new Float32Array(w*h);for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const i=y*w+x,s=(L[i-w-1]+L[i-w]*.5+L[i-1]*.5)-(L[i+w+1]+L[i+w]*.5+L[i+1]*.5);R[i]=s*.5+(L[i]-B[i])*hpK/* mostly the slope (real bumps); little raw light/dark, or a dark bolt head or rust patch printed through as a dark blot */}
+ /* glass panes in a photo wall (the door's wired glass) are smooth: their wire and reflections are not relief */try{const Z=glassZones(),k=w/W;if(Z)for(const z of Z){const x0=Math.max(0,Math.floor(z[0]*k)),x1=Math.min(w,Math.ceil(z[2]*k)),y0=Math.max(0,Math.floor(z[1]*k)),y1=Math.min(h,Math.ceil(z[3]*k));for(let y=y0;y<y1;y++)R.fill(0,y*w+x0,y*w+x1)}}catch(_){}
+ DTX.gr=null;{const id=cur&&cur.id,gi=id&&GRI[PHI[id+'L']&&W>H?id+'L':id],im=id&&phFor(id),b=bands&&bands[0];if(gi&&im&&b){const q=photoRect(id,im,b.w,b.h),k=w/W;tx.setTransform(1,0,0,1,0,0);tx.globalCompositeOperation='copy';tx.fillStyle='#000';tx.fillRect(0,0,w,h);tx.globalCompositeOperation='source-over';tx.drawImage(gi,(b.x+q.x)*k,(b.y+q.y)*k,q.w*k,q.h*k);const g=tx.getImageData(0,0,w,h).data,Gr=new Float32Array(w*h);for(let i=0;i<w*h;i++)Gr[i]=g[i*4]/255;DTX.gr=Gr}}
  DTX.rel=R;DTX.relKey=key}
 function dtxRead(W2,H2,x0=0,y0=0,w=W2,h=H2){const t=DTX.t||(DTX.t=document.createElement('canvas'));if(t.width!==W2||t.height!==H2){t.width=W2;t.height=H2}const tx=DTX.tx||(DTX.tx=t.getContext('2d',{willReadFrequently:true}));tx.setTransform(1,0,0,1,0,0);tx.globalCompositeOperation='copy';if(x0||y0||w!==W2||h!==H2){tx.save();try{tx.beginPath();tx.rect(x0,y0,w,h);tx.clip();tx.drawImage(baked.c,0,0,W2,H2)}finally{tx.restore()}}else tx.drawImage(baked.c,0,0,W2,H2);return tx.getImageData(x0,y0,w,h).data}
 /* only the part of the wall written on since the last pass is read back and worked on (the letters' box, and everything below
@@ -31,7 +38,7 @@ function dtxBuild(){const W2=Math.max(1,baked.c.width>>1),H2=Math.max(1,baked.c.
   const ch=Math.abs(P[l]-V[j])+Math.abs(P[l+1]-V[j+1])+Math.abs(P[l+2]-V[j+2]);if(ch<14)continue;/* only paint laid since the last pass */
   const df=Math.abs(P[l]-G[j])+Math.abs(P[l+1]-G[j+1])+Math.abs(P[l+2]-G[j+2]);if(df<18)continue;
   const gx=Math.min(GW-1,Math.floor(X/sc/C)),g=gate[inkG[gy*GW+gx]]??1,m=Math.min(1,(df-18)/60)*Math.min(1,(ch-14)/30)*g;if(m<=0)continue;any=1;
-  const r=Rl[i],v=128+Math.max(-48,Math.min(48,r*1.6*TK));o[l]=o[l+1]=o[l+2]=v;o[l+3]=m*170;
+  const r=Rl[i],vc=TK>1.25?48*TK/1.2:48/* a very worked surface (the red door's peeling paint, panel edges and frames) shows through harder */,gv=DTX.gr?DTX.gr[i]:0,v=Math.max(0,128+Math.max(-vc,Math.min(vc,r*1.6*TK))-gv*150);o[l]=o[l+1]=o[l+2]=v;o[l+3]=m*Math.max(TK>1.25?215:170,gv*255);
   /* pits deep enough that the nib skipped them stay bare wall */
   if(rough>0&&r<-12){const a=Math.min(1,(-r-12)/20)*rough*m*.4;q[l]=G[j];q[l+1]=G[j+1];q[l+2]=G[j+2];q[l+3]=a*255}}}
  if(any){cx.putImageData(O,0,0);px.putImageData(Q,0,0);const b=baked.x,k=baked.c.width/W2;b.save();b.setTransform(1,0,0,1,0,0);b.globalAlpha=1;b.imageSmoothingEnabled=true;b.globalCompositeOperation='source-over';b.drawImage(DTX.p,rx0*k,ry0*k,rw*k,rh*k);b.globalCompositeOperation='soft-light';b.drawImage(DTX.c,rx0*k,ry0*k,rw*k,rh*k);b.restore();patch(dtxRead(W2,H2,rx0,ry0,rw,rh))}else patch(P)}
