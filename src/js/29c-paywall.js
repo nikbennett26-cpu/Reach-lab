@@ -4,7 +4,7 @@
 const RL_DEV_UNLOCK=false;/* test unlock (tap the version line in More 7 times): OFF for the Play release. Set true only for private test builds. */
 function proOn(){try{return localStorage.getItem('rlPro')==='1'}catch(_){return false}}
 function freePenId(id){return id==='otr4001e'||id==='eptroller3'||id==='bpm85'||(typeof id==='string'&&id.indexOf('ref_')===0)}
-function freeSurfId(id){return id==='plastic'||id==='wplastic'||id==='practice'||/^localphoto[1-3]$/.test(id)}
+function freeSurfId(id){return id==='plastic'||id==='wplastic'||/^localphoto[1-3]$/.test(id)}
 function penLocked(p){return !proOn()&&!freePenId(p.id)}
 function surfLocked(s){return !proOn()&&!freeSurfId(s.id)}
 function proSet(on){try{on?localStorage.setItem('rlPro','1'):localStorage.removeItem('rlPro')}catch(_){}
