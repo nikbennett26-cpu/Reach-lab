@@ -28,7 +28,7 @@ const RL_LAYERS=()=>({baked,idm,ghost,ghostC,smearC});
 let rlSaveT=0,rlSaveBusy=false,rlSaveAgain=false,rlRestored=false,rlWiped=false;
 const rlBlob=c=>new Promise(r=>{try{c.toBlob(b=>r(b),'image/png')}catch(_){r(null)}});
 async function rlSaveNow(force){
- if(!rlRestored||!W||!H||!cur||rlWiped)return;
+ if(!rlRestored||!W||!H||!cur||rlWiped||/^localphoto/.test(cur.id))return;
  if(!force&&(down||playOn||drips.length)){rlAutoSave();return}/* reading back the wall stalls drawing: wait until it's still */
  if(rlSaveBusy){rlSaveAgain=true;return}
  rlSaveBusy=true;

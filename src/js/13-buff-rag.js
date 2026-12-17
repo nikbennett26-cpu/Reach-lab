@@ -12,7 +12,7 @@ function buffAt(a,b){
  const _nowB=performance.now();
  if(_nowB-_bfT>3500){_bfT=_nowB;lForce=true;g3Dirty=true;slForce=true}/* glare, glass and subway light read back from the GPU: once a second mid-buff, fully when the rag lifts */
  const R2=36,dx=b.x-a.x,dy=b.y-a.y,L=Math.hypot(dx,dy),s=surfAt(b.x,b.y);
- {const r=30;for(let cy=Math.max(0,(b.y-r)>>1);cy<=Math.min(LMH-1,(b.y+r)>>1);cy++)for(let cx=Math.max(0,(b.x-r)>>1);cx<=Math.min(LMW-1,(b.x+r)>>1);cx++)if((cx*2-b.x)**2+(cy*2-b.y)**2<r*r)LM[cy*LMW+cx]=0}
+ {const r=30;for(let cy=Math.max(0,(b.y-r)>>1);cy<=Math.min(LMH-1,(b.y+r)>>1);cy++)for(let cx=Math.max(0,(b.x-r)>>1);cx<=Math.min(LMW-1,(b.x+r)>>1);cx++)if((cx*2-b.x)**2+(cy*2-b.y)**2<r*r){LM[cy*LMW+cx]=0;v126GapMask[cy*LMW+cx]=0}}
  if(bleedL.length)flushBleed(true);
  {const R3=38;for(let i=drips.length-1;i>=0;i--){const d=drips[i];if(d.t0&&_nowB<d.t0)continue;if(Math.hypot(d.x-b.x,d.y-b.y)<R3){if(d.col&&d.col[0]==='#'){pad.col=pad.col?mixHex(pad.col,d.col,.35):d.col;pad.load=Math.min(1.8,(pad.load||0)+.24)}drips.splice(i,1)}}
   if(fh){for(let gy=Math.max(0,Math.floor((b.y-R3)/C));gy<=Math.min(GH_-1,Math.floor((b.y+R3)/C));gy++)for(let gx=Math.max(0,Math.floor((b.x-R3)/C));gx<=Math.min(GW-1,Math.floor((b.x+R3)/C));gx++){const i=gy*GW+gx;if(fh[i]>0){fh[i]*=.22;fw[i]*=.55}}}}
@@ -45,8 +45,8 @@ function buffAt(a,b){
   }
  }
  const layerN=passCnt?passAvg/passCnt:1;
- const dyeFirst=clamp((2.65-layerN)/1.10,0,1); /* V111: retain the first-wipe character through overlapping rag stamps. */
- const layerDecay=Math.exp(-(Math.max(0,layerN-.5))*.34); /* 1.0 on pass 1 -> ~0.71 pass 2 -> ~0.50 pass 3 -> fainter each layer */
+ const bc=v123BuffCurve(layerN),dyeFirst=bc.first; /* V111: retain the first-wipe character through overlapping rag stamps. */
+ const layerDecay=bc.retain; /* 1.0 on pass 1 -> ~0.71 pass 2 -> ~0.50 pass 3 -> fainter each layer */
 
  let hitCol=null;
  const smCol=sampleSmearRGB(b.x,b.y,R2*.85);
@@ -118,6 +118,8 @@ function buffAt(a,b){
   const exposure=clamp((sl+1.5)/Math.max(1,RW*.38),.055,1);
   lift=clamp((lift*(.38+.95*(1-dyeFirst)+.18*pSq)+baseLift*.16*(1-dyeFirst))*exposure,0,.78);
  }
+ // Small recesses retain a fraction of the stain during a wipe.
+ if(lift>0&&bm)lift*=1-.17*v128Tooth(v120Relief(s,b.x,b.y),s.rough)*clamp(bm.ghost+bm.hold);
  let idmSrc=null;
  if(lift>0){
   const T=tcan(D,'ragB'),tx=T.x;
@@ -184,8 +186,8 @@ function buffAt(a,b){
   /* a thick, loaded smear stays deep in colour; a thin, runny one goes pale and watery */
   wc=SB.body>.5?mixHex(wc,deepSrc,clamp((SB.body-.5)*.9,0,.45)):mixHex(wc,lightWc,clamp((.5-SB.body)*1.2,0,.5));
   const smK=bm?.35+.65*bm.smear:.85;
-  const dep=(dyeWash?(.065+1.42*dyeFirst)*clamp((sl+2)/Math.max(1,RW*.24),.12,1):1)*clamp((.032+.088*pad.load*smK)*(.42+.45*layerDecay+.78*firstK)*(1+.28*stk2)*(1+.45*skate)*(.45+1.05*SB.body)*(1.18-.45*SB.spread)*(1+.85*firstK*clamp((bm?bm.ghost:.5)*1.4))*(bm?.45+.55*clamp(bm.ghost*1.2+.2):1),0,.58);/* pass 1 drags a dark ink-and-solvent smear out from the letter edges */
-  if(dyeWash){wc=mixHex(pad.col,'#ffffff',.045+.25*(1-dyeFirst));} /* pigment keeps its hue; alpha supplies most dilution */
+  const dep=(dyeWash?(.035+1.65*dyeFirst)*clamp((sl+2)/Math.max(1,RW*.24),.12,1):1)*clamp((.032+.088*pad.load*smK)*(.42+.45*layerDecay+.78*firstK)*(1+.28*stk2)*(1+.45*skate)*(.45+1.05*SB.body)*(1.18-.45*SB.spread)*(1+.85*firstK*clamp((bm?bm.ghost:.5)*1.4))*(bm?.45+.55*clamp(bm.ghost*1.2+.2):1),0,.58);/* pass 1 drags a dark ink-and-solvent smear out from the letter edges */
+  if(dyeWash){wc=mixHex(pad.col,'#ffffff',.04+.30*bc.dilute);} /* pigment keeps its hue; alpha supplies most dilution */
   const T=tcan(D,'ragW'),tx=T.x;
   tx.globalCompositeOperation='copy';tx.drawImage(M.c,0,0);
   tx.globalCompositeOperation='source-in';tx.fillStyle=wc;tx.fillRect(0,0,D,D);

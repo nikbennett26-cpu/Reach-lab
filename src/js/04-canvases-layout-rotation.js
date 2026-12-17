@@ -16,8 +16,8 @@ const WET={};for(const k in TAUS){WET[k]={...mk(),active:false,acc:0,until:0};WE
 function wetC(k){const w=WET[k];if(w.c.width!==baked.c.width||w.c.height!==baked.c.height){w.c.width=baked.c.width;w.c.height=baked.c.height;w.x.setTransform(dpr,0,0,dpr,0,0)}return w}
 let W=0,H=0,bands=[],compare=false,cur=SURF.find(s=>s.id==='wplastic')||SURF.find(s=>s.id==='glass'),cmpSet=['wplastic'];
 let pen=PENS.find(p=>p.id==='eptroller3')||PENS.find(p=>p.id==='ept10')||PENS[0],color=pen.colors[0],tool='draw',angle=40;
-try{const st=JSON.parse(localStorage.getItem('mtb')||'{}');/* new defaults (4 mm ball squeezer on white plastic): applied once, then your own last pen/wall is remembered again */if(!localStorage.getItem('rlDef46')){delete st.pen;delete st.color;delete st.cur;delete st.cmp}/* start pen is now the 3 mm squeezer: reset the remembered pen once (walls are kept) */if(!localStorage.getItem('rlDef47')){delete st.pen;delete st.color}if(Array.isArray(st.wet))wetSet=new Set()/* wet walls are switched off for now (st.wet kept in saves) */;if(st.pen)pen=PENS.find(p=>p.id===st.pen)||pen;color=pen.colors.includes(st.color)?st.color:pen.colors[0];if(st.cmp){const cs=st.cmp.filter(i=>!HIDE_SURF.has(i)&&SURF.some(q=>q.id===i))/* a removed wall (the donation bin) drops out of a saved set */;cmpSet=cs.length?cs:['wplastic']}if(st.cur)cur=SURF_UI.find(s=>s.id===st.cur)||cur;if(!proOn()){if(!freePenId(pen.id)){pen=PENS.find(p=>p.id==='eptroller3')||pen;color=pen.colors[0]}if(!freeSurfId(cur.id))cur=SURF_UI.find(s=>s.id==='wplastic')||cur;cmpSet=cmpSet.filter(i=>freeSurfId(i));if(!cmpSet.length)cmpSet=['wplastic']}if(st.wear)for(const p of PENS){const w=st.wear[p.id];if(w){p.life=w[0];p.fray=w[1];p.round=w[2]||0;p.mush=w[3]||0}}}catch(e){}
-const save=()=>{try{localStorage.setItem('mtb',JSON.stringify({wet:[...wetSet],pen:pen.id,color,cmp:cmpSet,cur:cur.id,compare,fills:Object.fromEntries(PENS.filter(p=>p.fill).map(p=>[p.id,p.fill])),wear:Object.fromEntries(PENS.map(p=>[p.id,[+p.life.toFixed(3),+p.fray.toFixed(3),+(p.round||0).toFixed(3),+(p.mush||0).toFixed(3)]]))}))}catch(e){}};
+try{const st=JSON.parse(localStorage.getItem('mtb')||'{}');/* new defaults (4 mm ball squeezer on white plastic): applied once, then your own last pen/wall is remembered again */if(!localStorage.getItem('rlDef46')){delete st.pen;delete st.color;delete st.cur;delete st.cmp}/* start pen is now the 3 mm squeezer: reset the remembered pen once (walls are kept) */if(!localStorage.getItem('rlDef47')){delete st.pen;delete st.color}if(Array.isArray(st.wet))wetSet=new Set()/* wet walls are switched off for now (st.wet kept in saves) */;if(st.pen)pen=PENS.find(p=>p.id===st.pen)||pen;color=pen.colors.includes(st.color)?st.color:pen.colors[0];if(st.cmp){const cs=st.cmp.filter(i=>!HIDE_SURF.has(i)&&SURF.some(q=>q.id===i))/* a removed wall (the donation bin) drops out of a saved set */;cmpSet=cs.length?cs:['wplastic']}if(st.cur)cur=SURF_UI.find(s=>s.id===st.cur)||cur;if(!proOn()){if(!freePenId(pen.id)){pen=PENS.find(p=>p.id==='eptroller3')||pen;color=pen.colors[0]}if(!freeSurfId(cur.id))cur=SURF_UI.find(s=>s.id==='wplastic')||cur;cmpSet=cmpSet.filter(i=>freeSurfId(i));if(!cmpSet.length)cmpSet=['wplastic']}if(st.wear)for(const p of PENS){const w=st.wear[p.id];if(w){p.life=w[0];p.fray=w[1];p.round=w[2]||0;p.mush=w[3]||0;p.v128Bias=Number.isFinite(w[4])?Math.max(-1,Math.min(1,w[4])):0}}}catch(e){}
+let v125LastStock=cur.id;const save=()=>{try{localStorage.setItem('mtb',JSON.stringify({wet:[...wetSet],pen:pen.id,color,cmp:cmpSet,cur:/^localphoto/.test(cur.id)?v125LastStock:cur.id,compare,fills:Object.fromEntries(PENS.filter(p=>p.fill).map(p=>[p.id,p.fill])),wear:Object.fromEntries(PENS.map(p=>[p.id,[+p.life.toFixed(3),+p.fray.toFixed(3),+(p.round||0).toFixed(3),+(p.mush||0).toFixed(3),+(p.v128Bias||0).toFixed(5)]]))}))}catch(e){}};
 
 /* RESIZE: switching apps, the app switcher, bars showing/hiding and rotation all resize the page. Nothing is touched
    while the page is hidden or mid-transition; a real resize carries EVERYTHING on the wall across — the ink, buff
@@ -69,7 +69,7 @@ function doLayout(){
   }
   const idmC=cp(idm);if(ldBand&&idmC)idmC.getContext('2d').clearRect(0,ldBand.y0px,idmC.width,ldBand.lh);
   olds=[[idm,idmC],[ghost,cp(ghost)],[ghostC,cp(ghostC)],[smearC,cp(smearC)],[metal,metal.c.width?cp(metal):null],[etchL,etchL.c.width?cp(etchL):null],[fjL,fjL.c.width?cp(fjL):null]];
-  grids={GW,GH_,inkG,colG,washG,LM,LMW,LMH,LD:LD?(()=>{const c=document.createElement('canvas');c.width=LD.width;c.height=LD.height;c.getContext('2d').drawImage(LD,0,0);return c})():null};
+  grids={GW,GH_,inkG,colG,washG,LM,LMW,LMH,v126GapMask,LD:LD?(()=>{const c=document.createElement('canvas');c.width=LD.width;c.height=LD.height;c.getContext('2d').drawImage(LD,0,0);return c})():null};
  }
  /* compute old photo frame before mutating W, H */
  const im0=cur?phFor(cur.id):null;
@@ -121,7 +121,7 @@ function doLayout(){
    const lmap=ldBand?(y=>ldNewY0+(y-ldBand.oy0)*sc):null,onL=y=>ldBand&&y>=ldBand.top;
    for(const d of drips){
     if(onL(d.y)){const ny=lmap(d.y);d.x=dx0+d.x*sc;if(d.sy!==undefined)d.sy=ny-(d.y-d.sy)*sc;d.y=ny;if(d.lx!==undefined){d.lx=d.x;d.ly=d.y}if(d.alx!==undefined){d.alx=d.x;d.aly=d.y}d.r=Math.max(.35,d.r*sc);d.onStep=0;continue}
-    if(d.sx!==undefined)d.sx=dx0+d.sx*sc;if(d.oy0!==undefined)d.oy0=dy0+d.oy0*sc;if(d.outY!==undefined)d.outY=dy0+d.outY*sc;
+    if(d.v126X!==undefined){d.v126X=dx0+d.v126X*sc;d.v126Y=dy0+d.v126Y*sc}if(d.sx!==undefined)d.sx=dx0+d.sx*sc;if(d.oy0!==undefined)d.oy0=dy0+d.oy0*sc;if(d.outY!==undefined)d.outY=dy0+d.outY*sc;
     d.x=dx0+d.x*sc;d.y=dy0+d.y*sc;d.r=Math.max(.35,d.r*sc);
     if(d.lx!==undefined){d.lx=dx0+d.lx*sc;d.ly=dy0+d.ly*sc}
     if(d.alx!==undefined){d.alx=dx0+d.alx*sc;d.aly=dy0+d.aly*sc}
@@ -141,7 +141,7 @@ function doLayout(){
   const mapG=(A,B,w0,h0,w1,h1)=>{if(!A||!B)return;for(let y=0;y<h1;y++){const oy=Math.round((y*C-dy0)/(sc*C));if(oy<0||oy>=h0)continue;for(let x=0;x<w1;x++){const ox=Math.round((x*C-dx0)/(sc*C));if(ox<0||ox>=w0)continue;B[y*w1+x]=A[oy*w0+ox]}}};
   mapG(grids.inkG,inkG,grids.GW,grids.GH_,GW,GH_);mapG(grids.colG,colG,grids.GW,grids.GH_,GW,GH_);mapG(grids.washG,washG,grids.GW,grids.GH_,GW,GH_);
   const cpM=(A,B,w0,h0,w1,h1)=>{if(!A||!B)return;for(let y=0;y<Math.min(h0,h1);y++)for(let x=0;x<Math.min(w0,w1);x++)B[y*w1+x]=A[y*w0+x]};
-  {const A=grids.LM,B=LM,w0=grids.LMW,h0=grids.LMH;if(A&&B)for(let y=0;y<LMH;y++){const oy=Math.round((y*2-dy0)/(sc*2));if(oy<0||oy>=h0)continue;for(let x=0;x<LMW;x++){const ox2=Math.round((x*2-dx0)/(sc*2));if(ox2<0||ox2>=w0)continue;B[y*LMW+x]=A[oy*w0+ox2]}}}
+  {const A=grids.LM,B=LM,w0=grids.LMW,h0=grids.LMH;if(A&&B)for(let y=0;y<LMH;y++){const oy=Math.round((y*2-dy0)/(sc*2));if(oy<0||oy>=h0)continue;for(let x=0;x<LMW;x++){const ox2=Math.round((x*2-dx0)/(sc*2));if(ox2<0||ox2>=w0)continue;B[y*LMW+x]=A[oy*w0+ox2];if(grids.v126GapMask)v126GapMask[y*LMW+x]=grids.v126GapMask[oy*w0+ox2]}}}
   if(grids.LD){const x=ldCtx();x.save();x.setTransform(1,0,0,1,0,0);x.drawImage(grids.LD,dx0*dpr/2,dy0*dpr/2,grids.LD.width*sc,grids.LD.height*sc);x.restore();freeC(grids.LD)}
   grids=null;
  }

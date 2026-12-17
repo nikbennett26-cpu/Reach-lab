@@ -48,7 +48,7 @@ function passDrips(rh,st,r,G,L){if(!lyG||!stroke||!stroke.pts)return;const P=str
 /* TOOTH & EDGE: a real line is never a clean vector shape. Paint can't fill every pit of the wall, so its edge breaks up where the grain is
    coarse, and it wicks out a little into hollows. Rough walls let more of the wall show through the ink; smooth walls barely change. The
    edge is the part that changes most, so the outline loses its even, computer-drawn look. */
-function toothEdge(){const ink=stroke&&stroke.ink,s=stroke&&stroke.s;if(demo||!stroke||!ink||!s||ink.chrome||ink.etch||ink.solid||pen.multi||pen.fb2||pen.dauber)return;
+function toothEdge(){const ink=stroke&&stroke.ink,s=stroke&&stroke.s;if(s&&s.id==='sticker')return;if(demo||!stroke||!ink||!s||ink.chrome||ink.etch||ink.solid||pen.multi||pen.fb2||pen.dauber)return;
  const P=dpr,pad=4,X=Math.max(0,Math.floor((stroke.x0-pad)*P)),Y=Math.max(0,Math.floor((stroke.y0-pad)*P)),w=Math.min(stk.c.width-X,Math.ceil((stroke.x1-stroke.x0+2*pad)*P)),h=Math.min(stk.c.height-Y,Math.ceil((stroke.y1-stroke.y0+2*pad)*P));if(w<4||h<4||w*h>6e6)return;
  let S,B;try{S=stk.x.getImageData(X,Y,w,h);const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');try{x.filter=`blur(${(1.1*P).toFixed(2)}px)`}catch(_){}x.drawImage(stk.c,X,Y,w,h,0,0,w,h);B=x.getImageData(0,0,w,h).data;freeC(c)}catch(_){return}
  const d=S.data,rg=clamp(s.rough||0),liq=clamp(inkTr().edge*(pen.squeeze?.7+.3*clamp(pen.sat??1):.8+.2*clamp(flowNow(null))))/* edge: one ink system */,lk=1-liq*(1-rg)/* a wet paint film levels out and meets a smooth wall with a clean, rounded meniscus (squeezer reels): on glass and plastic it keeps none of the felt-marker tooth; on a rough wall the wall still breaks it up */,tooth=(.05+.22*rg)*lk,wick=(.35+.5*rg)*lk,col=hex(curCol()),g=Math.max(1,Math.round(P)),g2=Math.max(3,Math.round(3.2*P));
@@ -74,7 +74,13 @@ function overlapMask(){const ink=INK[pen.ink];if(demo||!stroke||!DYEINK[pen.ink]
  const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),g=Math.max(2,Math.round(2.2*dpr));
  for(const [ox,oy] of [[0,0],[g,0],[-g,0],[0,g],[0,-g],[g,g],[-g,-g],[g,-g],[-g,g]])x.drawImage(idm.c,X,Y,W,H,ox,oy,W,H);
  x.globalCompositeOperation='destination-in';x.drawImage(stk.c,X,Y,W,H,0,0,W,H);
- /* nothing under the new line? then there is nothing to do */const d=x.getImageData(0,0,W,H).data;let any=0;for(let i=3;i<d.length;i+=16)if(d[i]>20){any=1;break}
+ /* nothing under the new line? then there is nothing to do */let d,step132=16;
+ if(stroke.s.id==='sticker'&&W*H>4096){
+  const small=document.createElement('canvas'),w=Math.ceil(W/4),h=Math.ceil(H/4);
+  small.width=w;small.height=h;const g=small.getContext('2d',{willReadFrequently:true});
+  g.drawImage(c,0,0,w,h);d=g.getImageData(0,0,w,h).data;step132=4;freeC(small)
+ }else d=x.getImageData(0,0,W,H).data;
+ let any=0;for(let i=3;i<d.length;i+=step132)if(d[i]>20){any=1;break}
  if(!any){freeC(c);return null}return {cl:c,X,Y,W,H}}
 /* the last overlap spot: layers that land on it within a few seconds get that part cut out */
 const mergeSpot={c:null,x:0,y:0,t:0,set(c,x,y){if(this.c)freeC(this.c);this.c=c;this.x=x;this.y=y;this.t=performance.now()},clear(){if(this.c)freeC(this.c);this.c=null}};
@@ -178,7 +184,7 @@ function drawGlints(x){if(!FLK.length)return;const lx=-(tilt.x||0)*.55,ly=-(tilt
  x.save();x.setTransform(dpr,0,0,dpr,0,0);x.globalCompositeOperation='lighter';let dead=0;
  for(const g of FLK){if(g.dead){dead++;continue}if(!inkG[inkCell(g.x,g.y)]){g.dead=1;dead++;continue}const nz2=Math.sqrt(Math.max(0,1-g.nx*g.nx-g.ny*g.ny)),d=g.nx*Hx+g.ny*Hy+nz2*Hz;if(d<.985)continue;const b=Math.pow((d-.985)/.015,2.2);
   let c=g.c;if(g.pr){const hu=((g.nx*3+g.ny*5+(tilt.x||0)*2)%1+1)%1;c=[200+55*Math.sin(hu*6.28),200+55*Math.sin(hu*6.28+2.1),200+55*Math.sin(hu*6.28+4.2)]}
-  const r=g.s*(1+b*1.6);x.globalAlpha=Math.min(1,b*.9);x.fillStyle=`rgb(${c[0]|0},${c[1]|0},${c[2]|0})`;x.beginPath();x.arc(g.x,g.y,r*.45,0,TAU);x.fill();if(b>.75){/* only the brightest flakes flare, and only a little: a glint, not a cartoon star */x.globalAlpha=Math.min(1,(b-.75)*1.2);x.fillRect(g.x-r*.9,g.y-.15,r*1.8,.3);x.fillRect(g.x-.15,g.y-r*.9,.3,r*1.8)}}
+  const r=g.s*(1+b*1.6);x.globalAlpha=Math.min(1,b*.9)*(1-.9*(typeof etchAgeA==='number'?etchAgeA:0));x.fillStyle=`rgb(${c[0]|0},${c[1]|0},${c[2]|0})`;x.beginPath();x.arc(g.x,g.y,r*.45,0,TAU);x.fill();if(b>.75){/* only the brightest flakes flare, and only a little: a glint, not a cartoon star */x.globalAlpha=Math.min(1,(b-.75)*1.2)*(1-.95*(typeof etchAgeA==='number'?etchAgeA:0));x.fillRect(g.x-r*.9,g.y-.15,r*1.8,.3);x.fillRect(g.x-.15,g.y-r*.9,.3,r*1.8)}}
  x.restore();if(dead>400){for(let i=FLK.length-1;i>=0;i--)if(FLK[i].dead)FLK.splice(i,1)}}
 /* Work that can wait a frame or two after the pen lifts (its result only fades in hundreds of ms later) is queued here and run one
    job per frame, so lifting the pen doesn't stall a single frame. Each job works from snapshots, not from the live stroke canvas. */
@@ -195,21 +201,55 @@ function lookDefer(fns){let c=lookPool.pop();if(!c||c.width!==stk.c.width||c.hei
 function lookRun(j){const sn=j.sn,g={stroke,pen,color,last,curScale,sc:stk.c,sx:stk.x};stroke=sn.stroke;pen=sn.pen;color=sn.color;last=sn.last;curScale=sn.curScale;stk.c=sn.c;stk.x=sn.x;
  try{j.fn()}catch(e){console.warn('look',e)}finally{stroke=g.stroke;pen=g.pen;color=g.color;last=g.last;curScale=g.curScale;stk.c=g.sc;stk.x=g.sx}
  if(--sn.left<=0)freeC(sn.c);dirty=true}
-function lookStep(){const t0=performance.now();while(lookQ.length){lookRun(lookQ.shift());if(performance.now()-t0>4)break}}
+function lookStep(){const t0=performance.now();while(lookQ.length){lookRun(lookQ.shift());if(performance.now()-t0>(LOWGPU||QA.lvl>0?2:3))break}}
 function lookFlush(){while(lookQ.length)lookRun(lookQ.shift())}
-function runLiftJob(){const t0=performance.now();while(liftQ.length){try{liftQ.shift()()}catch(e){console.warn(e)}if(performance.now()-t0>6)break}}
+function runLiftJob(){const t0=performance.now();while(liftQ.length){try{liftQ.shift()()}catch(e){console.warn(e)}if(performance.now()-t0>(LOWGPU||QA.lvl>0?3.5:5))break}}
 /* CURED DYE SHOWS THE WALL: alcohol ink is a transparent dye, so once it has dried the wall's own texture (grain, scratches,
    the galvanised spangle, the scan's marks) reads through the colour. Built a moment after the stroke from the wall under it:
    its local light/dark detail around mid-grey, laid over the letter with soft-light as the ink cures (any later ink on top
    picks it up too, as it would on the real wall). */
-function dyeTex(s){try{if(demo||!stroke||!pen)return;const dye=!!DYEINK[pen.ink],I=INK[pen.ink],relief=/^(reddoor|alley|rbox|gbox|unit|tile|stairs)$/.test(s.id);if(!I||I.chrome||I.etch||I.solid||I.future||pen.dryCol||(!dye&&!relief))return;const st=stroke,wallKey=grainV,cc=curCol(),rgb=typeof cc==='string'&&/^#[0-9a-f]{6}$/i.test(cc)?hex(cc):[128,128,128],mean=(rgb[0]+rgb[1]+rgb[2])/3,ch=rgb.map(v=>(v-mean)/255),sep=dye?(.65+.35*clamp(s.absorb||0)):0;const P=dpr,pad=Math.max(6,R()*2.5);const X=Math.max(0,Math.floor((stroke.x0-pad)*P)),Y=Math.max(0,Math.floor((stroke.y0-pad)*P)),X1=Math.min(stk.c.width,Math.ceil((stroke.x1+pad)*P)),Y1=Math.min(stk.c.height,Math.ceil((stroke.y1+pad)*P));const w=X1-X,h=Y1-Y;if(w<4||h<4||w*h>6e6)return;
+function dyeTex(s){try{if(demo||!stroke||!pen||s.id==='sticker')return;
+ const mat130=v130Finish(s),rad130=R();const dye=!!DYEINK[pen.ink],I=INK[pen.ink],relief=v120Material(s)[0]>.2;if(!I||I.chrome||I.etch||I.solid||I.future||pen.dryCol||(!dye&&!relief))return;const st=stroke,wallKey=grainV,cc=curCol(),rgb=typeof cc==='string'&&/^#[0-9a-f]{6}$/i.test(cc)?hex(cc):[128,128,128],mean=(rgb[0]+rgb[1]+rgb[2])/3,ch=rgb.map(v=>(v-mean)/255),sep=dye?(.65+.35*clamp(s.absorb||0)):0;const P=dpr,pad=Math.max(6,R()*2.5);const X=Math.max(0,Math.floor((stroke.x0-pad)*P)),Y=Math.max(0,Math.floor((stroke.y0-pad)*P)),X1=Math.min(stk.c.width,Math.ceil((stroke.x1+pad)*P)),Y1=Math.min(stk.c.height,Math.ceil((stroke.y1+pad)*P));const w=X1-X,h=Y1-Y;if(w<4||h<4||w*h>6e6)return;
  const src=document.createElement('canvas');src.width=w;src.height=h;src.getContext('2d').drawImage(stk.c,X,Y,w,h,0,0,w,h);const t0b=(stroke.dryT0||performance.now())+1400;
- liftJob(()=>{if(grainV!==wallKey){freeC(src);return}const t0=Math.max(t0b,performance.now()),c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(bg.c,X,Y,w,h,0,0,w,h);
-  const sw=Math.max(2,Math.round(w/(10*P))),sh=Math.max(2,Math.round(h/(10*P))),b=document.createElement('canvas');b.width=sw;b.height=sh;const bx=b.getContext('2d');bx.imageSmoothingEnabled=true;bx.drawImage(c,0,0,sw,sh);
-  const m=document.createElement('canvas');m.width=w;m.height=h;const mx=m.getContext('2d',{willReadFrequently:true});mx.imageSmoothingEnabled=true;mx.drawImage(b,0,0,w,h);
-  const A=x.getImageData(0,0,w,h),Bm=mx.getImageData(0,0,w,h).data,S=src.getContext('2d',{willReadFrequently:true}).getImageData(0,0,w,h).data,D=A.data;
-  const sx1=new Float32Array(w),sx2=new Float32Array(w),sy1=new Float32Array(h),sy2=new Float32Array(h);for(let xx=0;xx<w;xx++){sx1[xx]=(xx+X)/(9*P);sx2[xx]=Math.sin((xx+X)/(21*P))}for(let yy=0;yy<h;yy++){sy1[yy]=Math.sin((yy+Y)/(17*P));sy2[yy]=(yy+Y)/(13*P)}for(let i=0;i<D.length;i+=4){if(!S[i+3]){D[i+3]=0;continue}const l=.3*D[i]+.59*D[i+1]+.11*D[i+2],lm=.3*Bm[i]+.59*Bm[i+1]+.11*Bm[i+2],p=i/4,xx=p%w,yy=Math.floor(p/w),cloud=(Math.sin(sx1[xx]+sy1[yy])*Math.sin(sy2[yy]+sx2[xx])),v=clamp(128+(l-lm)*(relief?3.1:2.6)+sep*cloud*13,0,255),shift=sep*cloud*22;D[i]=clamp(v+ch[0]*shift,0,255);D[i+1]=clamp(v+ch[1]*shift,0,255);D[i+2]=clamp(v+ch[2]*shift,0,255);D[i+3]=S[i+3]}
-  x.putImageData(A,0,0);freeC(b);freeC(m);freeC(src);bleedL.push({sid:st,c,x:X,y:Y,t0,dur:6000,a:dye?.96:.42,comp:'soft-light'})})}catch(_){}}
+ liftJob(()=>{if(grainV!==wallKey){freeC(src);return}const t0=Math.max(t0b,performance.now()),c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');
+  const sc=v123TextureScale(w,h,s.id==='alley'||s.id==='sticker'),tw=Math.max(2,Math.ceil(w*sc)),th=Math.max(2,Math.ceil(h*sc)),f=document.createElement('canvas');f.width=tw;f.height=th;const fx=f.getContext('2d',{willReadFrequently:true});fx.drawImage(bg.c,X,Y,w,h,0,0,tw,th);
+  const sw=Math.max(2,Math.round(w/(10*P))),sh=Math.max(2,Math.round(h/(10*P))),b=document.createElement('canvas');b.width=sw;b.height=sh;const bx=b.getContext('2d');bx.drawImage(f,0,0,sw,sh);
+  const m=document.createElement('canvas');m.width=tw;m.height=th;const mx=m.getContext('2d',{willReadFrequently:true});mx.drawImage(b,0,0,tw,th);
+  const A=fx.getImageData(0,0,tw,th),Bm=mx.getImageData(0,0,tw,th).data,D=A.data,fr=v123DyeSeparation(rgb),seed=(st.sid||1)*.71;
+  for(let j=0;j<th;j++)for(let k=0;k<tw;k++){const i=(j*tw+k)*4,xx=(k/sc+X)/P,yy=(j/sc+Y)/P,l=.3*D[i]+.59*D[i+1]+.11*D[i+2],lm=.3*Bm[i]+.59*Bm[i+1]+.11*Bm[i+2],cloud=.65*Math.sin(xx/9+Math.sin(yy/17)+seed)*Math.sin(yy/13+Math.sin(xx/21))+.35*Math.sin(xx/3.7+yy/7.1+seed),v=clamp(128+clamp((l-lm)*mat130.grain,-65,65)+sep*cloud*(mat130.grain<1?7:15),0,255),shift=sep*cloud*28;D[i]=clamp(v+(fr[0]-mean)/255*shift,0,255);D[i+1]=clamp(v+(fr[1]-mean)/255*shift,0,255);D[i+2]=clamp(v+(fr[2]-mean)/255*shift,0,255);D[i+3]=255}
+  fx.putImageData(A,0,0);x.clearRect(0,0,w,h);x.drawImage(f,0,0,w,h);
+  if(dye)v130Corners(x,st,rad130,P,X,Y,mat130.pool);
+  x.globalCompositeOperation='destination-in';x.drawImage(src,0,0);x.globalCompositeOperation='source-over';freeC(f);freeC(b);freeC(m);freeC(src);bleedL.push({sid:st,c,x:X,y:Y,t0,dur:6200,a:dye?.85:.48,comp:'soft-light'})})}catch(_){}}
+// Render finish only. The nib, film and run solvers never read these values.
+function v130Finish(s){
+ const id=s.id,a=clamp(s.absorb||0);
+ if(id==='sticker')return {grain:0,ring:.40,gloss:.56,pool:0};
+ if(id==='glass'||id==='shop'||s.glassZone)return {grain:.20,ring:.92,gloss:1.12,pool:.12};
+ if(a>.22)return {grain:1.6,ring:.68,gloss:.58,pool:.08};
+ return {grain:2.25,ring:1.03,gloss:.91,pool:.15}
+}
+function v130Corners(x,st,r,P,X,Y,strength){
+ const a=st.pts;
+ if(!strength||!a||a.length<6||r<2)return;
+ // Compare direction over a nib-sized interval to ignore touch jitter.
+ let ax=a[0],ay=a[1],ux=0,uy=0,prevX=-1e5,prevY=-1e5,count=0;
+ const step=Math.max(3,r*.62);
+ x.save();x.setTransform(P,0,0,P,-X,-Y);x.globalCompositeOperation='source-over';
+ for(let i=2;i<a.length-1&&count<36;i+=2){
+  const dx=a[i]-ax,dy=a[i+1]-ay,h=Math.hypot(dx,dy);
+  if(h<step)continue;
+  const vx=dx/h,vy=dy/h,bend=clamp((.78-ux*vx-uy*vy)/1.25);
+  if((ux||uy)&&bend>.08&&Math.hypot(ax-prevX,ay-prevY)>r*1.35){
+   const radius=r*(.7+.5*bend),g=x.createRadialGradient(ax,ay,0,ax,ay,radius);
+   g.addColorStop(0,'#0c0c0c');g.addColorStop(1,'rgba(12,12,12,0)');
+   x.globalAlpha=strength*bend;x.fillStyle=g;
+   x.fillRect(ax-radius,ay-radius,2*radius,2*radius);
+   prevX=ax;prevY=ay;count++
+  }
+  ax=a[i];ay=a[i+1];ux=vx;uy=vy
+ }
+ x.restore()
+}
 function shiftDry(s){/* colour-change ink: the letter develops from its dark wet colour into its dry colour (neon) a moment after it lands; the dark coffee ring then sits on top as its edge */if(demo||!stroke||!pen||!pen.dryCol||!DYEINK[pen.ink])return;const P=dpr,pad=Math.max(6,R()*2.5)/* wide enough to take in the specks and beads just off the line, which stayed black */;let X=Math.max(0,Math.floor((stroke.x0-pad)*P)),Y=Math.max(0,Math.floor((stroke.y0-pad)*P)),X1=Math.min(stk.c.width,Math.ceil((stroke.x1+pad)*P)),Y1=Math.min(stk.c.height,Math.ceil((stroke.y1+pad)*P));const w=X1-X,h=Y1-Y;if(w<4||h<4)return;const st=stroke,DC=pen.dryCol,src=document.createElement('canvas');src.width=w;src.height=h;src.getContext('2d').drawImage(stk.c,X,Y,w,h,0,0,w,h);const t0b=(stroke.dryT0||performance.now())+150;
  liftJob(()=>{/* the layers are built a few frames later (a queue that waits while you keep writing): the colour change starts its clock
    when it is ready, so a letter never jumps ahead or cures faster because more lines were drawn after it */const t0=Math.max(t0b,performance.now());const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.drawImage(src,0,0);x.drawImage(src,0,0);x.globalCompositeOperation='source-in';x.fillStyle=DC;x.fillRect(0,0,w,h);/* it develops from the outside in (reference: FAT, Jetshit clips): the thin edge of the film flashes off first and turns, then patches across the letter, and the thick middle last */const ero=(cv,dd)=>{const e=document.createElement('canvas');e.width=w;e.height=h;const ex=e.getContext('2d');ex.drawImage(cv,0,0);ex.globalCompositeOperation='destination-in';for(let k=0;k<12;k++){const a=k/12*6.283;ex.drawImage(cv,Math.cos(a)*dd,Math.sin(a)*dd)}return e};const rr=Math.max(1.5,R()*dpr);{const inner=ero(c,rr*.45),edge=document.createElement('canvas');edge.width=w;edge.height=h;const gx=edge.getContext('2d');gx.drawImage(c,0,0);gx.globalCompositeOperation='destination-out';try{gx.filter=`blur(${(rr*.25).toFixed(1)}px)`}catch(_){}gx.drawImage(inner,0,0);gx.filter='none';bleedL.push({sid:st,c:edge,x:X,y:Y,t0,dur:3600,a:.95,slowFD:1});const mid=ero(c,rr*.25),m2=document.createElement('canvas');m2.width=w;m2.height=h;const mx=m2.getContext('2d');mx.drawImage(c,0,0);mx.globalCompositeOperation='destination-out';try{mx.filter=`blur(${(rr*.3).toFixed(1)}px)`}catch(_){}mx.drawImage(ero(c,rr*.75),0,0);mx.filter='none';bleedL.push({sid:st,c:m2,x:X,y:Y,t0:t0+1800,dur:4200,a:.85,slowFD:1});freeC(inner);freeC(mid)}for(let L=0;L<2;L++){const p=document.createElement('canvas');p.width=w;p.height=h;const px=p.getContext('2d'),nw=Math.max(3,Math.round(w/(30*dpr))),nh=Math.max(3,Math.round(h/(30*dpr))),n=document.createElement('canvas');n.width=nw;n.height=nh;const nx=n.getContext('2d'),id=nx.createImageData(nw,nh);for(let i=0;i<nw*nh;i++){const r=Math.random();id.data[i*4+3]=r>.45?Math.round(255*Math.min(1,(r-.45)/.3)):0}nx.putImageData(id,0,0);try{px.filter=`blur(${(8*dpr).toFixed(0)}px)`}catch(_){}px.drawImage(n,0,0,w,h);px.filter='none';px.globalCompositeOperation='source-in';px.drawImage(c,0,0);bleedL.push({sid:st,c:p,x:X,y:Y,t0:t0+3200+L*1400,dur:4500,a:.8,slowFD:1})}bleedL.push({sid:st,c,x:X,y:Y,t0:t0+5600,dur:5500,a:.97,slowFD:1});
@@ -224,7 +264,7 @@ function coffeeRing(s){if(INK[pen.ink]&&INK[pen.ink].etch&&ETCHABLE[s.id])return
  /* 1. the rim: dye carried out to the pinned outer edge of the combined letter + sag */
  liftJob(()=>{const c=mk(),x=c.getContext('2d');const steps=[[rw*.35,.55],[rw*.7,.3],[rw,.15]];
   for(const [d,a] of steps){const t=mk(),tx=t.getContext('2d');tx.drawImage(src,0,0);erode(tx,d);const e=mk(),ex=e.getContext('2d');ex.drawImage(src,0,0);ex.globalCompositeOperation='destination-out';ex.drawImage(t,0,0);x.globalAlpha=a;x.drawImage(e,0,0);freeC(t);freeC(e)}
-  x.globalAlpha=1;x.globalCompositeOperation='source-in';x.fillStyle=mixHex(col,'#000000',.30+.22*PW);x.fillRect(0,0,w,h);x.globalCompositeOperation='destination-out';x.drawImage(idmC,0,0);bleedL.push({sid:st,rim:st,c,x:X,y:Y,t0:tRim,dur:dRim,a:Math.min(.95,(.38+.38*K)*K*(1+1.3*PW))})});
+  x.globalAlpha=1;x.globalCompositeOperation='source-in';x.fillStyle=mixHex(col,'#000000',.30+.22*PW);x.fillRect(0,0,w,h);x.globalCompositeOperation='destination-out';x.drawImage(idmC,0,0);bleedL.push({sid:st,rim:st,c,x:X,y:Y,t0:tRim,dur:dRim,a:Math.min(.95,(.38+.38*K)*K*(1+1.3*PW)*v130Finish(s).ring)})});
  /* 2. the middle: paler interior flowing continuously from the letter into the sag */
  if(!pen.dryCol)liftJob(()=>{const c=mk(),x=c.getContext('2d');x.drawImage(src,0,0);erode(x,rw*1.1);x.globalCompositeOperation='source-in';const wall='#'+s.mean.map(v=>Math.round(v).toString(16).padStart(2,'0')).join('');x.fillStyle=dyeDeep(col,2.2)/* dries a deeper colour, not paler (reference: Brewinc alcohol inks) */;x.fillRect(0,0,w,h);if(0){const G=gDir(),g=x.createLinearGradient(w/2-G.x*w/2,h/2-G.y*h/2,w/2+G.x*w/2,h/2+G.y*h/2);g.addColorStop(0,'rgba(0,0,0,1)');g.addColorStop(.35,'rgba(0,0,0,.7)');g.addColorStop(.6,PW>.15?'rgba(0,0,0,.45)':'rgba(0,0,0,0)');if(PW>.15)g.addColorStop(1,'rgba(0,0,0,.3)');x.globalCompositeOperation='destination-in';x.fillStyle=g;x.fillRect(0,0,w,h)}
   {/* uneven density: the dye settles in patches, not evenly */const nw=Math.max(2,Math.round(w/(20*P))),nh=Math.max(2,Math.round(h/(20*P))),n=document.createElement('canvas');n.width=nw;n.height=nh;const nx=n.getContext('2d'),id=nx.createImageData(nw,nh);for(let i=0;i<nw*nh;i++){id.data[i*4+3]=Math.round(255*Math.pow(Math.random(),1.6))}nx.putImageData(id,0,0);x.globalCompositeOperation='destination-in';x.imageSmoothingEnabled=true;try{x.filter=`blur(${(6*P).toFixed(0)}px)`}catch(_){}x.drawImage(n,0,0,w,h);x.filter='none';freeC(n)}

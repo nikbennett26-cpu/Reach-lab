@@ -1,6 +1,9 @@
 /* ---------- ink patterns: ink colour with surface-height holes ---------- */
 const IP_MAT=new DOMMatrix([1/dpr,0,0,1/dpr,0,0]);
-function inkPat(s,col,q){/* V127: at zero threshold every sticker texel is opaque - skip building a tile for previews and dots */if(s.id==='sticker'&&q===0)return col;const qk=Math.round(clamp(q)*20)/20,key=col+'|'+qk;if(s.pats[key])return s.pats[key];{const ks=Object.keys(s.pats);if(ks.length>160)for(const k of ks.slice(0,40))delete s.pats[k]}
+function inkPat(s,col,q){
+ // At zero threshold every sticker texel is opaque. Skip tile creation for previews and dots.
+ if(s.id==='sticker'&&q===0)return col;
+ const qk=Math.round(clamp(q)*20)/20,key=col+'|'+qk;if(s.pats[key])return s.pats[key];{const ks=Object.keys(s.pats);if(ks.length>160)for(const k of ks.slice(0,40))delete s.pats[k]}
  const c=document.createElement('canvas');c.width=c.height=TS;const x=c.getContext('2d'),im=x.createImageData(TS,TS),rgb=hex(col),lo=qk*1.15-.16;
  for(let k=0;k<s.h.length;k++){const a=clamp((s.h[k]-lo)/.14);im.data[k*4]=rgb[0];im.data[k*4+1]=rgb[1];im.data[k*4+2]=rgb[2];im.data[k*4+3]=255*a*a*(3-2*a)}
  x.putImageData(im,0,0);const p=stk.x.createPattern(c,'repeat');p.setTransform(IP_MAT);return s.pats[key]=p}
