@@ -39,7 +39,7 @@ function drawFJ(x){if(!fjOn)return;need(shine);need(fjL);const t=Math.hypot(tilt
 const shC2=document.createElement('canvas'),shX2=shC2.getContext('2d');shC2.width=shC2.height=0;let specC=null,chQ=null;
 const shC=document.createElement('canvas'),shX=shC.getContext('2d'),gC=document.createElement('canvas'),gX=gC.getContext('2d');shC.width=shC.height=gC.width=gC.height=0;
 let shineDirty=true,shT={x:9,y:9,t:0};
-function buildShine(){const w=shC.width,h=shC.height,sx=shX,a=.62,ux=Math.cos(a),uy=Math.sin(a),L=w*ux+h*uy,c=L*(.5+tilt.x*.55+tilt.y*.3);
+function buildShine(){const w=shC.width,h=shC.height,sx=shX,a=.62,ux=Math.cos(a),uy=Math.sin(a),L=w*ux+h*uy,c=L*(.5+v125LightX(tilt.x)*.55+tilt.y*.3);
  const band=(half)=>{const g=sx.createLinearGradient(0,0,ux*L,uy*L),per=L*.42,sd=half*.55;for(let i=0;i<=60;i++){const pos=i/60*L;let a=0;for(let k=-3;k<=3;k++){const d=pos-(c+k*per);a=Math.max(a,Math.exp(-d*d/(2*sd*sd))*(k?.75:1))}g.addColorStop(i/60,`rgba(0,0,0,${Math.min(1,a+.08).toFixed(3)})`)}return g};
  sx.save();sx.setTransform(1,0,0,1,0,0);gX.setTransform(1,0,0,1,0,0);gX.globalCompositeOperation='source-over';gX.globalAlpha=1;gX.clearRect(0,0,w,h);
  /* broad sheen, brightened toward white rather than left in the metal's own hue: a same-hue patch just drawn
@@ -70,7 +70,7 @@ function buildShine(){const w=shC.width,h=shC.height,sx=shX,a=.62,ux=Math.cos(a)
    cb.setTransform(1,0,0,1,0,0);cb.globalCompositeOperation='source-over';cb.globalAlpha=1;cb.clearRect(0,0,qw,qh);blurDraw(cb,metal.c,Math.max(1.1,rq*.55),qw,qh);
    const Mc=ca.getImageData(0,0,qw,qh).data,Hd=cb.getImageData(0,0,qw,qh).data,img=co.createImageData(qw,qh),O=img.data,Sg=Math.max(2.2,rq*1.7)/255*.5;
    const nrm=(x,y,z)=>{const l=Math.hypot(x,y,z)||1;return[x/l,y/l,z/l]};
-   const [lx,ly,lz]=nrm(-.42+tilt.x*.85,-.5+tilt.y*.85,.78),[vx,vy,vz]=nrm(-tilt.x*.3,-tilt.y*.3,1),[hx,hy,hz]=nrm(lx+vx,ly+vy,lz+vz),F0=.62,tyT=tilt.y*.35;
+   const [lx,ly,lz]=nrm(-.42+v125LightX(tilt.x)*.85,-.5+tilt.y*.85,.78),[vx,vy,vz]=nrm(-tilt.x*.3,-tilt.y*.3,1),[hx,hy,hz]=nrm(lx+vx,ly+vy,lz+vz),F0=.62,tyT=tilt.y*.35;
    for(let y=0;y<qh;y++){const y1=y>0?y-1:0,y2=y<qh-1?y+1:y;for(let x=0;x<qw;x++){const i=y*qw+x,m=Mc[i*4+3];if(m<6)continue;/* only chrome INK is a thick liquid-metal bead; silver/gold paint (laid at .66: .88 two coats, .96 three coats deep) is a flat film: no tube, no rim */const cm=m<247?0:m>253?1:(m-247)/6;if(cm<=0)continue;
     const x1=x>0?x-1:0,x2=x<qw-1?x+1:x,gx=(Hd[(y*qw+x2)*4+3]-Hd[(y*qw+x1)*4+3])*Sg,gy=(Hd[(y2*qw+x)*4+3]-Hd[(y1*qw+x)*4+3])*Sg;
     const il=1/Math.sqrt(gx*gx+gy*gy+1),nx=-gx*il,ny=-gy*il,nz=il;
@@ -101,7 +101,7 @@ function needGl(){if(glL.c.width!==baked.c.width||glL.c.height!==baked.c.height)
 function drawGloss(x){if(!glossOn||!glL.c.width)return;const w=Math.ceil(glL.c.width/2),h=Math.ceil(glL.c.height/2);if(glC.width!==w||glC.height!==h){glC.width=w;glC.height=h;glDirty=true}
  const now=performance.now(),mv=Math.abs(tilt.x-glT.x)+Math.abs(tilt.y-glT.y)>.012;
  if((glDirty||mv)&&now-glT.t>55&&!down){paintOverheadGlare(glX,w,h,glL.c,.92,.5);underGlint(glX,w,h);glDirty=false;glT={x:tilt.x,y:tilt.y,t:now}}
- x.save();x.globalCompositeOperation='screen';x.globalAlpha=.88;x.drawImage(glC,0,0,glL.c.width,glL.c.height);x.restore()}
+ x.save();x.globalCompositeOperation='screen';x.globalAlpha=.88*(1-.82*(typeof etchAgeA==='number'?etchAgeA:0));x.drawImage(glC,0,0,glL.c.width,glL.c.height);x.restore()}
 /* COLOUR SHIFT: interference-pigment ink — the whole mark swings toward blue-violet as the viewing angle changes */
 const shL={c:document.createElement('canvas')};shL.x=shL.c.getContext('2d');shL.c.width=shL.c.height=0;let shiftOn=false,shDirty=true,shT2={k:-1,t:0};
 const sfC=document.createElement('canvas'),sfX=sfC.getContext('2d');sfC.width=sfC.height=0;
@@ -114,7 +114,7 @@ function drawShine(x){if(!metalOn||!metal.c.width)return;const w=Math.ceil(metal
  if(gC.width!==w||gC.height!==h){shC.width=gC.width=shC2.width=w;shC.height=gC.height=shC2.height=h;shineDirty=true}
  const now=performance.now(),moved=Math.abs(tilt.x-shT.x)+Math.abs(tilt.y-shT.y)>.012;
  if((shineDirty||moved)&&now-shT.t>66&&!down){buildShine();underGlint(gX,w,h);shineDirty=false;shT={x:tilt.x,y:tilt.y,t:now}}
- x.save();x.globalCompositeOperation='lighter';x.globalAlpha=(1-.6*(typeof etchAgeA==='number'?etchAgeA:0))*.34/* halved again (7.99.303): the glint was still too bright */;/* old chrome oxidises and dulls */x.drawImage(gC,0,0,metal.c.width,metal.c.height);x.restore()}
+ x.save();x.globalCompositeOperation='lighter';x.globalAlpha=(1-.91*(typeof etchAgeA==='number'?etchAgeA:0))*(.30+.07*clamp(1-(cur&&cur.rough||0)*2))/* halved again (7.99.303): the glint was still too bright */;/* old chrome oxidises and dulls */x.drawImage(gC,0,0,metal.c.width,metal.c.height);x.restore()}
 
 
 /* Glass etch: eats into glass/glaze and frosts it — lives on its own layer that buffing can't touch */
