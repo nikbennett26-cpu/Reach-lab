@@ -723,7 +723,7 @@ html[data-ipad] body.inkbar .tools #wipeT{order:5}html[data-ipad] body.inkbar .t
   <details class="mgrp"><summary>App &amp; help</summary><div class="row"><button class="btn" id="coachBtn">Quick start</button><button class="btn" id="infoMore">How this pen reacts</button><button class="btn" id="fsBtn">Full screen</button><button class="btn" id="getAppBtn">Get the app</button><button class="btn" id="dlApp" hidden>Download app (HTML)</button><button class="btn" id="lagBtn" aria-pressed="false">Lag check: off</button></div></details>
   <details class="mgrp"><summary>Tips</summary><div id="tipsBox"><div class="row" style="justify-content:space-between;align-items:center"><span class="lbl">Tips <span style="opacity:.6;text-transform:none">· red dot = new</span></span><button class="btn" id="tipsClear">Clear</button></div><ol id="tipsList" class="small" style="margin:0 0 12px;padding-left:20px;max-height:180px;overflow:auto;line-height:1.45"><li style="opacity:.6">Tips from your drawing show up here.</li></ol></div></details>
   <div class="small" style="width:100%;text-align:center;opacity:.5;margin-top:4px">Fonts: Barlow, Barlow Condensed, Archivo Black and Poppins, used under the SIL Open Font License 1.1.</div>
-  <div class="small" id="buildTag" style="width:100%;text-align:center;opacity:.6;margin-top:6px">Handstyle Studio · version 7.99.468 · V175</div>
+  <div class="small" id="buildTag" style="width:100%;text-align:center;opacity:.6;margin-top:6px">Handstyle Studio · version 7.99.469 · V175</div>
   <p class="small">Built on published fluid physics (thin-film flow, contact-line pinning, capillary and gravity spreading, drying), worked in real units and checked against real drip footage. Pens are modelled on real ones. Dry times are sped up, and surface values are estimates, not lab measurements.</p>
  <div hidden style="display:none!important"><button class="btn pri" id="dryNow">Dry the wall now</button><button class="btn pri" id="playBtn">Replay tag</button><button class="btn" id="v125Photo">Import photo</button><input id="v125PhotoFile" type="file" accept="image/*" hidden><button class="btn" id="tagSave">Save tag recording</button><button class="btn" id="tagLoad">Play a tag recording</button></div></section>
 
@@ -7863,25 +7863,28 @@ function clarity174(p,w,h,amount,scale){
 function box188(a,w,h,r){const t=new Float32Array(Math.max(w,h)),n=2*r+1;
  for(let y=0;y<h;y++){const o=y*w;let s=0;for(let i=-r;i<=r;i++)s+=a[o+Math.min(w-1,Math.max(0,i))];for(let x=0;x<w;x++){t[x]=s/n;s+=a[o+Math.min(w-1,x+r+1)]-a[o+Math.max(0,x-r)]}for(let x=0;x<w;x++)a[o+x]=t[x]}
  for(let x=0;x<w;x++){let s=0;for(let i=-r;i<=r;i++)s+=a[Math.min(h-1,Math.max(0,i))*w+x];for(let y=0;y<h;y++){t[y]=s/n;s+=a[Math.min(h-1,y+r+1)*w+x]-a[Math.max(0,y-r)*w+x]}for(let y=0;y<h;y++)a[y*w+x]=t[y]}}
-function depth188(src,sc,amt){
- const c0=sc.d188;if(c0&&c0.src===src&&c0.amt===amt)return c0.c;
+function depth188(src,sc,amt,w,h){
+ const c0=sc.d188;if(c0&&c0.src===src&&c0.amt===amt&&c0.w===w&&c0.h===h)return c0;
  if(c0&&c0.c)freeC(c0.c);sc.d188=null;
- const w=src.width,h=src.height,P=sc.p||1,M=sc.mask;if(!M||!sc.inks)return src;
- const out=document.createElement('canvas');out.width=w;out.height=h;const g=out.getContext('2d',{willReadFrequently:true});g.drawImage(src,0,0);
- const im=g.getImageData(0,0,w,h),d=im.data,n=w*h,A=new Float32Array(n),IK=Object.keys(INK);let any=0;
- for(let i=0,j=3;i<n;i++,j+=4){const m=M[j];if(m<12)continue;const x=i%w,y=(i/w)|0,ty=IK[(sc.inks[inkCell(x/P,y/P)]||0)-1];if(ty&&(DYEINK[ty]||(INK[ty]&&INK[ty].chrome)))continue;A[i]=m/255;any=1}
- if(!any){sc.d188={src,amt,c:out};return out}
- const r=Math.max(1,Math.round(1.1*P)),Hh=A.slice();box188(Hh,w,h,r);box188(Hh,w,h,r);
- const K=2.6*r,L=Math.hypot(-.42,-.58,.70),lx=-.42/L,ly=-.58/L,lz=.70/L,hz0=lz+1,hl=Math.hypot(lx,ly,hz0),HX=lx/hl,HY=ly/hl,HZ=hz0/hl,sx=Math.max(1,Math.round(.9*P)),sy=Math.max(1,Math.round(1.5*P));
- for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const i=y*w+x,a=A[i],q=i*4;
-  if(a<.04){const s=Hh[Math.max(0,y-sy)*w+Math.max(0,x-sx)];if(s>.03){const k=1-.17*amt*s*(1-a/.04);d[q]*=k;d[q+1]*=k;d[q+2]*=k}continue}
+ const sw=src.width,sh=src.height,P=sc.p||1,M=sc.mask,none={src,amt,w,h,c:null,sc:sc};
+ if(!M||!sc.inks){sc.d188=none;return none}
+ const out=document.createElement('canvas');out.width=w;out.height=h;const g=out.getContext('2d',{willReadFrequently:true});g.drawImage(src,0,0,w,h);
+ const im=g.getImageData(0,0,w,h),d=im.data,n=w*h,A=new Float32Array(n),MW=new Uint8ClampedArray(n*4),IK=Object.keys(INK),kx=(sw-1)/(w-1),ky=(sh-1)/(h-1);let any=0;
+ for(let y=0;y<h;y++){const oy=(y*ky)|0;for(let x=0;x<w;x++){const ox=(x*kx)|0,m=M[(oy*sw+ox)*4+3],i=y*w+x;MW[i*4+3]=m;if(m<12)continue;
+  const ty=IK[(sc.inks[inkCell(ox/P,oy/P)]||0)-1];if(ty&&(DYEINK[ty]||(INK[ty]&&INK[ty].chrome)))continue;A[i]=m/255;any=1}}
+ const mc=Object.assign({},sc,{mask:MW});
+ if(!any){sc.d188={src,amt,w,h,c:out,sc:mc};return sc.d188}
+ const q=w/sw,r=Math.max(1,Math.round(1.6*P*q)),Hh=A.slice();box188(Hh,w,h,r);box188(Hh,w,h,r);
+ const K=2.8*r,L=Math.hypot(-.42,-.58,.70),lx=-.42/L,ly=-.58/L,lz=.70/L,hz0=lz+1,hl=Math.hypot(lx,ly,hz0),HX=lx/hl,HY=ly/hl,HZ=hz0/hl,sx=Math.max(2,Math.round(1.6*P*q*1.4)),sy=Math.max(3,Math.round(2.8*P*q*1.4));
+ for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const i=y*w+x,a=A[i],q4=i*4;
+  if(a<.04){const s=Hh[Math.max(0,y-sy)*w+Math.max(0,x-sx)];if(s>.03){const k=1-.42*amt*s*(1-a/.04);d[q4]*=k;d[q4+1]*=k;d[q4+2]*=k}continue}
   const gx=(Hh[i+1]-Hh[i-1])*.5*K,gy=(Hh[i+w]-Hh[i-w])*.5*K,nl=Math.hypot(gx,gy,1),nx=-gx/nl,ny=-gy/nl,nz=1/nl;
-  const dif=Math.max(0,nx*lx+ny*ly+nz*lz)/lz,sp=Math.pow(Math.max(0,nx*HX+ny*HY+nz*HZ),44),f=1+.28*amt*(dif-1),th=Hh[i];
-  const add=255*amt*(.62*sp+.045*th*th*th)*a;
-  d[q]=Math.min(255,d[q]*f+add);d[q+1]=Math.min(255,d[q+1]*f+add*.97);d[q+2]=Math.min(255,d[q+2]*f+add*.90)}
- g.putImageData(im,0,0);sc.d188={src,amt,c:out};return out}
+  const dif=Math.max(0,nx*lx+ny*ly+nz*lz)/lz,sp=Math.pow(Math.max(0,nx*HX+ny*HY+nz*HZ),30),f=1+.6*amt*(dif-1),th=Hh[i];
+  const add=255*amt*(1.15*sp+.1*th*th*th)*a;
+  d[q4]=Math.min(255,d[q4]*f+add);d[q4+1]=Math.min(255,d[q4+1]*f+add*.97);d[q4+2]=Math.min(255,d[q4+2]*f+add*.90)}
+ g.putImageData(im,0,0);sc.d188={src,amt,w,h,c:out,sc:mc};return sc.d188}
 function post188(t,w,h,amt){
- const g=t.getContext('2d',{willReadFrequently:true}),im=g.getImageData(0,0,w,h),p=im.data,k=Math.max(1,Math.min(w,h)/700),cx=(w-1)/2,cy=(h-1)/2,rm=Math.hypot(cx,cy),ca=.9*amt*k/rm,sf=.42*amt;
+ const g=t.getContext('2d',{willReadFrequently:true}),im=g.getImageData(0,0,w,h),p=im.data,k=Math.max(1,Math.min(w,h)/700),cx=(w-1)/2,cy=(h-1)/2,rm=Math.hypot(cx,cy),ca=1.6*amt*k/rm,sf=.55*amt;
  const s0=p.slice(),s1=new Uint8ClampedArray(s0.length);
  /* lens softness: blend toward a 3x3 blur */
  for(let y=0;y<h;y++){const ym=Math.max(0,y-1)*w,y0=y*w,yp=Math.min(h-1,y+1)*w;for(let x=0;x<w;x++){const xm=Math.max(0,x-1),xp=Math.min(w-1,x+1),i=(y0+x)*4;
@@ -7890,22 +7893,22 @@ function post188(t,w,h,amt){
  let seed=918273;const rnd=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
  for(let y=0;y<h;y++){const vy=(y-cy)/rm,fall=1+.04*amt*(1-2*y/h);for(let x=0;x<w;x++){const vx=(x-cx)/rm,r2=vx*vx+vy*vy,i=(y*w+x)*4;
   /* colour fringing: red pushed out, blue pulled in, growing toward the corners */
-  let R=bil(x+vx*ca*rm,y+vy*ca*rm,0),G=s1[i+1],B=bil(x-vx*ca*rm,y-vy*ca*rm,2);
-  const vg=(1-.15*amt*r2*(1+r2*.4))*fall;R*=vg;G*=vg;B*=vg;
+  let R=s1[i],G=s1[i+1],B=s1[i+2];if(r2>.12){R=bil(x+vx*ca*rm,y+vy*ca*rm,0);B=bil(x-vx*ca*rm,y-vy*ca*rm,2)}
+  const vg=(1-.38*amt*r2*(1+r2*.4))*fall;R*=vg;G*=vg;B*=vg;
   /* gentle S-curve, then sensor noise: more in the shadows, a little colour noise */
-  const l=(R*.3+G*.59+B*.11)/255,sg=(1.2+4.6*(1-l)*(1-l))*amt,nn=(rnd()+rnd()+rnd()-1.5)*sg*1.4,s=.04*amt*4*l*(1-l)*(l-.5)*255;
-  p[i]=R+s+nn+(rnd()-.5)*sg*.55;p[i+1]=G+s+nn+(rnd()-.5)*sg*.55;p[i+2]=B+s+nn+(rnd()-.5)*sg*.55}}
+  const l=(R*.3+G*.59+B*.11)/255,sg=(2.4+7*(1-l)*(1-l))*amt,u=rnd(),nn=(u-.5)*sg*2.2,s=.1*amt*l*(1-l)*(l-.5)*255;
+  p[i]=R+s+nn;p[i+1]=G+s+nn*.9;p[i+2]=B+s+nn*1.1}}
  g.putImageData(im,0,0);
  /* bloom: a faint glow round the brightest spots (paint shine, the white plate) */
  const sc2=Math.min(1,320/Math.min(w,h)),sm=document.createElement('canvas');sm.width=Math.max(2,Math.round(w*sc2));sm.height=Math.max(2,Math.round(h*sc2));
  const m=sm.getContext('2d',{willReadFrequently:true});m.drawImage(t,0,0,sm.width,sm.height);const bd=m.getImageData(0,0,sm.width,sm.height),a=bd.data;
  for(let i=0;i<a.length;i+=4){const v=Math.max(0,(Math.max(a[i],a[i+1],a[i+2])-190)/65);a[i]=255*v*v;a[i+1]=246*v*v;a[i+2]=228*v*v}
  m.putImageData(bd,0,0);const bl=document.createElement('canvas');bl.width=Math.max(1,sm.width>>2);bl.height=Math.max(1,sm.height>>2);const z=bl.getContext('2d');z.imageSmoothingQuality='high';z.drawImage(sm,0,0,bl.width,bl.height);
- g.save();g.globalCompositeOperation='screen';g.globalAlpha=.26*amt;g.imageSmoothingQuality='high';g.drawImage(bl,0,0,w,h);g.restore();sm.width=bl.width=1}
+ g.save();g.globalCompositeOperation='screen';g.globalAlpha=.5*amt;g.imageSmoothingQuality='high';g.drawImage(bl,0,0,w,h);g.restore();sm.width=bl.width=1}
 function camera159(source,target,w,h,angle,flash,grain,scene){
- const amt=scene&&scene.real188||0;let src=source;
- if(amt>0&&scene){try{src=depth188(source,scene,amt)}catch(_){src=source}}
- camera159b(src,target,w,h,angle,flash,grain,scene);
+ const amt=scene&&scene.real188||0;let src=source,sc=scene;
+ if(amt>0&&scene){try{const o=depth188(source,scene,amt,w,h);if(o.c){src=o.c;sc=o.sc}}catch(_){}}
+ camera159b(src,target,w,h,angle,flash,grain,sc);
  if(amt>0){try{post188(target,w,h,amt)}catch(_){}}}
 function camera159b(source,target,w,h,angle,flash,grain,scene){
  target.width=w;target.height=h;
