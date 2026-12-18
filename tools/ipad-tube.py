@@ -2,8 +2,8 @@
 """Swap the iPad 'Tube carriage' wall for the realistic carriage photo (src/ipad/assets/tube.jpg + tube-mask.png).
 Usage: python3 tools/ipad-tube.py ipad.html [docs/app/ipad.html ...]      (edits in place, safe to run twice)
 What it sets up:
-  - MASK (paint can't go there, runs stop at it): the hand strap, the stainless steel pole, the right-hand wall (rail, curved wall,
-    map frame), and the bottom steel rail and seats. Everything else is paintable: the car-number panel, the windows and the vent strip.
+  - MASK (paint can't go there, runs stop at it): the vent band, hand strap, stainless steel pole (traced tight), right wall (edge follows the curved rail) and seats. Paintable:
+    the car-number panel and both windows.
   - KINKS (not flat): the steel rail across the wall, the car-number plate, the No Smoking sticker, the window frames and the vent slots
     make runs jog sideways as they cross;
     the upright steel strip on the left is a groove paint can't bridge (seam), and runs can't slip across it.
