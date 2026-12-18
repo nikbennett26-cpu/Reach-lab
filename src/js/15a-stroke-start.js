@@ -28,15 +28,15 @@ function hs37Contact(x,y,spd,f,s){
 
 // V132. Only the visible contact patch spreads. The flow grid keeps its original radius.
 function v132Spread(st,p,pressure,feed){
- const goal=clamp((pressure-.48)/.52)*(p.dauber?.10:p.squeeze?.075:.042)*(.55+.45*clamp(feed));
+ const goal=(st.tip137?st.tip137.flex:1)*clamp((pressure-.48)/.52)*(p.dauber?.10:p.squeeze?.075:.042)*(.55+.45*clamp(feed));
  const old=st.v132Flex||0;
  return st.v132Flex=old+(goal-old)*(goal>old?.38:.19)
 }
 function v132Drag(st,s,speed,feed,pressure){
  const rough=clamp(((s.rough||0)-.10)*2.4),fast=clamp((speed-.85)/1.8);
- const goal=fast*(1-clamp((feed-.52)/.60))*(.6+.4*rough)*(1-.35*pressure);
+ const goal=clamp(fast*(1-clamp((feed-.52)/.60))*(.6+.4*rough)*(1-.35*pressure)*(st.tip137?st.tip137.drag:1));
  const old=st.v132Dry||0;
- return st.v132Dry=old+(goal-old)*(goal>old?.12:.22)
+ return st.v132Dry=old+(goal-old)*(goal>old?.12:(st.tip137?st.tip137.refill:.22))
 }
 function v132Pool(x,y,amount){
  const st=stroke,r=R()*curScale;
@@ -60,21 +60,22 @@ function stamp(x,y,spd,e){const _k=stampK();/* REACHLAB-FIX D: random per-stamp 
  /* the nib catches the recessed grout line the same way a drip does (same TS/tileN period as the drip's
     seam-catch in runDrips) — a brief fattening right as the tag crosses a joint, as if the
     tip dipped into the groove and left a touch more ink there, not just the live colour-darkening stain */
- if(!ink.solid&&s.id==='tile'){const _g=groutAt(x,y,s),inH=Math.abs(_g.dy)<_g.hw+1,inV=Math.abs(_g.dx)<_g.hw+1;if(!pen.metal){if(pen.tip==='chisel'){
+ const wallJoint142=s.id==='passage'?joint142(x,y):null;if(!ink.solid&&(wallJoint142||s.id==='tile')){const _g=wallJoint142||groutAt(x,y,s),inH=Math.abs(_g.dy)<_g.hw+1,inV=Math.abs(_g.dx)<_g.hw+1;if(!pen.metal){if(pen.tip==='chisel'){
    /* a chisel is slanted: check each END of the nib, and grow only the end that's over a joint (lengthen by .22 of a
       half-length = scale x1.11 and slide the centre toward that end), so the nick lands on the joint itself */
-   const _a=angle*Math.PI/180,_ux=Math.cos(_a),_uy=Math.sin(_a),_hl=chiselWT(curScale).w/2;let _sh=0,_n=0;
-   for(const _sg of [1,-1]){const _e=groutAt(x+_ux*_hl*_sg,y+_uy*_hl*_sg,s);if(Math.abs(_e.dx)<_e.hw+1||Math.abs(_e.dy)<_e.hw+1){_sh+=_sg;_n++}}
+   const _a=chiselContactAngle(),_ux=Math.cos(_a),_uy=Math.sin(_a),_hl=chiselWT(curScale).w/2;let _sh=0,_n=0;
+   for(const _sg of [1,-1]){const _e=(wallJoint142?joint142:groutAt)(x+_ux*_hl*_sg,y+_uy*_hl*_sg,s);if(Math.abs(_e.dx)<_e.hw+1||Math.abs(_e.dy)<_e.hw+1){_sh+=_sg;_n++}}
    if(_n===2)curScale*=1.22;else if(_n===1){curScale*=1.11;x+=_ux*_hl*.11*_sh;y+=_uy*_hl*.11*_sh}}
-  else if(inH||inV)curScale*=1+Math.min(.22,1/pen.w)}/* a felt nib dips into the groove; a steel ball rolls over it: capped as a small fixed addition to the nib's radius, not a flat percentage, so a wide squeeze nib doesn't read as wavy along the whole line */
+  else if(inH||inV)curScale*=1+(wallJoint142?.16:1)*Math.min(.22,1/pen.w)}/* a felt nib dips into the groove; a steel ball rolls over it: capped as a small fixed addition to the nib's radius, not a flat percentage, so a wide squeeze nib doesn't read as wavy along the whole line */
   /* a deep joint fills: wet ink (from any tip) runs into the groove under the nib and soaks a little way along it, once per joint the stroke crosses */
-  if(stroke&&!demo&&flowable()&&f>.45){const key=inH?'h'+_g.jr:inV?'v'+_g.jc:null;if(key&&!(stroke.gw||(stroke.gw=new Set())).has(key)){stroke.gw.add(key);
+  if(stroke&&!demo&&flowable()&&f>.45){const key=(inH?'h'+_g.jr:inV?'v'+_g.jc:'')+(wallJoint142&&(inH||inV)?':'+Math.floor((inH?x:y)/Math.max(10,2*R())):'');if(key&&!(stroke.gw||(stroke.gw=new Set())).has(key)){stroke.gw.add(key);
    const fl=fluidOf(pen.ink),run=1/Math.sqrt(Math.max(.4,fl.mu)),L=R()*clamp((f-.4)*2.2,0,1.6)*run*(1.1+GROUT_DEPTH*.35)*(1-s.absorb*.5);
-   groutWick(tipCtx||stk.x,inH?x:_g.xj,inH?_g.yj:y,inH,R()+L,_g.hw*1.8,curCol(),.82)}}}
+   groutWick(tipCtx||stk.x,inH?x:_g.xj,inH?_g.yj:y,inH,R()+(wallJoint142?Math.min(5.5,L*.37):L),_g.hw*1.8,curCol(),.82)}}}
  if(!demo&&!pen.metal&&!ink.solid&&pressNow>.72){const m0=pen.mush||0;pen.mush=Math.min(1,m0+(pressNow-.72)*.0011*.7/* nib wear 30% slower */*(1+s.rough)*_k);if(m0<.3&&pen.mush>=.3&&!saidMush++)toast('Pressing hard has mushed the nib down — lines stay fatter now')}
  if(!demo&&pen.squeeze&&!pen.dauber&&!stroke.sunk){const _fg=lastPT!=='pen',_now=performance.now();/* a held, deliberate press: a finger's pressure is only a contact-patch estimate, so it must be held longer and harder */if(pressNow>(_fg?.97:.92)&&_now-downT>250){if(!stroke.hard0)stroke.hard0=_now}else stroke.hard0=0;if(stroke.hard0&&_now-stroke.hard0>(_fg?700:450)){stroke.sunk=_now;blob(x,y,R()*1.3,s);if(!saidSunk++)toast('Pressed too hard — the nib sank into the body: a blot, then it starves')}}
  let t=pen.ink==='fluid'?Math.round(clamp((spd-1.8)*.15)*4)/4:leanNow*(pen.metal?.05:.2)+s.rough*(pen.ruff?.3:1)*(starve*.42+leanNow*.3)/* Ruff Stuff grips rough walls */+(pen.ink==='alcohol'?s.rough*Math.min(spd/2,1)*.08:0);
  const soft132=!demo&&stroke&&!pen.metal&&!pen.multi&&!ink.chrome&&!ink.etch&&!ink.future&&!ink.fluid&&!ink.solid&&!pen.smooth&&pen.brand!=='REF'&&pen.tip!=='roller'&&pen.tip!=='needle';
+ if(soft132&&!stroke.tip137)stroke.tip137=tip137(pen);
  const drag132=soft132?v132Drag(stroke,s,spd,f,pressNow):0;
  if(soft132&&!SMOOTH(s)&&!s.glassZone&&s.rough>.1){
   t+=clamp((s.rough-.1)*2.4)*(.09+.28*v128Tooth(rel125,s.rough)+.22*drag132)*(1-.65*pressNow)*(1-.65*clamp(f-.6))
@@ -85,16 +86,31 @@ function stamp(x,y,spd,e){const _k=stampK();/* REACHLAB-FIX D: random per-stamp 
  
  if(s.wet&&!demo){stroke.wp=stroke.wp||[];if(!stroke.lw||Math.hypot(x-stroke.lw.x,y-stroke.lw.y)>4){stroke.lw={x,y};if(stroke.wp.length<500)stroke.wp.push({x,y})}}
 
- /* smooth walls take a solid film: a flat colour fill is far cheaper on the GPU than a texture pattern */const lc=lowCol(s);stk.x.fillStyle=pen.multi?multiFill(x,y):SMOOTH(s)?lc:inkPat(s,lc,q);
+ /* smooth walls take a solid film: a flat colour fill is far cheaper on the GPU than a texture pattern */const lc=rollerCrossInk186(ink,x,y,lowCol(s));stk.x.fillStyle=pen.multi?multiFill(x,y):SMOOTH(s)?alcoholGlassColor192(s,ink,lc):inkPat(s,lc,q);
  const base132=curScale;
+ if(soft132&&pen.tip==='round'&&(hardware173.length||s.id==='night'||s.id==='reddoor'||s.id==='shop'||s.id==='glass')){
+  const r=R()*curScale,prev=stroke.touch172;
+  if(!prev||Math.hypot(x-prev.x,y-prev.y)>Math.max(1,r*.35)){
+   stroke.touch172={x,y};
+   const load=clamp(f*.7+pressNow*.3);
+   if(hardware173.length&&!s.wet)edge173(stk.x,x,y,r,load);
+   if(s.id!=='gbox'&&s.id!=='rbox')contact172(stk.x,s,x,y,r,load)
+  }
+ }
+ // Surface response is visual only. Flow deposit, squeeze and spacing are unchanged.
+ const boundary206=!ink.etch&&!ink.solid&&!ink.chrome&&!ink.future&&!ink.fluid?material206Contact(s,x,y):null;
+ if(boundary206&&pen.tip!=='chisel')curScale*=boundary206.scale;
+ const coat140=(soft132&&!s.wet&&!s.glassZone&&pen.ink!=='oil'?
+  1-.18*speck138(s,x,y)*(1-.5*clamp(f))-.055*clamp((buffPass[inkCell(x,y)]||0)*.33)*(1-.5*clamp(f)):1)*(boundary206?.coat??1);
  if(soft132&&pen.tip!=='chisel')curScale*=1+v132Spread(stroke,pen,lastPT==='pen'?pressSlow:pressNow,f);
- tipPath(0,x,y);curScale=base132;if(pen.tip==='chisel')chiselSweep(x,y);if(!demo&&DYEINK[pen.ink]&&!pen.multi){/* fast flicks thin out to bright translucent dye; slow turns & overlaps pool deep */const vThin=clamp((spd-.45)/2.4),isDkInk=typeof lc==='string'&&lc[0]==='#'&&lum(hex(lc))<.22,dA=isDkInk?clamp(1-vThin*.14,.86,1):clamp(1-vThin*(.36-.12*clamp(f-.8,0,.6)),.56,1);stk.x.globalAlpha=dA*localSupply*(1-.23*drag132);stk.x.fill();stk.x.globalAlpha=1;}else{const alpha132=localSupply*(1-.2*drag132);if(alpha132<1)stk.x.globalAlpha=alpha132;stk.x.fill();if(alpha132<1)stk.x.globalAlpha=1;}if(!demo&&pen.squeeze&&!ink.solid){const ov=Math.max(0,f-1),low=clamp((.18-(pen.life??1))/.18);if(f>1.08&&Math.random()<ov*.008*_k)sputter(x,y,R()*curScale)/* flooding spits now and then; stray dots off every letter read as dirt */}if(!demo)markTipSM(x,y);if(ink.solid&&pen.tip!=='chisel')stickDrag(x,y,s,fast);{const _kS=_k;flowDeposit(x,y,spd,f*localSupply,s,undefined,undefined,_kS);loadDeposit(x,y,spd,f*localSupply,_kS)}rewet(x,y);
+ if(stroke?.chiselCorner206&&pen.tip==='chisel'&&!pen.metal)chiselAdvanceContact(stroke,x,y,pen.w*MM,chiselContactAngle());
+ tipPath(0,x,y,ipad152&&lastPT==='pen'&&stroke&&!pen.metal&&!pen.multi&&!ink.solid&&pen.tip!=='needle'&&pen.tip!=='roller',soft132&&pen.tip==='round'&&(pen.squeeze||pen.dauber||penKind(pen)==='mop')?flex171(stroke,x,y,R()):0);curScale=base132;if(pen.tip==='chisel')chiselSweep(x,y);if(!demo&&DYEINK[pen.ink]&&!pen.multi){/* fast flicks thin out to bright translucent dye; slow turns & overlaps pool deep */const vThin=clamp((spd-.45)/2.4),isDkInk=typeof lc==='string'&&lc[0]==='#'&&lum(hex(lc))<.22,dA=isDkInk?clamp(1-vThin*.14,.86,1):clamp(1-vThin*(.36-.12*clamp(f-.8,0,.6)),.56,1);stk.x.globalAlpha=dA*localSupply*coat140*(1-.23*drag132);stk.x.fill();stk.x.globalAlpha=1;}else{const alpha132=localSupply*coat140*(1-.2*drag132);if(alpha132<1)stk.x.globalAlpha=alpha132;stk.x.fill();if(alpha132<1)stk.x.globalAlpha=1;}if(!demo&&pen.squeeze&&!ink.solid){const ov=Math.max(0,f-1),low=clamp((.18-(pen.life??1))/.18);if(f>1.08&&Math.random()<ov*.008*_k)sputter(x,y,R()*curScale)/* flooding spits now and then; stray dots off every letter read as dirt */}if(!demo)markTipSM(x,y);if(ink.solid&&pen.tip!=='chisel')stickDrag(x,y,s,fast);{const _kS=_k;flowDeposit(x,y,spd,f*localSupply,s,undefined,undefined,_kS);loadDeposit(x,y,spd,f*localSupply,_kS)}rewet(x,y);
  if(!demo&&DYEINK[pen.ink]){const n=stroke.sn=(stroke.sn||0)+_k,ck=((x/5)|0)*4099+((y/5)|0),cm=stroke.cm||(stroke.cm=new Map()),gap=R()*2.6/Math.max(.6,pen.w*MM*.28)+10,o=cm.get(ck);if(o===undefined)cm.set(ck,n);else if(n-o>gap){tipCtx=ovl.x;ovl.x.fillStyle='rgba(0,0,0,.58)';tipPath(0,x,y);ovl.x.fill();tipCtx=null;stroke.ov=1}}if(soft132&&DYEINK[pen.ink]&&!s.wet&&!pen.dryCol){
  const wet132=wg[inkCell(x,y)]||0;
  if(wet132>.18)v132Pool(x,y,.68*wet132);
  else if(spd<.12&&f>.55)v132Pool(x,y,.38*clamp(f))
  }if(stroke.ink.future)poolAt(x,y,R(),stroke.v);
- /* super-juiced nib (flow over ~95%): excess ink sheds as drips along the line, more the wetter it is */if(!stroke.lp||Math.abs(x-stroke.lp.x)+Math.abs(y-stroke.lp.y)>3){stroke.lp={x,y};(stroke.pts=stroke.pts||[]).push(x,y);/* how hard and slow the nib was pressed here — where the sag will happen */_rsLast=stroke;(stroke.pw=stroke.pw||[]).push(clamp((pressNow-.56)/.36)*(1/(1+Math.min(3,spd||0)*1.1))+(stroke.dwell>.40?.72:0));(stroke.sqz=stroke.sqz||[]).push(pen.sat??0)/* the Squeeze % at this point of the line, so drips can follow where you pressed */}{const r=R()*3+6;stroke.x0=Math.min(stroke.x0,x-r);stroke.y0=Math.min(stroke.y0,y-r);stroke.x1=Math.max(stroke.x1,x+r);stroke.y1=Math.max(stroke.y1,y+r)}
+ /* super-juiced nib (flow over ~95%): excess ink sheds as drips along the line, more the wetter it is */if(!stroke.lp||Math.abs(x-stroke.lp.x)+Math.abs(y-stroke.lp.y)>3){stroke.lp={x,y};(stroke.pts=stroke.pts||[]).push(x,y);if(stroke.dragOn189??=((stroke.dragKind191=streakKind191(ink,s))||chromeDragEnabled189(ink))){(stroke.drag189??=[]).push(spd||0,Math.max(1.1,R()*curScale*(1-.32*leanNow)))}/* how hard and slow the nib was pressed here — where the sag will happen */_rsLast=stroke;(stroke.pw=stroke.pw||[]).push(clamp((pressNow-.56)/.36)*(1/(1+Math.min(3,spd||0)*1.1))+(stroke.dwell>.40?.72:0));(stroke.sqz=stroke.sqz||[]).push(pen.sat??0)/* the Squeeze % at this point of the line, so drips can follow where you pressed */}{const r=R()*3+6;stroke.x0=Math.min(stroke.x0,x-r);stroke.y0=Math.min(stroke.y0,y-r);stroke.x1=Math.max(stroke.x1,x+r);stroke.y1=Math.max(stroke.y1,y+r)}
  /* thick squeeze paint barely drips on a normal squeeze — it only lets go once you've pressed well past what the line needs */
  }
 /* AIR IN THE BOTTLE: squeeze markers suck air back in when you let go. Next squeeze, the trapped bubble reaches the nib
@@ -129,7 +145,7 @@ let _spC=null;function tcanS(w,h){if(!_spC)_spC=document.createElement('canvas')
 function layerXf(){/* the stroke layer is cleared anyway: reset() also drops any save() a failed end left open */try{if(stk.x.reset)stk.x.reset()}catch(_){}
  for(const o of [stk,baked,idm,ghostC,smearC,ovl,bg]){try{if(o&&o.c&&o.c.width>1)o.x.setTransform(dpr,0,0,dpr,0,0)}catch(_){}}}
 function layerXfCheck(){try{const t=stk.x.getTransform(),b=baked.x.getTransform();if(Math.abs(t.a-dpr)>1e-3||Math.abs(t.e)>1e-3||Math.abs(b.a-dpr)>1e-3||Math.abs(b.e)>1e-3){for(const o of [stk,baked,idm,ghostC,smearC,ovl,bg]){try{if(o&&o.c&&o.c.width>1)o.x.setTransform(dpr,0,0,dpr,0,0)}catch(_){}}}}catch(_){}}
-function begin(p,e){layerXfCheck();if(tool==='draw'&&pad.dampT&&performance.now()-pad.dampT<30000&&waterAt(p.x,p.y)>.15)buffSay('damp','Still damp from the buff — fresh ink feathers and runs');ageDrop();/* SITTING NIB: between strokes the ink keeps feeding the felt; after a long pause the first touch blots */{const idle=(performance.now()-(lastUpT||performance.now()))/1000;if(lastUpT&&idle>SIT_BLOT_S&&!pen.squeeze&&!pen.metal&&!INK[pen.ink].solid&&!INK[pen.ink].etch&&(pen.valve?pen.flow>.8:true)&&tiltFeed()>.9)setTimeout(()=>{if(stroke)blob(p.x,p.y,R()*(1+Math.min(.3,(idle-SIT_BLOT_S)/120)),stroke.s)},0)}leanSen=0;leanNow=leanSet;lmSeq=(lmSeq>=65000?1:lmSeq+1);rhGen++;stroke={pick:nibCarryIn(),dirt0:pen.dirtAmt||0,dirtCol0:pen.dirtCol,sid:lmSeq,p0:{x:p.x,y:p.y},x0:1e9,y0:1e9,x1:-1e9,y1:-1e9,ink:INK[pen.ink],n:0,s:surfAt(p.x,p.y),dwell:0,bead:0,low:0,gaps:[...Array.from({length:Math.max(3,Math.min(pen.dauber?18:pen.w>12?28:16,Math.round(R()/(pen.dauber?5:pen.w>12?1.6:2.2))))},()=>({o:Math.random()*2-1,w:.5+Math.random()*1.4,s:.4+Math.random()*.6}))]};downT=performance.now();lastMove=downT;
+function begin(p,e,chiselCorner206=!playOn){p=point134(p);layerXfCheck();if(tool==='draw'&&pad.dampT&&performance.now()-pad.dampT<30000&&waterAt(p.x,p.y)>.15)buffSay('damp','Still damp from the buff — fresh ink feathers and runs');ageDrop();/* SITTING NIB: between strokes the ink keeps feeding the felt; after a long pause the first touch blots */{const idle=(performance.now()-(lastUpT||performance.now()))/1000;if(lastUpT&&idle>SIT_BLOT_S&&!pen.squeeze&&!pen.metal&&!INK[pen.ink].solid&&!INK[pen.ink].etch&&(pen.valve?pen.flow>.8:true)&&tiltFeed()>.9)setTimeout(()=>{if(stroke)blob(p.x,p.y,R()*(1+Math.min(.3,(idle-SIT_BLOT_S)/120)),stroke.s)},0)}leanSen=0;leanNow=leanSet;lmSeq=(lmSeq>=65000?1:lmSeq+1);rhGen++;stroke={chiselCorner206,pick:nibCarryIn(),dirt0:pen.dirtAmt||0,dirtCol0:pen.dirtCol,sid:lmSeq,p0:{x:p.x,y:p.y},x0:1e9,y0:1e9,x1:-1e9,y1:-1e9,ink:INK[pen.ink],n:0,s:surfAt(p.x,p.y),dwell:0,bead:0,low:0,gaps:[...Array.from({length:Math.max(3,Math.min(pen.dauber?18:pen.w>12?28:16,Math.round(R()/(pen.dauber?5:pen.w>12?1.6:2.2))))},()=>({o:Math.random()*2-1,w:.5+Math.random()*1.4,s:.4+Math.random()*.6}))]};downT=performance.now();lastMove=downT;
  saidSolv=0;if(pen.capped){pen.capped=false;renderCap()}pen.idle=0;if(pen.tipDry>.25)toast(pen.tipDry>.7?'Left uncapped — the tip has dried out. Keep drawing to wet it again':'The tip has started to dry — the first strokes come out scratchy');
  if(pen.valve&&pen.tip==='bullet'&&!demo&&pen.life>0){if(pen.id==='otr4001e'){const f0=pen.flow,cap=f0>1.05?1.5:1.05;pen.flow=Math.min(cap,f0+(f0>1.05?.025:.075)*lifeF())}else if(pen.flow<1.05)pen.flow=Math.min(1.05,pen.flow+.045*lifeF());showFlow()}
  if(pen.valve&&pen.flow>1.1&&!(pen.tip==='bullet'&&pen.id==='otr4001e')){blob(p.x,p.y,R()*(1.05+Math.min(.2,(pen.flow-1.1)*.6)),stroke.s);if(upright)drip(p.x,p.y+R()*.5,(.6+(pen.flow-1.1)*2)*(pen.tip==='bullet'?.75:1));toast('Over-primed — the tip flooded');pen.flow=1;showFlow()}
@@ -144,24 +160,36 @@ function begin(p,e){layerXfCheck();if(tool==='draw'&&pad.dampT&&performance.now(
  if(pen.ink==='fluid'&&!demo)blob(p.x,p.y,R()*(1.15+Math.random()*.25),stroke.s);
  if(pen.squeeze&&!pen.dauber&&!demo&&!INK[pen.ink].solid&&(pen.sat||0)>1.05){const ch=Math.min(.09,((pen.sat??0)-1.05)*.16);if(lastUpT&&Math.random()<ch)burp(p.x,p.y,stroke.s)}
  dirty=true}
-function feed(p,ev){const S=stroke;if(!S.sp){S.sp={x:p.x,y:p.y,t:p.t};S.q0=S.q1=S.cp=S.sp;return}
+function feed(p,ev){const S=stroke;if(!S.sp){S.sp={x:p.x,y:p.y,t:p.t};S.q0=S.q1=S.sp;S.cp=point134(S.sp);return}
  S.sp={x:p.x,y:p.y,t:p.t};const q0=S.q0,q1=S.q1,q2=S.sp,m1={x:(q0.x+q1.x)/2,y:(q0.y+q1.y)/2},m2={x:(q1.x+q2.x)/2,y:(q1.y+q2.y)/2};
  const L=Math.hypot(q1.x-m1.x,q1.y-m1.y)+Math.hypot(m2.x-q1.x,m2.y-q1.y);if(L<.4){S.q0=q1;S.q1=q2;return}/* V75: simplify straight touch curves on alley only; preserve tighter subdivisions around corners and fine tips. Stamp spacing itself is unchanged. */const _al=cur&&cur.id==='alley'&&lastPT==='touch',_ax=q1.x-q0.x,_ay=q1.y-q0.y,_bx=q2.x-q1.x,_by=q2.y-q1.y,_turn=1-(_ax*_bx+_ay*_by)/Math.max(.001,Math.hypot(_ax,_ay)*Math.hypot(_bx,_by)),_sub=_al?(_turn>.18||pen.w<=3?3.8:6.5):2.5;const n=Math.max(1,Math.ceil(L/_sub)),dt=Math.max(4,q2.t-q1.t);let prev=S.cp;
  /* pressure eases from the last reading to this one along the curve, so the line's width and flow never step at a sample */const pA=S.pp===undefined?pressNow:S.pp,pB=pressNow;
- for(let i=1;i<=n;i++){const t=i/n,A=(1-t)*(1-t),B=2*(1-t)*t,Cc=t*t,pt={x:A*m1.x+B*q1.x+Cc*m2.x,y:A*m1.y+B*q1.y+Cc*m2.y,t:q1.t+dt*t};pressNow=pA+(pB-pA)*t;seg(prev,pt,ev,dt/n);prev=pt}
+ for(let i=1;i<=n;i++){const t=i/n,A=(1-t)*(1-t),B=2*(1-t)*t,Cc=t*t,pt={x:A*m1.x+B*q1.x+Cc*m2.x,y:A*m1.y+B*q1.y+Cc*m2.y,t:q1.t+dt*t};pressNow=pA+(pB-pA)*t;const pos134=point134(pt);seg(prev,pos134,ev,dt/n);prev=pos134}
  pressNow=pB;S.pp=pB;S.cp=prev;S.q0=q1;S.q1=q2}
-function feedEnd(){const S=stroke;if(!S||!S.sp||!S.cp)return;const e={x:S.sp.x,y:S.sp.y,t:S.sp.t};if(Math.hypot(e.x-S.cp.x,e.y-S.cp.y)>.3)seg(S.cp,e,null,8);last={x:e.x,y:e.y,t:e.t}}
+function feedEnd(){const S=stroke;if(!S||!S.sp||!S.cp)return;const e=point134(S.sp);if(Math.hypot(e.x-S.cp.x,e.y-S.cp.y)>.3)seg(S.cp,e,null,8);last={x:e.x,y:e.y,t:e.t}}
 /* V2: persistent, independent fibre supply; bounded work per segment. */
 const v2Nib=new WeakMap();
-function resetNibSupply(p){hs37Supply.delete(p);if(!window.HSPhysicsV19)return;v2Nib.delete(p);if(window.HSPhysicsV20){p.drain=0;p._wn=0;p._wt=0;if(feltMk(p)&&p.tip==='bullet'&&p.valve){p.flow=Math.min(.85,.85*clamp(p.life*3));if(p.shake)p.mix=1;}}if(stroke){stroke.v2Def=0;}}
+function freshChisel157(p){return !!(p&&p.tip==='chisel'&&p.valve&&!p.metal)}
+function primeChisel157(p){
+ p.flow=clamp((p.life??1)*3);p.mix=1;p.tipDry=0;p.idle=0;p.drain=0;
+ hs37Supply.delete(p);v2Nib.delete(p)
+}
+function resetNibSupply(p){if(freshChisel157(p))primeChisel157(p);hs37Supply.delete(p);if(!window.HSPhysicsV19)return;v2Nib.delete(p);if(window.HSPhysicsV20){p.drain=0;p._wn=0;p._wt=0;if(feltMk(p)&&p.tip==='bullet'&&p.valve){p.flow=Math.min(.85,.85*clamp(p.life*3));if(p.shake)p.mix=1;}}if(stroke){stroke.v2Def=0;}}
 function v2Supply(d,spd,f){if(!window.HSPhysicsV2||!pen||pen.metal||INK[pen.ink].solid)return 0;let n=v2Nib.get(pen);if(!n){n={a:new Float32Array(8).fill(1),t:performance.now()};v2Nib.set(pen,n)}const now=performance.now(),rest=Math.min(3000,Math.max(0,now-n.t-100));n.t=now;const feed=clamp(f)*clamp(pen.life*3),dry=clamp(pen.tipDry||0), demand=clamp(spd/2.2);const bias=Math.round((pen.v128Bias||0)*32)/32;
  if(!n.rates||bias!==n.bias){n.rates=v128Rates(bias);n.bias=bias}
  const recover=1-Math.exp(-rest*.003/(1+.6*dry));
  let deficit=0;for(let j=0;j<8;j++){const rate=n.rates[j];let a=n.a[j];a+=(feed-a)*recover;a-=dry*Math.min(.4,rest*.0002)*rate;a+=(feed*(1-dry*.65)-a)*Math.min(.3,d*.012);a-=d*(window.HSPhysicsV3?.006:.0035)*demand*rate*(1-feed*.7);n.a[j]=clamp(a);deficit=Math.max(deficit,1-n.a[j])}return deficit}
-function streaks(a,b,sv){if(!stroke||!stroke.gaps)return;/* V20: felt bullet uses its existing felt wear pass, not the extra channel-carving pass. */if(window.HSPhysicsV20&&feltMk(pen)&&pen.tip==='bullet')return;if(pen&&feltMk(pen)&&!window.HSPhysicsV2)return;/* chisel markers: their dry/worn look is the CHISEL WEAR pass */if(pen.squeeze&&pen.tip==='round'&&!pen.metal&&pen.ink!=='fluid'&&pen.brand!=='REF')return;/* squeezer mops: no fibre-drag lines (they read as white scratches). Low ink and wear are drawn by the worn-nib pass instead */if(pen.smooth)return;/* smooth presets lay one clean full line */if(pen.tip==='bullet'&&!pen.metal&&flowNow(null)>=.98&&pen.tipDry<.15&&pen.life>.3&&((window.HSPhysicsV19&&pen.fray<.08&&pen.mush<.08)||!window.HSPhysicsV2||(stroke.v2Def||0)<.18))return;/* a bullet nib at full flow is saturated end to end: solid, no streaks */const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);if(d<.3)return;const nx=-dy/d,ny=dx/d;let hw;
- if(pen.tip==='chisel'){const an=angle*Math.PI/180,w=pen.w*MM*curScale/2,t=pen.th*MM/2,ux=Math.cos(an),uy=Math.sin(an);hw=Math.abs(w*(nx*ux+ny*uy))+Math.abs(t*(-nx*uy+ny*ux))}else hw=pen.w*MM/2*curScale;
+function streaks(a,b,sv){if(!stroke||!stroke.gaps)return;
+ // A fed chisel keeps its fibre channels filled. Worn, low and deliberately
+ // throttled markers keep their normal streaks.
+ if(freshChisel157(pen)&&pen.life>.32&&pen.flow>=.62&&pen.mix>=.72&&pen.tipDry<.15&&
+    (pen.fray||0)<.15&&(pen.round||0)<.25&&(pen.mush||0)<.22&&pen.drain<4800)return;
+ /* V20: felt bullet uses its existing felt wear pass, not the extra channel-carving pass. */if(window.HSPhysicsV20&&feltMk(pen)&&pen.tip==='bullet')return;if(pen&&feltMk(pen)&&!window.HSPhysicsV2)return;/* chisel markers: their dry/worn look is the CHISEL WEAR pass */if(pen.squeeze&&pen.tip==='round'&&!pen.metal&&pen.ink!=='fluid'&&pen.brand!=='REF')return;/* squeezer mops: no fibre-drag lines (they read as white scratches). Low ink and wear are drawn by the worn-nib pass instead */if(pen.smooth)return;/* smooth presets lay one clean full line */if(pen.tip==='bullet'&&!pen.metal&&flowNow(null)>=.98&&pen.tipDry<.15&&pen.life>.3&&((window.HSPhysicsV19&&pen.fray<.08&&pen.mush<.08)||!window.HSPhysicsV2||(stroke.v2Def||0)<.18))return;/* a bullet nib at full flow is saturated end to end: solid, no streaks */const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);if(d<.3)return;const nx=-dy/d,ny=dx/d;
+ const blade=pen.tip==='chisel'?chiselWT(curScale):null,face=blade?chiselContactAngle():null;
+ const ux=blade?Math.cos(face):nx,uy=blade?Math.sin(face):ny;
+ const hw=blade?chiselContactExtent(blade.w,blade.t,blade.rr,nx*ux+ny*uy,-nx*uy+ny*ux):pen.w*MM/2*curScale;
  const rail=(pen.metal||pen.dauber||INK[pen.ink].solid||pen.w<4)?0:clamp((.3-pen.life)/.3*1.1+(pen.valve?(.42-pen.flow)*1.8:0)+(pen.squeeze?clamp((.72-(pen.sat??0))/.45)*1.15:0)+(pen.props&&pen.props.curdle?pen.props.curdle*.75:0)+(pen.tipDry>.4?(pen.tipDry-.4):0));
- (stroke.sq=stroke.sq||[]).push({a,b,nx,ny,hw,sv,rail,drag132:stroke.v132Dry||0});flushStreaks(b,false)}
+ (stroke.sq=stroke.sq||[]).push({a,b,nx:ux,ny:uy,span158:blade?blade.w*.5:hw,hw,sv,rail,drag132:stroke.v132Dry||0});flushStreaks(b,false)}
 function flushStreaks(cur,all){if(!stroke||!stroke.sq)return;const depth=(pen.tip==='chisel'?Math.max(pen.w,pen.th):pen.w)*MM*.6+2,x=stk.x;
  while(stroke.sq.length&&(all||Math.hypot(stroke.sq[0].b.x-cur.x,stroke.sq[0].b.y-cur.y)>depth)){const q=stroke.sq.shift();
   if(q.sv<.15){for(const g of stroke.gaps)g.lx=undefined;continue}
@@ -170,7 +198,7 @@ function flushStreaks(cur,all){if(!stroke||!stroke.sq)return;const depth=(pen.ti
   x.save();x.globalCompositeOperation='destination-out';x.lineCap='round';x.lineJoin='round';x.globalAlpha=1;
   const sl=Math.hypot(q.b.x-q.a.x,q.b.y-q.a.y);
   for(const g of stroke.gaps){if(g.ph===undefined){g.ph=Math.random()*6.283;g.f1=1/(18+Math.random()*30);g.f2=1/(30+Math.random()*50);g.dist=0}g.dist+=sl;
-   const o=clamp(g.o+.22*(1-.85*clamp((stroke.fibK||0)*2))*Math.sin(g.dist*g.f1+g.ph),-1,1)*q.hw*.7,/* fibre streaks hold their place across the nib: straight and parallel, not wandering *//* kept off the very edge so a streak never reads as an outline */ex=q.b.x+q.nx*o,ey=q.b.y+q.ny*o,sx=g.lx===undefined?q.a.x+q.nx*o:g.lx,sy=g.lx===undefined?q.a.y+q.ny*o:g.ly;g.lx=ex;g.ly=ey;
+   const o=clamp(g.o+.22*(1-.85*clamp((stroke.fibK||0)*2))*Math.sin(g.dist*g.f1+g.ph),-1,1)*q.span158*.7,/* fibre streaks hold their place across the nib: straight and parallel, not wandering *//* kept off the very edge so a streak never reads as an outline */ex=q.b.x+q.nx*o,ey=q.b.y+q.ny*o,sx=g.lx===undefined?q.a.x+q.nx*o:g.lx,sy=g.lx===undefined?q.a.y+q.ny*o:g.ly;g.lx=ex;g.ly=ey;
    const vn=window.HSPhysicsV2?v2Nib.get(pen):null, lane=vn?1-vn.a[Math.min(7,Math.max(0,Math.floor((g.o+1)*4)))]:0;const fade=Math.max(0,Math.sin(g.dist*g.f2+g.ph*1.7)*.6+.4),w=g.w*(.25+q.sv*1.3+.62*(q.drag132||0))*g.s*(vn?Math.max(fade*.65,window.HSPhysicsV3?clamp(lane*1.45):lane):fade)*(vn?1+lane*.9:1);if(w<.35)continue;
    x.globalAlpha=clamp(.35+q.sv*.65+fade*.15);x.lineWidth=Math.min(q.hw*.5,w);x.beginPath();x.moveTo(sx,sy);x.lineTo(ex,ey);x.stroke()}
   if(q.rail>.04){const S=stroke;x.globalAlpha=clamp(q.rail*1.1);x.lineWidth=q.hw*2*(.35+.45*q.rail);x.lineCap='round';x.beginPath();x.moveTo(S.rlx===undefined?q.a.x:S.rlx,S.rlx===undefined?q.a.y:S.rly);x.lineTo(q.b.x,q.b.y);x.stroke();S.rlx=q.b.x;S.rly=q.b.y}else stroke.rlx=undefined;
@@ -230,9 +258,9 @@ function seg(a,b,e,dt){const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);if(d<.01)
  if(!demo&&!INK[pen.ink].solid&&!INK[pen.ink].etch)v128Wear(pen,d,pressNow,stroke.s.rough,ivx,ivy,angle);
  const v2Def=v2Supply(d,spd,f);if(window.HSPhysicsV2)stroke.v2Def=Math.max(v2Def,(stroke.v2Def||0)*Math.exp(-d*(spd<.65&&f>.55?.065:.003)));streaks(a,b,(window.HSPhysicsV2?clamp((v2Def-.15)*1.8):0)+fib+gl+sqF*(pen.dauber?clamp(.45-pen.life)*1.4+clamp(.4-f)*1.4+dryT+unmix:ik.fluid?dryT+unmix+low:clamp((.32-f)*2.4)+(pen.metal?0:clamp(leanNow-.25)*.6)+(ik.solid?s2.rough*1.5:0)+dryT+unmix+low)+(1-sqF)*(dryT+unmix))}}
  if(!demo){const s=surfAt(b.x,b.y),use=d*Math.sqrt(R()/6)*(.5+s.absorb*1.4)*(1+s.rough*.5);
-  if(pen.valve){pen.flow=Math.max(0,pen.flow-use*.0004*(pen.vdr||1)*(pen.tip==='bullet'?(pen.id==='otr4001e'?(pen.flow>1.05?.06:.12):.35):1));{/* the valve only tops the tip up slowly while you write: flow runs down and you pump to bring it back. A heavy-duty paint marker (vtg/vdr) has a bigger valve: it holds its flow much better */const tg=(pen.adjust?.4+pen.vs*.13:(pen.vtg||.6))+(pressNow-.35)*.4;if(pen.flow<tg)pen.flow+=(tg-pen.flow)*Math.min(1,d*.003)*lifeF();else if(pen.adjust&&pen.flow>tg)pen.flow=Math.max(tg,pen.flow-d*.002*(pen.tip==='bullet'&&pen.id==='otr4001e'?(pen.flow>1.05?.025:.22):1))}}
+  if(pen.valve){pen.flow=Math.max(0,pen.flow-use*.0004*(freshChisel157(pen)&&pen.flow>=.62?.28:(pen.vdr||1))*(pen.tip==='bullet'?(pen.id==='otr4001e'?(pen.flow>1.05?.06:.12):.35):1));{/* the valve only tops the tip up slowly while you write: flow runs down and you pump to bring it back. A heavy-duty paint marker (vtg/vdr) has a bigger valve: it holds its flow much better */const tg=(pen.adjust?.4+pen.vs*.13:(freshChisel157(pen)&&pen.flow>=.62?.94:(pen.vtg||.6)))+(pressNow-.35)*.4;if(pen.flow<tg)pen.flow+=(tg-pen.flow)*Math.min(1,d*.003)*lifeF();else if(pen.adjust&&pen.flow>tg)pen.flow=Math.max(tg,pen.flow-d*.002*(pen.tip==='bullet'&&pen.id==='otr4001e'?(pen.flow>1.05?.025:.22):1))}}
   const L0=pen.life;pen.life=Math.max(0,pen.life-use/(7500*(pen.cap||10)));if(L0>.15&&pen.life<=.15)toast('Running low — the barrel is nearly empty');if(L0>0&&pen.life===0)toast('Empty. Time for a new pen');
-  if(!pen.metal){const F0=pen.fray;pen.fray=Math.min(1,pen.fray+.7*(d*s.rough*s.rough*Math.min(spd,3)/2000+d*(1+Math.min(spd,3)*.25)*(DYEINK[pen.ink]?6e-6:pen.dauber?2.5e-6:pen.squeeze?3e-6:4e-6)*(1+pressNow*.6))*(feltMk(pen)?.25:1)*v125WearFactor(s.rough,v120Relief(s,b.x,b.y),pressNow,spd)/* a chisel's felt takes many tags to chew up */);if(F0<.3&&pen.fray>=.3)toast('The tip is starting to fray');if(F0<.7&&pen.fray>=.7)toast('Tip badly frayed — lines go ragged')}}
+  if(!pen.metal){const F0=pen.fray;pen.fray=Math.min(1,pen.fray+.7*(stroke.tip137?stroke.tip137.wear:1)*(d*s.rough*s.rough*Math.min(spd,3)/2000+d*(1+Math.min(spd,3)*.25)*(DYEINK[pen.ink]?6e-6:pen.dauber?2.5e-6:pen.squeeze?3e-6:4e-6)*(1+pressNow*.6))*(feltMk(pen)?.25:1)*v125WearFactor(s.rough,v120Relief(s,b.x,b.y),pressNow,spd)/* a chisel's felt takes many tags to chew up */);if(F0<.3&&pen.fray>=.3)toast('The tip is starting to fray');if(F0<.7&&pen.fray>=.7)toast('Tip badly frayed — lines go ragged')}}
  dirty=true}
 const chromes=[],CHQ={glass:1,plastic:.95,wplastic:.95,door:.85,gbox:.9,unit:.85,rbox:.9,tube:.95,shop:1,tmap:.95,alley:.8};
 function makeChrome(s){const pad=4,x0=Math.max(0,Math.floor((stroke.x0-pad)*dpr)),y0=Math.max(0,Math.floor((stroke.y0-pad)*dpr)),x1=Math.min(stk.c.width,Math.ceil((stroke.x1+pad)*dpr)),y1=Math.min(stk.c.height,Math.ceil((stroke.y1+pad)*dpr)),w=x1-x0,h=y1-y0;if(w<2||h<2)return;

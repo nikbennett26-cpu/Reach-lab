@@ -5,7 +5,16 @@ const lifeF=()=>Math.min(1,pen.life/.15);
 /* HOW THE PEN IS HELD: ink is a liquid in the barrel. Point the tip uphill (phone tipped so gravity runs up the wall)
    and it drains back from the nib — the line starves; tip down, it feeds harder. */
 function tiltFeed(){if(!grav.live||gMode!=='auto')return 1;const G=gDir();return clamp(1+G.y*.12+(G.y<0?G.y*.75:0),.25,1.12)}
-function flowNow(e){return flowNow0(e)*tiltFeed()}
+// Pressure leads the bottle's slower elastic response. This changes feed
+// only; pointer positions and the rate they're drawn are unchanged.
+function rollerSqueeze179(fast,slow,sat){
+ const d=fast-slow,mag=Math.max(0,Math.abs(d)-.045);
+ return 1+Math.min(d>=0?.17:.09,mag*(d>=0?.75:.37))*clamp((sat-.12)/.62)
+}
+function flowNow(e){
+ const f=flowNow0(e)*tiltFeed();
+ return stroke&&!demo&&pen.id==='eptroller3'&&pen._rollPulse179!==0&&(lastPT==='pen'||lastPT==='touch')?f*rollerSqueeze179(pressNow,pressSlow,pen.sat??0):f
+}
 function flowNow0(e){
  if(pen.valve)return pen.flow;
  if(pen.squeeze){const sk=stroke&&stroke.sunk&&performance.now()-stroke.sunk<750?.28:1,sat=pen.sat??0,satK=clamp(.14+sat*.86,.14,1),extra=Math.max(0,sat-1)*.9;if(e&&e.pointerType==='pen'&&e.pressure>0)return (clamp(.62+pressSlow*.5)*satK+extra)*lifeF()*sk;/* the smoothed pressure, blended along the line: the raw reading jumps from one Pencil sample to the next and beaded fast lines */return (Math.min(1,.85+(performance.now()-downT)/120)*satK+extra)*lifeF()*sk}
@@ -15,14 +24,14 @@ let leanSet=0,leanSen=0,leanNow=0;
 let curScale=1,tipScale=1,flickStarve=0,pressNow=.35,pressSlow=.35,pBase=0,saidPress=0,saidSolv=0;
 /* Apple Pencil: a normal grip already sits 30-55 deg off upright. Only a deliberate extra lean past that counts as leaning the nib. */
 function readLean(e){let l=-1;if(e.pointerType==='pen'){let tl=-1;if(typeof e.altitudeAngle==='number'&&e.altitudeAngle>0&&e.altitudeAngle<Math.PI/2+.01)tl=90-e.altitudeAngle*180/Math.PI;else if(e.tiltX||e.tiltY){const tx=Math.tan((e.tiltX||0)*Math.PI/180),ty=Math.tan((e.tiltY||0)*Math.PI/180);tl=Math.atan(Math.hypot(tx,ty))*180/Math.PI}if(tl>=0)l=clamp((tl-55)/25)}if(l>=0)leanSen=leanSen*.7+l*.3;leanNow=Math.max(leanSet,leanSen)}
-let lastPT='pen',hs45PressureT=0;function readPress(e){if(!e)return;const prevPT=lastPT;lastPT=e.pointerType||lastPT;readLean(e);const t=Number.isFinite(e.timeStamp)&&e.timeStamp>0?e.timeStamp:performance.now(),fresh=e.type==='pointerdown'||prevPT!==lastPT||!hs45PressureT||t-hs45PressureT>180,dt=Math.max(1,Math.min(50,t-hs45PressureT));hs45PressureT=t;let p=-1;
+let lastPT='pen',hs45PressureT=0;function readPress(e,sampleTime158){if(!e)return;const prevPT=lastPT;lastPT=e.pointerType||lastPT;readLean(e);const t=lastPT==='pen'&&Number.isFinite(sampleTime158)?sampleTime158:Number.isFinite(e.timeStamp)&&e.timeStamp>0?e.timeStamp:performance.now(),fresh=e.type==='pointerdown'||prevPT!==lastPT||!hs45PressureT||t-hs45PressureT>180,dt=Math.max(1,Math.min(50,t-hs45PressureT));hs45PressureT=t;let p=-1;
  if(lastPT==='pen'&&e.pressure>0)p=clamp(Math.pow(e.pressure/.65,.85));
  else if(lastPT==='touch'){const sz=((e.width||0)+(e.height||0))/2;
  if(sz>2){if(!pBase||sz<pBase)pBase=sz;else pBase+=(sz-pBase)*.0008;p=clamp((sz/pBase-1)/.42)*.82+.18}if(e.pressure>0&&e.pressure!==.5&&e.pressure!==1)p=Math.max(p,e.pressure);
  if(p<0)p=.35;/* devices without usable contact-area or force data get a neutral touch, not the previous pen's pressure */
  if(pen&&pen.squeeze&&stroke&&!fresh&&performance.now()-downT>150){const sk=1-clamp(((stroke.v||0)-.15)/.5);p=Math.max(p,.25+.5*sk)} }
  else if(lastPT==='mouse')p=.35;
- if(p>=0){if(stroke&&!stroke.landDone){stroke.pPeak=Math.max(stroke.pPeak||0,p);if(stroke.tDown&&(e.timeStamp||performance.now())-stroke.tDown>=90){const S1=stroke;setTimeout(()=>{if(stroke===S1)landPulse(S1)},0)}}
+ if(p>=0){if(stroke&&!stroke.landDone){stroke.pPeak=Math.max(stroke.pPeak||0,p);if(stroke.tDown&&!stroke.landQueued158&&(e.timeStamp||performance.now())-stroke.tDown>=90){const S1=stroke;S1.landQueued158=true;setTimeout(()=>{if(stroke===S1)landPulse(S1)},0)}}
  if(fresh){pressNow=p;pressSlow=p}else{const a=1-Math.exp(-dt/(lastPT==='pen'?24:32)),b=1-Math.exp(-dt/160);pressNow+=(p-pressNow)*a;pressSlow+=(p-pressSlow)*b;}
  if(!saidPress&&p>.65){saidPress=1;toast('Pressure picked up — press harder for fatter, wetter lines')}}}
 function mixHex(a,b,t){const A=hex(a),B=hex(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('')}
@@ -37,7 +46,7 @@ const _ccK={k:'',v:''};/* UNDERGROUND LIGHT: on the tube map wall the ink is see
    light with a weak red end, so colours shift that way: yellows go a touch lemon-green, reds and oranges lose warmth, everything a
    shade duller. Only the ink is shifted (the photo already carries that light) */
 /* ink colour under each surface's own light: station fluorescents on the tube map; a night alley's sodium lamps and signs - warmer, duller, a bit darker */
-const LITS={tmap:[.935,.985,.965,.1,.985],alley:[1,.9,.74,.22,.88],reddoor:[1,.94,.88,.18,.94],rbox:[1,.95,.9,.16,.95],gbox:[.97,1,.94,.16,.95],unit:[.9,.98,1,.16,.93],shop:[.97,.98,1,.08,.99],tube:[1,.97,.9,.08,1],tile:[1,.995,.98,.04,1],stairs:[.96,.94,.9,.2,.93],sticker:[1,.99,.96,.04,1]};const _litC=new Map();function underLit(c){const LT=cur&&LITS[cur.id];if(typeof c!=='string'||c[0]!=='#'||!LT)return c;const ck=cur.id+c;let v=_litC.get(ck);if(v)return v;try{const [r,g,b]=hex(c),L=.3*r+.59*g+.11*b,ds=LT[3],q=[r*LT[0],g*LT[1],b*LT[2]].map(k=>(k+(L-k)*ds)*LT[4]);v='#'+q.map(k=>Math.max(0,Math.min(255,Math.round(k))).toString(16).padStart(2,'0')).join('')}catch(_){v=c}if(_litC.size>400)_litC.clear();_litC.set(ck,v);return v}
+const LITS={night:[.97,.98,.98,.045,.91],tmap:[.935,.985,.965,.1,.985],alley:[1,.9,.74,.22,.88],reddoor:[1,.94,.88,.18,.94],rbox:[1,.95,.9,.16,.95],gbox:[.97,1,.94,.16,.95],unit:[.9,.98,1,.16,.93],shop:[.97,.98,1,.08,.99],tube:[1,.97,.9,.08,1],tile:[1,.995,.98,.04,1],stairs:[.96,.94,.9,.2,.93],sticker:[1,.99,.96,.04,1]};const _litC=new Map();function underLit(c){const LT=cur&&LITS[cur.id];if(typeof c!=='string'||c[0]!=='#'||!LT)return c;const ck=cur.id+c;let v=_litC.get(ck);if(v)return v;try{const [r,g,b]=hex(c),L=.3*r+.59*g+.11*b,ds=LT[3],q=[r*LT[0],g*LT[1],b*LT[2]].map(k=>(k+(L-k)*ds)*LT[4]);v='#'+q.map(k=>Math.max(0,Math.min(255,Math.round(k))).toString(16).padStart(2,'0')).join('')}catch(_){v=c}if(_litC.size>400)_litC.clear();_litC.set(ck,v);return v}
 const curCol=()=>underLit(_curCol0());const _curCol0=()=>{if(!(pen.dirtAmt>.05))return color;const t=Math.round(pen.dirtAmt*48)/48/* fine steps: picked-up colour fades smoothly into the ink, no bands */,k=color+pen.dirtCol+t;if(_ccK.k!==k){_ccK.k=k;try{_ccK.v=kmMix([{c:color,ts:1-t},{c:pen.dirtCol,ts:t}])}catch(_){_ccK.v=mixHex(color,pen.dirtCol,t)}}return _ccK.v};
 /* CHISEL AS A SWEPT SHAPE: the edge is not a row of separate rectangles - the nib drags its whole flat face along the path, so each step
    fills the convex hull of the nib at its last position and its new one. Edges stay straight and crisp, turns and twists sweep smoothly. */
@@ -46,19 +55,101 @@ const curCol=()=>underLit(_curCol0());const _curCol0=()=>{if(!(pen.dirtAmt>.05))
    Pressing it flat (mush) and fraying wear the shape too. One function so every place that draws the nib agrees. */
 function chWear(){return pen.metal?0:clamp(Math.max(pen.round||0,(pen.mush||0)*.85,(pen.fray||0)*.5))}
 function chiselWT(sc){const fr=pen.metal?0:pen.fray||0,wv=chWear(),w0=pen.w*MM,t0=pen.th*MM,
- w=w0*(1+fr*.15)*(1-.22*wv)*sc*(1-leanNow*.28),t=(t0*(1+fr*.5)+Math.max(0,w0-t0)*.45*wv)*Math.max(.35,sc)*(1-leanNow*.6);return {w,t,rr:Math.min(t,w)/2*Math.max(pen.metal?0:.85,clamp(wv*1.6))}}
-function chiselSweep(x,y){if(!stroke)return;const ctx=tipCtx||stk.x,a=(angle+(stroke.v125Roll||0))*Math.PI/180,{w,t,rr}=chiselWT(curScale),hw=w/2,ht=t/2,c=Math.cos(a),n=Math.sin(a),P=stroke.cs;
- stroke.cs={x,y,hw,ht,rr,c,n};if(!P)return;const dd=Math.hypot(x-P.x,y-P.y);if(dd<.05||dd>Math.max(w,t)*2.2)return;
- const pts=[];for(const Q of [P,stroke.cs]){const r=Math.min(Q.rr||0,Q.hw,Q.ht);for(const[u,v]of[[-1,-1],[1,-1],[1,1],[-1,1]]){if(r<.3){pts.push([Q.x+Q.c*u*Q.hw-Q.n*v*Q.ht,Q.y+Q.n*u*Q.hw+Q.c*v*Q.ht]);continue}const cu=u*(Q.hw-r),cv=v*(Q.ht-r);for(const f of [0,.5,1]){const ang=f*Math.PI/2,du=u*r*Math.cos(ang),dv=v*r*Math.sin(ang),U=cu+du,V=cv+dv;pts.push([Q.x+Q.c*U-Q.n*V,Q.y+Q.n*U+Q.c*V])}}}
+ w=w0*(1+fr*.15)*(1-.22*wv)*sc*(1-leanNow*.28),t=(t0*(1+fr*.5)+Math.max(0,w0-t0)*.45*wv)*Math.max(.35,sc)*(1-leanNow*.6);return {w,t,rr:Math.min(t,w)/2*(pen.metal?0:.28+.72*sm(clamp(wv*1.23)))}}
+// Roll is part of the contact footprint, not just the visible stamp. Keep the
+// sweep, dry fibres, pools and joint probes pointed at the same blade edge.
+function chiselContactAngle(){return (angle+((stroke&&stroke.v125Roll)||0))*Math.PI/180}
+function chiselContactExtent(w,t,rr,u,v){
+ const a=Math.abs(u),b=Math.abs(v);
+ return (w/2-rr)*a+(t/2-rr)*b+rr*Math.hypot(a,b)
+}
+// A felt blade can briefly lift its outside, trailing corner on a turn.
+// State follows deposited distance, so recording/replay uses the same contact
+// without adding recording fields, consulting a clock or taking random samples.
+function chiselAdvanceContact(st,x,y,width,a){
+ let q=st.chisel206;
+ if(!q){st.chisel206={x,y,u:0,v:0,k:0,sx:0,sy:0};return}
+ const dx=x-q.x,dy=y-q.y,d2=dx*dx+dy*dy,step=Math.max(1.25,width*.14);
+ if(d2<step*step)return;
+ const len=Math.sqrt(d2),u=dx/len,v=dy/len,turn=q.u*v-q.v*u;
+ const bend=clamp((.98-q.u*u-q.v*v)/1.25);
+ if(len>width*2.2){q.k=0}
+ else{
+  if(q.k)q.k*=Math.exp(-len/Math.max(5,width*.74));
+  if(Math.abs(turn)>.15&&bend>.075){
+   const c=Math.cos(a),n=Math.sin(a),side=turn<0?-1:1;
+   const sx=(u+q.u)*c+(v+q.v)*n<0?1:-1,sy=side*(q.v*n+q.u*c)<0?1:-1;
+   if(q.k<.035||(q.sx===sx&&q.sy===sy)){
+    q.sx=sx;q.sy=sy;q.k=Math.max(q.k,.21*bend*(.65+.35*Math.min(1,len/Math.max(1,width*.28))));
+   }
+  }
+  if(q.k<.006)q.k=0;
+ }
+ q.x=x;q.y=y;q.u=u;q.v=v
+}
+const CHISEL_CORNERS206=[[-1,-1],[1,-1],[1,1],[-1,1]];
+function chiselLift206(t,r){
+ const q=stroke?.chisel206;
+ return q?.k?Math.min(1.45,t*q.k,Math.max(0,t-2*r)*.44):0
+}
+function chiselLiftPath206(ctx,hw,ht,r,q,lift){
+ for(let i=0;i<4;i++){
+  const [u,v]=CHISEL_CORNERS206[i],x=u*(hw-r),
+    y=v*(ht-r)-(u===q.sx&&v===q.sy?v*lift:0);
+  if(r<.3){if(i)ctx.lineTo(u*hw,y+v*r);else ctx.moveTo(u*hw,y+v*r)}
+  else{const a=Math.PI+i*Math.PI/2;ctx.arc(x,y,r,a,a+Math.PI/2)}
+ }
+ ctx.closePath()
+}
+function chiselSweep(x,y){if(!stroke)return;const ctx=tipCtx||stk.x,a=chiselContactAngle(),{w,t,rr}=chiselWT(curScale),hw=w/2,ht=t/2,c=Math.cos(a),n=Math.sin(a),P=stroke.cs;
+ const q=stroke.chisel206,lift=chiselLift206(t,rr);
+ stroke.cs={x,y,hw,ht,rr,c,n,lift,sx:q?.sx,sy:q?.sy};if(!P)return;const dd=Math.hypot(x-P.x,y-P.y);if(dd<.05||dd>Math.max(w,t)*2.2)return;
+ const pts=[];for(const Q of [P,stroke.cs]){const r=Math.min(Q.rr||0,Q.hw,Q.ht);for(const[u,v]of CHISEL_CORNERS206){const dh=u===Q.sx&&v===Q.sy?(Q.lift||0):0;if(r<.3){const h=v*(Q.ht-dh);pts.push([Q.x+Q.c*u*Q.hw-Q.n*h,Q.y+Q.n*u*Q.hw+Q.c*h]);continue}const cu=u*(Q.hw-r),cv=v*(Q.ht-r-dh);for(const f of [0,.5,1]){const ang=f*Math.PI/2,du=u*r*Math.cos(ang),dv=v*r*Math.sin(ang),U=cu+du,V=cv+dv;pts.push([Q.x+Q.c*U-Q.n*V,Q.y+Q.n*U+Q.c*V])}}}
  pts.sort((p,q)=>p[0]-q[0]||p[1]-q[1]);const cr=(o,p,q)=>(p[0]-o[0])*(q[1]-o[1])-(p[1]-o[1])*(q[0]-o[0]),lo=[],up=[];
  for(const p of pts){while(lo.length>1&&cr(lo[lo.length-2],lo[lo.length-1],p)<=0)lo.pop();lo.push(p)}
  for(let i=pts.length-1;i>=0;i--){const p=pts[i];while(up.length>1&&cr(up[up.length-2],up[up.length-1],p)<=0)up.pop();up.push(p)}
  lo.pop();up.pop();let h=lo.concat(up);if(h.length<3)return;let ar=0;for(let i=0;i<h.length;i++){const p=h[i],q=h[(i+1)%h.length];ar+=p[0]*q[1]-q[0]*p[1]}if(ar<0)h.reverse();/* same winding as the nib rectangle so the union never cancels */
  ctx.moveTo(h[0][0],h[0][1]);for(let i=1;i<h.length;i++)ctx.lineTo(h[i][0],h[i][1]);ctx.closePath()}
-function tipPath(x,c,y){const ctx=tipCtx||stk.x,fr=pen.metal?0:pen.fray,sc=curScale;ctx.beginPath();
- if(pen.tip==='chisel'){const a=(angle+(stroke&&stroke.v125Roll||0))*Math.PI/180,{w,t,rr}=chiselWT(sc);ctx.save();ctx.translate(c,y);ctx.rotate(a);if(rr>.3&&ctx.roundRect)ctx.roundRect(-w/2,-t/2,w,t,rr);else ctx.rect(-w/2,-t/2,w,t);
+// Join consecutive Pencil footprints in the existing fill path. The two
+// support points on each ellipse follow the nib tilt and current width.
+const ipad152=/iPad/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+function join152(ctx,x,y,r,preview){
+ const track=preview||stroke,prev=track.nib152;
+ const a=leanNow>.05&&stroke.v>.05?Math.atan2(stroke.vy,stroke.vx):0;
+ const q=track.nib152={x,y,r,u:Math.cos(a),v:Math.sin(a),k:leanNow>.05?1-leanNow*.45:1};
+ if(!prev)return;
+ const dx=x-prev.x,dy=y-prev.y,L=Math.hypot(dx,dy);
+ if(L<.01||L>Math.max(1.25,pen.w*MM*(preview?.26:.21)))return;
+ const nx=dy/L,ny=-dx/L;
+ for(const p of [prev,q]){
+  const along=nx*p.u+ny*p.v,across=(ny*p.u-nx*p.v)*p.k;
+  const h=p.r/Math.hypot(along,across);
+  p.ex=h*(along*p.u-across*p.k*p.v);p.ey=h*(along*p.v+across*p.k*p.u)
+ }
+ ctx.moveTo(prev.x+prev.ex,prev.y+prev.ey);ctx.lineTo(x+q.ex,y+q.ey);
+ ctx.lineTo(x-q.ex,y-q.ey);ctx.lineTo(prev.x-prev.ex,prev.y-prev.ey);ctx.closePath()
+}
+// Contact deformation follows distance along the stroke. No changes to deposited volume.
+function flex171(st,x,y,r){
+ let a=st.flex171;
+ if(!a){st.flex171={x,y,k:0};return 0}
+ const dx=x-a.x,dy=y-a.y,len=Math.hypot(dx,dy);
+ if(len<Math.max(.5,r*.22))return a.k;
+ const ux=dx/len,uy=dy/len,t=1-Math.exp(-len/Math.max(2,r*.92));
+ const turn=a.ux==null?0:Math.sqrt(clamp((1-ux*a.ux-uy*a.uy)*.5));
+ const goal=Math.min(.115,Math.max(0,turn-.06)*.24)*(.62+.38*clamp(pressNow||0));
+ a.k+=(goal-a.k)*(goal>a.k?Math.min(1,t*3):t*.82);
+ a.x=x;a.y=y;a.angle=Math.atan2(dy,dx);
+ const ang=a.ux==null?a.angle:Math.atan2(a.uy*(1-t)+uy*t,a.ux*(1-t)+ux*t);
+ a.ux=Math.cos(ang);a.uy=Math.sin(ang);
+ return a.k
+}
+function tipPath(x,c,y,join,flex=0){const ctx=tipCtx||stk.x,fr=pen.metal?0:pen.fray,sc=curScale;ctx.beginPath();
+ if(pen.tip==='chisel'){const a=chiselContactAngle(),{w,t,rr}=chiselWT(sc);ctx.save();ctx.translate(c,y);ctx.rotate(a);const lift=chiselLift206(t,rr);if(lift>0)chiselLiftPath206(ctx,w/2,t/2,rr,stroke.chisel206,lift);else if(rr>.3&&ctx.roundRect)ctx.roundRect(-w/2,-t/2,w,t,rr);else ctx.rect(-w/2,-t/2,w,t);
   if(fr>.4&&Math.random()<(fr-.4)*.35){/* a loose fibre on a wrecked nib: the odd fleck right at the edge, not a spray */const u=(Math.random()-.5)*w,v=(Math.random()<.5?-1:1)*(t/2+Math.random()*fr*1.6),rr=.4+fr*.6;ctx.moveTo(u+rr,v);ctx.arc(u,v,rr,0,TAU)}ctx.restore()}
- else{const r=pen.w*MM/2*(1+fr*.3)*sc*(pen.metal?1:1-leanNow*.32)*(fr>.15&&!pen.metal?1+(Math.random()-.5)*fr*.1:1)/* a worn felt tip doesn't hold a clean edge: each touch is a little wider or narrower, so the edge goes ragged */;if(leanNow>.05&&!pen.metal&&ctx.ellipse){const la=stroke&&stroke.v>.05?Math.atan2(stroke.vy,stroke.vx):0;ctx.ellipse(c,y,r,r*(1-leanNow*.45),la,0,TAU)}else ctx.arc(c,y,r,0,TAU);for(let k=0;k<2;k++)if(fr>.3&&!pen.metal&&ctx.ellipse&&Math.random()<(fr-.3)*.7){/* loose fibres: fine strands pulled out at the edge and dragged along the way the pen moves */const mv=stroke&&stroke.v>.03?Math.atan2(stroke.vy,stroke.vx):0,side=Math.random()<.5?1:-1,a=mv+side*Math.PI/2+(Math.random()-.5)*.5,d=r*(.92+Math.random()*.18),L=1+fr*6*Math.random(),cx=c+Math.cos(a)*d-Math.cos(mv)*L*.6,cy=y+Math.sin(a)*d-Math.sin(mv)*L*.6;ctx.moveTo(cx+L,cy);ctx.ellipse(cx,cy,L,Math.max(.22,.3*fr),mv+(Math.random()-.5)*.45,0,TAU)}}}
+ else{const r=pen.w*MM/2*(1+fr*.3)*sc*(pen.metal?1:1-leanNow*.32)*(fr>.15&&!pen.metal?1+(Math.random()-.5)*fr*.1:1)/* a worn felt tip doesn't hold a clean edge: each touch is a little wider or narrower, so the edge goes ragged */;if(flex>.0005&&ctx.ellipse){
+ ctx.ellipse(c,y,r*(1-.38*flex),r*(1+flex)*(leanNow>.05?1-leanNow*.45:1),stroke.flex171.angle,0,TAU)
+ }else if(leanNow>.05&&!pen.metal&&ctx.ellipse){const la=stroke&&stroke.v>.05?Math.atan2(stroke.vy,stroke.vx):0;ctx.ellipse(c,y,r,r*(1-leanNow*.45),la,0,TAU)}else ctx.arc(c,y,r,0,TAU);if(join)join152(ctx,c,y,r,tipCtx?join:null);for(let k=0;k<2;k++)if(fr>.3&&!pen.metal&&ctx.ellipse&&Math.random()<(fr-.3)*.7){/* loose fibres: fine strands pulled out at the edge and dragged along the way the pen moves */const mv=stroke&&stroke.v>.03?Math.atan2(stroke.vy,stroke.vx):0,side=Math.random()<.5?1:-1,a=mv+side*Math.PI/2+(Math.random()-.5)*.5,d=r*(.92+Math.random()*.18),L=1+fr*6*Math.random(),cx=c+Math.cos(a)*d-Math.cos(mv)*L*.6,cy=y+Math.sin(a)*d-Math.sin(mv)*L*.6;ctx.moveTo(cx+L,cy);ctx.ellipse(cx,cy,L,Math.max(.22,.3*fr),mv+(Math.random()-.5)*.45,0,TAU)}}}
 function bleedAt(x,y,r,al,gx,gy=1){const ctx=stk.x,g=ctx.createRadialGradient(0,0,0,0,0,r),rgb=hex(color).join(',');
  g.addColorStop(0,`rgba(${rgb},${al})`);g.addColorStop(.6,`rgba(${rgb},${al*.6})`);g.addColorStop(1,`rgba(${rgb},0)`);
  ctx.save();ctx.translate(x,y);ctx.scale(gx,gy);ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,r,0,TAU);ctx.fill();ctx.restore()}
@@ -72,7 +163,7 @@ function puddlePath(X,x,y,r,sag,seed,irr,crown){const N=36,G=gDir(),gm=Math.hypo
 const SIT_BLOT_S=30;
 function blob(x,y,r,s){g3Mark(x,y,x,y,Math.max(r,R())*1.8+8);if(stroke)poolNote(x,y,Math.max(r,R())*1.25);const ctx=stk.x;ctx.fillStyle=inkPat(s,curCol(),0);ctx.beginPath();
  /* a chisel pools along its own edge: a slanted, spread-out dab of the nib's shape, not a circle */
- if(pen.tip==='chisel'){const k=Math.max(.6,r/Math.max(.1,R())),a=angle*Math.PI/180,w=pen.w*MM*(1+(k-1)*.35),t=pen.th*MM*(1+Math.max(0,k-.6)*1.6);
+ if(pen.tip==='chisel'){const k=Math.max(.6,r/Math.max(.1,R())),a=chiselContactAngle(),q=chiselWT(1),w=q.w*(1+(k-1)*.35),t=q.t*(1+Math.max(0,k-.6)*1.6);
   ctx.save();ctx.translate(x,y);ctx.rotate(a);for(let i=0;i<4;i++){const ox=(Math.random()-.5)*w*.08,oy=(Math.random()-.5)*t*.25,ww=w*(.9+Math.random()*.1),tt=t*(.85+Math.random()*.15);if(ctx.roundRect)ctx.roundRect(ox-ww/2,oy-tt/2,ww,tt,tt*.45);else ctx.rect(ox-ww/2,oy-tt/2,ww,tt)}
   ctx.restore();ctx.fill();return}
  const n=14,ph=Math.random()*TAU;for(let i=0;i<n;i++){const a=i/n*TAU,rr=r*(.95+.05*Math.sin(a*3+ph)+.03*Math.random()),px=x+Math.cos(a)*rr,py=y+Math.sin(a)*rr;i?ctx.lineTo(px,py):ctx.moveTo(px,py)}ctx.closePath();ctx.fill()}

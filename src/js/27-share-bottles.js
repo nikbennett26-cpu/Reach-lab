@@ -12,12 +12,45 @@ async function shareImg(url,name){try{const blob=await (await fetch(url)).blob()
 async function shareWall(){const cap=`${cur.name} · ${fmtT(new Date().toISOString())}`;const u=await captioned([bookSnap(true)],cap);if(u)shareImg(u,'handstyle-studio-wall.jpg')}
 
 
+/* buff auto-dry: lift the buff and the wall dries off with the drying animation */
+var buffDryT=0;
+function buffAutoDry(){clearTimeout(buffDryT);buffDryT=setTimeout(function chk(){if(down||tool!=='buff'){if(tool==='buff'){buffDryT=setTimeout(chk,500)}return}dryNow()},700)}
 /* fast-forward every drying process on the wall */
-let fastDry=false,dryLit=false,dryHold=0;
+let fastDry=false,dryLit=false,dryHold=0,dryDeadline208=0;
+const FAST_DRY_MS208=2650;
+// The deadline bounds the look of the cure, not the physical motion.
+function fastDryRunWork209(){
+ if(drips.length||falls.length||spills.length||ledFeed.length||wetQ.length)return true;
+ return pendingShelfRun209()||pendingLipRun209()||pendingFilmRun209()
+}
+function finishFastDry209(now){
+ const settled=now+120000;
+ lookFlush();
+ while(liftQ.length)runLiftJob();
+ // These are decoration and re-wetting history, not unfinished run queues.
+ blooms.length=bleedQ.length=stopRuns.length=mist.length=0;
+ if(fh)fh.fill(0);if(fw)fw.fill(0);if(fcd)fcd.fill(0);flowOn=false;
+ if(water)water.fill(0);waterOn=false;v125WaterDebt=0;
+ clearWet();wgOn=false;wgOn2=false;
+ if(GLW){const x=GLW.getContext('2d');x.save();x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,GLW.width,GLW.height);x.restore()}
+ if(WID){WID.x.clearRect(0,0,WID.c.width,WID.c.height);WID.t=0}
+ runSpreads(settled);runShifts(settled);if(etS){etS.e=etS.T;etS.tk=settled}runEtches(settled);
+ for(const p of chromes)finChrome(p);chromes.length=0;
+ ghostFire(true);flushBleed(true,true);
+ while(pickQ.length)layPick();flushBleed(true,true);
+ if(CP.t){CP.t=now-120000;cillDirty=true}
+ for(const p of SPOOL)if(p?.t){p.t=now-120000;stDirty=true}
+ if(LPL.ev){LPL.ev.fill(1);LPL.live=0;LPL.dirty=true}
+ if(LIP?.ev)LIP.ev.fill(1);
+ gRet=pad?.dampT?2.6:gRet;smWet=0;smB=null;
+ fastDry=false;dryDeadline208=0;dryHold=0;dryLit=false;
+ if(wetSet.delete(cur.id)){bands[0].s=V(cur);renderSurfs();renderReact();save()}
+ lForce=slForce=g3Dirty=dirty=true;prepSnap();toast('Ink set — fully dry');
+}
 function dryNow(){
- const wasWet=wetSet.has(cur.id);if(wasWet){wetSet.delete(cur.id);bands[0].s=V(cur);renderSurfs();renderReact();save()}
- fastDry=true;dirty=true;dryHold=performance.now()+1500;if(window.HSPhysicsV7&&!window.HSPhysicsV9){for(let i=drips.length-1;i>=0;i--){const d=drips[i];if(!d._run&&!d.em&&!d.soft&&!d.wash&&!d.et&&!d.led){drips.splice(i,1);continue}d.srcCell=-1;if(!d.soft&&!d.wash&&!d.et&&!d.led&&d.rh)d.ev=Math.max(d.ev||0,.55)}}/* the buff's wet solvent on the wall dries off too */try{if(!window.HSPhysicsV9){if(fw)for(let i=0;i<fw.length;i++)if(fw[i]>0)fw[i]*=.2;if(wg)for(let i=0;i<wg.length;i++)wg[i]*=.2}}catch(_){}try{/* everything on the wall is now drying: nothing counts as wet ink any more, so the next lines dry with their own rings */if(!window.HSPhysicsV9){window.__dyeUpT=0;if(typeof WID!=='undefined'&&WID){WID.x.clearRect(0,0,WID.c.width,WID.c.height);WID.t=0}}}catch(_){}
- toast(wasWet?'Wall drying off — speeding up ink cure…':'Fast-drying…');
+ const now=performance.now();if(!fastDry||!dryDeadline208)dryDeadline208=now+FAST_DRY_MS208;
+ fastDry=true;dirty=true;dryHold=now+1500;
+ toast('Fast-drying…');
 }
 
 function fmtT(t){const d=new Date(t);return d.toLocaleDateString(undefined,{day:'numeric',month:'short'})+' '+d.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'})}
@@ -27,5 +60,5 @@ const BOTTLES=[];
 /* brews saved before the buff took the brew's own colour: give them that colour too (after the colourant tables exist) */setTimeout(()=>{try{for(const b of BOTTLES)if(b&&b.recipe&&b.props&&b.props.buff)b.props.buff.tint=mixColor(recipeM(b.recipe))}catch(_){}},0);
 /* an empty squeezer stops calling itself empty once it has ink in it */
 function penNm(p){const n=p.name||'';return p.empty&&p.fill&&(p.life??1)>0?n.replace(/^Empty\s+/i,'').replace(/^./,c=>c.toUpperCase()):n}
-function fillPen(p,b,quiet){if(!p||!b||!INK[b.ink]||!Array.isArray(b.colors)||!b.colors.length)return;if(!quiet)setTimeout(()=>{try{goMarker()}catch(_){}},0);if(p&&p.kinds&&b&&b.kind&&!p.kinds.includes(b.kind)){/* this pen only takes paint: swap in the same colour of paint */try{ensureStd()}catch(_){}const c=(String(b.id).match(/-([a-z]+)$/)||[])[1],r=BOTTLES.find(q=>q.id==="std-paint-"+c)||BOTTLES.find(q=>q.id==="std-paint-white");if(r)b=r}p.humect=b.humect||0;p.gloss=b.gloss||0;p.ruff=b.ruff||0;p.shift=b.shift||0;p.props=b.props?Object.assign({},b.props):null;if(p.squeeze)p.sat=0;if(b.juice&&p.valve)p.flow=Math.min(1.5,.9+b.juice*.6);p.fill=b.id;p.ink=b.ink;p.dryCol=b.dryCol||null;p.colors=b.colors.slice();p.inkLabel=b.label;p.shake=b.shake||p.ball?1:0;p.mix=p.shake?.12:1;/* the empty bullet has its own mixing ball: a fresh fill needs shaking */if(!quiet){p.life=1;p.flow=.35}if(p===pen&&!quiet){color=p.colors[0];renderRack();renderColors();renderReact();renderTop();save()}}
+function fillPen(p,b,quiet){if(!p||!b||!INK[b.ink]||!Array.isArray(b.colors)||!b.colors.length)return;if(!quiet)setTimeout(()=>{try{goMarker()}catch(_){}},0);if(p&&p.kinds&&b&&b.kind&&!p.kinds.includes(b.kind)){/* this pen only takes paint: swap in the same colour of paint */try{ensureStd()}catch(_){}const c=(String(b.id).match(/-([a-z]+)$/)||[])[1],r=BOTTLES.find(q=>q.id==="std-paint-"+c)||BOTTLES.find(q=>q.id==="std-paint-white");if(r)b=r}p.humect=b.humect||0;p.gloss=b.gloss||0;p.ruff=b.ruff||0;p.shift=b.shift||0;p.props=b.props?Object.assign({},b.props):null;if(p.squeeze)p.sat=0;if(b.juice&&p.valve)p.flow=Math.min(1.5,.9+b.juice*.6);p.fill=b.id;p.ink=b.ink;p.dryCol=b.dryCol||null;p.colors=b.colors.slice();p.inkLabel=b.label;p.shake=b.shake||p.ball?1:0;p.mix=p.shake?.12:1;/* the empty bullet has its own mixing ball: a fresh fill needs shaking */if(!quiet){p.life=1;p.flow=.35}if(freshChisel157(p))primeChisel157(p);if(p===pen&&!quiet){color=p.colors[0];renderRack();renderColors();renderReact();renderTop();save()}}
 function showRefills(msg){renderFill();openSheet('penSheet');const fb=$('#fillBox');if(!fb||fb.hidden)return;requestAnimationFrame(()=>{fb.scrollIntoView({block:'start',behavior:'smooth'});fb.classList.remove('pulse');void fb.offsetWidth;fb.classList.add('pulse')});if(msg)toast(msg)}

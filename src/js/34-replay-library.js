@@ -9,11 +9,11 @@ $('#playBtn').addEventListener('click',startPlayback);
 $('#playRecShareBtn').addEventListener('click',()=>{
  const seq=recList();
  if(!seq.length){toast('Draw a tag first, then record your replay video');return}
- runPlaybackSeq(seq.slice(),null);
- setTimeout(()=>startPlayVideo(),80);
+ runPlaybackSeq(seq.slice(),null,true);
 });
 $('#playStop').addEventListener('click',()=>stopPlayback(true));
-$('#playVidBtn').addEventListener('click',startPlayVideo);
+$('#playVidBtn').addEventListener('click',()=>{if(seq143&&!playRecMR)runPlaybackSeq(seq143.seq,seq143.extraBrews,true)});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&playOn)stopPlayback(false)});
 updatePlaySpdBtn();
 
 requestAnimationFrame(frame);
@@ -24,44 +24,58 @@ const RLDB={db:null,open(){if(this.db)return Promise.resolve(this.db);return new
  async put(v){const d=await this.open();return new Promise((ok,no)=>{const t=d.transaction('wall','readwrite');t.objectStore('wall').put(v,'cur');t.oncomplete=()=>ok();t.onerror=()=>no(t.error)})},
  async get(){const d=await this.open();return new Promise((ok,no)=>{const q=d.transaction('wall').objectStore('wall').get('cur');q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)})},
  async del(){const d=await this.open();return new Promise(ok=>{const t=d.transaction('wall','readwrite');t.objectStore('wall').delete('cur');t.oncomplete=()=>ok();t.onerror=()=>ok()})}};
-const RL_LAYERS=()=>({baked,idm,ghost,ghostC,smearC});
-let rlSaveT=0,rlSaveBusy=false,rlSaveAgain=false,rlRestored=false,rlWiped=false;
+const RL_LAYERS=()=>({baked,idm,ghost,ghostC,smearC,...(overOn?{overL}:{})});
+let rlSaveT=0,rlSaveBusy=false,rlSaveAgain=false,rlRestored=false,rlWiped=false,rlWallRev=0;
 const rlBlob=c=>new Promise(r=>{try{c.toBlob(b=>r(b),'image/png')}catch(_){r(null)}});
+function rlWallToken(){return {rev:rlWallRev,surf:cur?.id,W,H,dpr}}
+function rlIsSameWall(t){return t.rev===rlWallRev&&t.surf===cur?.id&&t.W===W&&t.H===H&&t.dpr===dpr&&!rlWiped&&!playOn&&!playTail&&!down}
 async function rlSaveNow(force){
- if(!rlRestored||!W||!H||!cur||rlWiped||/^localphoto/.test(cur.id))return;
- if(!force&&(down||playOn||drips.length)){rlAutoSave();return}/* reading back the wall stalls drawing: wait until it's still */
+ if(!rlRestored||!W||!H||!cur||rlWiped||/^localphoto/.test(cur.id)||playOn||playTail)return;
+ if(down||!force&&drips.length){rlAutoSave();return}/* don't capture a partly committed stroke */
  if(rlSaveBusy){rlSaveAgain=true;return}
  rlSaveBusy=true;
+ const t=rlWallToken();
  try{
-  if(!inkG.some(v=>v)){await RLDB.del();return}
-  const L=RL_LAYERS(),layers={};
-  for(const k in L){const c=L[k].c;if(c&&c.width&&c.height)layers[k]=await rlBlob(c)}
+  if(!inkG.some(v=>v)&&!overOn){if(rlIsSameWall(t))await RLDB.del();return}
+  const L=RL_LAYERS(),layers={},pigment=inkG.slice(),colours=colG.slice(),wash=washG.slice();
+  for(const k in L){
+   const c=L[k].c;if(c&&c.width&&c.height)layers[k]=await rlBlob(c);
+   if(!rlIsSameWall(t))return;
+  }
   if(!layers.baked)return;
-  if(rlWiped)return;
-  await RLDB.put({v:1,surf:cur.id,W,H,dpr,t:Date.now(),layers,inkG:inkG.slice(),colG:colG.slice(),washG:washG.slice()});
-  if(rlWiped)await RLDB.del();/* left or wiped while this save was running */
+  await RLDB.put({v:1,surf:t.surf,W:t.W,H:t.H,dpr:t.dpr,t:Date.now(),layers,inkG:pigment,colG:colours,washG:wash});
+  if(rlWiped)await RLDB.del();/* left or wiped while the transaction was running */
  }catch(e){try{console.warn('autosave',e)}catch(_){}}
  finally{rlSaveBusy=false;if(rlSaveAgain){rlSaveAgain=false;rlAutoSave()}}
 }
-function rlAutoSave(){clearTimeout(rlSaveT);rlSaveT=setTimeout(rlSaveNow,1200)}
+function rlAutoSave(){rlWallRev++;clearTimeout(rlSaveT);rlSaveT=setTimeout(rlSaveNow,1200)}
 async function rlRestore(){
+ const t=rlWallToken(),decoded=[];
  try{
   const st=await RLDB.get();
-  if(!st||st.v!==1||rlWiped)return;
+  if(!st||st.v!==1||!rlIsSameWall(t))return;
   if(!(Date.now()-st.t<6*36e5)){RLDB.del().catch(()=>{});return}/* stale: an old wall never comes back */
-  if(st.surf!==cur.id||st.W!==W||st.H!==H||Math.abs(st.dpr-dpr)>1e-6||st.inkG.length!==inkG.length)return;
-  const L=RL_LAYERS();smearOn=true;
-  for(const k in st.layers){const o=L[k],b=st.layers[k];if(!o||!b||!o.c.width)continue;
-   const im=await createImageBitmap(b,{premultiplyAlpha:'none'});
-   if(im.width!==o.c.width||im.height!==o.c.height){if(im.close)im.close();continue}
-   const x=o.x;x.save();x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='copy';x.globalAlpha=1;x.drawImage(im,0,0);x.restore();if(im.close)im.close()}
+  if(st.surf!==t.surf||st.W!==t.W||st.H!==t.H||Math.abs(st.dpr-t.dpr)>1e-6||st.inkG.length!==inkG.length)return;
+  const L=RL_LAYERS();
+  // Decode first. Never paint half an old wall over a new stroke or surface.
+  for(const k in st.layers){
+   const o=k==='overL'?overL:L[k],b=st.layers[k];if(!o||!b||k!=='overL'&&!o.c.width)continue;
+   const im=await createImageBitmap(b,{premultiplyAlpha:'none'});decoded.push([o,im]);
+   if(!rlIsSameWall(t))return;
+  }
+  smearOn=true;
+  for(const [o,im] of decoded){
+   if(o===overL){putOverPaint180(im);continue}
+   if(im.width!==o.c.width||im.height!==o.c.height)continue;
+   const x=o.x;x.save();x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='copy';x.globalAlpha=1;x.drawImage(im,0,0);x.restore()
+  }
   inkG.set(st.inkG);for(let i=0;i<colG.length;i++)colG[i]=st.colG[i];if(st.washG&&st.washG.length===washG.length)washG.set(st.washG);
   g3Dirty=true;lForce=true;slForce=true;dirty=true;try{compose()}catch(_){}
  }catch(e){try{console.warn('restore',e)}catch(_){}}
- finally{rlRestored=true}
+ finally{for(const [,im] of decoded)if(im.close)im.close();rlRestored=true}
 }
 $('#wipeT').addEventListener('click',()=>{rlWiped=true;clearTimeout(rlSaveT);RLDB.del().catch(()=>{})});
-document.addEventListener('pointerdown',()=>{rlWiped=false},{capture:true,passive:true});
+document.addEventListener('pointerdown',()=>{rlWallRev++;rlWiped=false},{capture:true,passive:true});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){clearTimeout(rlSaveT);rlSaveNow(true)}});
 addEventListener('pagehide',()=>{clearTimeout(rlSaveT);rlSaveNow(true)});
 /* restore once the first (debounced) layout has settled */

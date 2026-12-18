@@ -4,8 +4,9 @@
 <script>window.HSPhysicsV2=true;window.HSPhysicsV3=true;window.HSPhysicsV4=true;window.HSPhysicsV5=true;window.HSPhysicsV6=true;window.HSPhysicsV7=true;window.HSPhysicsV8=true;window.HSPhysicsV9=true;window.HSPhysicsV10=true;window.HSPhysicsV11=true;window.HSPhysicsV18=true;window.HSPhysicsV19=true;window.HSPhysicsV20=true;window.HSPhysicsV21=true;window.HSPhysicsV22=true;window.HSPhysicsV23=true;window.HSPhysicsV24=true;window.HSPhysicsV25=true;window.HSPhysicsV26=true;window.HSPhysicsV27=true;window.HSPhysicsV28=true;</script>
 <meta charset="utf-8">
 <style>html{background:#1b1b1b}</style>
-<script>/* iPad has its own page, ipad.html: this same engine with the iPad's own walls and touch handling (built by tools/build-ipad.mjs).
-   Add ?new=1 to the address to open this (phone) version on an iPad anyway. */(function(){try{var ua=navigator.userAgent||'',ipad=/iPad/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);if(ipad&&!/[?&]new=1/.test(location.search)&&!/ipad\.html$/.test(location.pathname)&&/^https?:|^file:/.test(location.protocol))location.replace('ipad.html'+location.search+location.hash)}catch(e){}})()</script>
+<script>/* The standalone build includes the iPad toolbar. */
+if(/iPad/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1))document.documentElement.setAttribute('data-ipad','')
+</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Handstyle Studio"><link rel="apple-touch-icon" href="@@DATAURI:image/png:apple-touch-icon.png@@"><link rel="icon" type="image/png" href="@@DATAURI:image/png:favicon.png@@"><title>Handstyle Studio</title>
 <style>

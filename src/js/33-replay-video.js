@@ -1,50 +1,77 @@
 /* ---------- PLAYBACK RECORDING, TILT REPLAY, SAVED LIBRARY & VIDEO EXPORT ---------- */
 const recLogs={};
-let playTail=false,recCur=null,recLastT=0,playOn=false,playRaf=0,playSaved=null,playRecMR=null,playRecChunks=[];
+let playTail=false,recCur=null,recLastT=0,playOn=false,playRaf=0,playSaved=null,playRecMR=null;
 const playSpd=1;
+function replayGravity143(q){
+ if(q.length<8)return null;
+ const m=q[7];
+ return {x:q[5],y:q[6],m,flat:q.length>=13?(q[12]?1:0):m<.18?1:0};
+}
+function replayStrokeEnd143(s){
+ const last=s.pts[s.pts.length-1][2];
+ return Number.isFinite(s.end143)?Math.max(last,s.end143):last;
+}
+function replaySample143(p,dt,G){
+ return [p.x/W,p.y/H,dt,pressNow,leanNow,G.x,G.y,G.m,pressSlow,_rngS,pen.sat??0,stroke?.pPeak??pressNow,G.flat?1:0];
+}
 function recKey(){return typeof bkey==='function'?bkey():(cur&&cur.id||'wall')}
 function recList(){const k=recKey();if(!recLogs[k])recLogs[k]=[];return recLogs[k]}
 function recClear(){recLogs[recKey()]=[];recCur=null;recLastT=0}
+function finishNib143(){if(stroke&&!demo)feedEnd();if(stroke&&last&&!demo&&INK[pen.ink].fluid){tapPrime();const tp=R()*6+16,tap=stroke.x1-stroke.x0<tp&&stroke.y1-stroke.y0<tp;/* the stamp box already includes its own pad, so a tap is a box barely bigger than that */tipScale=tap?1.45:1.15-.15*clamp((stroke.v||0)/1.5);stamp(last.x,last.y,tap?0:Math.max(0,stroke.v||0),null);tipScale=1}
+ else if(stroke&&last&&!demo){tapPrime();if(performance.now()-lastMove>450&&!pen.metal&&!INK[pen.ink].solid&&flowNow(null)>.45){tipScale=1.05;stamp(last.x,last.y,0,null);tipScale=1}flick()}}
 function recStart(p){
  if(playOn||demo||(tool!=='draw'&&tool!=='buff')||!W||!H)return;
  const now=performance.now(),G=gDir();
  const gap=recLastT?Math.min(750,Math.max(60,now-recLastT)):0,gapReal=recLastT?Math.min(600000,Math.max(0,now-recLastT)):0,seed=rngFresh();rngSeed(seed);
  recCur={
-  seed,gapReal,wet:wetSet.has(cur.id),bm:typeof buffMode!=='undefined'?buffMode:null,rc:typeof rollCol!=='undefined'?rollCol:null,
+  wetBlend208:tool==='draw'?1:0,wetBlendSites208:[],seed,gapReal,material206:tool==='draw'&&(cur.id==='shop'||cur.id==='reddoor')?1:0,cloudDye201:tool==='draw'&&alcoholDye197(pen.ink,pen.props)?1:0,featherDye199:tool==='draw'&&alcoholDye197(pen.ink,pen.props)?1:0,streakAccent199:tool==='draw'&&streakFoam191()?1:0,strongStreak198:tool==='draw'&&streakFoam191()?1:0,dyePool197:tool==='draw'&&alcoholDye197(pen.ink,pen.props)?1:0,glassGlide196:tool==='draw'&&streakFoam191()?1:0,compactStreak195:tool==='draw'&&streakFoam191()&&compactStreak195()?1:0,wetOrder194:tool==='draw'&&wetOrderInk194(INK[pen.ink])?1:0,panelStreak193:tool==='draw'&&streakFoam191()?1:0,alcoholGlass192:tool==='draw'&&alcoholGlassActive192(surfAt(p.x,p.y),INK[pen.ink],curCol())?1:0,silverDense192:tool==='draw'&&silverDense192(surfAt(p.x,p.y),INK[pen.ink])?1:0,nibStreak191:tool==='draw'&&streakFoam191()?1:0,silverGlass190:tool==='draw'&&silverGlassPen190(surfAt(p.x,p.y),INK[pen.ink])?1:0,chromeDrag189:tool==='draw'&&chromeDragEnabled189(INK[pen.ink])?1:0,wetSites187:[],wetCover187:tool==='draw'&&roundWetCover187(INK[pen.ink])?1:0,roll179:tool==='draw'&&pen.id==='eptroller3'?1:0,cross186:tool==='draw'&&pen.id==='eptroller3'?1:0,wear158:[pen.drain||0,pen._wn||0,pen._wt||0],supply143:v2Nib.has(pen)?Array.from(v2Nib.get(pen).a):null,pt143:lastPT,clock143:p.t,nib143:[pen.fray,pen.round,pen.mush,pen.tipDry,pen.v128Bias,pen.sw].map(v=>Number.isFinite(v)?v:null),wet:wetSet.has(cur.id),bm:typeof buffMode!=='undefined'?buffMode:null,rc:typeof rollCol!=='undefined'?rollCol:null,
   tool,penId:pen.id,fill:pen.fill||null,col:color,angle,leanSet,
+  chiselCorner206:tool==='draw'&&pen.tip==='chisel'&&!pen.metal?1:0,
   sat:pen.sat??0,flow:pen.flow??1,mix:pen.mix??1,vs:pen.vs??3,life:pen.life??1,
   gap,t0:now,
-  pts:[[+(p.x/W).toFixed(4),+(p.y/H).toFixed(4),0,+(pressNow||.35).toFixed(3),+(leanNow||0).toFixed(3),+G.x.toFixed(3),+G.y.toFixed(3),+G.m.toFixed(2)]]
+  pts:[replaySample143(p,0,G)]
  };
 }
 function recPt(p){
  if(!recCur||playOn||!W||!H)return;
- const dt=Math.max(0,Math.round(performance.now()-recCur.t0));
- const nx=+(p.x/W).toFixed(4),ny=+(p.y/H).toFixed(4);
- const prev=recCur.pts[recCur.pts.length-1];
- if(prev&&Math.hypot((nx-prev[0])*W,(ny-prev[1])*H)<1.2&&dt-prev[2]<18)return;
+ const prev=recCur.pts[recCur.pts.length-1],raw=p.t-recCur.clock143;
+ const dt=Math.max(prev[2],Number.isFinite(raw)?raw:performance.now()-recCur.t0);
  const G=gDir();
- recCur.pts.push([nx,ny,dt,+(pressNow||.35).toFixed(3),+(leanNow||0).toFixed(3),+G.x.toFixed(3),+G.y.toFixed(3),+G.m.toFixed(2)]);
+ recCur.pts.push(replaySample143(p,dt,G));
 }
 function recEnd(){
  if(!recCur||playOn)return;
  recLastT=performance.now();
+ delete recCur.clock143;
+ recCur.end143=Math.max(recCur.pts.at(-1)[2],recLastT-recCur.t0);
  const list=recList();
  list.push(recCur);
- if(list.length>180)list.shift();
+ // Keep complete strokes up to the same limits used by the tag reader.
+ let points=0,first=list.length;
+ while(first>0&&list.length-first<3000){
+  const size=list[first-1].pts.length;
+  if(points+size>200000)break;
+  points+=size;first--
+ }
+ if(first){
+  list.splice(0,first);
+  if(!list.warn144||performance.now()-list.warn144>15000){
+   list.warn144=performance.now();toast('Replay limit reached. Oldest strokes dropped from replay only.')
+  }
+ }
  recCur=null;
 }
 function updatePlaySpdBtn(){const l=$('#playLbl');if(l)l.textContent='Replaying'}
 function snapshotPlayState(){
  return {
   wet:wetSet.has(cur.id),bm:typeof buffMode!=='undefined'?buffMode:null,rc:typeof rollCol!=='undefined'?rollCol:null,
-  tool,pen,color,angle,leanSet,
+  tool,pen,color,angle,leanSet,fast:fastDry,rng:_rngS,pt:lastPT,pr:pressNow,slow:pressSlow,lean:leanNow,up:lastUpT,
   sat:pen.sat,flow:pen.flow,mix:pen.mix,vs:pen.vs,life:pen.life
  };
 }
 function restorePlayState(st){
  if(!st)return;
- tool=st.tool;pen=st.pen;color=st.color;angle=st.angle;leanSet=st.leanSet;
+ lastPT=st.pt;pressNow=st.pr;pressSlow=st.slow;leanNow=st.lean;lastUpT=st.up;tool=st.tool;pen=st.pen;color=st.color;angle=st.angle;leanSet=st.leanSet;
  if(st.bm){buffMode=st.bm;rollCol=st.rc}
  if(st.wet!==undefined&&st.wet!==wetSet.has(cur.id)){if(st.wet)wetSet.add(cur.id);else wetSet.delete(cur.id);try{bands[0].s=V(cur);renderSurfs();renderReact()}catch(_){}}
  if(st.sat!==undefined)pen.sat=st.sat;
@@ -91,142 +118,150 @@ function closeVidModal(){
 bindTap($('#vidClose'),closeVidModal);
 bindTap($('#vidShareBtn'),async()=>{if(lastVidBlob)await saveOrShareBlob(lastVidBlob,lastVidName,true)});
 bindTap($('#vidSaveBtn'),()=>savePress($('#vidSaveBtn'),async()=>lastVidBlob?await saveOrShareBlob(lastVidBlob,lastVidName,false):false));
+let videoId143=0,seq143=null;
 function stopPlayVideo(){
- if(playRecMR&&playRecMR.state==='recording'){try{playRecMR.stop()}catch(_){}}
- const vb=$('#playVidBtn');if(vb)vb.textContent='Rec video';
+ const r=playRecMR;playRecMR=null;
+ if(r&&r.state!=='inactive'){try{r.stop()}catch(_){r.stream.getTracks().forEach(t=>t.stop())}}
 }
 function startPlayVideo(){
  if(!cv.captureStream||typeof MediaRecorder==='undefined'){toast('This browser can’t record video');return false}
- if(playRecMR&&playRecMR.state==='recording'){stopPlayVideo();return false}
+ const id=++videoId143,chunks=[];let stream,r,failed=false;
+ const release=()=>{if(stream)stream.getTracks().forEach(t=>t.stop())};
  try{
-  const stream=cv.captureStream(24);
-  const mime=['video/mp4;codecs=avc1.42E01E','video/mp4','video/webm;codecs=vp8','video/webm'].find(m=>{try{return MediaRecorder.isTypeSupported(m)}catch(_){return false}})||'';
-  playRecChunks=[];
-  playRecMR=mime?new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:2500000}):new MediaRecorder(stream);
-  playRecMR.ondataavailable=e=>{if(e.data&&e.data.size)playRecChunks.push(e.data)};
-  playRecMR.onstop=()=>{
-   try{stream.getTracks().forEach(t=>t.stop())}catch(_){}
-   if(!playRecChunks.length)return;
-   const mType=playRecMR.mimeType||mime||'video/webm';
-   const blob0=new Blob(playRecChunks,{type:mType});
-   const ext=mType.includes('mp4')?'mp4':'webm';
-   const ts=new Date().toISOString().slice(0,16).replace(/[:T]/g,'-');
-   /* the recorder writes the MP4 in pieces and leaves the header saying it's only a few seconds long: write the real length in */
-   const done=b=>openVidModal(b,'handstyle-studio-'+ts+'.'+ext);
-   if(ext==='mp4')blob0.arrayBuffer().then(ab=>done(new Blob([mp4FixDuration(new Uint8Array(ab))],{type:mType}))).catch(()=>done(blob0));else done(blob0);
-  };
-  playRecMR.start(500);
-  const vb=$('#playVidBtn');if(vb)vb.textContent='Stop rec';
-  toast('Recording replay video…');
-  return true;
- }catch(_){toast('Couldn’t start recording on this device');return false}
+  stream=cv.captureStream(30);
+  for(const mime of ['video/mp4;codecs=avc1.42E01E','video/mp4','video/webm;codecs=vp8','video/webm','']){
+   try{
+    if(mime&&!MediaRecorder.isTypeSupported(mime))continue;
+    r=new MediaRecorder(stream,{...(mime?{mimeType:mime}:{}),videoBitsPerSecond:5000000});
+    r.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+    r.onerror=()=>{failed=true;release();if(playRecMR===r){playRecMR=null;stopPlayback(false);toast('Recording interrupted')}};
+    r.onstop=async()=>{
+     release();if(failed||id!==videoId143)return;
+     if(playRecMR===r){playRecMR=null;stopPlayback(false)}
+     if(!chunks.length){toast('No video frames captured');return}
+     const type=r.mimeType||chunks[0].type||mime||'video/webm',ext=type.includes('mp4')?'mp4':'webm';
+     let blob=new Blob(chunks,{type});
+     if(ext==='mp4')try{blob=new Blob([mp4FixDuration(new Uint8Array(await blob.arrayBuffer()))],{type})}catch(_){}
+     if(id===videoId143)openVidModal(blob,'handstyle-studio-'+Date.now()+'.'+ext)
+    };
+    r.start(500);playRecMR=r;return true
+   }catch(_){if(r)r.onstop=r.onerror=r.ondataavailable=null}
+  }
+ }catch(_){}
+ release();toast('Couldn’t start recording on this device');return false
 }
 function stopPlayback(showMsg){
- if(playTail&&!playOn){const sv=playTail;playTail=false;if(sv&&sv!==true)restorePlayState(sv);prepSnap();dirty=true;const h=$('#playHud');if(h)h.classList.remove('on');hudFade(false);return}
- if(!playOn)return;
- playOn=false;playGrav=null;
- if(playRaf){cancelAnimationFrame(playRaf);playRaf=0}
- if(stroke){try{feedEnd();end()}catch(_){}}
- down=false;
- stopPlayVideo();
- const hud=$('#playHud');if(hud)hud.classList.remove('on');
- hudFade(false);
- restorePlayState(playSaved);playSaved=null;
- dirty=true;
- if(showMsg)toast('Playback stopped');
+ if(!playOn&&!playTail&&!playRecMR)return;
+ const saved=playSaved;playSaved=null;
+ if(playRaf)cancelAnimationFrame(playRaf);playRaf=0;
+ stopPlayVideo();playOn=false;playTail=false;playGrav=null;seq143=null;
+ down=false;last=null;livePt=predPt=null;
+ if(stroke)try{abortStroke()}catch(_){stroke=null}
+ $('#playHud').classList.remove('on');hudFade(false);
+ if(saved){
+  restorePlayState(saved);
+  if(saved.wall143)try{uPut(saved.wall143)}finally{uFree(saved.wall143)}
+  fastDry=saved.fast;_rngS=saved.rng;
+ }
+ dirty=true;if(showMsg)toast('Replay stopped')
 }
-function runPlaybackSeq(seq,extraBrews){
+function runPlaybackSeq(seq,extraBrews,record=false){
  if(!seq||!seq.length){toast('Nothing recorded on this wall yet. Draw a tag first');return}
  if(playOn||playTail)stopPlayback(false);
  closeSheets();
- playSaved=snapshotPlayState();
- resetBoard();compose();dirty=false;
- playOn=true;playGrav=null;
+ if(down||stroke)return;
+ ++videoId143;playSaved=snapshotPlayState();
+ try{
+  playSaved.wall143=uSnap();
+  const g=playSaved.wall143[0].getContext('2d');
+  for(const L of bleedL){g.save();g.globalAlpha=L.a;g.globalCompositeOperation=L.comp||'source-over';g.drawImage(L.c,L.x,L.y);g.restore()}
+ }catch(_){uFree(playSaved.wall143);playSaved=null;toast('Could not keep a copy of the wall');return}
+ playOn=true;playGrav=null;fastDry=false;seq143={seq,extraBrews};
+ try{
+  undoing=true;resetBoard();clearTimeout(v120Timer);v120BuildField();compose();dirty=false;
+ }catch(err){stopPlayback(false);toast('Could not prepare replay');return}finally{undoing=false}
+ if(record&&!startPlayVideo()){stopPlayback(false);return}
+
  hudFade(true);
  updatePlaySpdBtn();
  const hud=$('#playHud');if(hud)hud.classList.add('on');
- const vb=$('#playVidBtn');if(vb)vb.hidden=!(cv.captureStream&&typeof MediaRecorder!=='undefined');
- let si=0,pi=0,phase='gap',tPhase=performance.now(),curS=null,curLast=null;
+ const vb=$('#playVidBtn');vb.hidden=!(cv.captureStream&&typeof MediaRecorder!=='undefined')||record;vb.textContent='Record from start';
+ if(record){$('#playLbl').textContent='Recording';$('#playStop').textContent='Finish'}else $('#playStop').textContent='Stop';
+ let si=0,pi=0,phase='gap',tPhase=performance.now(),curS=null,curLast=null,strokeEnd=0;
  const findBottle=id=>BOTTLES.find(x=>x.id===id)||(extraBrews&&extraBrews.find(x=>x.id===id))||null;
  const applyStrokeMeta=s=>{
   const targetPen=PENS.find(x=>x.id===s.penId)||pen;
-  pen=targetPen;
+  pen={...targetPen,props:targetPen.props?{...targetPen.props}:targetPen.props};
+ pen._wetBlend208=s.wetBlend208===1?1:0;pen._wetBlendSites208=s.wetBlendSites208;pen._material206=s.material206===1?1:0;pen._cloudDye201=s.cloudDye201===1?1:0;pen._featherDye199=s.featherDye199===1?1:0;pen._streakAccent199=s.streakAccent199===1?1:0;pen._strongStreak198=s.strongStreak198===1?1:0;pen._dyePool197=s.dyePool197===1?1:0;pen._glassGlide196=s.glassGlide196===1?1:0;pen._compactStreak195=s.compactStreak195===1;pen._wetOrder194=s.wetOrder194===1?1:0;pen._panelStreak193=s.panelStreak193===1?1:0;pen._alcoholGlass192=s.alcoholGlass192===1?1:0;pen._silverDense192=s.silverDense192===1?1:0;pen._nibStreak191=s.nibStreak191===1?1:0;pen._silverGlass190=s.silverGlass190===1?1:0;pen._chromeDrag189=s.chromeDrag189===1?1:0;pen._wetCover187=s.wetCover187===1?1:0;pen._wetSites187=s.wetSites187;pen._cross186=s.cross186===1?1:0;pen._rollPulse179=s.roll179===1?1:0;
   if(s.fill&&pen.fill!==s.fill){const b=findBottle(s.fill);if(b)fillPen(pen,b,true)}
+  if(Array.isArray(s.wear158))['drain','_wn','_wt'].forEach((k,i)=>{if(Number.isFinite(s.wear158[i]))pen[k]=clamp(s.wear158[i],0,1e8)});
+  if(Array.isArray(s.supply143)&&s.supply143.length===8&&s.supply143.every(Number.isFinite))v2Nib.set(pen,{a:Float32Array.from(s.supply143,x=>clamp(x)),t:performance.now()});
+  lastPT=['touch','pen','mouse'].includes(s.pt143)?s.pt143:'touch';
+  if(Array.isArray(s.nib143))['fray','round','mush','tipDry','v128Bias','sw'].forEach((k,i)=>{if(Number.isFinite(s.nib143[i]))pen[k]=s.nib143[i]});
+
   tool=s.tool;color=s.col;angle=s.angle;leanSet=s.leanSet;
   if(s.bm){buffMode=s.bm;rollCol=s.rc||null}
   /* the wall was wet or dry when this stroke was written */if(s.wet!==undefined&&s.wet!==wetSet.has(cur.id)){if(s.wet)wetSet.add(cur.id);else wetSet.delete(cur.id);try{bands[0].s=V(cur);renderSurfs();renderReact()}catch(_){}}
   if(pen.squeeze)pen.sat=s.sat;
   pen.flow=s.flow;pen.mix=s.mix;if(s.vs!==undefined)pen.vs=s.vs;pen.life=s.life;
  };
- const setGravFromPt=q=>{
-  if(q.length>=8){const m=q[7];playGrav={x:q[5],y:q[6],m,flat:m<.18?1:0}}
-  else playGrav=null;
- };
- const step=()=>{try{stepIn()}catch(err){console.warn(err);try{stopPlayback(false)}catch(_){}}};
+ const setGravFromPt=q=>{playGrav=replayGravity143(q)};
+ const token=seq143;
+ const step=()=>{if(seq143!==token)return;try{stepIn()}catch(err){console.warn(err);stopPlayback(false);toast('Replay interrupted')}};
+ const event143=(p,q)=>({pointerType:lastPT,timeStamp:p.t,pressure:q[3],type:'pointermove'});
  const stepIn=()=>{
   if(!playOn)return;
   const now=performance.now();
   if(si>=seq.length){
-   playOn=false;playGrav=null;playRaf=0;down=false;
-   if(playRecMR&&playRecMR.state==='recording'){
-    /* hold on the finished tag so the video doesn't cut straight back to a blank wall */
-    const holdEnd=performance.now()+REC_HOLD_MS,maxEnd=performance.now()+REC_MAX_MS,fresh=()=>{try{const t=performance.now();return flowOn||drips.some(d=>!d.dead&&d.vol>.02)||(typeof falls!=='undefined'&&(falls.length>0||spills.length>0))||Object.values(WET).some(w=>w.active)||bleedL.some(b=>b.dur&&t<b.t0+b.dur)}catch(_){return false}};
-    const saved=playSaved;playSaved=null;let restored=false;
-    const restore=()=>{if(restored)return;restored=true;restorePlayState(saved);prepSnap();dirty=true};
-    const keep=()=>{if(!(playRecMR&&playRecMR.state==='recording')){restore();return}dirty=true;
-     try{const tr=playRecMR.stream&&playRecMR.stream.getVideoTracks()[0];if(tr&&tr.requestFrame)tr.requestFrame()}catch(_){}
-     const tn=performance.now();if(tn<holdEnd||(tn<maxEnd&&fresh()))requestAnimationFrame(keep);else{stopPlayVideo();setTimeout(restore,350)}};
-    requestAnimationFrame(keep);
-   }else{
-    /* keep the replay going until the drips, runs and blooms have played out too, the same as the video does */
-    const saved=playSaved,maxEnd=performance.now()+REC_MAX_MS,minEnd=performance.now()+3000;playSaved=null;playTail=saved||true;
-    const fresh=()=>{try{const t=performance.now();return flowOn||drips.some(d=>!d.dead&&d.vol>.02)||bleedL.some(b=>b.dur&&t<b.t0+b.dur)||(typeof falls!=='undefined'&&(falls.length>0||spills.length>0))}catch(_){return false}};
-    const tail=()=>{if(!playTail)return;dirty=true;const tn=performance.now();if(tn<minEnd||(tn<maxEnd&&fresh())){requestAnimationFrame(tail);return}
-     playTail=false;restorePlayState(saved);prepSnap();dirty=true;if(hud)hud.classList.remove('on');hudFade(false);toast('Replay finished')};
-    requestAnimationFrame(tail);return;
+   if(!playTail){playTail=now;down=false;$('#playLbl').textContent=record?'Recording drips':'Finishing'}
+   const elapsed=now-playTail;
+   const active=drips.some(d=>!d.dead&&d.vol>.02)||falls.length||bleedL.some(b=>b.dur&&now<b.t0+b.dur);
+   if(elapsed<(record?REC_HOLD_MS:1400)||(elapsed<REC_MAX_MS&&active)){
+    dirty=true;playRaf=requestAnimationFrame(step);return
    }
-   if(hud)hud.classList.remove('on');
-   hudFade(false);
-   toast('Replay finished');
-   return;
+   stopPlayback(false);if(!record)toast('Replay finished');return
   }
   curS=seq[si];
   if(phase==='gap'){
-   const gR=curS.gapReal??curS.gap??0;if(gR>2500&&!curS._ff){curS._ff=1;fastDry=true}
-   const wait=Math.min(gR,2500)/playSpd,ffWait=gR>2500?Math.min(5000,(gR-2500)/6):0;
-   if(now-tPhase>=wait&&(!fastDry||now-tPhase>=wait+ffWait||!curS._ff)){if(curS._ff){fastDry=false;curS._ff=0}
+   const wait=si===0?(record?100:0):clamp(curS.gap??curS.gapReal??0,0,750);
+   if(now-tPhase>=wait){
     applyStrokeMeta(curS);if(curS.seed)rngSeed(curS.seed);
     const pt0=curS.pts[0];
     setGravFromPt(pt0);
     const p={x:pt0[0]*W,y:pt0[1]*H,t:now};
-    pressNow=pt0[3];leanNow=pt0[4];
+    pressNow=pt0[3]??.35;pressSlow=pt0[8]??pressNow;leanNow=pt0[4]??0;
     down=true;last=curLast=p;
     if(curS.tool==='draw'){
-     begin(p,null);feed(p,null);
-     if(stroke&&!(pen.valve&&pen.flow<.35))stamp(p.x,p.y,0,null);
+     const ev=event143(p,pt0);begin(p,ev,curS.chiselCorner206===1);feed(p,ev);last=point134(p);
+     if(stroke&&!(pen.valve&&pen.flow<.35))stamp(last.x,last.y,0,ev);
     }else if(curS.tool==='buff'){
      ageDrop();pad.load=0;pad.col=null;pad.dyeWash=false;pad.stk=null;pad.sb=null;pad.passId=(pad.passId||0)+1;pad.pool=0;pad.ptT=0;pad.runX=null;pad.holdT=0;pad.holdSq=0;pad.sqAcc=0;buffAt(p,p);
     }
-    pi=1;phase='draw';tPhase=now;dirty=true;
+    strokeEnd=replayStrokeEnd143(curS);pi=1;phase='draw';tPhase=now;dirty=true;
    }
   }else if(phase==='draw'){
    const elapsed=(now-tPhase)*playSpd;
    while(pi<curS.pts.length&&curS.pts[pi][2]<=elapsed){
     const q=curS.pts[pi];
     setGravFromPt(q);
-    const p={x:q[0]*W,y:q[1]*H,t:now};
-    pressNow=q[3];leanNow=q[4];
+    const p={x:q[0]*W,y:q[1]*H,t:tPhase+q[2]};
+    pressNow=q[3]??.35;leanNow=q[4]??0;pressSlow=q[8]??pressNow;
+    if(q.length>=11){_rngS=q[9]>>>0;if(pen.squeeze)pen.sat=clamp(q[10],0,2)}
     if(curS.tool==='draw'&&stroke){
-     feed(p,null);
-     if(!stroke.anc||Math.hypot(p.x-stroke.anc.x,p.y-stroke.anc.y)>5){stroke.anc={x:p.x,y:p.y};lastMove=now;stroke.dwell=0}
+     if(!stroke.landDone){
+      stroke.pPeak=Math.max(stroke.pPeak||0,q[11]??pressNow);
+      if(q[2]>=90&&!stroke.landQueued158){const active=stroke;active.landQueued158=true;setTimeout(()=>{if(stroke===active)landPulse(active)},0)}
+     }
+     feed(p,event143(p,q));
+     if(!stroke.anc||Math.hypot(p.x-stroke.anc.x,p.y-stroke.anc.y)>5){stroke.anc={x:p.x,y:p.y};lastMove=now;stroke.dwell=0;stroke.primeAcc=0;stroke.priming=0}
     }else if(curS.tool==='buff'){
      toolMove(curLast,p);
     }
-    curLast=last=p;pi++;dirty=true;
+    curLast=p;last=point134(p);pi++;dirty=true;
    }
-   if(pi>=curS.pts.length){
+   if(pi>=curS.pts.length&&elapsed>=strokeEnd){
     down=false;
-    if(curS.tool==='draw'){if(stroke)feedEnd();end()}
+    if(curS.tool==='draw'){finishNib143();end()}
     else if(curS.tool==='buff'){lForce=true;g3Dirty=true;slForce=true;dirty=true}
     si++;phase='gap';tPhase=now;
    }

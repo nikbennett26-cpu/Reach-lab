@@ -25,11 +25,13 @@ let v125LastStock=cur.id;const save=()=>{try{localStorage.setItem('mtb',JSON.str
 let rotS=1,rotMin0=0;let layT=0,layPend=false;let layFs=0,layKeep=false;/* full screen really changes the room the wall has: for a moment after entering or leaving it a height change is rebuilt, not pinned; entering keeps the tag at its own size, bottom-aligned */function layout(){if(!W)return doLayout();if(document.hidden){layPend=true;return}clearTimeout(layT);const fsw=performance.now()<layFs;/* while Safari slides in/out of full screen the page size changes many times: hold the canvas at its pixel size (so it is not stretched) and lay the wall out once, after it has stopped moving */if(fsw){try{cv.style.width=W+'px';cv.style.height=H+'px';cv.style.bottom='auto'}catch(_){}}layT=setTimeout(()=>{try{cv.style.removeProperty('width')}catch(_){}doLayout()},fsw?750:280)}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&layPend){layPend=false;layout()}});
 function doLayout(){
+ if(W&&wrongDeviceOrientation180())return;/* never reflow a device wall into its blocked orientation */
  cvR=null;const r=(cv.parentElement||cv).getBoundingClientRect();const w=Math.round(r.width),h=Math.round(r.height);if(w<10||h<10)return;
  /* the viewer's own bars/banners coming and going only nudge the height: keep the wall exactly as it is (pin the canvas
     to its size) rather than rebuilding it — rebuilding is only for a real change (rotation, new window width) */
  let nineL=false;try{const im=cur&&phFor(cur.id);nineL=!!(im&&im.width&&photoRect(cur.id,im,w,h).nine)}catch(_){}/* the tube map on a phone is laid round the screen edge and keeps the ink on the map: always rebuilt, never pinned (pinning left a cut-off wall with a strip of copied poster under it in full screen) */
  if(W&&w===W&&!nineL&&Math.abs(h-H)<H*.22&&!(layFs&&h!==H&&performance.now()<layFs)){if(h!==H){cv.style.height=H+'px';cv.style.bottom='auto'}else{cv.style.height='';cv.style.bottom=''}cvR=null;try{fsGapFill()}catch(_){}return}
+ if(W&&playOn)stopPlayback(false);
  cv.style.height='';cv.style.bottom='';cv.style.removeProperty('top');
  const keep=W&&(w===W&&h===H);if(keep)return;if(down)resetPointerState();
  /* an aged wall is rebuilt from its un-aged state, then aged again at the same setting — otherwise the whole-wall wear gets carried over as a box */
@@ -68,7 +70,7 @@ function doLayout(){
    }catch(_){try{const m=old.getContext('2d');m.globalCompositeOperation='destination-in';m.drawImage(idm.c,0,0)}catch(__){}}
   }
   const idmC=cp(idm);if(ldBand&&idmC)idmC.getContext('2d').clearRect(0,ldBand.y0px,idmC.width,ldBand.lh);
-  olds=[[idm,idmC],[ghost,cp(ghost)],[ghostC,cp(ghostC)],[smearC,cp(smearC)],[metal,metal.c.width?cp(metal):null],[etchL,etchL.c.width?cp(etchL):null],[fjL,fjL.c.width?cp(fjL):null]];
+  olds=[[idm,idmC],[ghost,cp(ghost)],[ghostC,cp(ghostC)],[smearC,cp(smearC)],[metal,metal.c.width?cp(metal):null],[etchL,etchL.c.width?cp(etchL):null],[fjL,fjL.c.width?cp(fjL):null],[overL,overOn&&overL.c.width?cp(overL):null]];
   grids={GW,GH_,inkG,colG,washG,LM,LMW,LMH,v126GapMask,LD:LD?(()=>{const c=document.createElement('canvas');c.width=LD.width;c.height=LD.height;c.getContext('2d').drawImage(LD,0,0);return c})():null};
  }
  /* compute old photo frame before mutating W, H */
@@ -146,7 +148,17 @@ function doLayout(){
   grids=null;
  }
  if(old){baked.x.drawImage(old,dx0,dy0,dw0,dh0);freeC(old);old=null}
- if(olds){for(const [o,c] of olds){if(c){o.x.drawImage(c,dx0,dy0,dw0,dh0);freeC(c)}}olds=null}
+ if(olds){for(const [o,c] of olds){if(c){
+  if(o===overL){
+   need(overL);
+   if(q0&&im0&&phFor(cur.id)===im0){
+    const q1=photoRect(cur.id,im0,W,H),sx=q1.w/q0.w,sy=q1.h/q0.h;
+    o.x.drawImage(c,q1.x-q0.x*sx,q1.y-q0.y*sy,oldW*sx,oldH*sy)
+   }else if(!q0)o.x.drawImage(c,dx0,dy0,dw0,dh0);
+   else overOn=false;
+  }else o.x.drawImage(c,dx0,dy0,dw0,dh0);
+  freeC(c)
+ }}olds=null}
  try{ldgDrawn=null}catch(_){}/* the wall was rebuilt: the ledge is wherever it was just drawn, so a later move must not erase or restamp at the old spot */
  if(ldBand){try{const yy=ldNewY0-(ldBand.oy0-ldBand.top)*sc,hh=ldBand.lh/dpr*sc;baked.x.drawImage(ldBand.c,dx0,yy,dw0,hh);idm.x.drawImage(ldBand.i,dx0,yy,dw0,hh)}catch(_){}freeC(ldBand.c);freeC(ldBand.i);ldBand=null}
  cillDirty=true;stDirty=true;dirty=true;lForce=true;g3Dirty=true;slForce=true;
