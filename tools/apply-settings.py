@@ -10,7 +10,8 @@ What it does:
   - removes the top quick row (Dry the wall now, Replay, Record, Share) and moves Replay/Record/Share
     into Save & export, with Photography
   - hides Import photo, Save tag recording and Play a tag recording (kept hidden so scripts still find them)
-  - updates the Quick Start card and guide step 8 text
+  - updates the Quick Start card (4 steps showing, the rest folded under "More tips") and guide step 8 text
+  - first run only: the starting pen is pre-filled with black paint so people can write straight away
 """
 import re, sys
 
@@ -20,9 +21,9 @@ CSS = ('<style>#moreSheet .mgrp{border-top:1px solid rgba(255,255,255,.08);paddi
        '#moreSheet .mgrp>summary::-webkit-details-marker{display:none}#moreSheet .mgrp>summary::after{content:"+";font-size:22px;opacity:.6}'
        '#moreSheet .mgrp[open]>summary::after{content:"\\2212"}#moreSheet .mgrp[open]{padding-bottom:6px}</style>\n ')
 
-def patch(s):
+def patch_settings(s):
     if 'class="mgrp"' in s:
-        return None
+        return s
     a = s.index('<section class="sheet" id="moreSheet"'); b = s.index('</section>', a); sec = s[a:b]
     def btn(i):
         m = re.search(r'<button class="btn[^"]*" id="%s"[^>]*>.*?</button>' % i, sec); assert m, i; return m.group(0)
@@ -51,21 +52,49 @@ def patch(s):
         + g('Tips', tips) + tail
         + '<div hidden style="display:none!important">' + ''.join(hidden) + '</div>')
     s = s[:a] + CSS + new + s[b:]
-    # Quick Start card
-    old = "   <li><b>Nibs.</b> Twist two fingers to turn a chisel nib. Leave a pen too long and its tip dries out. Keep writing to wet it again.</li>\n"
-    assert s.count(old) == 1
-    s = s.replace(old, old +
-        "   <li><b>Undo and redo.</b> Tap two fingers together to undo your last tag or buff. Tap three to put it back.</li>\n"
-        "   <li><b>Wipe.</b> Tap <b>Wipe</b> to clear the wall and start again.</li>\n"
-        "   <li><b>Practice.</b> Open <b>More</b>, then <b>Practice</b>, and tap <b>Trace this tag</b> to follow a guide.</li>\n"
-        "   <li><b>Save and share.</b> In <b>More</b>, open <b>Save &amp; export</b> to replay your tag, record a video, share the wall or save your artwork.</li>\n")
+    return s
+
+def patch_quick(s):
+    if 'More tips' in s:
+        return s
+    a = s.index('<div class="coach" id="coach" hidden><div class="card">')
+    o = s.index('<ol>', a); e = s.index('</ol>', o) + 5
+    li = lambda t: '   <li>%s</li>\n' % t
+    top = (li('<b>Your pen starts with black paint.</b> To change it, tap <b>Ink</b>. Pick a base, add a colour, add extras. Fill a pen with it.')
+        + li('<b>Squeeze and write.</b> Hold still or press harder to push more ink out. The bar shows when it will drip: <b>green</b> stays put, <b>amber</b> drips a little, <b>red</b> drips a lot.')
+        + li('<b>Dry it fast.</b> Tap <b>Dry</b> (the drop) to dry the wall and set the ink.')
+        + li('<b>Undo and redo.</b> Tap two fingers together to undo your last tag or buff. Tap three to put it back.'))
+    more = (li('<b>Drips are real.</b> Thick brews run slowly. Thin brews run far. A drip stops when its ink runs out or skins over.')
+        + li('<b>Tilt to steer.</b> Tilt your phone or iPad: drips steer downhill and the light moves over wet ink.')
+        + li('<b>Change the wall.</b> Tap <b>Surface</b> to pick a different wall.')
+        + li('<b>Buff.</b> A solvent rag shows how hard your ink stains. Strong stains ghost back.')
+        + li('<b>Nibs.</b> Twist two fingers to turn a chisel nib. Leave a pen too long and its tip dries out. Keep writing to wet it again.')
+        + li('<b>Wipe.</b> Tap <b>Wipe</b> to clear the wall and start again.')
+        + li('<b>Practice.</b> Open <b>More</b>, then <b>Practice</b>, and tap <b>Trace this tag</b> to follow a guide.')
+        + li('<b>Save and share.</b> In <b>More</b>, open <b>Save &amp; export</b> to replay your tag, record a video, share the wall or save your artwork.'))
+    new = ('<ol>\n' + top + '  </ol>\n  <details style="margin:0 0 14px"><summary style="cursor:pointer;font-weight:700;padding:8px 0">More tips</summary>'
+           '<ol start="5">\n' + more + '  </ol></details>')
+    s = s[:o] + new + s[e:]
     o2 = "'Step 8: More','Replay, record video, settings and help.'"
-    assert s.count(o2) == 1
-    return s.replace(o2, "'Step 8: More','Wall settings, practice trace, save and share, sound and help.'")
+    if s.count(o2) == 1:
+        s = s.replace(o2, "'Step 8: More','Wall settings, practice trace, save and share, sound and help.'")
+    return s
+
+def patch_firstfill(s):
+    if 'rl-firstfill' in s:
+        return s
+    k = "let guideAsk=!seen;"
+    assert s.count(k) == 1
+    add = ("/* rl-firstfill: first run only, start with a black-paint pen so people can write straight away */"
+           "if(!seen)setTimeout(()=>{try{if(pen&&pen.empty&&!pen.fill){ensureStd();const bt=BOTTLES.find(q=>q.id==='std-paint-black');if(bt)fillPen(pen,bt)}}catch(_){}},900);")
+    return s.replace(k, add + k)
+
+def patch(s):
+    return patch_firstfill(patch_quick(patch_settings(s)))
 
 for fn in sys.argv[1:]:
     s = open(fn, encoding='utf8').read()
     r = patch(s)
-    if r is None: print(fn, 'already patched, skipped')
+    if r == s: print(fn, 'already patched, skipped')
     else:
         open(fn, 'w', encoding='utf8').write(r); print(fn, 'patched')

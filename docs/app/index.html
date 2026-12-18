@@ -723,7 +723,7 @@ html[data-ipad] body.inkbar .tools #wipeT{order:5}html[data-ipad] body.inkbar .t
   <details class="mgrp"><summary>App &amp; help</summary><div class="row"><button class="btn" id="coachBtn">Quick start</button><button class="btn" id="infoMore">How this pen reacts</button><button class="btn" id="fsBtn">Full screen</button><button class="btn" id="getAppBtn">Get the app</button><button class="btn" id="dlApp" hidden>Download app (HTML)</button><button class="btn" id="lagBtn" aria-pressed="false">Lag check: off</button></div></details>
   <details class="mgrp"><summary>Tips</summary><div id="tipsBox"><div class="row" style="justify-content:space-between;align-items:center"><span class="lbl">Tips <span style="opacity:.6;text-transform:none">· red dot = new</span></span><button class="btn" id="tipsClear">Clear</button></div><ol id="tipsList" class="small" style="margin:0 0 12px;padding-left:20px;max-height:180px;overflow:auto;line-height:1.45"><li style="opacity:.6">Tips from your drawing show up here.</li></ol></div></details>
   <div class="small" style="width:100%;text-align:center;opacity:.5;margin-top:4px">Fonts: Barlow, Barlow Condensed, Archivo Black and Poppins, used under the SIL Open Font License 1.1.</div>
-  <div class="small" id="buildTag" style="width:100%;text-align:center;opacity:.6;margin-top:6px">Handstyle Studio · version 7.99.456 · V175</div>
+  <div class="small" id="buildTag" style="width:100%;text-align:center;opacity:.6;margin-top:6px">Handstyle Studio · version 7.99.457 · V175</div>
   <p class="small">Built on published fluid physics (thin-film flow, contact-line pinning, capillary and gravity spreading, drying), worked in real units and checked against real drip footage. Pens are modelled on real ones. Dry times are sped up, and surface values are estimates, not lab measurements.</p>
  <div hidden style="display:none!important"><button class="btn" id="tagSave">Save tag recording</button><button class="btn" id="tagLoad">Play a tag recording</button><button class="btn pri" id="dryNow">Dry the wall now</button><button class="btn" tabindex="-1" id="v125Photo">Import photo</button><input id="v125PhotoFile" type="file" accept="image/*" hidden></div></section>
 
@@ -752,20 +752,21 @@ html[data-ipad] body.inkbar .tools #wipeT{order:5}html[data-ipad] body.inkbar .t
  <div class="coach" id="coach" hidden><div class="card">
   <h2>How Handstyle Studio works</h2>
   <ol>
-   <li><b>Make your ink.</b> Tap <b>Ink</b>. Pick a base, add a colour, add extras. Fill a pen with it.</li>
-   
+   <li><b>Your pen starts with black paint.</b> To change it, tap <b>Ink</b>. Pick a base, add a colour, add extras. Fill a pen with it.</li>
    <li><b>Squeeze and write.</b> Hold still or press harder to push more ink out. The bar shows when it will drip: <b>green</b> stays put, <b>amber</b> drips a little, <b>red</b> drips a lot.</li>
-   <li><b>Drips are real.</b> Thick brews run slowly. Thin brews run far. A drip stops when its ink runs out or skins over.</li>
    <li><b>Dry it fast.</b> Tap <b>Dry</b> (the drop) to dry the wall and set the ink.</li>
+   <li><b>Undo and redo.</b> Tap two fingers together to undo your last tag or buff. Tap three to put it back.</li>
+  </ol>
+  <details style="margin:0 0 14px"><summary style="cursor:pointer;font-weight:700;padding:8px 0">More tips</summary><ol start="5">
+   <li><b>Drips are real.</b> Thick brews run slowly. Thin brews run far. A drip stops when its ink runs out or skins over.</li>
    <li><b>Tilt to steer.</b> Tilt your phone or iPad: drips steer downhill and the light moves over wet ink.</li>
    <li><b>Change the wall.</b> Tap <b>Surface</b> to pick a different wall.</li>
    <li><b>Buff.</b> A solvent rag shows how hard your ink stains. Strong stains ghost back.</li>
    <li><b>Nibs.</b> Twist two fingers to turn a chisel nib. Leave a pen too long and its tip dries out. Keep writing to wet it again.</li>
-   <li><b>Undo and redo.</b> Tap two fingers together to undo your last tag or buff. Tap three to put it back.</li>
    <li><b>Wipe.</b> Tap <b>Wipe</b> to clear the wall and start again.</li>
    <li><b>Practice.</b> Open <b>More</b>, then <b>Practice</b>, and tap <b>Trace this tag</b> to follow a guide.</li>
    <li><b>Save and share.</b> In <b>More</b>, open <b>Save &amp; export</b> to replay your tag, record a video, share the wall or save your artwork.</li>
-  </ol>
+  </ol></details>
   <button class="btn pri" id="coachOk">Got it</button>
  </div><div id="coachBar" hidden><i></i></div></div>
 </div>
@@ -8498,7 +8499,7 @@ function guideShow(i){
 function startGuide(){guideShow(0)}
 $('#gNext').addEventListener('click',()=>guideShow(gI+1));$('#gSkip').addEventListener('click',guideDone);
 addEventListener('resize',()=>{if(gI>=0)guideShow(gI)});
-let guideAsk=!seen;$('#coachBtn').addEventListener('click',()=>{closeSheets();guideAsk=true;coach.hidden=false});
+/* rl-firstfill: first run only, start with a black-paint pen so people can write straight away */if(!seen)setTimeout(()=>{try{if(pen&&pen.empty&&!pen.fill){ensureStd();const bt=BOTTLES.find(q=>q.id==='std-paint-black');if(bt)fillPen(pen,bt)}}catch(_){}},900);let guideAsk=!seen;$('#coachBtn').addEventListener('click',()=>{closeSheets();guideAsk=true;coach.hidden=false});
 $('#dryBtn').addEventListener('click',()=>dryNow());
 $('#scrim').addEventListener('click',closeSheets);
 document.addEventListener('keydown',e=>{if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1);if(e.key==='Escape')closeSheets();if(e.key==='p'||e.key==='P'){audio();pump(null)}if(e.key==='s'||e.key==='S')shake();if((e.ctrlKey||e.metaKey)&&e.key==='z'){e.preventDefault()}});
