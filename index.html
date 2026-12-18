@@ -723,7 +723,7 @@ html[data-ipad] body.inkbar .tools #wipeT{order:5}html[data-ipad] body.inkbar .t
   <details class="mgrp"><summary>App &amp; help</summary><div class="row"><button class="btn" id="coachBtn">Quick start</button><button class="btn" id="infoMore">How this pen reacts</button><button class="btn" id="fsBtn">Full screen</button><button class="btn" id="getAppBtn">Get the app</button><button class="btn" id="dlApp" hidden>Download app (HTML)</button><button class="btn" id="lagBtn" aria-pressed="false">Lag check: off</button></div></details>
   <details class="mgrp"><summary>Tips</summary><div id="tipsBox"><div class="row" style="justify-content:space-between;align-items:center"><span class="lbl">Tips <span style="opacity:.6;text-transform:none">· red dot = new</span></span><button class="btn" id="tipsClear">Clear</button></div><ol id="tipsList" class="small" style="margin:0 0 12px;padding-left:20px;max-height:180px;overflow:auto;line-height:1.45"><li style="opacity:.6">Tips from your drawing show up here.</li></ol></div></details>
   <div class="small" style="width:100%;text-align:center;opacity:.5;margin-top:4px">Fonts: Barlow, Barlow Condensed, Archivo Black and Poppins, used under the SIL Open Font License 1.1.</div>
-  <div class="small" id="buildTag" style="width:100%;text-align:center;opacity:.6;margin-top:6px">Handstyle Studio · version 7.99.469 · V175</div>
+  <div class="small" id="buildTag" style="width:100%;text-align:center;opacity:.6;margin-top:6px">Handstyle Studio · version 7.99.470 · V175</div>
   <p class="small">Built on published fluid physics (thin-film flow, contact-line pinning, capillary and gravity spreading, drying), worked in real units and checked against real drip footage. Pens are modelled on real ones. Dry times are sped up, and surface values are estimates, not lab measurements.</p>
  <div hidden style="display:none!important"><button class="btn pri" id="dryNow">Dry the wall now</button><button class="btn pri" id="playBtn">Replay tag</button><button class="btn" id="v125Photo">Import photo</button><input id="v125PhotoFile" type="file" accept="image/*" hidden><button class="btn" id="tagSave">Save tag recording</button><button class="btn" id="tagLoad">Play a tag recording</button></div></section>
 
@@ -7863,17 +7863,17 @@ function clarity174(p,w,h,amount,scale){
 function box188(a,w,h,r){const t=new Float32Array(Math.max(w,h)),n=2*r+1;
  for(let y=0;y<h;y++){const o=y*w;let s=0;for(let i=-r;i<=r;i++)s+=a[o+Math.min(w-1,Math.max(0,i))];for(let x=0;x<w;x++){t[x]=s/n;s+=a[o+Math.min(w-1,x+r+1)]-a[o+Math.max(0,x-r)]}for(let x=0;x<w;x++)a[o+x]=t[x]}
  for(let x=0;x<w;x++){let s=0;for(let i=-r;i<=r;i++)s+=a[Math.min(h-1,Math.max(0,i))*w+x];for(let y=0;y<h;y++){t[y]=s/n;s+=a[Math.min(h-1,y+r+1)*w+x]-a[Math.max(0,y-r)*w+x]}for(let y=0;y<h;y++)a[y*w+x]=t[y]}}
-function depth188(src,sc,amt,w,h){
- const c0=sc.d188;if(c0&&c0.src===src&&c0.amt===amt&&c0.w===w&&c0.h===h)return c0;
- if(c0&&c0.c)freeC(c0.c);sc.d188=null;
+function depth188(src,sc,amt,w,h,nc){
+ const c0=nc?null:sc.d188;if(c0&&c0.src===src&&c0.amt===amt&&c0.w===w&&c0.h===h)return c0;
+ if(!nc){if(c0&&c0.c)freeC(c0.c);sc.d188=null}
  const sw=src.width,sh=src.height,P=sc.p||1,M=sc.mask,none={src,amt,w,h,c:null,sc:sc};
- if(!M||!sc.inks){sc.d188=none;return none}
+ if(!M||!sc.inks){if(!nc)sc.d188=none;return none}
  const out=document.createElement('canvas');out.width=w;out.height=h;const g=out.getContext('2d',{willReadFrequently:true});g.drawImage(src,0,0,w,h);
  const im=g.getImageData(0,0,w,h),d=im.data,n=w*h,A=new Float32Array(n),MW=new Uint8ClampedArray(n*4),IK=Object.keys(INK),kx=(sw-1)/(w-1),ky=(sh-1)/(h-1);let any=0;
  for(let y=0;y<h;y++){const oy=(y*ky)|0;for(let x=0;x<w;x++){const ox=(x*kx)|0,m=M[(oy*sw+ox)*4+3],i=y*w+x;MW[i*4+3]=m;if(m<12)continue;
   const ty=IK[(sc.inks[inkCell(ox/P,oy/P)]||0)-1];if(ty&&(DYEINK[ty]||(INK[ty]&&INK[ty].chrome)))continue;A[i]=m/255;any=1}}
  const mc=Object.assign({},sc,{mask:MW});
- if(!any){sc.d188={src,amt,w,h,c:out,sc:mc};return sc.d188}
+ if(!any){const o={src,amt,w,h,c:out,sc:mc};if(!nc)sc.d188=o;return o}
  const q=w/sw,r=Math.max(1,Math.round(1.6*P*q)),Hh=A.slice();box188(Hh,w,h,r);box188(Hh,w,h,r);
  const K=2.8*r,L=Math.hypot(-.42,-.58,.70),lx=-.42/L,ly=-.58/L,lz=.70/L,hz0=lz+1,hl=Math.hypot(lx,ly,hz0),HX=lx/hl,HY=ly/hl,HZ=hz0/hl,sx=Math.max(2,Math.round(1.6*P*q*1.4)),sy=Math.max(3,Math.round(2.8*P*q*1.4));
  for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const i=y*w+x,a=A[i],q4=i*4;
@@ -7882,8 +7882,8 @@ function depth188(src,sc,amt,w,h){
   const dif=Math.max(0,nx*lx+ny*ly+nz*lz)/lz,sp=Math.pow(Math.max(0,nx*HX+ny*HY+nz*HZ),30),f=1+.6*amt*(dif-1),th=Hh[i];
   const add=255*amt*(1.15*sp+.1*th*th*th)*a;
   d[q4]=Math.min(255,d[q4]*f+add);d[q4+1]=Math.min(255,d[q4+1]*f+add*.97);d[q4+2]=Math.min(255,d[q4+2]*f+add*.90)}
- g.putImageData(im,0,0);sc.d188={src,amt,w,h,c:out,sc:mc};return sc.d188}
-function post188(t,w,h,amt){
+ g.putImageData(im,0,0);const o={src,amt,w,h,c:out,sc:mc};if(!nc)sc.d188=o;return o}
+function post188(t,w,h,amt,fl){fl=fl||0;
  const g=t.getContext('2d',{willReadFrequently:true}),im=g.getImageData(0,0,w,h),p=im.data,k=Math.max(1,Math.min(w,h)/700),cx=(w-1)/2,cy=(h-1)/2,rm=Math.hypot(cx,cy),ca=1.6*amt*k/rm,sf=.55*amt;
  const s0=p.slice(),s1=new Uint8ClampedArray(s0.length);
  /* lens softness: blend toward a 3x3 blur */
@@ -7894,7 +7894,7 @@ function post188(t,w,h,amt){
  for(let y=0;y<h;y++){const vy=(y-cy)/rm,fall=1+.04*amt*(1-2*y/h);for(let x=0;x<w;x++){const vx=(x-cx)/rm,r2=vx*vx+vy*vy,i=(y*w+x)*4;
   /* colour fringing: red pushed out, blue pulled in, growing toward the corners */
   let R=s1[i],G=s1[i+1],B=s1[i+2];if(r2>.12){R=bil(x+vx*ca*rm,y+vy*ca*rm,0);B=bil(x-vx*ca*rm,y-vy*ca*rm,2)}
-  const vg=(1-.38*amt*r2*(1+r2*.4))*fall;R*=vg;G*=vg;B*=vg;
+  const hy=(y-cy*.82)/rm,hot=1-fl*amt*.55*(vx*vx*.8+hy*hy*1.1),vg=(1-.38*amt*r2*(1+r2*.4))*fall*Math.max(.35,hot);R*=vg;G*=vg;B*=vg;if(fl>0){const kn=215,kf=.55*fl*amt;if(R>kn)R=kn+(R-kn)*(1-kf);if(G>kn)G=kn+(G-kn)*(1-kf);if(B>kn)B=kn+(B-kn)*(1-kf)}
   /* gentle S-curve, then sensor noise: more in the shadows, a little colour noise */
   const l=(R*.3+G*.59+B*.11)/255,sg=(2.4+7*(1-l)*(1-l))*amt,u=rnd(),nn=(u-.5)*sg*2.2,s=.1*amt*l*(1-l)*(l-.5)*255;
   p[i]=R+s+nn;p[i+1]=G+s+nn*.9;p[i+2]=B+s+nn*1.1}}
@@ -7907,9 +7907,11 @@ function post188(t,w,h,amt){
  g.save();g.globalCompositeOperation='screen';g.globalAlpha=.5*amt;g.imageSmoothingQuality='high';g.drawImage(bl,0,0,w,h);g.restore();sm.width=bl.width=1}
 function camera159(source,target,w,h,angle,flash,grain,scene){
  const amt=scene&&scene.real188||0;let src=source,sc=scene;
- if(amt>0&&scene){try{const o=depth188(source,scene,amt,w,h);if(o.c){src=o.c;sc=o.sc}}catch(_){}}
+ /* with flash the paint would clip to flat white, so shade it after the flash instead of before */
+ if(amt>0&&scene&&!flash){try{const o=depth188(source,scene,amt,w,h);if(o.c){src=o.c;sc=o.sc}}catch(_){}}
  camera159b(src,target,w,h,angle,flash,grain,sc);
- if(amt>0){try{post188(target,w,h,amt)}catch(_){}}}
+ if(amt>0&&flash&&scene){try{const o=depth188(target,scene,Math.min(1,amt*1.25),w,h,1);if(o.c){const g=target.getContext('2d');g.drawImage(o.c,0,0);freeC(o.c)}}catch(_){}}
+ if(amt>0){try{post188(target,w,h,amt,flash)}catch(_){}}}
 function camera159b(source,target,w,h,angle,flash,grain,scene){
  target.width=w;target.height=h;
  const g=target.getContext('2d',{willReadFrequently:true});
@@ -8135,7 +8137,7 @@ function camera159b(source,target,w,h,angle,flash,grain,scene){
  }
  function close(){
   if(raf)cancelAnimationFrame(raf);raf=0;
-  if(session){freeC(session.base);if(session.aged)freeC(session.aged);if(session.d188&&session.d188.c&&session.d188.c!==session.base)freeC(session.d188.c)}
+  if(session){freeC(session.base);if(session.aged)freeC(session.aged);if(session.d188&&session.d188.c)freeC(session.d188.c)}
   session=null;shot.width=shot.height=1;panel.hidden=true;dirty=true
  }
  async function exportShot(){
