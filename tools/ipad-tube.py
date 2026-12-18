@@ -5,7 +5,7 @@ What it sets up:
   - MASK (paint can't go there, runs stop at it): the vent band, hand strap, stainless steel pole (traced tight), right wall (edge follows the curved rail) and seats. Paintable:
     the car-number panel and both windows.
   - KINKS (not flat): the steel rail across the wall, the car-number plate, the No Smoking sticker, the window frames and the vent slots
-    make runs jog sideways as they cross;
+    make runs jog sideways as they cross; the pen line itself bumps over the steel rail and the upright steel strip (TSTRIP);
     the upright steel strip on the left is a groove paint can't bridge (seam), and runs can't slip across it.
   - material: satin laminate, doesn't soak ink; a little less glossy than before.
 """
@@ -40,6 +40,16 @@ def patch(s):
     s = rep(s, "const LSEG={reddoor:", "const LSEG={" + LS + "reddoor:")
     # vertical groove (the upright steel strip): [x, y from, y to] as fractions of the photo; runs can't cross it
     s = rep(s, "const SEAMV={reddoor:", "const SEAMV={tube:[[.1884,.2825,.855]],reddoor:")
+    # PEN KINKS: the nib rides up over a metal strip and drops off it, so a drawn line bumps sideways across each strip
+    # [x from, y from, x to, y to, 'h' = strip runs across (line bumps left/right) | 'v' = strip runs up/down (line bumps up/down), bump px]
+    s = rep(s, "const LIPS={alley:[1662/2133],alleyL:[1254/1536]};", "const LIPS={alley:[1662/2133],alleyL:[1254/1536]};"
+      "/*rl-tube-pen*/const TSTRIP={tube:[[.100,.262,.853,.283,'h',9],[.177,.283,.200,.855,'v',9]]};let _tsK='',_tsV=null,tsS=1;"
+      "function tubeStrips(){const b=bands&&bands[0];if(!b||!TSTRIP[b.s.id])return null;const id=b.s.id,k=id+W+'x'+H;if(k===_tsK)return _tsV;const im=phFor(id);if(!im)return null;_tsK=k;"
+      "const q=photoRect(id,im,b.w,b.h);_tsV=q.nine||q.split?null:TSTRIP[id].map(([x0,y0,x1,y1,a,m])=>({x0:b.x+q.x+q.w*x0,x1:b.x+q.x+q.w*x1,y0:b.y+q.y+q.h*y0,y1:b.y+q.y+q.h*y1,a,m}));return _tsV}")
+    s = rep(s, "for(const ly of LY)if(o.y>ly)o.x+=lipDx}return o}",
+      "for(const ly of LY)if(o.y>ly)o.x+=lipDx}"
+      "const TS=tubeStrips();if(TS){if(!down)tsS=Math.random()<.5?-1:1;for(const g of TS){if(g.a==='h'){if(o.x>g.x0&&o.x<g.x1&&o.y>g.y0&&o.y<g.y1)o.x+=tsS*g.m*Math.sin(Math.PI*(o.y-g.y0)/(g.y1-g.y0))}"
+      "else if(o.y>g.y0&&o.y<g.y1&&o.x>g.x0&&o.x<g.x1)o.y+=tsS*g.m*Math.sin(Math.PI*(o.x-g.x0)/(g.x1-g.x0))}}return o}")
     return s
 
 for fn in sys.argv[1:]:
