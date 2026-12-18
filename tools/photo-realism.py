@@ -17,17 +17,17 @@ function depth188(src,sc,amt,w,h,nc){
  if(!M||!sc.inks){if(!nc)sc.d188=none;return none}
  const out=document.createElement('canvas');out.width=w;out.height=h;const g=out.getContext('2d',{willReadFrequently:true});g.drawImage(src,0,0,w,h);
  const im=g.getImageData(0,0,w,h),d=im.data,n=w*h,A=new Float32Array(n),MW=new Uint8ClampedArray(n*4),IK=Object.keys(INK),kx=(sw-1)/(w-1),ky=(sh-1)/(h-1);let any=0;
- for(let y=0;y<h;y++){const oy=(y*ky)|0;for(let x=0;x<w;x++){const ox=(x*kx)|0,m=M[(oy*sw+ox)*4+3],i=y*w+x;MW[i*4+3]=m;if(m<12)continue;
-  const ty=IK[(sc.inks[inkCell(ox/P,oy/P)]||0)-1];if(ty&&(DYEINK[ty]||(INK[ty]&&INK[ty].chrome)))continue;A[i]=m/255;any=1}}
+ for(let y=0;y<h;y++){const oy=(y*ky)|0;for(let x=0;x<w;x++){const ox=(x*kx)|0,m=M[(oy*sw+ox)*4+3],i=y*w+x;MW[i*4+3]=m;if(m<30)continue;
+  const ii=sc.inks[inkCell(ox/P,oy/P)]|0;if(!ii)continue;const ty=IK[ii-1];if(ty&&(DYEINK[ty]||(INK[ty]&&INK[ty].chrome)))continue;A[i]=m/255;any=1}}
  const mc=Object.assign({},sc,{mask:MW});
  if(!any){const o={src,amt,w,h,c:out,sc:mc};if(!nc)sc.d188=o;return o}
  const q=w/sw,r=Math.max(1,Math.round(1.6*P*q)),Hh=A.slice();box188(Hh,w,h,r);box188(Hh,w,h,r);
  const K=2.8*r,L=Math.hypot(-.42,-.58,.70),lx=-.42/L,ly=-.58/L,lz=.70/L,hz0=lz+1,hl=Math.hypot(lx,ly,hz0),HX=lx/hl,HY=ly/hl,HZ=hz0/hl,sx=Math.max(2,Math.round(1.6*P*q*1.4)),sy=Math.max(3,Math.round(2.8*P*q*1.4));
  for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const i=y*w+x,a=A[i],q4=i*4;
-  if(a<.04){const s=Hh[Math.max(0,y-sy)*w+Math.max(0,x-sx)];if(s>.03){const k=1-.42*amt*s*(1-a/.04);d[q4]*=k;d[q4+1]*=k;d[q4+2]*=k}continue}
+  if(a<.04||Hh[i]<.22){const s=Hh[Math.max(0,y-sy)*w+Math.max(0,x-sx)];if(s>.12){const k=1-.42*amt*s*(a<.04?1-a/.04:0);d[q4]*=k;d[q4+1]*=k;d[q4+2]*=k}continue}
   const gx=(Hh[i+1]-Hh[i-1])*.5*K,gy=(Hh[i+w]-Hh[i-w])*.5*K,nl=Math.hypot(gx,gy,1),nx=-gx/nl,ny=-gy/nl,nz=1/nl;
-  const dif=Math.max(0,nx*lx+ny*ly+nz*lz)/lz,sp=Math.pow(Math.max(0,nx*HX+ny*HY+nz*HZ),30),f=1+.6*amt*(dif-1),th=Hh[i];
-  const add=255*amt*(1.15*sp+.1*th*th*th)*a;
+  const dif=Math.max(0,nx*lx+ny*ly+nz*lz)/lz,sp=Math.pow(Math.max(0,nx*HX+ny*HY+nz*HZ),30),f=1+.6*amt*(dif-1)*Math.min(1,Hh[i]*5),th=Hh[i];
+  const gate=Math.min(1,th*5),add=255*amt*(1.15*sp+.1*th*th*th)*a*gate;
   d[q4]=Math.min(255,d[q4]*f+add);d[q4+1]=Math.min(255,d[q4+1]*f+add*.97);d[q4+2]=Math.min(255,d[q4+2]*f+add*.90)}
  g.putImageData(im,0,0);const o={src,amt,w,h,c:out,sc:mc};if(!nc)sc.d188=o;return o}
 function post188(t,w,h,amt,fl){fl=fl||0;
