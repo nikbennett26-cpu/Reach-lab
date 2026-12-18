@@ -27,7 +27,7 @@ function cornerWeb(){
  const wc=document.createElement('canvas');wc.width=w;wc.height=h;const x=wc.getContext('2d',{willReadFrequently:true});
  x.drawImage(stk.c,X0*dpr,Y0*dpr,cw*dpr,ch*dpr,0,0,w,h);
  /* older letters that are still wet join in: their ink only counts where the wall is still shining wet */
- try{let anyW=false;for(const k in WET)if(WET[k].active&&k!=='etch'&&WET[k].c.width>2)anyW=true;
+ try{let anyW=false;if(!stroke.cover187?.length&&!stroke.cross186?.spots.length)for(const k in WET)if(WET[k].active&&k!=='etch'&&WET[k].c.width>2)anyW=true;
   if(anyW){const t=document.createElement('canvas');t.width=w;t.height=h;const tx=t.getContext('2d');tx.drawImage(baked.c,X0*dpr,Y0*dpr,cw*dpr,ch*dpr,0,0,w,h);
    const u=document.createElement('canvas');u.width=w;u.height=h;const ux=u.getContext('2d');for(const k in WET)if(WET[k].active&&k!=='etch'&&WET[k].c.width>2)ux.drawImage(WET[k].c,X0*dpr,Y0*dpr,cw*dpr,ch*dpr,0,0,w,h);
    tx.globalCompositeOperation='destination-in';tx.drawImage(u,0,0);x.drawImage(t,0,0)}}catch(_){}

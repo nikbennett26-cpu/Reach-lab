@@ -111,9 +111,6 @@ const SURF=[
  {id:'wplastic',name:'White plastic',absorb:0,rough:.02,repel:.7,flex:.2,gx:1,gen(u,v){const k=n(128,128,u,v),m=n(16,16,u,v);return[n(20,20,u,v),238+6*k-4*m,238+6*k-4*m,234+6*k-4*m]}},
  /* painted steel street furniture (reference photos): enamel over sheet steel, so ink sits on top like plastic,
     but the paint is old — scraped, buffed and scratched, with ghosts of earlier tags and grime that collects low */
- {id:'door',name:'Fire door',noLedge:1,noGrid:1,absorb:.01,rough:.03,repel:.65,flex:0,gx:1,scan:1,gen(u,v){
-   /* a painted steel fire door (Nik's photo): the sign and the handle are masked, so ink goes behind them */
-   const k=n(96,96,u,v),l=1+.03*k;return[.3,72*l,78*l,82*l]}},
  {id:'gbox',name:'Green electric box',absorb:.005,rough:.03,repel:.7,flex:0,gx:1,scan:1,noLedge:1,noGrid:1,scene:sceneGreenBox,gen(u,v){
    /* green electricity substation box (Nik's photos): a portrait shot of the two doors for phones and a landscape shot of the whole
       box for iPad and desktop (gboxL). The lid, the bottom rail and plinth, everything outside the box and the door handle are masked,
@@ -126,16 +123,15 @@ const SURF=[
    /* blue painted steel cladding on an industrial unit (Nik's photos): a portrait shot for phones and a landscape one for iPad and
       desktop (unitL). The ledge along the top and the rail along the bottom are masked, so they stand in front of the ink */
    const k=n(128,128,u,v),op=n(48,48,u,v),l=1+.035*op+.025*k;return[.4+.1*op,100*l,142*l,160*l]}},
- {id:'alley',name:'Alley steel',absorb:.03,rough:.08,repel:.6,flex:0,gx:1,scan:1,noLedge:1,noGrid:1,gen(u,v){
-   /* rusty dark-green steel panels in a back alley at night (Nik's photos, the wall from the landing page): portrait for phones, landscape for iPad and desktop (alleyL).
-      The corrugated sheet along the top and the bolt heads are masked, so they stand in front of the ink. Pens are lit by the alley's night light, not daylight (underLit) */
-   const k=n(128,128,u,v),op=n(48,48,u,v),l=1+.05*op+.035*k;return[.45+.12*op,38*l,44*l,36*l]}},
+ {id:'night',name:'Night hoarding',noLedge:1,noGrid:1,absorb:.11,rough:.16,repel:.42,flex:0,gx:1,scan:1,gen(u,v){const k=n(96,96,u,v);return[.35+.045*k,18+k,52+k,48+k]}},
+ {id:'passage',name:'Underground tiles',noLedge:1,noGrid:1,absorb:.015,rough:.035,repel:.76,flex:0,gx:1,scan:1,gen(u,v){
+   const k=n(96,96,u,v);return[.35+.025*k,222+k,202+k,177+k]}},
  {id:'tmap',name:'Tube map',runOver:1,absorb:0,rough:.01,repel:.78,flex:.05,gx:1,scan:1,noLedge:1,noGrid:1,gen(u,v){
    /* a tube map behind a perspex sheet in a steel station frame (Nik's photos: portrait for phones, landscape for iPad and desktop, tmapL,
       straightened): ink sits on the perspex like glass; the frame is masked, so it stands in front of the ink */
    const k=n(128,128,u,v),op=n(40,40,u,v),l=1+.02*op+.015*k;return[.3+.05*op,226*l,226*l,222*l]}},
- {id:'tube',name:'Tube carriage',absorb:0,rough:.02,repel:.72,flex:.1,gx:1,scan:1,noLedge:1,noGrid:1,coverV:.861/* the seats: unpaintable, runs stop at them */,gen(u,v){
-   /* glossy cream carriage panel (Nik's photo, cropped to the panel: no seats, signs or logos) */
+ {id:'tube',name:'Tube carriage'/*rl-tube2: paint goes on the steel strips (no groove), the pen line bumps over them*/,absorb:0,rough:.02,repel:.72,flex:.1,gx:1,scan:1,noLedge:1,noGrid:1,coverV:.861/* the seats: unpaintable, runs stop at them */,gen(u,v){
+   /* satin cream carriage panel, the steel pole, window, seats and right wall are masked (Nik's photo) */
    const k=n(128,128,u,v),op=n(40,40,u,v),l=1+.02*op+.015*k;return[.4+.08*op,199*l,183*l,161*l]}},
  {id:'shop',name:'Shop window',runOverZone:[.2172,.95,1,1]/* on the iPad/desktop photo a run reaching the bottom of the glass drops over the window frame and its sill (the frame's sides, the pipes and the plant still stop it) */,absorb:0,rough:.01,repel:.8,flex:0,gx:1,scan:1,noLedge:1,noGrid:1,gen(u,v){
    /* shop-front plate glass in a painted timber frame (Nik's photo; the stickers on the side pane are removed) */

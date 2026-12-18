@@ -19,12 +19,13 @@ function gvAll(){gvR=[-1e9,-1e9,1e9,1e9]}
 /* SMEAR VIEW (7.99.310): the buff's smudge is on the wall, so ink written later goes over it. smearV = smearC minus the
    new ink (the same mask that cuts the ghost), refreshed in the same dirty rects. */
 const smearV={c:document.createElement('canvas')};smearV.x=smearV.c.getContext('2d');
-/* GHK: the buffed ghost, its returned passes and the smear pre-flattened into one layer while a marker stroke is down, so drawing over a buffed tag lays one full-screen pass a frame, not five. On a pale wall it is an opaque multiply factor (white = no change), on a dark one a plain source-over stack; only the strip the new ink touched is rebuilt */
-/* GHB: every buffed ghost is drawn with this much of an extra pass on top (7.99.311: stronger ghosts) */
-const GHB=1;
+/* Cache one transparent layer while writing. Ghosts are colour at low
+   opacity, not repeated multiply passes against the wall photograph. */
+function ghostOpacity202(){return .78+.22*clamp(gRet/2.6)}
 let gvRect=null,ghkOk=false,ghkKey='';const GHK=document.createElement('canvas'),ghkX=GHK.getContext('2d');
-function ghkBuild(dk,r){const Wc=ghostV.c.width,Hc=ghostV.c.height;if(GHK.width!==Wc||GHK.height!==Hc){GHK.width=Wc;GHK.height=Hc;r=null}const g=ghkX;g.save();g.setTransform(1,0,0,1,0,0);if(r){g.beginPath();g.rect(r[0],r[1],r[2]-r[0],r[3]-r[1]);g.clip()}g.globalCompositeOperation='source-over';g.globalAlpha=1;if(dk)g.clearRect(0,0,Wc,Hc);else{g.fillStyle='#fff';g.fillRect(0,0,Wc,Hc)}g.globalCompositeOperation=dk?'source-over':'multiply';g.drawImage(ghostV.c,0,0);for(let _g=gRet+GHB;_g>.02;_g-=1){g.globalAlpha=Math.min(1,_g);g.drawImage(ghostV.c,0,0)}g.globalAlpha=1;if(smearOn&&smearC.c.width)g.drawImage(smearC.c,0,0);g.restore();ghkOk=true}
+function ghkBuild(r){const Wc=ghostV.c.width,Hc=ghostV.c.height;if(GHK.width!==Wc||GHK.height!==Hc){GHK.width=Wc;GHK.height=Hc;r=null}const g=ghkX;g.save();g.setTransform(1,0,0,1,0,0);if(r){g.beginPath();g.rect(r[0],r[1],r[2]-r[0],r[3]-r[1]);g.clip()}g.clearRect(0,0,Wc,Hc);g.globalCompositeOperation='source-over';g.globalAlpha=ghostOpacity202();g.drawImage(ghostV.c,0,0);g.globalAlpha=1;if(smearOn&&smearC.c.width)g.drawImage(smearC.c,0,0);g.restore();ghkOk=true}
 function gvUpdate(){const Wc=ghostC.c.width,Hc=ghostC.c.height;if(!Wc||!Hc)return;
+ if(down&&tool==='draw'&&cur.id==='night'&&ghkOk&&ghostV.c.width===Wc&&ghostV.c.height===Hc)return;
  /* V76: leave pending ghost bounds intact during moving alley touch; existing cached ghost stays visible. */if(alleyLivePriority()&&ghostV.c.width===Wc&&ghostV.c.height===Hc&&smearV.c.width===Wc&&smearV.c.height===Hc&&ghkOk)return;
  if(ghostV.c.width!==Wc||ghostV.c.height!==Hc||smearV.c.width!==Wc||smearV.c.height!==Hc){ghostV.c.width=Wc;ghostV.c.height=Hc;smearV.c.width=Wc;smearV.c.height=Hc;gvAll()}if(!gvR)return;
  const P=dpr,pd=Math.ceil(8*P),X0=Math.max(0,Math.floor(gvR[0]*P)-pd),Y0=Math.max(0,Math.floor(gvR[1]*P)-pd),X1=Math.min(Wc,Math.ceil(gvR[2]*P)+pd),Y1=Math.min(Hc,Math.ceil(gvR[3]*P)+pd);gvR=null;if(X1<=X0||Y1<=Y0)return;gvRect=gvRect?[Math.min(gvRect[0],X0),Math.min(gvRect[1],Y0),Math.max(gvRect[2],X1),Math.max(gvRect[3],Y1)]:[X0,Y0,X1,Y1];
@@ -111,8 +112,8 @@ function buffFromMix(m,t,tint){if(t==='etch')return Object.assign({tint:null},BU
  const drag=.15+(bind-25)/160+.35*P('bitu')+.22*P('rosin')+.2*P('oil')+.18*P('fish')+.15*P('silic')+.12*P('ret')+.1*P('wax')+(m.base==='oil'?.25:m.base==='paint'?.12:0)-(thin-35)/300;
  return {body:+clamp(body,.05,1).toFixed(2),spread:+clamp(spread,.05,1).toFixed(2),drag:+clamp(drag,0,1).toFixed(2),lift:+clamp(lift,.15,.95).toFixed(2),ghost:+clamp(ghost).toFixed(2),hold:+clamp(hold,0,.95).toFixed(2),smear:+clamp(smear,.1,1).toFixed(2),stick:+clamp(stick).toFixed(2),bite:+clamp(bite).toFixed(2),tint:tint||null}}
 /* any loaded ink: a brewed bottle carries its own profile; stock inks and older saved brews fall back to the ink class */
-function buffOf(ty,pr){if(pr&&pr.buff)return smb(pr.buff,ty);const b=smb(Object.assign({tint:null},BUFFK[ty]||BUFFK.alcohol),ty);
- if(pr){const gb=pr.ghostBoost||0,co=pr.corrosive||0;b.ghost=clamp(b.ghost+gb*.9);b.hold=clamp(b.hold+gb*.6+co*.4,0,.95);b.bite=clamp(b.bite+co*.8);b.tint=pr.ghostCol||null;if(pr.skinOver){b.stick=clamp(b.stick+.2);b.lift*=.85}if((pr.viscMul||1)>1.4){b.lift*=.85;b.stick=clamp(b.stick+.15)}{const vm=pr.viscMul||1;b.body=clamp(b.body*(.7+.3*vm));b.spread=clamp(b.spread/(.6+.4*vm));b.drag=clamp(b.drag+(vm-1)*.25)}}return b}
+function buffOf(ty,pr){if(pr&&pr.buff)return alcoholBuff197(ty,pr,smb(pr.buff,ty));const b=smb(Object.assign({tint:null},BUFFK[ty]||BUFFK.alcohol),ty);
+ if(pr){const gb=pr.ghostBoost||0,co=pr.corrosive||0;b.ghost=clamp(b.ghost+gb*.9);b.hold=clamp(b.hold+gb*.6+co*.4,0,.95);b.bite=clamp(b.bite+co*.8);b.tint=pr.ghostCol||null;if(pr.skinOver){b.stick=clamp(b.stick+.2);b.lift*=.85}if((pr.viscMul||1)>1.4){b.lift*=.85;b.stick=clamp(b.stick+.15)}{const vm=pr.viscMul||1;b.body=clamp(b.body*(.7+.3*vm));b.spread=clamp(b.spread/(.6+.4*vm));b.drag=clamp(b.drag+(vm-1)*.25)}}return alcoholBuff197(ty,pr,b)}
 function buffTxt(b){if(!b)return '';if(b.lift<=.01)return 'Can’t be buffed — it’s damage to the surface itself';
  const st=clamp((b.ghost||0)*.95+(b.hold||0)*.55+(1-(b.lift??.8))*.6),L=b.lift<.35?'Barely shifts — the rag skates over it':st<.35?'Wipes off in a pass or two':st<.6?'Lifts with effort — 2–3 passes':st<.85?'Stubborn — the first pass only dissolves it, needs several':'Very stubborn — smears more than it lifts';
  const G=b.ghost>=.55?'strong ghost':b.ghost>=.3?'noticeable ghost':b.ghost>=.1?'faint ghost':'no ghost';
@@ -137,13 +138,14 @@ function stampDripBuff(d,x0,y0,x1,y1,r,s){
   mx.beginPath();mx.moveTo(x0,y0);mx.lineTo(x1,y1);mx.stroke();mx.restore();
  }
  /* Also stamp a soft ghost of the drip onto ghostC using the brew's true undertone so drips ghost & buff in colour */
- const por=Math.max(surfPorosity(s),bp.bite||0),op=(d.props&&d.props.ghostDye)?clamp(.5*bp.ghost*Math.max(por,.6),0,.45):clamp(.22*bp.ghost*por,0,.22);
+ const por=Math.max(surfPorosity(s),bp.bite||0),op=(d.props&&d.props.ghostDye)?clamp(.5*bp.ghost*Math.max(por,.6),0,.45):clamp(.22*bp.ghost*por*stain136(s,bp,!!DYEINK[d.ty]),0,.28);
  if(op>=.008){
   const col=(d.props&&d.props.ghostDye)/* a stirred-in dye stains deeper than the ink's own colour and is what's left after a buff */||(typeof d.col==='string'&&d.col[0]==='#'?d.col:'#18181c');
-  const isDk=lum(hex(col))<.22;
-  const gTint=col;
-  const gx=ghostC.x;gx.save();gx.lineCap='round';gx.strokeStyle=gTint;gx.globalAlpha=op;gx.lineWidth=Math.max(1.8,r*2.1);
+  // Use joined auxiliary segments; overlapping translucent round caps
+  // doubled the opacity every few pixels and looked like a string of beads.
+  const gx=ghostC.x;gx.save();gx.lineCap='butt';gx.strokeStyle=col;gx.globalAlpha=op;gx.lineWidth=Math.max(1.2,r*1.9);
   gx.beginPath();gx.moveTo(x0,y0);gx.lineTo(x1,y1);gx.stroke();gx.restore();
+  gvMark(Math.min(x0,x1)-r-3,Math.min(y0,y1)-r-3,Math.max(x0,x1)+r+3,Math.max(y0,y1)+r+3);
  }
 }
 function buffMapAt(x,y,r){const M=BM;if(!M)return null;const x0=Math.max(0,Math.floor(x-r)),y0=Math.max(0,Math.floor(y-r)),x1=Math.min(M.w,Math.ceil(x+r)),y1=Math.min(M.h,Math.ceil(y+r)),w=x1-x0,h=y1-y0;if(w<1||h<1)return null;
@@ -165,7 +167,7 @@ function stampGhost(s,ink){
  if(ink.etch)return;
  /* how much colourant soaks in: the ink's chemistry x the surface's porosity — a chemical bite gets into glass & plastic too */
  const por=Math.max(surfPorosity(s),bp.bite||0);
- const gDye=pen.props&&pen.props.ghostDye/* a stirred-in violet dye bites into smooth walls too: a strong purple ghost */,op=gDye?clamp(.55*bp.ghost*Math.max(por,.6),0,.5):clamp(.25*bp.ghost*por,0,.25);if(op<.008)return;
+ const gDye=pen.props&&pen.props.ghostDye/* a stirred-in violet dye bites into smooth walls too: a strong purple ghost */,op=gDye?clamp(.55*bp.ghost*Math.max(por,.6),0,.5):clamp(.25*bp.ghost*por*stain136(s,bp,!!DYEINK[pen.ink]),0,.31);if(op<.008)return;
  /* the faint stain is blurred and tinted a frame later (from a snapshot of the letter), so lifting the pen stays smooth */
  const snap=document.createElement('canvas');snap.width=w;snap.height=h;snap.getContext('2d').drawImage(stk.c,x0,y0,w,h,0,0,w,h);
  const col=(pen.props&&pen.props.ghostDye)||curCol(),inkNow=pen.ink;liftJob(()=>{

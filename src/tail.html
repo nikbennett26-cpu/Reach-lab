@@ -6,5 +6,55 @@ else if('serviceWorker' in navigator&&location.protocol==='https:'&&!/githack|cl
 <script>document.querySelectorAll('#moreSheet .btn.pri').forEach(b=>b.addEventListener('click',()=>{b.classList.add('go');clearTimeout(b._t);b._t=setTimeout(()=>b.classList.remove('go'),1400)}));
 
 </script>
+<script>
+(()=>{
+ if(!document.documentElement.hasAttribute('data-ipad'))return;
+ const app=document.querySelector('.app'),wide=matchMedia('(min-width:760px) and (min-height:541px)');
+ const rail=document.createElement('div');rail.id='float156';
+ rail.innerHTML='<button type="button" aria-label="Move toolbar" title="Drag to move"><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><circle cx="8" cy="5" r="1.8"/><circle cx="16" cy="5" r="1.8"/><circle cx="8" cy="12" r="1.8"/><circle cx="16" cy="12" r="1.8"/><circle cx="8" cy="19" r="1.8"/><circle cx="16" cy="19" r="1.8"/></svg></button><button type="button"><svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>';
+ app.appendChild(rail);const probe=document.createElement('div');probe.id='safe156';app.appendChild(probe);
+ const [grip,toggle]=rail.children,key='hs.ipad.toolbar.156';
+ let x=1,y=1,fold=false,drag=null,area;
+ const limit=n=>Math.min(1,Math.max(0,n));
+ try{const v=JSON.parse(localStorage.getItem(key));if(v&&Number.isFinite(v.x)&&Number.isFinite(v.y)){x=limit(v.x);y=limit(v.y);fold=v.fold===true}}catch{}
+ function save(){try{localStorage.setItem(key,JSON.stringify({x,y,fold}))}catch{}}
+ function place(){
+  app.style.setProperty('--right156',(area.r+(1-x)*area.w)+'px');
+  app.style.setProperty('--bottom156',(area.b+(1-y)*area.h)+'px')
+ }
+ function layout(){
+  drag=null;
+  if(!wide.matches)return;
+  const cs=getComputedStyle(probe),r=parseFloat(cs.paddingRight)||16,b=parseFloat(cs.paddingBottom)||16;
+  area={r,b,w:Math.max(1,app.clientWidth-r-(parseFloat(cs.paddingLeft)||16)-(fold?44:416)),h:Math.max(1,app.clientHeight-b-(parseFloat(cs.paddingTop)||16)-100)};
+  place()
+ }
+ function show(){
+  app.classList.toggle('fold156',fold);
+  toggle.setAttribute('aria-expanded',String(!fold));toggle.title=fold?'Show toolbar':'Collapse toolbar';toggle.setAttribute('aria-label',toggle.title);
+  layout()
+ }
+ toggle.addEventListener('click',()=>{if(drag)return;const right=(1-x)*area.w;fold=!fold;show();x=limit(1-right/area.w);place();save()});
+ grip.addEventListener('pointerdown',e=>{
+  if(drag||e.button!==0||!wide.matches)return;
+  e.preventDefault();e.stopPropagation();layout();
+  drag={id:e.pointerId,x,y,cx:e.clientX,cy:e.clientY};
+  try{grip.setPointerCapture(e.pointerId)}catch{}
+ });
+ function move(e){
+  if(!drag||drag.id!==e.pointerId)return;
+  x=limit(drag.x+(e.clientX-drag.cx)/area.w);
+  y=limit(drag.y+(e.clientY-drag.cy)/area.h);place()
+ }
+ function end(e){if(!drag||drag.id!==e.pointerId)return;if(e.type==='pointerup')move(e);drag=null;save()}
+ window.addEventListener('pointermove',move);
+ for(const type of ['pointerup','pointercancel','lostpointercapture'])window.addEventListener(type,end);
+ grip.addEventListener('keydown',e=>{
+  const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
+  if(!d||!area)return;e.preventDefault();x=limit(x+d[0]*12/area.w);y=limit(y+d[1]*12/area.h);place();save()
+ });
+ window.addEventListener('resize',layout);show()
+})();
+</script>
 </body>
 </html>

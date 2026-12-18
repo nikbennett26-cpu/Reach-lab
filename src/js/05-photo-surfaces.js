@@ -1,5 +1,5 @@
 /* ---------- photo surfaces (from the user's reference photos) ---------- */
-const PHSRC={reddoor:'@@DATAURI:image/jpeg:photo-reddoor.jpg@@',reddoorL:'@@DATAURI:image/jpeg:photo-reddoor-l.jpg@@'/* a red steel street door (portrait for phones, with the shop next door for iPad and desktop) */,sticker:'@@DATAURI:image/jpeg:photo-sticker.jpg@@',stickerL:'@@DATAURI:image/jpeg:photo-sticker-l.jpg@@'/* blank stickers: 3 on a strip for phones, a 3x3 sheet for iPad and desktop */,alley:'@@DATAURI:image/jpeg:photo-alley.jpg@@',alleyL:'@@DATAURI:image/jpeg:photo-alley-l.jpg@@',shopL:'@@DATAURI:image/jpeg:photo-shop-l.jpg@@'/* iPad/desktop shop window: Nik's photo of a closed film lab, straightened */,stairs:'@@DATAURI:image/jpeg:photo-stairs.jpg@@',glass:'@@DATAURI:image/jpeg:photo-glass.jpg@@',/* Nik's flat scans of real painted street boxes */door:'@@DATAURI:image/jpeg:photo-door.jpg@@',gbox:'@@DATAURI:image/jpeg:photo-gbox.jpg@@',gboxL:'@@DATAURI:image/jpeg:photo-gbox-l.jpg@@',rbox:'@@DATAURI:image/jpeg:photo-rbox.jpg@@',unit:'@@DATAURI:image/jpeg:photo-unit.jpg@@',unitL:'@@DATAURI:image/jpeg:photo-unit-l.jpg@@'/* landscape shot of the same wall, used when the screen is wider than tall */,tube:'@@DATAURI:image/jpeg:photo-tube.jpg@@',tmap:'@@DATAURI:image/jpeg:photo-tmap.jpg@@',tmapL:'@@DATAURI:image/jpeg:photo-tmap-l.jpg@@',shop:'@@DATAURI:image/jpeg:photo-shop.jpg@@',plastic:'@@DATAURI:image/jpeg:photo-plastic.jpg@@'};
+const PHSRC={night:'@@DATAURI:image/jpeg:v175-night-hoarding.jpg@@',passage:'@@DATAURI:image/jpeg:v175-underground-tiles.jpg@@',reddoor:'@@DATAURI:image/jpeg:photo-reddoor.jpg@@',reddoorL:'@@DATAURI:image/jpeg:photo-reddoor-l.jpg@@'/* a red steel street door (portrait for phones, with the shop next door for iPad and desktop) */,sticker:'@@DATAURI:image/jpeg:photo-sticker.jpg@@',stickerL:'@@DATAURI:image/jpeg:photo-sticker-l.jpg@@'/* blank stickers: 3 on a strip for phones, a 3x3 sheet for iPad and desktop */,shopL:'@@DATAURI:image/jpeg:photo-shop-l.jpg@@'/* iPad/desktop shop window: Nik's photo of a closed film lab, straightened */,stairs:'@@DATAURI:image/jpeg:photo-stairs.jpg@@',glass:'@@DATAURI:image/jpeg:photo-glass.jpg@@',/* Nik's flat scans of real painted street boxes */gbox:'@@DATAURI:image/jpeg:photo-gbox.jpg@@',gboxL:'@@DATAURI:image/jpeg:photo-gbox-l.jpg@@',rbox:'@@DATAURI:image/jpeg:photo-rbox.jpg@@',unit:'@@DATAURI:image/jpeg:photo-unit.jpg@@',unitL:'@@DATAURI:image/jpeg:photo-unit-l.jpg@@'/* landscape shot of the same wall, used when the screen is wider than tall */,tube:'@@DATAURI:image/jpeg:tube-phone.jpg@@',tmap:'@@DATAURI:image/jpeg:photo-tmap.jpg@@',tmapL:'@@DATAURI:image/jpeg:photo-tmap-l.jpg@@',shop:'@@DATAURI:image/jpeg:photo-shop.jpg@@',plastic:'@@DATAURI:image/jpeg:photo-plastic.jpg@@'};
 const PHI={};for(const id in PHSRC){const im=new Image();im.onload=()=>{PHI[id]=im;const s=SURF.find(q=>q.id===id);if(s){const c=document.createElement('canvas');c.width=c.height=24;const x=c.getContext('2d');x.drawImage(im,0,0,24,24);const d=x.getImageData(0,0,24,24).data;const m=[0,0,0];for(let i=0;i<d.length;i+=4){m[0]+=d[i];m[1]+=d[i+1];m[2]+=d[i+2]}s.mean=m.map(v=>v/576);s.pats={}}
  if(typeof bands!=='undefined'&&bands.length&&(bands[0].s.id===id||bands[0].s.id+'L'===id)&&W){renderBg();if(!inkG.some(v=>v)){baked.x.save();baked.x.setTransform(1,0,0,1,0,0);baked.x.clearRect(0,0,baked.c.width,baked.c.height);baked.x.drawImage(bg.c,0,0);baked.x.restore();dirty=true}}try{renderSurfs()}catch(_){}};im.src=PHSRC[id]}
 const CILL=822/1024,CILLD=56/1024;/* back edge of the stone cill (where it meets the frame) and the depth of its flat top, as fractions of the photo *//* glass window photo: top of the stone cill, as a fraction of the photo's height */
@@ -41,7 +41,7 @@ function neonThrough(){if(!neonOn||!(bands&&bands[0]&&bands[0].s.id===neonId&&PH
  const bx=neonB.getContext('2d');bx.globalCompositeOperation='copy';bx.drawImage(neonT,0,0,neonB.width,neonB.height);return neonT}
 function drawNeonThrough(x,W2,H2){const t=neonThrough();if(!t)return;x.save();x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='lighter';x.globalAlpha=.95;x.drawImage(t,0,0,W2,H2);x.globalAlpha=.45;x.imageSmoothingEnabled=true;x.drawImage(neonB,0,0,W2,H2);x.restore()}
 /* PANEL LIPS: where one steel sheet overlaps the next there is a raised lip; a run crossing it kinks sideways and a pen line steps over it */
-const LIPS={alley:[1662/2133],alleyL:[1254/1536]};let _lipK='',_lipY=null;
+const LIPS={alley:[1662/2133],alleyL:[1254/1536]};/*rl-tube-pen*/const TSTRIP={tube:[[0,.2407,.890,.2609,'h',9],[.229,.2609,.2747,.9426,'v',9],[.362,.1875,.638,.2186,'h',6],[.362,.1875,.638,.2186,'v',6],[.660,.190,.8405,.2155,'h',4],[.660,.190,.8405,.2155,'v',4],[.1794,.0291,.2195,.2388,'v',8,.2264,.2595]]};let _tsK='',_tsV=null,tsS=1;function tubeStrips(){const b=bands&&bands[0];if(!b||!TSTRIP[b.s.id])return null;const id=b.s.id,k=id+W+'x'+H;if(k===_tsK)return _tsV;const im=phFor(id);if(!im)return null;_tsK=k;const q=photoRect(id,im,b.w,b.h),fx=v=>v==null?null:b.x+q.x+q.w*v;_tsV=q.nine||q.split?null:TSTRIP[id].map(([x0,y0,x1,y1,a,m,c0,c1])=>({x0:fx(x0),x1:fx(x1),c0:fx(c0),c1:fx(c1),y0:b.y+q.y+q.h*y0,y1:b.y+q.y+q.h*y1,a,m}));return _tsV}let _lipK='',_lipY=null;
 /* LEDGES on a wall that isn't one flat sheet (the red door's frames, transom bar, window frame, side panels and the mouldings on the
    pilaster beside it): [y, x from, x to, strength] as fractions of the photo. A run crossing one kinks sideways, only within its width */
 const LSEG={reddoor:[[88/1672,0/941,118/941,0.8],[216/1672,0/941,118/941,0.8],[268/1672,0/941,118/941,0.8],[1402/1672,0/941,118/941,1],[1455/1672,0/941,118/941,1],[1480/1672,0/941,118/941,0.8]],reddoorL:[[43/1086,375/1448,545/1448,0.8],[59/1086,375/1448,545/1448,0.8],[140/1086,375/1448,545/1448,0.8],[171/1086,375/1448,545/1448,0.8],[914/1086,375/1448,545/1448,1],[954/1086,375/1448,545/1448,1],[101/1086,0/1448,340/1448,0.8],[660/1086,0/1448,340/1448,1]]}/* the door itself is handled by GEO below */;let _lsK='',_lsV=null;
@@ -49,7 +49,7 @@ const LSEG={reddoor:[[88/1672,0/941,118/941,0.8],[216/1672,0/941,118/941,0.8],[2
    mask), a run that strays close is drawn into the gap and carries on down inside it, out of sight */
 const SEAMV={reddoor:[[262/941,430/1672,1574/1672],[688.5/941,430/1672,1574/1672]],reddoorL:[[691.5/1448,270/1086,1022/1086],[1118/1448,270/1086,1022/1086]]};let _svK='',_svV=null;
 function seamSegs(){const b=bands&&bands[0];if(!b)return null;const id=b.s.id,k=id+W+'x'+H;if(k===_svK)return _svV;const im=phFor(id);if(!im)return null;_svK=k;_svV=null;const L=SEAMV[PHI[id+'L']&&W>H?id+'L':id];if(L){const q=photoRect(id,im,b.w,b.h);_svV=L.map(([x,y0,y1])=>({x:b.x+q.x+q.w*x,y0:b.y+q.y+q.h*y0,y1:b.y+q.y+q.h*y1}))}return _svV}
-function seamHere(x,y){const S=seamSegs();if(!S)return false;for(const g of S)if(y>=g.y0&&y<=g.y1&&Math.abs(x-g.x)<4)return true;return false}
+function seamHere(x,y){if(hardware173.length&&hard173(x,y))return false;const S=seamSegs();if(!S)return false;for(const g of S)if(y>=g.y0&&y<=g.y1&&Math.abs(x-g.x)<4)return true;return false}
 /* GLASS PANES in a photo wall (the red door's transom and its little window): there the wall behaves like glass - nothing soaks in, runs
    slide quicker and thinner. [x0, y0, x1, y1] as fractions of the photo */
 const ZGLASS={reddoor:[[157/941,152/1672,800/941,397/1672],[412/941,634/1672,540/941,797/1672]],reddoorL:[[582/1448,95/1086,1226/1448,245/1086],[850/1448,408/1086,962/1448,525/1086]]};let _zgK='',_zgV=null;
@@ -97,7 +97,7 @@ function stairsStepAt(x,y){const g=stairsRailGeom();if(!g.photo)return null;
 /* the plain wall (no ink) read back from the GPU once and kept until the wall is redrawn: every pen lift, the buff and the
    colour check used to read it back again (each read-back stalls the GPU on a phone) */
 let _bgD=null,_bgK='';let _bgWarmKey='';
-function warmAlleyCache(){const key=(grainV||0)+'|'+bg.c.width+'x'+bg.c.height;if(_bgWarmKey===key||!bands[0]||!['alley','sticker'].includes(bands[0].s.id)||!bg.c.width||!bg.c.height)return;_bgWarmKey=key;const job=()=>{if(key!==((grainV||0)+'|'+bg.c.width+'x'+bg.c.height)||!bands[0]||!['alley','sticker'].includes(bands[0].s.id))return;if(down||performance.now()-lastUpT<350){_bgWarmKey='';return}try{bgPix(0,0,bg.c.width,bg.c.height)}catch(_){_bgWarmKey=''}};if(typeof requestIdleCallback==='function')requestIdleCallback(job);else setTimeout(job,80)}
+function warmAlleyCache(){const key=(grainV||0)+'|'+bg.c.width+'x'+bg.c.height;if(_bgWarmKey===key||!bands[0]||!['night','alley','sticker'].includes(bands[0].s.id)||!bg.c.width||!bg.c.height)return;_bgWarmKey=key;const job=()=>{if(key!==((grainV||0)+'|'+bg.c.width+'x'+bg.c.height)||!bands[0]||!['night','alley','sticker'].includes(bands[0].s.id))return;if(down||performance.now()-lastUpT<350){_bgWarmKey='';return}try{bgPix(0,0,bg.c.width,bg.c.height)}catch(_){_bgWarmKey=''}};if(typeof requestIdleCallback==='function')requestIdleCallback(job);else setTimeout(job,80)}
 
 function bgPix(X,Y,w,h){const Wc=bg.c.width,Hc=bg.c.height;if(X<0||Y<0||X+w>Wc||Y+h>Hc)return bg.x.getImageData(X,Y,w,h).data;const k=(grainV||0)+'|'+Wc+'x'+Hc;if(_bgK!==k||!_bgD){_bgD=null;_bgD=bg.x.getImageData(0,0,Wc,Hc).data;_bgK=k}
  if(X===0&&Y===0&&w===Wc&&h===Hc)return _bgD;const o=new Uint8ClampedArray(w*h*4);for(let y=0;y<h;y++){const s=((Y+y)*Wc+X)*4;o.set(_bgD.subarray(s,s+w*4),y*w*4)}return o}
@@ -109,15 +109,89 @@ let seamC=null,seamOn=false,seamX=0,seamY=0;
 let coverC=null,coverOn=false,coverYd=0,coverYc=1e9,coverArr=null,coverAW=0,coverAH=0,coverTiles=null;
 /* a wall can also carry a MASK of what stands in front of the glass or panel (a shop window's timber frame): the photo is cut by it
    into the cover layer, and runs stop where they meet it */
-const MSRC={reddoor:'@@DATAURI:image/png:mask-reddoor.png@@',reddoorL:'@@DATAURI:image/png:mask-reddoor-l.png@@'/* lamp, conduit, the 4, meter and pipes, intercom, key box, hydrant inlet, lock, latch, hinges, window sill and pavement */,sticker:'@@DATAURI:image/png:mask-sticker.png@@',stickerL:'@@DATAURI:image/png:mask-sticker-l.png@@'/* everything but the stickers: the gaps between them and the sheet round them */,alley:'@@DATAURI:image/png:mask-alley.png@@',alleyL:'@@DATAURI:image/png:mask-alley-l.png@@'/* corrugated sheet and bolt heads */,shopL:'@@DATAURI:image/png:mask-shop-l.png@@'/* white window frame, drain pipes, the plant and its planter */,door:'@@DATAURI:image/png:mask-door.png@@'/* the sign and the handle (and hinges) stand in front of the ink */,rbox:'@@DATAURI:image/png:mask-rbox.png@@'/* the ledge along the top */,shop:'@@DATAURI:image/png:mask-shop.png@@',tube:'@@DATAURI:image/png:mask-tube.png@@'/* seats + the cut-off window glass */,gbox:'@@DATAURI:image/png:mask-gbox.png@@',gboxL:'@@DATAURI:image/png:mask-gbox-l.png@@'/* lid, bottom rail, outside the box, the door handle */,tmap:'@@DATAURI:image/png:mask-tmap.png@@',tmapL:'@@DATAURI:image/png:mask-tmap-l.png@@'/* the steel frame */,unit:'@@DATAURI:image/png:mask-unit.png@@',unitL:'@@DATAURI:image/png:mask-unit-l.png@@'/* the ledge along the top and the rail along the bottom */},MIM={};
+const MSRC={reddoor:'@@DATAURI:image/png:red-door-obstacles.png@@',reddoorL:'@@DATAURI:image/png:red-door-landscape-obstacles.png@@'/* lamp, conduit, the 4, meter and pipes, intercom, key box, hydrant inlet, lock, latch, hinges, window sill and pavement */,sticker:'@@DATAURI:image/png:mask-sticker.png@@',stickerL:'@@DATAURI:image/png:mask-sticker-l.png@@'/* everything but the stickers: the gaps between them and the sheet round them */,shopL:'@@DATAURI:image/png:mask-shop-l.png@@'/* white window frame, drain pipes, the plant and its planter */,rbox:'@@DATAURI:image/png:mask-rbox.png@@'/* the ledge along the top */,shop:'@@DATAURI:image/png:mask-shop.png@@',tube:'@@DATAURI:image/png:tube-phone-mask.png@@'/* seats + the cut-off window glass */,gbox:'@@DATAURI:image/png:mask-gbox.png@@',gboxL:'@@DATAURI:image/png:mask-gbox-l.png@@'/* lid, bottom rail, outside the box, the door handle */,tmap:'@@DATAURI:image/png:mask-tmap.png@@',tmapL:'@@DATAURI:image/png:mask-tmap-l.png@@'/* the steel frame */,unit:'@@DATAURI:image/png:mask-unit.png@@',unitL:'@@DATAURI:image/png:mask-unit-l.png@@'/* the ledge along the top and the rail along the bottom */},MIM={};
 /* a surface can carry a second, landscape photo (and mask) under id+'L': used whenever the wall is wider than it is tall (iPad, desktop, a phone on its side) */
 function phFor(id){const l=PHI[id+'L'];return l&&W>H?l:PHI[id]}
-function mkFor(id){return PHI[id+'L']&&W>H?MIM[id+'L']:MIM[id]}
+function mkFor(id){
+ if(id==='night'&&!MIM.night){
+  const c=document.createElement('canvas');c.width=471;c.height=836;
+  const m=c.getContext('2d');m.scale(c.width/941,c.height/1672);
+  m.fillRect(0,0,941,126);m.fillRect(0,1528,941,144);
+  m.beginPath();if(m.roundRect)m.roundRect(715,133,195,115,8);else m.rect(715,133,195,115);m.fill();
+  MIM.night=c
+ }
+ return PHI[id+'L']&&W>H?MIM[id+'L']:MIM[id]}
 for(const id in MSRC){const im=new Image();im.onload=()=>{MIM[id]=im;try{if(bands&&bands[0]&&(bands[0].s.id===id||bands[0].s.id+'L'===id)){renderBg();dirty=true}}catch(_){}};im.src=MSRC[id]}
-function coverHit(x,y){if(!coverOn)return false;if(coverArr){const i=Math.floor(y/4),j=Math.floor(x/4);if(i<0||j<0||i>=coverAH||j>=coverAW)return false;return coverArr[i*coverAW+j]>110}return y>coverYc-1}
+// Source photo coordinates. Cache visible fittings at layout time.
+// Each entry is left, top, right, bottom, corner radius in the original photo.
+const fittings173={
+ gbox:[[367,747,529,787,6],[465,795,500,829,2],[504,827,541,910,6],[516,869,529,973,5],
+ [0,194,87,229,5],[809,194,900,229,5],[0,1415,87,1449,5],[809,1415,900,1449,5]],
+ gboxL:[[737,527,870,561,5],[818,566,847,591,2],[850,589,881,655,5],[859,624,871,700,4],
+ [72,182,154,212,4],[1453,185,1536,212,4],[73,962,155,990,5],[1452,962,1536,990,4]],
+ rbox:[[881,756,900,776,9],[913,718,930,809,3],[889,256,940,318,9],[922,311,976,375,8],[889,1181,941,1241,8],[922,1237,977,1301,9]],
+ reddoor:[[632,882,712,923,4],[640,934,709,1084,6],[645,841,670,868,12],
+ [257,492,269,557,4],[257,921,269,989,4],[255,1368,268,1449,4]],
+ reddoorL:[[1067,582,1139,611,3],[1076,618,1136,718,4],[1079,554,1100,572,8],
+ [688,314,697,360,3],[688,608,697,656,3],[686,893,698,945,3]]
+};
+let hardware173=[];
+function map173(b,im,q,g){
+ const list=fittings173[b.s.id+(im.width>im.height?'L':'')];
+ if(!list||q.split||q.nine)return;
+ const sx=q.w/im.width,sy=q.h/im.height,X=b.x+q.x,Y=b.y+q.y;
+ // The flat nib bridges the recessed key plate. Leave a thin film inside it.
+ if(b.s.id==='rbox'){
+  g.save();g.beginPath();
+  if(g.roundRect)g.roundRect(X+871*sx,Y+715*sy,44*sx,102*sy,4*Math.min(sx,sy));
+  else g.rect(X+871*sx,Y+715*sy,44*sx,102*sy);
+  g.clip();g.globalAlpha=.39;g.drawImage(im,X,Y,q.w,q.h);g.restore()
+ }
+ g.save();g.beginPath();
+ for(let idx=0;idx<list.length;idx++){
+  const [l,t,r,bot,rad]=list[idx];
+  const a=X+l*sx,z=X+r*sx,y=Y+t*sy,v=Y+bot*sy;
+  if(z<0||a>W||v<0||y>H)continue;
+  const k=Math.min(rad*Math.min(sx,sy),(z-a)/2,(v-y)/2);
+  hardware173.push({a,z,y,v,k,front207:b.s.id==='reddoor'&&idx<3,catchRun:idx<(b.s.id==='gbox'?4:b.s.id==='rbox'?2:3)});
+  if(g.roundRect)g.roundRect(a,y,z-a,v-y,k);else g.rect(a,y,z-a,v-y)
+ }
+ if(hardware173.length){g.clip();g.drawImage(im,X,Y,q.w,q.h)}
+ g.restore()
+}
+function hard173(x,y){
+ for(const h of hardware173){
+  if(x<h.a||x>h.z||y<h.y||y>h.v)continue;
+  const dx=Math.max(h.a+h.k-x,x-h.z+h.k,0),dy=Math.max(h.y+h.k-y,y-h.v+h.k,0);
+  if(dx*dx+dy*dy<=h.k*h.k)return true
+ }
+ return false
+}
+// A thin meniscus on the contact side, limited to the length of the edge.
+function edge173(g,x,y,r,load,run=false,wet=null,id=0){
+ if(!hardware173.length||r<.45||load<.12||hard173(x,y))return;
+ for(const h of hardware173){
+  const cx=clamp(x,h.a,h.z),cy=clamp(y,h.y,h.v),dx=x-cx,dy=y-cy;
+  if(Math.abs(dx)>r+.4||Math.abs(dy)>r+.4||dx&&dy)continue;
+  const horizontal=dy!==0,dist=Math.abs(dx||dy);
+  if(!dist||run&&dy>0)continue;
+  const strength=clamp(1-dist/(r+.6))*clamp(load);
+  const half=Math.min((horizontal?h.z-h.a:h.v-h.y)*.46,r*(run?1: .8)+strength*(run?5:3));
+  if(half<.6||strength<.03)continue;
+  const wide=.42+strength*(run?1.25:.98);
+  const xx=horizontal?clamp(cx,h.a+half,h.z-half):cx+Math.sign(dx)*wide*.46;
+  const yy=horizontal?cy+Math.sign(dy)*wide*.46:clamp(cy,h.y+half,h.v-half);
+  const draw=c=>{c.beginPath();c.ellipse(xx,yy,horizontal?half:wide,horizontal?wide:half,0,0,TAU);c.fill()};
+  g.save();g.globalAlpha*=.65+.32*strength;draw(g);g.restore();
+  if(run)for(const c of [wet,idm.x])if(c){c.save();c.fillStyle=c===wet?'#fff':'rgb('+id*20+',0,0)';draw(c);c.restore()}
+  break
+ }
+}
+
+function coverHit(x,y){if(!coverOn)return false;if(hardware173.length&&hard173(x,y))return true;if(coverArr){const i=Math.floor(y/4),j=Math.floor(x/4);if(i<0||j<0||i>=coverAH||j>=coverAW)return false;return coverArr[i*coverAW+j]>110}return y>coverYc-1}
 /* V73: preserve every nontransparent foreground pixel, but avoid compositing empty tiles on Alley steel. */
 function cacheCoverTiles(sticker=false){coverTiles=null;try{const w=coverC.width,h=coverC.height;if(w*h>8000000)return;const a=coverC.getContext('2d').getImageData(0,0,w,h).data,T=sticker?32:128,cols=Math.ceil(w/T),rows=Math.ceil(h/T),hit=new Uint8Array(cols*rows);for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(a[(y*w+x)*4+3])hit[Math.floor(y/T)*cols+Math.floor(x/T)]=1;const out=[];let area=0;for(let y=0;y<rows;y++)for(let x=0;x<cols;){if(!hit[y*cols+x]){x++;continue}const start=x;while(x<cols&&hit[y*cols+x])x++;const r=[start*T,y*T,Math.min(w,x*T)-start*T,Math.min(T,h-y*T)];area+=r[2]*r[3];const prev=out.find(q=>q[0]===r[0]&&q[2]===r[2]&&q[1]+q[3]===r[1]);if(prev)prev[3]+=r[3];else out.push(r)}if(out.length<=(sticker?96:48)&&area<w*h*.8)coverTiles=out}catch(_){coverTiles=null}}
-function drawCoverFrame(x){if(coverTiles){for(const r of coverTiles)x.drawImage(coverC,r[0],r[1],r[2],r[3],r[0],r[1]+coverYd,r[2],r[3])}else x.drawImage(coverC,0,coverYd)}
+function drawCoverFrame(x){if(coverTiles&&coverTiles.night145){for(const t of coverTiles.night145)x.drawImage(t.c,t.x,t.y);return}if(coverTiles){for(const r of coverTiles)x.drawImage(coverC,r[0],r[1],r[2],r[3],r[0],r[1]+coverYd,r[2],r[3])}else x.drawImage(coverC,0,coverYd)}
 /* V122: sticker backing is an explicit photo overlay with real paper holes.
    Do not rely on inverse clipping of an image rectangle (especially after aspect changes). */
 const V122STICKER={phone:[[.0775,.01,.9193,.3307],[.0755,.3342,.9212,.6567],[.0736,.661,.9225,.9865]],land:[[.0059,.0045,.3263,.3277],[.3387,.0045,.6599,.3277],[.6727,.0045,.9948,.3277],[.0055,.3362,.3263,.6609],[.3387,.3357,.6599,.6609],[.673,.3362,.9948,.6614],[.0055,.6693,.3263,.993],[.3387,.6693,.6599,.993],[.673,.6693,.9948,.993]]};
@@ -144,8 +218,47 @@ function v122BuildStickerCover(b,im,mk){
  try{coverAW=Math.ceil(W/4);coverAH=Math.ceil(H/4);const c=document.createElement('canvas');c.width=coverAW;c.height=coverAH;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(coverC,0,0,coverAW,coverAH);const a=g.getImageData(0,0,coverAW,coverAH).data;coverArr=new Uint8Array(coverAW*coverAH);for(let i=0;i<coverArr.length;i++)coverArr[i]=a[i*4+3];c.width=c.height=1}catch(_){coverArr=null}
  coverOn=true;
 }
-function buildCoverMask(b,im,mk){const s=b.s,q=photoRect(s.id,im,b.w,b.h);coverYd=0;coverYc=1e9;if(!coverC)coverC=document.createElement('canvas');coverC.width=Math.round(W*dpr);coverC.height=Math.round(H*dpr);const x=coverC.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);drawPhoto(x,im,b.x,b.y,b.w,b.h,s.id);if(q.nine){/* the frame is everything outside the inner map */const f=q.nine.px;x.globalCompositeOperation='destination-out';x.fillRect(b.x+f,b.y+f,b.w-2*f,b.h-2*f)}else if(q.split){const t=document.createElement('canvas');t.width=coverC.width;t.height=coverC.height;const tx=t.getContext('2d');tx.setTransform(dpr,0,0,dpr,0,0);drawSplit(tx,mk,b.x,b.y,b.w,b.h,q.split);x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='destination-in';x.drawImage(t,0,0);x.setTransform(dpr,0,0,dpr,0,0)}else{x.globalCompositeOperation='destination-in';x.drawImage(mk,b.x+q.x,b.y+q.y,q.w,q.h)}x.globalCompositeOperation='source-over';if(q.fit||q.pad){x.save();x.beginPath();x.rect(b.x,b.y,b.w,b.h);x.rect(b.x+q.x+q.w,b.y+q.y,-q.w,q.h);x.clip('evenodd');if(q.pad)padBg(x,im,b.x,b.y,b.w,b.h,q);else fitWall(x,b.x,b.y,b.w,b.h);x.restore()}
- try{coverAW=Math.ceil(W/4);coverAH=Math.ceil(H/4);const t=document.createElement('canvas');t.width=coverAW;t.height=coverAH;const tx=t.getContext('2d',{willReadFrequently:true});tx.drawImage(coverC,0,0,coverAW,coverAH);const d=tx.getImageData(0,0,coverAW,coverAH).data;coverArr=new Uint8Array(coverAW*coverAH);for(let i=0;i<coverArr.length;i++)coverArr[i]=d[i*4+3]}catch(_){coverArr=null}coverOn=true;if(s.id==='alley'||s.id==='sticker')cacheCoverTiles(s.id==='sticker')}
+// Restore the original joint pixels at display resolution. Never mark a thin gap
+// as a solid obstruction in the coarse run collision grid.
+function boardGaps174(b,im,q){
+ const X=(b.x+q.x)*dpr,Y=(b.y+q.y)*dpr,w=q.w*dpr,h=q.h*dpr;
+ const list=[];
+ for(const [u,v,start] of [[95.6,99.2,126],[849.5,848.6,248]]){
+  const x0=X+u*w/941,x1=X+v*w/941,yt=Y+start*h/1672,yb=Y+1528*h/1672;
+  const r=Math.max(.9,2.5*w/941);
+  const x=Math.max(0,Math.floor(Math.min(x0,x1)-r-1)),y=Math.max(0,Math.floor(yt));
+  const right=Math.min(coverC.width,Math.ceil(Math.max(x0,x1)+r+1)),end=Math.min(coverC.height,Math.ceil(yb));
+  if(right<=x||end<=y)continue;
+  const c=document.createElement('canvas');c.width=right-x;c.height=end-y;
+  const g=c.getContext('2d');g.drawImage(im,X-x,Y-y,w,h);
+  const slope=(x1-x0)/(yb-yt),grad=g.createLinearGradient(x0-x-r,yt-y,x0-x+r,yt-y-2*r*slope);
+  for(const [t,a] of [[0,0],[.16,.28],[.29,.94],[.5,1],[.71,.94],[.84,.28],[1,0]])grad.addColorStop(t,'rgba(0,0,0,'+a+')');
+  g.globalCompositeOperation='destination-in';g.fillStyle=grad;g.fillRect(0,0,c.width,c.height);
+  list.push({x,y,c})
+ }
+ return list
+}
+function buildCoverMask(b,im,mk){hardware173=[];const s=b.s,q=photoRect(s.id,im,b.w,b.h);coverYd=0;coverYc=1e9;if(!coverC)coverC=document.createElement('canvas');coverC.width=Math.round(W*dpr);coverC.height=Math.round(H*dpr);const x=coverC.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);drawPhoto(x,im,b.x,b.y,b.w,b.h,s.id);if(q.nine){/* the frame is everything outside the inner map */const f=q.nine.px;x.globalCompositeOperation='destination-out';x.fillRect(b.x+f,b.y+f,b.w-2*f,b.h-2*f)}else if(q.split){const t=document.createElement('canvas');t.width=coverC.width;t.height=coverC.height;const tx=t.getContext('2d');tx.setTransform(dpr,0,0,dpr,0,0);drawSplit(tx,mk,b.x,b.y,b.w,b.h,q.split);x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='destination-in';x.drawImage(t,0,0);x.setTransform(dpr,0,0,dpr,0,0)}else{x.globalCompositeOperation='destination-in';x.drawImage(mk,b.x+q.x,b.y+q.y,q.w,q.h)}x.globalCompositeOperation='source-over';if(q.fit||q.pad){x.save();x.beginPath();x.rect(b.x,b.y,b.w,b.h);x.rect(b.x+q.x+q.w,b.y+q.y,-q.w,q.h);x.clip('evenodd');if(q.pad)padBg(x,im,b.x,b.y,b.w,b.h,q);else fitWall(x,b.x,b.y,b.w,b.h);x.restore()}
+ // iPad extends the hoarding rails into both side panels. Preserve the
+ // original central mask; add matching protection only on the extended sides.
+ const nightRails=s.id==='night'&&q.ipadFullWall&&q.x>.5;
+ if(nightRails){
+  x.save();x.beginPath();x.rect(b.x,b.y,q.x,b.h);x.rect(b.x+q.x+q.w,b.y,q.x,b.h);x.clip();
+  x.beginPath();x.rect(b.x,b.y+q.y,b.w,q.h*126/1672);
+  x.rect(b.x,b.y+q.y+q.h*1528/1672,b.w,q.h*144/1672);x.clip();
+  drawPhoto(x,im,b.x,b.y,b.w,b.h,s.id);x.restore()
+ }
+ map173(b,im,q,x);
+ try{coverAW=Math.ceil(W/4);coverAH=Math.ceil(H/4);const t=document.createElement('canvas');t.width=coverAW;t.height=coverAH;const tx=t.getContext('2d',{willReadFrequently:true});tx.drawImage(coverC,0,0,coverAW,coverAH);const d=tx.getImageData(0,0,coverAW,coverAH).data;coverArr=new Uint8Array(coverAW*coverAH);for(let i=0;i<coverArr.length;i++)coverArr[i]=d[i*4+3]}catch(_){coverArr=null}coverOn=true;if(s.id==='night'){
+ const box=(u,v,w,h,full=false)=>{
+  const x0=Math.max(0,Math.floor((full?b.x:b.x+q.x+q.w*u/941)*dpr)-2),y0=Math.max(0,Math.floor((b.y+q.y+q.h*v/1672)*dpr)-2);
+  const x1=Math.min(coverC.width,Math.ceil((full?b.x+b.w:b.x+q.x+q.w*(u+w)/941)*dpr)+2),y1=Math.min(coverC.height,Math.ceil((b.y+q.y+q.h*(v+h)/1672)*dpr)+2);
+  return [x0,y0,x1-x0,y1-y0]
+ };
+ coverTiles=[box(0,0,941,126,nightRails),box(715,133,195,115),box(0,1528,941,144,nightRails)].filter(r=>r[2]>0&&r[3]>0);
+ coverTiles.night145=coverTiles.map(([x,y,w,h])=>{const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(coverC,-x,-y);return {c,x,y}})
+ coverTiles.night145.push(...boardGaps174(b,im,q))
+ }else if(s.id==='alley'||s.id==='sticker')cacheCoverTiles(s.id==='sticker')}
 function buildCover(b,im){const s=b.s,q=photoRect(s.id,im,b.w,b.h),yc=Math.max(b.y,b.y+q.y+q.h*s.coverV);coverYc=yc;coverYd=Math.floor(yc*dpr);if(!coverC)coverC=document.createElement('canvas');coverC.width=Math.round(W*dpr);coverC.height=Math.max(1,Math.round(H*dpr)-coverYd);const x=coverC.getContext('2d');x.setTransform(dpr,0,0,dpr,0,-coverYd);x.save();x.beginPath();x.rect(b.x,yc,b.w,b.y+b.h-yc);x.clip();drawPhoto(x,im,b.x,b.y,b.w,b.h,s.id);x.restore();coverOn=true}
 function buildSeam(b,im){const s=b.s,q=photoRect(s.id,im,b.w,b.h),u0=s.seamU-s.seamW/2,u1=s.seamU+s.seamW/2,x0=b.x+q.x+q.w*u0,w=q.w*(u1-u0);
  /* only the thin groove strip is kept (not a full-screen layer), so drawing it over the ink each frame costs next to nothing */if(!seamC)seamC=document.createElement('canvas');seamX=Math.max(0,Math.floor((x0-1)*dpr));seamY=Math.max(0,Math.floor(b.y*dpr));seamC.width=Math.max(1,Math.ceil((w+2)*dpr));seamC.height=Math.max(1,Math.ceil(b.h*dpr));const x=seamC.getContext('2d');x.setTransform(dpr,0,0,dpr,-seamX,-seamY);
@@ -154,23 +267,362 @@ function buildSeam(b,im){const s=b.s,q=photoRect(s.id,im,b.w,b.h),u0=s.seamU-s.s
  x.globalCompositeOperation='destination-in';const g=x.createLinearGradient(x0,0,x0+w,0);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.3,'#000');g.addColorStop(.7,'#000');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(x0,b.y,w,b.h);x.globalCompositeOperation='source-over';seamOn=true}
 /* V118: manually mapped door bevels, using source-photo coordinates and cached narrow strips. */
 /* V120 — shared material response; image contrast is a conservative proxy for shallow wear, not a depth scan. */
-const V120MAT={
+const V120MAT={night:[.84,.65,.75,.82,.9],
  glass:[0,.12,.25,.35,.8],plastic:[.38,.65,.75,.65,.9],wplastic:[.08,.75,.7,.55,.95],
- door:[.83,.65,.55,.55,.85],gbox:[1,.85,.8,.8,1],rbox:[.65,.9,.7,.75,.9],
+ passage:[.32,.13,.55,.45,.3],gbox:[1,.85,.8,.8,1],rbox:[.65,.9,.7,.75,.9],
  unit:[.95,1,.95,.9,1.1],alley:[1,.32,1.15,1.1,1.05],reddoor:[.9,.85,.85,.8,1],
  tmap:[0,.22,.22,.23,.7],tube:[.04,.13,.15,.18,.65],shop:[0,.75,.85,.75,.85],
  tile:[.12,.13,.8,.65,.8],stairs:[.75,.17,.8,.9,1],sticker:[0,.45,.18,.15,.6]
 };/* wear, UV exposure, water exposure, soiling, paint flaking */
 function v120Material(s){return V120MAT[s&&s.id]||[s&&s.rough>.12?.65:.15,.55,.55,.55,.65]}
+// V136. The solvent lifts the exposed film first. In a recess the cloth
+// cannot make full contact. Preserve existing chemical and etch settings.
+function stain136(s,bp,dye){
+ const smooth=s.glassZone||s.id==='passage'||s.id==='shop'||s.id==='tmap'||s.id==='glass';
+ const bite=clamp((bp.bite||0)*.7+(bp.hold||0)*.3);
+ return smooth?.52+.48*bite:dye?1+.24*bite+.12*clamp(s.absorb||0):.86+.14*bite
+}
+function scrub136(s,bm,dye,pass,wet){
+ if(!bm||bm.lift<=.01)return 1;
+ const sealed=s.glassZone||s.id==='passage'||s.id==='shop'||s.id==='glass'||s.id==='tmap';
+ const stain=clamp(.45*(bm.hold||0)+.35*(bm.ghost||0)+.2*(bm.bite||0));
+ const clean=(sealed?.22:.08)*(1-stain)+.12*clamp(wet||0);
+ return 1+clean-(dye?.27:.12)*stain*(1-.4*clamp((pass-1)/4))
+}
+// V137. Use actual nib construction and accumulated wear. A new nib
+// automatically starts fresh, as all these inputs already reset together.
+function tip137(p){
+ const worn=clamp(.6*(p.fray||0)+.25*(p.round||0)+.15*(p.mush||0));
+ const broad=clamp(((p.w||5)-4)/12),ch=p.tip==='chisel';
+ const flex=p.dauber?1.08:p.squeeze?.94+.23*broad:p.valve?.78:.9;
+ return {flex:flex*(1+.13*worn),drag:(ch?1.13:p.squeeze?.89:p.valve?1.04:1)+.16*broad+.32*worn,
+   refill:p.squeeze?.28:p.valve?.17:.21,wear:ch?1.1:p.squeeze?.91:p.valve?.96:1}
+}
+// V138. Reuse the unpainted relief samples. Colour alone is insufficient
+// evidence of corrosion. Require local contrast or a depression too.
+function tooth138(r,g,b,rel,near){
+ const rough=clamp((Math.abs(rel)-.11)*1.35);
+ const rust=clamp((r-g-12)/52)*clamp((g-b-1)/28);
+ const pit=clamp((-rel-.09)*1.5),flake=clamp((near-11)/54);
+ return Math.min(1,.47*pit+.28*flake+.36*rust*rough)
+}
+function wall138(s){
+ return !s.wet&&!s.glassZone&&(['alley','reddoor','unit','rbox','gbox','door','stairs'].includes(s.id)||(!s.flatLay&&s.rough>.12&&s.id!=='tile'))
+}
+function speck138(s,x,y){
+ const f=v120Field;
+ if(!f||!f.bite||f.id!==s.id||s.glassZone||s.wet)return 0;
+ const u=Math.floor(x*f.sx),v=Math.floor(y*f.sy);
+ return u>=0&&u<f.w&&v>=0&&v<f.h?f.bite[v*f.w+u]/255:0
+}
+function rag138(ctx,s,bm,dye,x,y,D,force){
+ const f=v120Field;
+ if(!f||!f.bite||f.id!==s.id||s.glassZone||s.wet||!bm)return;
+ if(!f.mask){
+  const c=document.createElement('canvas');c.width=f.w;c.height=f.h;
+  const m=c.getContext('2d'),a=m.createImageData(f.w,f.h);
+  for(let j=0;j<f.bite.length;j++)a.data[j*4+3]=f.bite[j];
+  m.putImageData(a,0,0);f.mask=c
+ }
+ ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalCompositeOperation='destination-out';
+ ctx.globalAlpha=(dye?.54:.34)*(1-.32*force)*(.6+.4*clamp(bm.hold||0));
+ ctx.drawImage(f.mask,x*f.sx/dpr,y*f.sy/dpr,D*f.sx/dpr,D*f.sy/dpr,0,0,D,D);ctx.restore()
+}
+// V139. Anchor the wet reflection to the photographed light source.
+// Compute once from existing pixels, including imported scenes.
+let light139=null;
+function scene139(s,a,w,h){
+ let total=0,X=0,Y=0,T=0;
+ for(let y=1;y<h*.68;y+=5)for(let x=1;x<w;x+=5){
+  const i=(y*w+x)*4,r=a[i],g=a[i+1],b=a[i+2],lum=(r*3+g*6+b)*.1;
+  const v=Math.max(0,lum-145),m=v*v*(1-y/h);
+  X+=m*x;Y+=m*y;T+=m*(r-b);total+=m
+ }
+ if(s.id==='night'){const n=lampMap145();return {id:s.id,x:n?n.x/W:.12,y:n?n.y/H:.15,warm:.98}}
+ const out={id:s.id,x:.5,y:.36,warm:0};
+ if(total>0){
+  out.x=.5+clamp(X/total/w-.5,-.27,.27)*.68;
+  out.y=.36+clamp(Y/total/h-.36,-.2,.18)*.72;
+  out.warm=clamp(T/total/80,-.55,.55)
+ }
+ if(s.id==='reddoor'){
+  const im=phFor(s.id),b=bands[0];
+  if(im&&b){
+   const q=photoRect(s.id,im,b.w,b.h),land=im.width>im.height;
+   out.x=clamp((b.x+q.x+q.w*(land?.624:.502))/W,.08,.92);
+   out.y=clamp((b.y+q.y+q.h*(land?.095:.105))/H+.075,.08,.5);
+   out.warm=.87
+  }
+ }
+ if(s.id==='wplastic')return null;
+ return out
+}
+const neutral139={x:.5,y:.36,warm:0};
+function lamp139(){return light139&&cur&&light139.id===cur.id?light139:neutral139}
+
+// V134. Infer narrow structural relief from the unpainted surface once per layout.
+// The original ink flow and surface chemistry never read the inferred field.
+let field134=null;
+function build134(s,a,w,h){
+ if(s.flatLay||s.id==='tmap'||s.id==='sticker')return null;
+ const step=Math.max(1,Math.ceil(Math.max(w,h)/440)),nx=Math.floor(w/step),ny=Math.floor(h/step);
+ if(nx<24||ny<24)return null;
+ const l=new Float32Array(nx*ny),d=new Float32Array(nx*ny),z=new Float32Array(nx*ny);
+ for(let y=0;y<ny;y++)for(let x=0;x<nx;x++){
+  const k=4*step*(y*w+x),p=step===1?k:k+4*(w+1);
+  l[y*nx+x]=.15*(a[k]+a[p])+.295*(a[k+1]+a[p+1])+.055*(a[k+2]+a[p+2])
+ }
+ // Seek a pair of opposite edges with a long, coherent centre. A single
+ // colour boundary or a short mark cannot establish a recessed joint.
+ const glass=s.id==='glass'||s.id==='shop',threshold=glass?46:17;
+ const runs=[[1,nx],[nx,1],[nx+1,nx-1],[nx-1,nx+1]];
+ let hits=0;
+ for(let y=8;y<ny-8;y++)for(let x=8;x<nx-8;x++){
+  const i=y*nx+x,v=l[i];let best=0;
+  for(let n=0;n<4;n++){
+   const u=runs[n][0],t=runs[n][1],r=n<2?3:2;
+   const a0=v-l[i-r*u],b0=v-l[i+r*u];
+   if(a0*b0<=0||Math.min(Math.abs(a0),Math.abs(b0))<threshold)continue;
+   const sign=a0>0?1:-1;
+   let score=0,ok=0;
+   for(let j=-4;j<=4;j+=2){
+    const k=i+t*j,c=l[k],q=Math.min(sign*(c-l[k-r*u]),sign*(c-l[k+r*u]));
+    if(q>threshold*.64){ok++;score+=Math.min(90,q)}
+   }
+   if(ok<4)continue;
+   const strength=clamp((score/5-threshold*.66)/49);
+   if(strength>Math.abs(best))best=sign*strength
+  }
+  d[i]=best;if(best)hits++
+ }
+ if(!hits)return null;
+ // Broaden a narrow seam into a rounded nib transition, preserving its sign.
+ for(let y=2;y<ny-2;y++)for(let x=2;x<nx-2;x++){
+  const i=y*nx+x;
+  z[i]=(d[i]*4+d[i-1]+d[i+1]+d[i-nx]+d[i+nx])*.125
+ }
+ return {id:s.id,z,nx,ny,sx:w/(W*step),sy:h/(H*step),gain:glass?.55:s.id==='reddoor'?.38:s.id==='stairs'?.75:1}
+}
+function relief134(f,x,y){
+ const u=x*f.sx-.5,v=y*f.sy-.5,X=Math.floor(u),Y=Math.floor(v);
+ if(X<0||Y<0||X>=f.nx-1||Y>=f.ny-1)return 0;
+ const i=X+Y*f.nx,j=i+f.nx,a=u-X,b=v-Y,z=f.z;
+ return f.gain*((z[i]*(1-a)+z[i+1]*a)*(1-b)+(z[j]*(1-a)+z[j+1]*a)*b)
+}
+const planes134=[0,.10,.36,0,-1,-.78,.33,-.55,-.30];
+function door134(T,x,y){
+ const g=T.G,u=(x-T.ox)*T.sx,v=(y-T.oy)*T.sy;
+ const r=Math.max(1,Math.round(2.2*T.sx)),i=Math.floor(v)*g.w+Math.floor(u);
+ if(u<r||v<r||u>=g.w-r||v>=g.h-r)return 0;
+ const m=g.lab,k=r*g.w,p=planes134;
+ return ((p[m[i]]||0)*2+(p[m[i-r]]||0)+(p[m[i+r]]||0)+(p[m[i-k]]||0)+(p[m[i+k]]||0))/6
+}
+// Apply after pointer smoothing, before deposits, so masks, wear and drip
+// origins use the same point. Keep the physical input and replay data raw.
+// Boundaries in the original 1051 x 1497 photograph. Cache the cover transform.
+const beds142=[139,183,317,451,585,719,852,985,1120,1258,1364,1449];
+const ends142=[[38,205,372,541,709,876,1044],[92,377,665,952],[234,521,808],[94,379,666,953],[236,524,809],[94,381,668,954],[236,524,810],[95,381,669,955],[237,525,811],[219,527,831],[68,374,681,983]];
+let grid142;
+// Same side sample widths and mirrored tile offsets as the iPad wall renderer.
+function passageJointCols142(b,q,im,row){
+ const X=b.x+q.x,k=q.w/im.width,cols=row.map(u=>X+u*q.w/1051);
+ if(!q.ipadFullWall||q.x<=.5)return cols;
+ for(const [left,fraction] of [[true,.244],[false,.251]]){
+  const sw=Math.max(2,Math.floor(im.width*fraction)),sx=left?0:im.width-sw,w=sw*k;
+  const side=left?X:X+q.w,gap=left?q.x:b.w-q.x-q.w;
+  if(w<=0||gap<=0)continue;
+  for(let i=0;i<Math.ceil(gap/w);i++){
+   const tx=left?side-(i+1)*w:side+i*w;
+   for(const u of row){
+    const px=u*im.width/1051-sx;
+    if(px<0||px>sw)continue;
+    const x=tx+(i%2===0?sw-px:px)*k;
+    if(x>=b.x&&x<=b.x+b.w)cols.push(x)
+   }
+  }
+ }
+ return cols
+}
+function joint142(x,y){
+ const b=bands[0],im=phFor('passage');
+ if(!b||!im)return null;
+ let g=grid142;
+ if(!g||g.b!==b||g.w!==b.w||g.h!==b.h||g.x!==b.x||g.y!==b.y){
+  const q=photoRect('passage',im,b.w,b.h),k=q.h/1497;
+  g=grid142={b,w:b.w,h:b.h,x:b.x,y:b.y,k,ys:beds142.map(v=>b.y+q.y+v*k),stride:q.ipadFullWall?100:10,xs:ends142.map(r=>passageJointCols142(b,q,im,r))}
+ }
+ let i=0;while(i<g.ys.length&&g.ys[i]<y)i++;
+ const row=i-1,jr=i===g.ys.length||i&&y-g.ys[row]<g.ys[i]-y?row:i;
+ let dx=1e6,jc=-1;
+ const cols=g.xs[row];
+ if(cols)for(let j=0;j<cols.length;j++)if(Math.abs(x-cols[j])<Math.abs(dx)){dx=x-cols[j];jc=row*g.stride+j}
+ return {xj:x-dx,yj:g.ys[jr],dx,dy:y-g.ys[jr],jr,jc,hw:clamp(g.k*1.85,.8,2.3)}
+}
+function tileRun142(d,x,y,dt,now,mu){
+ if(!d.em||d.soft||d.wash||d.et||d.led)return;
+ const hz=Math.abs(d.gy)>=Math.abs(d.gx),a=hz?'y':'x',b=hz?'x':'y';
+ const j=joint142(x,y);if(!j)return;
+ const offset=hz?j.dx:j.dy,reach=j.hw+1.95+.55*d.r;
+ const seam=hz?j.yj:j.xj,old=hz?y:x,from=hz?x:y;
+ const key=hz?'h'+j.jr:'v'+j.jc;
+ const pool=d.pool142;
+ if(pool&&now<pool.until){
+  d[pool.a]=pool.seam;d[pool.b]=pool.start+pool.slide*sm(clamp(1-(pool.until-now)/pool.ms));return
+ }
+ d.pool142=null;
+ if(Math.abs(offset)<reach)d[b]-=offset*Math.min(.18,dt*4.8)*(1-Math.abs(offset)/reach);
+ // Carry a small offset down the face instead of drawing a right angle.
+ const bend=d.bend144;
+ if(bend){
+  const t=clamp(Math.abs(d[bend.a]-bend.seam)/bend.length);
+  d[bend.b]+=bend.slide*(sm(t)-sm(bend.t));bend.t=t;
+  if(t>=1)d.bend144=null
+ }
+ if(d.last142===key||(old-seam)*(d[a]-seam)>0||d[a]===old||d.vol<=0)return;
+ d.last142=key;
+ const f=clamp((seam-old)/(d[a]-old)),at=from+(d[b]-from)*f;
+ // Hash the contact without consuming the marker or drip random sequence.
+ const seed=at*.831+seam*.357+(d.ph||0)*13.17;
+ const h=Math.sin(seed)*43758.5453,u=h-Math.floor(h);
+ const m=clamp(mu,.45,2.3),drive=clamp((d.r-1.4)*.32+(d.vol-.65)*.36+(1-m)*.2,-.65,.85);
+ tileGroutContact181(d,a,Math.sign(d[a]-old),j,at,m,u);
+ const chance=.50*(1-.48*drive);
+ if(u>=chance)return;
+ const roll=u/chance,dir=Math.abs(offset)<reach?-Math.sign(offset):Math.sin(seed*7.19);
+ const L=.73*clamp((3+2.2*d.r+1.3*d.vol)/Math.sqrt(m),3,11);
+ const slide=dir*L*.51;
+ if(roll>=.30){
+  const length=4+.78*L,t=clamp(Math.abs(d[a]-seam)/length);
+  d[b]+=slide*.62*sm(t);
+  if(t<1)d.bend144={a,b,seam,length,slide:slide*.62,t};
+  return
+ }
+ const travel=roll<.14,ms=clamp((88+48*m)/(1+.45*d.vol),55,190);
+ d[b]=at;d[a]=seam;
+ d.pool142={a,b,seam,start:at,slide:travel?slide:.09*slide,until:now+ms,ms};
+ d.spd*=.32;
+ d.rS=d.r;d.stk=.18;d.stl=now+ms;
+}
+function point134(p){
+ if(demo||tool!=='draw'||!cur||cur.flatLay||cur.id==='tmap')return p;
+ const x=p.x,y=p.y,id=cur.id;
+ let dx=0,dy=0;
+ if(id==='reddoor'){
+  const T=geoT();
+  if(T){const z=door134(T,x,y);dx-=z*3.25;dy+=z*4.6}
+ }
+ if(id==='passage'){
+  const g=joint142(x,y);if(!g)return p;
+  const w=3.6+g.hw+Math.min(6,R()*.52),a=clamp(1-Math.abs(g.dx)/w),b=clamp(1-Math.abs(g.dy)/w);
+  dx=.7*(-4.9*b-.65*a);dy=.7*(5.2*a+.6*b)
+ }else if(id==='tile'||cur.base==='tile'){
+  const g=groutAt(x,y,cur),q=clamp(1-Math.min(Math.abs(g.dx),Math.abs(g.dy))/(g.hw+2.6));
+  dx+=q*.95;dy-=q*1.35
+ }else if(field134&&field134.id===id){
+  const z=relief134(field134,x,y);dx-=z*1.65;dy+=z*2.4
+ }
+ if(id==='gbox')for(const L of v120Lips){
+  if(x>L.x0&&x<L.x1&&Math.abs(y-L.y)<4){dx-=1.55*(1-Math.abs(y-L.y)/4);break}
+ }
+ if(!dx&&!dy)return p;
+ const k=Math.min(1,Math.max(.45,Math.min(W,H)/370),Math.max(.26,R()*.14));
+ return {x:x+dx*k,y:y+dy*k,t:p.t}
+}
+
 let v120Field=null,v120Timer=0,v120Lips=[],v120Occlusion=[];
-function v120Invalidate(){v120Field=null;clearTimeout(v120Timer);v120Lips=[];for(const z of v120Occlusion)freeC(z.cv);v120Occlusion=[];v120Timer=setTimeout(v120BuildField,100)}
+// Contact details are sampled in wall coordinates. No change to the run integrator.
+let fasteners172=null;
+function screw172(x,y,r){
+ const b=bands[0];if(!b||b.s.id!=='night')return null;
+ if(!fasteners172||fasteners172.b!==b||fasteners172.rev!==grainV){
+  const im=phFor('night');if(!im||im.width>im.height)return null;
+  const q=photoRect('night',im,b.w,b.h),heads=[];
+  for(const [u,ys] of [[30.5,[101,150,202,292]],[43.5,[91,150,215,286,376,436,505,563]],[318.5,[103,164,220,290,363,430,502,565]],[331.5,[145,219,291,382,503,561]]])
+   for(const v of ys)heads.push({x:b.x+q.x+u*q.w/360,y:b.y+q.y+v*q.h/640,r:clamp(q.w/160,1.4,5)});
+  fasteners172={b,rev:grainV,heads}
+ }
+ for(const h of fasteners172.heads)if(Math.abs(x-h.x)<h.r+r&&Math.hypot(x-h.x,y-h.y)<h.r+r)return h;
+ return null
+}
+function sill172(s,x,y,r){
+ if(s.id==='reddoor'){
+  const z=glassZones();if(z)for(const p of z)if(x>p[0]+r&&x<p[2]-r&&Math.abs(y-p[3])<=r)return p[3]
+ }else if(s.id==='shop'){
+  const b=bands[0],im=phFor('shop');if(!b||!im)return null;
+  const q=photoRect('shop',im,b.w,b.h),wide=im.width>im.height;
+  const line=b.y+q.y+q.h*(wide?.966:.859),left=b.x+q.x+q.w*(wide?.244:.174);
+  if(x>left+r&&Math.abs(y-line)<=r)return line
+ }else if(s.id==='glass'){
+  const line=lipY();if(line!=null&&Math.abs(y-line)<=r)return line
+ }
+ return null
+}
+function contact172(g,s,x,y,r,load){
+ if(!(r>.5&&load>.15)||s.wet||!v126Visible(x,y))return;
+ if(s.id==='night'){
+  const h=screw172(x,y,r);if(!h)return;
+  // A short crescent hugs the touched side without filling the head.
+  const angle=Math.atan2(y-h.y,x-h.x),sweep=clamp((r+h.r-Math.hypot(y-h.y,x-h.x))/h.r)*1.22;
+  if(sweep<.12)return;
+  g.save();g.strokeStyle=g.fillStyle;g.lineWidth=Math.min(h.r*.84,.5+load*1.25);
+  g.globalAlpha*=.78;g.lineCap='round';g.beginPath();g.arc(h.x,h.y,h.r,angle-sweep,angle+sweep);g.stroke();g.restore()
+ }else{
+  const line=sill172(s,x,y,r);if(line==null)return;
+  const mass=load*clamp(1-Math.abs(y-line)/r);
+  if(mass<.08)return;
+  g.save();g.globalAlpha*=.88;g.beginPath();g.ellipse(x,line-.25,r+Math.min(5,5*mass),.5+mass*1.15,0,0,TAU);g.fill();g.restore()
+ }
+}
+function retain172(d,s,ctx,wet,x,y,r,px,py){
+ if(!d.em||d.wet||d.over||d.ink.chrome||d.pkK>.02||!(r>.5)||s.wet)return;
+ const load=clamp((d.vol||0)*.43+r*.19);
+ let cx=x,cy=y;
+ if(s.id==='night'){
+  const h=screw172(x,y,r);if(!h||d.lastHead172===h)return;
+  if(Math.hypot(x-h.x,y-h.y)>r+.72*h.r)return;
+  d.lastHead172=h
+ }else if(s.id==='glass'||s.id==='shop'||s.id==='reddoor'){
+  if(!Number.isFinite(py+px)||y<=py||y-py>22)return;
+  const line=sill172(s,x,(y+py)*.5,(y-py)*.5+.01);
+  if(line==null||d.lastSill172===line)return;
+  cx=px+(x-px)*clamp((line-py)/(y-py));cy=line;d.lastSill172=line
+ }else return;
+ contact172(ctx,s,cx,cy,r,load);
+ for(const g of [wet,idm.x])if(g){g.save();g.fillStyle=g===wet?'#fff':'rgb('+d.id*20+',0,0)';contact172(g,s,cx,cy,r,load);g.restore()}
+}
+// Only narrow, high-contrast pits in an already rough coating can interrupt transfer.
+function chipMask172(s,f){
+ if(!f.bite||!['night','reddoor','unit','door','gbox','rbox','stairs'].includes(s.id))return;
+ const c=document.createElement('canvas');c.width=f.w;c.height=f.h;
+ const g=c.getContext('2d'),a=g.createImageData(f.w,f.h);
+ for(let i=0;i<f.bite.length;i++){
+  if(f.bite[i]<119||f.m[i]>-.3)continue;
+  const x=i%f.w,y=(i/f.w)|0;
+  if(s.id==='reddoor'&&zoneSurf(s,x/f.sx,y/f.sy).glassZone)continue;
+  const k=Math.max(f.m[i+1],f.m[i-1],f.m[i+f.w],f.m[i-f.w]);
+  a.data[i*4+3]=Math.round(255*clamp((f.bite[i]-119)/66)*clamp((k-.06)*3))
+ }
+ g.putImageData(a,0,0);f.chips=c
+}
+function skip172(s){
+ const f=v120Field;
+ if(!f?.chips||f.id!==s.id||s.wet||demo||pen.ink==='oil'||pen.multi||pen.metal||INK[pen.ink].chrome||INK[pen.ink].etch||INK[pen.ink].solid)return;
+ const [x,y,w,h]=sBox(),g=stk.x;
+ g.save();g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='destination-out';
+ g.globalAlpha=.49*(1-.52*clamp(stroke.pk||0))*(1-.26*clamp((stroke.lv||0)-.5));
+ g.drawImage(f.chips,x*f.sx/dpr,y*f.sy/dpr,w*f.sx/dpr,h*f.sy/dpr,x,y,w,h);g.restore()
+}
+
+function v120Invalidate(){fasteners172=null;if(v120Field?.chips)freeC(v120Field.chips);light139=null;if(v120Field&&v120Field.mask)freeC(v120Field.mask);field134=null;v120Field=null;clearTimeout(v120Timer);v120Lips=[];for(const z of v120Occlusion)freeC(z.cv);v120Occlusion=[];v120Timer=setTimeout(v120BuildField,100)}
 function v120BuildField(){v120Timer=0;if(typeof down!=='undefined'&&down){v120Timer=setTimeout(v120BuildField,160);return}
- const s=bands[0]&&bands[0].s;if(!s||!bg.c.width||!v120Material(s)[0])return;
+ const s=bands[0]&&bands[0].s;if(!s||!bg.c.width||s.id==='sticker'||s.id==='tmap')return;
  const w=Math.max(8,Math.round(W*Math.min(1,720/Math.max(W,H)))),h=Math.max(8,Math.round(H*Math.min(1,720/Math.max(W,H))));
- let c;try{c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(bg.c,0,0,w,h);const a=g.getImageData(0,0,w,h).data,l=new Float32Array(w*h),m=new Float32Array(w*h);for(let i=0;i<l.length;i++)l[i]=a[i*4]*.299+a[i*4+1]*.587+a[i*4+2]*.114;
+ let c;try{c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(bg.c,0,0,w,h);const a=g.getImageData(0,0,w,h).data,auto134=build134(s,a,w,h);field134=auto134;light139=scene139(s,a,w,h);lForce=true;if(!v120Material(s)[0])return;
+ const l=new Float32Array(w*h),m=new Float32Array(w*h),bite=wall138(s)?new Uint8Array(w*h):null;for(let i=0;i<l.length;i++)l[i]=a[i*4]*.299+a[i*4+1]*.587+a[i*4+2]*.114;
  for(let y=2;y<h-2;y++)for(let x=2;x<w-2;x++){const i=y*w+x,near=(l[i-1]+l[i+1]+l[i-w]+l[i+w])*.25,wide=(l[i-2]+l[i+2]+l[i-w*2]+l[i+w*2])*.25;
- m[i]=clamp((l[i]-wide)*.035+(l[i]-near)*.018,-1,1)}
- v120Field={id:s.id,w,h,m,sx:w/W,sy:h/H};}catch(_){}finally{if(c)freeC(c)}}
+ m[i]=clamp((l[i]-wide)*.035+(l[i]-near)*.018,-1,1);
+ if(bite){const j=i*4;bite[i]=Math.round(255*tooth138(a[j],a[j+1],a[j+2],m[i],Math.abs(l[i]-near)))}}
+ v120Field={id:s.id,w,h,m,bite,sx:w/W,sy:h/H};chipMask172(s,v120Field);}catch(_){}finally{if(c)freeC(c)}}
 function v120Relief(s,x,y){const p=v120Field;if(!p||p.id!==s.id||s.glassZone)return 0;const u=Math.round(x*p.sx),v=Math.round(y*p.sy);return u>1&&v>1&&u<p.w-2&&v<p.h-2?p.m[v*p.w+u]*v120Material(s)[0]:0}
 /* V123: conservative material response, one film solver. Image contrast is not actual geometry. */
 /* V124: full-squeeze film keeps its pressure history, releasing separate reservoirs along the actual painted underside. */
@@ -249,7 +701,7 @@ function v120Follow(d,s,x0,y0,dt,now){if(!v120DripEligible(d)||!d.em)return;
  /* Only sharp local wear can guide the head. Broad lighting and printed graphics never become obstacles. */
  const nx=-dy/dist,ny=dx/dist,rel=v120Relief(s,d.x,d.y),left=v120Relief(s,d.x+nx*2,d.y+ny*2),right=v120Relief(s,d.x-nx*2,d.y-ny*2),
  shift=clamp((right-left)*dist*.88,-Math.min(.85,dist*.48),Math.min(.85,dist*.48));d.x+=nx*shift;d.y+=ny*shift;
- if(Math.abs(rel)>.23){const catchK=clamp((Math.abs(rel)-.23)/.7);d.vol=Math.max(0,d.vol-Math.min(d.vol*.045,catchK*dist*.015));/* short local retention, never invent an obstacle from broad shading */if(!d.stl&&catchK>.76&&(!d._v123Catch||now-d._v123Catch>450)){d._v123Catch=now;d.stl=now+35+90*catchK;d.rS=d.r;d.stk=.24;}}
+ if(Math.abs(rel)>.23){const catchK=clamp((Math.abs(rel)-.23)/.7);d.vol=Math.max(0,d.vol-Math.min(d.vol*.045,catchK*dist*.015));/* short local retention, never invent an obstacle from broad shading */if(catchK>.76)d.spd*=Math.exp(-.12*catchK*dist);}
  /* Swept intersection: even a fast frame can't jump through a slat. One hit per slat/run. */
  if(s.id!=='gbox'||dy<=0)return;for(let i=0;i<v120Lips.length;i++){const L=v120Lips[i];if((d._v120Hit&&d._v120Hit[i])||y0>=L.y||d.y<L.y)continue;
  const t=(L.y-y0)/(d.y-y0),at=x0+(d.x-x0)*t;if(at<L.x0||at>L.x1)continue;
@@ -260,10 +712,18 @@ function v120Follow(d,s,x0,y0,dt,now){if(!v120DripEligible(d)||!d.em)return;
 let doorDepth=[];
 function buildDoorDepth(b,im){const q=photoRect(b.s.id,im,b.w,b.h),land=im.width>im.height,iw=land?700:394,ih=land?525:700;
  const lines=land?[[324,130,324,490,4],[335,130,335,490,3],[540,130,540,490,3],[550,130,550,490,4],[279,124,592,124,4],[403,222,470,222,3],[403,259,470,259,3],[403,222,403,259,3],[470,222,470,259,3]]:[[100,181,100,651,4],[110,181,110,651,3],[288,181,288,651,3],[298,181,298,651,4],[62,173,336,173,4],[165,256,233,256,3],[165,342,233,342,3],[165,256,165,342,3],[233,256,233,342,3]];
- for(const [a,c,e,f,t] of lines){const x0=b.x+q.x+q.w*a/iw,y0=b.y+q.y+q.h*c/ih,x1=b.x+q.x+q.w*e/iw,y1=b.y+q.y+q.h*f/ih,vert=a===e,r=Math.max(.8,t*(vert?q.w/iw:q.h/ih)),l=Math.max(0,Math.floor((Math.min(x0,x1)-(vert?r:0))*dpr)),top=Math.max(0,Math.floor((Math.min(y0,y1)-(vert?0:r))*dpr)),right=Math.min(bg.c.width,Math.ceil((Math.max(x0,x1)+(vert?r:0))*dpr)),bot=Math.min(bg.c.height,Math.ceil((Math.max(y0,y1)+(vert?0:r))*dpr));if(right<=l||bot<=top)continue;
- const cv=document.createElement('canvas');cv.width=right-l;cv.height=bot-top;const g=cv.getContext('2d');g.drawImage(im,(l/dpr-b.x-q.x)*im.width/q.w,(top/dpr-b.y-q.y)*im.height/q.h,cv.width/dpr*im.width/q.w,cv.height/dpr*im.height/q.h,0,0,cv.width,cv.height);g.globalCompositeOperation='destination-in';const center=(vert?x0*dpr-l:y0*dpr-top),rr=r*dpr,gr=vert?g.createLinearGradient(center-rr,0,center+rr,0):g.createLinearGradient(0,center-rr,0,center+rr);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(.5,'rgba(0,0,0,.52)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,cv.width,cv.height);doorDepth.push({cv,l,top,x0,y0,x1,y1,r,vert});}}
-function doorContact(x,y,s){if(s.id!=='reddoor'||!doorDepth.length)return 1;let k=0;for(const p of doorDepth){const d=p.vert?Math.abs(x-p.x0):Math.abs(y-p.y0);if(d>=p.r)continue;if(p.vert?(y<p.y0||y>p.y1):(x<p.x0||x>p.x1))continue;k=Math.max(k,1-d/p.r)}return 1-.22*k;}
-function renderBg(){v120Invalidate();doorDepth=[];grainV=(grainV||0)+1;const x=bg.x;x.clearRect(0,0,W,H);seamOn=false;coverOn=false;coverYc=1e9;coverArr=null;coverTiles=null;for(const b of bands){ensure(b.s);const p=x.createPattern(b.s.tile,'repeat');p.setTransform(new DOMMatrix([1/dpr,0,0,1/dpr,0,0]));x.fillStyle=p;x.fillRect(b.x,b.y,b.w,b.h);const im=phFor(b.s.id);if(im){x.save();drawPhoto(x,im,b.x,b.y,b.w,b.h,b.s.id);v120BuildFeatures(b,im);if(b.s.id==='reddoor')buildDoorDepth(b,im);if(b.s.seamU)buildSeam(b,im);buildNeon(b);if(b.s.id==='sticker')v122BuildStickerCover(b,im,mkFor(b.s.id));else if(mkFor(b.s.id))buildCoverMask(b,im,mkFor(b.s.id));else if(b.s.coverV)buildCover(b,im);if(b.s.scan){/* flat scans carry their own grain: no repeating tile on top (its repeat showed as a grid) */}else if(b.s.id!=='stairs'){x.globalCompositeOperation='overlay';x.globalAlpha=.22;x.fillStyle=p;x.fillRect(b.x,b.y,b.w,b.h)}else{const g=stairsRailGeom(),lx=g.ox+g.w*.56,ly=g.oy+g.h_im*.20,lr=Math.max(W,H)*.48,lg=x.createRadialGradient(lx,ly,lr*.04,lx,ly,lr);lg.addColorStop(0,'rgba(255,255,248,.05)');lg.addColorStop(.35,'rgba(255,255,245,.015)');lg.addColorStop(1,'rgba(0,0,0,.20)');x.fillStyle=lg;x.fillRect(b.x,b.y,b.w,b.h);stairsLamp(x,g)}x.restore()}else if(b.s.scene)b.s.scene(x,b.x,b.y,b.w,b.h)}if(bands[0]&&bands[0].s.wet)drawWetField(x);/* broad light from the upper left, baked into the wall */if(lightOn&&!(bands[0]&&bands[0].s.id==='stairs'&&PHI.stairs)){if(!LIT||LIT.width!==Math.ceil(W/2))buildLit();x.drawImage(LIT,0,0,W,H)}if(ledgeLive()){if(LDG().sl){/* the handrail stands in front of the wall: it lives on its own layer above everything painted, so ink, buffs and runs all go behind it */if(!railC)railC=document.createElement('canvas');railC.width=Math.round(W*dpr);railC.height=Math.round(H*dpr);const rx=railC.getContext('2d');rx.setTransform(dpr,0,0,dpr,0,0);drawLedge(rx);railR=railRects(railC)}else drawLedge(x)}}
+ const pane=ZGLASS[land?'reddoorL':'reddoor'][1];
+ const [xl,yt,xr,yb]=pane.map((v,i)=>v*(i%2?ih:iw));
+ lines.push([xl,yt,xr,yt,4.5,1],[xl,yt,xl,yb,4,1],[xl,yb,xr,yb,2.4,-1],[xr,yt,xr,yb,2.2,-1]);
+ for(const [a,c,e,f,t,inner] of lines){const x0=b.x+q.x+q.w*a/iw,y0=b.y+q.y+q.h*c/ih,x1=b.x+q.x+q.w*e/iw,y1=b.y+q.y+q.h*f/ih,vert=a===e,r=Math.max(.8,t*(vert?q.w/iw:q.h/ih)),l=Math.max(0,Math.floor((Math.min(x0,x1)-(vert?r:0))*dpr)),top=Math.max(0,Math.floor((Math.min(y0,y1)-(vert?0:r))*dpr)),right=Math.min(bg.c.width,Math.ceil((Math.max(x0,x1)+(vert?r:0))*dpr)),bot=Math.min(bg.c.height,Math.ceil((Math.max(y0,y1)+(vert?0:r))*dpr));if(right<=l||bot<=top)continue;
+ const cv=document.createElement('canvas');cv.width=right-l;cv.height=bot-top;const g=cv.getContext('2d');g.drawImage(im,(l/dpr-b.x-q.x)*im.width/q.w,(top/dpr-b.y-q.y)*im.height/q.h,cv.width/dpr*im.width/q.w,cv.height/dpr*im.height/q.h,0,0,cv.width,cv.height);g.globalCompositeOperation='destination-in';const center=(vert?x0*dpr-l:y0*dpr-top),rr=r*dpr,gr=vert?g.createLinearGradient(center-rr,0,center+rr,0):g.createLinearGradient(0,center-rr,0,center+rr);gr.addColorStop(0,'rgba(0,0,0,0)');if(inner){
+ gr.addColorStop(inner>0?.45:.36,'rgba(0,0,0,.06)');
+ gr.addColorStop(.53,inner>0?'rgba(0,0,0,.55)':'rgba(0,0,0,.32)');
+ gr.addColorStop(.73,inner>0?'rgba(0,0,0,.25)':'rgba(0,0,0,.04)')
+ }else gr.addColorStop(.5,'rgba(0,0,0,.52)');
+ gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,cv.width,cv.height);doorDepth.push({cv,l,top,x0,y0,x1,y1,r,vert,inner});}}
+function doorContact(x,y,s){if(s.id!=='reddoor'||!doorDepth.length)return 1;let k=0;for(const p of doorDepth){if(p.inner)continue;const d=p.vert?Math.abs(x-p.x0):Math.abs(y-p.y0);if(d>=p.r)continue;if(p.vert?(y<p.y0||y>p.y1):(x<p.x0||x>p.x1))continue;k=Math.max(k,1-d/p.r)}return 1-.22*k;}
+function renderBg(){hardware173=[];v120Invalidate();doorDepth=[];grainV=(grainV||0)+1;const x=bg.x;x.clearRect(0,0,W,H);seamOn=false;coverOn=false;coverYc=1e9;coverArr=null;coverTiles=null;for(const b of bands){ensure(b.s);const p=x.createPattern(b.s.tile,'repeat');p.setTransform(new DOMMatrix([1/dpr,0,0,1/dpr,0,0]));x.fillStyle=p;x.fillRect(b.x,b.y,b.w,b.h);const im=phFor(b.s.id);if(im){x.save();drawPhoto(x,im,b.x,b.y,b.w,b.h,b.s.id);v120BuildFeatures(b,im);if(b.s.id==='reddoor')buildDoorDepth(b,im);if(b.s.seamU)buildSeam(b,im);buildNeon(b);if(b.s.id==='sticker')v122BuildStickerCover(b,im,mkFor(b.s.id));else if(mkFor(b.s.id))buildCoverMask(b,im,mkFor(b.s.id));else if(b.s.coverV)buildCover(b,im);if(b.s.scan){/* flat scans carry their own grain: no repeating tile on top (its repeat showed as a grid) */}else if(b.s.id!=='stairs'){x.globalCompositeOperation='overlay';x.globalAlpha=.22;x.fillStyle=p;x.fillRect(b.x,b.y,b.w,b.h)}else{const g=stairsRailGeom(),lx=g.ox+g.w*.56,ly=g.oy+g.h_im*.20,lr=Math.max(W,H)*.48,lg=x.createRadialGradient(lx,ly,lr*.04,lx,ly,lr);lg.addColorStop(0,'rgba(255,255,248,.05)');lg.addColorStop(.35,'rgba(255,255,245,.015)');lg.addColorStop(1,'rgba(0,0,0,.20)');x.fillStyle=lg;x.fillRect(b.x,b.y,b.w,b.h);stairsLamp(x,g)}x.restore()}else if(b.s.scene)b.s.scene(x,b.x,b.y,b.w,b.h)}if(bands[0]&&bands[0].s.wet)drawWetField(x);/* broad light from the upper left, baked into the wall */if(lightOn&&!(bands[0]&&bands[0].s.id==='stairs'&&PHI.stairs)){if(!LIT||LIT.width!==Math.ceil(W/2))buildLit();x.drawImage(LIT,0,0,W,H)}if(ledgeLive()){if(LDG().sl){/* the handrail stands in front of the wall: it lives on its own layer above everything painted, so ink, buffs and runs all go behind it */if(!railC)railC=document.createElement('canvas');railC.width=Math.round(W*dpr);railC.height=Math.round(H*dpr);const rx=railC.getContext('2d');rx.setTransform(dpr,0,0,dpr,0,0);drawLedge(rx);railR=railRects(railC)}else drawLedge(x)}}
 let railC=null,railR=null;
 /* the strips of the rail layer that actually hold rail (it's a narrow band on a full-screen canvas): drawn instead of the whole layer */
 function railRects(c){try{const w=c.width,h=c.height,BS=24,d=c.getContext('2d',{willReadFrequently:true}).getImageData(0,0,w,h).data,out=[];

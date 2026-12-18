@@ -8,6 +8,11 @@ let buffMark=new Int32Array(1),buffGain=new Float32Array(1);
 /* share of the rag's lift a recessed grout joint is shielded from, per hit (one pass hits a spot ~15 times); and how much of the
    dissolved ink the rag carries soaks into the joints it passes over, per hit */
 const GROUT_KEEP=.96,GROUT_STAIN=0;
+function ghostLift202(pass,bm,smooth,por){
+ const hold=clamp(bm?.hold||0),bite=clamp(bm?.bite||0);
+ const late=clamp((pass-1.4)/3.4);
+ return clamp((.035+.19*late)*(.74+.26*(1-por))*(1-hold*.49)*(1-(smooth?bite*.23:bite*.12)),.014,.24)
+}
 function buffAt(a,b){
  const _nowB=performance.now();
  if(_nowB-_bfT>3500){_bfT=_nowB;lForce=true;g3Dirty=true;slForce=true}/* glare, glass and subway light read back from the GPU: once a second mid-buff, fully when the rag lifts */
@@ -48,7 +53,7 @@ function buffAt(a,b){
  const bc=v123BuffCurve(layerN),dyeFirst=bc.first; /* V111: retain the first-wipe character through overlapping rag stamps. */
  const layerDecay=bc.retain; /* 1.0 on pass 1 -> ~0.71 pass 2 -> ~0.50 pass 3 -> fainter each layer */
 
- let hitCol=null;
+ 
  const smCol=sampleSmearRGB(b.x,b.y,R2*.85);
  if(samp){
   if(ty)pad.dyeWash=!!DYEINK[ty];
@@ -56,7 +61,7 @@ function buffAt(a,b){
   /* (the rag carries the ink's own colour: a brew's separate ghost tint no longer recolours the wash) */
   /* If wiping across an existing coloured smudge (e.g. red over blue), blend both colours via Kubelka-Munk */
   if(smCol&&!pad.dyeWash){rgbHex=mixHex(rgbHex,smCol,.12)}
-  hitCol=rgbHex;
+
   const gain=.28*(bm?.28+.82*bm.smear:1)*(.45+.55*layerDecay)*(.55+.9*SB.body)*(1+1.3*clamp(1.38-layerN*.54,0,1)*clamp((bm?bm.ghost:.5)*1.4)),/* the first swipe grabs a rich load of wet dissolved dye straight away */cap=1.65+(bm?bm.stick*.55:0);
   if(pad.col){
    const bW=clamp(.18+.14*(bm?bm.smear:1),.18,.34);
@@ -64,6 +69,7 @@ function buffAt(a,b){
   }else pad.col=rgbHex;
   pad.load=Math.min(cap,(pad.load||0)+gain*(pad.dyeWash?1+.85*dyeFirst:1));pad.stick=bm?bm.stick:0;
  }else if(smCol){
+  if(dyeB)pad.dyeWash=true;
   /* Rag wiping over an existing smudge picks up & blends that colour into the rag */
   if(pad.col){pad.col=pad.dyeWash?pad.col:mixHex(pad.col,smCol,.20)}
   else{pad.col=smCol}
@@ -98,6 +104,7 @@ function buffAt(a,b){
   for(const f of pad.stk){if(!f.g)continue;const o=f.o*RW*P*.42,e=8*P;mk.globalAlpha=Math.min(.9,f.a*stK);mk.lineWidth=(f.w*1.2+.7)*P;mk.beginPath();mk.moveTo(ax-ux*e+nx*o,ay-uy*e+ny*o);mk.lineTo(bx2+ux*e+nx*o,by2+uy*e+ny*o);mk.stroke()}
   mk.globalAlpha=1;mk.globalCompositeOperation='source-over';
  }
+ rag138(mk,s,bm,dyeB,X0,Y0,D,pSq);
  const band=(ctx,comp,al,src)=>{ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalCompositeOperation=comp;ctx.globalAlpha=al;ctx.drawImage(src||M.c,X0,Y0);ctx.restore()};
  gvMark(mx-(sl+RW)/2-14,my-(sl+RW)/2-14,mx+(sl+RW)/2+14,my+(sl+RW)/2+14);
 
@@ -116,10 +123,10 @@ function buffAt(a,b){
  if(dyeB&&baseLift>0){
   /* V111: overlapping footprints must not each count as a complete first wipe. */
   const exposure=clamp((sl+1.5)/Math.max(1,RW*.38),.055,1);
-  lift=clamp((lift*(.38+.95*(1-dyeFirst)+.18*pSq)+baseLift*.16*(1-dyeFirst))*exposure,0,.78);
+  lift=clamp((lift*(.38+.95*(1-dyeFirst)+.18*pSq)+baseLift*.16*(1-dyeFirst))*exposure*(1+.24*dyeFirst),0,.78);
  }
  // Small recesses retain a fraction of the stain during a wipe.
- if(lift>0&&bm)lift*=1-.17*v128Tooth(v120Relief(s,b.x,b.y),s.rough)*clamp(bm.ghost+bm.hold);
+ if(lift>0&&bm)lift=Math.min(.94,lift*scrub136(s,bm,dyeB,layerN,wg[inkCell(b.x,b.y)]))*(1-.17*v128Tooth(v120Relief(s,b.x,b.y),s.rough)*clamp(bm.ghost+bm.hold));
  let idmSrc=null;
  if(lift>0){
   const T=tcan(D,'ragB'),tx=T.x;
@@ -137,38 +144,18 @@ function buffAt(a,b){
    if(GROUT_STAIN>0&&pad.col&&pad.col[0]==='#'&&(pad.load||0)>.05){/* reuses the joint mask's own canvas (done with it now): no new scratch canvas */gx.globalCompositeOperation='destination-in';gx.drawImage(M.c,0,0);gx.globalCompositeOperation='source-in';gx.fillStyle=washTint(pad.col);gx.fillRect(0,0,D,D);gx.globalCompositeOperation='source-over';band(ghostC.x,'source-over',clamp(GROUT_STAIN*pad.load,0,GROUT_STAIN*1.6),gg.c)}
   }
   band(baked.x,'source-over',lift,T.c);
-  /* pass 1: keep strokes deep, rich chromatic colour; later passes: lighten into a clean pale shade of the ink */
-  const tintSrc=hitCol||pad.col;
-  if(tintSrc&&tintSrc[0]==='#'){
-   const deepCol=dyeB?tintSrc:mixHex(tintSrc,'#0e0818',.16);
-   const paleCol=mixHex(tintSrc,'#ffffff',.3);
-   const strokeTint=dyeB?mixHex(tintSrc,'#ffffff',.035+.22*(1-dyeFirst)):(firstK>.05?mixHex(paleCol,deepCol,.82*firstK):paleCol);
-   const TC2=tcan(D,'ragT'),tx2=TC2.x;
-   tx2.globalCompositeOperation='copy';tx2.drawImage(idmSrc||M.c,0,0);
-   tx2.globalCompositeOperation='destination-in';tx2.drawImage(idm.c,X0,Y0,D,D,0,0,D,D);
-   tx2.globalCompositeOperation='source-in';tx2.fillStyle=strokeTint;tx2.fillRect(0,0,D,D);
-   tx2.globalCompositeOperation='source-over';
-   band(baked.x,(s.id==='plastic'||dyeB)?'source-over':'multiply',dyeB?clamp(lift*.25,0,.035):clamp(.26+.30*firstK,.14,.56),TC2.c);/* a dye multiplied over itself pass after pass went near-black: alcohol letters stay their own deep colour (reference) */
-  }
+  // Lift the existing film toward the photographed wall; don't paint a
+  // light replacement silhouette on top, especially on repeated passes.
   band(idm.x,'destination-out',Math.min(.72,lift*(firstK>.2?.78:1.12)),idmSrc);
  }
 
+ if(overOn&&overL.c.width)band(overL.x,'destination-out',Math.min(.84,.28+lift*.60));
  /* 2. LAYERED GHOST EVOLUTION: early buff passes drive/soften dissolved dye into the ghost; later passes gradually erode & shift it */
  const smooth=s.id==='glass'||s.id==='plastic'||s.id==='wplastic'||s.id==='door'||s.id==='gbox'||s.id==='rbox'||s.id==='unit'||s.id==='tube'||s.id==='tmap'||s.id==='shop'||s.id==='alley';
  const por=Math.max(surfPorosity(s),bm?(bm.bite||0):0);
- if(samp&&hitCol&&layerN<2.4&&por>.2&&(!bm||bm.ghost>.2)){
-  /* chemical solvent pushes a faint softened bloom of the thinned undertone into the wall ghost */
-  const gPush=clamp(.055*(bm?bm.ghost:.6)*por*layerDecay,0,.08);
-  const T=tcan(D,'ragG'),tx=T.x;
-  tx.globalCompositeOperation='copy';tx.drawImage(M.c,0,0);
-  tx.globalCompositeOperation='source-in';tx.fillStyle=pad.col||hitCol;tx.fillRect(0,0,D,D);/* the ghost is the ink's colour, not the wall-tinted sample */
-  tx.globalCompositeOperation='destination-in';tx.drawImage(idm.c,X0,Y0,D,D,0,0,D,D);
-  tx.globalCompositeOperation='source-over';
-  band(ghostC.x,'source-over',gPush,T.c);
- }
- /* progressive ghost erosion that ramps up on deeper layers, modulated by porosity & chemical hold/bite */
- const erScale=layerN<1.6?.45:layerN<3.2?.85:1.15;
- const gErode=clamp(surfGhostErode(s)*erScale*(1-(bm?bm.hold*.82:0))*(1-(smooth&&bm?.68*bm.bite:0))*(dyeB?1-.24*firstK:1),.012,.65);
+ // Do not re-ink the ghost on each rub. Actual dye remains more stubborn
+ // than ordinary pigment, but early cloth contact and later passes both lift it.
+ const gErode=ghostLift202(layerN,bm,smooth,por);
  band(ghostC.x,'destination-out',gErode,idmSrc||undefined);
 
  /* 3. SMOOTH, LAYERED CLOUDY CHEMICAL WASH ON smearC:
@@ -177,27 +164,20 @@ function buffAt(a,b){
  const stk2=pad.stick||0,dyeWash=dyeB||!!pad.dyeWash;
  const smErode=(layerN<1.6?.07:layerN<3.2?.16:.24)*(1-.52*stk2)*(1-.4*SB.drag)*(1-.3*SB.body);/* a heavy, tacky smear is harder to wipe back off */
  smearOn=true;smWet=1;{const r=[X0,Y0,X0+M.c.width,Y0+M.c.height];smB=smB?[Math.min(smB[0],r[0]),Math.min(smB[1],r[1]),Math.max(smB[2],r[2]),Math.max(smB[3],r[3])]:r}band(smearC.x,'destination-out',dyeWash?clamp((.012+.28*(1-dyeFirst))*clamp((sl+1.5)/Math.max(1,RW*.38),.055,1),0,.32):Math.min(.48,smErode*(1+.45*clamp((layerN-2)/3))));
- if((pad.load||0)>.025&&pad.col){
-  const lightWc=mixHex(pad.col,'#ffffff',dyeB?.18:.3);/* diluted = a paler shade of the SAME ink (washTint's boosted saturation shifted deep reds to orange) */
-  const deepSrc=dyeWash?mixHex(pad.col,'#ffffff',.10):smearLift(pad.col);/* dissolved dye spreads thin: it reads as a lighter, cleaner shade of the same hue, not a darker muddier one (a deep red went brown) *//* every ink: the dissolved wash is the ink's own colour (the sample under the rag includes the wall, which muddied it); it only pales as passes dilute it */
-  /* pass 1: rich, dense saturated dye cloud hugging the letters; later passes: lighter, more transparent veil */
-  const lateFade=clamp((layerN-2.0)*.12,0,.34);
-  let wc=firstK>.04?mixHex(lightWc,deepSrc,Math.min(1,1.2*firstK)):mixHex(lightWc,'#ffffff',lateFade*.75);/* the first passes carry the ink's own colour; it pales only as later passes dilute it */
-  /* a thick, loaded smear stays deep in colour; a thin, runny one goes pale and watery */
-  wc=SB.body>.5?mixHex(wc,deepSrc,clamp((SB.body-.5)*.9,0,.45)):mixHex(wc,lightWc,clamp((.5-SB.body)*1.2,0,.5));
+ if((pad.load||0)>.025&&pad.col&&(samp||layerN<2.1)){
+  const wc=pad.col,deepSrc=smearLift(wc);
   const smK=bm?.35+.65*bm.smear:.85;
-  const dep=(dyeWash?(.035+1.65*dyeFirst)*clamp((sl+2)/Math.max(1,RW*.24),.12,1):1)*clamp((.032+.088*pad.load*smK)*(.42+.45*layerDecay+.78*firstK)*(1+.28*stk2)*(1+.45*skate)*(.45+1.05*SB.body)*(1.18-.45*SB.spread)*(1+.85*firstK*clamp((bm?bm.ghost:.5)*1.4))*(bm?.45+.55*clamp(bm.ghost*1.2+.2):1),0,.58);/* pass 1 drags a dark ink-and-solvent smear out from the letter edges */
-  if(dyeWash){wc=mixHex(pad.col,'#ffffff',.04+.30*bc.dilute);} /* pigment keeps its hue; alpha supplies most dilution */
+  const dep=(dyeWash?(.035+1.65*dyeFirst)*(1-.16*dyeFirst)*clamp((sl+2)/Math.max(1,RW*.24),.12,1):1)*clamp((.032+.088*pad.load*smK)*(.42+.45*layerDecay+.78*firstK)*(1+.28*stk2)*(1+.45*skate)*(.45+1.05*SB.body)*(1.18-.45*SB.spread)*(1+.85*firstK*clamp((bm?bm.ghost:.5)*1.4))*(bm?.45+.55*clamp(bm.ghost*1.2+.2):1),0,.58);/* pass 1 drags a dark ink-and-solvent smear out from the letter edges */
   const T=tcan(D,'ragW'),tx=T.x;
   tx.globalCompositeOperation='copy';tx.drawImage(M.c,0,0);
   tx.globalCompositeOperation='source-in';tx.fillStyle=wc;tx.fillRect(0,0,D,D);
   tx.globalCompositeOperation='source-over';
   grainLock(tx,X0,Y0,D,D);
   /* RAG STREAKS: fibre tracks and darker ridges where the rag edge pushes dissolved ink — lined along the rub, never an even haze */
-  {const [sax,say]=toL(qa),[sbx,sby]=toL(qb),ridge=dyeWash?mixHex(pad.col,'#ffffff',.18):mixHex(deepSrc,'#10081a',.1);
+  {const [sax,say]=toL(qa),[sbx,sby]=toL(qb),ridge=dyeWash?pad.col:mixHex(deepSrc,'#10081a',.1);
    tx.save();tx.lineCap='round';
    for(const f of pad.stk){const o=f.o*RW*P*.4,e=8*P;tx.beginPath();tx.moveTo(sax-ux*e+nx*o,say-uy*e+ny*o);tx.lineTo(sbx+ux*e+nx*o,sby+uy*e+ny*o);tx.lineWidth=f.w*.9*P;
-    if(f.g){tx.globalCompositeOperation='destination-out';tx.globalAlpha=Math.min(.85,f.a*stK*(dyeWash?.25:1))}else{tx.globalCompositeOperation='source-over';tx.strokeStyle=ridge;tx.globalAlpha=f.a*(dyeWash?.065:.5)*stK}
+    if(f.g){tx.globalCompositeOperation='destination-out';tx.globalAlpha=Math.min(.85,f.a*stK*(dyeWash?.25:1))}else{tx.globalCompositeOperation='source-over';tx.strokeStyle=ridge;tx.globalAlpha=f.a*(dyeWash?.027:.5)*stK}
     tx.stroke()}
    tx.restore()}
   band(smearC.x,'source-over',dep,T.c);
@@ -223,11 +203,8 @@ function buffAt(a,b){
     most are short and stall, a few go the distance; they're fat-headed and varied, and paler than the tag */
 {const dtP=pad.ptT?Math.min(.3,Math.max(0,(_nowB-pad.ptT)/1000)):0;pad.ptT=_nowB;const soak=clamp(.35+waterAt(b.x,b.y)*.9,.3,1);pad.pool=(pad.pool||0)+dtP*(.16+1.9*pSq)*soak*(.5+.5*clamp(pad.load,0,1))*(samp?1:.45)*(dyeB?2.4:1)}/* solvent soaks in with TIME on the spot: stay put and it builds fast, a quick wipe barely wets it enough to run */
  if(upright&&pad.pool>(dyeB?.85:1.25)/.7/* 30% fewer buff runs */&&pad.col&&(!bm||bm.lift>.05)&&_nowB-(pad.dripT||0)>(dyeB?270:340)){/* alcohol dye in solvent is thin: the wet patch sheds a whole fringe of coloured runs from its bottom edge */
-  const smMean=s.mean||[235,235,232];
-  const wallHex='#'+smMean.map(v=>clamp(Math.round(v),0,255).toString(16).padStart(2,'0')).join('');
   const baseCol=pad.col;
-  const dilute=clamp(.12+(layerN-.6)*.08+pSq*.03+Math.random()*.1,.1,.62)*(dyeB?.55:1);
-  const dripCol=mixHex(baseCol,mixHex(mixHex(baseCol,'#ffffff',.3),wallHex,.5),clamp((layerN-1.4)*.16,0,.55));/* the ink's own colour until repeated passes thin it */
+  const dripCol=baseCol;/* solvent runs thin via alpha, not by adding white */
   const dripAl=clamp((.62*layerDecay+(.1*pad.load))*(samp?1.05:.8)*(.9+.2*pSq),(dyeB||pad.dyeWash)?.18:.28,(dyeB||pad.dyeWash)?.48:.8);
   pad.pool-=(dyeB?.85:1.25)/.7;pad.dripT=_nowB;
   /* find the bottom edge of the damp patch below the rag (follows gravity) */

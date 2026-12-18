@@ -27,16 +27,16 @@ setTimeout(maybeGetApp,2500);
    once every step is done or skipped it never shows again (Quick start in More replays it). */
 const GSTEPS=[
  ['#penBtn','Step 1: Pick a pen','Tap here to choose a pen and its nib.'],
- ['#brewBtn','Step 2: Pick an ink','Tap Ink and pick a bottle to fill your pen. It goes straight back to the marker, ready to draw.'],
+ ['#colors .sw','Step 2: Pick an ink','Tap the colour circle beside your pen to choose its ink or colour.'],
  ['#inkTank','Step 3: Ink and squeeze','The tank shows ink left. Tap it to shake paint. Drag the bar\u2019s bottom edge to squeeze harder. Red means it will drip.'],
- ['#cv','Step 4: Write','Draw with your finger. Tilt the phone to steer drips.'],
+ ['#cv','Step 4: Write','Draw with a finger or stylus. Tilt your device to steer drips.'],
  ['[data-tool="buff"]','Step 5: Buff','Rub over a tag to buff it. The ink smears in its own colour, and a ghost comes back as it dries.'],
  ['#sName','Step 6: Surface','Change the wall: tiles, metal boxes, a tube carriage, a shop window and more.'],
  ['#wipeT','Step 7: Wipe','Clears the wall to start again.'],
- ['#moreBtn','Step 8: More','Replay, record video, settings and help.']
+ ['#moreBtn','Step 8: More','Wall settings, practice trace, save and share, sound and help.']
 ];
 let gI=-1,gOff=null,gT=0;
-/* free users have no Brew Lab, so its step is skipped for them */function gSteps(){return GSTEPS}
+function gSteps(){return GSTEPS}
 function guideDone(){try{localStorage.setItem('rlGuide','1')}catch(_){}gI=-1;clearTimeout(gT);if(gOff){gOff();gOff=null}$('#guide').hidden=true;$('#gRing').hidden=true}
 function guideShow(i){
  clearTimeout(gT);if(gOff){gOff();gOff=null}
@@ -57,7 +57,7 @@ function guideShow(i){
 function startGuide(){guideShow(0)}
 $('#gNext').addEventListener('click',()=>guideShow(gI+1));$('#gSkip').addEventListener('click',guideDone);
 addEventListener('resize',()=>{if(gI>=0)guideShow(gI)});
-let guideAsk=!seen;$('#coachBtn').addEventListener('click',()=>{closeSheets();guideAsk=true;coach.hidden=false});
+/* rl-firstfill: first run only, start with a black-paint pen so people can write straight away */if(!seen)setTimeout(()=>{try{if(pen&&pen.empty&&!pen.fill){ensureStd();const bt=BOTTLES.find(q=>q.id==='std-paint-black');if(bt){fillPen(pen,bt);pen.mix=1;pen.shake=0}}}catch(_){}},900);let guideAsk=!seen;$('#coachBtn').addEventListener('click',()=>{closeSheets();guideAsk=true;coach.hidden=false});
 $('#dryBtn').addEventListener('click',()=>dryNow());
 $('#scrim').addEventListener('click',closeSheets);
 document.addEventListener('keydown',e=>{if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1);if(e.key==='Escape')closeSheets();if(e.key==='p'||e.key==='P'){audio();pump(null)}if(e.key==='s'||e.key==='S')shake();if((e.ctrlKey||e.metaKey)&&e.key==='z'){e.preventDefault()}});

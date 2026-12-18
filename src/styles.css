@@ -434,18 +434,18 @@ body.inkbar .tools #wipeT{order:5}body.inkbar .tools #sName,body.inkbar .tools #
 }
 /* OPENING SCREEN (7.99.327): the painted Handstyle Studio wall, the same as the website. The photo carries the name, so the
    written-on logo is gone; the words and the button sit low in the right-hand corner (bottom-centre on an upright screen). */
-#intro{background:radial-gradient(70% 70% at 100% 100%,rgba(0,0,0,.72),rgba(0,0,0,0) 70%),#000 url('@@DATAURI:image/jpeg:intro-wall.jpg@@') left center/cover no-repeat;place-items:end end;padding:0 max(4vw,env(safe-area-inset-right)) max(6vh,env(safe-area-inset-bottom)) 24px}
+#intro{background:radial-gradient(70% 70% at 100% 100%,rgba(0,0,0,.72),rgba(0,0,0,0) 70%),#000 url('@@DATAURI:image/jpeg:v175-intro-landscape.jpg@@') left center/cover no-repeat;place-items:end end;padding:0 max(4vw,env(safe-area-inset-right)) max(6vh,env(safe-area-inset-bottom)) 24px}
 #intro #introPen,#intro .introCv{display:none}
 #intro .in{text-align:left;max-width:340px}#intro .tg{margin-top:0}
-@media (orientation:portrait){#intro{background:linear-gradient(rgba(0,0,0,0) 45%,rgba(0,0,0,.6) 72%,rgba(0,0,0,.85)),#000 url('@@DATAURI:image/jpeg:intro-wall-tall.jpg@@') center top/100% auto no-repeat;place-items:end center;padding:0 24px max(28px,env(safe-area-inset-bottom))}}
+@media (orientation:portrait){#intro{background:linear-gradient(rgba(0,0,0,0) 45%,rgba(0,0,0,.6) 72%,rgba(0,0,0,.85)),#000 url('@@DATAURI:image/jpeg:v175-intro-portrait.jpg@@') center top/100% auto no-repeat;place-items:end center;padding:0 24px max(28px,env(safe-area-inset-bottom))}}
 /* wet walls are switched off for now */
 #wetOpt,#wetBtn{display:none!important}
 
 .btn.busy{pointer-events:none;opacity:.9}.btn.busy::before{content:'';width:14px;height:14px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:btnspin .7s linear infinite}@keyframes btnspin{to{transform:rotate(360deg)}}.btn.ok{background:#1d6b3a!important;border-color:#33c26a!important;color:#fff!important;animation:btnpop .28s ease-out}@keyframes btnpop{0%{transform:scale(.94)}60%{transform:scale(1.05)}100%{transform:scale(1)}}
 
 /* start screen (30c-intro-night.js): the alley photo with drips, dust, a flickering lantern and floating words */
-#intro{overflow:hidden;background:radial-gradient(68% 90% at 100% 100%,rgba(0,0,0,.9),rgba(0,0,0,.65) 45%,rgba(0,0,0,0) 80%),#000 url('@@DATAURI:image/jpeg:intro-wall.jpg@@') left center/cover no-repeat}
-@media (orientation:portrait){#intro{background:linear-gradient(rgba(0,0,0,0) 40%,rgba(0,0,0,.6) 64%,rgba(0,0,0,.88)),#000 url('@@DATAURI:image/jpeg:intro-wall-tall.jpg@@') left center/cover no-repeat}}
+#intro{overflow:hidden;background:radial-gradient(68% 90% at 100% 100%,rgba(0,0,0,.9),rgba(0,0,0,.65) 45%,rgba(0,0,0,0) 80%),#000 url('@@DATAURI:image/jpeg:v175-intro-landscape.jpg@@') left center/cover no-repeat}
+@media (orientation:portrait){#intro{background:linear-gradient(rgba(0,0,0,0) 40%,rgba(0,0,0,.6) 64%,rgba(0,0,0,.88)),#000 url('@@DATAURI:image/jpeg:v175-intro-portrait.jpg@@') left center/cover no-repeat}}
 #intro #inFx{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;z-index:0}
 #intro .in{position:relative;z-index:2}
 #intro .flt{will-change:transform;transform-style:preserve-3d}#intro .flt .tg{transform:translateZ(9px)}#intro .flt .steps{transform:translateZ(6px)}#intro .flt #introGo{transform:translateZ(20px)}#intro .flt .cr{transform:translateZ(4px)}
@@ -462,6 +462,86 @@ body.inkbar .tools #wipeT{order:5}body.inkbar .tools #sName,body.inkbar .tools #
 @media (min-width:760px) and (min-height:600px){.tools .tb.fsb{display:none}}
 @media (max-width:759px),(max-height:599px){.tools [data-tool="draw"],.tools #brewBtn{display:none!important}.bar.top #infoBtn,.bar.top #fsTop{display:none!important}body.inkbar .tools.pn,.tools{grid-template-columns:repeat(5,1fr)}.tools .tb[aria-pressed=true]{color:#fff}.tools .tb[aria-pressed=true] .ico{stroke:#fff;stroke-width:2.1;filter:drop-shadow(0 0 4px rgba(255,255,255,.85)) drop-shadow(0 0 9px rgba(255,255,255,.45))}}
 /* upright phones: both bars shrink to what they hold, centred, so more of the wall shows round them */
-@media (max-width:759px) and (orientation:portrait){.bar.top{left:0;right:0;margin:0 auto;width:fit-content;max-width:calc(100vw - 24px)}.bar.top .penbtn{flex:0 1 auto;min-width:0}.bar.top .pt{min-width:150px;max-width:190px}.dock{left:0;right:0;margin:0 auto;width:340px;max-width:calc(100vw - 24px)}.dock .tools{width:100%}.tools .tb{white-space:nowrap}body.inkbar .tools.pn,.tools{grid-template-columns:repeat(5,1fr)}}
+@media (max-width:759px),(max-height:540px){
+ body.fs #fsMix.on{display:none}
+ body.fs #fsStrip{--L:min(156px,42vw);left:calc(50% - 2px);right:auto}
+}
+@media (max-width:759px) and (orientation:portrait){
+ .bar.top,.dock{left:0;right:0;margin:0 auto;max-width:calc(100vw - 24px)}
+ .bar.top{width:fit-content;gap:3px}
+ .bar.top #inkTank{margin:0 1px 0 2px}
+ .bar.top #nibG{margin-right:1px}
+ .bar.top .penbtn{flex:0 1 auto;width:max-content;min-width:min(92px,32vw);max-width:154px;padding-inline:5px}
+ .bar.top .pt{flex:1 1 auto;min-width:0;max-width:144px;grid-template-columns:minmax(0,1fr)}
+ body.inkbar .bar.top .pt b{font-size:11.5px}
+ .bar.top .pt small{gap:4px;font-size:11.5px!important}
+ .bar.top #dryBtn{width:38px;min-width:38px;flex:none}
+ .dock{width:256px;grid-template-columns:minmax(0,1fr)}
+ body.inkbar .dock .tools.pn,.dock .tools{width:100%;grid-template-columns:repeat(5,minmax(0,1fr))}
+ .dock .tools .tb{min-width:0;width:auto;justify-self:stretch;white-space:nowrap;font-size:9.5px}
+}
 /* which mode you're in when it isn't drawing */
 #modeChip{position:fixed;left:0;right:0;margin:0 auto;width:fit-content;top:calc(env(safe-area-inset-top,0px) + 74px);z-index:40;background:rgba(20,20,20,.82);color:#fff;font:600 13px/1 Barlow,system-ui,sans-serif;letter-spacing:.04em;padding:8px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.25);pointer-events:none}#modeChip[hidden]{display:none}
+@media (min-width:760px) and (min-height:541px) and (max-height:599px){
+html[data-ipad] body.inkbar .bar.top,html[data-ipad] body.inkbar .tools.pn{background:#191919;-webkit-backdrop-filter:none;backdrop-filter:none;border:0}
+html[data-ipad] body.inkbar .bar.top{top:auto;bottom:calc(max(8px,env(safe-area-inset-bottom)) + 50px);left:calc(50% - 280px);right:auto;margin:0;width:560px;max-width:560px;height:38px;box-sizing:border-box;padding:7px 12px 0 12px;gap:9px;border-radius:20px 20px 0 0;box-shadow:0 -6px 18px rgba(0,0,0,.22)}
+html[data-ipad] body.inkbar .tools.pn{width:560px;box-sizing:border-box;position:relative;left:0;height:50px;min-height:0;padding:3px 8px 7px;gap:3px;border-radius:0 0 20px 20px;box-shadow:0 8px 18px rgba(0,0,0,.3);grid-template-columns:repeat(8,1fr)!important;align-items:stretch}
+html[data-ipad] body.inkbar .bar.top #inkTank{width:24px;height:24px;margin:0;border-radius:6px}
+html[data-ipad] body.inkbar .bar.top .penbtn{flex:0 1 auto;min-width:0;max-width:250px;min-height:0;height:28px;padding:0 4px;background:none;box-shadow:none}
+html[data-ipad] body.inkbar .bar.top .pt{display:flex;align-items:baseline;gap:8px;white-space:nowrap;overflow:hidden}
+html[data-ipad] body.inkbar .bar.top .pt b{font-size:13px}html[data-ipad] body.inkbar .bar.top .pt small{font-size:12px;overflow:hidden;text-overflow:ellipsis}
+html[data-ipad] body.inkbar .bar.top #dryBtn,html[data-ipad] body.inkbar .bar.top #fsTop,html[data-ipad] body.inkbar .bar.top #infoBtn{display:none}
+html[data-ipad] body.inkbar .bar.top #colors{order:9;margin-left:0}html[data-ipad] body.inkbar .bar.top #sqEdge{order:8}html[data-ipad] body.inkbar .bar.top #colors .sw{width:18px;height:18px}
+html[data-ipad] body.inkbar .bar.top #sqEdge{position:relative;left:auto;right:auto;bottom:auto;flex:1 1 auto;align-self:center;height:5px;margin:0 6px}
+html[data-ipad] body.inkbar .tools .tb.dup{display:flex;flex-direction:column;align-items:center;justify-content:center}
+html[data-ipad] body.inkbar .tools .tb{min-height:0;height:auto;font-size:9.5px;padding:2px 1px 1px;gap:1px;border-radius:10px}
+html[data-ipad] body.inkbar .tools .tb svg,html[data-ipad] body.inkbar .tools .tb .ico{width:18px;height:18px}
+html[data-ipad] body.inkbar .tools [data-tool=draw]{order:1}html[data-ipad] body.inkbar .tools #brewBtn{order:2}html[data-ipad] body.inkbar .tools .dup.dry{order:3}html[data-ipad] body.inkbar .tools [data-tool=buff]{order:4}
+html[data-ipad] body.inkbar .tools #wipeT{order:5}html[data-ipad] body.inkbar .tools #sName,html[data-ipad] body.inkbar .tools #wetBtn{order:6}html[data-ipad] body.inkbar .tools .dup.info{order:7}html[data-ipad] body.inkbar .tools #moreBtn{order:8}
+ html[data-ipad] body.inkbar .tools :is([data-tool=draw],#brewBtn){display:grid!important}
+ html[data-ipad] body.inkbar .tools #fsBottom{display:none}
+}
+@media (min-width:760px) and (min-height:541px){
+ /* iPad corner panel. Both rows share safe-area offsets. */
+ html[data-ipad] body.inkbar{--corner-y:max(16px,env(safe-area-inset-bottom));--corner-x:max(16px,env(safe-area-inset-right))}
+ html[data-ipad] body.inkbar .bar.top,html[data-ipad] body.inkbar .dock{width:372px;max-width:372px;left:auto;right:var(--corner-x);top:auto;margin:0}
+ html[data-ipad] body.inkbar .bar.top{bottom:calc(var(--corner-y) + 52px);height:48px;gap:6px;padding:6px 10px 2px;border-radius:18px 18px 0 0}
+ html[data-ipad] body.inkbar .bar.top #inkTank{width:30px;height:26px}
+ html[data-ipad] body.inkbar .bar.top #nibG{margin:0;padding:6px 4px}
+ html[data-ipad] body.inkbar .bar.top #penBtn{flex:0 0 126px;height:36px;padding:0 3px}
+ html[data-ipad] body.inkbar .bar.top .pt{display:grid;grid-template-columns:minmax(0,1fr);gap:2px;width:100%}
+ html[data-ipad] body.inkbar .bar.top #penTip{font-size:11px!important}
+ html[data-ipad] #penTip .pdot{display:none}
+ html[data-ipad] body.inkbar .bar.top #colors{padding:6px}
+ html[data-ipad] body.inkbar .bar.top #colors .sw{width:26px;height:26px}
+ html[data-ipad] body.inkbar .bar.top #sqEdge{height:6px;background:#464646}
+ html[data-ipad] #sqEdge::before{inset:-14px -4px}
+ html[data-ipad] #sqEdge .et{width:6px;height:16px;top:-5px;margin-left:-3px}
+ html[data-ipad] body.inkbar .dock{bottom:var(--corner-y);height:52px}
+ html[data-ipad] body.inkbar .tools.pn{width:372px;height:52px;padding:4px 8px 8px;grid-template-columns:repeat(4,1fr) 6px 1fr!important;gap:4px;border-radius:0 0 18px 18px}
+ html[data-ipad] body.inkbar .dock .tools :is([data-tool=draw],#brewBtn,.dup.info){display:none!important}
+ html[data-ipad] .tools .tb{grid-row:1}
+ html[data-ipad] .tools .dup.dry{grid-column:1}
+ html[data-ipad] .tools [data-tool=buff]{grid-column:2}
+ html[data-ipad] .tools #sName{grid-column:3}
+ html[data-ipad] .tools #moreBtn{grid-column:6}
+ html[data-ipad] body.inkbar .tools #wipeT{grid-column:4;color:#ffb4a4;background:#392524}
+}
+#float156,#safe156{display:none}
+@media (min-width:760px) and (min-height:541px){
+ html[data-ipad] body.inkbar:not(.fs) .app{--corner-x:calc(var(--right156,16px) + 44px);--corner-y:var(--bottom156,16px)}
+ html[data-ipad] body.inkbar:not(.fs) .bar.top{border-top-right-radius:0}
+ html[data-ipad] body.inkbar:not(.fs) .tools.pn{border-bottom-right-radius:0}
+ html[data-ipad] body:not(.fs) .app.fold156 .bar.top,html[data-ipad] body:not(.fs) .app.fold156 .dock{display:none}
+ html[data-ipad] body.drawing .dock,html[data-ipad] body.fs:not(.fs-tools) .dock{pointer-events:none}
+ #safe156{display:block;position:absolute;inset:0;visibility:hidden;pointer-events:none;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+ body:not(.fs) #float156{display:grid;position:absolute;right:var(--right156,16px);bottom:var(--bottom156,16px);width:44px;height:100px;grid-template-rows:1fr 1fr;z-index:6;background:#191919;border-radius:0 18px 18px 0;box-shadow:inset 1px 0 #ffffff19;overflow:hidden}
+ body:not(.fs) .fold156 #float156{border-radius:17px;box-shadow:0 4px 14px #0006}
+ #float156 button{display:grid;place-items:center;background:none;color:#ccc;border:none;padding:0;touch-action:manipulation;cursor:pointer;-webkit-touch-callout:none}
+ #float156 button:first-child{touch-action:none;cursor:grab;color:#aaa}
+ #float156 button:active{background:#333}
+ #float156 button:first-child:active{cursor:grabbing}
+ #float156 svg{pointer-events:none}
+ #float156 button[aria-expanded=false] svg{transform:rotate(180deg)}
+ body.drawing #float156{opacity:.08;pointer-events:none}
+}
