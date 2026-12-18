@@ -725,7 +725,7 @@ html[data-ipad] body.inkbar .tools #wipeT{order:5}html[data-ipad] body.inkbar .t
   <span class="lbl sg">App &amp; help</span><div class="row"><button class="btn" id="fsBtn">Full screen</button><button class="btn" id="snd" aria-pressed="true">Sound on</button><button class="btn" id="musBtn" aria-pressed="true">Music: on</button><button class="btn" id="infoMore">How this pen reacts</button><button class="btn" id="lagBtn" aria-pressed="false">Lag check: off</button><button class="btn" id="coachBtn">Quick start</button><button class="btn" id="getAppBtn">Get the app</button><button class="btn" id="dlApp" hidden>Download app (HTML)</button></div>
   <div id="tipsBox"><div class="row" style="justify-content:space-between;align-items:center"><span class="lbl">Tips <span style="opacity:.6;text-transform:none">· red dot = new</span></span><button class="btn" id="tipsClear">Clear</button></div><ol id="tipsList" class="small" style="margin:0 0 12px;padding-left:20px;max-height:180px;overflow:auto;line-height:1.45"><li style="opacity:.6">Tips from your drawing show up here.</li></ol></div>
   <div class="small" style="width:100%;text-align:center;opacity:.5;margin-top:4px">Fonts: Barlow, Barlow Condensed, Archivo Black and Poppins, used under the SIL Open Font License 1.1.</div>
-  <div class="small" id="buildTag" style="width:100%;text-align:center;opacity:.6;margin-top:6px">Handstyle Studio · version 7.99.447 · V168</div>
+  <div class="small" id="buildTag" style="width:100%;text-align:center;opacity:.6;margin-top:6px">Handstyle Studio · version 7.99.448 · V169</div>
   <p class="small">Built on published fluid physics (thin-film flow, contact-line pinning, capillary and gravity spreading, drying), worked in real units and checked against real drip footage. Pens are modelled on real ones. Dry times are sped up, and surface values are estimates, not lab measurements.</p>
  </section>
 
@@ -3508,6 +3508,19 @@ function buffAt(a,b){
    join — the leading run carries on with both runs' paint. It only gets a little fuller (≤15% wider), never a fat stripe. */
 const exCache=[];let exRead=0;// A short record of each visible run, in wall coordinates. Only the two
 // adjacent roots of a continuous line can stretch a shared film.
+// Stable per-run pigment width. Never draw from the simulation's random stream.
+const widths169=new WeakMap();
+function width169(d,dist){
+ let q=widths169.get(d);
+ if(!q){
+  const hash=Math.sin((d.sx??d.x)*12.9898+(d.sy??d.y)*78.233+(d.sid||0)*.759)*43758.5453;
+  const f=hash-Math.floor(hash);
+  q={scale:.765+.455*f,phase:f*21,rate:1/(18+25*f)};
+  widths169.set(d,q)
+ }
+ const t=clamp(dist/20);
+ return 1+t*(q.scale-1+.049*Math.sin(q.phase+dist*q.rate)-.035*clamp(dist/180))
+}
 const filmTracks161=new WeakMap();
 // Trace the underside of the same continuous mark, including curved shoulders.
 // Never cross cut-outs, intervening paint or a real break between letters.
@@ -3650,7 +3663,13 @@ function stretch165(pair,d,ctx,wet,fused){
   const travelled=bot-top,loss=width-gap,slack=Math.min(1.6,.11*width);
   const close=(fused&&loss>slack&&gap<=span+3)||(gap<=Math.min(4,span*1.12)&&gap<width*.59);
   const pull=clamp((loss-slack)/Math.max(1,width-span-slack));
-  const sag=Math.max(0,Math.min(3,span*.96-width*.16));
+  // Only linked roots with a continuous roof can collect a heavier pool.
+  // A third neighbour increases the load, with diminishing returns.
+  const crowd=clamp((span*3.8+3-width)/Math.max(5,span*2.8));
+  const group=clamp((l.links.length+b.links.length-2)*.5);
+  const load=crowd*crowd*(3-2*crowd)*(.72+.28*group);
+  const sag=Math.max(0,Math.min(3,span*.96-width*.16))
+    +load*Math.min(12,span*2.2)*clamp(travelled/12);
   const depth=close?travelled:Math.min(travelled,Math.floor(sag+travelled*(1-(1-pull)**2)));
   if(depth<1||(!close&&depth<=pair.filled)||(!close&&pair.filled>0&&depth-pair.filled<2))return;
   const start=Math.min(l.y,b.y),first=pair.filled<1?start:Math.max(start,top+pair.filled-Math.ceil(width*.45)-2);
@@ -3672,7 +3691,7 @@ function stretch165(pair,d,ctx,wet,fused){
    g.beginPath();g.moveTo(rows[0][0],first);
    for(const [a,z,j] of rows)g.lineTo(a,j);
    const [a,z]=rows[rows.length-1];
-   g.quadraticCurveTo((a+z)/2,last-(close?0:Math.min(depth*1.55,(z-a)*.76)),z,last);
+   g.quadraticCurveTo((a+z)/2,last-(close?0:Math.min(depth*1.55,(z-a)*(.76-.34*load))),z,last);
    for(let i=rows.length-1;i>=0;i--)g.lineTo(rows[i][1],rows[i][2]);
    if(cap)for(let i=cap.length-1;i>=0;i--)g.lineTo(cap[i][0],cap[i][1]);
    g.closePath();g.fill()
@@ -4238,7 +4257,7 @@ function runDrips(frame147){const dt=frame147;exRead=0;runFalls(dt);runLedFeed()
   const trav=d.em?Math.hypot(d.x-d.ex,d.y-d.ey):0,travP=d.em?Math.max(0,trav-Math.hypot(d.x-x0,d.y-y0)):0;d.tr=trav;
   const cleanRun=!d.wet&&!s.wet&&!d.soft&&!d.wash&&!d.et&&!d.led&&!d.ink.chrome;const caNeck=1/(1+clamp((d.spd||0)*.0055/Math.max(.5,fl.gamma),0,.38)),headSwell=1+(d.em&&!d.soft?(1-vr)*(cleanRun?.10:.36)*(fl.gamma/Math.max(.6,fl.rho))*(d.thick?1.15:.75):0),wl=d.soft||d.ex==null?0:clamp(wetAt(d.ex,d.ey)*1.5)/* a run leaving a still-wet letter is pulled out of it: the liquid is continuous, so it flares at the join */,shp=t=>(d.soft?1:1+(cleanRun?.07:.35)*Math.min(.9+.9*wl,(3.2+1.6*wl)/Math.max(1,d.r))*Math.exp(-t/((DYEINK[d.ty]?.5:1.15)*Math.min(d.r*(2.4+2*wl)+7,22))))/* paint runs leave the letter wide and narrow over a few widths (reels) *//* only a small fillet where the run leaves the letter: a drip starts as a thin sag, it doesn't leave as a blob */*(fl.mu<.75?.5+.5*vr:fl.mu>1.4?.86+.14*vr:.76+.24*vr)*(1-.26*(1-Math.exp(-t/Math.max(140,H*.4))))*caNeck*headSwell*(window.HSPhysicsV8&&d.em&&!d.soft&&!d.et&&!d.wash&&!d.led?(.55+.45*Math.sqrt(clamp(d.vol/Math.max(.03,d.v0||1)))):1)*(1+.07*Math.sin(t*.09+d.ph)+.09*Math.sin(t*.023+d.ph*1.7)),/* V48: distance-based, continuous trail modulation; no extra liquid or change to run timing. Dry ordinary ink only. */organic=t=>{if(d.wet||s.wet||d.soft||d.wash||d.et||d.led||d.ink.chrome||!d.em)return 1;const u=t/Math.max(1,MM),ramp=sm(clamp(t/(d.r*4+8))),a=d.thick?.035:.065,grain=.62*Math.sin(u*.61+d.ph+1.5*Math.sin(u*.16+d.ph))+.38*Math.sin(u*1.37+d.ph*2.1);return (1+a*ramp*grain)*(1-(d.thick?.25:.40)*sm(clamp((1-vr)/.85))*ramp)*(1-(d.thick?.23:.36)*ramp)},rootFillet=t=>cleanRun&&d.em?1+(DYEINK[d.ty]?.025:.045)*wl*Math.pow(1-sm(clamp(t/Math.max(3,Math.min(8,d.r*2+2)))),2):1,re=d.r*shp(trav)*organic(trav)*rootFillet(trav),reP=d.r*shp(travP)*organic(travP)*rootFillet(travP);
   if(d.em&&!d.pin&&!d.soft&&!d.et&&!d.led&&(d.v0>=.55||d.thick)&&vr<.6&&trav>14+d.r*6){d.pin=Math.random()<.6?.001:2;if(d.pin<1){d.pinY=trav;if(!window.HSPhysicsV8)d.vol=Math.max(d.vol,d.v0*.32)}}
-  if(d.pin&&d.pin<1){d.pin=Math.min(1,(trav-d.pinY)/(22+d.v0*20));if(d.pin>=1){d.pin=1.5;/* the thread thins right down but stays joined: a gap here read as the run missing a stretch */}}const thr=!d.pin||d.pin>=2?1:d.pin<1?1-.55*sm(clamp(d.pin/.3))+.4*sm(clamp((d.pin-.7)/.3)):.5,reD=re*thr*(v120DripEligible(d)?1-.23*v120Relief(s,d.x,d.y):1),rePD=(!d.wet&&!s.wet&&!d.soft&&!d.wash&&!d.et&&!d.led&&!d.ink.chrome&&d.em&&d.lvis&&d.lre>0)?d.lre:reP*thr;
+  if(d.pin&&d.pin<1){d.pin=Math.min(1,(trav-d.pinY)/(22+d.v0*20));if(d.pin>=1){d.pin=1.5;/* the thread thins right down but stays joined: a gap here read as the run missing a stretch */}}const thr=!d.pin||d.pin>=2?1:d.pin<1?1-.55*sm(clamp(d.pin/.3))+.4*sm(clamp((d.pin-.7)/.3)):.5,reD=re*thr*(cleanRun&&d.em?width169(d,trav):1)*(v120DripEligible(d)?1-.23*v120Relief(s,d.x,d.y):1),rePD=(!d.wet&&!s.wet&&!d.soft&&!d.wash&&!d.et&&!d.led&&!d.ink.chrome&&d.em&&d.lvis&&d.lre>0)?d.lre:reP*thr;
   if(!d.soft&&!d.et&&!d.lipDone&&!d.led){const ly=lipY();if(ly!=null&&y0<ly&&d.y>=ly&&Math.abs(d.gy||gDir().y)>.5){/* reached the window frame: caught in the corner at the seal */const dc0=dcolNow(d,trav,true),col=typeof dc0==='string'&&dc0[0]==='#'?dc0:'#808080';if(!d.settled){d.settled=1;if(!d.et&&!d.wash&&!d.soft)bakeLiveBead(d);dripSettle(d,s,d.x,ly,0,1)}if(lipCatch(d,d.x,col)){d.vol=-1;drips.splice(i,1);continue}}}
   if(ledgeLive()&&(d.preL||(y0<ledgeY(x0)&&!d.led))&&!d.led&&d.y>=ledgeY(d.x)&&Math.abs(d.gy||gDir().y)>.5&&!LDG().sl){/* any run crossing the ledge line is caught, even one that started out of sight or arrived in a single big step */const dc0=dcolNow(d,trav,true),col=typeof dc0==='string'?dc0:'#808080';if(!d.settled){d.settled=1;if(!d.et&&!d.wash&&!d.soft)bakeLiveBead(d);dripSettle(d,s,d.x,ledgeY(d.x),0,1)}const stop=ledgeHit(d,d.x,col[0]==='#'?col:'#808080',d.r);d.preL=0;if(stop){/* the run's still-wet trail keeps draining into the pool after the head arrives */if(!LDG().sl&&!d.et&&(trav>30||d.v0>.6)&&ledFeed.length<40){const n=3+Math.round(Math.min(5,trav/60)),mu=clamp(fl.mu,.4,2.2);ledFeed.push({d:Object.assign({},d,{pts:null,vol:0}),x:d.x,col:col[0]==='#'?col:'#808080',r:d.r,n,dv:Math.min(1.4,d.v0*.45+trav/400)/n,next:performance.now()+260*mu,gap:(220+Math.random()*180)*mu})}d.vol=-1;drips.splice(i,1);continue}continue}
   /* tile: a run passing close to a joint that runs its way is drawn into the groove and follows it */if(_g&&!d.et&&!d.soft&&!d.led&&d.em){const along=Math.abs(d.gy??1)>=Math.abs(d.gx??0)?_g.dx:_g.dy;if(Math.abs(along)<_g.hw+d.r+2.5){const k=Math.min(1,dt*6);if(Math.abs(d.gy??1)>=Math.abs(d.gx??0))d.x-=along*k;else d.y-=along*k}}
@@ -7542,6 +7561,16 @@ function camera159(source,target,w,h,angle,flash,grain,scene){
  const sw=source.width,sh=source.height,mask=scene?.mask;
  const panes=scene?.panes165||(scene?.pane164?[scene.pane164]:[]),relief=scene?.relief164;
  const rgb=new Float32Array(3);
+ // Meter broad neighbourhoods once per photo, away from the live canvas.
+ let meter,mw,mh;
+ if(flash){
+  const thumb=document.createElement('canvas'),ratio=Math.min(1,104/Math.min(w,h));
+  thumb.width=mw=Math.max(2,Math.round(w*ratio));thumb.height=mh=Math.max(2,Math.round(h*ratio));
+  const m=thumb.getContext('2d');m.imageSmoothingQuality='high';m.drawImage(target,0,0,mw,mh);
+  const a=m.getImageData(0,0,mw,mh).data;meter=new Float32Array(mw*mh);
+  for(let j=0;j<meter.length;j++)meter[j]=(.28*a[j*4]+.62*a[j*4+1]+.1*a[j*4+2])/255;
+  thumb.width=thumb.height=1
+ }
  let seed=384915;
  for(let x=0;x<w;x++){
   const u=x/cx-1,scale=fit/(1+k*fit*u),sx=cx*(1+u*scale),ix=Math.max(0,Math.min(w-2,Math.floor(sx))),fx=sx-ix;
@@ -7565,6 +7594,14 @@ function camera159(source,target,w,h,angle,flash,grain,scene){
    const white=v*v*(3-2*v),reflect=white*(.32+.68*ink);
    // Retain the painted surface's high-frequency variation under bright whites.
    const u0=sx/(w-1),v0=sy/(h-1);
+   let detail=0;
+   if(meter){
+    const tx=u0*(mw-1),ty=v0*(mh-1),xx=Math.min(mw-2,tx|0),yy=Math.min(mh-2,ty|0),a=tx-xx,b=ty-yy,j=yy*mw+xx;
+    const local=(1-b)*((1-a)*meter[j]+a*meter[j+1])+b*((1-a)*meter[j+mw]+a*meter[j+mw+1]);
+    const delta=lum-local;
+    // Protect high contrast lettering and lift small reflections on metal.
+    detail=flash*4*lum*(1-lum)*delta/(1+42*delta*delta)*(.32-.19*ink);
+   }
    const tooth=relief&&reflect>.1?Math.min(1,Math.abs(relief.m[Math.round(v0*(relief.h-1))*relief.w+Math.round(u0*(relief.w-1))])):0;
    const lift=flash*(reflect*(.69-.23*tooth)+.075*ink*lum);
    // Reserve a little highlight headroom for texture on pale painted areas.
@@ -7580,7 +7617,7 @@ function camera159(source,target,w,h,angle,flash,grain,scene){
      const core=1/(1+Math.pow(axial/(upper?.000165:.000107),2));
      const halo=1/(1+axial/(upper?.00115:.00081));
      const feather=Math.min(1,160*Math.min(u0-pane[0],pane[2]-u0,v0-pane[1],pane[3]-v0));
-     glint=flash*(1-ink)*feather*(1-r2/.016)*(.72*core+.32*halo)*(pane[6]??1)*scatter;
+     glint=flash*(1-ink)*feather*(1-r2/.016)*(.79*core+.25*halo)*(pane[6]??1)*scatter;
     }
    }
    }
@@ -7594,19 +7631,20 @@ function camera159(source,target,w,h,angle,flash,grain,scene){
     // Ambient exposure and flash return. Retain local variations near paper white.
     const ambient=base*(1-dark*flash);
     const bounce=(1-base)*lift*(.80+.14*base)+flash*.095*base*(1-base);
-    const lit=ambient+bounce-shoulder*base;
+    const lit=ambient+bounce-shoulder*base+detail;
     const exp=(lit+(1-lit)*glint)*vignette;
     const mid=4*exp*(1-exp);
-    const tone=exp+(.105+.065*flash)*mid*(exp-.5);
+    const tone=exp+(.105+.105*flash)*mid*(exp-.5);
     // Use a single grain value per pixel, strongest in midtones.
     const n=grain*((seed>>>24)+((seed>>>16)&255)-255)*.115;
-    const grey=255*tone+n*(.22+.78*mid);
+    const grey=255*(tone-flash*.018*tone**8)+n*(.22+.78*mid);
     p[i]=p[i+1]=p[i+2]=grey;
     continue
    }
    for(let c=0;c<3;c++){
     const tone=rgb[c],k=lift*(c===2?.94:c===1?.987:1);
-    const lit=tone+(255-tone)*k/(.86+.14*flash)-tone*(flash*dark+shoulder);
+    const lit=tone+(255-tone)*k/(.86+.14*flash)-tone*(flash*dark+shoulder)
+       +255*detail+flash*tone*(1-tone/255)*(.075+.115*(lum-.5));
     p[i+c]=(lit+(255-lit)*glint)*vignette+noise*(1-.55*flash*reflect);
    }
   }
@@ -7627,7 +7665,7 @@ function camera159(source,target,w,h,angle,flash,grain,scene){
   const blur=document.createElement('canvas');
   blur.width=Math.max(1,Math.round(small.width/5));blur.height=Math.max(1,Math.round(small.height/5));
   const z=blur.getContext('2d');z.imageSmoothingQuality='high';z.drawImage(small,0,0,blur.width,blur.height);
-  g.save();g.globalCompositeOperation='screen';g.globalAlpha=.15*flash;g.drawImage(blur,0,0,w,h);g.restore();
+  g.save();g.globalCompositeOperation='screen';g.globalAlpha=.105*flash;g.drawImage(blur,0,0,w,h);g.restore();
   small.width=blur.width=1
  }
 }
