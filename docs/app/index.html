@@ -723,7 +723,7 @@ html[data-ipad] body.inkbar .tools #wipeT{order:5}html[data-ipad] body.inkbar .t
   <details class="mgrp"><summary>App &amp; help</summary><div class="row"><button class="btn" id="coachBtn">Quick start</button><button class="btn" id="infoMore">How this pen reacts</button><button class="btn" id="fsBtn">Full screen</button><button class="btn" id="getAppBtn">Get the app</button><button class="btn" id="dlApp" hidden>Download app (HTML)</button><button class="btn" id="lagBtn" aria-pressed="false">Lag check: off</button></div></details>
   <details class="mgrp"><summary>Tips</summary><div id="tipsBox"><div class="row" style="justify-content:space-between;align-items:center"><span class="lbl">Tips <span style="opacity:.6;text-transform:none">· red dot = new</span></span><button class="btn" id="tipsClear">Clear</button></div><ol id="tipsList" class="small" style="margin:0 0 12px;padding-left:20px;max-height:180px;overflow:auto;line-height:1.45"><li style="opacity:.6">Tips from your drawing show up here.</li></ol></div></details>
   <div class="small" style="width:100%;text-align:center;opacity:.5;margin-top:4px">Fonts: Barlow, Barlow Condensed, Archivo Black and Poppins, used under the SIL Open Font License 1.1.</div>
-  <div class="small" id="buildTag" style="width:100%;text-align:center;opacity:.6;margin-top:6px">Handstyle Studio · version 7.99.455 · V175</div>
+  <div class="small" id="buildTag" style="width:100%;text-align:center;opacity:.6;margin-top:6px">Handstyle Studio · version 7.99.456 · V175</div>
   <p class="small">Built on published fluid physics (thin-film flow, contact-line pinning, capillary and gravity spreading, drying), worked in real units and checked against real drip footage. Pens are modelled on real ones. Dry times are sped up, and surface values are estimates, not lab measurements.</p>
  <div hidden style="display:none!important"><button class="btn" id="tagSave">Save tag recording</button><button class="btn" id="tagLoad">Play a tag recording</button><button class="btn pri" id="dryNow">Dry the wall now</button><button class="btn" tabindex="-1" id="v125Photo">Import photo</button><input id="v125PhotoFile" type="file" accept="image/*" hidden></div></section>
 
@@ -761,6 +761,10 @@ html[data-ipad] body.inkbar .tools #wipeT{order:5}html[data-ipad] body.inkbar .t
    <li><b>Change the wall.</b> Tap <b>Surface</b> to pick a different wall.</li>
    <li><b>Buff.</b> A solvent rag shows how hard your ink stains. Strong stains ghost back.</li>
    <li><b>Nibs.</b> Twist two fingers to turn a chisel nib. Leave a pen too long and its tip dries out. Keep writing to wet it again.</li>
+   <li><b>Undo and redo.</b> Tap two fingers together to undo your last tag or buff. Tap three to put it back.</li>
+   <li><b>Wipe.</b> Tap <b>Wipe</b> to clear the wall and start again.</li>
+   <li><b>Practice.</b> Open <b>More</b>, then <b>Practice</b>, and tap <b>Trace this tag</b> to follow a guide.</li>
+   <li><b>Save and share.</b> In <b>More</b>, open <b>Save &amp; export</b> to replay your tag, record a video, share the wall or save your artwork.</li>
   </ol>
   <button class="btn pri" id="coachOk">Got it</button>
  </div><div id="coachBar" hidden><i></i></div></div>
@@ -8470,7 +8474,7 @@ const GSTEPS=[
  ['[data-tool="buff"]','Step 5: Buff','Rub over a tag to buff it. The ink smears in its own colour, and a ghost comes back as it dries.'],
  ['#sName','Step 6: Surface','Change the wall: tiles, metal boxes, a tube carriage, a shop window and more.'],
  ['#wipeT','Step 7: Wipe','Clears the wall to start again.'],
- ['#moreBtn','Step 8: More','Replay, record video, settings and help.']
+ ['#moreBtn','Step 8: More','Wall settings, practice trace, save and share, sound and help.']
 ];
 let gI=-1,gOff=null,gT=0;
 /* free users have no Brew Lab, so its step is skipped for them */function gSteps(){return GSTEPS}
