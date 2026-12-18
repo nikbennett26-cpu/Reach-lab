@@ -31,8 +31,9 @@ def patch(s, C):
                "{id:'tube',name:'Tube carriage'/*rl-tube2: paint goes on the steel strips (no groove), the pen line bumps over them*/,absorb:0,rough:.03,repel:.68,flex:.1,gx:1,scan:1,noLedge:1,noGrid:1,coverV:.861")
     s = rep(s, "/* glossy cream carriage panel (Nik's photo, cropped to the panel: no seats, signs or logos) */", "/* satin cream carriage panel, the steel pole, window, seats and right wall are masked (Nik's photo) */")
     # ledges: [y, x from, x to, strength] as fractions of the photo; a run crossing one jogs sideways
-    LS = C['ledges']  # [y, x from, x to, strength] for the rail, plate, sticker, window frame edges (and vents on the iPad)
-    s = rep(s, "const LSEG={reddoor:", "const LSEG={tube:[" + LS + "],reddoor:")
+    if C.get('ledges'):  # OFF: drip jogs at the rail/plate/frames made the tuned drips look stair-stepped
+        LS = C['ledges']  # [y, x from, x to, strength] for the rail, plate, sticker, window frame edges (and vents on the iPad)
+        s = rep(s, "const LSEG={reddoor:", "const LSEG={tube:[" + LS + "],reddoor:")
     # PEN KINKS: the nib rides up over a metal strip and drops off it, so a drawn line bumps sideways across each strip
     # [x from, y from, x to, y to, 'h' = strip runs across (line bumps left/right) | 'v' = strip runs up/down (line bumps up/down), bump px]
     s = rep(s, "const LIPS={alley:[1662/2133],alleyL:[1254/1536]};", "const LIPS={alley:[1662/2133],alleyL:[1254/1536]};"
