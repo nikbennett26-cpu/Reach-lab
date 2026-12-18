@@ -7,8 +7,8 @@ Edits the files in place. Safe to run twice (a file that already has the groups 
 Every step asserts what it finds, so if the app's Settings markup changes it stops instead of guessing.
 What it does:
   - groups Settings into: Wall, Touch & feel, Practice, Save & export, Sound, App & help, Tips
-  - removes the top quick row (Dry the wall now, Replay, Record, Share) and moves Replay/Record/Share
-    into Save & export, with Photography
+  - removes the top quick row (Dry the wall now, Replay, Record, Share) and moves Record/Share
+    into Save & export, with Photography (Replay tag is hidden: Record video covers it)
   - hides Import photo, Save tag recording and Play a tag recording (kept hidden so scripts still find them)
   - updates the Quick Start card (4 steps showing, the rest folded under "More tips") and guide step 8 text
   - first run only: the starting pen is pre-filled with black paint so people can write straight away
@@ -40,12 +40,12 @@ def patch_settings(s):
     tail = sec[sec.index('<div class="small" style="width:100%;text-align:center;opacity:.5'):]
     row = lambda *x: '<div class="row">' + ''.join(x) + '</div>'
     g = lambda t, body: '<details class="mgrp"><summary>%s</summary>%s</details>\n  ' % (t, body)
-    hidden = [btn('dryNow'), btn('v125Photo'), inp('v125PhotoFile'), btn('tagSave'), btn('tagLoad')]
+    hidden = [btn('dryNow'), btn('playBtn'), btn('v125Photo'), inp('v125PhotoFile'), btn('tagSave'), btn('tagLoad')]
     new = ('<section class="sheet" id="moreSheet" aria-label="Settings"><div class="grab"></div>\n  <h2>Settings</h2>\n  '
         + g('Wall', row(btn('wetOpt'), btn('ledgeBtn'), btn('lightBtn'), btn('seamsBtn'), btn('upright')) + age + lamp)
         + g('Touch &amp; feel', row(btn('v125Haptic'), btn('calBtn')))
         + g('Practice', row(btn('traceWall')) + guide + row(btn('ff159')))
-        + g('Save &amp; export', row(btn('photo159'), btn('playBtn'), btn('playRecShareBtn'), btn('wallShare'), btn('v125Export'),
+        + g('Save &amp; export', row(btn('wallShare'), btn('v125Export').replace('Inspect / save artwork', 'Save artwork'), btn('playRecShareBtn'), btn('photo159'),
                                       btn('brewSave'), btn('brewLoad'), inp('brewFile'), inp('tagFile')))
         + g('Sound', row(btn('snd'), btn('musBtn')) + mus + beat)
         + g('App &amp; help', row(btn('coachBtn'), btn('infoMore'), btn('fsBtn'), btn('getAppBtn'), btn('dlApp'), btn('lagBtn')))
@@ -71,7 +71,7 @@ def patch_quick(s):
         + li('<b>Nibs.</b> Twist two fingers to turn a chisel nib. Leave a pen too long and its tip dries out. Keep writing to wet it again.')
         + li('<b>Wipe.</b> Tap <b>Wipe</b> to clear the wall and start again.')
         + li('<b>Practice.</b> Open <b>More</b>, then <b>Practice</b>, and tap <b>Trace this tag</b> to follow a guide.')
-        + li('<b>Save and share.</b> In <b>More</b>, open <b>Save &amp; export</b> to replay your tag, record a video, share the wall or save your artwork.'))
+        + li('<b>Save and share.</b> In <b>More</b>, open <b>Save &amp; export</b> to share the wall, save your artwork or record a video of your tag.'))
     new = ('<ol>\n' + top + '  </ol>\n  <details style="margin:0 0 14px"><summary style="cursor:pointer;font-weight:700;padding:8px 0">More tips</summary>'
            '<ol start="5">\n' + more + '  </ol></details>')
     s = s[:o] + new + s[e:]
@@ -86,7 +86,7 @@ def patch_firstfill(s):
     k = "let guideAsk=!seen;"
     assert s.count(k) == 1
     add = ("/* rl-firstfill: first run only, start with a black-paint pen so people can write straight away */"
-           "if(!seen)setTimeout(()=>{try{if(pen&&pen.empty&&!pen.fill){ensureStd();const bt=BOTTLES.find(q=>q.id==='std-paint-black');if(bt)fillPen(pen,bt)}}catch(_){}},900);")
+           "if(!seen)setTimeout(()=>{try{if(pen&&pen.empty&&!pen.fill){ensureStd();const bt=BOTTLES.find(q=>q.id==='std-paint-black');if(bt){fillPen(pen,bt);pen.mix=1;pen.shake=0}}}catch(_){}},900);")
     return s.replace(k, add + k)
 
 def patch(s):
