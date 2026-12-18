@@ -11,6 +11,7 @@ What it does:
     into Save & export, with Photography (Replay tag is hidden: Record video covers it)
   - hides Import photo, Save tag recording and Play a tag recording (kept hidden so scripts still find them)
   - updates the Quick Start card (4 steps showing, the rest folded under "More tips") and guide step 8 text
+  - full screen: buttons low on the edge, Wipe is hold-to-wipe, Settings has a Left-handed switch
   - first run only: the starting pen is pre-filled with black paint so people can write straight away
 """
 import re, sys
@@ -89,8 +90,36 @@ def patch_firstfill(s):
            "if(!seen)setTimeout(()=>{try{if(pen&&pen.empty&&!pen.fill){ensureStd();const bt=BOTTLES.find(q=>q.id==='std-paint-black');if(bt){fillPen(pen,bt);pen.mix=1;pen.shake=0}}}catch(_){}},900);")
     return s.replace(k, add + k)
 
+def patch_fs(s):
+    """Full-screen ergonomics: buttons low on the edge (Dry nearest the thumb, Wipe furthest and hold-to-wipe), left-hand switch."""
+    if 'rl-fs-ergo' in s:
+        return s
+    css = ('<style id="rl-fs-ergo">'
+      'html body.fs .fst,html body.fs .fsx{width:46px!important;height:46px!important;min-width:46px!important;right:max(12px,env(safe-area-inset-right))!important;left:auto!important}'
+      'html body.fs .fsx{top:max(10px,env(safe-area-inset-top))!important;bottom:auto!important}'
+      'html body.fs #fsDry{top:auto!important;bottom:calc(max(18px,env(safe-area-inset-bottom)) + 22px)!important}'
+      'html body.fs #fsPen{top:auto!important;bottom:calc(max(18px,env(safe-area-inset-bottom)) + 80px)!important}'
+      'html body.fs #fsTools{top:auto!important;bottom:calc(max(18px,env(safe-area-inset-bottom)) + 164px)!important;overflow:hidden}'
+      'html.lefty body.fs .fst,html.lefty body.fs .fsx{right:auto!important;left:max(12px,env(safe-area-inset-left))!important}'
+      '#fsTools::before{content:"";position:absolute;left:0;right:0;bottom:0;height:0;background:rgba(255,61,31,.75);transition:height 0s}'
+      '#fsTools.hold::before{height:100%;transition:height .65s linear}#fsTools .ico{position:relative}'
+      '</style>')
+    assert s.count('</head>') >= 1
+    s = s.replace('</head>', css + '</head>', 1)
+    old = "$('#fsTools').addEventListener('click',e=>{e.stopPropagation();$('#wipeT').click()});"
+    assert s.count(old) == 1
+    new = ("{const b=$('#fsTools');let t=0,did=0;const start=()=>{did=0;b.classList.add('hold');t=setTimeout(()=>{did=1;b.classList.remove('hold');try{navigator.vibrate&&navigator.vibrate(20)}catch(_){}$('#wipeT').click()},650)};"
+           "const end=()=>{clearTimeout(t);b.classList.remove('hold')};b.addEventListener('pointerdown',start);['pointerup','pointercancel','pointerleave'].forEach(n=>b.addEventListener(n,end));"
+           "b.addEventListener('click',e=>{e.stopPropagation();if(!did)toast('Hold to wipe')})}"
+           "{const hb=$('#handBtn'),H=document.documentElement,set=on=>{H.classList.toggle('lefty',on);if(hb){hb.setAttribute('aria-pressed',on);hb.textContent='Left-handed: '+(on?'on':'off')}};"
+           "let L=false;try{L=localStorage.getItem('rlLeft')==='1'}catch(_){}set(L);if(hb)hb.addEventListener('click',()=>{L=!L;set(L);try{localStorage.setItem('rlLeft',L?'1':'0')}catch(_){}})}")
+    s = s.replace(old, new)
+    k = '<summary>Touch &amp; feel</summary><div class="row">'
+    assert s.count(k) == 1
+    return s.replace(k, k + '<button class="btn" id="handBtn" aria-pressed="false">Left-handed: off</button>')
+
 def patch(s):
-    return patch_firstfill(patch_quick(patch_settings(s)))
+    return patch_fs(patch_firstfill(patch_quick(patch_settings(s))))
 
 for fn in sys.argv[1:]:
     s = open(fn, encoding='utf8').read()
