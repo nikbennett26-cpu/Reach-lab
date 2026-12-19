@@ -496,31 +496,33 @@ function clarity174(p,w,h,amount,scale){
 function box188(a,w,h,r){const t=new Float32Array(Math.max(w,h)),n=2*r+1;
  for(let y=0;y<h;y++){const o=y*w;let s=0;for(let i=-r;i<=r;i++)s+=a[o+Math.min(w-1,Math.max(0,i))];for(let x=0;x<w;x++){t[x]=s/n;s+=a[o+Math.min(w-1,x+r+1)]-a[o+Math.max(0,x-r)]}for(let x=0;x<w;x++)a[o+x]=t[x]}
  for(let x=0;x<w;x++){let s=0;for(let i=-r;i<=r;i++)s+=a[Math.min(h-1,Math.max(0,i))*w+x];for(let y=0;y<h;y++){t[y]=s/n;s+=a[Math.min(h-1,y+r+1)*w+x]-a[Math.max(0,y-r)*w+x]}for(let y=0;y<h;y++)a[y*w+x]=t[y]}}
+/* how well each ink bounces a flash: oil and opaque paints are glossy, alcohol dye inks soak in and stay flat */
+const GLOSS188={oil:1,fluid:.95,alcpaint:.7,water:.55};
 function depth188(src,sc,amt,w,h,nc,fl,ang){fl=fl||0;
  const c0=nc?null:sc.d188;if(c0&&c0.src===src&&c0.amt===amt&&c0.w===w&&c0.h===h)return c0;
  if(!nc){if(c0&&c0.c)freeC(c0.c);sc.d188=null}
  const sw=sc.base?sc.base.width:src.width,sh=sc.base?sc.base.height:src.height,P=sc.p||1,M=sc.mask,none={src,amt,w,h,c:null,sc:sc};/* mask is at wall size; the flash pass hands in the resized preview */
  if(!M||!sc.inks){if(!nc)sc.d188=none;return none}
  const out=document.createElement('canvas');out.width=w;out.height=h;const g=out.getContext('2d',{willReadFrequently:true});g.drawImage(src,0,0,w,h);
- const im=g.getImageData(0,0,w,h),d=im.data,n=w*h,A=new Float32Array(n),MW=new Uint8ClampedArray(n*4),IK=Object.keys(INK),kx=(sw-1)/(w-1),ky=(sh-1)/(h-1);let any=0;
+ const im=g.getImageData(0,0,w,h),d=im.data,n=w*h,A=new Float32Array(n),G=new Float32Array(n),MW=new Uint8ClampedArray(n*4),IK=Object.keys(INK),kx=(sw-1)/(w-1),ky=(sh-1)/(h-1);let any=0;
  /* flash pass runs after the perspective warp, so look the paint up through the same warp */
  const th=(ang||0)*Math.PI/180,kk=.42*Math.sin(th),ft=1/(1+Math.abs(kk)),hx=(w-1)/2,hy=(h-1)/2,wp=!!ang&&nc,cth=Math.cos(th);
  for(let y=0;y<h;y++){let oy=(y*ky)|0;for(let x=0;x<w;x++){let ox=(x*kx)|0;
   if(wp){const u=x/hx-1,s2=ft/(1+kk*ft*u),sxx=hx*(1+u*s2),syy=hy+(y-hy)*s2*cth;ox=Math.round(sxx*kx);oy=Math.round(syy*ky);if(ox<0||oy<0||ox>=sw||oy>=sh)continue}
   const m=M[(oy*sw+ox)*4+3],i=y*w+x;MW[i*4+3]=m;if(m<30)continue;
-  const ii=sc.inks[inkCell(ox/P,oy/P)]|0;if(!ii)continue;const ty=IK[ii-1];if(ty&&(DYEINK[ty]||(INK[ty]&&INK[ty].chrome)))continue;A[i]=m/255;any=1}}
+  const ii=sc.inks[inkCell(ox/P,oy/P)]|0;if(!ii)continue;const ty=IK[ii-1];if(ty&&(DYEINK[ty]||(INK[ty]&&INK[ty].chrome)))continue;A[i]=m/255;G[i]=GLOSS188[ty]??.4;any=1}}
  const mc=Object.assign({},sc,{mask:MW});
  if(!any){const o={src,amt,w,h,c:out,sc:mc};if(!nc)sc.d188=o;return o}
  const q=w/sw,r=Math.max(1,Math.round(1.6*P*q)),Hh=A.slice();box188(Hh,w,h,r);box188(Hh,w,h,r);
  const K=2.8*r,L=Math.hypot(-.42,-.58,.70),lx=nc?0:-.42/L,ly=nc?0:-.58/L,lz=nc?1:.70/L,hz0=lz+1,hl=Math.hypot(lx,ly,hz0),HX=lx/hl,HY=ly/hl,HZ=hz0/hl,sx=Math.max(2,Math.round(1.6*P*q*1.4)),sy=Math.max(3,Math.round(2.8*P*q*1.4));
- const cx0=w*.52,cy0=h*.42,m2=.30*Math.pow(Math.min(w,h),2);
+ const cx0=w*.52,cy0=h*.42,m2=.30*Math.pow(Math.min(w,h),2),m3=.05*Math.pow(Math.min(w,h),2);
  for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const i=y*w+x,a=A[i],q4=i*4;
   if(a<.04||Hh[i]<.22){if(nc)continue;const s=Hh[Math.max(0,y-sy)*w+Math.max(0,x-sx)];if(s>.12){const k=1-.42*amt*s*(a<.04?1-a/.04:0);d[q4]*=k;d[q4+1]*=k;d[q4+2]*=k}continue}
   const gx=(Hh[i+1]-Hh[i-1])*.5*K,gy=(Hh[i+w]-Hh[i-w])*.5*K,nl=Math.hypot(gx,gy,1),nx=-gx/nl,ny=-gy/nl,nz=1/nl;
   const dif=Math.max(0,nx*lx+ny*ly+nz*lz)/lz,sp=Math.pow(Math.max(0,nx*HX+ny*HY+nz*HZ),30),f=1+.6*amt*(dif-1)*Math.min(1,Hh[i]*5),th=Hh[i];
   const gate=Math.min(1,th*5);let add=255*amt*(1.15*sp+.1*th*th*th)*a*gate;
   /* flash sits on the camera, so the paint bounces it back: a glossy glare that is strongest near the middle of the frame and sits on the paint body, not on one side of each stroke */
-  if(nc&&fl>0){const ddx=x-cx0,ddy=y-cy0,fall=1/(1+(ddx*ddx+ddy*ddy)/m2),ridge=Math.pow(nz,6);add=255*fl*(.20*ridge+.16*sp)*fall*a*gate}
+  if(nc&&fl>0){const ddx=x-cx0,ddy=y-cy0,d2=ddx*ddx+ddy*ddy,fall=.35/(1+d2/m2)+.65/(1+d2/m3),ridge=Math.pow(nz,6);add=255*fl*G[i]*(.34*ridge+.26*sp)*fall*a*gate}
   d[q4]=Math.min(255,d[q4]*f+add);d[q4+1]=Math.min(255,d[q4+1]*f+add*.97);d[q4+2]=Math.min(255,d[q4+2]*f+add*.90)}
  g.putImageData(im,0,0);const o={src,amt,w,h,c:out,sc:mc};if(!nc)sc.d188=o;return o}
 function post188(t,w,h,amt,fl){fl=fl||0;
