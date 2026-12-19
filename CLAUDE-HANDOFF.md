@@ -1,13 +1,63 @@
-# Handstyle Studio: Full Drip test bundle
+# Handstyle Studio: Weather and Photography test bundle
 
 This is a complete editable source snapshot for Reach-lab, based on
 `7cc62e024e39288161c5b33070e0dad9e15f8045` plus the source repair, RC1,
 orientation correction, surface-realism changes, the 3 mm rollerball mechanics, and wet-crossing coverage for loaded round
 squeezers, a softer feathered overlap, and shorter hardware runoff, plus dragged chrome and silver nib streaks, and distinct glass finishes, selective foam-nib streaks, denser silver crossings, and translucent alcohol dye on glass. No live changes have been made. This is not an approval to deploy. Let the owner test the two
-FullDripTest HTML builds together before any live release.
+WeatherAndPhotoTest HTML builds together before any live release.
 
 ## Latest changes
 
+- **Age the Wall:** the existing control still weathers both the tag and
+  the wall. The new pass varies paint wear by edge thickness, exposure
+  and material, instead of fading the tag uniformly. Returning to Fresh
+  before drawing restores the original artwork.
+- **Photography:** a preview-first editor with a compact panel, clearer
+  control groups and persistent Save PNG. All camera controls and the
+  Fast Forward preview remain available. Neither preview writes to the
+  wall.
+
+- Fast marks can make a short, irregular skip on rough hoarding; the same
+  gesture stays smooth on glass. The stroke's main shape is preserved.
+- At a dry raised paint edge, the nib can briefly lay down less paint
+  before returning to full contact. No old colour is carried over. Wet
+  crossings still use the existing short colour pickup.
+- During repeated buff passes, tile faces clear before the recessed grout,
+  which retains a faint trace where it was marked. Smooth glass ghosts
+  fade sooner without changing to an unrelated colour.
+
+- The Green Electric Box latch now follows its own photo geometry in both
+  orientations. The long latch bar catches the drip; it gathers on the
+  lower lip and releases from an outer end or beside the padlock eye.
+  The small padlock body has its own corners; the open shackle is not
+  painted as a solid bridge. Older Green Box replays retain the old route.
+  The Red Door, silver glint, nib, vents and damp runoff are unchanged.
+
+- Fresh silver oil on glass gets a directional wet glint, not an outline.
+  Thin marks dull first; pooled paint and moving beads hold sheen longer. This is a
+  transient top layer, not a change to the silver body or its dry finish.
+- On the Red Door, paint catches on the latch face and gathers on the
+  lower lip before running off a corner. Off the hardware, it falls freely.
+  The existing damp patch and nib behavior are unchanged. Older recordings
+  retain their previous rendering and latch behavior.
+
+- In a damp patch, a few thin dye threads continue to the lower edge when
+  the way is clear. They fade and narrow well before the dense wash ends.
+  Larger amounts still settle in shorter patches, with gaps between the
+  long tracks. No new drops or forks are created. Fast Dry retains these
+  tails; the previous damp replay styles are unchanged.
+
+- Damp patches is an opt-in condition for the outdoor stock surfaces:
+  Shop Window, Night Hoarding, Green Electric Box, Steel Door, Industrial
+  Unit, Red Door and Black Metal (also the Glass Window if made available).
+  Indoor surfaces, the wall catalogue/paywall and whole-wall Wet mode are
+  unchanged. Each wall keeps its own preference. The broad patch covers much
+  of the normal writing area while leaving genuinely dry regions.
+- A strong wet spot pulls dye down into a tinted translucent wash and tapered
+  threads. The source is the real inked edge, not the pointer path; it tapers
+  away over a drier area and stops at protected hardware or a ledge. Paint
+  keeps a solid core and produces fewer, lighter threads. The wash stays when
+  Fast Dry finishes. Recordings from the previous damp test retain its look.
 - Fast Dry runs the fluid simulation in small accelerated steps, including
   delayed starts and hardware runoff. The visual curing deadline cannot stop
   a moving or queued drip. It only commits the remaining cure once run work
@@ -19,7 +69,7 @@ FullDripTest HTML builds together before any live release.
 
 ## Contact refinements retained
 
-- Red Door latch runoff is visible on the metal face and releases vertically.
+- Red Door latch runoff is visible on the metal face and resumes falling after it leaves the lip.
   The foreground mask remains in place for other objects.
 
 - This version starts from Ghost Fade, not the later red/blue drying trials.
@@ -60,6 +110,7 @@ npm run smoke
 node tools/ui-smoke.mjs
 node tools/hardware-browser.mjs
 node tools/fast-dry-browser.mjs
+node tools/local-damp-browser.mjs
 node tools/wet-blend-browser.mjs
 node tools/material-contact-browser.mjs
 node tools/chisel-turn-browser.mjs
@@ -72,6 +123,12 @@ node tools/glass-glide-browser.mjs
 node tools/streak-contrast-browser.mjs
 node tools/streak-pigment-browser.mjs
 node tools/silver-glass-browser.mjs
+node tools/silver-shine-browser.mjs
+node tools/rough-nib-skip-browser.mjs
+node tools/dry-crossing-browser.mjs
+node tools/surface-buff-browser.mjs
+node tools/age-wall-browser.mjs
+node tools/photography-browser.mjs
 node tools/alcohol-glass-browser.mjs
 node tools/alcohol-concentration-browser.mjs
 HS_CONC_WALL=tube node tools/alcohol-concentration-browser.mjs
@@ -94,6 +151,37 @@ Git history, installed dependencies, APKs, local signing files and credentials.
 
 ## What to test on the intended devices
 
+- **Weather:** write one thin stroke and one thick stroke on Red Door or
+  Night Hoarding, then move Age wall & tag toward the later months. The thin
+  edges should wear more than the broad pools. Try alcohol ink on Shop
+  Window for uneven wash instead of flakes. Slide to Fresh before drawing
+  again to return to the original.
+- **Photography:** from More → Save & export, open Photography. Test Looks,
+  then Adjust, and tap the image to make more room for the preview. Switch
+  to Fast Forward and back without losing camera adjustments; test Native
+  size and Save PNG without leaving the modal. The wall should not change.
+- **Surface feel:** compare a quick 5 mm white-oil flick on Night Hoarding
+  with a slower, loaded pass and the same flick on Shop Window. For a dry
+  crossing, let an opaque stem cure, then paint across it. The new colour
+  should stay dominant, with only a short thin area at the entry edge.
+  For buffing, cross an Underground Tiles joint with ink, let it cure,
+  and wipe over the same area several times. Compare tile faces, the grout,
+  and a same-colour mark cleaned on Shop Window.
+- **Green Electric Box latch:** draw a loaded stroke a little above
+  the long green bar. Try the left section and then just left of the
+  padlock. The release points should differ. Tap Fast Dry while one is
+  still caught; both the lip trace and the full downstream drip should stay.
+- **New wet silver on glass:** pick Silver oil-based paint and draw a fast
+  sweep ending in a heavy pool on Shop Window. Watch the lit edge dull from
+  thin-to-thick. Let a bead run, then tap Fast Dry on another fresh stroke.
+  The paint should remain fully covered; only the wet reflection should go.
+- **New latch runoff:** on Red Door, make a loaded mark directly above the
+  latch. Watch its lip catch the drip before a corner releases it. Compare
+  to a mark just clear of the latch and to one on flat Shop Window.
+- **Damp patches:** on Industrial Unit select Surface → Damp patches and
+  draw with Purple alcohol ink across the broad central patch. Let it settle,
+  then compare a dry pass and a pass in white oil paint. Try Shop Window with
+  Royal Blue. Compare at normal tag size, not zoomed in.
 - **Fast Dry:** put a wet stroke above the Red Door latch and tap Dry while
   the head is still moving. It should cross the metal and finish at its own
   stopping point before the dry confirmation. Try a crowded tag on glass too.

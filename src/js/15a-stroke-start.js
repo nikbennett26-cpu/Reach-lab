@@ -76,6 +76,7 @@ function stamp(x,y,spd,e){const _k=stampK();/* REACHLAB-FIX D: random per-stamp 
  let t=pen.ink==='fluid'?Math.round(clamp((spd-1.8)*.15)*4)/4:leanNow*(pen.metal?.05:.2)+s.rough*(pen.ruff?.3:1)*(starve*.42+leanNow*.3)/* Ruff Stuff grips rough walls */+(pen.ink==='alcohol'?s.rough*Math.min(spd/2,1)*.08:0);
  const soft132=!demo&&stroke&&!pen.metal&&!pen.multi&&!ink.chrome&&!ink.etch&&!ink.future&&!ink.fluid&&!ink.solid&&!pen.smooth&&pen.brand!=='REF'&&pen.tip!=='roller'&&pen.tip!=='needle';
  if(soft132&&!stroke.tip137)stroke.tip137=tip137(pen);
+ if(soft132&&roughNibSurface215(s))roughNibSample215(stroke,s,ink,x,y,spd,f,R()*curScale,rel125);
  const drag132=soft132?v132Drag(stroke,s,spd,f,pressNow):0;
  if(soft132&&!SMOOTH(s)&&!s.glassZone&&s.rough>.1){
   t+=clamp((s.rough-.1)*2.4)*(.09+.28*v128Tooth(rel125,s.rough)+.22*drag132)*(1-.65*pressNow)*(1-.65*clamp(f-.6))

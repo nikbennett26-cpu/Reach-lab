@@ -60,8 +60,8 @@ const WET_SHEET=2.5;
 const CUT_SHRINK=1.2;
 /* how much curtain the driest patches of a wet wall still get (0 = none, 1 = same as the wettest) */
 const WET_FLOOR=.35;
-function wetDyeCurtain(s,ink,col,dcol){
- if(demo||!stroke||!upright||!s||!s.wet||ink.solid||ink.fluid||ink.etch)return;
+function wetDyeCurtain(s,ink,col,dcol,local){
+ if(demo||!stroke||!upright||!s||(!s.wet&&!local)||ink.solid||ink.fluid||ink.etch)return;
  const Pt=stroke.pts||[],rr=R();if(Pt.length<4)return;
  const fl=fluidOf(pen.ink),pr=pen.props||{};
  /* Physics-driven dye split & capillary run-out:
@@ -75,39 +75,57 @@ function wetDyeCurtain(s,ink,col,dcol){
  const gx=G.x/G.m,gy=G.y/G.m,nx=-gy,ny=gx;
  /* Build ragged, non-uniform tendril paths driven by local wetness wetF(x,y) & local ink load fh[ci] */
  const strands=[],baseStep=Math.max(2.2,Math.min(4.6,rr*.32));
- let t=baseStep*Math.random(),maxS=LOWGPU?190:340;
+ const wetHere=local?dampAt210:wetF;
+ const long=!!(local?.long&&local.soft===1&&gy>.72);
+ const airGap=(x,y)=>{const a=x*gy-y*gx;return .23+.77*sm(clamp(.51+.54*Math.sin(a*.068+s.id.length)*Math.sin(a*.026+1.25)+.27*Math.sin(a*.145+.7)))};
+ const lowerEdge=(px,py,off)=>{
+  const e=tipEdge(px,py,px,py,off);if(!local)return e;
+  // Locate the actual stroke edge, not the estimated full nib width.
+  const sid=stroke.sid,on=(x,y)=>lmAt(Math.floor(x),Math.floor(y))===sid;
+  let x=e[0],y=e[1];
+  const cell=2.1;let i=0;
+  for(;i<Math.ceil(rr/cell)+2&&!on(x,y);i++){x-=gx*cell;y-=gy*cell}
+  if(!on(x,y)||coverHit(x,y))return null;
+  for(i=0;i<Math.ceil(rr/cell)+1&&on(x+gx*cell,y+gy*cell);i++){x+=gx*cell;y+=gy*cell}
+  return [x,y];
+ };
+ const physicalLimit=(x,y)=>!local||(x>=1&&y>=1&&x<W-1&&y<H-1&&!coverHit(x,y)&&dampAt210(x,y)>.055);
+ let t=baseStep*Math.random(),maxS=local?(LOWGPU?92:156):(LOWGPU?190:340);
  for(let i=2;i<Pt.length&&strands.length<maxS;i+=2){
   const ax=Pt[i-2],ay=Pt[i-1],sl=Math.hypot(Pt[i]-ax,Pt[i+1]-ay);
   for(;t<=sl&&strands.length<maxS;t+=baseStep*(.45+Math.random()*1.15)){
    const k=sl?t/sl:0,px=ax+(Pt[i]-ax)*k,py=ay+(Pt[i+1]-ay)*k;
-   const wk0=wetF(px,py);
+   const wk0=wetHere(px,py);
+   if(local&&wk0<.19)continue;
+   const gap=long?airGap(px,py):1;
    /* Dry patches on the wet wall (<0.20) barely bleed; soaked pockets (>0.50) pour out dense ragged curtains */
    if(wk0<.18&&Math.random()>.12)continue;
    const ci=inkCell(px,py),fhLoad=(fh&&fh[ci])?clamp(fh[ci],0,2.2):0;
    const loadK=.42+fhLoad*.72+Math.min(.45,Math.max(0,(pen.sat??0)-.65)*.55);
-   const prob=clamp(Math.pow(wk0,1.15)*solK*loadK*.92,0,.95);
+   const prob=clamp(Math.pow(wk0,1.15)*solK*loadK*(local?1.52:.92)*(long?.50+.50*gap:1),0,.95);
    if(Math.random()>prob)continue;
-   const e=tipEdge(px,py,px,py,(Math.random()-.5)*rr*1.1);
+   const e=lowerEdge(px,py,(Math.random()-.5)*rr*1.1);if(!e||(local&&(!physicalLimit(e[0],e[1])||wetHere(e[0],e[1])<.17)))continue;
    /* Power-law length distribution: dense ragged mid-curtains + occasional long weeping dye streams */
    const rL=Math.random();
    const lenBase=(rL<.16?(95+Math.random()*215):rL<.52?(34+Math.random()*92):(12+Math.random()*38));
-   const len=clamp(lenBase*wk0*flowK*solK*(.52+fhLoad*.55),10,H*.72);
-   const w0=Math.max(.75,Math.min(4.4,(.95+Math.random()*2.3)*(.55+wk0*.65)*(.7+fhLoad*.35)));
-   const al=clamp((.22+Math.random()*.42)*Math.min(1.2,solK)*(.55+wk0*.55),.14,.74);
-   const segs=Math.max(4,Math.min(18,Math.ceil(len/14)));
+   const len=clamp(local?(H*(rL<.16?.23:rL<.55?.112:.042)+lenBase*.7)*wk0*Math.min(1.6,flowK)*(.30+.78*local.soft)*(.82+fhLoad*.28):lenBase*wk0*flowK*solK*(.52+fhLoad*.55),10,H*.72);
+   const w0=Math.max(local?.48:.75,Math.min(local?2.45:4.4,(.95+Math.random()*2.3)*(.55+wk0*.65)*(.7+fhLoad*.35)*(local?.74:1)));
+   const al=clamp((.22+Math.random()*.42)*Math.min(1.2,solK)*(.55+wk0*.55)*(local?(local.soft===1?1.14:.78):1),local?.09:.14,.74);
+   const segs=Math.max(4,Math.min(local?26:18,Math.ceil(len/(local?8:14))));
    const pts=[e[0],e[1]];
    let cx=e[0],cy=e[1],ph=Math.random()*TAU,wob=.6+Math.random()*1.6;
    for(let j=1;j<=segs;j++){
     const f=j/segs,st=len/segs;
     const drift=(Math.sin(f*6.5+ph)*.65+(Math.random()-.5)*1.1)*wob*(.35+f*.85);
     cx+=gx*st+nx*drift;cy+=gy*st+ny*drift;
-    pts.push(cx,cy);
+    if(!physicalLimit(cx,cy))break;pts.push(cx,cy);
    }
    /* Optional fine horizontal capillary feather/wicking branch where a tendril crosses a wet bead */
-   const tickAt=wk0>.42&&Math.random()<.34?(2+Math.floor(Math.random()*Math.max(1,segs-2))):-1;
+   if(pts.length<4)continue;
+   const tickAt=!local&&wk0>.42&&Math.random()<.34?(2+Math.floor(Math.random()*Math.max(1,segs-2))):-1;
    /* the dye travels down the wet film at the pace of the runs beside it (wet runs creep ~15-30 px/s), after the same pool-then-go wait, so curtain and drips move together */
    const vS=(13+Math.random()*13)*(.7+wk0*.5)*Math.min(1.3,flowK);
-   strands.push({pts,w0,al,dly:650+Math.random()*1900,dur:Math.max(900,len/vS*1000),tickAt,tickW:(3+Math.random()*9)*(.6+wk0*.6)});
+   strands.push({pts,w0,al:al*(long?.57+.43*gap:1),rootWet:wk0,dly:local?100+Math.random()*460:650+Math.random()*1900,dur:local?clamp(len*21,440,2800):Math.max(900,len/vS*1000),tickAt,tickW:(3+Math.random()*9)*(.6+wk0*.6)});
   }
   t-=sl;
  }
@@ -115,18 +133,72 @@ function wetDyeCurtain(s,ink,col,dcol){
     translucent ribbons where the film is thicker (real wet tags: a pale curtain hangs under every stroke, the thin
     tendrils above are only its strongest threads). Strength and reach follow the wall's own wetness field. */
  const sheets=[];
- if(WET_SHEET>0){let ts=0;const sStep=Math.max(2,rr*.3),maxSh=LOWGPU?220:460;
+ if(WET_SHEET>0&&(!local||local.soft>=.55)){let ts=0;const sStep=Math.max(2,rr*.3),maxSh=local?(LOWGPU?96:188):(LOWGPU?220:460);
   for(let i=2;i<Pt.length&&sheets.length<maxSh;i+=2){const ax=Pt[i-2],ay=Pt[i-1],sl=Math.hypot(Pt[i]-ax,Pt[i+1]-ay);
-   for(;ts<=sl&&sheets.length<maxSh;ts+=sStep*(.7+Math.random()*.6)){const k=sl?ts/sl:0,px=ax+(Pt[i]-ax)*k,py=ay+(Pt[i+1]-ay)*k,wk0=WET_FLOOR+(1-WET_FLOOR)*wetF(px,py);/* the whole tag is on a wet wall: drier patches give a shorter, fainter curtain, never none */
-    if(Math.random()<.06)continue;
-    const ci=inkCell(px,py),fhLoad=(fh&&fh[ci])?clamp(fh[ci],0,2.2):0,e=[px,py],
-     len=clamp((55+Math.random()*90+Math.random()*Math.random()*170)*(.45+wk0*.75)*flowK*Math.min(1.2,solK)*(.6+fhLoad*.4),14,H*.7),segs=Math.max(3,Math.min(12,Math.ceil(len/22))),
-     w=Math.max(sStep*2.6,rr*1.3)*(.8+Math.random()*.5),al=WET_SHEET*(.016+Math.random()*.03)*Math.min(1.2,solK)*(.6+wk0*.6),pts=[e[0],e[1]];
+   for(;ts<=sl&&sheets.length<maxSh;ts+=sStep*(.7+Math.random()*.6)){const k=sl?ts/sl:0,px=ax+(Pt[i]-ax)*k,py=ay+(Pt[i+1]-ay)*k,wk0=local?wetHere(px,py):WET_FLOOR+(1-WET_FLOOR)*wetF(px,py);/* the whole tag is on a wet wall: drier patches give a shorter, fainter curtain, never none */
+    if(Math.random()<.06||(local&&wk0<.20))continue;
+    const gap=long?airGap(px,py):1;if(long&&gap<.36)continue;
+    const ci=inkCell(px,py),fhLoad=(fh&&fh[ci])?clamp(fh[ci],0,2.2):0,e=local?lowerEdge(px,py,0):[px,py];
+    if(!e||(local&&!physicalLimit(e[0],e[1])))continue;
+    const
+     len=clamp(local?(H*.095+Math.random()*95+Math.random()**2*88)*wk0*Math.min(1.5,flowK)*local.soft:(55+Math.random()*90+Math.random()*Math.random()*170)*(.45+wk0*.75)*flowK*Math.min(1.2,solK)*(.6+fhLoad*.4),14,H*.7),segs=Math.max(3,Math.min(local?24:12,Math.ceil(len/(local?9:22)))),
+     w=(local?Math.min(7,Math.max(2.4,sStep*1.35)):Math.max(sStep*2.6,rr*1.3))*(.8+Math.random()*.5),al=(local?4.7:WET_SHEET)*(.016+Math.random()*.03)*Math.min(1.2,solK)*(.6+wk0*.6)*(long?gap:1),pts=[e[0],e[1]];
     let cx=e[0],cy=e[1];const ph=Math.random()*TAU;
-    for(let j=1;j<=segs;j++){const f=j/segs,st=len/segs,dr=Math.sin(f*4+ph)*.15*(.3+f);cx+=gx*st+nx*dr;cy+=gy*st+ny*dr;pts.push(cx,cy)}
+    for(let j=1;j<=segs;j++){const f=j/segs,st=len/segs,dr=Math.sin(f*4+ph)*.15*(.3+f);cx+=gx*st+nx*dr;cy+=gy*st+ny*dr;if(!physicalLimit(cx,cy))break;pts.push(cx,cy)}
     const vS=(13+Math.random()*13)*(.7+wk0*.5)*Math.min(1.3,flowK);
-    sheets.push({pts,w,al,dly:500+Math.random()*1500,dur:Math.max(900,len/vS*1000)})}
+    if(pts.length>=4)sheets.push({pts,w,al,dly:local?80+Math.random()*420:500+Math.random()*1500,dur:local?clamp(len*22,480,2800):Math.max(900,len/vS*1000)})}
    ts-=sl}}
+ // A very small fraction of the existing threads ride the water track
+ // beyond the heavy wash. Extend the very same path; never add a fork.
+ if(long&&strands.length){
+  const starts=[],routes=[],blocks=ledgeLive()&&!LDG().sl;
+  // The iPad shutter mask also contains the narrow gaps between slats.
+  // The wall compositor already hides the filament in each gap; let the
+  // runoff reappear on the next slat, but still stop at the real bottom rail.
+  const shutter=s.id==='unit'&&s.gapZone&&W>H&&phFor(s.id)?photoRect(s.id,phFor(s.id),W,H):null,
+   Z=s.gapZone,baseY=shutter?Math.min(H-4,shutter.y+shutter.h*(Z[3]-.004)):H-4,
+   blockAt=(x,y)=>shutter&&x>shutter.x+shutter.w*Z[0]&&x<shutter.x+shutter.w*Z[2]&&
+     y>shutter.y+shutter.h*Z[1]&&y<=baseY?false:coverHit(x,y);
+  const rootSpan=strands.reduce((a,q)=>[Math.min(a[0],q.pts[0]),Math.max(a[1],q.pts[0])],[Infinity,-Infinity]);
+  const maxLong=Math.min(3,Math.max(1,Math.floor((rootSpan[1]-rootSpan[0])/57)));
+  const candidates=strands.filter(q=>q.rootWet>.48&&q.pts.at(-1)-q.pts[1]>14)
+   .map(q=>({q,p:q.rootWet*.6+Math.random()*.4})).sort((a,b)=>b.p-a.p);
+  for(const {q,p} of candidates.slice(0,40)){
+   const P=q.pts,rx=P[0],ry=P[1],cross=rx*gy-ry*gx;
+   let x=P[P.length-2],y=P[P.length-1],len=Math.min(H,Math.max(0,(baseY-y)/gy));
+   if(len<18)continue;
+   let end=P.slice(),ph=Math.random()*TAU;
+   const n=Math.ceil(len/6),dt=len/n;
+   for(let i=1;i<=n;i++){
+    const dx=gx*dt+nx*(.13*Math.sin(i*.27+ph)+.037*Math.sin(i*1.12)),dy=gy*dt;
+    const u=x+dx,v=y+dy,lim=blocks?Math.min(baseY,ledgeY(u)-1.5):baseY;
+    if(v>=lim){
+     const f=clamp((lim-y)/dy);if(f>0&&!blockAt(x+dx*f,lim))end.push(x+dx*f,lim);
+     break
+    }
+    if(u<1||u>W-1)break;
+    const half=blockAt(x+dx*.5,y+dy*.5);
+    if(half||blockAt(u,v)){
+     // End just above the first real surface boundary rather than a full
+     // simulation step short of the panel's lower rail.
+     let a=0,b=half?.5:1;for(let j=0;j<5;j++){const f=(a+b)*.5;if(blockAt(x+dx*f,y+dy*f))b=f;else a=f}
+     if(a>.06)end.push(x+dx*a,y+dy*a);break
+    }
+    x=u;y=v;end.push(x,y);
+   }
+   if(end.at(-1)-P.at(-1)<24)continue;
+   routes.push({q,end,ry,cross,score:end.at(-1)+p*16});
+  }
+  // Prefer one of the routes that actually reaches the lower rail,
+  // instead of using up all three on slim tracks blocked higher up.
+  routes.sort((a,b)=>b.score-a.score);
+  for(const {q,end,ry,cross} of routes){
+   if(starts.length>=maxLong)break;
+   if(starts.some(a=>Math.abs(a-cross)<31))continue;
+   q.carry=q.pts.length/2-1;q.pts=end;q.dur=clamp((end.at(-1)-ry)*10.1,1500,4400);
+   starts.push(cross);
+  }
+ }
  /* the dye curtain runs in the wall's water film and stops at the ledge: cut each tendril where it meets it */
  if(ledgeLive()&&!LDG().sl){for(let k=strands.length-1;k>=0;k--){const p=strands[k].pts;let j=0;for(;j<p.length;j+=2)if(p[j+1]>ledgeY(p[j])-1)break;if(j<p.length){if(j<4){strands.splice(k,1);continue}strands[k].pts=p.slice(0,j)}}}
  if(ledgeLive()&&!LDG().sl){for(let k=sheets.length-1;k>=0;k--){const p=sheets[k].pts;let j=0;for(;j<p.length;j+=2)if(p[j+1]>ledgeY(p[j])-1)break;if(j<p.length){if(j<4){sheets.splice(k,1);continue}sheets[k].pts=p.slice(0,j)}}}
@@ -144,18 +216,18 @@ function wetDyeCurtain(s,ink,col,dcol){
  const X1=Math.min(baked.c.width,Math.ceil((maxX+pad)*P)),Y1=Math.min(baked.c.height,Math.ceil((maxY+pad)*P));
  const cw=X1-X0,ch=Y1-Y0;if(cw<4||ch<4)return;
  const c=document.createElement('canvas');c.width=cw;c.height=ch;const x=c.getContext('2d');
- const now=performance.now(),totalDur=strands.concat(sheets).reduce((m,q)=>Math.max(m,q.dly+q.dur),0)+120,isDkSurf=s.id==='plastic';
- const baseCol=dcol||col,paleCol=washTint(baseCol);
+ const now=performance.now(),totalDur=strands.concat(sheets).reduce((m,q)=>Math.max(m,q.dly+q.dur),0)+120,isDkSurf=local||s.id==='plastic';
+ const baseCol=dcol||col,paleCol=local?mixHex(baseCol,washTint(baseCol),.42):washTint(baseCol);
  let cutA=null,cutB=null,shC=null,shX=null;
  /* the sheet wash is hundreds of translucent strands by design (so the wash can be dense in places and sparse in
     others), and that many overlapping strokes stack their alpha until the overlap itself goes solid — the strand
     density is what should vary, not the ceiling on how dark the wash can ever get. So they're drawn on their own
     layer, where they're free to pile up on each other, and that whole layer is then composited onto the curtain
     at one fixed, modest opacity — "faint" regardless of how many strands happen to cross the same patch of wall. */
- const SHEET_CAP=.15;
+ const SHEET_CAP=local?.31:.15;
  const L={
   free:()=>{freeC(shC);freeC(cutA);freeC(cutB);shC=cutA=cutB=null},sid:stroke,c,x:X0,y:Y0,t0:now,dur:totalDur,a:isDkSurf?.86:.92,
-  comp:isDkSurf?'source-over':'multiply',live:1,lastT:0,
+  comp:isDkSurf?'source-over':'multiply',live:1,lastT:0,...(local?{dampWash211:1,...(long?{longCount212:strands.filter(st=>st.carry).length}:null)}:null),
   upd(tNow){
    if(tNow-this.lastT<80&&tNow<this.t0+this.dur)return;
    this.lastT=tNow;
@@ -164,7 +236,7 @@ function wetDyeCurtain(s,ink,col,dcol){
    if(sheets.length){if(!shC){shC=document.createElement('canvas');shC.width=cw;shC.height=ch;shX=shC.getContext('2d')}
     shX.setTransform(1,0,0,1,0,0);shX.clearRect(0,0,cw,ch);shX.setTransform(P,0,0,P,-X0,-Y0);
     shX.lineCap='butt';shX.lineJoin='round';shX.strokeStyle=paleCol;
-    for(const st of sheets){const el=tNow-(now+st.dly);if(el<=0)continue;
+    for(const st of sheets){const el=tNow-((local?this.t0:now)+st.dly);if(el<=0)continue;
      const u=clamp(el/st.dur,0,1),prog=u<.06?u*u/.12:1-Math.pow(1-u,1.45)*.97,nP=st.pts.length/2,mS=(nP-1)*prog,full=Math.floor(mS),fr=mS-full;
      for(let j=0;j<=full&&j<nP-1;j++){const f0=j/Math.max(1,nP-1),k1=j<full?1:fr;if(k1<=.02)break;
       shX.globalAlpha=st.al*(1-f0*.75);shX.lineWidth=st.w*(1-f0*.3);shX.beginPath();shX.moveTo(st.pts[j*2],st.pts[j*2+1]);
@@ -172,22 +244,23 @@ function wetDyeCurtain(s,ink,col,dcol){
     x.setTransform(1,0,0,1,0,0);x.globalAlpha=SHEET_CAP;x.drawImage(shC,0,0);x.globalAlpha=1;x.setTransform(P,0,0,P,-X0,-Y0)}
    x.lineCap='round';x.lineJoin='round';
    for(let si=0;si<strands.length;si++){
-    const st=strands[si],el=tNow-(now+st.dly);
+    const st=strands[si],el=tNow-((local?this.t0:now)+st.dly);
     if(el<=0)continue;
     const u=clamp(el/st.dur,0,1),prog=u<.06?u*u/.12:1-Math.pow(1-u,1.45)*.97;/* a quick start once it lets go, a steady creep, then easing to a stop like a run */
     const nPts=st.pts.length/2,maxSeg=(nPts-1)*prog,full=Math.floor(maxSeg),frac=maxSeg-full;
     /* Soft capillary outer halo along the tendril so dense clusters merge into ragged vertical dye sheets */
     x.strokeStyle=paleCol;x.globalAlpha=st.al*.32;x.lineWidth=st.w0*2.15;
+    const haloEnd=st.carry?Math.min(full,st.carry):full;
     x.beginPath();x.moveTo(st.pts[0],st.pts[1]);
-    for(let j=1;j<=full;j++)x.lineTo(st.pts[j*2],st.pts[j*2+1]);
-    if(full<nPts-1&&frac>.02){x.lineTo(st.pts[full*2]+(st.pts[(full+1)*2]-st.pts[full*2])*frac,st.pts[full*2+1]+(st.pts[(full+1)*2+1]-st.pts[full*2+1])*frac)}
+    for(let j=1;j<=haloEnd;j++)x.lineTo(st.pts[j*2],st.pts[j*2+1]);
+    if(full<nPts-1&&frac>.02&&(!st.carry||full<st.carry)){x.lineTo(st.pts[full*2]+(st.pts[(full+1)*2]-st.pts[full*2])*frac,st.pts[full*2+1]+(st.pts[(full+1)*2+1]-st.pts[full*2+1])*frac)}
     x.stroke();
     /* Core tapering watery dye filament (richer near stroke edge, thinner & fainter further down) */
     for(let j=0;j<full;j++){
-     const f0=j/Math.max(1,nPts-1);
+     const f0=clamp(j/Math.max(1,st.carry||nPts-1)),tail=st.carry?clamp((j-st.carry)/Math.max(1,nPts-1-st.carry)):0;
      x.strokeStyle=f0<.35?baseCol:paleCol;
-     x.globalAlpha=st.al*(1-f0*.68);
-     x.lineWidth=Math.max(.45,st.w0*(1-f0*.62));
+     x.globalAlpha=st.carry&&f0===1?Math.max(.093,st.al*.32*(1-tail*.45)):st.al*(1-f0*.68);
+     x.lineWidth=Math.max(st.carry&&f0===1?.79:.45,st.w0*(1-f0*.62)*(1-tail*.18));
      x.beginPath();x.moveTo(st.pts[j*2],st.pts[j*2+1]);x.lineTo(st.pts[(j+1)*2],st.pts[(j+1)*2+1]);x.stroke();
      if(j===st.tickAt){
       const tx0=st.pts[j*2],ty0=st.pts[j*2+1];
@@ -196,9 +269,9 @@ function wetDyeCurtain(s,ink,col,dcol){
      }
     }
     if(full<nPts-1&&frac>.02){
-     const f0=full/Math.max(1,nPts-1),xA=st.pts[full*2],yA=st.pts[full*2+1];
+     const f0=clamp(full/Math.max(1,st.carry||nPts-1)),tail=st.carry?clamp((full-st.carry)/Math.max(1,nPts-1-st.carry)):0,xA=st.pts[full*2],yA=st.pts[full*2+1];
      const xB=xA+(st.pts[(full+1)*2]-xA)*frac,yB=yA+(st.pts[(full+1)*2+1]-yA)*frac;
-     x.strokeStyle=f0<.35?baseCol:paleCol;x.globalAlpha=st.al*(1-f0*.68);x.lineWidth=Math.max(.45,st.w0*(1-f0*.62));
+     x.strokeStyle=f0<.35?baseCol:paleCol;x.globalAlpha=st.carry&&f0===1?Math.max(.093,st.al*.32*(1-tail*.45)):st.al*(1-f0*.68);x.lineWidth=Math.max(st.carry&&f0===1?.79:.45,st.w0*(1-f0*.62)*(1-tail*.18));
      x.beginPath();x.moveTo(xA,yA);x.lineTo(xB,yB);x.stroke();
     }
    }
@@ -214,6 +287,7 @@ function wetDyeCurtain(s,ink,col,dcol){
    x.globalCompositeOperation='source-over';
   }
  };
+ if(local){const queued=bleedL.filter(q=>q.dampWash211);if(queued.length>=5)queued[0].t0=now-queued[0].dur}
  L.upd(now+60);
  bleedL.push(L);
 }

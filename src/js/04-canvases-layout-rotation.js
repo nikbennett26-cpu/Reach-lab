@@ -33,7 +33,7 @@ function doLayout(){
  if(W&&w===W&&!nineL&&Math.abs(h-H)<H*.22&&!(layFs&&h!==H&&performance.now()<layFs)){if(h!==H){cv.style.height=H+'px';cv.style.bottom='auto'}else{cv.style.height='';cv.style.bottom=''}cvR=null;try{fsGapFill()}catch(_){}return}
  if(W&&playOn)stopPlayback(false);
  cv.style.height='';cv.style.bottom='';cv.style.removeProperty('top');
- const keep=W&&(w===W&&h===H);if(keep)return;if(down)resetPointerState();
+ const keep=W&&(w===W&&h===H);if(keep)return;if(down)resetPointerState();clearSilverWet213();
  /* an aged wall is rebuilt from its un-aged state, then aged again at the same setting — otherwise the whole-wall wear gets carried over as a box */
  const aged=typeof ageSnap!=='undefined'&&!!ageSnap;if(aged)ageDrop();/* an aged wall's whole-surface wear isn't carried as a box: only the (aged) paint moves across */
  try{flushBleed(true)}catch(_){}

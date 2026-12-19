@@ -27,7 +27,7 @@ function smearDir(o,a,b,al,r,fib){const dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,
 /* buff mode: the rag (buffMode/rollCol are still saved with each stroke for replay) */
 var buffMode='rag',rollCol=null,rollG=null;
 var buffQ=null,_bfCost=8;
-function toolMove(a,b){toolAcc+=Math.hypot(b.x-a.x,b.y-a.y);const fing=tool==='smudge';if(toolAcc<(tool==='buff'&&!fing?14:3))return;toolAcc=0;if(tool==='buff')liveRunHit(a,b,buffMode);if(tool==='buff'&&!fing){const _bt=performance.now();buffQ={a,b};dirty=true;return}if(chromes.length)ruinChrome(b);
+function toolMove(a,b){toolAcc+=Math.hypot(b.x-a.x,b.y-a.y);const fing=tool==='smudge';if(toolAcc<(tool==='buff'&&!fing?14:3))return;toolAcc=0;if(tool==='buff')liveRunHit(a,b,buffMode);if(tool==='buff'&&!fing){const _bt=performance.now();buffQ={a,b};dirty=true;return}if(silverWet213.length)clearSilverWet213();if(chromes.length)ruinChrome(b);
   const wet=wetAt(b.x,b.y),s=surfAt(b.x,b.y);
   if(fing){const tyF=inkAt(b.x,b.y),isSkin=tyF==='oil'||tyF==='alcpaint'||tyF==='fluid'||!!(pen&&pen.props&&pen.props.skinOver);if(wet<.05){if(!saidDry++)toast('Dry — nothing moves under your finger');return}
   if(isSkin&&wet<.62&&wet>.16){/* Skinned-over mid-cure phase: outer crust tears & wrinkles under a finger instead of gliding smoothly */

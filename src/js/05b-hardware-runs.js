@@ -36,9 +36,89 @@ function fittingRoute180(hit,r,vol,thick,gx=0,gy=1){
  return {h,x,y,r:Math.max(.55,Math.min(2.5,r*.9,w*.22)),end,
   delay:.10+Math.min(.23,r*.035+(thick?.10:0)),remain,drain:remain>(thick?.31:.22)}
 }
+// A sliding bolt sits proud of the backplate. Follow its face down, then
+// collect on the lower lip and travel along it to one of the rounded ends.
+function fittingLip213(hit,gx=0){
+ const {h,x}=hit,{left,right}=h.lip213;
+ const reach=Math.min(2.4,(h.v-h.y)*.15);
+ const lipY=h.v-Math.max(.55,h.k*.75,reach);
+ // Only a slight tilt biases the near corner; the thread does not split.
+ const corner=x+gx*Math.min(9,(right-left)*.20)<(left+right)*.5?left:right;
+ const face=Math.max(h.a+1,Math.min(h.z-1,x));
+ const turn=Math.min(.91,.32+Math.abs(face-corner)/(right-left)*.61);
+ const sat=.23+Math.min(.16,Math.abs(face-corner)*.005);
+ return {corner,face,lipY,turn,sat}
+}
+function fittingGreenLip214(hit,gx=0){
+ const {h,x}=hit,{left,right,eye,inner,rise}=h.green214;
+ const at=x+gx*Math.min(6,(right-left)*.13);
+ // The long left strap can shed at the cap or at the raised eye. The
+ // right-hand section sheds from the outer cap, not through the padlock.
+ const corner=eye==null?(at<(left+right)*.5?left:right):
+  at>=eye?right:at<(left+inner)*.5?left:inner;
+ const face=Math.max(h.a+1,Math.min(h.z-1,x));
+ const lipY=h.v-Math.max(.75,rise);
+ const walk=Math.abs(corner-face);
+ return {corner,face,lipY,turn:Math.min(.88,.29+walk/(right-left)*.77),
+  sat:.16+Math.min(.15,walk*.009),green:true}
+}
+function fittingLipSpot213(q,w,h,blocked){
+ const {h:bolt,lip}=q;
+ const side=lip.green&&bolt.green214.inner===lip.corner?-1:
+  lip.corner<lip.face?-1:lip.corner>lip.face?1:lip.corner<(bolt.a+bolt.z)*.5?-1:1;
+ // Try the same end, slightly outboard of the silhouette if its coarse
+ // photo mask catches the rounded edge. Never jump to the opposite end.
+ let out=null,best=Infinity;
+ // The Green Box strap ends close to a concave padlock mask. A wider
+ // corridor keeps the restarted drop from immediately striking that mask.
+ const steps=lip.green&&bolt.green214.inner===lip.corner?[1.4,2.8,4.2,5.6]:[0,.9,1.8,2.7,3.8,4.7,5.6];
+ const lane=lip.green?[0,1,2,3,4,5,6,7,8,10,12,14,16,19]:[0,2,5,8,11], reach=lip.green?1.9:.34;
+ for(const dx of steps){
+  const x=lip.corner+side*dx;
+  if(x<=.6||x>=w-.6)continue;
+  for(let dy=1;dy<=10;dy++){
+   const y=bolt.v+dy,cost=dy+dx*.6;
+   // A narrow hole in the photo mask isn't a usable lane. Leave room
+   // for the stream's natural subpixel sway on the way down.
+   if(y>=h||cost>=best||lane.some(d=>y+d<h&&(blocked(x-reach,y+d)||blocked(x+reach,y+d)||lip.green&&blocked(x,y+d))))continue;
+   out={x,y,base:bolt};best=cost
+  }
+ }
+ if(out)return out;
+ return null
+}
+function fittingLipFront213(g,q,progress){
+ const {h,x,y,r,col,lip}=q;
+ const p=Math.max(0,Math.min(1,progress));if(!p)return;
+ const startY=Math.min(lip.lipY,Math.max(h.y+.34,y+.28));
+ const fall=Math.min(1,p/.42),slide=Math.max(0,Math.min(1,(p-.42)/(.40+lip.turn*.12)));
+ const fy=startY+(lip.lipY-startY)*fall, fx=x+(lip.face-x)*fall;
+ const ex=lip.face+(lip.corner-lip.face)*slide;
+ g.lineCap='round';g.lineJoin='round';g.strokeStyle=col;g.fillStyle=col;
+ g.globalAlpha=.91;g.lineWidth=Math.max(.76,Math.min(2.9,r*(lip.green?.90:1.04)));
+ g.beginPath();g.moveTo(x,startY);
+ g.quadraticCurveTo(x,startY+(fy-startY)*.63,fx,fy);g.stroke();
+ if(slide>0){
+  // The distinct pool follows the hardware, not the incoming stroke angle.
+  g.beginPath();g.moveTo(lip.face,lip.lipY);
+  g.quadraticCurveTo(lip.face+(ex-lip.face)*.30,lip.lipY+.3,ex,lip.lipY);g.stroke()
+ }
+ if(p>.42){
+  const pool=Math.max(.48,Math.min(1.7,r*(.58+.30*slide)));
+  g.globalAlpha=.94;g.beginPath();g.ellipse(ex,lip.lipY+.20,pool*1.14,pool*.83,0,0,TAU);g.fill();
+  g.globalAlpha=.30;g.fillStyle=mixHex(col,'#fff',.45);g.beginPath();
+  g.ellipse(ex-pool*.21,lip.lipY-pool*.18,pool*.53,Math.max(.15,pool*.19),0,0,TAU);g.fill()
+ }
+ if(p>.87&&slide>.81){
+  // Tiny neck at the lower corner. The continuation starts below masked metal.
+  g.globalAlpha=.86;g.lineWidth=Math.max(.52,r*.64);g.beginPath();
+  g.moveTo(ex,lip.lipY);g.quadraticCurveTo(ex,h.v-.35,ex+(q.exit?q.exit.x-ex:0)*.35,h.v+.18);g.stroke()
+ }
+}
 // Only the Red Door's photographed bolt/plate/pull get a front-facing run.
  // Draw a thin tapered rivulet on the metal, aligned with the landing point.
 function fittingFront207(g,q,progress){
+ if(q.lip){fittingLipFront213(g,q,progress);return}
  const {h,x,y,r,col}=q;
  const yy=Math.min(h.v-.2,Math.max(h.y+.55,y+.28)),endY=h.v-.35;
  const dy=(endY-yy)*Math.max(0,Math.min(1,progress));
@@ -58,7 +138,7 @@ function fittingFront207(g,q,progress){
  }
 }
 function drawFittingFront207(g){
- for(const d of drips){const q=d.fit180;if(!q?.h.front207||!q.drain||!q.frontTime)continue;
+ for(const d of drips){const q=d.fit180;if(!q||!(q.h.front207||q.lip?.green)||!q.drain||!q.frontTime)continue;
   const {h}=q;g.save();g.setTransform(dpr,0,0,dpr,0,0);g.beginPath();
   if(g.roundRect)g.roundRect(h.a,h.y,h.z-h.a,h.v-h.y,h.k);
   else g.rect(h.a,h.y,h.z-h.a,h.v-h.y);
@@ -72,7 +152,7 @@ function fittingPaint180(q,drain,frontProgress=1){
  if(g.roundRect)g.roundRect(h.a,h.y,w,v,h.k);else g.rect(h.a,h.y,w,v);
  g.clip();
  const yy=Math.min(h.v-.15,Math.max(h.y+r*.63,y+r*.35));
- if(drain&&h.front207){
+ if(drain&&(h.front207||q.lip?.green)){
   fittingFront207(g,q,frontProgress);
  }else if(drain){
   // The sheen on the metal is local. The released run isn't a curved
@@ -90,20 +170,28 @@ function fittingPaint180(q,drain,frontProgress=1){
  g.restore();dirty=true
 }
 function catchFitting180(d,x0,y0,coarse=false){
- const red=hardware173.some(h=>h.front207);
+ const red=hardware173.some(h=>h.front207),green=d.green214===true&&cur.id==='gbox';
  // A verified trail can leave its source mask in the same step that it hits
  // the latch, before the normal emission flag is set later in the tick.
- const leaving=red&&!d.em&&d.v126Checked&&d.sy!==undefined&&
+ const leaving=(red||green)&&!d.em&&d.v126Checked&&d.sy!==undefined&&
   v126Visible(x0,y0)&&!lmOwn(x0|0,y0|0,d.sid)&&!smAt(x0|0,y0|0);
  if(!hardware173.length||!coverOn||(!d.em&&!leaving)||d.soft||d.et||d.wash||d.led||d.wet||
     d.ink?.chrome||d.over||d.gy<.55||d.vol<=0||typeof d.col!=='string'||d.col[0]!=='#')return false;
  // A coarse photo-mask cell can begin just above the true metal contour.
  const nose=coarse?(red?8.5:5.5):Math.min(3.2,1.1+d.r*.8);
  const hit=fittingContact180(hardware173,x0,y0,d.x+(d.gx||0)*nose,d.y+d.gy*nose,d.fitLast180);
- if(!hit||(leaving&&!hit.h.front207))return false;
+ if(!hit||(leaving&&!hit.h.front207&&!(green&&hit.h.green214)))return false;
  if(leaving)d.em=1;
  const q=fittingRoute180(hit,d.r,d.vol,d.thick,d.gx,d.gy);
- if(q.h.front207&&q.drain)q.frontTime=q.delay=Math.min(.55,q.delay+(q.h.v-q.y)*.008);
+ if(green&&q.h.green214&&q.drain){
+  q.lip=fittingGreenLip214(hit,d.gx);
+  q.frontTime=q.delay=Math.min(.74,q.delay+q.lip.sat+(q.h.v-q.y)*.009);
+ }else if(q.h.front207&&q.drain){
+  if(q.h.lip213&&d.latch213!==false){
+   q.lip=fittingLip213(hit,d.gx);
+   q.frontTime=q.delay=Math.min(.82,q.delay+q.lip.sat+(q.h.v-q.y)*.008)
+  }else q.frontTime=q.delay=Math.min(.55,q.delay+(q.h.v-q.y)*.008)
+ }
  q.col=d.lcol&&d.lcol[0]==='#'?d.lcol:d.col;
  const g=baked.x;
  // Bring the existing wall trail right to the fitting, behind the photo mask.
@@ -142,15 +230,34 @@ function releaseFitting180(d,dt){
  q.delay-=dt;
  if(q.delay>0)return;
  d.fit180=null;
- const spot=q.drain?fittingReleaseSpot180(q,W,H,coverHit):null;
- if(!spot){if(q.drain&&q.h.front207)fittingPaint180(q,true);d.dead=d.settled=1;return}
+ let spot=null;
+ if(q.drain&&q.lip){
+  spot=fittingLipSpot213(q,W,H,coverHit);
+  if(!spot){
+   // If a cropped lip ends behind another fitting, try the same local column
+   // below that fitting. This cannot snap back across the bolt to the hit.
+   const corner={...q,x:q.lip.corner,end:q.lip.corner};
+   spot=fittingReleaseSpot180(corner,W,H,coverHit)
+  }
+ }else if(q.drain)spot=fittingReleaseSpot180(q,W,H,coverHit);
+ if(!spot){if(q.drain&&(q.h.front207||q.lip?.green))fittingPaint180(q,true);d.dead=d.settled=1;return}
  if(spot.base===q.h){q.exit=spot;fittingPaint180(q,true)}
  else{
   fittingPaint180(q,true);
   fittingPaint180({h:spot.base,x:spot.x,y:spot.base.front207?spot.base.y+.4:spot.base.v-1.4,r:q.r*.85,col:q.col,end:spot.x,exit:spot},true)
  }
+ if(q.lip&&spot.base===q.h&&spot.y-q.h.v<6){
+  const g=baked.x;g.save();g.globalCompositeOperation='source-over';g.strokeStyle=q.col;g.globalAlpha=.78;
+  g.lineCap='round';g.lineWidth=Math.max(.56,q.r*.74);g.beginPath();g.moveTo(q.lip.corner,q.h.v-.65);
+  g.quadraticCurveTo(spot.x,q.h.v+.35,spot.x,spot.y+.3);g.stroke();g.restore()
+ }
  d.fitLast180=spot.base;
  d.x=d.lx=d.alx=spot.x;d.y=d.ly=d.aly=spot.y;
+ if(q.lip){
+  // The drop is no longer riding the incoming face. The depth-following
+  // solver must not snap it back to the original landing column.
+  d.gpx=d.gpy=d.gD=undefined;d.lsY=d.lipY=spot.y;d.onF=0;d.over=0;
+ }
  d.vol=q.remain;d.srcCell=-1;d.spd=Math.max(4,(d.spd||0)*.48);d.r=Math.max(.45,d.r*.68);
  // Let go under gravity, discarding the incoming sideways deflection.
  const G=gDir();d.gx=G.x;d.gy=G.y;d.kq=0;

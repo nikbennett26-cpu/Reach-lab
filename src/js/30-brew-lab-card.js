@@ -106,7 +106,7 @@ function swatch(s){const im=PHI[s.id],cache=thumbs140.get(s);if(cache&&cache.im=
  ensure(s);const c=document.createElement('canvas');c.width=c.height=68;const x=c.getContext('2d');x.drawImage(s.tile,0,0,TS*.3,TS*.3,0,0,68,68);if(im)drawPhoto(x,im,0,0,68,68,s.id);else if(s.scene)s.scene(x,0,0,68,68);thumbs140.set(s,{im,tile:s.tile,c});return c}
 function renderSurfs(){const box=$('#surfs');box.innerHTML='';for(const s of SURF_UI){const b=document.createElement('button');b.className='sc';b.dataset.id=s.id;
  b.setAttribute('aria-pressed',s===cur);if(surfLocked(s)){b.classList.add('locked');b.insertAdjacentHTML('beforeend','<em class="lockb" aria-label="Locked">🔒</em>')}b.append(swatch(s),s.name);box.append(b)}
- const wt=wetSet.has(cur.id),wb=$('#wetBtn');$('#wetTxt').textContent=wt?'Wet':'Dry';wb.setAttribute('aria-pressed',wt);{const wo=$('#wetOpt');if(wo){wo.textContent='Wet surface: '+(wt?'on':'off');wo.setAttribute('aria-pressed',wt)}}
+ syncDamp210();const wt=wetSet.has(cur.id),wb=$('#wetBtn');$('#wetTxt').textContent=wt?'Wet':'Dry';wb.setAttribute('aria-pressed',wt);{const wo=$('#wetOpt');if(wo){wo.textContent='Wet surface: '+(wt?'on':'off');wo.setAttribute('aria-pressed',wt)}}
  $('#sName').innerHTML=`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg><span class="snm">Surface</span>`;$('#sName').title=`Surface: ${cur.name}`;$('#sName').setAttribute('aria-label',`Choose surface (now ${cur.name})`);const sh=$('#surfHint');if(sh)sh.textContent=`Now on ${cur.name}. Each surface keeps its own work while you switch.`}
 function renderCap(){const b=$('#capBtn');if(!b)return;b.setAttribute('aria-pressed',pen.capped);b.title=pen.capped?'Capped':'Cap off — the tip dries if left'}
 function renderTop(){statusVis();renderCap();$('#penMini').innerHTML=penSVG(pen);$('#penName').textContent=`${pen.brand?pen.brand+' ':''}${penNm(pen)}`;renderPenTip()}
@@ -128,7 +128,7 @@ function snap(){const c=document.createElement('canvas'),i=document.createElemen
 const bkey=()=>cur.id;
 window.__rlSel=(id,sid)=>{if(id){pen=PENS.find(p=>p.id===id);color=pen.colors[0];pen.life=1;pen.mix=1;pen.flow=1;pen.capped=false;pen.tipDry=0;renderTop()}if(sid){const wall=SURF.find(q=>q.id===sid);if(wall)goSurface(wall)}};
 function goSurface(a,b,c){if(glare147){freeC(glare147);glare147=null}if(playOn)stopPlayback(false);ageDrop();const r=goSurfaceInner(a,b,c);prepSnap();return r}
-function goSurfaceInner(s){if(s===cur)return;if(!/^localphoto/.test(s.id))v125LastStock=s.id;for(const L of bleedL){const g=baked.x;g.save();g.setTransform(1,0,0,1,0,0);g.globalAlpha=L.a*(L.slow?sm(clamp((performance.now()-L.t0)/L.dur)):1);if(L.comp)g.globalCompositeOperation=L.comp;g.drawImage(L.c,L.x,L.y);g.restore();freeC(L.c);if(L.free)L.free()}bleedL.length=0;wetQ.length=0;chromes.forEach(finChrome);chromes.length=0;const k0=bkey();freeBoard(boards[k0]);boards[k0]=(inkG.some(v=>v)||metalOn||etchOn||fjOn||satOn||overOn)?snap():null;if(!boards[k0])delete boards[k0];for(const id in boards)if(id!==k0)packBoard(boards[id]);recent.unshift(k0);for(const id of recent.splice(6))if(!recent.includes(id)){if(window.HSPhysicsV26)freeBoard(boards[id]);delete boards[id];}
+function goSurfaceInner(s){if(s===cur)return;if(!/^localphoto/.test(s.id))v125LastStock=s.id;for(const L of bleedL){if(L.dampWash211)L.upd(L.t0+L.dur+1);const g=baked.x;g.save();g.setTransform(1,0,0,1,0,0);g.globalAlpha=L.a*(L.slow?sm(clamp((performance.now()-L.t0)/L.dur)):1);if(L.comp)g.globalCompositeOperation=L.comp;g.drawImage(L.c,L.x,L.y);g.restore();freeC(L.c);if(L.free)L.free()}bleedL.length=0;wetQ.length=0;chromes.forEach(finChrome);chromes.length=0;const k0=bkey();freeBoard(boards[k0]);boards[k0]=(inkG.some(v=>v)||metalOn||etchOn||fjOn||satOn||overOn)?snap():null;if(!boards[k0])delete boards[k0];for(const id in boards)if(id!==k0)packBoard(boards[id]);recent.unshift(k0);for(const id of recent.splice(6))if(!recent.includes(id)){if(window.HSPhysicsV26)freeBoard(boards[id]);delete boards[id];}
 cur=s;resetBoard();const b=boards[bkey()];if(b){const s0=s,still=()=>cur===s0&&boards[bkey()]===b;for(const [o,i] of [[baked,0],[idm,1]])boardLayer(b,i,c=>{if(!c)return;o.x.save();o.x.setTransform(1,0,0,1,0,0);o.x.drawImage(c,0,0);o.x.restore()},still);if(b[2]&&b[2].length===inkG.length){inkG.set(b[2]);colG=b[3]}if(b[7]&&b[7].length===LM.length){LM.set(b[7]);v126GapMask.fill(0);if(b[7].v126GapMask)v126GapMask.set(b[7].v126GapMask)}boardLayer(b,8,c=>{if(!c)return;const x=satC().getContext('2d');x.save();x.setTransform(1,0,0,1,0,0);x.drawImage(c,0,0);x.restore();satOn=true},still);boardLayer(b,4,c=>putMetal(c),still);boardLayer(b,6,c=>putFJ(c),still);boardLayer(b,5,c=>putEtch(c),still);boardLayer(b,'overPaint180',c=>putOverPaint180(c),still)}
  renderSurfs();renderReact();save();compose();dirty=false}
 const sheets=['penSheet','surfSheet','moreSheet','infoSheet','colorSheet','mixSheet','paySheet','inkSheet'];
@@ -340,15 +340,33 @@ function ageDrop(){v121AgeMap=null;const pending=!!ageT;clearTimeout(ageT);ageT=
 let _ar=1,AGS=12345;const AR=()=>(_ar=(Math.imul(_ar,1103515245)+12345)>>>0)/4294967296,ARs=(l,i)=>{_ar=(Math.imul(l+1,2654435761)^Math.imul(i+7,40503)^AGS)>>>0;AR();AR()};
 function ageHash(x,y){let h=Math.imul(x|0,374761393)^Math.imul(y|0,668265263);h=Math.imul(h^(h>>>13),1274126177);return((h^(h>>>16))>>>0)/4294967296}
 /* V121: patchy substrate-conditioned wear, no whole-tag cellular crack pattern. */
-const V121ADH={glass:.92,shop:.87,tmap:.82,tube:.42,plastic:.65,wplastic:.68,door:.38,gbox:.42,rbox:.36,unit:.46,alley:.5,reddoor:.44,tile:.75,stairs:.35,sticker:.22};
-function v121Adhesion(s){return V121ADH[s&&s.id]??.35}
 function v121Smooth(t){t=clamp(t);return t*t*(3-2*t)}
 function v121Noise(x,y,k){const ix=Math.floor(x),iy=Math.floor(y),u=v121Smooth(x-ix),v=v121Smooth(y-iy),a=ageHash(ix+k,iy-k),b=ageHash(ix+1+k,iy-k),c=ageHash(ix+k,iy+1-k),d=ageHash(ix+1+k,iy+1-k);return(a+(b-a)*u)*(1-v)+(c+(d-c)*u)*v}
-function v121Damage(detail,patch,edge,wear,a,adh,flk,metallic){
- const late=v121Smooth((a-.25)/.75),risk=clamp(.42*detail+.40*patch+.18*wear),k=late*adh*flk*(metallic?.78:1);
- const peel=v121Smooth((risk-(.77-.12*k-.13*edge))/.11)*late;
- const thin=a*(.09+.16*patch+.17*edge+.12*wear)*(.45+.55*adh);
- return clamp(thin+peel*(.78+.22*edge),0,.98)
+// Paint and the wall weather together, but broad opaque pools and recesses
+// shield the film. On glass, soluble colour washes out without making chips.
+function v216FilmShield(fill,core,rel){
+ return clamp(fill*(.24+.50*core)+Math.max(0,-rel)*.52,0,.91)
+}
+function v216PaintLoss(a,patch,detail,edge,rel,shield,flake,pane){
+ const late=v121Smooth((a-.34)/.66),crest=Math.max(0,rel);
+ const risk=.47*patch+.32*detail+.24*edge+.41*crest-.24*shield;
+ const peel=v121Smooth((risk-(pane?.82:.61))/.20)*late*(pane?.36:flake);
+ const thin=a*(.035+.15*edge+.09*crest+.07*patch)*(1-.68*shield);
+ return clamp(thin+peel*.68,0,.84)
+}
+function v216DyeWash(a,water,rain,patch,edge,shield,pane){
+ const channels=v121Smooth((rain-.32)/.43);
+ return clamp(a*water*(pane?.67:.30)*(.20+.65*channels+.15*patch)*(.62+.52*edge)*(1-.68*shield),0,.64)
+}
+function v216Pane(s){
+ // Re-use the exact camera-wall glass contact geometry, excluding sills and
+ // frames. Fall back only if a real glass surface has no geometry.
+ if(s.id==='glass'){
+  const band=bands[0],im=phFor('glass');if(!band||!im)return [[0,0,W,H]];
+  const q=photoRect('glass',im,band.w,band.h);
+  return [[band.x+q.x,band.y+q.y,band.x+q.x+q.w,band.y+q.y+q.h*778/1024]]
+ }
+ return material206Geometry(s)?.z||[]
 }
 let v121AgeMap=null;
 function v121AgeField(w,h,P){const key=[w,h,P,AGS].join('|');if(v121AgeMap&&v121AgeMap.key===key)return v121AgeMap;
@@ -360,57 +378,84 @@ function v121AgeField(w,h,P){const key=[w,h,P,AGS].join('|');if(v121AgeMap&&v121
 function v121MetalType(col,ty){if(typeof col==='string'){const kind=METAL[col.toLowerCase()];if(kind)return kind}return INK[ty]&&INK[ty].chrome?'chrome':null}
 let etchAgeA=0,v120AgeLast=-1;
 function v120AgeLabel(v){const days=v>0?Math.max(1,Math.round(365*Math.pow(v/100,1.55))):0;return !days?'fresh':days===1?'1 day':days<14?days+' days':days<56?Math.round(days/7)+' weeks':days<330?Math.round(days/30)+' months':'1 year'}
-function ageApply(v){v=clamp(v,0,100);const a=Math.pow(v/100,.93);v120AgeLast=v;if(etchAgeA!==a){etchAgeA=a;etvDirty=true}$('#ageV').textContent=v120AgeLabel(v);if(a>0&&(ghostRet.t||bleedL.some(L=>L.slow))){if(ageSnap){snapPool.push(ageSnap);ageSnap=null}ghostFire(true)}
- if(!ageSnap){if(a===0)return;flushBleed(true,true);ageSnap=poolC(baked.c);AGS=(AR()*4294967295)>>>0}
+function ageApply(v){v=clamp(v,0,100);const a=Math.pow(v/100,.93);v120AgeLast=v;if(etchAgeA!==a){etchAgeA=a;etvDirty=true}$('#ageV').textContent=v120AgeLabel(v);
+ // Settle pending wet edges before the one source snapshot. Later slider
+ // moves always re-render from this snapshot, never an already-aged frame.
+ if(!ageSnap){if(a===0)return;if(ghostRet.t||bleedL.some(L=>L.slow))ghostFire(true);flushBleed(true,true);ageSnap=poolC(baked.c);AGS=(AR()*4294967295)>>>0}
  paintAge159(baked.x,ageSnap,a,null,inkG,colG);if(typeof DTX!=='undefined'){DTX.prev=null;DTX.dirty=false;DTX.box=null}dirty=true}
 function paintAge159(b,base159,a,mask159,inkG,colG){
  const w=base159.width,h=base159.height,P=dpr;b.save();b.setTransform(1,0,0,1,0,0);b.globalCompositeOperation='copy';b.globalAlpha=1;b.drawImage(base159,0,0);b.globalCompositeOperation='source-over';
  if(a<=0){b.restore();;return}
- const sid=cur?cur.id:'',ap=v120Material(cur),UV=ap[1],RAIN=ap[2],DIRT=ap[3],FLAKE=ap[4];let D,M,G;try{D=b.getImageData(0,0,w,h);M=mask159||idm.x.getImageData(0,0,w,h).data;G=bgPix(0,0,w,h)}catch(err){b.restore();if(mask159)throw err;return}
- let RZd=null;try{if(RZ&&RZ.width===w&&RZ.height===h)RZd=RZ.getContext('2d').getImageData(0,0,w,h).data}catch(_){}const d=D.data,edges=[],tops=[],IK=Object.keys(INK),CHALK=IK.map(k=>/^(alcpaint|water|oil|chrome|fluid|solid)$/.test(k)||(INK[k]&&(INK[k].solid||INK[k].chrome))?1:0),ADH=v121Adhesion(cur),AF=v121AgeField(w,h,P),E=Math.max(1,Math.round(P*1.4)),E2=Math.max(E+1,Math.round(P*3.2));
+ const sid=cur?cur.id:'',ap=v120Material(cur),UV=ap[1],RAIN=ap[2],DIRT=ap[3],FLAKE=ap[4],panes=cur?v216Pane(cur):[],weathered=/^(night|reddoor|gbox|rbox|unit|alley)$/.test(sid);let D,M,G;try{D=b.getImageData(0,0,w,h);M=mask159||idm.x.getImageData(0,0,w,h).data;G=bgPix(0,0,w,h)}catch(err){b.restore();if(mask159)throw err;return}
+ let RZd=null;try{if(RZ&&RZ.width===w&&RZ.height===h)RZd=RZ.getContext('2d').getImageData(0,0,w,h).data}catch(_){}const d=D.data,edges=[],tops=[],IK=Object.keys(INK),CHALK=IK.map(k=>/^(alcpaint|water|oil|chrome|fluid|solid)$/.test(k)||(INK[k]&&(INK[k].solid||INK[k].chrome))?1:0),AF=v121AgeField(w,h,P),E=Math.max(1,Math.round(P*1.4)),E2=Math.max(E+1,Math.round(P*4.6));
  let AM=null,amc=null;try{if(metalOn&&metal.c.width){amc=document.createElement('canvas');amc.width=AF.aw;amc.height=AF.ah;const z=amc.getContext('2d',{willReadFrequently:true});z.drawImage(metal.c,0,0,AF.aw,AF.ah);AM=z.getImageData(0,0,AF.aw,AF.ah).data}}catch(_){}finally{if(amc)freeC(amc)}
  const Aat=(x,y)=>x<0||y<0||x>=w||y>=h?255:M[(y*w+x)*4+3];
  const CMT=new Array(inkG.length);for(let i=0;i<CMT.length;i++)CMT[i]=v121MetalType(colG[i],IK[(inkG[i]||0)-1]);
  /* 1+2: fade and chalk, pixel by pixel inside the ink */
- for(let y=0;y<h;y++){const row=y*w;for(let x=0;x<w;x++){const q=(row+x)*4;let ia=M[q+3];if(ia<8){/* the anti-aliased fringe of a stroke isn't in the ink map: catch it by its difference from the bare wall */const df=Math.abs(d[q]-G[q])+Math.abs(d[q+1]-G[q+1])+Math.abs(d[q+2]-G[q+2]);if(df<24)continue;ia=-Math.min(140,df)}/* negative = fringe/haze: fades, but no pinholes */
+ for(let y=0;y<h;y++){const row=y*w;for(let x=0;x<w;x++){const q=(row+x)*4;let ia=M[q+3];if(ia<8){/* preserve the antialiased edge; do not mistake a transparent blank pixel for paint */const df=Math.abs(d[q]-G[q])+Math.abs(d[q+1]-G[q+1])+Math.abs(d[q+2]-G[q+2]);if(!d[q+3]||df<24)continue;ia=-Math.min(140,df)}/* negative = fringe/haze: fades, but no pinholes */
    const fr=ia<0;if(fr)ia=-ia;let r=d[q],g=d[q+1],bl=d[q+2];const mx=Math.max(r,g,bl),mn=Math.min(r,g,bl),l=(mx+mn)/510,sat=mx?(mx-mn)/mx:0;
    let hue=0;if(mx!==mn){hue=mx===r?((g-bl)/(mx-mn))%6:mx===g?(bl-r)/(mx-mn)+2:(r-g)/(mx-mn)+4;hue=(hue*60+360)%360}
    /* how fast this colour bleaches */const rate=sat<.12?(l<.25?.32:.2):(hue<20||hue>290)?1:hue<65?.62:hue<170?.45:.36;
-   const ci=inkCell(x/P,y/P),ii=(inkG[ci]||0)-1,ty0=IK[ii],ai=Math.min(AF.ah-1,Math.floor(y*AF.sc))*AF.aw+Math.min(AF.aw-1,Math.floor(x*AF.sc)),patch=AF.a[ai],detail=AF.b[ai],rain=AF.c[ai],mt=CMT[ci]||(!DYEINK[ty0]&&AM&&AM[ai*4+3]>40&&sat<.3&&l>.35?'silver':null),kInk=DYEINK[ty0]?1.55:/^(alcpaint|oil|solid|fluid)$/.test(ty0||'')?.5:1,/* the top of a wall gets more sun than the bottom, and fading is never even */exposure=v123AgeExposure(patch,rain,1-y/h,UV,RAIN),sun=exposure.sun;
-   const f=Math.min(.94,a*rate*(.55+.45*sat)*kInk*sun),Y=.3*r+.59*g+.11*bl;
-   r+=(Y-r)*f*.62;g+=(Y-g)*f*.62;bl+=(Y-bl)*f*.62;/* bleached pigment goes paler and chalky… */const wh=f*.33;r+=(236-r)*wh;g+=(232-g)*wh;bl+=(224-bl)*wh;/* …and thin colour lets the wall through */const k=f*(.18+.13*RAIN)*(1-(ia/255)*.3);r+=(G[q]-r)*k;g+=(G[q+1]-g)*k;bl+=(G[q+2]-bl)*k;
-   const tyk=ty0;if((tyk==='stain'||tyk==='bleed')&&l<.45){/* staining blacks are built on a violet dye that outlasts the others in sunlight: they drift purple, deepest where the ink was heaviest */const v=a*(1-l)*(.9+.3*(ia/255))*(.35+.65*UV);r+=(92-r)*v*.55;g+=(52-g)*v*.4;bl+=(150-bl)*v*.62}else if(sat<.12&&l<.25){r+=a*14;g+=a*10;bl+=a*4}/* other old blacks go brown-grey */
-   /* V121 — metallic film dulls before it erodes. Keep silver recognisably silver, never a flat white mosaic. */
-    if(mt&&!DYEINK[ty0]){const ox=a*(.28+.44*patch+.19*rain)*(.55+.45*RAIN),base=mt==='gold'?[156,132,83]:[166,170,173],tone=mt==='gold'?1:1-.10*rain;
-      const gl=.7*ox,vein=(detail-.5)*27*a;r+=(base[0]*tone-r)*gl+vein;g+=(base[1]*tone-g)*gl+vein;bl+=(base[2]*tone-bl)*gl+vein}
-    if(!fr&&(CHALK[ii]||mt)&&!DYEINK[ty0]){const edge=clamp(Math.max(1-ia/255,1-Math.min(Aat(x-E,y),Aat(x+E,y),Aat(x,y-E),Aat(x,y+E))/255,.45*(1-Math.min(Aat(x-E2,y),Aat(x+E2,y),Aat(x,y-E2),Aat(x,y+E2))/255))),
-      rel=Math.abs(v120Relief(cur,x/P,y/P)),wear=clamp(rel*.65+.35*detail),pin=ageHash(Math.floor(x/P*1.7)+19,Math.floor(y/P*1.7)+47),
-      loss=v121Damage(detail,patch,edge,wear,a,ADH,FLAKE,!!mt),pit=a*a*ADH*(.007+.035*edge+.045*wear)*(.35+patch);
-      const k2=pin<pit?Math.max(loss,.55+.3*wear):loss;r+=(G[q]-r)*k2;g+=(G[q+1]-g)*k2;bl+=(G[q+2]-bl)*k2;
-      const chalk=a*(1-k2)*patch*(mt?.022:.045);r+=(216-r)*chalk;g+=(212-g)*chalk;bl+=(203-bl)*chalk;
-    }else if(DYEINK[ty0]){const wash=a*exposure.wash*(.85+.22*(1-clamp(cur.absorb||0)));r+=(G[q]-r)*wash;g+=(G[q+1]-g)*wash;bl+=(G[q+2]-bl)*wash}
+   const X=x/P,YP=y/P,ci=inkCell(X,YP),ii=(inkG[ci]||0)-1,ty0=IK[ii],
+    ai=Math.min(AF.ah-1,Math.floor(y*AF.sc))*AF.aw+Math.min(AF.aw-1,Math.floor(x*AF.sc)),
+    patch=AF.a[ai],detail=AF.b[ai],rain=AF.c[ai],dye=!!DYEINK[ty0],pane=panes.length>0&&panes.some(z=>X>=z[0]&&X<=z[2]&&YP>=z[1]&&YP<=z[3]),
+    mt=CMT[ci]||(!dye&&AM&&AM[ai*4+3]>40&&sat<.3&&l>.35?'silver':null),
+    kInk=dye?1.32:/^(alcpaint|oil|solid|fluid)$/.test(ty0||'')?.65:1,
+    exposure=v123AgeExposure(patch,rain,1-y/h,UV,RAIN),rel=pane?0:v120Relief(cur,X,YP),
+    core=(Aat(x-E2,y)+Aat(x+E2,y)+Aat(x,y-E2)+Aat(x,y+E2))/1020,
+    rim=Math.min(Aat(x-E,y),Aat(x+E,y),Aat(x,y-E),Aat(x,y+E))/255,
+    edge=clamp(Math.max(1-ia/255,1-rim)),shield=v216FilmShield(ia/255,core,rel);
+   const f=Math.min(.76,a*rate*(.55+.45*sat)*kInk*exposure.sun*(1-.66*shield)),Y=.3*r+.59*g+.11*bl;
+   r+=(Y-r)*f*.66;g+=(Y-g)*f*.66;bl+=(Y-bl)*f*.66;
+   // Ageing reads as diminished film, not white paint added to a whole stroke.
+   const wh=f*(dye?.019:mt?.055:.10);
+   r+=(219-r)*wh;g+=(215-g)*wh;bl+=(207-bl)*wh;
+   if((ty0==='stain'||ty0==='bleed')&&l<.45){const v=a*(1-l)*(1-.66*shield)*(.30+.50*UV);r+=(80-r)*v*.35;g+=(54-g)*v*.28;bl+=(116-bl)*v*.36}
+   else if(sat<.12&&l<.25){const k=a*(1-shield);r+=k*7;g+=k*5;bl+=k*2}
+   if(mt&&!dye){
+     const ox=a*(.24+.30*patch+.14*rain)*(.52+.38*RAIN)*(1-.56*shield),base=mt==='gold'?[156,132,83]:[157,163,167],vein=(detail-.5)*8*a;
+     r+=(base[0]-r)*ox+vein;g+=(base[1]-g)*ox+vein;bl+=(base[2]-bl)*ox+vein
+   }
+   let loss=.11*f*(.7+.3*edge);
+   if(dye)loss=v216DyeWash(a,pane?Math.max(.57,RAIN):RAIN,rain,patch,edge,shield,pane);
+   else if(!fr&&(CHALK[ii]||mt)){
+    loss=v216PaintLoss(a,patch,detail,edge,rel,shield,FLAKE*(weathered?1:.69)*(mt?.73:1),pane);
+    // A few paired pits on exposed high spots, not a dot texture across the fill.
+    const pin=ageHash(Math.floor(X*.87)+19,Math.floor(YP*.88)+47),crest=Math.max(0,rel);
+    if(!pane&&pin<a*a*(.010+.043*edge+.051*crest)*(1-shield)*(.25+.75*patch))
+     loss=Math.max(loss,.46+.27*edge+.17*crest);
+   }
+   if(d[q+3]<255){d[q+3]*=1-loss}
+   else{r+=(G[q]-r)*loss;g+=(G[q+1]-g)*loss;bl+=(G[q+2]-bl)*loss}
     /* PINE ROSIN VARNISH: warm ageing, with subtle localized micro-crazing. */
     if(RZd&&RZd[q+3]>60&&a>.15){const ka=clamp((a-.15)/.85),cz=1-.13*ka*v121Smooth((detail-.74)*12)*v121Smooth((patch-.55)*4);r*=cz*(1-.035*ka);g*=cz*(1-.065*ka);bl*=cz*(1-.18*ka);}
     d[q]=r;d[q+1]=g;d[q+2]=bl;
    if(x%Math.max(2,Math.round(2*P))===0&&y+2<h&&M[q+3+w*4*2]<8&&ia>150)edges.push(x,y);if(x%Math.max(3,Math.round(3*P))===0&&y>2&&M[q+3-w*4*2]<8&&ia>150)tops.push(x,y)}}
  b.putImageData(D,0,0);
  /* 3: leaching tears from the bottom edges of the letters */
- b.lineCap='round';for(let i=0;i<edges.length;i+=2){ARs(1,i);const x=edges[i],y=edges[i+1],ci=inkCell(x/P,y/P),ty=IK[(inkG[ci]||0)-1],dye=!!DYEINK[ty],met=!!CMT[ci],carry=dye?1:met?.23:.45;if(sid==='sticker'||AR()>a*.24*RAIN*carry*(.65+.35*(y/h)))continue;const q=(y*w+x)*4,L=(5+AR()*AR()*60)*a*P*(dye?1:.60),wd=(.45+AR()*.7)*P;
-  const g2=b.createLinearGradient(0,y,0,y+L);g2.addColorStop(0,`rgba(${d[q]},${d[q+1]},${d[q+2]},${((.12+AR()*.16)*carry).toFixed(2)})`);g2.addColorStop(1,`rgba(${d[q]},${d[q+1]},${d[q+2]},0)`);b.strokeStyle=g2;b.lineWidth=wd;b.beginPath();b.moveTo(x,y);b.quadraticCurveTo(x+(AR()-.5)*2*P,y+L*.5,x+(AR()-.5)*3*P,y+L);b.stroke()}
+ b.lineCap='round';for(let i=0;i<edges.length;i+=2){ARs(1,i);const x=edges[i],y=edges[i+1],ci=inkCell(x/P,y/P),ty=IK[(inkG[ci]||0)-1],dye=!!DYEINK[ty],met=!!CMT[ci],carry=dye?1:met?.23:.45;const lane=AF.c[Math.min(AF.ah-1,Math.floor(y*AF.sc))*AF.aw+Math.min(AF.aw-1,Math.floor(x*AF.sc))];
+  if(sid==='sticker'||lane<.37||AR()>a*.16*RAIN*carry*(.5+lane))continue;
+  const q=(y*w+x)*4,L=(4+AR()*AR()*48)*a*P*(dye?1:.49),wd=(.6+AR()*.88)*P;
+  const g2=b.createLinearGradient(0,y,0,y+L);g2.addColorStop(0,`rgba(${d[q]},${d[q+1]},${d[q+2]},${((.07+AR()*.15)*carry).toFixed(2)})`);g2.addColorStop(1,`rgba(${d[q]},${d[q+1]},${d[q+2]},0)`);b.strokeStyle=g2;b.lineWidth=wd;b.beginPath();b.moveTo(x,y);b.quadraticCurveTo(x+(AR()-.5)*2*P,y+L*.5,x+(AR()-.5)*3*P,y+L);b.stroke()}
  /* 4: grime — dirty rain tracks down the wall, then fine dust speckle, heavier low down */
- const nT=sid==='sticker'?0:Math.round(56*a*RAIN*w/(400*P));for(let i=0;i<nT;i++){ARs(2,i);const x=AR()*w,y0=AR()*h*.7,L=(40+AR()*260)*P*a,g3=b.createLinearGradient(0,y0,0,y0+L),al=(.05+AR()*.12)*a;g3.addColorStop(0,'rgba(40,34,26,0)');g3.addColorStop(.25,`rgba(40,34,26,${al.toFixed(3)})`);g3.addColorStop(1,'rgba(40,34,26,0)');b.strokeStyle=g3;b.lineWidth=(.6+AR()*2.2)*P;b.beginPath();b.moveTo(x,y0);b.lineTo(x+(AR()-.5)*4*P,y0+L);b.stroke()}
- const sp=Math.round(w*h/(P*P)*.0035*a*DIRT);b.fillStyle='#2a251d';for(let i=0;i<sp;i++){ARs(3,i);const x=AR()*w,y=Math.pow(AR(),.7)*h;b.globalAlpha=(.08+AR()*.3)*a*(.5+y/h);const r=(.3+AR()*AR()*1.4)*P;b.fillRect(x,y,r,r)}b.globalAlpha=1;
- {const g4=b.createLinearGradient(0,0,0,h);g4.addColorStop(0,'rgba(60,52,40,0)');g4.addColorStop(.55,`rgba(60,52,40,${(.05*a).toFixed(3)})`);g4.addColorStop(1,`rgba(60,52,40,${(.13*a*DIRT).toFixed(3)})`);b.globalCompositeOperation='multiply';b.fillStyle=g4;b.fillRect(0,0,w,h);b.globalCompositeOperation='source-over'}
+ const nT=sid==='sticker'?0:Math.round(26*a*RAIN*w/(400*P));for(let i=0;i<nT;i++){ARs(2,i);const x=AR()*w,y0=AR()*h*.8,L=(30+AR()*AR()*210)*P*a,g3=b.createLinearGradient(0,y0,0,y0+L),al=(.018+AR()*.08)*a;if(M[(Math.floor(y0)*w+Math.floor(x))*4+3]>25)continue;g3.addColorStop(0,'rgba(40,34,26,0)');g3.addColorStop(.25,`rgba(40,34,26,${al.toFixed(3)})`);g3.addColorStop(1,'rgba(40,34,26,0)');b.strokeStyle=g3;b.lineWidth=(.75+AR()*2.1)*P;b.beginPath();b.moveTo(x,y0);b.quadraticCurveTo(x+(AR()-.5)*3*P,y0+L*.55,x+(AR()-.5)*7*P,y0+L);b.stroke()}
+ const sp=Math.round(w*h/(P*P)*.0018*a*DIRT);b.fillStyle='#2a251d';for(let i=0;i<sp;i++){ARs(3,i);const x=AR()*w,y=Math.pow(AR(),.61)*h;if(M[(Math.floor(y)*w+Math.floor(x))*4+3]>18)continue;b.globalAlpha=(.06+AR()*.23)*a*(.45+y/h);const r=(.3+AR()*AR()*1.4)*P;b.fillRect(x,y,r,r)}b.globalAlpha=1;
+ {const g4=b.createLinearGradient(0,0,0,h);g4.addColorStop(0,'rgba(60,52,40,0)');g4.addColorStop(.55,`rgba(60,52,40,${(.05*a).toFixed(3)})`);g4.addColorStop(1,`rgba(60,52,40,${(.09*a*DIRT).toFixed(3)})`);b.globalCompositeOperation='multiply';b.fillStyle=g4;b.fillRect(0,0,w,h);b.globalCompositeOperation='source-over'}
  /* 4b: RAIN MARKS — rain sheets off ledges and cills and runs down from the top edges of the letters, carrying dirt:
     long grey streaks hanging under every ledge, a wavy tide line where the wet front stopped, more in damp weather */
  {const wk=sid==='sticker'?0:RAIN;const L=typeof ledgeLive==='function'&&ledgeLive()?LDG():null;
-  if(L&&!L.sl){const y0=(L.y+(L.top||0)+(L.h||8))*P;for(let i=0,n=Math.round(90*a*wk*w/(400*P));i<n;i++){ARs(4,i);const x=AR()*w,ln=(15+AR()*AR()*220)*P*a,g=b.createLinearGradient(0,y0,0,y0+ln),al=(.05+AR()*.14)*a*wk;g.addColorStop(0,`rgba(55,48,38,${al.toFixed(3)})`);g.addColorStop(1,'rgba(55,48,38,0)');b.strokeStyle=g;b.lineWidth=(.6+AR()*2.4)*P;b.beginPath();b.moveTo(x,y0);b.lineTo(x+(AR()-.5)*2*P,y0+ln);b.stroke()}
-   b.strokeStyle=`rgba(70,60,46,${(.16*a*wk).toFixed(3)})`;b.lineWidth=1.2*P;b.beginPath();for(let x=0;x<=w;x+=6*P){const yy=y0+(18+40*a+8*Math.sin(x/(37*P))+5*Math.sin(x/(11*P)))*P;x?b.lineTo(x,yy):b.moveTo(x,yy)}b.stroke()}
+  if(L&&!L.sl){const y0=(L.y+(L.top||0)+(L.h||8))*P;for(let i=0,n=Math.round(35*a*wk*w/(400*P));i<n;i++){ARs(4,i);const x=AR()*w,ln=(15+AR()*AR()*220)*P*a,g=b.createLinearGradient(0,y0,0,y0+ln),al=(.05+AR()*.14)*a*wk;g.addColorStop(0,`rgba(55,48,38,${al.toFixed(3)})`);g.addColorStop(1,'rgba(55,48,38,0)');b.strokeStyle=g;b.lineWidth=(.6+AR()*2.4)*P;b.beginPath();b.moveTo(x,y0);b.lineTo(x+(AR()-.5)*2*P,y0+ln);b.stroke()}
+   for(let i=0,n=Math.round(9*a*wk*w/(400*P));i<n;i++){
+    ARs(8,i);const x=AR()*w,yy=y0+(16+AR()*48*a)*P,r=(12+64*AR())*P;
+    const g=b.createRadialGradient(x,yy,0,x,yy,r);
+    g.addColorStop(0,`rgba(70,60,46,${(.065*a*wk).toFixed(3)})`);g.addColorStop(1,'rgba(70,60,46,0)');
+    b.fillStyle=g;b.fillRect(x-r,yy-r,r*2,r*2)
+   }}
   /* streaks down from the tops of letters: dirt the rain lifts off the paint edge */
-  for(let i=0;i<tops.length;i+=2){ARs(5,i);if(AR()>a*.12*wk)continue;const x=tops[i],y=tops[i+1],ln=(10+AR()*80)*a*P,g=b.createLinearGradient(0,y,0,y+ln);g.addColorStop(0,`rgba(60,52,40,${(.1+AR()*.12)*a*wk})`);g.addColorStop(1,'rgba(60,52,40,0)');b.strokeStyle=g;b.lineWidth=(.5+AR())*P;b.beginPath();b.moveTo(x,y);b.lineTo(x,y+ln);b.stroke()}}
+  for(let i=0;i<tops.length;i+=2){ARs(5,i);if(AR()>a*.027*wk)continue;const x=tops[i],y=tops[i+1],ln=(10+AR()*80)*a*P,g=b.createLinearGradient(0,y,0,y+ln);g.addColorStop(0,`rgba(60,52,40,${(.1+AR()*.12)*a*wk})`);g.addColorStop(1,'rgba(60,52,40,0)');b.strokeStyle=g;b.lineWidth=(.5+AR())*P;b.beginPath();b.moveTo(x,y);b.lineTo(x,y+ln);b.stroke()}}
    /* 5: the surface itself */
   if(ap[0]>.5&&RAIN>.4){/* weathered metal: old chips become small oxidation halos, based on the photo's sharp local wear */
-   const step=Math.max(2,Math.round(3*P));for(let y=step;y<h-step;y+=step)for(let x=step;x<w-step;x+=step){const rel=Math.abs(v120Relief(cur,x/P,y/P));if(rel<.42||ageHash(x,y)>a*a*.19*rel*RAIN)continue;const q=(y*w+x)*4;if(M[q+3]>12){b.fillStyle='rgba(110,84,52,'+(.12*a*rel)+')';}else{b.fillStyle='rgba(92,63,38,'+(.16*a*rel)+')';}b.fillRect(x,y,Math.max(1,P),Math.max(1,P*.7));}
+   const step=Math.max(2,Math.round(3*P));for(let y=step;y<h-step;y+=step)for(let x=step;x<w-step;x+=step){const rel=Math.abs(v120Relief(cur,x/P,y/P));if(rel<.42||ageHash(x,y)>a*a*.19*rel*RAIN)continue;const q=(y*w+x)*4;if(M[q+3]>12)continue;b.fillStyle='rgba(92,63,38,'+(.12*a*rel)+')';b.fillRect(x,y,Math.max(1,P),Math.max(1,P*.7));}
   }
   if(sid==='sticker'){/* paper: a restrained warm, matte finish, protected backing remains masked */
    b.fillStyle='rgba(230,220,195,'+(.07*a)+')';b.fillRect(0,0,w,h);
@@ -640,9 +685,21 @@ function camera159b(source,target,w,h,angle,flash,grain,scene){
 (()=>{
  const $s=id=>$('#'+id+'159'),panel=$s('studio'),desk=$s('desk'),shot=$s('shot'),msg=$s('message'),save=$s('save');
  const ages=['Now','24 hours','1 month','6 months','1 year'],buttons=ages.map((_,i)=>$('#age'+i+'a')),inputs=['angle','flash','grain','sharp'].map($s);
- let session=null,raf=0;
+ let session=null,raf=0,from159=null;
  const press=(b,v)=>b.setAttribute('aria-pressed',String(v));
- function tab(lens){$s('years').hidden=lens;$s('camera').hidden=!lens;press($s('time'),!lens);press($s('lens'),lens)}
+ function reveal159(show){
+  desk.hidden=!show;shot.setAttribute('aria-expanded',String(show));
+  shot.setAttribute('aria-label',(show?'Hide':'Show')+' editing controls')
+ }
+ function photoGroup159(adjust){
+  $s('looksPanel').hidden=adjust;$s('adjustPanel').hidden=!adjust;
+  press($s('looksTab'),!adjust);press($s('adjustTab'),adjust);
+  $s('deskScroll').scrollTop=0
+ }
+ function tab(lens){
+  $s('years').hidden=lens;$s('camera').hidden=!lens;$s('photoGroups').hidden=!lens;
+  press($s('time'),!lens);press($s('lens'),lens);reveal159(true);$s('deskScroll').scrollTop=0
+ }
  function dims(s,preview){
   const {width:w,height:h}=s.base,scale=preview?Math.min(1,1320/Math.max(w,h)):s.large?Math.max(1,Math.min(2,4096/Math.max(w,h),Math.sqrt(10000000/(w*h)))):1;
   return [Math.round(w*scale),Math.round(h*scale)]
@@ -650,8 +707,9 @@ function camera159b(source,target,w,h,angle,flash,grain,scene){
  function info(s){
   const [w,h]=dims(s,false);
   press($s('mono'),s.mono166);press($s('colour'),!s.mono166);
-  msg.textContent=(s.mono166?'B&W · ':'')+ages[s.age]+' · '+w+' × '+h+' · Tap image to hide controls';
+  msg.textContent=(s.mono166?'B&W · ':'')+ages[s.age]+' · '+w+' × '+h;
   $s('size').textContent=s.large?'Enlarged':'Native';press($s('size'),s.large);
+  $s('size').setAttribute('aria-label',s.large?'Use native PNG size':'Enlarge PNG output');
   buttons.forEach((b,i)=>press(b,i===s.age));
   ['degree','power','noise','detail'].forEach((id,i)=>$s(id).textContent=inputs[i].value+(i?'%':'°'));$s('realn').textContent=$s('real').value+'%'
  }
@@ -678,7 +736,7 @@ function camera159b(source,target,w,h,angle,flash,grain,scene){
   if(s.index!==s.age)msg.textContent='Building preview…';
   if(raf)cancelAnimationFrame(raf);
   raf=requestAnimationFrame(()=>{raf=0;if(session!==s)return;
-   try{process(s,shot,true);info(s);save.disabled=false}
+   try{process(s,shot,true);info(s);save.disabled=!!s.busy}
    catch(_){msg.textContent='Preview unavailable. Close and reopen to try again.'}
   })
  }
@@ -692,7 +750,7 @@ function camera159b(source,target,w,h,angle,flash,grain,scene){
  function reset(){$s('look').value=session.look171='';inputs.forEach(i=>i.value='0');inputs[3].value='62';$s('real').value='60';session.mono166=false;session.age=0;session.large=false;queue()}
  function open(lens){
   if(down||playOn||session)return;
-  closeSheets();const guide=TRACE.on;
+  from159=document.activeElement;closeSheets();const guide=TRACE.on;
   try{
    TRACE.on=false;compose();
    const base=cloneC(cv);
@@ -719,14 +777,15 @@ function camera159b(source,target,w,h,angle,flash,grain,scene){
    }
    const relief164=v120Field&&v120Field.id===cur.id&&v120Material(cur)[0]>.2?v120Field:null;
    session={base,cur,panes165,relief164,p:dpr,mask,inks:inkG.slice(),cols:colG.slice(),seed:((base.width*65537)^base.height^91827)>>>0,index:0};
-   panel.hidden=desk.hidden=false;tab(lens);reset();$s('exit').focus()
+   panel.hidden=false;photoGroup159(false);tab(lens);reset();$s('exit').focus()
   }catch(_){close();toast('Could not capture the wall')}
   finally{TRACE.on=guide;dirty=true}
  }
  function close(){
   if(raf)cancelAnimationFrame(raf);raf=0;
   if(session){freeC(session.base);if(session.aged)freeC(session.aged);if(session.d188&&session.d188.c)freeC(session.d188.c)}
-  session=null;shot.width=shot.height=1;panel.hidden=true;dirty=true
+  session=null;shot.width=shot.height=1;panel.hidden=true;dirty=true;
+  const from=from159;from159=null;(from?.getClientRects().length?from:$('#moreBtn'))?.focus()
  }
  async function exportShot(){
   const s=session;if(!s||s.busy||save.disabled)return;
@@ -742,7 +801,10 @@ function camera159b(source,target,w,h,angle,flash,grain,scene){
   finally{freeC(c);s.busy=false;if(session===s)save.disabled=false}
  }
  $s('ff').addEventListener('click',()=>open(false));$s('photo').addEventListener('click',()=>open(true));
- $s('time').addEventListener('click',()=>tab(false));$s('lens').addEventListener('click',()=>tab(true));
+ $s('time').addEventListener('click',()=>{tab(false);queue()});
+ $s('lens').addEventListener('click',()=>{tab(true);queue()});
+ $s('looksTab').addEventListener('click',()=>photoGroup159(false));
+ $s('adjustTab').addEventListener('click',()=>photoGroup159(true));
  $s('exit').addEventListener('click',close);$s('reset').addEventListener('click',reset);
  $s('size').addEventListener('click',()=>{session.large=!session.large;info(session)});
  for(const mode of ['mono','colour'])$s(mode).addEventListener('click',()=>{
@@ -752,10 +814,13 @@ function camera159b(source,target,w,h,angle,flash,grain,scene){
  save.addEventListener('click',exportShot);
  buttons.forEach((b,i)=>b.addEventListener('click',()=>{session.age=i;queue()}));
  inputs.forEach(i=>i.addEventListener('input',queue));$s('real').addEventListener('input',queue);
- shot.addEventListener('click',()=>{desk.hidden=!desk.hidden;shot.focus()});
+ shot.addEventListener('click',()=>{reveal159(desk.hidden);shot.focus()});
  document.addEventListener('keydown',e=>{if(!session)return;e.stopImmediatePropagation();
-  if(e.key==='Escape')close();else if(e.target===shot&&[' ','Enter'].includes(e.key)){e.preventDefault();shot.click()}
-  else if(e.key==='Tab'){const list=[shot,...Array.from(desk.querySelectorAll('button,input,select')).filter(n=>!n.disabled&&n.getClientRects().length)];e.preventDefault();list[(list.indexOf(document.activeElement)+(e.shiftKey?-1:1)+list.length)%list.length].focus()}
+  if(e.key==='Escape'){e.preventDefault();close()}else if(e.target===shot&&[' ','Enter'].includes(e.key)){e.preventDefault();shot.click()}
+  else if(e.key==='Tab'){
+   const list=Array.from(panel.querySelectorAll('button,input,select,canvas[tabindex]')).filter(n=>!n.disabled&&n.getClientRects().length);
+   const at=list.indexOf(document.activeElement);e.preventDefault();list[(at<0?(e.shiftKey?list.length-1:0):(at+(e.shiftKey?-1:1)+list.length)%list.length)]?.focus()
+  }
  },true)
 })();
 
@@ -778,9 +843,10 @@ $('#snd').addEventListener('click',e=>{muted=!muted;e.currentTarget.textContent=
 $('#wipeT').addEventListener('click',()=>{stopPlayback(false);recClear();push();ledP={};cillReset();if(LD){const c=LD.getContext('2d');c.save();c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,LD.width,LD.height);c.restore()}if(fh){fh.fill(0);flowOn=false}fastDry=false;resetBoard();/* V77: discard residual simulation/cache state after a full wipe, not a partial buff. */if(fsq)fsq.fill(0);runAcc=0;smWet=0;smB=null;_smT=0;smearOn=false;pad.dampT=0;gRet=0;gRetT=0;dryHold=0;ghkOk=false;ghkKey='';gvRect=null;gvAll();/* scratch canvases too, so nothing from the old wall can ever be drawn back */for(const o of [tmp,tmp2])try{o.x.setTransform(1,0,0,1,0,0);o.x.clearRect(0,0,o.c.width,o.c.height)}catch(_){}try{for(const k in TC){freeC(TC[k].c);delete TC[k]}}catch(_){}compose();dirty=false;toast('Wall wiped clean')});
 $('#surfs').addEventListener('click',e=>{const b=e.target.closest('.sc');if(!b)return;const _s=SURF_UI.find(s=>s.id===b.dataset.id);if(_s&&surfLocked(_s)){showPay('Unlock to use every surface. Black and white plastic are free.');return}goSurface(_s);closeSheets()});
 const step=d=>{goSurface(SURF_UI[(SURF_UI.indexOf(cur)+d+SURF_UI.length)%SURF_UI.length]);toast(cur.name)};
+$('#damp210').addEventListener('click',toggleDamp210);
 $('#wetOpt').addEventListener('click',()=>$('#wetBtn').click());
 $('#wetBtn').addEventListener('click',()=>{const on=!wetSet.has(cur.id);
- if(on){wetSeed=(Math.random()*1e9)>>>0;wetSet.add(cur.id)}else wetSet.delete(cur.id);bands[0].s=V(cur);renderSurfs();renderReact();save();
+ if(on){wetSeed=(Math.random()*1e9)>>>0;wetSet.add(cur.id)}else wetSet.delete(cur.id);bands[0].s=V(cur);if(dampSurfaces210.has(cur.id)){renderBg();dirty=true}renderSurfs();renderReact();save();
  if(on){spreadFromWall();wetReact()}else{wetQ.length=0;toast('Dry — the water’s gone, runs stop')}});
 $('#prevS').addEventListener('click',()=>step(-1));$('#nextS').addEventListener('click',()=>step(1));
 $('#sName').addEventListener('click',()=>openSheet('surfSheet'));
