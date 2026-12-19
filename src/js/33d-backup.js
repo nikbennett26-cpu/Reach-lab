@@ -6,7 +6,15 @@ function cleanSeq(seq){const out=[];let tot=0;for(const s of seq.slice(0,3000)){
  const pts=[];for(const q of s.pts){if(!Array.isArray(q)||q.length<3||!q.slice(0,13).every(v=>isFinite(+v)))continue;const p=q.slice(0,13).map(Number);p[2]=Math.min(600000,Math.max(pts.length?pts[pts.length-1][2]:0,p[2]));if(p.length>=13)p[12]=p[12]?1:0;pts.push(p);if(++tot>200000)break}if(!pts.length)continue;
  const o=Object.assign({},s);o.pts=pts;o.chiselCorner206=s.tool==='draw'&&s.chiselCorner206===1?1:0;o.material206=s.material206===1?1:0;o.cloudDye201=s.cloudDye201===1?1:0;o.featherDye199=s.featherDye199===1?1:0;o.streakAccent199=s.streakAccent199===1?1:0;o.strongStreak198=s.strongStreak198===1?1:0;o.dyePool197=s.dyePool197===1?1:0;o.glassGlide196=s.glassGlide196===1?1:0;o.compactStreak195=s.compactStreak195===1?1:0;o.wetOrder194=s.wetOrder194===1?1:0;o.panelStreak193=s.panelStreak193===1?1:0;o.alcoholGlass192=s.alcoholGlass192===1?1:0;o.silverDense192=s.silverDense192===1?1:0;o.nibStreak191=s.nibStreak191===1?1:0;o.silverGlass190=s.silverGlass190===1?1:0;o.chromeDrag189=s.chromeDrag189===1?1:0;o.wetCover187=s.wetCover187===1?1:0;
  if((o.wetCover187||o.wetOrder194)&&Array.isArray(s.wetSites187))o.wetSites187=s.wetSites187.slice(0,120).filter(q=>Array.isArray(q)&&q.length===2&&q.every(v=>Number.isFinite(v)&&v>=0&&v<=1));else delete o.wetSites187;
+ o.damp210=s.damp210===1?1:0;o.dampWash211=o.damp210&&s.dampWash211===1?1:0;o.dampLong212=o.dampWash211&&s.dampLong212===1?1:0;
+ o.silverWet213=s.tool==='draw'&&s.silverWet213===1?1:0;
+ o.latch213=s.tool==='draw'&&s.latch213===1?1:0;
+ o.railCross215=s.tool==='draw'&&s.railCross215===1?1:0;
+ if(o.railCross215&&Array.isArray(s.railSites215))o.railSites215=s.railSites215.slice(0,16).filter(q=>Array.isArray(q)&&q.length===5&&q.every(Number.isFinite)&&q[0]>=0&&q[0]<=1&&q[1]>=0&&q[1]<=1&&Math.abs(q[2])<=1&&Math.abs(q[3])<=1&&q[4]>0&&q[4]<=.25);else delete o.railSites215;
+ o.green214=s.tool==='draw'&&s.green214===1?1:0;
+ o.roughSkip215=s.tool==='draw'&&s.roughSkip215===1?1:0;
  o.wetBlend208=s.tool==='draw'&&s.wetBlend208===1?1:0;
+ o.surfaceBuff215=s.tool==='buff'&&s.surfaceBuff215===1?1:0;
  if(o.wetBlend208&&Array.isArray(s.wetBlendSites208))o.wetBlendSites208=s.wetBlendSites208.slice(0,48).filter(q=>Array.isArray(q)&&q.length===6&&q.slice(0,5).every(Number.isFinite)&&q[0]>=0&&q[0]<=1&&q[1]>=0&&q[1]<=1&&Math.abs(q[2])<=1&&Math.abs(q[3])<=1&&q[4]>=0&&q[4]<=1&&/^#[0-9a-f]{6}$/i.test(q[5]));else delete o.wetBlendSites208;
 
  o.cross186=s.cross186===1?1:0;o.roll179=s.roll179===1?1:0;o.end143=Math.min(600000,Math.max(pts[pts.length-1][2],numOr(s.end143,0)));o.col=HEXC.test(String(s.col))?String(s.col):'#111111';if(s.rc!=null)o.rc=HEXC.test(String(s.rc))?String(s.rc):null;o.penId=IDRE.test(String(s.penId))?String(s.penId):null;o.fill=s.fill!=null&&IDRE.test(String(s.fill))?String(s.fill):null;

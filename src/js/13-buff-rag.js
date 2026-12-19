@@ -13,7 +13,62 @@ function ghostLift202(pass,bm,smooth,por){
  const late=clamp((pass-1.4)/3.4);
  return clamp((.035+.19*late)*(.74+.26*(1-por))*(1-hold*.49)*(1-(smooth?bite*.23:bite*.12)),.014,.24)
 }
+// Material response is based on the wiping footprint, not its centre.
+// Only subtract from deposited paint/ghost: a clean grout joint stays clean.
+function buffGain215(pass,bm){
+ const next=clamp((pass-1.42)/2.05),bite=clamp(bm?.bite||0),hold=clamp(bm?.hold||0);
+ return {next,glass:next*(1-bite*.86)*(1-hold*.43)}
+}
+function buffGround215(s,X,Y,D,M,keep){
+ const gg=tcan(D,'ragGrout215'),gx=gg.x;
+ gx.setTransform(1,0,0,1,0,0);gx.clearRect(0,0,D,D);
+ gx.setTransform(dpr,0,0,dpr,-X,-Y);
+ const l=X/dpr,t=Y/dpr,r=(X+D)/dpr,b=(Y+D)/dpr;
+ if(s.id==='passage'){
+  const j=joint142(l,t);if(!j){gx.setTransform(1,0,0,1,0,0);return null}
+  const {ys,xs}=grid142,k=j.hw;
+  // Same courses and staggered joints (including mirrored side tiles) as
+  // the depth/grout physics. Soft shoulders avoid screen-perfect lines.
+  for(const [w,a] of [[k*2.7,.28],[k*1.6,.94]]){
+   gx.strokeStyle='#000';gx.globalAlpha=a;gx.lineWidth=w;gx.lineCap='butt';gx.beginPath();
+   for(const y of ys)if(y>=t-w&&y<=b+w){gx.moveTo(l,y);gx.lineTo(r,y)}
+   for(let j=0;j<xs.length;j++){if(ys[j+1]<t-w||ys[j]>b+w)continue;
+    for(const x of xs[j])if(x>=l-w&&x<=r+w){gx.moveTo(x,ys[j]);gx.lineTo(x,ys[j+1])}}
+   gx.stroke()
+  }
+  gx.globalAlpha=1;
+ }else{
+  const gp=gx.createPattern(tileJointMaskC(s),'repeat');gp.setTransform(new DOMMatrix([1/dpr,0,0,1/dpr,0,0]));
+  gx.fillStyle=gp;gx.fillRect(l-4,t-4,D/dpr+8,D/dpr+8)
+ }
+ gx.setTransform(1,0,0,1,0,0);
+ const m=tcan(D,'ragProtect215'),mx=m.x;
+ mx.globalCompositeOperation='copy';mx.drawImage(M.c,0,0);
+ mx.globalCompositeOperation='destination-out';mx.globalAlpha=keep;mx.drawImage(gg.c,0,0);
+ mx.globalAlpha=1;mx.globalCompositeOperation='source-over';return {mask:m.c,joint:gg.c}
+}
+function buffGlass215(s,X,Y,D,M){
+ // Both standalone glass surfaces and the photo-mapped panes are supported.
+ // Shop Window/Red Door casings and sills are not accelerated glass.
+ let z;
+ if(s.id==='glass'){
+  const band=bands[0],im=phFor('glass');if(!band||!im)return M.c;
+  const q=photoRect('glass',im,band.w,band.h);
+  // The freestanding glass image also includes a metal track and stone sill
+  // below the pane. They can still be buffed at the old rate.
+  z=[[band.x+q.x,band.y+q.y,band.x+q.x+q.w,band.y+q.y+q.h*778/1024]];
+ }else if(s.id==='shop'||s.id==='reddoor')z=material206Geometry(s)?.z;
+ if(!z?.length)return null;
+ const f=1.5,l=X/dpr,t=Y/dpr,r=(X+D)/dpr,b=(Y+D)/dpr;
+ if(!z.some(q=>q[0]+f<r&&q[2]-f>l&&q[1]+f<b&&q[3]-f>t))return null;
+ const m=tcan(D,'ragGlass215'),g=m.x;
+ g.globalCompositeOperation='copy';g.drawImage(M.c,0,0);
+ g.globalCompositeOperation='destination-in';g.setTransform(dpr,0,0,dpr,-X,-Y);g.beginPath();
+ for(const [a,t,c,b] of z)if(c-a>2*f&&b-t>2*f)g.rect(a+f,t+f,c-a-2*f,b-t-2*f);
+ g.fillStyle='#fff';g.fill();g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';return m.c
+}
 function buffAt(a,b){
+ if(silverWet213.length)clearSilverWet213();
  const _nowB=performance.now();
  if(_nowB-_bfT>3500){_bfT=_nowB;lForce=true;g3Dirty=true;slForce=true}/* glare, glass and subway light read back from the GPU: once a second mid-buff, fully when the rag lifts */
  const R2=36,dx=b.x-a.x,dy=b.y-a.y,L=Math.hypot(dx,dy),s=surfAt(b.x,b.y);
@@ -127,12 +182,24 @@ function buffAt(a,b){
  }
  // Small recesses retain a fraction of the stain during a wipe.
  if(lift>0&&bm)lift=Math.min(.94,lift*scrub136(s,bm,dyeB,layerN,wg[inkCell(b.x,b.y)]))*(1-.17*v128Tooth(v120Relief(s,b.x,b.y),s.rough)*clamp(bm.ghost+bm.hold));
+ const materialBuff=(!playOn||pad.surfaceBuff215===1)&&(!bm||bm.lift>.01);
+ const gain215=materialBuff?buffGain215(layerN,bm):null;
+ const tile215=!!gain215&&lift>0&&(s.id==='passage'||s.id==='tile'||s.base==='tile');
+ const glass215=gain215?.glass>.01?buffGlass215(s,X0,Y0,D,M):null;
  let idmSrc=null;
  if(lift>0){
   const T=tcan(D,'ragB'),tx=T.x;
   tx.globalCompositeOperation='copy';tx.drawImage(bg.c,X0,Y0,D,D,0,0,D,D);
   tx.globalCompositeOperation='destination-in';tx.drawImage(M.c,0,0);tx.globalCompositeOperation='source-over';
-  if(s.id==='tile'||s.base==='tile'){
+  if(tile215){
+   const keep=s.id==='passage'?.27+.43*gain215.next:.54+.20*gain215.next;
+   const joint=buffGround215(s,X0,Y0,D,M,keep);
+   if(joint){
+    tx.globalCompositeOperation='destination-out';tx.globalAlpha=keep;tx.drawImage(joint.joint,0,0);
+    tx.globalAlpha=1;tx.globalCompositeOperation='source-over';idmSrc=joint.mask
+   }
+   lift=Math.min(.91,lift*(1+.25*gain215.next));
+  }else if(s.id==='tile'||s.base==='tile'){
    /* a rag wipes the glazed face clean but can't fully reach into a recessed grout line: ink lifts there
       much more slowly, so repeated buffing leaves the joints visibly dirtier than the tile faces around them */
    const gg=tcan(D,'ragGG'),gx=gg.x;gx.setTransform(dpr,0,0,dpr,-X0,-Y0);
@@ -147,6 +214,14 @@ function buffAt(a,b){
   // Lift the existing film toward the photographed wall; don't paint a
   // light replacement silhouette on top, especially on repeated passes.
   band(idm.x,'destination-out',Math.min(.72,lift*(firstK>.2?.78:1.12)),idmSrc);
+  if(glass215){
+   // Fade the film toward the background using just the pane subsection.
+   const G=tcan(D,'ragGlassWall215'),gx=G.x;
+   gx.globalCompositeOperation='copy';gx.drawImage(bg.c,X0,Y0,D,D,0,0,D,D);
+   gx.globalCompositeOperation='destination-in';gx.drawImage(glass215,0,0);gx.globalCompositeOperation='source-over';
+   band(baked.x,'source-over',Math.min(.36,lift*.80*gain215.glass),G.c);
+   band(idm.x,'destination-out',Math.min(.29,lift*.58*gain215.glass),glass215);
+  }
  }
 
  if(overOn&&overL.c.width)band(overL.x,'destination-out',Math.min(.84,.28+lift*.60));
@@ -156,7 +231,8 @@ function buffAt(a,b){
  // Do not re-ink the ghost on each rub. Actual dye remains more stubborn
  // than ordinary pigment, but early cloth contact and later passes both lift it.
  const gErode=ghostLift202(layerN,bm,smooth,por);
- band(ghostC.x,'destination-out',gErode,idmSrc||undefined);
+ band(ghostC.x,'destination-out',gErode*(tile215?1+.40*gain215.next:1),idmSrc||undefined);
+ if(glass215)band(ghostC.x,'destination-out',Math.min(.31,gErode*1.53*gain215.glass),glass215);
 
  /* 3. SMOOTH, LAYERED CLOUDY CHEMICAL WASH ON smearC:
     First solvent contact smears a darker, concentrated dissolved-ink layer; subsequent passes smear lighter
@@ -164,6 +240,7 @@ function buffAt(a,b){
  const stk2=pad.stick||0,dyeWash=dyeB||!!pad.dyeWash;
  const smErode=(layerN<1.6?.07:layerN<3.2?.16:.24)*(1-.52*stk2)*(1-.4*SB.drag)*(1-.3*SB.body);/* a heavy, tacky smear is harder to wipe back off */
  smearOn=true;smWet=1;{const r=[X0,Y0,X0+M.c.width,Y0+M.c.height];smB=smB?[Math.min(smB[0],r[0]),Math.min(smB[1],r[1]),Math.max(smB[2],r[2]),Math.max(smB[3],r[3])]:r}band(smearC.x,'destination-out',dyeWash?clamp((.012+.28*(1-dyeFirst))*clamp((sl+1.5)/Math.max(1,RW*.38),.055,1),0,.32):Math.min(.48,smErode*(1+.45*clamp((layerN-2)/3))));
+ if(glass215)band(smearC.x,'destination-out',.16*gain215.glass,glass215);
  if((pad.load||0)>.025&&pad.col&&(samp||layerN<2.1)){
   const wc=pad.col,deepSrc=smearLift(wc);
   const smK=bm?.35+.65*bm.smear:.85;

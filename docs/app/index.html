@@ -606,49 +606,85 @@ html[data-ipad] body.inkbar .tools #wipeT{order:5}html[data-ipad] body.inkbar .t
  <noscript><div style="position:fixed;inset:0;z-index:99;display:flex;align-items:center;justify-content:center;padding:24px;background:#0b0b0b;color:#eee;font:16px/1.5 -apple-system,Helvetica,Arial,sans-serif;text-align:center"><div style="max-width:440px"><h1 style="font:700 30px/1.1 -apple-system,Helvetica,Arial,sans-serif;margin:0 0 12px;letter-spacing:.02em">HANDSTYLE STUDIO <span style="opacity:.6">by RSM</span></h1><p>This preview can’t run apps — it has JavaScript switched off.</p><p><b>On a Mac:</b> double-click the file, or right-click → Open With → Safari or Chrome.</p><p><b>On iPhone / iPad:</b> the Files preview can’t run it. Open the Handstyle Studio link in Claude, or open this file from a browser.</p></div></div></noscript>
 <style>
 #studio159[hidden],#studio159 [hidden]{display:none!important}
-#studio159{position:fixed;inset:0;z-index:2147483646;background:#090909;color:#eee;display:grid;grid-template-rows:minmax(0,1fr) auto;justify-items:center;font:500 14px system-ui;touch-action:manipulation}
-#shot159{width:100%;height:100%;min-height:0;object-fit:contain;cursor:pointer}
-#desk159{width:min(100%,560px);background:#19191b;padding:10px 14px max(12px,env(safe-area-inset-bottom));border-radius:18px 18px 0 0;max-height:55dvh;overflow:auto;touch-action:pan-y}
-#desk159 div{display:flex;gap:5px;align-items:center}
-#desk159 button{border:0;border-radius:10px;background:#303033;font:600 15px 'Barlow Condensed',sans-serif;text-transform:uppercase;padding:0 8px;min-height:43px;flex:1;cursor:pointer;white-space:nowrap}
-#desk159 button[aria-pressed=true]{color:#fff;background:#604040;box-shadow:inset 0 -3px var(--acc)}
-#desk159 #save159{background:var(--acc);color:white;flex:1.25}
-#desk159 #exit159{flex:0 0 44px;font:24px system-ui}
-#desk159 label{display:grid;grid-template-columns:90px 1fr 43px;gap:8px;align-items:center;min-height:39px}
-#desk159 input{width:100%;touch-action:none}
-#desk159 output{text-align:right;font-variant-numeric:tabular-nums}
-#desk159 section{margin:10px 0}
-#desk159 small{display:block;text-align:center;color:#c4c4c7;font-size:12px;margin:9px 0}
-#desk159 #message159{margin-bottom:0}
-#desk159 button:disabled{opacity:.5}
-@media(orientation:landscape) and (max-height:680px),(min-width:950px){
- #studio159:has(#desk159:not([hidden])){grid-template-columns:minmax(0,1fr) min(44vw,380px);grid-template-rows:1fr;align-items:center}
- #desk159{max-height:100dvh;border-radius:16px;padding:10px 12px}
+body:has(#studio159:not([hidden])) :is(#emptyCta,#gRing,#guide,#toast,#modeChip){visibility:hidden!important}
+#studio159{position:fixed;inset:0;z-index:2147483646;height:100dvh;background:#0d0e0f;color:#f2f2ef;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto auto;grid-template-areas:"head" "stage" "desk" "foot";font:500 14px/1.3 system-ui;touch-action:manipulation;overflow:hidden}
+#studio159 *{box-sizing:border-box}
+#studio159 button{min-height:44px;border:0;border-radius:8px;color:inherit;background:#262829;font:700 15px/1 'Barlow Condensed',system-ui,sans-serif;letter-spacing:.025em;white-space:nowrap;cursor:pointer}
+#studio159 button[aria-pressed=true]{color:#fff;background:#363031;box-shadow:inset 0 -2px var(--acc)}
+#studio159 :focus-visible{outline:2px solid #ffc0af;outline-offset:-3px}
+#studio159 button:disabled{opacity:.55}
+#head159{grid-area:head;display:flex;align-items:center;gap:8px;padding:max(5px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) 5px max(8px,env(safe-area-inset-left));background:#101112;border-bottom:1px solid #252627}
+#head159 nav{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:3px;min-width:0;padding:2px;border-radius:10px;background:#1a1b1c}
+#head159 nav button{min-width:0;padding:0 6px;text-transform:uppercase;background:transparent;color:#bcbdbe}
+#studio159 #exit159{display:grid;place-items:center;flex:0 0 44px;background:transparent;font:400 25px/1 system-ui}
+#stage159{grid-area:stage;min-width:0;min-height:0;position:relative;background:radial-gradient(ellipse at 42% 42%,#232426 0%,#141516 72%);padding:6px;isolation:isolate}
+#shot159{display:block;width:100%;height:100%;min-height:0;object-fit:contain;cursor:pointer;touch-action:manipulation}
+#desk159{grid-area:desk;display:flex;flex-direction:column;min-width:0;max-height:clamp(116px,32dvh,310px);background:#191a1c;border-top:1px solid #303233}
+#photoGroups159{flex:none;padding:4px 12px 0;display:grid;grid-template-columns:1fr 1fr;gap:4px;border-bottom:1px solid #303233}
+#photoGroups159 button{background:transparent;color:#c7c9c9}
+#deskScroll159{overflow:auto;min-height:0;overscroll-behavior:contain;touch-action:pan-y;padding:4px max(14px,env(safe-area-inset-right)) 8px max(14px,env(safe-area-inset-left))}
+#desk159 section{margin:0}
+#desk159 label{display:grid;grid-template-columns:77px minmax(0,1fr) 40px;gap:8px;align-items:center;min-height:40px;font-size:13px;font-weight:600}
+#desk159 label[for="look159"]{grid-template-columns:77px minmax(0,1fr);margin:4px 0}
+#look159{width:100%;min-height:44px;border:1px solid #484a4c;border-radius:8px;background:#242628;color:inherit;padding:0 8px;font:inherit;font-size:16px}
+#desk159 input{width:100%;margin:0;min-height:38px;touch-action:pan-y;accent-color:var(--acc)}
+#desk159 output{text-align:right;font-size:12px;color:#c0c1c2;font-variant-numeric:tabular-nums}
+#colourRow159,#ageRow159{display:flex;gap:4px;align-items:center}
+#colourRow159 button,#ageRow159 button{flex:1;padding:0 4px;min-width:0}
+#years159 small{display:block;text-align:center;color:#c4c4c7;font-size:12px;margin:6px 0 8px}
+#foot159{grid-area:foot;display:grid;grid-template-columns:auto auto minmax(0,1fr);grid-template-areas:"info info info" "reset size save";gap:5px 6px;padding:4px max(10px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));background:#131415;border-top:1px solid #303233}
+#foot159 button{padding:0 12px}
+#reset159{grid-area:reset}
+#size159{grid-area:size}
+#studio159 #save159{grid-area:save;background:#f34526;color:#0b0c0d;text-transform:uppercase}
+#message159{grid-area:info;align-self:center;justify-self:start;color:#babdbe;font-size:11px;font-variant-numeric:tabular-nums;line-height:1.15;min-height:13px;overflow-wrap:anywhere}
+#studio159:has(#desk159[hidden]){grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"head" "stage" "foot"}
+@media(orientation:landscape) and (min-width:640px),(min-width:950px){
+ #studio159:has(#desk159:not([hidden])){grid-template-columns:minmax(0,1fr) min(39vw,360px);grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"head head" "stage desk" "stage foot"}
+ #head159 nav{flex:0 1 320px}
+ #desk159{max-height:none;border-left:1px solid #303233;border-top:0}
+ #deskScroll159{padding-top:10px}
+ #foot159{border-left:1px solid #303233}
 }
-@media(max-width:370px){#desk159 button{font-size:13px;padding:0 4px}}
 </style>
 <div id="studio159" hidden role="dialog" aria-modal="true" aria-label="Photograph your tag">
- <canvas id="shot159" tabindex="0" role="button" aria-label="Show or hide controls"></canvas>
+ <header id="head159">
+  <button type="button" id="exit159" aria-label="Back to wall">×</button>
+  <nav aria-label="Studio mode"><button type="button" id="time159" aria-controls="years159">Fast forward</button><button type="button" id="lens159" aria-controls="camera159">Photography</button></nav>
+ </header>
+ <div id="stage159"><canvas id="shot159" tabindex="0" role="button" aria-controls="desk159" aria-expanded="true" aria-label="Hide editing controls"></canvas></div>
  <div id="desk159">
- <div><button id="exit159" aria-label="Back to wall">×</button><button id="time159">Fast forward</button><button id="lens159">Photography</button></div>
- <section id="years159"><small>Preview only · Your original stays on the wall</small>
- <div><button id="age0a">Now</button><button id="age1a">24 hrs</button><button id="age2a">1 month</button><button id="age3a">6 months</button><button id="age4a">1 year</button></div></section>
- <section id="camera159" hidden>
- <div role="group" aria-label="Photo colour" style="margin-bottom:5px">
- <button type="button" id="colour159" aria-pressed="true">Colour</button>
- <button type="button" id="mono159" aria-pressed="false">Black &amp; white</button>
+  <div id="photoGroups159" hidden role="group" aria-label="Photography tools">
+   <button type="button" id="looksTab159" aria-pressed="true" aria-controls="looksPanel159">Looks</button>
+   <button type="button" id="adjustTab159" aria-pressed="false" aria-controls="adjustPanel159">Adjust</button>
+  </div>
+  <div id="deskScroll159">
+   <section id="years159"><small>Preview only · Your original stays on the wall</small>
+    <div id="ageRow159"><button type="button" id="age0a">Now</button><button type="button" id="age1a">24 hrs</button><button type="button" id="age2a">1 month</button><button type="button" id="age3a">6 months</button><button type="button" id="age4a">1 year</button></div>
+   </section>
+   <section id="camera159" hidden aria-label="Photography settings">
+    <div id="looksPanel159" role="group" aria-label="Film and colour">
+     <div id="colourRow159" role="group" aria-label="Photo colour">
+      <button type="button" id="colour159" aria-pressed="true">Colour</button>
+      <button type="button" id="mono159" aria-pressed="false">Black &amp; white</button>
+     </div>
+     <label for="look159">Film look<select id="look159">
+      <option value="">Custom</option><option value="film">35mm</option><option value="snap">Disposable</option><option value="hp">HP5</option><option value="night">Night flash</option><option value="digital">Digital</option></select></label>
+    </div>
+    <div id="adjustPanel159" hidden role="group" aria-label="Fine adjustments">
+     <label>Perspective<input id="angle159" type="range" min="-30" max="30" value="0"><output id="degree159" aria-hidden="true"></output></label>
+     <label>Flash<input id="flash159" type="range" min="0" max="100" value="0"><output id="power159" aria-hidden="true"></output></label>
+     <label>Sharpness<input id="sharp159" type="range" min="0" max="100" value="62"><output id="detail159" aria-hidden="true"></output></label>
+     <label>Realism<input id="real159" type="range" min="0" max="100" value="60"><output id="realn159" aria-hidden="true">60%</output></label>
+     <label>Film grain<input id="grain159" type="range" min="0" max="100" value="0"><output id="noise159" aria-hidden="true"></output></label>
+    </div>
+   </section>
+  </div>
  </div>
- <label style="grid-template-columns:90px 1fr">Film look<select id="look159" style="width:100%;min-height:36px;border:1px solid #49494c;border-radius:9px;background:#303033;color:white;padding:0 8px;font:500 16px Barlow,sans-serif">
- <option value="">Custom</option><option value="film">35mm</option><option value="snap">Disposable</option><option value="hp">HP5</option><option value="night">Night flash</option><option value="digital">Digital</option></select></label>
- <label>Perspective<input id="angle159" type="range" min="-30" max="30" value="0"><output id="degree159"></output></label>
- <label>Flash<input id="flash159" type="range" min="0" max="100" value="0"><output id="power159"></output></label>
- <label>Sharpness<input id="sharp159" type="range" min="0" max="100" value="62"><output id="detail159"></output></label>
- <label>Realism<input id="real159" type="range" min="0" max="100" value="60"><output id="realn159">60%</output></label>
- <label>Film grain<input id="grain159" type="range" min="0" max="100" value="0"><output id="noise159"></output></label>
- </section>
- <div><button id="reset159">Reset</button><button id="size159">Native</button><button id="save159">Save PNG</button></div>
- <small id="message159" role="status"></small>
- </div>
+ <footer id="foot159">
+  <button type="button" id="reset159">Reset</button><button type="button" id="size159" aria-label="Enlarge PNG output" aria-pressed="false">Native</button><button type="button" id="save159">Save PNG</button>
+  <small id="message159" role="status"></small>
+ </footer>
 </div>
 <div id="scrim"></div>
 
@@ -696,6 +732,7 @@ html[data-ipad] body.inkbar .tools #wipeT{order:5}html[data-ipad] body.inkbar .t
 
  <section class="sheet" id="surfSheet" aria-label="Surfaces"><div class="grab"></div>
   <h2>Surfaces</h2><p class="hint" id="surfHint">Each surface keeps its own work while you switch.</p>
+  <div class="row"><button class="btn" id="damp210" type="button" aria-pressed="false" hidden>Damp patches: off</button></div>
   <div class="surf" id="surfs" role="group"></div>
  </section>
 
@@ -715,7 +752,7 @@ html[data-ipad] body.inkbar .tools #wipeT{order:5}html[data-ipad] body.inkbar .t
  <style>#moreSheet .mgrp{border-top:1px solid rgba(255,255,255,.08);padding:2px 0}#moreSheet .mgrp>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;min-height:48px;font:700 17px/1 "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.04em;color:#e9e6de}#moreSheet .mgrp>summary::-webkit-details-marker{display:none}#moreSheet .mgrp>summary::after{content:"+";font-size:22px;opacity:.6}#moreSheet .mgrp[open]>summary::after{content:"\2212"}#moreSheet .mgrp[open]{padding-bottom:6px}</style>
  <section class="sheet" id="moreSheet" aria-label="Settings"><div class="grab"></div>
   <h2>Settings</h2>
-  <details class="mgrp"><summary>Wall</summary><div class="row"><button class="btn" id="wetOpt" aria-pressed="false">Wet surface: off</button><button class="btn" id="ledgeBtn" aria-pressed="true">Ledge: on</button><button class="btn" id="lightBtn" aria-pressed="true">Reflections: on</button><button class="btn" id="seamsBtn" aria-pressed="true">Seams: on</button><button class="btn" id="upright" aria-pressed="true">Drips: on</button></div><div style="margin:-4px 0 10px"><div style="width:100%"><label class="lbl" for="ageR">Apply age to wall — <span id="ageV">fresh</span></label><input type="range" id="ageR" min="0" max="100" value="0" style="width:100%"></div></div><div style="margin:0 0 10px"><label class="lbl" for="v125Lamp">Reflection direction</label><input type="range" id="v125Lamp" min="-100" max="100" value="0" style="width:100%"></div></details>
+  <details class="mgrp"><summary>Wall</summary><div class="row"><button class="btn" id="wetOpt" aria-pressed="false">Wet surface: off</button><button class="btn" id="ledgeBtn" aria-pressed="true">Ledge: on</button><button class="btn" id="lightBtn" aria-pressed="true">Reflections: on</button><button class="btn" id="seamsBtn" aria-pressed="true">Seams: on</button><button class="btn" id="upright" aria-pressed="true">Drips: on</button></div><div style="margin:-4px 0 10px"><div style="width:100%"><label class="lbl" for="ageR">Age wall &amp; tag <span aria-hidden="true">·</span> <span id="ageV">fresh</span></label><input type="range" id="ageR" min="0" max="100" value="0" style="width:100%" aria-describedby="ageHelp216"><p class="small" id="ageHelp216" style="margin:3px 0 0">Slide back to Fresh to undo the weathering before drawing again.</p></div></div><div style="margin:0 0 10px"><label class="lbl" for="v125Lamp">Reflection direction</label><input type="range" id="v125Lamp" min="-100" max="100" value="0" style="width:100%"></div></details>
   <details class="mgrp"><summary>Touch &amp; feel</summary><div class="row"><button class="btn" id="handBtn" aria-pressed="false">Left-handed: off</button><button class="btn" id="v125Haptic" aria-pressed="false">Haptics: off</button><button class="btn" id="calBtn">Calibrate touch</button></div></details>
   <details class="mgrp"><summary>Practice</summary><div class="row"><button class="btn pri" id="traceWall">Trace this tag</button></div><div id="traceAWrap" style="margin:-4px 0 10px"><label class="lbl" for="traceA">Guide strength — <span id="traceAV">35%</span></label><input type="range" id="traceA" min="5" max="80" value="35" style="width:100%" disabled></div><div class="row"><button class="btn pri" id="ff159">Fast forward</button></div></details>
   <details class="mgrp"><summary>Save &amp; export</summary><div class="row"><button class="btn" id="wallShare">Share wall</button><button class="btn" id="v125Export">Save artwork</button><button class="btn pri" id="playRecShareBtn">Record video</button><button class="btn" id="photo159">Photography</button><button class="btn" id="brewSave" hidden>Back up brews</button><button class="btn" id="brewLoad" hidden>Load brews</button><input type="file" id="brewFile" accept="application/json,.json" hidden><input type="file" id="tagFile" accept="application/json,.json" hidden></div></details>
@@ -723,7 +760,7 @@ html[data-ipad] body.inkbar .tools #wipeT{order:5}html[data-ipad] body.inkbar .t
   <details class="mgrp"><summary>App &amp; help</summary><div class="row"><button class="btn" id="coachBtn">Quick start</button><button class="btn" id="infoMore">How this pen reacts</button><button class="btn" id="fsBtn">Full screen</button><button class="btn" id="getAppBtn">Get the app</button><button class="btn" id="dlApp" hidden>Download app (HTML)</button><button class="btn" id="lagBtn" aria-pressed="false">Lag check: off</button></div></details>
   <details class="mgrp"><summary>Tips</summary><div id="tipsBox"><div class="row" style="justify-content:space-between;align-items:center"><span class="lbl">Tips <span style="opacity:.6;text-transform:none">· red dot = new</span></span><button class="btn" id="tipsClear">Clear</button></div><ol id="tipsList" class="small" style="margin:0 0 12px;padding-left:20px;max-height:180px;overflow:auto;line-height:1.45"><li style="opacity:.6">Tips from your drawing show up here.</li></ol></div></details>
   <div class="small" style="width:100%;text-align:center;opacity:.5;margin-top:4px">Fonts: Barlow, Barlow Condensed, Archivo Black and Poppins, used under the SIL Open Font License 1.1.</div>
-  <div class="small" id="buildTag" style="width:100%;text-align:center;opacity:.6;margin-top:6px">Handstyle Studio · version 7.99.475 · V175 · Natural drip contacts test</div>
+  <div class="small" id="buildTag" style="width:100%;text-align:center;opacity:.6;margin-top:6px">Handstyle Studio · version 7.99.476 · V175 · Natural drip contacts test</div>
   <p class="small">Built on published fluid physics (thin-film flow, contact-line pinning, capillary and gravity spreading, drying), worked in real units and checked against real drip footage. Pens are modelled on real ones. Dry times are sped up, and surface values are estimates, not lab measurements.</p>
  <div hidden style="display:none!important"><button class="btn pri" id="dryNow">Dry the wall now</button><button class="btn pri" id="playBtn">Replay tag</button><button class="btn" id="v125Photo">Import photo</button><input id="v125PhotoFile" type="file" accept="image/*" hidden><button class="btn" id="tagSave">Save tag recording</button><button class="btn" id="tagLoad">Play a tag recording</button></div></section>
 
@@ -1181,7 +1218,7 @@ function doLayout(){
  if(W&&w===W&&!nineL&&Math.abs(h-H)<H*.22&&!(layFs&&h!==H&&performance.now()<layFs)){if(h!==H){cv.style.height=H+'px';cv.style.bottom='auto'}else{cv.style.height='';cv.style.bottom=''}cvR=null;try{fsGapFill()}catch(_){}return}
  if(W&&playOn)stopPlayback(false);
  cv.style.height='';cv.style.bottom='';cv.style.removeProperty('top');
- const keep=W&&(w===W&&h===H);if(keep)return;if(down)resetPointerState();
+ const keep=W&&(w===W&&h===H);if(keep)return;if(down)resetPointerState();clearSilverWet213();
  /* an aged wall is rebuilt from its un-aged state, then aged again at the same setting — otherwise the whole-wall wear gets carried over as a box */
  const aged=typeof ageSnap!=='undefined'&&!!ageSnap;if(aged)ageDrop();/* an aged wall's whole-surface wear isn't carried as a box: only the (aged) paint moves across */
  try{flushBleed(true)}catch(_){}
@@ -1470,7 +1507,16 @@ function map173(b,im,q,g){
   const a=X+l*sx,z=X+r*sx,y=Y+t*sy,v=Y+bot*sy;
   if(z<0||a>W||v<0||y>H)continue;
   const k=Math.min(rad*Math.min(sx,sy),(z-a)/2,(v-y)/2);
-  hardware173.push({a,z,y,v,k,front207:b.s.id==='reddoor'&&idx<3,catchRun:idx<(b.s.id==='gbox'?4:b.s.id==='rbox'?2:3)});
+  // Only the horizontal sliding bolt has a low lip. The pull/backplate drain normally.
+  const lip213=b.s.id==='reddoor'&&idx===0?{left:a+(r-l)*sx*.028,right:z-(r-l)*sx*.028}:null;
+  // The Green Box has a flat strap, a raised padlock eye, and a separate lock body.
+  const green214=b.s.id==='gbox'&&idx<=1?{
+   left:a+(idx===0?4:3)*sx,right:z-(idx===0?4:3)*sx,
+   eye:idx===0?X+(im.width>im.height?830:482)*sx:null,
+   inner:idx===0?X+(im.width>im.height?809:455)*sx:null,
+   rise:(idx===0?3.5:2.5)*sy
+  }:null;
+  hardware173.push({a,z,y,v,k,lip213,green214,front207:b.s.id==='reddoor'&&idx<3,catchRun:idx<(b.s.id==='gbox'?4:b.s.id==='rbox'?2:3)});
   if(g.roundRect)g.roundRect(a,y,z-a,v-y,k);else g.rect(a,y,z-a,v-y)
  }
  if(hardware173.length){g.clip();g.drawImage(im,X,Y,q.w,q.h)}
@@ -2040,7 +2086,7 @@ function buildDoorDepth(b,im){const q=photoRect(b.s.id,im,b.w,b.h),land=im.width
  }else gr.addColorStop(.5,'rgba(0,0,0,.52)');
  gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,cv.width,cv.height);doorDepth.push({cv,l,top,x0,y0,x1,y1,r,vert,inner});}}
 function doorContact(x,y,s){if(s.id!=='reddoor'||!doorDepth.length)return 1;let k=0;for(const p of doorDepth){if(p.inner)continue;const d=p.vert?Math.abs(x-p.x0):Math.abs(y-p.y0);if(d>=p.r)continue;if(p.vert?(y<p.y0||y>p.y1):(x<p.x0||x>p.x1))continue;k=Math.max(k,1-d/p.r)}return 1-.22*k;}
-function renderBg(){hardware173=[];v120Invalidate();doorDepth=[];grainV=(grainV||0)+1;const x=bg.x;x.clearRect(0,0,W,H);seamOn=false;coverOn=false;coverYc=1e9;coverArr=null;coverTiles=null;for(const b of bands){ensure(b.s);const p=x.createPattern(b.s.tile,'repeat');p.setTransform(new DOMMatrix([1/dpr,0,0,1/dpr,0,0]));x.fillStyle=p;x.fillRect(b.x,b.y,b.w,b.h);const im=phFor(b.s.id);if(im){x.save();drawPhoto(x,im,b.x,b.y,b.w,b.h,b.s.id);v120BuildFeatures(b,im);if(b.s.id==='reddoor')buildDoorDepth(b,im);if(b.s.seamU)buildSeam(b,im);buildNeon(b);if(b.s.id==='sticker')v122BuildStickerCover(b,im,mkFor(b.s.id));else if(mkFor(b.s.id))buildCoverMask(b,im,mkFor(b.s.id));else if(b.s.coverV)buildCover(b,im);if(b.s.scan){/* flat scans carry their own grain: no repeating tile on top (its repeat showed as a grid) */}else if(b.s.id!=='stairs'){x.globalCompositeOperation='overlay';x.globalAlpha=.22;x.fillStyle=p;x.fillRect(b.x,b.y,b.w,b.h)}else{const g=stairsRailGeom(),lx=g.ox+g.w*.56,ly=g.oy+g.h_im*.20,lr=Math.max(W,H)*.48,lg=x.createRadialGradient(lx,ly,lr*.04,lx,ly,lr);lg.addColorStop(0,'rgba(255,255,248,.05)');lg.addColorStop(.35,'rgba(255,255,245,.015)');lg.addColorStop(1,'rgba(0,0,0,.20)');x.fillStyle=lg;x.fillRect(b.x,b.y,b.w,b.h);stairsLamp(x,g)}x.restore()}else if(b.s.scene)b.s.scene(x,b.x,b.y,b.w,b.h)}if(bands[0]&&bands[0].s.wet)drawWetField(x);/* broad light from the upper left, baked into the wall */if(lightOn&&!(bands[0]&&bands[0].s.id==='stairs'&&PHI.stairs)){if(!LIT||LIT.width!==Math.ceil(W/2))buildLit();x.drawImage(LIT,0,0,W,H)}if(ledgeLive()){if(LDG().sl){/* the handrail stands in front of the wall: it lives on its own layer above everything painted, so ink, buffs and runs all go behind it */if(!railC)railC=document.createElement('canvas');railC.width=Math.round(W*dpr);railC.height=Math.round(H*dpr);const rx=railC.getContext('2d');rx.setTransform(dpr,0,0,dpr,0,0);drawLedge(rx);railR=railRects(railC)}else drawLedge(x)}}
+function renderBg(){hardware173=[];v120Invalidate();doorDepth=[];grainV=(grainV||0)+1;const x=bg.x;x.clearRect(0,0,W,H);seamOn=false;coverOn=false;coverYc=1e9;coverArr=null;coverTiles=null;for(const b of bands){ensure(b.s);const p=x.createPattern(b.s.tile,'repeat');p.setTransform(new DOMMatrix([1/dpr,0,0,1/dpr,0,0]));x.fillStyle=p;x.fillRect(b.x,b.y,b.w,b.h);const im=phFor(b.s.id);if(im){x.save();drawPhoto(x,im,b.x,b.y,b.w,b.h,b.s.id);v120BuildFeatures(b,im);if(b.s.id==='reddoor')buildDoorDepth(b,im);if(b.s.seamU)buildSeam(b,im);buildNeon(b);if(b.s.id==='sticker')v122BuildStickerCover(b,im,mkFor(b.s.id));else if(mkFor(b.s.id))buildCoverMask(b,im,mkFor(b.s.id));else if(b.s.coverV)buildCover(b,im);if(b.s.scan){/* flat scans carry their own grain: no repeating tile on top (its repeat showed as a grid) */}else if(b.s.id!=='stairs'){x.globalCompositeOperation='overlay';x.globalAlpha=.22;x.fillStyle=p;x.fillRect(b.x,b.y,b.w,b.h)}else{const g=stairsRailGeom(),lx=g.ox+g.w*.56,ly=g.oy+g.h_im*.20,lr=Math.max(W,H)*.48,lg=x.createRadialGradient(lx,ly,lr*.04,lx,ly,lr);lg.addColorStop(0,'rgba(255,255,248,.05)');lg.addColorStop(.35,'rgba(255,255,245,.015)');lg.addColorStop(1,'rgba(0,0,0,.20)');x.fillStyle=lg;x.fillRect(b.x,b.y,b.w,b.h);stairsLamp(x,g)}x.restore()}else if(b.s.scene)b.s.scene(x,b.x,b.y,b.w,b.h)}if(bands[0]&&bands[0].s.wet)drawWetField(x);else drawDamp210(x);/* broad light from the upper left, baked into the wall */if(lightOn&&!(bands[0]&&bands[0].s.id==='stairs'&&PHI.stairs)){if(!LIT||LIT.width!==Math.ceil(W/2))buildLit();x.drawImage(LIT,0,0,W,H)}if(ledgeLive()){if(LDG().sl){/* the handrail stands in front of the wall: it lives on its own layer above everything painted, so ink, buffs and runs all go behind it */if(!railC)railC=document.createElement('canvas');railC.width=Math.round(W*dpr);railC.height=Math.round(H*dpr);const rx=railC.getContext('2d');rx.setTransform(dpr,0,0,dpr,0,0);drawLedge(rx);railR=railRects(railC)}else drawLedge(x)}}
 let railC=null,railR=null;
 /* the strips of the rail layer that actually hold rail (it's a narrow band on a full-screen canvas): drawn instead of the whole layer */
 function railRects(c){try{const w=c.width,h=c.height,BS=24,d=c.getContext('2d',{willReadFrequently:true}).getImageData(0,0,w,h).data,out=[];
@@ -2249,9 +2295,89 @@ function fittingRoute180(hit,r,vol,thick,gx=0,gy=1){
  return {h,x,y,r:Math.max(.55,Math.min(2.5,r*.9,w*.22)),end,
   delay:.10+Math.min(.23,r*.035+(thick?.10:0)),remain,drain:remain>(thick?.31:.22)}
 }
+// A sliding bolt sits proud of the backplate. Follow its face down, then
+// collect on the lower lip and travel along it to one of the rounded ends.
+function fittingLip213(hit,gx=0){
+ const {h,x}=hit,{left,right}=h.lip213;
+ const reach=Math.min(2.4,(h.v-h.y)*.15);
+ const lipY=h.v-Math.max(.55,h.k*.75,reach);
+ // Only a slight tilt biases the near corner; the thread does not split.
+ const corner=x+gx*Math.min(9,(right-left)*.20)<(left+right)*.5?left:right;
+ const face=Math.max(h.a+1,Math.min(h.z-1,x));
+ const turn=Math.min(.91,.32+Math.abs(face-corner)/(right-left)*.61);
+ const sat=.23+Math.min(.16,Math.abs(face-corner)*.005);
+ return {corner,face,lipY,turn,sat}
+}
+function fittingGreenLip214(hit,gx=0){
+ const {h,x}=hit,{left,right,eye,inner,rise}=h.green214;
+ const at=x+gx*Math.min(6,(right-left)*.13);
+ // The long left strap can shed at the cap or at the raised eye. The
+ // right-hand section sheds from the outer cap, not through the padlock.
+ const corner=eye==null?(at<(left+right)*.5?left:right):
+  at>=eye?right:at<(left+inner)*.5?left:inner;
+ const face=Math.max(h.a+1,Math.min(h.z-1,x));
+ const lipY=h.v-Math.max(.75,rise);
+ const walk=Math.abs(corner-face);
+ return {corner,face,lipY,turn:Math.min(.88,.29+walk/(right-left)*.77),
+  sat:.16+Math.min(.15,walk*.009),green:true}
+}
+function fittingLipSpot213(q,w,h,blocked){
+ const {h:bolt,lip}=q;
+ const side=lip.green&&bolt.green214.inner===lip.corner?-1:
+  lip.corner<lip.face?-1:lip.corner>lip.face?1:lip.corner<(bolt.a+bolt.z)*.5?-1:1;
+ // Try the same end, slightly outboard of the silhouette if its coarse
+ // photo mask catches the rounded edge. Never jump to the opposite end.
+ let out=null,best=Infinity;
+ // The Green Box strap ends close to a concave padlock mask. A wider
+ // corridor keeps the restarted drop from immediately striking that mask.
+ const steps=lip.green&&bolt.green214.inner===lip.corner?[1.4,2.8,4.2,5.6]:[0,.9,1.8,2.7,3.8,4.7,5.6];
+ const lane=lip.green?[0,1,2,3,4,5,6,7,8,10,12,14,16,19]:[0,2,5,8,11], reach=lip.green?1.9:.34;
+ for(const dx of steps){
+  const x=lip.corner+side*dx;
+  if(x<=.6||x>=w-.6)continue;
+  for(let dy=1;dy<=10;dy++){
+   const y=bolt.v+dy,cost=dy+dx*.6;
+   // A narrow hole in the photo mask isn't a usable lane. Leave room
+   // for the stream's natural subpixel sway on the way down.
+   if(y>=h||cost>=best||lane.some(d=>y+d<h&&(blocked(x-reach,y+d)||blocked(x+reach,y+d)||lip.green&&blocked(x,y+d))))continue;
+   out={x,y,base:bolt};best=cost
+  }
+ }
+ if(out)return out;
+ return null
+}
+function fittingLipFront213(g,q,progress){
+ const {h,x,y,r,col,lip}=q;
+ const p=Math.max(0,Math.min(1,progress));if(!p)return;
+ const startY=Math.min(lip.lipY,Math.max(h.y+.34,y+.28));
+ const fall=Math.min(1,p/.42),slide=Math.max(0,Math.min(1,(p-.42)/(.40+lip.turn*.12)));
+ const fy=startY+(lip.lipY-startY)*fall, fx=x+(lip.face-x)*fall;
+ const ex=lip.face+(lip.corner-lip.face)*slide;
+ g.lineCap='round';g.lineJoin='round';g.strokeStyle=col;g.fillStyle=col;
+ g.globalAlpha=.91;g.lineWidth=Math.max(.76,Math.min(2.9,r*(lip.green?.90:1.04)));
+ g.beginPath();g.moveTo(x,startY);
+ g.quadraticCurveTo(x,startY+(fy-startY)*.63,fx,fy);g.stroke();
+ if(slide>0){
+  // The distinct pool follows the hardware, not the incoming stroke angle.
+  g.beginPath();g.moveTo(lip.face,lip.lipY);
+  g.quadraticCurveTo(lip.face+(ex-lip.face)*.30,lip.lipY+.3,ex,lip.lipY);g.stroke()
+ }
+ if(p>.42){
+  const pool=Math.max(.48,Math.min(1.7,r*(.58+.30*slide)));
+  g.globalAlpha=.94;g.beginPath();g.ellipse(ex,lip.lipY+.20,pool*1.14,pool*.83,0,0,TAU);g.fill();
+  g.globalAlpha=.30;g.fillStyle=mixHex(col,'#fff',.45);g.beginPath();
+  g.ellipse(ex-pool*.21,lip.lipY-pool*.18,pool*.53,Math.max(.15,pool*.19),0,0,TAU);g.fill()
+ }
+ if(p>.87&&slide>.81){
+  // Tiny neck at the lower corner. The continuation starts below masked metal.
+  g.globalAlpha=.86;g.lineWidth=Math.max(.52,r*.64);g.beginPath();
+  g.moveTo(ex,lip.lipY);g.quadraticCurveTo(ex,h.v-.35,ex+(q.exit?q.exit.x-ex:0)*.35,h.v+.18);g.stroke()
+ }
+}
 // Only the Red Door's photographed bolt/plate/pull get a front-facing run.
  // Draw a thin tapered rivulet on the metal, aligned with the landing point.
 function fittingFront207(g,q,progress){
+ if(q.lip){fittingLipFront213(g,q,progress);return}
  const {h,x,y,r,col}=q;
  const yy=Math.min(h.v-.2,Math.max(h.y+.55,y+.28)),endY=h.v-.35;
  const dy=(endY-yy)*Math.max(0,Math.min(1,progress));
@@ -2271,7 +2397,7 @@ function fittingFront207(g,q,progress){
  }
 }
 function drawFittingFront207(g){
- for(const d of drips){const q=d.fit180;if(!q?.h.front207||!q.drain||!q.frontTime)continue;
+ for(const d of drips){const q=d.fit180;if(!q||!(q.h.front207||q.lip?.green)||!q.drain||!q.frontTime)continue;
   const {h}=q;g.save();g.setTransform(dpr,0,0,dpr,0,0);g.beginPath();
   if(g.roundRect)g.roundRect(h.a,h.y,h.z-h.a,h.v-h.y,h.k);
   else g.rect(h.a,h.y,h.z-h.a,h.v-h.y);
@@ -2285,7 +2411,7 @@ function fittingPaint180(q,drain,frontProgress=1){
  if(g.roundRect)g.roundRect(h.a,h.y,w,v,h.k);else g.rect(h.a,h.y,w,v);
  g.clip();
  const yy=Math.min(h.v-.15,Math.max(h.y+r*.63,y+r*.35));
- if(drain&&h.front207){
+ if(drain&&(h.front207||q.lip?.green)){
   fittingFront207(g,q,frontProgress);
  }else if(drain){
   // The sheen on the metal is local. The released run isn't a curved
@@ -2303,20 +2429,28 @@ function fittingPaint180(q,drain,frontProgress=1){
  g.restore();dirty=true
 }
 function catchFitting180(d,x0,y0,coarse=false){
- const red=hardware173.some(h=>h.front207);
+ const red=hardware173.some(h=>h.front207),green=d.green214===true&&cur.id==='gbox';
  // A verified trail can leave its source mask in the same step that it hits
  // the latch, before the normal emission flag is set later in the tick.
- const leaving=red&&!d.em&&d.v126Checked&&d.sy!==undefined&&
+ const leaving=(red||green)&&!d.em&&d.v126Checked&&d.sy!==undefined&&
   v126Visible(x0,y0)&&!lmOwn(x0|0,y0|0,d.sid)&&!smAt(x0|0,y0|0);
  if(!hardware173.length||!coverOn||(!d.em&&!leaving)||d.soft||d.et||d.wash||d.led||d.wet||
     d.ink?.chrome||d.over||d.gy<.55||d.vol<=0||typeof d.col!=='string'||d.col[0]!=='#')return false;
  // A coarse photo-mask cell can begin just above the true metal contour.
  const nose=coarse?(red?8.5:5.5):Math.min(3.2,1.1+d.r*.8);
  const hit=fittingContact180(hardware173,x0,y0,d.x+(d.gx||0)*nose,d.y+d.gy*nose,d.fitLast180);
- if(!hit||(leaving&&!hit.h.front207))return false;
+ if(!hit||(leaving&&!hit.h.front207&&!(green&&hit.h.green214)))return false;
  if(leaving)d.em=1;
  const q=fittingRoute180(hit,d.r,d.vol,d.thick,d.gx,d.gy);
- if(q.h.front207&&q.drain)q.frontTime=q.delay=Math.min(.55,q.delay+(q.h.v-q.y)*.008);
+ if(green&&q.h.green214&&q.drain){
+  q.lip=fittingGreenLip214(hit,d.gx);
+  q.frontTime=q.delay=Math.min(.74,q.delay+q.lip.sat+(q.h.v-q.y)*.009);
+ }else if(q.h.front207&&q.drain){
+  if(q.h.lip213&&d.latch213!==false){
+   q.lip=fittingLip213(hit,d.gx);
+   q.frontTime=q.delay=Math.min(.82,q.delay+q.lip.sat+(q.h.v-q.y)*.008)
+  }else q.frontTime=q.delay=Math.min(.55,q.delay+(q.h.v-q.y)*.008)
+ }
  q.col=d.lcol&&d.lcol[0]==='#'?d.lcol:d.col;
  const g=baked.x;
  // Bring the existing wall trail right to the fitting, behind the photo mask.
@@ -2355,15 +2489,34 @@ function releaseFitting180(d,dt){
  q.delay-=dt;
  if(q.delay>0)return;
  d.fit180=null;
- const spot=q.drain?fittingReleaseSpot180(q,W,H,coverHit):null;
- if(!spot){if(q.drain&&q.h.front207)fittingPaint180(q,true);d.dead=d.settled=1;return}
+ let spot=null;
+ if(q.drain&&q.lip){
+  spot=fittingLipSpot213(q,W,H,coverHit);
+  if(!spot){
+   // If a cropped lip ends behind another fitting, try the same local column
+   // below that fitting. This cannot snap back across the bolt to the hit.
+   const corner={...q,x:q.lip.corner,end:q.lip.corner};
+   spot=fittingReleaseSpot180(corner,W,H,coverHit)
+  }
+ }else if(q.drain)spot=fittingReleaseSpot180(q,W,H,coverHit);
+ if(!spot){if(q.drain&&(q.h.front207||q.lip?.green))fittingPaint180(q,true);d.dead=d.settled=1;return}
  if(spot.base===q.h){q.exit=spot;fittingPaint180(q,true)}
  else{
   fittingPaint180(q,true);
   fittingPaint180({h:spot.base,x:spot.x,y:spot.base.front207?spot.base.y+.4:spot.base.v-1.4,r:q.r*.85,col:q.col,end:spot.x,exit:spot},true)
  }
+ if(q.lip&&spot.base===q.h&&spot.y-q.h.v<6){
+  const g=baked.x;g.save();g.globalCompositeOperation='source-over';g.strokeStyle=q.col;g.globalAlpha=.78;
+  g.lineCap='round';g.lineWidth=Math.max(.56,q.r*.74);g.beginPath();g.moveTo(q.lip.corner,q.h.v-.65);
+  g.quadraticCurveTo(spot.x,q.h.v+.35,spot.x,spot.y+.3);g.stroke();g.restore()
+ }
  d.fitLast180=spot.base;
  d.x=d.lx=d.alx=spot.x;d.y=d.ly=d.aly=spot.y;
+ if(q.lip){
+  // The drop is no longer riding the incoming face. The depth-following
+  // solver must not snap it back to the original landing column.
+  d.gpx=d.gpy=d.gD=undefined;d.lsY=d.lipY=spot.y;d.onF=0;d.over=0;
+ }
  d.vol=q.remain;d.srcCell=-1;d.spd=Math.max(4,(d.spd||0)*.48);d.r=Math.max(.45,d.r*.68);
  // Let go under gravity, discarding the incoming sideways deflection.
  const G=gDir();d.gx=G.x;d.gy=G.y;d.kq=0;
@@ -3161,7 +3314,11 @@ let _dHold=null;function drip(x,y,vol,o){_dHold=null;const _ox=x,_oy=y;if(o&&o.c
   for(const d of drips){if(d.dead||d.wash||d.soft||d.et||d.done||d.vol<=0)continue;if(o&&o.v124Stage){if(d.sid!==dsid||Math.hypot((d.ox??d.x)-x,(d.y0s??d.y)-y)>near)continue}else if(Math.abs(d.x-x)>near)continue;const y0=d.y0s!==undefined?d.y0s:d.y,dy=y-y0;if(dy<-Rl*2.5||dy>Rl*2.5)continue;if(d.y-y0>Rl*6||now-(d.tc||now)>2200)continue;
    dripTook=true;d.vol+=vol;if(d.v0!==undefined)d.v0+=vol;/* worked (dabbed) paint joining a bead hands it its broken-down yield */if(o&&o.rh&&o.rh.thx!=null&&d.rh){d.rh=Object.assign({},d.rh,{thx:Math.min(d.rh.thx??1,o.rh.thx)});d.lk=1}if(d.maxT)d.maxT*=1.18;const cap=Rl*.55;d.rMax=Math.min(cap,Math.max(d.rMax||d.r,d.r*1.08));return}
   if(o){const cap=Rl*.55;if(o.r>cap)o.r=Math.max(.6,cap);if(o.rMax>cap)o.rMax=cap}}
- if(o&&o.v126Proof&&!v126Visible(x,y))return;if(o&&o.et)etchOn=true;const _dbp=(o&&o.bp)||(!(o&&(o.soft||o.wash||o.et))?buffOf(ty,(o&&o.props)||(pen&&pen.props)||null):null);dripTook=true;const _tr=(pen&&ty===pen.ink)?inkTr():null;drips.push({v126Proof:!!(o&&o.v126Proof),v124Stage:o&&o.v124Stage, tr:0,sepC:_tr&&_tr.sepC,sepK:_tr?_tr.sep:0,dash:false/* runs stay one continuous trail: the stick-slip dashes read as a trail that keeps missing */,frc:!!(o&&o.force),spK:(pen&&ty===pen.ink)?1+(window.HSPhysicsV7?2:4)*paintFlood():1,tauR:_tr?_tr.fade:(DYEINK[ty]?4:6),tauM:(o&&o.ty&&pen&&o.ty!==pen.ink)?1:dryMul(),y0s:y,ox:x,dcol:(pen&&ty===pen.ink&&pen.dryCol)||null,pickUp:!!(o&&o.pickUp),sid:dsid,bp:_dbp,props:(o&&o.props)||(pen&&pen.props)||null,srcCell:(o&&o.srcCell!=null)?o.srcCell:-1,localFilm:!!(o&&o.srcCell>=0&&localFilmEligible(s,ty)),wash:o&&o.wash,et:o&&o.et,x,y,vol,v0:vol,wet:s.wet,t0:o&&o.delay?performance.now()+o.delay:((!o||!(o.soft||o.wash||o.et||o.led||o.refeed))?(()=>{/* a heavily squeezed letter doesn't fire all its runs at once: each bead sags and lets go in its own time */const k=pen&&pen.squeeze?clamp(((pen.sat??0)-.95)/.4)*.7+paintFlood()*.7:0,dl=k>.02?Math.random()*k*1000:0;
+ if(o&&o.v126Proof&&!v126Visible(x,y))return;if(o&&o.et)etchOn=true;const _dbp=(o&&o.bp)||(!(o&&(o.soft||o.wash||o.et))?buffOf(ty,(o&&o.props)||(pen&&pen.props)||null):null);dripTook=true;const _tr=(pen&&ty===pen.ink)?inkTr():null;drips.push({silverWet213:(!playOn||pen._silverWet213===1)&&
+  (silverGlassKind190(s,INK[ty],o?.col)===2||ty==='oil'&&pen?.ink===ty&&silverGlassPen190(s,INK.oil)===2),
+ latch213:!playOn||pen._latch213===1,
+ green214:cur.id==='gbox'&&(!playOn||pen._green214===1),
+ v126Proof:!!(o&&o.v126Proof),v124Stage:o&&o.v124Stage, tr:0,sepC:_tr&&_tr.sepC,sepK:_tr?_tr.sep:0,dash:false/* runs stay one continuous trail: the stick-slip dashes read as a trail that keeps missing */,frc:!!(o&&o.force),spK:(pen&&ty===pen.ink)?1+(window.HSPhysicsV7?2:4)*paintFlood():1,tauR:_tr?_tr.fade:(DYEINK[ty]?4:6),tauM:(o&&o.ty&&pen&&o.ty!==pen.ink)?1:dryMul(),y0s:y,ox:x,dcol:(pen&&ty===pen.ink&&pen.dryCol)||null,pickUp:!!(o&&o.pickUp),sid:dsid,bp:_dbp,props:(o&&o.props)||(pen&&pen.props)||null,srcCell:(o&&o.srcCell!=null)?o.srcCell:-1,localFilm:!!(o&&o.srcCell>=0&&localFilmEligible(s,ty)),wash:o&&o.wash,et:o&&o.et,x,y,vol,v0:vol,wet:s.wet,t0:o&&o.delay?performance.now()+o.delay:((!o||!(o.soft||o.wash||o.et||o.led||o.refeed))?(()=>{/* a heavily squeezed letter doesn't fire all its runs at once: each bead sags and lets go in its own time */const k=pen&&pen.squeeze?clamp(((pen.sat??0)-.95)/.4)*.7+paintFlood()*.7:0,dl=k>.02?Math.random()*k*1000:0;
  /* and runs from the letter you're still drawing wait until a second after you lift the pen: the phone spends the whole stroke on the letter */
  if(down&&stroke){_dHold={sid:stroke.sid,dl};return Infinity}return dl?performance.now()+dl:0})():0),hs:_dHold,tc:performance.now(),al:(o&&o.al&&(o.wash||o.soft))?o.al:undefined,/* a run is the same ink as the letter it leaves: an under-shaken pen lays a thin, see-through film, and so do its runs */mf:(o&&o.mf!=null)?o.mf:(!(o&&(o.soft||o.wash||o.et))&&pen&&pen.shake&&ty===pen.ink?Math.max(.9,Math.min(1,mixF()*primeF())):1),thick:o?!!o.thick:THICK(),visc:o&&o.visc?o.visc:1,soft:!!(o&&o.soft),pigRun:!!(o&&o.pigRun),w:o&&o.w?o.w:R(),r:Math.min(o&&o.rMax?o.rMax:o&&o.thick?3.6:(THICK()&&(!o||!o.ty||o.ty===pen.ink)&&!(o&&(o.soft||o.wash||o.et)))?4.4/* paint runs are thick: a third to a half of the line (reference clips) */:1.9,o&&o.r?o.r:(THICK()&&(!o||!o.ty||o.ty===pen.ink)&&!(o&&(o.soft||o.wash||o.et)))?Math.max(1.6,Math.min(4.4,R()*(.13+Math.random()*.13))):DYEINK[ty]?Math.max(.5,Math.min(1.3,R()*(.025+Math.random()*.05))):Math.max(.7,Math.min(1.9,R()*(.04+Math.random()*.09)))),ek:o&&o.ek,col:(o&&o.col)?o.col:INK[ty]&&INK[ty].etch&&ETCHABLE[s.id]?underLit(color):darkSplat(underLit(color)),ink:INK[ty],comp:(o&&o.comp)?o.comp:null,wk:o?(ty==='fluid'?'fluid':ty):pen.wet||pen.ink,id:Object.keys(INK).indexOf(ty)+1,ty,ph:Math.random()*9,st0:(o&&o.st0)||(stroke&&stroke.dryT0)||performance.now(),yFrac:(wetSpan&&wetSpan.y1>wetSpan.y0+8)?clamp((y-wetSpan.y0)/Math.max(40,wetSpan.y1-wetSpan.y0)):.5,ov:pen.valve?clamp((pen.flow-.95)/.35):pen.squeeze?clamp(((pen.sat??0)-.98)/.25):clamp((flowNow(null)-.95)/.4),pts:[],/* on a wet wall each run has its own reach: some die out a short way down, most get partway, a few go the distance */lk:(s.wet?1/(.45+.55*Math.random()):Math.exp(.8*Math.sqrt(-2*Math.log(Math.random()+1e-9))*Math.cos(6.2832*Math.random())))/((o&&o.lenK)||1)*(ty===(pen&&pen.ink)&&thinRun()?(Math.random()<.25?.22:.55):1)*(ty===(pen&&pen.ink)?1-.55*paintFlood():1),/* thin runny dye: long runs, and about one in four goes the distance */ /* dry walls too: each bead carries a different amount, so lengths spread widely (reference tags: many short runs, a few that go the distance) */maxT:o&&o.maxT?o.maxT:s.wet&&Math.random()>.16?Math.max(12,(H-y)*(.07+.93*Math.pow(Math.random(),2.1))):0});
  {const d=drips[drips.length-1],k=sinkOf(ty);if(o&&o.rh)d.rh=o.rh;else if(!d.soft&&!d.wash&&!d.et)d.rh=rheoFor(ty,d.props,(pen&&ty===pen.ink)?penRecipe():null);/* a run of freshly squeezed paint keeps the thinning it got going through the nib, so an over-squeezed paint really runs */if(d.rh&&d.rh.thx==null&&((o&&o.v124Stage)||(pen&&pen.squeeze&&ty===pen.ink))){const _fk=clamp((((o&&o.v124Stage?o.v124Squeeze:pen.sat)??0)-.85)/.45);if(_fk>.02)d.rh=Object.assign({},d.rh,{thx:Math.min(d.rh.thx??1,1-.8*_fk)})}if(d.rh&&!d.et){if(!d.soft&&!d.wash)d.rh=Object.assign({},d.rh,{tev:d.rh.tev*v125DryK(s)});d.lk=1;if(!(o&&o.maxT))d.maxT=0;/* RUN CHARACTER: where a wall catches (contact-angle hysteresis varies from spot to spot) some runs lose their paint quickly and stop as short stubs, most go a medium way, and a few get free and run a long way. Thicker paint gets fewer long runs. */if(!d.soft&&!d.wash&&!d.led&&!d.pigRun){const _mu=fluidOf(ty).mu,_v=clamp((_mu-.4)/1.4),_F=dripFlood(_ox,_oy,vol,dsid),_g=wallGrab(_ox,_oy);/* reach follows how the tag was written: a flooded spot sends a long run, a lean one a short stub; a grabby patch of wall shortens it, a slick one lets it go. Thicker paint still gets fewer long runs. */const _localRun=!!(o&&o.srcCell>=0&&localFilmEligible(s,ty)),_q=_localRun?clamp(.08+.86*clamp(Math.log1p(vol/.22)/Math.log(13))-.16*(_g-.5)-.12*_v):clamp(.12+.72*_F-.42*(_g-.5)-.3*_v*(1-_F*.5)+(Math.random()-.5)*.38*(1-.4*_F));d._F=_F;d._g=_g;d.lk=Math.exp(Math.log(1.5)+(Math.log(.6)-Math.log(1.5))*_q);d.kn=_q>.62?'m':_q>.3?'d':'c'}if(d.v124Stage){d.lk*=d.v124Stage.loss;d.tauR*=d.v124Stage.kind==='short'?.53:d.v124Stage.kind==='medium'?.90:1.25;d.rh=Object.assign({},d.rh,{tev:d.rh.tev*d.v124Stage.tau})}/* a physical run's reach comes from its paint and drying, not a dice roll *//* a run is about 60% as wide as the bead feeding it (reference footage: the moving tip is barely wider than its run) */const _g=beadGeo(d.rh,d.vol*VK,d.r/MM,s);if(!d.soft)d.r=Math.min(5.5,(d.w||R())*(pen&&pen.squeeze&&ty===pen.ink?.3:.4),Math.max(d.r,.6*_g.a*MM))/* and never wider than ~0.4 of the line feeding it (footage: 0.3–0.45) */}/* DYE RUNS carry the heavy settled pigment: as dark as the tag's settled bottom and rim, darker still from a flooded nib */if(k>0&&!d.wash&&!d.et&&!d.soft&&!d.al&&typeof d.col==='string'&&d.col[0]==='#'){const kk=Math.min(.6,k*(d.wet?1.3:1)),wall='#'+s.mean.map(v=>Math.round(v).toString(16).padStart(2,'0')).join('');
@@ -3375,8 +3532,8 @@ const WET_SHEET=2.5;
 const CUT_SHRINK=1.2;
 /* how much curtain the driest patches of a wet wall still get (0 = none, 1 = same as the wettest) */
 const WET_FLOOR=.35;
-function wetDyeCurtain(s,ink,col,dcol){
- if(demo||!stroke||!upright||!s||!s.wet||ink.solid||ink.fluid||ink.etch)return;
+function wetDyeCurtain(s,ink,col,dcol,local){
+ if(demo||!stroke||!upright||!s||(!s.wet&&!local)||ink.solid||ink.fluid||ink.etch)return;
  const Pt=stroke.pts||[],rr=R();if(Pt.length<4)return;
  const fl=fluidOf(pen.ink),pr=pen.props||{};
  /* Physics-driven dye split & capillary run-out:
@@ -3390,39 +3547,57 @@ function wetDyeCurtain(s,ink,col,dcol){
  const gx=G.x/G.m,gy=G.y/G.m,nx=-gy,ny=gx;
  /* Build ragged, non-uniform tendril paths driven by local wetness wetF(x,y) & local ink load fh[ci] */
  const strands=[],baseStep=Math.max(2.2,Math.min(4.6,rr*.32));
- let t=baseStep*Math.random(),maxS=LOWGPU?190:340;
+ const wetHere=local?dampAt210:wetF;
+ const long=!!(local?.long&&local.soft===1&&gy>.72);
+ const airGap=(x,y)=>{const a=x*gy-y*gx;return .23+.77*sm(clamp(.51+.54*Math.sin(a*.068+s.id.length)*Math.sin(a*.026+1.25)+.27*Math.sin(a*.145+.7)))};
+ const lowerEdge=(px,py,off)=>{
+  const e=tipEdge(px,py,px,py,off);if(!local)return e;
+  // Locate the actual stroke edge, not the estimated full nib width.
+  const sid=stroke.sid,on=(x,y)=>lmAt(Math.floor(x),Math.floor(y))===sid;
+  let x=e[0],y=e[1];
+  const cell=2.1;let i=0;
+  for(;i<Math.ceil(rr/cell)+2&&!on(x,y);i++){x-=gx*cell;y-=gy*cell}
+  if(!on(x,y)||coverHit(x,y))return null;
+  for(i=0;i<Math.ceil(rr/cell)+1&&on(x+gx*cell,y+gy*cell);i++){x+=gx*cell;y+=gy*cell}
+  return [x,y];
+ };
+ const physicalLimit=(x,y)=>!local||(x>=1&&y>=1&&x<W-1&&y<H-1&&!coverHit(x,y)&&dampAt210(x,y)>.055);
+ let t=baseStep*Math.random(),maxS=local?(LOWGPU?92:156):(LOWGPU?190:340);
  for(let i=2;i<Pt.length&&strands.length<maxS;i+=2){
   const ax=Pt[i-2],ay=Pt[i-1],sl=Math.hypot(Pt[i]-ax,Pt[i+1]-ay);
   for(;t<=sl&&strands.length<maxS;t+=baseStep*(.45+Math.random()*1.15)){
    const k=sl?t/sl:0,px=ax+(Pt[i]-ax)*k,py=ay+(Pt[i+1]-ay)*k;
-   const wk0=wetF(px,py);
+   const wk0=wetHere(px,py);
+   if(local&&wk0<.19)continue;
+   const gap=long?airGap(px,py):1;
    /* Dry patches on the wet wall (<0.20) barely bleed; soaked pockets (>0.50) pour out dense ragged curtains */
    if(wk0<.18&&Math.random()>.12)continue;
    const ci=inkCell(px,py),fhLoad=(fh&&fh[ci])?clamp(fh[ci],0,2.2):0;
    const loadK=.42+fhLoad*.72+Math.min(.45,Math.max(0,(pen.sat??0)-.65)*.55);
-   const prob=clamp(Math.pow(wk0,1.15)*solK*loadK*.92,0,.95);
+   const prob=clamp(Math.pow(wk0,1.15)*solK*loadK*(local?1.52:.92)*(long?.50+.50*gap:1),0,.95);
    if(Math.random()>prob)continue;
-   const e=tipEdge(px,py,px,py,(Math.random()-.5)*rr*1.1);
+   const e=lowerEdge(px,py,(Math.random()-.5)*rr*1.1);if(!e||(local&&(!physicalLimit(e[0],e[1])||wetHere(e[0],e[1])<.17)))continue;
    /* Power-law length distribution: dense ragged mid-curtains + occasional long weeping dye streams */
    const rL=Math.random();
    const lenBase=(rL<.16?(95+Math.random()*215):rL<.52?(34+Math.random()*92):(12+Math.random()*38));
-   const len=clamp(lenBase*wk0*flowK*solK*(.52+fhLoad*.55),10,H*.72);
-   const w0=Math.max(.75,Math.min(4.4,(.95+Math.random()*2.3)*(.55+wk0*.65)*(.7+fhLoad*.35)));
-   const al=clamp((.22+Math.random()*.42)*Math.min(1.2,solK)*(.55+wk0*.55),.14,.74);
-   const segs=Math.max(4,Math.min(18,Math.ceil(len/14)));
+   const len=clamp(local?(H*(rL<.16?.23:rL<.55?.112:.042)+lenBase*.7)*wk0*Math.min(1.6,flowK)*(.30+.78*local.soft)*(.82+fhLoad*.28):lenBase*wk0*flowK*solK*(.52+fhLoad*.55),10,H*.72);
+   const w0=Math.max(local?.48:.75,Math.min(local?2.45:4.4,(.95+Math.random()*2.3)*(.55+wk0*.65)*(.7+fhLoad*.35)*(local?.74:1)));
+   const al=clamp((.22+Math.random()*.42)*Math.min(1.2,solK)*(.55+wk0*.55)*(local?(local.soft===1?1.14:.78):1),local?.09:.14,.74);
+   const segs=Math.max(4,Math.min(local?26:18,Math.ceil(len/(local?8:14))));
    const pts=[e[0],e[1]];
    let cx=e[0],cy=e[1],ph=Math.random()*TAU,wob=.6+Math.random()*1.6;
    for(let j=1;j<=segs;j++){
     const f=j/segs,st=len/segs;
     const drift=(Math.sin(f*6.5+ph)*.65+(Math.random()-.5)*1.1)*wob*(.35+f*.85);
     cx+=gx*st+nx*drift;cy+=gy*st+ny*drift;
-    pts.push(cx,cy);
+    if(!physicalLimit(cx,cy))break;pts.push(cx,cy);
    }
    /* Optional fine horizontal capillary feather/wicking branch where a tendril crosses a wet bead */
-   const tickAt=wk0>.42&&Math.random()<.34?(2+Math.floor(Math.random()*Math.max(1,segs-2))):-1;
+   if(pts.length<4)continue;
+   const tickAt=!local&&wk0>.42&&Math.random()<.34?(2+Math.floor(Math.random()*Math.max(1,segs-2))):-1;
    /* the dye travels down the wet film at the pace of the runs beside it (wet runs creep ~15-30 px/s), after the same pool-then-go wait, so curtain and drips move together */
    const vS=(13+Math.random()*13)*(.7+wk0*.5)*Math.min(1.3,flowK);
-   strands.push({pts,w0,al,dly:650+Math.random()*1900,dur:Math.max(900,len/vS*1000),tickAt,tickW:(3+Math.random()*9)*(.6+wk0*.6)});
+   strands.push({pts,w0,al:al*(long?.57+.43*gap:1),rootWet:wk0,dly:local?100+Math.random()*460:650+Math.random()*1900,dur:local?clamp(len*21,440,2800):Math.max(900,len/vS*1000),tickAt,tickW:(3+Math.random()*9)*(.6+wk0*.6)});
   }
   t-=sl;
  }
@@ -3430,18 +3605,72 @@ function wetDyeCurtain(s,ink,col,dcol){
     translucent ribbons where the film is thicker (real wet tags: a pale curtain hangs under every stroke, the thin
     tendrils above are only its strongest threads). Strength and reach follow the wall's own wetness field. */
  const sheets=[];
- if(WET_SHEET>0){let ts=0;const sStep=Math.max(2,rr*.3),maxSh=LOWGPU?220:460;
+ if(WET_SHEET>0&&(!local||local.soft>=.55)){let ts=0;const sStep=Math.max(2,rr*.3),maxSh=local?(LOWGPU?96:188):(LOWGPU?220:460);
   for(let i=2;i<Pt.length&&sheets.length<maxSh;i+=2){const ax=Pt[i-2],ay=Pt[i-1],sl=Math.hypot(Pt[i]-ax,Pt[i+1]-ay);
-   for(;ts<=sl&&sheets.length<maxSh;ts+=sStep*(.7+Math.random()*.6)){const k=sl?ts/sl:0,px=ax+(Pt[i]-ax)*k,py=ay+(Pt[i+1]-ay)*k,wk0=WET_FLOOR+(1-WET_FLOOR)*wetF(px,py);/* the whole tag is on a wet wall: drier patches give a shorter, fainter curtain, never none */
-    if(Math.random()<.06)continue;
-    const ci=inkCell(px,py),fhLoad=(fh&&fh[ci])?clamp(fh[ci],0,2.2):0,e=[px,py],
-     len=clamp((55+Math.random()*90+Math.random()*Math.random()*170)*(.45+wk0*.75)*flowK*Math.min(1.2,solK)*(.6+fhLoad*.4),14,H*.7),segs=Math.max(3,Math.min(12,Math.ceil(len/22))),
-     w=Math.max(sStep*2.6,rr*1.3)*(.8+Math.random()*.5),al=WET_SHEET*(.016+Math.random()*.03)*Math.min(1.2,solK)*(.6+wk0*.6),pts=[e[0],e[1]];
+   for(;ts<=sl&&sheets.length<maxSh;ts+=sStep*(.7+Math.random()*.6)){const k=sl?ts/sl:0,px=ax+(Pt[i]-ax)*k,py=ay+(Pt[i+1]-ay)*k,wk0=local?wetHere(px,py):WET_FLOOR+(1-WET_FLOOR)*wetF(px,py);/* the whole tag is on a wet wall: drier patches give a shorter, fainter curtain, never none */
+    if(Math.random()<.06||(local&&wk0<.20))continue;
+    const gap=long?airGap(px,py):1;if(long&&gap<.36)continue;
+    const ci=inkCell(px,py),fhLoad=(fh&&fh[ci])?clamp(fh[ci],0,2.2):0,e=local?lowerEdge(px,py,0):[px,py];
+    if(!e||(local&&!physicalLimit(e[0],e[1])))continue;
+    const
+     len=clamp(local?(H*.095+Math.random()*95+Math.random()**2*88)*wk0*Math.min(1.5,flowK)*local.soft:(55+Math.random()*90+Math.random()*Math.random()*170)*(.45+wk0*.75)*flowK*Math.min(1.2,solK)*(.6+fhLoad*.4),14,H*.7),segs=Math.max(3,Math.min(local?24:12,Math.ceil(len/(local?9:22)))),
+     w=(local?Math.min(7,Math.max(2.4,sStep*1.35)):Math.max(sStep*2.6,rr*1.3))*(.8+Math.random()*.5),al=(local?4.7:WET_SHEET)*(.016+Math.random()*.03)*Math.min(1.2,solK)*(.6+wk0*.6)*(long?gap:1),pts=[e[0],e[1]];
     let cx=e[0],cy=e[1];const ph=Math.random()*TAU;
-    for(let j=1;j<=segs;j++){const f=j/segs,st=len/segs,dr=Math.sin(f*4+ph)*.15*(.3+f);cx+=gx*st+nx*dr;cy+=gy*st+ny*dr;pts.push(cx,cy)}
+    for(let j=1;j<=segs;j++){const f=j/segs,st=len/segs,dr=Math.sin(f*4+ph)*.15*(.3+f);cx+=gx*st+nx*dr;cy+=gy*st+ny*dr;if(!physicalLimit(cx,cy))break;pts.push(cx,cy)}
     const vS=(13+Math.random()*13)*(.7+wk0*.5)*Math.min(1.3,flowK);
-    sheets.push({pts,w,al,dly:500+Math.random()*1500,dur:Math.max(900,len/vS*1000)})}
+    if(pts.length>=4)sheets.push({pts,w,al,dly:local?80+Math.random()*420:500+Math.random()*1500,dur:local?clamp(len*22,480,2800):Math.max(900,len/vS*1000)})}
    ts-=sl}}
+ // A very small fraction of the existing threads ride the water track
+ // beyond the heavy wash. Extend the very same path; never add a fork.
+ if(long&&strands.length){
+  const starts=[],routes=[],blocks=ledgeLive()&&!LDG().sl;
+  // The iPad shutter mask also contains the narrow gaps between slats.
+  // The wall compositor already hides the filament in each gap; let the
+  // runoff reappear on the next slat, but still stop at the real bottom rail.
+  const shutter=s.id==='unit'&&s.gapZone&&W>H&&phFor(s.id)?photoRect(s.id,phFor(s.id),W,H):null,
+   Z=s.gapZone,baseY=shutter?Math.min(H-4,shutter.y+shutter.h*(Z[3]-.004)):H-4,
+   blockAt=(x,y)=>shutter&&x>shutter.x+shutter.w*Z[0]&&x<shutter.x+shutter.w*Z[2]&&
+     y>shutter.y+shutter.h*Z[1]&&y<=baseY?false:coverHit(x,y);
+  const rootSpan=strands.reduce((a,q)=>[Math.min(a[0],q.pts[0]),Math.max(a[1],q.pts[0])],[Infinity,-Infinity]);
+  const maxLong=Math.min(3,Math.max(1,Math.floor((rootSpan[1]-rootSpan[0])/57)));
+  const candidates=strands.filter(q=>q.rootWet>.48&&q.pts.at(-1)-q.pts[1]>14)
+   .map(q=>({q,p:q.rootWet*.6+Math.random()*.4})).sort((a,b)=>b.p-a.p);
+  for(const {q,p} of candidates.slice(0,40)){
+   const P=q.pts,rx=P[0],ry=P[1],cross=rx*gy-ry*gx;
+   let x=P[P.length-2],y=P[P.length-1],len=Math.min(H,Math.max(0,(baseY-y)/gy));
+   if(len<18)continue;
+   let end=P.slice(),ph=Math.random()*TAU;
+   const n=Math.ceil(len/6),dt=len/n;
+   for(let i=1;i<=n;i++){
+    const dx=gx*dt+nx*(.13*Math.sin(i*.27+ph)+.037*Math.sin(i*1.12)),dy=gy*dt;
+    const u=x+dx,v=y+dy,lim=blocks?Math.min(baseY,ledgeY(u)-1.5):baseY;
+    if(v>=lim){
+     const f=clamp((lim-y)/dy);if(f>0&&!blockAt(x+dx*f,lim))end.push(x+dx*f,lim);
+     break
+    }
+    if(u<1||u>W-1)break;
+    const half=blockAt(x+dx*.5,y+dy*.5);
+    if(half||blockAt(u,v)){
+     // End just above the first real surface boundary rather than a full
+     // simulation step short of the panel's lower rail.
+     let a=0,b=half?.5:1;for(let j=0;j<5;j++){const f=(a+b)*.5;if(blockAt(x+dx*f,y+dy*f))b=f;else a=f}
+     if(a>.06)end.push(x+dx*a,y+dy*a);break
+    }
+    x=u;y=v;end.push(x,y);
+   }
+   if(end.at(-1)-P.at(-1)<24)continue;
+   routes.push({q,end,ry,cross,score:end.at(-1)+p*16});
+  }
+  // Prefer one of the routes that actually reaches the lower rail,
+  // instead of using up all three on slim tracks blocked higher up.
+  routes.sort((a,b)=>b.score-a.score);
+  for(const {q,end,ry,cross} of routes){
+   if(starts.length>=maxLong)break;
+   if(starts.some(a=>Math.abs(a-cross)<31))continue;
+   q.carry=q.pts.length/2-1;q.pts=end;q.dur=clamp((end.at(-1)-ry)*10.1,1500,4400);
+   starts.push(cross);
+  }
+ }
  /* the dye curtain runs in the wall's water film and stops at the ledge: cut each tendril where it meets it */
  if(ledgeLive()&&!LDG().sl){for(let k=strands.length-1;k>=0;k--){const p=strands[k].pts;let j=0;for(;j<p.length;j+=2)if(p[j+1]>ledgeY(p[j])-1)break;if(j<p.length){if(j<4){strands.splice(k,1);continue}strands[k].pts=p.slice(0,j)}}}
  if(ledgeLive()&&!LDG().sl){for(let k=sheets.length-1;k>=0;k--){const p=sheets[k].pts;let j=0;for(;j<p.length;j+=2)if(p[j+1]>ledgeY(p[j])-1)break;if(j<p.length){if(j<4){sheets.splice(k,1);continue}sheets[k].pts=p.slice(0,j)}}}
@@ -3459,18 +3688,18 @@ function wetDyeCurtain(s,ink,col,dcol){
  const X1=Math.min(baked.c.width,Math.ceil((maxX+pad)*P)),Y1=Math.min(baked.c.height,Math.ceil((maxY+pad)*P));
  const cw=X1-X0,ch=Y1-Y0;if(cw<4||ch<4)return;
  const c=document.createElement('canvas');c.width=cw;c.height=ch;const x=c.getContext('2d');
- const now=performance.now(),totalDur=strands.concat(sheets).reduce((m,q)=>Math.max(m,q.dly+q.dur),0)+120,isDkSurf=s.id==='plastic';
- const baseCol=dcol||col,paleCol=washTint(baseCol);
+ const now=performance.now(),totalDur=strands.concat(sheets).reduce((m,q)=>Math.max(m,q.dly+q.dur),0)+120,isDkSurf=local||s.id==='plastic';
+ const baseCol=dcol||col,paleCol=local?mixHex(baseCol,washTint(baseCol),.42):washTint(baseCol);
  let cutA=null,cutB=null,shC=null,shX=null;
  /* the sheet wash is hundreds of translucent strands by design (so the wash can be dense in places and sparse in
     others), and that many overlapping strokes stack their alpha until the overlap itself goes solid — the strand
     density is what should vary, not the ceiling on how dark the wash can ever get. So they're drawn on their own
     layer, where they're free to pile up on each other, and that whole layer is then composited onto the curtain
     at one fixed, modest opacity — "faint" regardless of how many strands happen to cross the same patch of wall. */
- const SHEET_CAP=.15;
+ const SHEET_CAP=local?.31:.15;
  const L={
   free:()=>{freeC(shC);freeC(cutA);freeC(cutB);shC=cutA=cutB=null},sid:stroke,c,x:X0,y:Y0,t0:now,dur:totalDur,a:isDkSurf?.86:.92,
-  comp:isDkSurf?'source-over':'multiply',live:1,lastT:0,
+  comp:isDkSurf?'source-over':'multiply',live:1,lastT:0,...(local?{dampWash211:1,...(long?{longCount212:strands.filter(st=>st.carry).length}:null)}:null),
   upd(tNow){
    if(tNow-this.lastT<80&&tNow<this.t0+this.dur)return;
    this.lastT=tNow;
@@ -3479,7 +3708,7 @@ function wetDyeCurtain(s,ink,col,dcol){
    if(sheets.length){if(!shC){shC=document.createElement('canvas');shC.width=cw;shC.height=ch;shX=shC.getContext('2d')}
     shX.setTransform(1,0,0,1,0,0);shX.clearRect(0,0,cw,ch);shX.setTransform(P,0,0,P,-X0,-Y0);
     shX.lineCap='butt';shX.lineJoin='round';shX.strokeStyle=paleCol;
-    for(const st of sheets){const el=tNow-(now+st.dly);if(el<=0)continue;
+    for(const st of sheets){const el=tNow-((local?this.t0:now)+st.dly);if(el<=0)continue;
      const u=clamp(el/st.dur,0,1),prog=u<.06?u*u/.12:1-Math.pow(1-u,1.45)*.97,nP=st.pts.length/2,mS=(nP-1)*prog,full=Math.floor(mS),fr=mS-full;
      for(let j=0;j<=full&&j<nP-1;j++){const f0=j/Math.max(1,nP-1),k1=j<full?1:fr;if(k1<=.02)break;
       shX.globalAlpha=st.al*(1-f0*.75);shX.lineWidth=st.w*(1-f0*.3);shX.beginPath();shX.moveTo(st.pts[j*2],st.pts[j*2+1]);
@@ -3487,22 +3716,23 @@ function wetDyeCurtain(s,ink,col,dcol){
     x.setTransform(1,0,0,1,0,0);x.globalAlpha=SHEET_CAP;x.drawImage(shC,0,0);x.globalAlpha=1;x.setTransform(P,0,0,P,-X0,-Y0)}
    x.lineCap='round';x.lineJoin='round';
    for(let si=0;si<strands.length;si++){
-    const st=strands[si],el=tNow-(now+st.dly);
+    const st=strands[si],el=tNow-((local?this.t0:now)+st.dly);
     if(el<=0)continue;
     const u=clamp(el/st.dur,0,1),prog=u<.06?u*u/.12:1-Math.pow(1-u,1.45)*.97;/* a quick start once it lets go, a steady creep, then easing to a stop like a run */
     const nPts=st.pts.length/2,maxSeg=(nPts-1)*prog,full=Math.floor(maxSeg),frac=maxSeg-full;
     /* Soft capillary outer halo along the tendril so dense clusters merge into ragged vertical dye sheets */
     x.strokeStyle=paleCol;x.globalAlpha=st.al*.32;x.lineWidth=st.w0*2.15;
+    const haloEnd=st.carry?Math.min(full,st.carry):full;
     x.beginPath();x.moveTo(st.pts[0],st.pts[1]);
-    for(let j=1;j<=full;j++)x.lineTo(st.pts[j*2],st.pts[j*2+1]);
-    if(full<nPts-1&&frac>.02){x.lineTo(st.pts[full*2]+(st.pts[(full+1)*2]-st.pts[full*2])*frac,st.pts[full*2+1]+(st.pts[(full+1)*2+1]-st.pts[full*2+1])*frac)}
+    for(let j=1;j<=haloEnd;j++)x.lineTo(st.pts[j*2],st.pts[j*2+1]);
+    if(full<nPts-1&&frac>.02&&(!st.carry||full<st.carry)){x.lineTo(st.pts[full*2]+(st.pts[(full+1)*2]-st.pts[full*2])*frac,st.pts[full*2+1]+(st.pts[(full+1)*2+1]-st.pts[full*2+1])*frac)}
     x.stroke();
     /* Core tapering watery dye filament (richer near stroke edge, thinner & fainter further down) */
     for(let j=0;j<full;j++){
-     const f0=j/Math.max(1,nPts-1);
+     const f0=clamp(j/Math.max(1,st.carry||nPts-1)),tail=st.carry?clamp((j-st.carry)/Math.max(1,nPts-1-st.carry)):0;
      x.strokeStyle=f0<.35?baseCol:paleCol;
-     x.globalAlpha=st.al*(1-f0*.68);
-     x.lineWidth=Math.max(.45,st.w0*(1-f0*.62));
+     x.globalAlpha=st.carry&&f0===1?Math.max(.093,st.al*.32*(1-tail*.45)):st.al*(1-f0*.68);
+     x.lineWidth=Math.max(st.carry&&f0===1?.79:.45,st.w0*(1-f0*.62)*(1-tail*.18));
      x.beginPath();x.moveTo(st.pts[j*2],st.pts[j*2+1]);x.lineTo(st.pts[(j+1)*2],st.pts[(j+1)*2+1]);x.stroke();
      if(j===st.tickAt){
       const tx0=st.pts[j*2],ty0=st.pts[j*2+1];
@@ -3511,9 +3741,9 @@ function wetDyeCurtain(s,ink,col,dcol){
      }
     }
     if(full<nPts-1&&frac>.02){
-     const f0=full/Math.max(1,nPts-1),xA=st.pts[full*2],yA=st.pts[full*2+1];
+     const f0=clamp(full/Math.max(1,st.carry||nPts-1)),tail=st.carry?clamp((full-st.carry)/Math.max(1,nPts-1-st.carry)):0,xA=st.pts[full*2],yA=st.pts[full*2+1];
      const xB=xA+(st.pts[(full+1)*2]-xA)*frac,yB=yA+(st.pts[(full+1)*2+1]-yA)*frac;
-     x.strokeStyle=f0<.35?baseCol:paleCol;x.globalAlpha=st.al*(1-f0*.68);x.lineWidth=Math.max(.45,st.w0*(1-f0*.62));
+     x.strokeStyle=f0<.35?baseCol:paleCol;x.globalAlpha=st.carry&&f0===1?Math.max(.093,st.al*.32*(1-tail*.45)):st.al*(1-f0*.68);x.lineWidth=Math.max(st.carry&&f0===1?.79:.45,st.w0*(1-f0*.62)*(1-tail*.18));
      x.beginPath();x.moveTo(xA,yA);x.lineTo(xB,yB);x.stroke();
     }
    }
@@ -3529,6 +3759,7 @@ function wetDyeCurtain(s,ink,col,dcol){
    x.globalCompositeOperation='source-over';
   }
  };
+ if(local){const queued=bleedL.filter(q=>q.dampWash211);if(queued.length>=5)queued[0].t0=now-queued[0].dur}
  L.upd(now+60);
  bleedL.push(L);
 }
@@ -3878,7 +4109,62 @@ function ghostLift202(pass,bm,smooth,por){
  const late=clamp((pass-1.4)/3.4);
  return clamp((.035+.19*late)*(.74+.26*(1-por))*(1-hold*.49)*(1-(smooth?bite*.23:bite*.12)),.014,.24)
 }
+// Material response is based on the wiping footprint, not its centre.
+// Only subtract from deposited paint/ghost: a clean grout joint stays clean.
+function buffGain215(pass,bm){
+ const next=clamp((pass-1.42)/2.05),bite=clamp(bm?.bite||0),hold=clamp(bm?.hold||0);
+ return {next,glass:next*(1-bite*.86)*(1-hold*.43)}
+}
+function buffGround215(s,X,Y,D,M,keep){
+ const gg=tcan(D,'ragGrout215'),gx=gg.x;
+ gx.setTransform(1,0,0,1,0,0);gx.clearRect(0,0,D,D);
+ gx.setTransform(dpr,0,0,dpr,-X,-Y);
+ const l=X/dpr,t=Y/dpr,r=(X+D)/dpr,b=(Y+D)/dpr;
+ if(s.id==='passage'){
+  const j=joint142(l,t);if(!j){gx.setTransform(1,0,0,1,0,0);return null}
+  const {ys,xs}=grid142,k=j.hw;
+  // Same courses and staggered joints (including mirrored side tiles) as
+  // the depth/grout physics. Soft shoulders avoid screen-perfect lines.
+  for(const [w,a] of [[k*2.7,.28],[k*1.6,.94]]){
+   gx.strokeStyle='#000';gx.globalAlpha=a;gx.lineWidth=w;gx.lineCap='butt';gx.beginPath();
+   for(const y of ys)if(y>=t-w&&y<=b+w){gx.moveTo(l,y);gx.lineTo(r,y)}
+   for(let j=0;j<xs.length;j++){if(ys[j+1]<t-w||ys[j]>b+w)continue;
+    for(const x of xs[j])if(x>=l-w&&x<=r+w){gx.moveTo(x,ys[j]);gx.lineTo(x,ys[j+1])}}
+   gx.stroke()
+  }
+  gx.globalAlpha=1;
+ }else{
+  const gp=gx.createPattern(tileJointMaskC(s),'repeat');gp.setTransform(new DOMMatrix([1/dpr,0,0,1/dpr,0,0]));
+  gx.fillStyle=gp;gx.fillRect(l-4,t-4,D/dpr+8,D/dpr+8)
+ }
+ gx.setTransform(1,0,0,1,0,0);
+ const m=tcan(D,'ragProtect215'),mx=m.x;
+ mx.globalCompositeOperation='copy';mx.drawImage(M.c,0,0);
+ mx.globalCompositeOperation='destination-out';mx.globalAlpha=keep;mx.drawImage(gg.c,0,0);
+ mx.globalAlpha=1;mx.globalCompositeOperation='source-over';return {mask:m.c,joint:gg.c}
+}
+function buffGlass215(s,X,Y,D,M){
+ // Both standalone glass surfaces and the photo-mapped panes are supported.
+ // Shop Window/Red Door casings and sills are not accelerated glass.
+ let z;
+ if(s.id==='glass'){
+  const band=bands[0],im=phFor('glass');if(!band||!im)return M.c;
+  const q=photoRect('glass',im,band.w,band.h);
+  // The freestanding glass image also includes a metal track and stone sill
+  // below the pane. They can still be buffed at the old rate.
+  z=[[band.x+q.x,band.y+q.y,band.x+q.x+q.w,band.y+q.y+q.h*778/1024]];
+ }else if(s.id==='shop'||s.id==='reddoor')z=material206Geometry(s)?.z;
+ if(!z?.length)return null;
+ const f=1.5,l=X/dpr,t=Y/dpr,r=(X+D)/dpr,b=(Y+D)/dpr;
+ if(!z.some(q=>q[0]+f<r&&q[2]-f>l&&q[1]+f<b&&q[3]-f>t))return null;
+ const m=tcan(D,'ragGlass215'),g=m.x;
+ g.globalCompositeOperation='copy';g.drawImage(M.c,0,0);
+ g.globalCompositeOperation='destination-in';g.setTransform(dpr,0,0,dpr,-X,-Y);g.beginPath();
+ for(const [a,t,c,b] of z)if(c-a>2*f&&b-t>2*f)g.rect(a+f,t+f,c-a-2*f,b-t-2*f);
+ g.fillStyle='#fff';g.fill();g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';return m.c
+}
 function buffAt(a,b){
+ if(silverWet213.length)clearSilverWet213();
  const _nowB=performance.now();
  if(_nowB-_bfT>3500){_bfT=_nowB;lForce=true;g3Dirty=true;slForce=true}/* glare, glass and subway light read back from the GPU: once a second mid-buff, fully when the rag lifts */
  const R2=36,dx=b.x-a.x,dy=b.y-a.y,L=Math.hypot(dx,dy),s=surfAt(b.x,b.y);
@@ -3992,12 +4278,24 @@ function buffAt(a,b){
  }
  // Small recesses retain a fraction of the stain during a wipe.
  if(lift>0&&bm)lift=Math.min(.94,lift*scrub136(s,bm,dyeB,layerN,wg[inkCell(b.x,b.y)]))*(1-.17*v128Tooth(v120Relief(s,b.x,b.y),s.rough)*clamp(bm.ghost+bm.hold));
+ const materialBuff=(!playOn||pad.surfaceBuff215===1)&&(!bm||bm.lift>.01);
+ const gain215=materialBuff?buffGain215(layerN,bm):null;
+ const tile215=!!gain215&&lift>0&&(s.id==='passage'||s.id==='tile'||s.base==='tile');
+ const glass215=gain215?.glass>.01?buffGlass215(s,X0,Y0,D,M):null;
  let idmSrc=null;
  if(lift>0){
   const T=tcan(D,'ragB'),tx=T.x;
   tx.globalCompositeOperation='copy';tx.drawImage(bg.c,X0,Y0,D,D,0,0,D,D);
   tx.globalCompositeOperation='destination-in';tx.drawImage(M.c,0,0);tx.globalCompositeOperation='source-over';
-  if(s.id==='tile'||s.base==='tile'){
+  if(tile215){
+   const keep=s.id==='passage'?.27+.43*gain215.next:.54+.20*gain215.next;
+   const joint=buffGround215(s,X0,Y0,D,M,keep);
+   if(joint){
+    tx.globalCompositeOperation='destination-out';tx.globalAlpha=keep;tx.drawImage(joint.joint,0,0);
+    tx.globalAlpha=1;tx.globalCompositeOperation='source-over';idmSrc=joint.mask
+   }
+   lift=Math.min(.91,lift*(1+.25*gain215.next));
+  }else if(s.id==='tile'||s.base==='tile'){
    /* a rag wipes the glazed face clean but can't fully reach into a recessed grout line: ink lifts there
       much more slowly, so repeated buffing leaves the joints visibly dirtier than the tile faces around them */
    const gg=tcan(D,'ragGG'),gx=gg.x;gx.setTransform(dpr,0,0,dpr,-X0,-Y0);
@@ -4012,6 +4310,14 @@ function buffAt(a,b){
   // Lift the existing film toward the photographed wall; don't paint a
   // light replacement silhouette on top, especially on repeated passes.
   band(idm.x,'destination-out',Math.min(.72,lift*(firstK>.2?.78:1.12)),idmSrc);
+  if(glass215){
+   // Fade the film toward the background using just the pane subsection.
+   const G=tcan(D,'ragGlassWall215'),gx=G.x;
+   gx.globalCompositeOperation='copy';gx.drawImage(bg.c,X0,Y0,D,D,0,0,D,D);
+   gx.globalCompositeOperation='destination-in';gx.drawImage(glass215,0,0);gx.globalCompositeOperation='source-over';
+   band(baked.x,'source-over',Math.min(.36,lift*.80*gain215.glass),G.c);
+   band(idm.x,'destination-out',Math.min(.29,lift*.58*gain215.glass),glass215);
+  }
  }
 
  if(overOn&&overL.c.width)band(overL.x,'destination-out',Math.min(.84,.28+lift*.60));
@@ -4021,7 +4327,8 @@ function buffAt(a,b){
  // Do not re-ink the ghost on each rub. Actual dye remains more stubborn
  // than ordinary pigment, but early cloth contact and later passes both lift it.
  const gErode=ghostLift202(layerN,bm,smooth,por);
- band(ghostC.x,'destination-out',gErode,idmSrc||undefined);
+ band(ghostC.x,'destination-out',gErode*(tile215?1+.40*gain215.next:1),idmSrc||undefined);
+ if(glass215)band(ghostC.x,'destination-out',Math.min(.31,gErode*1.53*gain215.glass),glass215);
 
  /* 3. SMOOTH, LAYERED CLOUDY CHEMICAL WASH ON smearC:
     First solvent contact smears a darker, concentrated dissolved-ink layer; subsequent passes smear lighter
@@ -4029,6 +4336,7 @@ function buffAt(a,b){
  const stk2=pad.stick||0,dyeWash=dyeB||!!pad.dyeWash;
  const smErode=(layerN<1.6?.07:layerN<3.2?.16:.24)*(1-.52*stk2)*(1-.4*SB.drag)*(1-.3*SB.body);/* a heavy, tacky smear is harder to wipe back off */
  smearOn=true;smWet=1;{const r=[X0,Y0,X0+M.c.width,Y0+M.c.height];smB=smB?[Math.min(smB[0],r[0]),Math.min(smB[1],r[1]),Math.max(smB[2],r[2]),Math.max(smB[3],r[3])]:r}band(smearC.x,'destination-out',dyeWash?clamp((.012+.28*(1-dyeFirst))*clamp((sl+1.5)/Math.max(1,RW*.38),.055,1),0,.32):Math.min(.48,smErode*(1+.45*clamp((layerN-2)/3))));
+ if(glass215)band(smearC.x,'destination-out',.16*gain215.glass,glass215);
  if((pad.load||0)>.025&&pad.col&&(samp||layerN<2.1)){
   const wc=pad.col,deepSrc=smearLift(wc);
   const smK=bm?.35+.65*bm.smear:.85;
@@ -4879,7 +5187,7 @@ function runDrips(frame147){const dt=frame147;exRead=0;runFalls(dt);runLedFeed()
   const target145=steady145?(.55+.45*sm(clamp(Math.abs(G.x))))*(.48+.52*sm(clamp(vr/.28))):1;
   const vGoal=(still||stalled?0:(pz?vTerm*.22:vTerm))*v120Contact(d,s)*(steady145?1+.23*(pinBurst-1):pinBurst)*(1-skin*skin*.92)*chBoost*target145;
   const resp=steady145?(vGoal<d.spd?8:5.5):2.2+3.6/Math.max(.35,muApp);
-  d.spd+=(vGoal-(d.spd||0))*(1-Math.exp(-dt*resp));const sp2=d.spd;/* inertia-weighted gravity steering: heavy paints curve in wider arcs on tilt, thin inks turn sharply */const steer=Math.min(1,dt*(1.9+2.6/Math.max(.4,fl.mu)));d.gx+=(G.x-d.gx)*steer;d.gy+=(G.y-d.gy)*steer;const gm2=Math.hypot(d.gx,d.gy)||1;if(gm2>.01){d.gx/=gm2;d.gy/=gm2}const _v6prevY=d.y;d.x+=d.gx*sp2*dt;d.y+=d.gy*sp2*dt;
+  d.spd+=(vGoal-(d.spd||0))*(1-Math.exp(-dt*resp));const sp2=d.spd*dampRunSlip210(d);/* inertia-weighted gravity steering: heavy paints curve in wider arcs on tilt, thin inks turn sharply */const steer=Math.min(1,dt*(1.9+2.6/Math.max(.4,fl.mu)));d.gx+=(G.x-d.gx)*steer;d.gy+=(G.y-d.gy)*steer;const gm2=Math.hypot(d.gx,d.gy)||1;if(gm2>.01){d.gx/=gm2;d.gy/=gm2}const _v6prevY=d.y;d.x+=d.gx*sp2*dt;d.y+=d.gy*sp2*dt;
   if(window.HSPhysicsV6&&SEAMS&&d.em&&!d.soft&&!d.et&&!d.wash&&!d.led&&!(bands&&bands[0]&&bands[0].s&&bands[0].s.noGrid)&&d.y>_v6prevY&&d.gy>.35){
    const _hh=baked.c.height/dpr,_edge=window.HSPhysicsV8?(ledgeLive()?Math.max(0,Math.min(_hh,Math.round((ledgeSpan()?.y0??_hh)*dpr)/dpr)):_hh):(ledgeLive()?ledgeY(d.x):_hh);
    for(const _f of [.36,.70]){const _sy=Math.round(baked.c.height*_f)/dpr,_bit=_f===.36?1:2;if(_sy>=_edge-2/dpr||(d._v6seam&_bit)||_v6prevY>=_sy||d.y<_sy)continue;
@@ -5244,6 +5552,7 @@ function stamp(x,y,spd,e){const _k=stampK();/* REACHLAB-FIX D: random per-stamp 
  let t=pen.ink==='fluid'?Math.round(clamp((spd-1.8)*.15)*4)/4:leanNow*(pen.metal?.05:.2)+s.rough*(pen.ruff?.3:1)*(starve*.42+leanNow*.3)/* Ruff Stuff grips rough walls */+(pen.ink==='alcohol'?s.rough*Math.min(spd/2,1)*.08:0);
  const soft132=!demo&&stroke&&!pen.metal&&!pen.multi&&!ink.chrome&&!ink.etch&&!ink.future&&!ink.fluid&&!ink.solid&&!pen.smooth&&pen.brand!=='REF'&&pen.tip!=='roller'&&pen.tip!=='needle';
  if(soft132&&!stroke.tip137)stroke.tip137=tip137(pen);
+ if(soft132&&roughNibSurface215(s))roughNibSample215(stroke,s,ink,x,y,spd,f,R()*curScale,rel125);
  const drag132=soft132?v132Drag(stroke,s,spd,f,pressNow):0;
  if(soft132&&!SMOOTH(s)&&!s.glassZone&&s.rough>.1){
   t+=clamp((s.rough-.1)*2.4)*(.09+.28*v128Tooth(rel125,s.rough)+.22*drag132)*(1-.65*pressNow)*(1-.65*clamp(f-.6))
@@ -5864,6 +6173,89 @@ function wetBleed(x,y,dw){const nc=curCol();if(!nc||nc[0]!=='#')return;const r0=
  t.x.globalCompositeOperation='destination-in';t.x.drawImage(idm.c,X,Y,D,D,0,0,D,D);t.x.globalCompositeOperation='source-over';
  const b=baked.x;b.save();b.setTransform(1,0,0,1,0,0);b.drawImage(t.c,X,Y);b.restore();
  const ci=inkCell(x+(Math.random()-.5)*rad,y+(Math.random()-.5)*rad);if(colG[ci]&&colG[ci]!==nc&&typeof colG[ci]==='string'&&colG[ci][0]==='#')colG[ci]=mixHex(colG[ci],nc,.2);dirty=true}
+
+// A cured pigment layer can lift the leading edge of the next nib for a
+// moment. Only the new film gets a short transfer loss. No tint is fetched,
+// and the underlying film is neither displaced nor redrawn as wet paint.
+function railCrossSites215(P,r,read,verify){
+ const hits=[],stride=1.5,minOutside=Math.max(2.6,Math.min(5,r*.37)),
+  rise=Math.max(2.4,Math.min(5.5,r*.37)),sep=Math.max(7,Math.min(20,r*.82));
+ let out=0,old=0,px,py,n=0;
+ for(let k=2;k+1<P.length&&hits.length<16&&n<2200;k+=2){
+  const ax=P[k-2],ay=P[k-1],dx=P[k]-ax,dy=P[k+1]-ay,len=Math.hypot(dx,dy);
+  if(len<.15)continue;
+  const u=dx/len,v=dy/len,count=Math.ceil(len/stride),step=len/count;
+  for(let j=1;j<=count&&hits.length<16&&n++<2200;j++){
+   const x=ax+dx*j/count,y=ay+dy*j/count,sid=read(x,y);
+   if(!sid){out+=step;old=0;px=x;py=y;continue}
+   // Only an entry from clear of the old stroke. Never texture a path
+   // just following the same ridge or a stroke that starts on it.
+   if(!old&&out>=minOutside&&read(x+u*rise,y+v*rise)===sid){
+    let lo=0,hi=1;
+    for(let i=0;i<4;i++){const m=(lo+hi)*.5;if(read(px+(x-px)*m,py+(y-py)*m)===sid)hi=m;else lo=m}
+    const cx=px+(x-px)*hi,cy=py+(y-py)*hi;
+    const floor=rise+1.6,wing=2.3;
+    // At a true transverse crossing, both wings have crossed a small
+    // distance ahead and were outside a little behind. A skim doesn't.
+    const probes=[-wing,wing];
+    if(probes.every(f=>read(cx+u*floor-v*f,cy+v*floor+u*f)===sid&&
+      read(cx-u*floor-v*f,cy-v*floor+u*f)!==sid)&&
+      !hits.some(q=>Math.hypot(cx-q[0],cy-q[1])<sep)){
+     const q=verify(cx+u*rise,cy+v*rise,sid,u,v);
+     if(q>0)hits.push([cx,cy,u,v,q]);
+    }
+   }
+   old=sid;out=0;px=x;py=y;
+  }
+ }
+ return hits
+}
+function primeRailCross215(s,ink){
+ if(demo||!stroke||!ink||ink.comp!=='source-over'||ink.chrome||ink.future||ink.etch||
+  ink.solid||isDyeInk(ink)||s.wet||pen.multi||pen.ink==='fluid')return;
+ if(playOn){if(pen._railCross215===1&&pen._railSites215?.length)stroke.railSites215=pen._railSites215;return}
+ const P=stroke.pts,r=Math.max(.9,R());if(P?.length<6)return;
+ const raised=Object.values(INK),read=(x,y)=>{
+  const sid=v126InkAt(x,y);
+  return sid>0&&sid<stroke.sid?sid:0
+ };
+ const verify=(x,y,sid,u,v)=>{
+  if(!v126Visible(x,y))return 0;
+  // The moisture grid records the body of a mark, not every feathered
+  // edge. Look a little farther into the same owned stroke before calling
+  // it cured; do not suppress a dry crossing because of adjacent wetness.
+  const scan=Math.max(9,Math.min(26,r*1.25+C));
+  for(let d=0;d<=scan;d+=2.6)for(const side of [0,-2.5,2.5]){
+   const X=x+u*d-v*side,Y=y+v*d+u*side;
+   if(read(X,Y)===sid&&(wg[inkCell(X,Y)]||0)>.075)return 0;
+  }
+  // idm is the actual stamped footprint and ink family (not the wider
+  // coarse film grid). Reject see-through liquids and stale ownership.
+  const a=idm.x.getImageData(Math.floor(x*dpr),Math.floor(y*dpr),1,1).data,
+   k=raised[Math.round(a[0]/20)-1];
+  if(a[3]<150||!k||k.chrome||k.raise<.11||isDyeInk(k))return 0;
+  return Math.min(.25, .115+k.raise*.32)
+ };
+ const sites=railCrossSites215(P,r,read,verify).map(([x,y,u,v,a])=>[x/W,y/H,u,v,a]);
+ if(sites.length){stroke.railSites215=sites;if(recCur)recCur.railSites215=sites}
+}
+function applyRailCross215(){
+ const sites=stroke?.railSites215;if(!sites?.length)return;
+ const g=stk.x,r=Math.max(.9,R()),a=Math.max(1.05,Math.min(4.1,r*.27)),
+  b=Math.max(.88,Math.min(13,r*.77));
+ g.save();g.setTransform(dpr,0,0,dpr,0,0);g.globalCompositeOperation='destination-out';
+ for(const [x,y,u,v,q] of sites){
+  g.save();const advance=a*.73;
+  g.translate(x*W+u*advance,y*H+v*advance);g.rotate(Math.atan2(v,u)-.15);g.scale(a,b);
+  const grad=g.createRadialGradient(0,0,0,0,0,1);
+  grad.addColorStop(0,'rgba(0,0,0,'+q+')');
+  grad.addColorStop(.38,'rgba(0,0,0,'+q*.75+')');
+  grad.addColorStop(.72,'rgba(0,0,0,'+q*.26+')');
+  grad.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=grad;g.fillRect(-1,-1,2,2);
+  g.restore()
+ }
+ g.restore()
+}
 /* SAGGING CURTAIN: a heavy wet film doesn't just throw out drips — the whole lower edge of the stroke slides down the
    wall. The bottom edge stretches into a scalloped curtain: deep tongues where the paint was heaviest, shallow webbing
    between them, so the bars themselves morph downward and fuse with their runs (reference: heavy squeezer tags) */
@@ -6309,18 +6701,21 @@ try{if(pen&&pen.brand==='REF'&&pen.tex&&_TEX[pen.tex]&&stroke.pts&&!_tap&&stroke
  else if(pen.ink==='fluid'&&!demo&&tool==='draw'&&last)blob(last.x,last.y,R()*.95,stroke.s)
  v132Finish(stroke,stroke.s);
  /* Nib lift-off contact spike: breaking contact leaves a small meniscus bead that feeds drips at stroke ends */
- if(!demo&&upright&&tool==='draw'&&last&&flowable()&&(stroke.n||0)>2){const _fE=flowNow(null);if(_fE>.35)flowDeposit(last.x,last.y,.06,_fE*1.08*(pen.metal?.1:pen.squeeze?.45:1)/* a squeezer's lift-off bead stays small */,stroke.s,.20)}}findWetCover187();try{cornerWeb()}catch(_){}sputterCut();if(stroke.hq&&stroke.hq.length)liftHalo(stroke.hq,stroke.s);if(stroke.rvQ)reviveSpread(stroke.rvQ,stroke.s);clearSM();repelSkips();try{toothEdge()}catch(_){}{const o=overlapDark();if(o)bleedL.push(o)}primeWetBlend208(stroke.s,stroke.ink);markLetters();wipeRunsUnder();if(stroke.pq&&stroke.pq.length)pickQ.push(...stroke.pq);nibCarryOut();lForce=true;g3Dirty=true;slForce=true;if(slFixTouched)slFixDirty=true;if(!demo)glossAdd();releaseGlossScratch();flushStreaks(null,true);try{silverFilmFinish();lightFilmStreaks();skip172(stroke.s);chromeDragFilm189()}catch(_){}flickTail();const ink=stroke.ink,s=stroke.s,bx=baked.x;
+ if(!demo&&upright&&tool==='draw'&&last&&flowable()&&(stroke.n||0)>2){const _fE=flowNow(null);if(_fE>.35)flowDeposit(last.x,last.y,.06,_fE*1.08*(pen.metal?.1:pen.squeeze?.45:1)/* a squeezer's lift-off bead stays small */,stroke.s,.20)}}try{primeRailCross215(stroke.s,stroke.ink)}catch(_){}findWetCover187();try{cornerWeb()}catch(_){}sputterCut();if(stroke.hq&&stroke.hq.length)liftHalo(stroke.hq,stroke.s);if(stroke.rvQ)reviveSpread(stroke.rvQ,stroke.s);clearSM();repelSkips();try{toothEdge()}catch(_){}{const o=overlapDark();if(o)bleedL.push(o)}primeWetBlend208(stroke.s,stroke.ink);markLetters();wipeRunsUnder();dampFinish210(stroke,stroke.ink);if(stroke.pq&&stroke.pq.length)pickQ.push(...stroke.pq);nibCarryOut();lForce=true;g3Dirty=true;slForce=true;if(slFixTouched)slFixDirty=true;if(!demo)glossAdd();releaseGlossScratch();flushStreaks(null,true);try{silverFilmFinish();lightFilmStreaks();skip172(stroke.s);chromeDragFilm189()}catch(_){}flickTail();const ink=stroke.ink,s=stroke.s,bx=baked.x;
  if(s.wet&&!demo){}else if(stroke.wp&&stroke.wp.length&&!['water','alcohol','flow'].includes(pen.ink)){let made=0,lastI=-999;const maxRuns=Math.max(1,Math.min(5,Math.round(stroke.wp.length/85)));for(let i=0;i<stroke.wp.length&&made<maxRuns;i++){if(i-lastI<12)continue;const p=stroke.wp[i];if(Math.random()<.14*ink.run*bindDripK()){drip(p.x+(Math.random()-.5)*R()*.7,p.y+R()*.38,.2+Math.random()*Math.random()*1.05,{ty:pen.ink,col:curCol(),r:Math.max(.85,Math.min(3,R()*(.05+Math.random()*.12))),delay:Math.random()*700});lastI=i;made++;}}}
  else if(stroke.wp&&stroke.wp.length&&blooms.length<900){if(s.absorb<.4){const _p1=Math.random()*6.28,_p2=Math.random()*6.28,_p3=Math.random()*6.28;/* runs gather in clusters along the letter, with gaps between, and vary in weight and length - never one every few pixels */let made=0,lastI=-999,maxRuns=Math.max(2,Math.min(9,Math.round(stroke.wp.length/55)));stroke.wp.forEach((p,i)=>{if(made>=maxRuns||i-lastI<8)return;const cl=Math.max(0,.55+.75*Math.sin(i*.19+_p1)*Math.sin(i*.051+_p2)+.25*Math.sin(i*.43+_p3)),heavy=Math.random()<.12;const _fq=pen.squeeze&&!pen.metal?clamp(((pen.sat??0)-.95)/.25):0,cE=cl+_fq*(.8-cl)/* squeezed hard, the whole letter is flooded: runs come off it evenly, not in clusters */;if(cE<.2)return;for(let j=0;j<2+(_fq>.4?1:0);j++)if(Math.random()<.18*(ink.run||.8)*bindDripK()*cE*cE*(1+1.1*_fq)){drip(p.x+(Math.random()-.5)*R()*1.2,p.y+R()*(.08+Math.random()*.35),(.24+Math.random()*Math.random()*1.1)*(heavy?1.6:1),{ty:pen.ink,col:curCol(),r:Math.max(.45,Math.min(1.8,R()*(.02+Math.random()*.045)*(heavy?1.5:1))),al:.5+Math.random()*.25,delay:180+Math.random()*1200});lastI=i;made++;break;}})}const now=performance.now(),r=R();if(!pen.dryCol)stroke.wp.forEach((p,i)=>blooms.push({x:p.x,y:p.y,r,t0:now+i*9,life:2400+Math.random()*1200,col:color,ty:pen.ink,next:0,dripped:0}))}
  if(!demo&&!s.wet&&pen.life>.1)thickLook(lowCol(s));try{bubbleLook(lowCol(s),s)}catch(_){}if(!demo)settle(lowCol(s),s);if(!demo&&s.wet&&!dyeSplit(s,curCol()))wetWash(s,ink,curCol());if(!demo){stainDry();organicBloom(s,curCol())}if(!demo&&pen.dauber&&s.absorb<.4&&!s.wet){const P=stroke.pts||[],L=clamp(pen.life*1.2);for(let i=0;i<P.length;i+=2)if(Math.random()<.18*L)drip(P[i]+(Math.random()-.5)*R()*1.7,P[i+1]+R()*(.25+Math.random()*.25),.35+Math.random()*Math.random()*1.5*L,{ty:pen.ink,col:curCol(),r:.7+Math.random()*1.3,delay:400+Math.random()*2600})}shiftDry(s);if(s.id!=='sticker')dyeTex(s);coffeeRing(s);flushSputter(s);if(stroke.settleL){if(DYEINK[pen.ink]&&!s.wet)stroke.v129Bottom=stroke.settleL;bleedL.push(stroke.settleL);stroke.settleL=null}fadeLook();fullDrips(ink,s);queueBleed();alcoholGlassPools192(s,ink);dyeConcentration197(s,ink);const isPaint=!DYEINK[pen.ink]&&!ink.chrome&&!ink.etch&&ink.comp!=='multiply';
+ roughNibPolish215(stroke);
  /* glow fix: no edge shading of either line over the crossing */
  let bm=null;if(!isPaint){try{bm=overlapMask()}catch(_){bm=null}if(false/* off: the blurred blend read as a lighter glow, making letters look 3D over the line below */&&bm&&DYEINK[pen.ink]&&(performance.now()-(window.__dyeUpT||0))<25000)try{/* WET ON WET: fresh dye over dye that is still wet doesn't sit on top with a hard edge; the two films run together, so inside the crossing the new line's edge softens and sinks into the old one */const{cl,X,Y,W,H}=bm,dp=dpr,B=document.createElement('canvas');B.width=W;B.height=H;const bx=B.getContext('2d');try{bx.filter='blur('+Math.max(2,R()*dp*.45).toFixed(1)+'px)'}catch(_f){}bx.drawImage(stk.c,X,Y,W,H,0,0,W,H);bx.filter='none';const M=document.createElement('canvas');M.width=W;M.height=H;const mx=M.getContext('2d');try{mx.filter='blur('+Math.max(2,R()*dp*.6).toFixed(1)+'px)'}catch(_f){}mx.drawImage(cl,0,0);mx.drawImage(cl,0,0);mx.filter='none';bx.globalCompositeOperation='destination-in';bx.drawImage(M,0,0);const sx=stk.x;sx.save();sx.setTransform(1,0,0,1,0,0);sx.globalCompositeOperation='destination-out';sx.globalAlpha=.7;sx.drawImage(M,X,Y);sx.globalCompositeOperation='source-over';sx.globalAlpha=.85;sx.drawImage(B,X,Y);sx.restore();{/* and the old film's own edge, under the new one, runs soft too */const O=document.createElement('canvas');O.width=W;O.height=H;const ox=O.getContext('2d');try{ox.filter='blur('+Math.max(2,R()*dp*.5).toFixed(1)+'px)'}catch(_f){}ox.drawImage(baked.c,X,Y,W,H,0,0,W,H);ox.filter='none';const S=document.createElement('canvas');S.width=W;S.height=H;const sx2=S.getContext('2d');sx2.drawImage(stk.c,X,Y,W,H,0,0,W,H);try{sx2.filter='blur('+Math.max(1,R()*dp*.3).toFixed(1)+'px)'}catch(_f){}sx2.drawImage(S,0,0);sx2.filter='none';ox.globalCompositeOperation='destination-in';ox.drawImage(S,0,0);const bk=baked.x;bk.save();bk.setTransform(1,0,0,1,0,0);bk.globalAlpha=.9;bk.drawImage(O,X,Y);bk.restore();freeC&&freeC(O);freeC&&freeC(S);dirty=true}freeC&&freeC(B);freeC&&freeC(M)}catch(_w){}if(DYEINK[pen.ink])window.__dyeUpT=performance.now();if(bm){mergeSpot.set(bm.cl,bm.X,bm.Y);/* on a dark wall the lighter layers ARE what you see of a dye; cutting them fully left a black hole at every crossing, so only thin them there */mergeSpot.a=lum(s.mean)<.3?.3:1;for(const L of bleedL)mergeErase(L)}}
  if(isPaint){const lightMerge=lightFilmK(ink,s)>.08;for(const L of bleedL){if(L.slow||L.stain)continue;const lx=L.c.getContext('2d');lx.save();lx.globalCompositeOperation='destination-out';lx.drawImage(stk.c,-L.x,-L.y);if(lightMerge)lx.drawImage(stk.c,-L.x,-L.y);lx.restore()}}
+ applyRailCross215();
  const etW=ink.etch&&ETCHABLE[s.id];if(!isPaint&&ink.comp!=='multiply'&&!etW&&!DYEINK[pen.ink]){/* (dyes are transparent: a fresh dye stroke stacks on what's under it, so overlaps go darker) */if(tmp.c.width!==bg.c.width||tmp.c.height!==bg.c.height){tmp.c.width=bg.c.width;tmp.c.height=bg.c.height}const tx=tmp.x;tx.setTransform(1,0,0,1,0,0);tx.clearRect(0,0,tmp.c.width,tmp.c.height);tx.save();sClip(tx);tx.globalCompositeOperation='copy';tx.drawImage(stk.c,0,0);tx.globalCompositeOperation='source-in';tx.drawImage(bg.c,0,0);tx.globalCompositeOperation='source-over';tx.restore();bx.save();bx.setTransform(1,0,0,1,0,0);sClip(bx);bx.drawImage(tmp.c,0,0);bx.restore()}
  if(!etW&&RUNL.c.width&&!DYEINK[pen.ink]){const tx=tmp.x;if(tmp.c.width!==bg.c.width||tmp.c.height!==bg.c.height){tmp.c.width=bg.c.width;tmp.c.height=bg.c.height}tx.setTransform(1,0,0,1,0,0);tx.clearRect(0,0,tmp.c.width,tmp.c.height);tx.save();sClip(tx);tx.globalCompositeOperation='copy';tx.drawImage(stk.c,0,0);tx.globalCompositeOperation='destination-in';tx.drawImage(RUNL.c,0,0);tx.globalCompositeOperation='source-in';tx.drawImage(bg.c,0,0);tx.globalCompositeOperation='source-over';tx.restore();bx.save();bx.setTransform(1,0,0,1,0,0);sClip(bx);bx.drawImage(tmp.c,0,0);bx.restore();const rx=RUNL.x;rx.save();rx.setTransform(1,0,0,1,0,0);sClip(rx);rx.globalCompositeOperation='destination-out';rx.drawImage(stk.c,0,0);rx.restore()}
  if(etW)etchWet(s);else{const _sk=stroke.wetOrder194&&stroke.cover187?.length?null:wetSoak();
   bx.save();bx.setTransform(1,0,0,1,0,0);sClip(bx);applyInk(bx,ink,s);stroke.v129Alpha=bx.globalAlpha;rememberNight157(stroke,s,ink);const cover187=_sk?null:prepareWetCover187(bx);if(!cover187)stroke.cover187=null;if(_sk){bx.drawImage(_sk.c,_sk.x,_sk.y);freeC(_sk.c)}else{const lf=lightOverlapFilm(ink,s);if(lf){bx.drawImage(lf.c,lf.x,lf.y);freeC(lf.c)}else bx.drawImage(stk.c,0,0)}finishRollerCross186(bx);dyeLift(bx,ink,s);dyeOverlapDark(bx,ink,s,bm);bx.restore();if(s.id==="sticker")dyeTex(s);try{wetBlend(s,ink)}catch(_){}try{sepFringe(s,ink)}catch(_){}/* (wet blend and fringe read the wet layers, which this letter joins a moment later, so they run now) */if(lookDeferOK(ink))lookDefer([()=>stampGhost(s,ink),()=>texPass(s,ink)]);else{stampGhost(s,ink);try{texPass(s,ink)}catch(_){}}}
  if(ink.future){const fx=need(fjL).x;fx.save();fx.setTransform(1,0,0,1,0,0);sClip(fx);fx.drawImage(stk.c,0,0);fx.restore();fjOn=true;fjCol=futDry(s)[0];const pl=pool.x;pl.save();pl.setTransform(1,0,0,1,0,0);sClip(pl);pl.clearRect(0,0,pool.c.width,pool.c.height);pl.restore()}usedPens.add(pen.brand+' '+pen.name);bm=null;if(ink.etch)makeEtch(s);rimEdge(ink,s);glassShadow(s);if(ink.chrome)makeChrome(s);{const sh=pen.shift;if(shL.c.width||sh){const g=needSh().x;g.save();g.setTransform(1,0,0,1,0,0);sClip(g);g.globalCompositeOperation=sh?'source-over':'destination-out';g.drawImage(stk.c,0,0);g.restore();if(sh)shiftOn=true;if(sh&&pen.dryCol)window.__shNeon=1;shDirty=true}}if(glL.c.width&&!(ink.gloss||pen.gloss||metalPaint())){const g=glL.x;g.save();g.setTransform(1,0,0,1,0,0);sClip(g);g.globalCompositeOperation='destination-out';g.drawImage(stk.c,0,0);g.restore();glDirty=true}if((ink.gloss||pen.gloss||metalPaint())&&s.absorb<.3&&!ink.chrome){const g=needGl().x;g.save();g.setTransform(1,0,0,1,0,0);sClip(g);g.drawImage(stk.c,0,0);g.restore();glossOn=true;glDirty=true}if(ink.gloss&&s.absorb<.3){bx.save();bx.setTransform(1,0,0,1,0,0);sClip(bx);bx.globalCompositeOperation='screen';bx.globalAlpha=.22;bx.drawImage(stk.c,-dpr,-dpr);bx.restore()}
+ if(!demo)silverWetLift213();
  for(const k in WET){const o=WET[k];if(!o.active||k===(pen.wet||pen.ink)||ink.opacity<.9)continue;o.x.save();o.x.setTransform(1,0,0,1,0,0);sClip(o.x);o.x.globalCompositeOperation='destination-out';o.x.drawImage(stk.c,0,0);o.x.restore()}
  const w=wetC(pen.wet||pen.ink);w.x.save();w.x.setTransform(1,0,0,1,0,0);sClip(w.x);w.x.globalAlpha=1-s.absorb*.5;w.x.drawImage(stk.c,0,0);w.x.globalAlpha=1;w.x.globalCompositeOperation='source-in';w.x.fillStyle='#fff';w.x.fillRect(0,0,w.c.width,w.c.height);w.x.restore();
  const _wt=performance.now();w.active=true;w.t0=_wt;w.fo=0;w.until=Math.max(w.until||0,_wt+TAUS[pen.wet||pen.ink]*dryMul()*4500*(s.wet?2.5:1));
@@ -6741,6 +7136,85 @@ function silverGlassFinish190(x,b,s,kind){
  }
  x.restore()
 }
+
+// A transient reflection is not the pigment finish above. Keep its masks in
+// small stroke-local crops so tilts, curing and compositing need no pixel reads.
+const silverWet213=[];
+let silverWetAt213=0;
+function clearSilverWet213(){
+ for(const p of silverWet213){freeC(p.film);freeC(p.pool)}
+ if(silverWet213.length)dirty=true;
+ silverWet213.length=0;silverWetAt213=0
+}
+function silverWetAlpha213(age,life){
+ const u=clamp(1-age/life);return u*u*(3-2*u)
+}
+function silverWetLift213(){
+ if(!silverWet213.length&&(demo||!lightOn||silverGlassPen190(stroke.s,stroke.ink)!==2))return;
+ const [X,Y,w0,h0]=sBox(),w=Math.min(w0,stk.c.width-X),h=Math.min(h0,stk.c.height-Y),D=dpr;
+ if(w<2||h<2)return;
+ // An opaque crossing covers a previous reflection in the same footprint.
+ if(stroke.ink.opacity>.83)for(const p of silverWet213){
+  if(X+w<=p.x||Y+h<=p.y||X>=p.x+p.film.width||Y>=p.y+p.film.height)continue;
+  for(const c of [p.film,p.pool]){const q=c.getContext('2d');q.globalCompositeOperation='destination-out';q.drawImage(stk.c,X,Y,w,h,X-p.x,Y-p.y,w,h);q.globalCompositeOperation='source-over'}
+ }
+ if(demo||!lightOn||playOn&&pen._silverWet213!==1||silverGlassPen190(stroke.s,stroke.ink)!==2)return;
+ const m=document.createElement('canvas');m.width=w;m.height=h;
+ const q=m.getContext('2d');q.drawImage(stk.c,X,Y,w,h,0,0,w,h);
+ // Only the window-facing edge: a shifted inset minus a second inset.
+ // The crop accepts a second, narrower flash only where there's a deep chord
+ // behind the edge (broad painted turns/pools rather than fine, fast lines).
+ const r=R(),a=clamp(.65+r*.11,.8,2.4)*D,b=clamp(.85+r*.125,1.05,2.5)*D;
+ const layer=(pooled)=>{
+  const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');
+  x.drawImage(m,a*.66,a, w,h);
+  x.globalCompositeOperation='destination-out';x.drawImage(m,(a+b)*.66,a+b,w,h);
+  x.globalCompositeOperation='destination-in';x.drawImage(m,0,0);
+  if(pooled){const depth=clamp(r*2.15,5.4,39)*D;x.drawImage(m,-depth*.66,-depth,w,h)}
+  x.globalCompositeOperation='source-in';
+  const g=x.createLinearGradient(-X,-Y,stk.c.width*.78-X,stk.c.height*.34-Y);
+  const scene=[[0,.29],[.16,.85],[.29,.79],[.43,.24],[.56,.86],[.70,.96],[.82,.38],[.94,.76],[1,.53]];
+  for(const [t,k] of scene)g.addColorStop(t,`rgba(228,240,249,${pooled?k*k*k:k})`);
+  x.fillStyle=g;x.fillRect(0,0,w,h);return c
+ };
+ const film=layer(false),pool=layer(true);freeC(m);
+ const mass=clamp((stroke.dwell||0)/.32),pace=clamp(dryMul(),.62,1.75);
+ silverWet213.push({x:X,y:Y,film,pool,age:0,quick:2.1*pace,slow:(5.2+1.6*mass)*pace});
+ while(silverWet213.length>7||silverWet213.length>1&&silverWet213.reduce((n,p)=>n+p.film.width*p.film.height,0)>1_500_000){
+  const p=silverWet213.shift();freeC(p.film);freeC(p.pool)
+ }
+ silverWetAt213=performance.now();dirty=true
+}
+function tickSilverWet213(dt,fd,now){
+ if(!silverWet213.length)return;
+ const d=dt*(fd?14:1);
+ for(let i=silverWet213.length-1;i>=0;i--){
+  const p=silverWet213[i];p.age+=d;
+  if(p.age>=p.slow){freeC(p.film);freeC(p.pool);silverWet213.splice(i,1);dirty=true}
+ }
+ if(lightOn&&now-silverWetAt213>47){silverWetAt213=now;dirty=true}
+}
+function drawSilverWet213(x){
+ if(!lightOn||!silverWet213.length)return;
+ x.save();x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';
+ for(const p of silverWet213){
+  const f=silverWetAlpha213(p.age,p.quick),b=silverWetAlpha213(p.age,p.slow);
+  if(f>.007){x.globalAlpha=f*.76;x.drawImage(p.film,p.x,p.y)}
+  if(b>.007){x.globalAlpha=b*.72;x.drawImage(p.pool,p.x,p.y)}
+ }
+ x.restore()
+}
+function silverGlassBead213(d){
+ return lightOn&&d.silverWet213&&!cur.wet&&(cur.id==='shop'||cur.id==='glass')
+}
+function silverBeadGlint213(x,cx,cy,r,live){
+ // A short soft-cool arc plus one inset pin, not a white ring or an extra drop.
+ x.globalCompositeOperation='source-over';x.globalAlpha=live?.75:.54;
+ x.strokeStyle='#e7f2fa';x.lineWidth=Math.max(.56,Math.min(1.35,r*.23));x.lineCap='round';
+ x.beginPath();x.arc(cx,cy,r*.68,-2.62,-1.48);x.stroke();
+ x.globalAlpha=live?.81:.61;x.fillStyle='#f3f9ff';x.beginPath();
+ x.ellipse(cx-r*.24,cy-r*.38,Math.max(.26,r*.18),Math.max(.3,r*.26),-.57,0,TAU);x.fill()
+}
 const alcoholGlassPalette192=new Map();
 function alcoholGlassActive192(s,ink,col){
  if(!pen||pen._alcoholGlass192===0||pen.multi||!s||s.wet||s.id!=='glass'&&s.id!=='shop'||typeof col!=='string'||!/^#[0-9a-f]{6}$/i.test(col)||METAL[col.toLowerCase()]||METAL[(typeof color==='string'?color:'').toLowerCase()])return false;
@@ -6990,6 +7464,195 @@ function material206Contact(s,x,y){
  const frame=s.id==='reddoor'&&!s.glassZone;
  return material206Patch(d,frame,17,frame?v120Relief(s,x,y):0,x,y);
 }
+// Surface condition, separate from the whole-wall water and buffing modes.
+const dampSurfaces210=new Set(['shop','glass','night','gbox','rbox','unit','reddoor','plastic','alley']);
+const dampSet210=new Set();
+try{const a=JSON.parse(localStorage.getItem('hsDamp210')||'[]');if(Array.isArray(a))for(const id of a)if(dampSurfaces210.has(id))dampSet210.add(id)}catch(_){}
+let dampReplay210=null,dampCache210=null,dampReplayWash211=true,dampReplayLong212=true;
+const dampModern211=()=>dampReplay210===null||dampReplayWash211;
+const dampLong212=()=>dampReplay210===null||dampReplayLong212;
+function dampMode210(){
+ return !!(cur&&!compare&&!bands[0]?.s.wet&&dampSurfaces210.has(cur.id)&&
+  (dampReplay210===null?dampSet210.has(cur.id):dampReplay210))
+}
+function syncDamp210(){
+ const b=$('#damp210');if(!b)return;
+ b.hidden=!dampSurfaces210.has(cur.id)||!!compare;
+ b.disabled=!!bands[0]?.s.wet;
+ const on=dampMode210();
+ b.setAttribute('aria-pressed',String(on));
+ b.textContent='Damp patches: '+(on?'on':'off');
+}
+function toggleDamp210(){
+ if(!dampSurfaces210.has(cur.id)||compare||bands[0]?.s.wet)return;
+ if(playOn||playTail)stopPlayback(false);
+ const on=!dampSet210.has(cur.id);if(on)dampSet210.add(cur.id);else dampSet210.delete(cur.id);
+ try{localStorage.setItem('hsDamp210',JSON.stringify([...dampSet210]))}catch(_){}
+ renderBg();syncDamp210();dirty=true;closeSheets();
+ toast(on?'Damp patches on · try crossing a patch':'Damp patches off');
+}
+// Broad, uneven banks of moisture, with truly dry space between them.
+// Units are viewport-relative so portrait and landscape both leave a
+// dry–damp–dry route across the main patch.
+const dampBeds211={
+ shop:[[.52,.46,.344,.33],[.62,.65,.214,.30],[.38,.29,.17,.15]],
+ glass:[[.52,.43,.342,.32],[.58,.65,.23,.26]],
+ night:[[.48,.46,.336,.319],[.57,.62,.22,.28],[.72,.34,.15,.13]],
+ gbox:[[.46,.46,.336,.34],[.59,.66,.23,.24]],
+ rbox:[[.50,.46,.338,.33],[.62,.61,.23,.28]],
+ unit:[[.56,.44,.347,.345],[.52,.68,.25,.24],[.31,.38,.16,.17]],
+ reddoor:[[.48,.45,.344,.34],[.57,.64,.20,.25]]
+};
+function dampShape210(id,u,v,modern){
+ if(u<0||u>1||v<0||v>1)return 0;
+ const lobes=modern?(dampBeds211[id]||dampBeds211.rbox):id==='night'?[[.49,.47,.21,.115],[.54,.50,.13,.115],[.77,.68,.122,.082]]
+  :[[.55,.47,.203,.13],[.59,.52,.112,.103],[.35,.67,.108,.107]];
+ let a=0;
+ for(const [x,y,w,h] of lobes){
+  const q=(u-x)/w,r=(v-y)/h,d=Math.hypot(q+.28*r,r);
+  const lip=.11*Math.sin(52*u+43*v)+.075*Math.sin(111*v-37*u)+.045*Math.sin(181*u+127*v);
+  a=Math.max(a,sm(clamp((1.04+lip-d)/.63)));
+ }
+ const grain=.84+.11*Math.sin(u*87-v*38)*Math.sin(v*104+u*52)+.05*Math.sin(u*196+v*153);
+ return clamp((a*grain-.045)/.955);
+}
+function dampField210(){
+ if(!dampMode210()||!W||!H)return null;
+ const id=cur.id,im=phFor(id),modern=dampModern211();
+ if(dampCache210?.id===id&&dampCache210.W===W&&dampCache210.H===H&&dampCache210.im===im&&dampCache210.modern===modern)return dampCache210;
+ const cols=Math.ceil(W/3)+1,rows=Math.ceil(H/3)+1;
+ const c=document.createElement('canvas'),shade=document.createElement('canvas'),glint=document.createElement('canvas');
+ for(const k of [c,shade,glint]){k.width=cols;k.height=rows}
+ const m=c.getContext('2d'),sh=shade.getContext('2d'),g=glint.getContext('2d'),
+  A=m.createImageData(cols,rows),B=sh.createImageData(cols,rows),G=g.createImageData(cols,rows),a=new Float32Array(cols*rows),
+  z=id==='shop'?material206Geometry(cur)?.z?.[0]:null;
+ for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){
+  const u=(i+.5)/cols,v=(j+.5)/rows,x=u*W,y=v*H,p=j*cols+i,k=p*4;
+  let b=dampShape210(id,u,v,modern);
+  if(z)b*=sm(clamp(material206Dist(z,x,y,0)/9));
+  if(!b)continue;
+  a[p]=b;A.data[k+3]=Math.round(255*b);
+  B.data[k]=8;B.data[k+1]=15;B.data[k+2]=20;B.data[k+3]=Math.round(255*b*(modern?(id==='night'?.27:.22):(id==='night'?.19:.14)));
+  // A soft broken reflection, not a row of uniformly bright beads.
+  const thread=sm(clamp((Math.sin(u*208+v*13)-.47)*1.8))*(.4+.6*Math.sin(v*39+u*8)**2);
+  G.data[k]=195;G.data[k+1]=220;G.data[k+2]=221;G.data[k+3]=Math.round(255*b*(modern?(id==='night'?.078+.084*thread:id==='shop'||id==='glass'?.13+.15*thread:.053+.108*thread):(id==='night'?.057+.05*thread:.095+.10*thread)));
+ }
+ m.putImageData(A,0,0);sh.putImageData(B,0,0);g.putImageData(G,0,0);
+ return dampCache210={id,im,modern,W,H,c,shade,glint,cols,rows,a};
+}
+function dampAt210(x,y){
+ const p=dampField210();if(!p||x<=0||x>=W||y<=0||y>=H)return 0;
+ const fx=clamp(x/W*p.cols-.5,0,p.cols-1.001),fy=clamp(y/H*p.rows-.5,0,p.rows-1.001),
+  i=Math.floor(fx),j=Math.floor(fy),u=fx-i,v=fy-j,k=j*p.cols+i,a=p.a;
+ return (a[k]*(1-u)+a[k+1]*u)*(1-v)+(a[k+p.cols]*(1-u)+a[k+p.cols+1]*u)*v;
+}
+function drawDamp210(x){
+ const p=dampField210();if(!p)return;
+ x.save();x.imageSmoothingEnabled=true;x.drawImage(p.shade,0,0,W,H);x.globalCompositeOperation='screen';x.drawImage(p.glint,0,0,W,H);x.restore();
+}
+function dampHandling210(ty,ink,props){
+ if(!ink||ink.chrome||ink.solid||ink.etch||ink.future||props?.photoDark)return null;
+ if(ink.dye||DYEINK[ty]||alcoholDye197(ty,props))return {soft:1,thin:.42,veil:.88,slip:.18};
+ if(ty==='water'||props?.base==='water')return {soft:.59,thin:.20,veil:.54,slip:.12};
+ return {soft:.36,thin:.135,veil:.34,slip:.072};
+}
+// Use the completed nib's real footprint (including taper, texture and
+// stylus pressure). Only the ink film responds, not input or ownership.
+function dampFinish210(S,ink){
+ if(!S||demo||tool!=='draw'||!dampMode210())return;
+ const k=dampHandling210(pen.ink,ink,pen.props);if(!k)return;
+ const path=S.pts||[];let hit=false;
+ for(let i=0;i+1<path.length&&!hit;i+=2)hit=dampAt210(path[i],path[i+1])>.009;
+ if(!hit)return;
+ const P=dpr,r=Math.min(14,Math.max(3,R())),pad=14,
+  X=Math.max(0,Math.floor((S.x0-pad)*P)),Y=Math.max(0,Math.floor((S.y0-pad)*P)),
+  w=Math.min(stk.c.width-X,Math.ceil((S.x1+pad)*P)-X),h=Math.min(stk.c.height-Y,Math.ceil((S.y1+pad)*P)-Y);
+ if(w<2||h<2)return;
+ const f=dampField210(),c=document.createElement('canvas');c.width=w;c.height=h;
+ const x=c.getContext('2d'),T=stk.x,G=gDir(),gr=G.flat?0:clamp(G.m/.82),gm=Math.hypot(G.x,G.y)||1,
+  d=(k.soft===1?3.5+r*.46:2+r*.27)*k.soft*gr*P,dx=G.x/gm*d,dy=G.y/gm*d;
+ x.filter='blur('+((.8+r*.19)*k.soft*P).toFixed(2)+'px)';
+ x.globalAlpha=.72;x.drawImage(stk.c,X,Y,w,h,dx*.32,dy*.32,w,h);
+ x.globalAlpha=.52;x.drawImage(stk.c,X,Y,w,h,dx,dy,w,h);
+ x.globalAlpha=.24;x.drawImage(stk.c,X,Y,w,h,dx*1.65,dy*1.65,w,h);x.filter='none';
+ x.globalCompositeOperation='destination-in';x.globalAlpha=1;x.drawImage(f.c,-X,-Y,W*P,H*P);
+ T.save();T.setTransform(1,0,0,1,0,0);T.beginPath();T.rect(X,Y,w,h);T.clip();
+ T.globalCompositeOperation='destination-out';T.globalAlpha=k.thin*(dampModern211()?.52:1);T.drawImage(f.c,0,0,W*P,H*P);
+ T.globalCompositeOperation='destination-over';T.globalAlpha=k.veil;T.drawImage(c,X,Y);
+ T.restore();c.width=c.height=0;
+ if(dampModern211()){
+  const col=curCol();if(!/^#[0-9a-f]{6}$/i.test(col))return;
+  // Use the ordinary progressive curtain engine, with local sources only.
+  // Keep the new visual randomness out of subsequent nib/drying decisions.
+  const old=_rngS;try{wetDyeCurtain(S.s,ink,col,col,{...k,long:dampLong212()})}finally{_rngS=old}
+ }
+}
+function dampRunSlip210(d){
+ if(d.soft||d.et||d.wash||d.led||!dampMode210())return 1;
+ const k=dampHandling210(d.ty,d.ink,d.props);return k?1+k.slip*dampAt210(d.x,d.y):1;
+}
+// A soft nib can momentarily bridge the hard peaks of a rough face during
+// a fast flick. Keep the centreline and feed unchanged: this is only lost
+// transfer into a few very short, irregular patches of the current film.
+function roughNibSurface215(s){
+ return !s.wet&&!s.glassZone&&(s.id==='night'||s.id==='unit'||s.id==='stairs');
+}
+function roughNibDrive215(spd,flow,pressure,sat,squeeze){
+ const clamp01=v=>Math.max(0,Math.min(1,v));
+ if(spd<.82||flow<.29||flow>=1.12||pressure>.85||squeeze&&sat>=.98)return 0;
+ return clamp01((spd-.70)/1.44)*(1-.68*clamp01((pressure-.56)/.29))*
+  (1-.76*clamp01((flow-.77)/.35))*(squeeze?1-.84*clamp01((sat-.78)/.20):1);
+}
+function roughNibSample215(st,s,ink,x,y,spd,f,r,rel){
+ if(!roughNibSurface215(s)||demo||playOn&&pen._roughSkip215!==1||
+    pen.dauber||pen.metal||pen.multi||pen.smooth||pen.brand==='REF'||
+    ink.chrome||ink.solid||ink.etch||ink.future||ink.fluid||
+    (pen.tip!=='round'&&pen.tip!=='bullet'&&pen.tip!=='chisel'))return;
+ const k=roughNibDrive215(spd,f,pressNow,pen.sat??0,pen.squeeze), field=v120Field;
+ let o=st.roughNib215;
+ if(k<.10||r<1.6||!field||field.id!==s.id){
+  if(o){o.x=x;o.y=y;o.travel=0}return;
+ }
+ if(!o){st.roughNib215={x,y,travel:0,gap:0,marks:[]};return}
+ const dx=x-o.x,dy=y-o.y,dd=Math.abs(dx)+Math.abs(dy);
+ // Compare a few fixed, spaced positions rather than altering every dab.
+ if(dd<2.1)return;
+ o.x=x;o.y=y;o.travel+=dd;o.gap=Math.max(0,o.gap-dd);
+ if(o.travel<Math.max(16,r*1.55)||o.gap>0||o.marks.length>=17)return;
+ const d=Math.hypot(dx,dy),ux=dx/d,uy=dy/d,nx=-uy,ny=ux,b=Math.min(9,r*.67);
+ const left=v120Relief(s,x-nx*b,y-ny*b),right=v120Relief(s,x+nx*b,y+ny*b);
+ const peak=Math.max(left,right,rel),wind=Math.abs(left-right)*.18;
+ if(peak+wind<.069/k)return;
+ const side=left>right?-1:1,depth=Math.min(1,(peak+wind)*1.6+k*.32);
+ const half=Math.max(1.6,Math.min(22,r));
+ const length=Math.max(1.6,Math.min(5.1,1.35+depth*2.15+half*.065));
+ o.marks.push([x,y,ux,uy,side,half,length,depth]);
+ o.gap=Math.max(27,r*(2.5+depth*.7))+12*depth;
+}
+function roughNibPolish215(st){
+ const a=st.roughNib215?.marks;
+ if(!a?.length)return;
+ const X=stk.x;
+ X.save();X.setTransform(dpr,0,0,dpr,0,0);
+ X.globalCompositeOperation='destination-out';X.fillStyle='#000';
+ for(const [x,y,ux,uy,side,r,L,k] of a){
+  // The skipped edge breaks into a tapered notch, not a strip across the
+  // whole line. A second tiny broken point follows the same grain.
+  const nx=-uy*side,ny=ux*side;
+  const p=(u,v)=>[x+ux*u+nx*r*v,y+uy*u+ny*r*v];
+  X.globalAlpha=Math.min(.91,.52+.51*k);
+  X.beginPath();
+  X.moveTo(...p(-L*.76,1.30));X.lineTo(...p(-L*.49,.78));
+  X.lineTo(...p(-L*.23,.49));X.lineTo(...p(-L*.08,.54));
+  X.lineTo(...p(L*.24,.16-.29*k));X.lineTo(...p(L*.48,.54));
+  X.lineTo(...p(L*.30,.82));X.lineTo(...p(L*.66,1.33));X.closePath();X.fill();
+  if(k>.39){
+   X.globalAlpha=.34+.22*k;X.beginPath();
+   X.ellipse(...p(-L*.72,.45),Math.max(.5,L*.19),Math.max(.37,r*.09),Math.atan2(uy,ux)+side*.32,0,Math.PI*2);X.fill();
+  }
+ }
+ X.restore()
+}
 /* ---------- finger & cloth ---------- */
 function px(c,x,y){return c.x.getImageData(Math.round(x*dpr),Math.round(y*dpr),1,1).data}
 /* ONE ANSWER TO 'IS THE INK WET HERE?': the stroke's wet mark (set as each stroke ends) and the ink film the pen laid
@@ -7019,7 +7682,7 @@ function smearDir(o,a,b,al,r,fib){const dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,
 /* buff mode: the rag (buffMode/rollCol are still saved with each stroke for replay) */
 var buffMode='rag',rollCol=null,rollG=null;
 var buffQ=null,_bfCost=8;
-function toolMove(a,b){toolAcc+=Math.hypot(b.x-a.x,b.y-a.y);const fing=tool==='smudge';if(toolAcc<(tool==='buff'&&!fing?14:3))return;toolAcc=0;if(tool==='buff')liveRunHit(a,b,buffMode);if(tool==='buff'&&!fing){const _bt=performance.now();buffQ={a,b};dirty=true;return}if(chromes.length)ruinChrome(b);
+function toolMove(a,b){toolAcc+=Math.hypot(b.x-a.x,b.y-a.y);const fing=tool==='smudge';if(toolAcc<(tool==='buff'&&!fing?14:3))return;toolAcc=0;if(tool==='buff')liveRunHit(a,b,buffMode);if(tool==='buff'&&!fing){const _bt=performance.now();buffQ={a,b};dirty=true;return}if(silverWet213.length)clearSilverWet213();if(chromes.length)ruinChrome(b);
   const wet=wetAt(b.x,b.y),s=surfAt(b.x,b.y);
   if(fing){const tyF=inkAt(b.x,b.y),isSkin=tyF==='oil'||tyF==='alcpaint'||tyF==='fluid'||!!(pen&&pen.props&&pen.props.skinOver);if(wet<.05){if(!saidDry++)toast('Dry — nothing moves under your finger');return}
   if(isSkin&&wet<.62&&wet>.16){/* Skinned-over mid-cure phase: outer crust tears & wrinkles under a finger instead of gliding smoothly */
@@ -7039,7 +7702,7 @@ function prepSnap(){if(typeof rlAutoSave==="function")rlAutoSave()}
 function push(){}/* undo removed */
 
 
-function clearWet(){if(wg)wg.fill(0);for(const k in WET){const w=WET[k];w.x.save();w.x.setTransform(1,0,0,1,0,0);w.x.clearRect(0,0,w.c.width,w.c.height);w.x.restore();w.active=false}}
+function clearWet(){clearSilverWet213();if(wg)wg.fill(0);for(const k in WET){const w=WET[k];w.x.save();w.x.setTransform(1,0,0,1,0,0);w.x.clearRect(0,0,w.c.width,w.c.height);w.x.restore();w.active=false}}
 function resetBoard(){fastDry=false;dryDeadline208=0;dryHold=0;nightCoverage157.clear();strokeTints151.clear();exCache.length=0;v129Profiles.clear();v129Tiles.clear();mergeSpot.clear();if(overL.c.width){overL.x.save();overL.x.setTransform(1,0,0,1,0,0);overL.x.clearRect(0,0,overL.c.width,overL.c.height);overL.x.restore()}overOn=false;/* hand every pending layer's canvas back before the lists are dropped, and forget everything the old tag left in the run and colour caches */try{for(const L of bleedL)if(L&&L.c)freeC(L.c);for(const q of chromes)if(q&&q.c)freeC(q.c)}catch(_){}exCache.length=0;if(typeof exRead!=='undefined')exRead=0;try{chanClear()}catch(_){}if(lyG){lyG.fill(0);lyS.fill(0)}if(fpl)fpl.fill(0);/* every ink layer below gets cleared on a new wall (a removed experimental paint layer was once the exception: its
    height-field data and canvas were never reset here, so a drawing made with it on one surface kept showing
    through on top of whatever you drew next, on any surface, looking like a leftover tag from somewhere else. */
@@ -7200,7 +7863,7 @@ function alleyLivePriority(){return !!(down&&stroke&&tool==='draw'&&cur&&((cur.i
 function frameBody(now){if(!down&&now-lastUpT>250)try{warmAlleyCache()}catch(_){}try{smearDry(now)}catch(_){}try{flushPen()}catch(_){}try{stylusPress(now)}catch(_){}{const _gd=Math.min(.1,Math.max(0,(now-(gRetT||now))/1000));gRetT=now;const _tg=(typeof pad!=='undefined'&&pad&&pad.dampT)?2.6:0;if(gRet<_tg&&!down){gRet=Math.min(_tg,gRet+_gd*((fastDry||now<dryHold)?3.5:.22));dirty=true}}rhGen++;const dt=(now-prev)/1000;prev=now;{const _l=fastDry||now<dryHold;if(_l!==dryLit){dryLit=_l;const _b=document.getElementById('dryBtn');if(_b){_b.classList.toggle('on',dryLit);_b.setAttribute('aria-pressed',dryLit?'true':'false')}document.body.classList.toggle('hsDryActive',dryLit);for(const el of document.querySelectorAll('#fsDry,.tools .dup.dry'))el.setAttribute('aria-pressed',dryLit?'true':'false')}}const alleyBusy=cur&&(cur.id==='alley'||cur.id==='night')&&(down||now-lastUpT<320);
  const look128=lookQ.length&&!down&&!alleyBusy&&(cur.id!=='night'||now-lastUpT>48);
  if(look128)lookStep();
- if(liftQ.length&&!down&&!alleyBusy&&!look128&&now-lastUpT>(cur&&cur.id==='sticker'?220:140))runLiftJob();if(stopRuns.length&&down)try{refeedRuns()}catch(_){}if(!down&&drips.length)for(const d of drips)if(d.t0===Infinity){d.t0=performance.now()+(cur.id==='night'?480:1000)+(d.hs?d.hs.dl:0);d.hs=null}/* (safety: a held run is always let go once the pen is up) */if(down){upT=now;fastDry=false}else if(!upT)upT=now;const fd=fastDry?(window.HSPhysicsV9?4:12):1,dryDone=(!down&&!drips.length)?2.6:1,dk=(1+(DRYK-1)*clamp((now-upT-500)/500))*fd,ddt=dt*dk*dryDone;if(!down&&wgOn2)glossFade(dk*DRYALL*dryDone);let anyW=false;for(const k in WET)if(WET[k].active&&k!=='etch'){if((dryDone>1||fastDry)&&WET[k].until>now)WET[k].until-=dt*(fastDry?(window.HSPhysicsV9?3000:9000):1650);anyW=true}if(fastDry&&!down){const adv=dt*10000;for(const L of bleedL)L.t0-=L.slowFD?dt*1500/* a colour change still fades, just quicker */:adv;for(const c of chromes)c.t0-=adv;for(const p of shifts)p.t0-=adv;for(const p of etches)p.t0-=adv;if(etS)etS.e=(etS.e||0)+dt*5;for(const p of spreads)p.t0-=adv;for(const b of blooms)b.t0-=adv}if(!down&&(wgOn2||anyW)&&lightOn&&now-lAt>(LOWGPU?65:42))dirty=true;/* smoothly melt the wet sheen while drying */if(!down&&!drips.length&&now-lastSnapAt>1400&&(etches.length||shifts.length||spreads.length||chromes.length||bleedL.length)){lastSnapAt=now;prepSnap()}if(!down||((++bgTick&1)===0)){if((!fastDry||down)&&!alleyLivePriority())flowStep(down?dt*2:dt);if(!alleyLivePriority()&&!(down&&cur.id==='night')){runSpreads(now);runShifts(now);runEtches(now)}}stepTilt(now);
+ if(liftQ.length&&!down&&!alleyBusy&&!look128&&now-lastUpT>(cur&&cur.id==='sticker'?220:140))runLiftJob();if(stopRuns.length&&down)try{refeedRuns()}catch(_){}if(!down&&drips.length)for(const d of drips)if(d.t0===Infinity){d.t0=performance.now()+(cur.id==='night'?480:1000)+(d.hs?d.hs.dl:0);d.hs=null}/* (safety: a held run is always let go once the pen is up) */if(down){upT=now;fastDry=false}else if(!upT)upT=now;const fd=fastDry?(window.HSPhysicsV9?4:12):1,dryDone=(!down&&!drips.length)?2.6:1,dk=(1+(DRYK-1)*clamp((now-upT-500)/500))*fd,ddt=dt*dk*dryDone;tickSilverWet213(dt,fastDry&&!down,now);if(!down&&wgOn2)glossFade(dk*DRYALL*dryDone);let anyW=false;for(const k in WET)if(WET[k].active&&k!=='etch'){if((dryDone>1||fastDry)&&WET[k].until>now)WET[k].until-=dt*(fastDry?(window.HSPhysicsV9?3000:9000):1650);anyW=true}if(fastDry&&!down){const adv=dt*10000;for(const L of bleedL)L.t0-=L.slowFD?dt*1500/* a colour change still fades, just quicker */:adv;for(const c of chromes)c.t0-=adv;for(const p of shifts)p.t0-=adv;for(const p of etches)p.t0-=adv;if(etS)etS.e=(etS.e||0)+dt*5;for(const p of spreads)p.t0-=adv;for(const b of blooms)b.t0-=adv}if(!down&&(wgOn2||anyW)&&lightOn&&now-lAt>(LOWGPU?65:42))dirty=true;/* smoothly melt the wet sheen while drying */if(!down&&!drips.length&&now-lastSnapAt>1400&&(etches.length||shifts.length||spreads.length||chromes.length||bleedL.length)){lastSnapAt=now;prepSnap()}if(!down||((++bgTick&1)===0)){if((!fastDry||down)&&!alleyLivePriority())flowStep(down?dt*2:dt);if(!alleyLivePriority()&&!(down&&cur.id==='night')){runSpreads(now);runShifts(now);runEtches(now)}}stepTilt(now);
  for(const p of PENS)if(p.shake&&p.mix>.25){const heavy=['alcpaint','oil','water'].includes(p.ink)||!!p.gloss;/* pigment settles out over many minutes, not seconds: a shaken pen stays usable for a good while, and writing keeps it stirred */const rate=heavy?1/1500:1/2600;p.mix=Math.max(.25,p.mix-dt*(down&&p===pen?rate*.05:rate))};mixT+=dt;if(mixT>.25){mixT=0;showMix()}
  /* a chisel dye squeezer (Duzee, Remar) keeps a dense line: letting the squeeze level sink starved it to a pale grey after the first stroke */if(pen&&pen.squeeze&&pen.tip==='chisel'&&(pen.sat??0)<.9)pen.sat=.9;
  /* the rag is applied once per frame, just before the picture is composed (not inside the touch handler), and no more often than it can keep up with: it was a heavy job run mid-touch every 24 ms, which starved the touch input and made the wipe stutter */if(buffQ&&down&&tool==='buff'){const gap=Math.max(16,Math.min(80,_bfCost*1.15));if(now-(toolMove._bt||0)>=gap){const q=buffQ;buffQ=null;toolMove._bt=now;const _t0=performance.now();buffAt(q.a,q.b);_bfCost=_bfCost*.6+(performance.now()-_t0)*.4}}
@@ -7230,10 +7893,10 @@ if(tool==='draw'&&pen.brand!=='REF'&&!pen.squeeze&&!stroke.ink.solid&&!pen.daube
     are still going: the paint stays plain and wet, and once you've stopped (1.2 s after the last letter) and the runs have settled
     they cure in over their usual time. Up to 20 s after the last letter at most, and straight away with the Dry button. Nothing
     waiting is drawn, so the phone isn't drawing them while you write. */
- if(bleedL.length&&bleedL.some(L=>!L.live&&now>L.t0&&now<L.t0+L.dur+80))dirty=true;
+ if(bleedL.length&&bleedL.some(L=>L.dampWash211?now-L.lastT>=80:!L.live&&now>L.t0&&now<L.t0+L.dur+80))dirty=true;
  if(bleedL.length&&!fastDry){const runsOn=drips.some(d=>!d.soft&&!d.wash&&!d.et&&!d.led&&!d.dead),since=now-lastUpT;if(down||since<1200||(runsOn&&since<7000)/* the ring shows soon even while runs are still falling */)for(const L of bleedL)if(!L.live&&!L.slowFD/* a colour change keeps developing while you write: holding it reset it and made it jump */&&L.t0<now+60)L.t0=now+60}
  if(fastDry&&!down&&bleedL.length)for(const L of bleedL)if(!L.live&&!L.slowFD)L.t0-=Math.min(.1,dt)*1000*11/* quick dry is a time-lapse: the drying ring forms at the same 12x speed */;
- for(let i=bleedL.length-1;i>=0;i--){const L=bleedL[i];if(now-L.t0>=L.dur&&!(L.top&&(now-L.t0<9000||bleedL.some(q=>!q.top&&q.t0<=L.t0)))){const g=baked.x;g.save();g.setTransform(1,0,0,1,0,0);g.globalAlpha=L.a;if(L.comp)g.globalCompositeOperation=L.comp;g.drawImage(L.c,L.x,L.y);g.restore();bleedL.splice(i,1);freeC(L.c);if(L.free)L.free()}dirty=true}
+ for(let i=bleedL.length-1;i>=0;i--){const L=bleedL[i];if(now-L.t0>=L.dur&&!(L.top&&(now-L.t0<9000||bleedL.some(q=>!q.top&&q.t0<=L.t0)))){if(L.dampWash211)L.upd(now);const g=baked.x;g.save();g.setTransform(1,0,0,1,0,0);g.globalAlpha=L.a;if(L.comp)g.globalCompositeOperation=L.comp;g.drawImage(L.c,L.x,L.y);g.restore();bleedL.splice(i,1);freeC(L.c);if(L.free)L.free()}dirty=true}
  /* (a top layer waits only for OLDER layers under it: waiting for every layer meant that while you kept tagging they never settled,
     and dozens piled up, each redrawn every frame) — and a hard limit: past 14 layers being drawn, or about 6 screens of them in memory, the oldest settle
     into the wall early, at their finished strength */
@@ -7315,7 +7978,7 @@ const rlTiltLive=()=>metalOn||fjOn||glossOn||shiftOn||(lightOn&&(satOn||wgOn2))|
 let rlStill=0,rlSleeping=false,rlTO=0,rlRaf=0;
 function rlBusy(){try{
  if(down||stroke||dirty||playOn||playTail||playRecMR||fastDry||waterOn||flowOn||wgOn||wgOn2||performance.now()<dryHold||dryLit)return true;
- if(drips.length||falls.length||bleedL.length||chromes.length||shifts.length||etches.length||etS||spreads.length||blooms.length||wetQ.length||mist.length||lookQ.length||liftQ.length||pickQ.length||pigQ.length)return true;
+ if(silverWet213.length||drips.length||falls.length||bleedL.length||chromes.length||shifts.length||etches.length||etS||spreads.length||blooms.length||wetQ.length||mist.length||lookQ.length||liftQ.length||pickQ.length||pigQ.length)return true;
  if(typeof shelfLive==='function'&&shelfLive())return true;for(const k in WET)if(WET[k].active)return true;
  if(rlTiltLive()&&Math.abs(tilt.tx-tilt.x)+Math.abs(tilt.ty-tilt.y)>.005)return true;
  /* unconditional, not gated by how much tilt has changed: a slow, gentle hold is a real motion too, and the
@@ -7751,7 +8414,7 @@ function drawLiveDrips(x){
  let _nMov=0;for(const _d of drips)if(_d.lvis&&!_d.dead&&!_d.soft&&!_d.et&&!_d.wash&&_d.vol>0&&_d.lre)_nMov++;
  x.save();x.setTransform(P,0,0,P,0,0);
  if(_nMov>14||(down&&cur.id==="night"&&_nMov>3)){/* REACHLAB FAST RUN DRAW: with many runs falling, draw each run's body as one filled path grouped by colour (one fill per colour) and drop the per-run shadow/rim/glint. This is what keeps the frame rate up while a tag drips - the fancy per-bead shading returns once only a few runs are left. */
-  const _G=new Map(),_grp=(col,al,mul)=>{const k=col+'|'+(mul?1:0)+'|'+al.toFixed(2);let g=_G.get(k);if(!g){g={col,al,mul,pa:new Path2D()};_G.set(k,g)}return g.pa};
+  const _G=new Map(),_silverGlints=[],_grp=(col,al,mul)=>{const k=col+'|'+(mul?1:0)+'|'+al.toFixed(2);let g=_G.get(k);if(!g){g={col,al,mul,pa:new Path2D()};_G.set(k,g)}return g.pa};
   for(const d of drips){
    if(!d.dead&&(d.t0&&now<d.t0&&d.t0-now<260)&&!d.soft&&!d.wash&&!d.et&&d.tc){if(window.HSPhysicsV10&&!lmOwn(d.x|0,d.y|0,d.sid)&&!smAt(d.x|0,d.y|0))continue;const col=nightBead145(d,d.col);if(typeof col!=='string'||col[0]!=='#')continue;const p=clamp((now-d.tc)/Math.max(1,d.t0-d.tc)),r=Math.max(.8,(d.r||1)*(.45+.75*p)),[gx,gy]=runDir(d),cx=d.x+gx*r*.5*p,cy=d.y+gy*r*.5*p,pa=_grp(col,d.ink?Math.min(1,d.ink.opacity+.04):1,false);pa.moveTo(cx+r,cy);pa.ellipse(cx,cy,r,r*(1+.35*p),Math.atan2(gy,gx)-Math.PI/2,0,TAU);continue}
    if(!d.lvis||d.dead||d.soft||d.et||d.wash||d.vol<=0||!d.lre)continue;
@@ -7762,14 +8425,17 @@ function drawLiveDrips(x){
    const tw=Math.max(.45,Math.min(rb*.92,d.lre)),bx0=d.lx-gx*rb*2.4,by0=d.ly-gy*rb*2.4;
    pa.moveTo(bx0+nx*tw,by0+ny*tw);pa.quadraticCurveTo(d.lx-gx*rb*.9+nx*tw*1.02,d.ly-gy*rb*.9+ny*tw*1.02,bx+nx*rb*.96,by+ny*rb*.96);pa.lineTo(bx-nx*rb*.96,by-ny*rb*.96);pa.quadraticCurveTo(d.lx-gx*rb*.9-nx*tw*1.02,d.ly-gy*rb*.9-ny*tw*1.02,bx0-nx*tw,by0-ny*tw);pa.closePath();
    pa.moveTo(bx+rb,by);pa.ellipse(bx,by,rb,rb*1.2,an-Math.PI/2,0,TAU);
+   if(_silverGlints.length<9&&silverGlassBead213(d))_silverGlints.push([bx,by,rb]);
   }
   for(const g of _G.values()){x.globalCompositeOperation=g.mul?'multiply':'source-over';x.globalAlpha=g.al;x.fillStyle=g.col;x.fill(g.pa)}
+  for(const [bx,by,rb] of _silverGlints)silverBeadGlint213(x,bx,by,rb,true);
   x.globalAlpha=1;x.globalCompositeOperation='source-over';x.restore();return}
  /* a run that hasn't let go yet: the bead swells on the letter's lower edge until it's heavy enough to fall */
  {const now=performance.now();for(const d of drips){if(d.dead||(!d.t0||now>=d.t0||d.t0-now>=260)||d.soft||d.wash||d.et||!d.tc)continue;if(window.HSPhysicsV10&&!lmOwn(d.x|0,d.y|0,d.sid)&&!smAt(d.x|0,d.y|0))continue;const col=nightBead145(d,d.col);if(typeof col!=='string'||col[0]!=='#')continue;
   const p=clamp((now-d.tc)/Math.max(1,d.t0-d.tc)),r=Math.max(.8,(d.r||1)*(.45+.75*p)),[gx,gy]=runDir(d),cx=d.x+gx*r*.5*p,cy=d.y+gy*r*.5*p;
   x.globalCompositeOperation='source-over';x.globalAlpha=d.ink?Math.min(1,d.ink.opacity+.04):1;x.fillStyle=col;x.beginPath();x.ellipse(cx,cy,r,r*(1+.35*p),Math.atan2(gy,gx)-Math.PI/2,0,TAU);x.fill();
-  if(lum(hex(col))<.85){x.globalAlpha=.35*p;x.fillStyle='#ffffff';x.beginPath();x.arc(cx-r*.35,cy-r*.2,Math.max(.35,r*.28),0,TAU);x.fill()}}x.globalAlpha=1}
+  if(silverGlassBead213(d))silverBeadGlint213(x,cx,cy,r,false);
+  else if(lum(hex(col))<.85){x.globalAlpha=.35*p;x.fillStyle='#ffffff';x.beginPath();x.arc(cx-r*.35,cy-r*.2,Math.max(.35,r*.28),0,TAU);x.fill()}}x.globalAlpha=1}
  for(let i=0;i<drips.length;i++){
   const d=drips[i];
   if(!d.lvis||d.dead||d.soft||d.et||d.wash||d.vol<=0||!d.lre)continue;
@@ -7798,7 +8464,8 @@ function drawLiveDrips(x){
    x.beginPath();x.arc(bx,by,rb*.82,an-.4,an+1.15);x.stroke();
   }
   /* 4. Curved-bead Fresnel rim + tilt-driven overhead Blinn-Phong specular matching paintOverheadGlare() */
-  if(lightOn){
+  if(silverGlassBead213(d))silverBeadGlint213(x,bx,by,rb,true);
+  else if(lightOn){
    const nl145=cur.id==='night'&&lampMap145(),gxL=(nl145?nl145.x:W*.50)+W*tx*.82,gyL=(nl145?nl145.y:H*.36)+H*ty*.72,dxL=(bx-gxL)/Math.max(1,W*.275),dyL=(by-gyL)/Math.max(1,H*.198),d2L=dxL*dxL+dyL*dyL;
    const fallL=nl145?1-sm(sodiumRange175(nl145,bx,by)):d2L<2.6?Math.exp(-d2L*1.1):0;
    let lxL=-tx*1.35+.12,lyL=-ty*1.35-.42,lzL=1.0;const lML=Math.hypot(lxL,lyL,lzL)||1;lxL/=lML;lyL/=lML;lzL/=lML;
@@ -8036,7 +8703,7 @@ function compose(){const x=dctx;x.save();x.setTransform(1,0,0,1,0,0);x.globalCom
  }else{
   ghkOk=false;gvRect=null;x.globalAlpha=ghostOpacity202();x.drawImage(ghostV.c,0,0);x.globalAlpha=1;
   if(smearOn)x.drawImage(smearC.c,0,0)
- }}if(waterOn){x.imageSmoothingEnabled=true;x.drawImage(waterCv,0,0,GW*C*dpr,GH_*C*dpr)}for(const m of mist){x.globalAlpha=.7*(1-(performance.now()-m.t0)/420);x.fillStyle='#e6f2ff';x.beginPath();x.arc(m.x*dpr,m.y*dpr,m.s*dpr,0,TAU);x.fill()}x.globalAlpha=1;{const _nc=performance.now();for(const L of bleedL){if(!L.live&&L.t0>_nc)continue;let _a;if(L.live){L.upd(_nc);_a=L.a}else _a=L.a*sm(clamp((_nc-L.t0)/L.dur));/* a layer that hasn't started to show (it waits while you write) costs a full draw for nothing: skip it, and its run cut-out, until it shows */if(!(_a>.03))continue;/* under 3% it can't be seen, but still cost a full draw */runCut(L);x.globalAlpha=_a;if(L.comp)x.globalCompositeOperation=L.comp;x.drawImage(L.c,L.x,L.y);if(L.comp)x.globalCompositeOperation='source-over'}}x.globalAlpha=1;for(const p of chromes){x.globalAlpha=sm(clamp((performance.now()-p.t0)/p.dur));x.drawImage(p.c,p.x,p.y)}x.globalAlpha=1;if(ewOn&&EWET.c.width){x.globalAlpha=ewA;x.drawImage(EWET.c,0,0);x.globalAlpha=1}if((etchOn&&etchL.c.width)||etS){if(etvDirty||ETV.width!==baked.c.width)renderETV(etS?etvP:0);x.globalAlpha=etK;x.drawImage(ETV,0,0);x.globalAlpha=1;if(etS)x.drawImage(ETW,0,0)}drawFJ(x);drawShift(x);drawFalls(x);drawLiveDrips(x);x.setTransform(1,0,0,1,0,0);drawShine(x);drawGloss(x);drawLight(x);drawTileWallFX(x);
+ }}if(waterOn){x.imageSmoothingEnabled=true;x.drawImage(waterCv,0,0,GW*C*dpr,GH_*C*dpr)}for(const m of mist){x.globalAlpha=.7*(1-(performance.now()-m.t0)/420);x.fillStyle='#e6f2ff';x.beginPath();x.arc(m.x*dpr,m.y*dpr,m.s*dpr,0,TAU);x.fill()}x.globalAlpha=1;{const _nc=performance.now();for(const L of bleedL){if(!L.live&&L.t0>_nc)continue;let _a;if(L.live){L.upd(_nc);_a=L.a}else _a=L.a*sm(clamp((_nc-L.t0)/L.dur));/* a layer that hasn't started to show (it waits while you write) costs a full draw for nothing: skip it, and its run cut-out, until it shows */if(!(_a>.03))continue;/* under 3% it can't be seen, but still cost a full draw */runCut(L);x.globalAlpha=_a;if(L.comp)x.globalCompositeOperation=L.comp;x.drawImage(L.c,L.x,L.y);if(L.comp)x.globalCompositeOperation='source-over'}}x.globalAlpha=1;for(const p of chromes){x.globalAlpha=sm(clamp((performance.now()-p.t0)/p.dur));x.drawImage(p.c,p.x,p.y)}x.globalAlpha=1;if(ewOn&&EWET.c.width){x.globalAlpha=ewA;x.drawImage(EWET.c,0,0);x.globalAlpha=1}if((etchOn&&etchL.c.width)||etS){if(etvDirty||ETV.width!==baked.c.width)renderETV(etS?etvP:0);x.globalAlpha=etK;x.drawImage(ETV,0,0);x.globalAlpha=1;if(etS)x.drawImage(ETW,0,0)}drawFJ(x);drawShift(x);drawSilverWet213(x);drawFalls(x);drawLiveDrips(x);x.setTransform(1,0,0,1,0,0);drawShine(x);drawGloss(x);drawLight(x);drawTileWallFX(x);
  if(stroke){x.save();applyInk(x,stroke.ink,stroke.s);x.drawImage(stk.c,0,0);dyeLift(x,stroke.ink,stroke.s);x.globalCompositeOperation=alcoholGlassActive192(stroke.s,stroke.ink,curCol())?'multiply':stroke.ink.comp;
   if(down&&stroke.cp&&livePt){const a=stroke.cp,b=(!alleyLivePriority()&&predPt)?point134(predPt):livePt===last?last:point134(livePt),d=Math.hypot(b.x-a.x,b.y-a.y);if(d>.5&&d<120){x.setTransform(dpr,0,0,dpr,0,0);x.fillStyle=inkPat(stroke.s,curCol(),0);tipCtx=x;const n=Math.ceil(d/Math.max(.8,R()*.5)),preview152=ipad152&&lastPT==='pen'&&!pen.metal&&!pen.multi&&!INK[pen.ink].solid&&pen.tip!=='needle'&&pen.tip!=='roller'?{}:null;for(let i=1;i<=n;i++){const t=i/n;tipPath(0,a.x+(b.x-a.x)*t,a.y+(b.y-a.y)*t,preview152);x.fill()}tipCtx=null;x.setTransform(1,0,0,1,0,0)}}
   x.restore()}
@@ -8364,7 +9031,7 @@ function finishFastDry209(now){
  if(LIP?.ev)LIP.ev.fill(1);
  gRet=pad?.dampT?2.6:gRet;smWet=0;smB=null;
  fastDry=false;dryDeadline208=0;dryHold=0;dryLit=false;
- if(wetSet.delete(cur.id)){bands[0].s=V(cur);renderSurfs();renderReact();save()}
+ if(wetSet.delete(cur.id)){bands[0].s=V(cur);if(dampSurfaces210.has(cur.id))renderBg();renderSurfs();renderReact();save()}
  lForce=slForce=g3Dirty=dirty=true;prepSnap();toast('Ink set — fully dry');
 }
 function dryNow(){
@@ -8762,7 +9429,7 @@ function swatch(s){const im=PHI[s.id],cache=thumbs140.get(s);if(cache&&cache.im=
  ensure(s);const c=document.createElement('canvas');c.width=c.height=68;const x=c.getContext('2d');x.drawImage(s.tile,0,0,TS*.3,TS*.3,0,0,68,68);if(im)drawPhoto(x,im,0,0,68,68,s.id);else if(s.scene)s.scene(x,0,0,68,68);thumbs140.set(s,{im,tile:s.tile,c});return c}
 function renderSurfs(){const box=$('#surfs');box.innerHTML='';for(const s of SURF_UI){const b=document.createElement('button');b.className='sc';b.dataset.id=s.id;
  b.setAttribute('aria-pressed',s===cur);if(surfLocked(s)){b.classList.add('locked');b.insertAdjacentHTML('beforeend','<em class="lockb" aria-label="Locked">🔒</em>')}b.append(swatch(s),s.name);box.append(b)}
- const wt=wetSet.has(cur.id),wb=$('#wetBtn');$('#wetTxt').textContent=wt?'Wet':'Dry';wb.setAttribute('aria-pressed',wt);{const wo=$('#wetOpt');if(wo){wo.textContent='Wet surface: '+(wt?'on':'off');wo.setAttribute('aria-pressed',wt)}}
+ syncDamp210();const wt=wetSet.has(cur.id),wb=$('#wetBtn');$('#wetTxt').textContent=wt?'Wet':'Dry';wb.setAttribute('aria-pressed',wt);{const wo=$('#wetOpt');if(wo){wo.textContent='Wet surface: '+(wt?'on':'off');wo.setAttribute('aria-pressed',wt)}}
  $('#sName').innerHTML=`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg><span class="snm">Surface</span>`;$('#sName').title=`Surface: ${cur.name}`;$('#sName').setAttribute('aria-label',`Choose surface (now ${cur.name})`);const sh=$('#surfHint');if(sh)sh.textContent=`Now on ${cur.name}. Each surface keeps its own work while you switch.`}
 function renderCap(){const b=$('#capBtn');if(!b)return;b.setAttribute('aria-pressed',pen.capped);b.title=pen.capped?'Capped':'Cap off — the tip dries if left'}
 function renderTop(){statusVis();renderCap();$('#penMini').innerHTML=penSVG(pen);$('#penName').textContent=`${pen.brand?pen.brand+' ':''}${penNm(pen)}`;renderPenTip()}
@@ -8784,7 +9451,7 @@ function snap(){const c=document.createElement('canvas'),i=document.createElemen
 const bkey=()=>cur.id;
 window.__rlSel=(id,sid)=>{if(id){pen=PENS.find(p=>p.id===id);color=pen.colors[0];pen.life=1;pen.mix=1;pen.flow=1;pen.capped=false;pen.tipDry=0;renderTop()}if(sid){const wall=SURF.find(q=>q.id===sid);if(wall)goSurface(wall)}};
 function goSurface(a,b,c){if(glare147){freeC(glare147);glare147=null}if(playOn)stopPlayback(false);ageDrop();const r=goSurfaceInner(a,b,c);prepSnap();return r}
-function goSurfaceInner(s){if(s===cur)return;if(!/^localphoto/.test(s.id))v125LastStock=s.id;for(const L of bleedL){const g=baked.x;g.save();g.setTransform(1,0,0,1,0,0);g.globalAlpha=L.a*(L.slow?sm(clamp((performance.now()-L.t0)/L.dur)):1);if(L.comp)g.globalCompositeOperation=L.comp;g.drawImage(L.c,L.x,L.y);g.restore();freeC(L.c);if(L.free)L.free()}bleedL.length=0;wetQ.length=0;chromes.forEach(finChrome);chromes.length=0;const k0=bkey();freeBoard(boards[k0]);boards[k0]=(inkG.some(v=>v)||metalOn||etchOn||fjOn||satOn||overOn)?snap():null;if(!boards[k0])delete boards[k0];for(const id in boards)if(id!==k0)packBoard(boards[id]);recent.unshift(k0);for(const id of recent.splice(6))if(!recent.includes(id)){if(window.HSPhysicsV26)freeBoard(boards[id]);delete boards[id];}
+function goSurfaceInner(s){if(s===cur)return;if(!/^localphoto/.test(s.id))v125LastStock=s.id;for(const L of bleedL){if(L.dampWash211)L.upd(L.t0+L.dur+1);const g=baked.x;g.save();g.setTransform(1,0,0,1,0,0);g.globalAlpha=L.a*(L.slow?sm(clamp((performance.now()-L.t0)/L.dur)):1);if(L.comp)g.globalCompositeOperation=L.comp;g.drawImage(L.c,L.x,L.y);g.restore();freeC(L.c);if(L.free)L.free()}bleedL.length=0;wetQ.length=0;chromes.forEach(finChrome);chromes.length=0;const k0=bkey();freeBoard(boards[k0]);boards[k0]=(inkG.some(v=>v)||metalOn||etchOn||fjOn||satOn||overOn)?snap():null;if(!boards[k0])delete boards[k0];for(const id in boards)if(id!==k0)packBoard(boards[id]);recent.unshift(k0);for(const id of recent.splice(6))if(!recent.includes(id)){if(window.HSPhysicsV26)freeBoard(boards[id]);delete boards[id];}
 cur=s;resetBoard();const b=boards[bkey()];if(b){const s0=s,still=()=>cur===s0&&boards[bkey()]===b;for(const [o,i] of [[baked,0],[idm,1]])boardLayer(b,i,c=>{if(!c)return;o.x.save();o.x.setTransform(1,0,0,1,0,0);o.x.drawImage(c,0,0);o.x.restore()},still);if(b[2]&&b[2].length===inkG.length){inkG.set(b[2]);colG=b[3]}if(b[7]&&b[7].length===LM.length){LM.set(b[7]);v126GapMask.fill(0);if(b[7].v126GapMask)v126GapMask.set(b[7].v126GapMask)}boardLayer(b,8,c=>{if(!c)return;const x=satC().getContext('2d');x.save();x.setTransform(1,0,0,1,0,0);x.drawImage(c,0,0);x.restore();satOn=true},still);boardLayer(b,4,c=>putMetal(c),still);boardLayer(b,6,c=>putFJ(c),still);boardLayer(b,5,c=>putEtch(c),still);boardLayer(b,'overPaint180',c=>putOverPaint180(c),still)}
  renderSurfs();renderReact();save();compose();dirty=false}
 const sheets=['penSheet','surfSheet','moreSheet','infoSheet','colorSheet','mixSheet','paySheet','inkSheet'];
@@ -8996,15 +9663,33 @@ function ageDrop(){v121AgeMap=null;const pending=!!ageT;clearTimeout(ageT);ageT=
 let _ar=1,AGS=12345;const AR=()=>(_ar=(Math.imul(_ar,1103515245)+12345)>>>0)/4294967296,ARs=(l,i)=>{_ar=(Math.imul(l+1,2654435761)^Math.imul(i+7,40503)^AGS)>>>0;AR();AR()};
 function ageHash(x,y){let h=Math.imul(x|0,374761393)^Math.imul(y|0,668265263);h=Math.imul(h^(h>>>13),1274126177);return((h^(h>>>16))>>>0)/4294967296}
 /* V121: patchy substrate-conditioned wear, no whole-tag cellular crack pattern. */
-const V121ADH={glass:.92,shop:.87,tmap:.82,tube:.42,plastic:.65,wplastic:.68,door:.38,gbox:.42,rbox:.36,unit:.46,alley:.5,reddoor:.44,tile:.75,stairs:.35,sticker:.22};
-function v121Adhesion(s){return V121ADH[s&&s.id]??.35}
 function v121Smooth(t){t=clamp(t);return t*t*(3-2*t)}
 function v121Noise(x,y,k){const ix=Math.floor(x),iy=Math.floor(y),u=v121Smooth(x-ix),v=v121Smooth(y-iy),a=ageHash(ix+k,iy-k),b=ageHash(ix+1+k,iy-k),c=ageHash(ix+k,iy+1-k),d=ageHash(ix+1+k,iy+1-k);return(a+(b-a)*u)*(1-v)+(c+(d-c)*u)*v}
-function v121Damage(detail,patch,edge,wear,a,adh,flk,metallic){
- const late=v121Smooth((a-.25)/.75),risk=clamp(.42*detail+.40*patch+.18*wear),k=late*adh*flk*(metallic?.78:1);
- const peel=v121Smooth((risk-(.77-.12*k-.13*edge))/.11)*late;
- const thin=a*(.09+.16*patch+.17*edge+.12*wear)*(.45+.55*adh);
- return clamp(thin+peel*(.78+.22*edge),0,.98)
+// Paint and the wall weather together, but broad opaque pools and recesses
+// shield the film. On glass, soluble colour washes out without making chips.
+function v216FilmShield(fill,core,rel){
+ return clamp(fill*(.24+.50*core)+Math.max(0,-rel)*.52,0,.91)
+}
+function v216PaintLoss(a,patch,detail,edge,rel,shield,flake,pane){
+ const late=v121Smooth((a-.34)/.66),crest=Math.max(0,rel);
+ const risk=.47*patch+.32*detail+.24*edge+.41*crest-.24*shield;
+ const peel=v121Smooth((risk-(pane?.82:.61))/.20)*late*(pane?.36:flake);
+ const thin=a*(.035+.15*edge+.09*crest+.07*patch)*(1-.68*shield);
+ return clamp(thin+peel*.68,0,.84)
+}
+function v216DyeWash(a,water,rain,patch,edge,shield,pane){
+ const channels=v121Smooth((rain-.32)/.43);
+ return clamp(a*water*(pane?.67:.30)*(.20+.65*channels+.15*patch)*(.62+.52*edge)*(1-.68*shield),0,.64)
+}
+function v216Pane(s){
+ // Re-use the exact camera-wall glass contact geometry, excluding sills and
+ // frames. Fall back only if a real glass surface has no geometry.
+ if(s.id==='glass'){
+  const band=bands[0],im=phFor('glass');if(!band||!im)return [[0,0,W,H]];
+  const q=photoRect('glass',im,band.w,band.h);
+  return [[band.x+q.x,band.y+q.y,band.x+q.x+q.w,band.y+q.y+q.h*778/1024]]
+ }
+ return material206Geometry(s)?.z||[]
 }
 let v121AgeMap=null;
 function v121AgeField(w,h,P){const key=[w,h,P,AGS].join('|');if(v121AgeMap&&v121AgeMap.key===key)return v121AgeMap;
@@ -9016,57 +9701,84 @@ function v121AgeField(w,h,P){const key=[w,h,P,AGS].join('|');if(v121AgeMap&&v121
 function v121MetalType(col,ty){if(typeof col==='string'){const kind=METAL[col.toLowerCase()];if(kind)return kind}return INK[ty]&&INK[ty].chrome?'chrome':null}
 let etchAgeA=0,v120AgeLast=-1;
 function v120AgeLabel(v){const days=v>0?Math.max(1,Math.round(365*Math.pow(v/100,1.55))):0;return !days?'fresh':days===1?'1 day':days<14?days+' days':days<56?Math.round(days/7)+' weeks':days<330?Math.round(days/30)+' months':'1 year'}
-function ageApply(v){v=clamp(v,0,100);const a=Math.pow(v/100,.93);v120AgeLast=v;if(etchAgeA!==a){etchAgeA=a;etvDirty=true}$('#ageV').textContent=v120AgeLabel(v);if(a>0&&(ghostRet.t||bleedL.some(L=>L.slow))){if(ageSnap){snapPool.push(ageSnap);ageSnap=null}ghostFire(true)}
- if(!ageSnap){if(a===0)return;flushBleed(true,true);ageSnap=poolC(baked.c);AGS=(AR()*4294967295)>>>0}
+function ageApply(v){v=clamp(v,0,100);const a=Math.pow(v/100,.93);v120AgeLast=v;if(etchAgeA!==a){etchAgeA=a;etvDirty=true}$('#ageV').textContent=v120AgeLabel(v);
+ // Settle pending wet edges before the one source snapshot. Later slider
+ // moves always re-render from this snapshot, never an already-aged frame.
+ if(!ageSnap){if(a===0)return;if(ghostRet.t||bleedL.some(L=>L.slow))ghostFire(true);flushBleed(true,true);ageSnap=poolC(baked.c);AGS=(AR()*4294967295)>>>0}
  paintAge159(baked.x,ageSnap,a,null,inkG,colG);if(typeof DTX!=='undefined'){DTX.prev=null;DTX.dirty=false;DTX.box=null}dirty=true}
 function paintAge159(b,base159,a,mask159,inkG,colG){
  const w=base159.width,h=base159.height,P=dpr;b.save();b.setTransform(1,0,0,1,0,0);b.globalCompositeOperation='copy';b.globalAlpha=1;b.drawImage(base159,0,0);b.globalCompositeOperation='source-over';
  if(a<=0){b.restore();;return}
- const sid=cur?cur.id:'',ap=v120Material(cur),UV=ap[1],RAIN=ap[2],DIRT=ap[3],FLAKE=ap[4];let D,M,G;try{D=b.getImageData(0,0,w,h);M=mask159||idm.x.getImageData(0,0,w,h).data;G=bgPix(0,0,w,h)}catch(err){b.restore();if(mask159)throw err;return}
- let RZd=null;try{if(RZ&&RZ.width===w&&RZ.height===h)RZd=RZ.getContext('2d').getImageData(0,0,w,h).data}catch(_){}const d=D.data,edges=[],tops=[],IK=Object.keys(INK),CHALK=IK.map(k=>/^(alcpaint|water|oil|chrome|fluid|solid)$/.test(k)||(INK[k]&&(INK[k].solid||INK[k].chrome))?1:0),ADH=v121Adhesion(cur),AF=v121AgeField(w,h,P),E=Math.max(1,Math.round(P*1.4)),E2=Math.max(E+1,Math.round(P*3.2));
+ const sid=cur?cur.id:'',ap=v120Material(cur),UV=ap[1],RAIN=ap[2],DIRT=ap[3],FLAKE=ap[4],panes=cur?v216Pane(cur):[],weathered=/^(night|reddoor|gbox|rbox|unit|alley)$/.test(sid);let D,M,G;try{D=b.getImageData(0,0,w,h);M=mask159||idm.x.getImageData(0,0,w,h).data;G=bgPix(0,0,w,h)}catch(err){b.restore();if(mask159)throw err;return}
+ let RZd=null;try{if(RZ&&RZ.width===w&&RZ.height===h)RZd=RZ.getContext('2d').getImageData(0,0,w,h).data}catch(_){}const d=D.data,edges=[],tops=[],IK=Object.keys(INK),CHALK=IK.map(k=>/^(alcpaint|water|oil|chrome|fluid|solid)$/.test(k)||(INK[k]&&(INK[k].solid||INK[k].chrome))?1:0),AF=v121AgeField(w,h,P),E=Math.max(1,Math.round(P*1.4)),E2=Math.max(E+1,Math.round(P*4.6));
  let AM=null,amc=null;try{if(metalOn&&metal.c.width){amc=document.createElement('canvas');amc.width=AF.aw;amc.height=AF.ah;const z=amc.getContext('2d',{willReadFrequently:true});z.drawImage(metal.c,0,0,AF.aw,AF.ah);AM=z.getImageData(0,0,AF.aw,AF.ah).data}}catch(_){}finally{if(amc)freeC(amc)}
  const Aat=(x,y)=>x<0||y<0||x>=w||y>=h?255:M[(y*w+x)*4+3];
  const CMT=new Array(inkG.length);for(let i=0;i<CMT.length;i++)CMT[i]=v121MetalType(colG[i],IK[(inkG[i]||0)-1]);
  /* 1+2: fade and chalk, pixel by pixel inside the ink */
- for(let y=0;y<h;y++){const row=y*w;for(let x=0;x<w;x++){const q=(row+x)*4;let ia=M[q+3];if(ia<8){/* the anti-aliased fringe of a stroke isn't in the ink map: catch it by its difference from the bare wall */const df=Math.abs(d[q]-G[q])+Math.abs(d[q+1]-G[q+1])+Math.abs(d[q+2]-G[q+2]);if(df<24)continue;ia=-Math.min(140,df)}/* negative = fringe/haze: fades, but no pinholes */
+ for(let y=0;y<h;y++){const row=y*w;for(let x=0;x<w;x++){const q=(row+x)*4;let ia=M[q+3];if(ia<8){/* preserve the antialiased edge; do not mistake a transparent blank pixel for paint */const df=Math.abs(d[q]-G[q])+Math.abs(d[q+1]-G[q+1])+Math.abs(d[q+2]-G[q+2]);if(!d[q+3]||df<24)continue;ia=-Math.min(140,df)}/* negative = fringe/haze: fades, but no pinholes */
    const fr=ia<0;if(fr)ia=-ia;let r=d[q],g=d[q+1],bl=d[q+2];const mx=Math.max(r,g,bl),mn=Math.min(r,g,bl),l=(mx+mn)/510,sat=mx?(mx-mn)/mx:0;
    let hue=0;if(mx!==mn){hue=mx===r?((g-bl)/(mx-mn))%6:mx===g?(bl-r)/(mx-mn)+2:(r-g)/(mx-mn)+4;hue=(hue*60+360)%360}
    /* how fast this colour bleaches */const rate=sat<.12?(l<.25?.32:.2):(hue<20||hue>290)?1:hue<65?.62:hue<170?.45:.36;
-   const ci=inkCell(x/P,y/P),ii=(inkG[ci]||0)-1,ty0=IK[ii],ai=Math.min(AF.ah-1,Math.floor(y*AF.sc))*AF.aw+Math.min(AF.aw-1,Math.floor(x*AF.sc)),patch=AF.a[ai],detail=AF.b[ai],rain=AF.c[ai],mt=CMT[ci]||(!DYEINK[ty0]&&AM&&AM[ai*4+3]>40&&sat<.3&&l>.35?'silver':null),kInk=DYEINK[ty0]?1.55:/^(alcpaint|oil|solid|fluid)$/.test(ty0||'')?.5:1,/* the top of a wall gets more sun than the bottom, and fading is never even */exposure=v123AgeExposure(patch,rain,1-y/h,UV,RAIN),sun=exposure.sun;
-   const f=Math.min(.94,a*rate*(.55+.45*sat)*kInk*sun),Y=.3*r+.59*g+.11*bl;
-   r+=(Y-r)*f*.62;g+=(Y-g)*f*.62;bl+=(Y-bl)*f*.62;/* bleached pigment goes paler and chalky… */const wh=f*.33;r+=(236-r)*wh;g+=(232-g)*wh;bl+=(224-bl)*wh;/* …and thin colour lets the wall through */const k=f*(.18+.13*RAIN)*(1-(ia/255)*.3);r+=(G[q]-r)*k;g+=(G[q+1]-g)*k;bl+=(G[q+2]-bl)*k;
-   const tyk=ty0;if((tyk==='stain'||tyk==='bleed')&&l<.45){/* staining blacks are built on a violet dye that outlasts the others in sunlight: they drift purple, deepest where the ink was heaviest */const v=a*(1-l)*(.9+.3*(ia/255))*(.35+.65*UV);r+=(92-r)*v*.55;g+=(52-g)*v*.4;bl+=(150-bl)*v*.62}else if(sat<.12&&l<.25){r+=a*14;g+=a*10;bl+=a*4}/* other old blacks go brown-grey */
-   /* V121 — metallic film dulls before it erodes. Keep silver recognisably silver, never a flat white mosaic. */
-    if(mt&&!DYEINK[ty0]){const ox=a*(.28+.44*patch+.19*rain)*(.55+.45*RAIN),base=mt==='gold'?[156,132,83]:[166,170,173],tone=mt==='gold'?1:1-.10*rain;
-      const gl=.7*ox,vein=(detail-.5)*27*a;r+=(base[0]*tone-r)*gl+vein;g+=(base[1]*tone-g)*gl+vein;bl+=(base[2]*tone-bl)*gl+vein}
-    if(!fr&&(CHALK[ii]||mt)&&!DYEINK[ty0]){const edge=clamp(Math.max(1-ia/255,1-Math.min(Aat(x-E,y),Aat(x+E,y),Aat(x,y-E),Aat(x,y+E))/255,.45*(1-Math.min(Aat(x-E2,y),Aat(x+E2,y),Aat(x,y-E2),Aat(x,y+E2))/255))),
-      rel=Math.abs(v120Relief(cur,x/P,y/P)),wear=clamp(rel*.65+.35*detail),pin=ageHash(Math.floor(x/P*1.7)+19,Math.floor(y/P*1.7)+47),
-      loss=v121Damage(detail,patch,edge,wear,a,ADH,FLAKE,!!mt),pit=a*a*ADH*(.007+.035*edge+.045*wear)*(.35+patch);
-      const k2=pin<pit?Math.max(loss,.55+.3*wear):loss;r+=(G[q]-r)*k2;g+=(G[q+1]-g)*k2;bl+=(G[q+2]-bl)*k2;
-      const chalk=a*(1-k2)*patch*(mt?.022:.045);r+=(216-r)*chalk;g+=(212-g)*chalk;bl+=(203-bl)*chalk;
-    }else if(DYEINK[ty0]){const wash=a*exposure.wash*(.85+.22*(1-clamp(cur.absorb||0)));r+=(G[q]-r)*wash;g+=(G[q+1]-g)*wash;bl+=(G[q+2]-bl)*wash}
+   const X=x/P,YP=y/P,ci=inkCell(X,YP),ii=(inkG[ci]||0)-1,ty0=IK[ii],
+    ai=Math.min(AF.ah-1,Math.floor(y*AF.sc))*AF.aw+Math.min(AF.aw-1,Math.floor(x*AF.sc)),
+    patch=AF.a[ai],detail=AF.b[ai],rain=AF.c[ai],dye=!!DYEINK[ty0],pane=panes.length>0&&panes.some(z=>X>=z[0]&&X<=z[2]&&YP>=z[1]&&YP<=z[3]),
+    mt=CMT[ci]||(!dye&&AM&&AM[ai*4+3]>40&&sat<.3&&l>.35?'silver':null),
+    kInk=dye?1.32:/^(alcpaint|oil|solid|fluid)$/.test(ty0||'')?.65:1,
+    exposure=v123AgeExposure(patch,rain,1-y/h,UV,RAIN),rel=pane?0:v120Relief(cur,X,YP),
+    core=(Aat(x-E2,y)+Aat(x+E2,y)+Aat(x,y-E2)+Aat(x,y+E2))/1020,
+    rim=Math.min(Aat(x-E,y),Aat(x+E,y),Aat(x,y-E),Aat(x,y+E))/255,
+    edge=clamp(Math.max(1-ia/255,1-rim)),shield=v216FilmShield(ia/255,core,rel);
+   const f=Math.min(.76,a*rate*(.55+.45*sat)*kInk*exposure.sun*(1-.66*shield)),Y=.3*r+.59*g+.11*bl;
+   r+=(Y-r)*f*.66;g+=(Y-g)*f*.66;bl+=(Y-bl)*f*.66;
+   // Ageing reads as diminished film, not white paint added to a whole stroke.
+   const wh=f*(dye?.019:mt?.055:.10);
+   r+=(219-r)*wh;g+=(215-g)*wh;bl+=(207-bl)*wh;
+   if((ty0==='stain'||ty0==='bleed')&&l<.45){const v=a*(1-l)*(1-.66*shield)*(.30+.50*UV);r+=(80-r)*v*.35;g+=(54-g)*v*.28;bl+=(116-bl)*v*.36}
+   else if(sat<.12&&l<.25){const k=a*(1-shield);r+=k*7;g+=k*5;bl+=k*2}
+   if(mt&&!dye){
+     const ox=a*(.24+.30*patch+.14*rain)*(.52+.38*RAIN)*(1-.56*shield),base=mt==='gold'?[156,132,83]:[157,163,167],vein=(detail-.5)*8*a;
+     r+=(base[0]-r)*ox+vein;g+=(base[1]-g)*ox+vein;bl+=(base[2]-bl)*ox+vein
+   }
+   let loss=.11*f*(.7+.3*edge);
+   if(dye)loss=v216DyeWash(a,pane?Math.max(.57,RAIN):RAIN,rain,patch,edge,shield,pane);
+   else if(!fr&&(CHALK[ii]||mt)){
+    loss=v216PaintLoss(a,patch,detail,edge,rel,shield,FLAKE*(weathered?1:.69)*(mt?.73:1),pane);
+    // A few paired pits on exposed high spots, not a dot texture across the fill.
+    const pin=ageHash(Math.floor(X*.87)+19,Math.floor(YP*.88)+47),crest=Math.max(0,rel);
+    if(!pane&&pin<a*a*(.010+.043*edge+.051*crest)*(1-shield)*(.25+.75*patch))
+     loss=Math.max(loss,.46+.27*edge+.17*crest);
+   }
+   if(d[q+3]<255){d[q+3]*=1-loss}
+   else{r+=(G[q]-r)*loss;g+=(G[q+1]-g)*loss;bl+=(G[q+2]-bl)*loss}
     /* PINE ROSIN VARNISH: warm ageing, with subtle localized micro-crazing. */
     if(RZd&&RZd[q+3]>60&&a>.15){const ka=clamp((a-.15)/.85),cz=1-.13*ka*v121Smooth((detail-.74)*12)*v121Smooth((patch-.55)*4);r*=cz*(1-.035*ka);g*=cz*(1-.065*ka);bl*=cz*(1-.18*ka);}
     d[q]=r;d[q+1]=g;d[q+2]=bl;
    if(x%Math.max(2,Math.round(2*P))===0&&y+2<h&&M[q+3+w*4*2]<8&&ia>150)edges.push(x,y);if(x%Math.max(3,Math.round(3*P))===0&&y>2&&M[q+3-w*4*2]<8&&ia>150)tops.push(x,y)}}
  b.putImageData(D,0,0);
  /* 3: leaching tears from the bottom edges of the letters */
- b.lineCap='round';for(let i=0;i<edges.length;i+=2){ARs(1,i);const x=edges[i],y=edges[i+1],ci=inkCell(x/P,y/P),ty=IK[(inkG[ci]||0)-1],dye=!!DYEINK[ty],met=!!CMT[ci],carry=dye?1:met?.23:.45;if(sid==='sticker'||AR()>a*.24*RAIN*carry*(.65+.35*(y/h)))continue;const q=(y*w+x)*4,L=(5+AR()*AR()*60)*a*P*(dye?1:.60),wd=(.45+AR()*.7)*P;
-  const g2=b.createLinearGradient(0,y,0,y+L);g2.addColorStop(0,`rgba(${d[q]},${d[q+1]},${d[q+2]},${((.12+AR()*.16)*carry).toFixed(2)})`);g2.addColorStop(1,`rgba(${d[q]},${d[q+1]},${d[q+2]},0)`);b.strokeStyle=g2;b.lineWidth=wd;b.beginPath();b.moveTo(x,y);b.quadraticCurveTo(x+(AR()-.5)*2*P,y+L*.5,x+(AR()-.5)*3*P,y+L);b.stroke()}
+ b.lineCap='round';for(let i=0;i<edges.length;i+=2){ARs(1,i);const x=edges[i],y=edges[i+1],ci=inkCell(x/P,y/P),ty=IK[(inkG[ci]||0)-1],dye=!!DYEINK[ty],met=!!CMT[ci],carry=dye?1:met?.23:.45;const lane=AF.c[Math.min(AF.ah-1,Math.floor(y*AF.sc))*AF.aw+Math.min(AF.aw-1,Math.floor(x*AF.sc))];
+  if(sid==='sticker'||lane<.37||AR()>a*.16*RAIN*carry*(.5+lane))continue;
+  const q=(y*w+x)*4,L=(4+AR()*AR()*48)*a*P*(dye?1:.49),wd=(.6+AR()*.88)*P;
+  const g2=b.createLinearGradient(0,y,0,y+L);g2.addColorStop(0,`rgba(${d[q]},${d[q+1]},${d[q+2]},${((.07+AR()*.15)*carry).toFixed(2)})`);g2.addColorStop(1,`rgba(${d[q]},${d[q+1]},${d[q+2]},0)`);b.strokeStyle=g2;b.lineWidth=wd;b.beginPath();b.moveTo(x,y);b.quadraticCurveTo(x+(AR()-.5)*2*P,y+L*.5,x+(AR()-.5)*3*P,y+L);b.stroke()}
  /* 4: grime — dirty rain tracks down the wall, then fine dust speckle, heavier low down */
- const nT=sid==='sticker'?0:Math.round(56*a*RAIN*w/(400*P));for(let i=0;i<nT;i++){ARs(2,i);const x=AR()*w,y0=AR()*h*.7,L=(40+AR()*260)*P*a,g3=b.createLinearGradient(0,y0,0,y0+L),al=(.05+AR()*.12)*a;g3.addColorStop(0,'rgba(40,34,26,0)');g3.addColorStop(.25,`rgba(40,34,26,${al.toFixed(3)})`);g3.addColorStop(1,'rgba(40,34,26,0)');b.strokeStyle=g3;b.lineWidth=(.6+AR()*2.2)*P;b.beginPath();b.moveTo(x,y0);b.lineTo(x+(AR()-.5)*4*P,y0+L);b.stroke()}
- const sp=Math.round(w*h/(P*P)*.0035*a*DIRT);b.fillStyle='#2a251d';for(let i=0;i<sp;i++){ARs(3,i);const x=AR()*w,y=Math.pow(AR(),.7)*h;b.globalAlpha=(.08+AR()*.3)*a*(.5+y/h);const r=(.3+AR()*AR()*1.4)*P;b.fillRect(x,y,r,r)}b.globalAlpha=1;
- {const g4=b.createLinearGradient(0,0,0,h);g4.addColorStop(0,'rgba(60,52,40,0)');g4.addColorStop(.55,`rgba(60,52,40,${(.05*a).toFixed(3)})`);g4.addColorStop(1,`rgba(60,52,40,${(.13*a*DIRT).toFixed(3)})`);b.globalCompositeOperation='multiply';b.fillStyle=g4;b.fillRect(0,0,w,h);b.globalCompositeOperation='source-over'}
+ const nT=sid==='sticker'?0:Math.round(26*a*RAIN*w/(400*P));for(let i=0;i<nT;i++){ARs(2,i);const x=AR()*w,y0=AR()*h*.8,L=(30+AR()*AR()*210)*P*a,g3=b.createLinearGradient(0,y0,0,y0+L),al=(.018+AR()*.08)*a;if(M[(Math.floor(y0)*w+Math.floor(x))*4+3]>25)continue;g3.addColorStop(0,'rgba(40,34,26,0)');g3.addColorStop(.25,`rgba(40,34,26,${al.toFixed(3)})`);g3.addColorStop(1,'rgba(40,34,26,0)');b.strokeStyle=g3;b.lineWidth=(.75+AR()*2.1)*P;b.beginPath();b.moveTo(x,y0);b.quadraticCurveTo(x+(AR()-.5)*3*P,y0+L*.55,x+(AR()-.5)*7*P,y0+L);b.stroke()}
+ const sp=Math.round(w*h/(P*P)*.0018*a*DIRT);b.fillStyle='#2a251d';for(let i=0;i<sp;i++){ARs(3,i);const x=AR()*w,y=Math.pow(AR(),.61)*h;if(M[(Math.floor(y)*w+Math.floor(x))*4+3]>18)continue;b.globalAlpha=(.06+AR()*.23)*a*(.45+y/h);const r=(.3+AR()*AR()*1.4)*P;b.fillRect(x,y,r,r)}b.globalAlpha=1;
+ {const g4=b.createLinearGradient(0,0,0,h);g4.addColorStop(0,'rgba(60,52,40,0)');g4.addColorStop(.55,`rgba(60,52,40,${(.05*a).toFixed(3)})`);g4.addColorStop(1,`rgba(60,52,40,${(.09*a*DIRT).toFixed(3)})`);b.globalCompositeOperation='multiply';b.fillStyle=g4;b.fillRect(0,0,w,h);b.globalCompositeOperation='source-over'}
  /* 4b: RAIN MARKS — rain sheets off ledges and cills and runs down from the top edges of the letters, carrying dirt:
     long grey streaks hanging under every ledge, a wavy tide line where the wet front stopped, more in damp weather */
  {const wk=sid==='sticker'?0:RAIN;const L=typeof ledgeLive==='function'&&ledgeLive()?LDG():null;
-  if(L&&!L.sl){const y0=(L.y+(L.top||0)+(L.h||8))*P;for(let i=0,n=Math.round(90*a*wk*w/(400*P));i<n;i++){ARs(4,i);const x=AR()*w,ln=(15+AR()*AR()*220)*P*a,g=b.createLinearGradient(0,y0,0,y0+ln),al=(.05+AR()*.14)*a*wk;g.addColorStop(0,`rgba(55,48,38,${al.toFixed(3)})`);g.addColorStop(1,'rgba(55,48,38,0)');b.strokeStyle=g;b.lineWidth=(.6+AR()*2.4)*P;b.beginPath();b.moveTo(x,y0);b.lineTo(x+(AR()-.5)*2*P,y0+ln);b.stroke()}
-   b.strokeStyle=`rgba(70,60,46,${(.16*a*wk).toFixed(3)})`;b.lineWidth=1.2*P;b.beginPath();for(let x=0;x<=w;x+=6*P){const yy=y0+(18+40*a+8*Math.sin(x/(37*P))+5*Math.sin(x/(11*P)))*P;x?b.lineTo(x,yy):b.moveTo(x,yy)}b.stroke()}
+  if(L&&!L.sl){const y0=(L.y+(L.top||0)+(L.h||8))*P;for(let i=0,n=Math.round(35*a*wk*w/(400*P));i<n;i++){ARs(4,i);const x=AR()*w,ln=(15+AR()*AR()*220)*P*a,g=b.createLinearGradient(0,y0,0,y0+ln),al=(.05+AR()*.14)*a*wk;g.addColorStop(0,`rgba(55,48,38,${al.toFixed(3)})`);g.addColorStop(1,'rgba(55,48,38,0)');b.strokeStyle=g;b.lineWidth=(.6+AR()*2.4)*P;b.beginPath();b.moveTo(x,y0);b.lineTo(x+(AR()-.5)*2*P,y0+ln);b.stroke()}
+   for(let i=0,n=Math.round(9*a*wk*w/(400*P));i<n;i++){
+    ARs(8,i);const x=AR()*w,yy=y0+(16+AR()*48*a)*P,r=(12+64*AR())*P;
+    const g=b.createRadialGradient(x,yy,0,x,yy,r);
+    g.addColorStop(0,`rgba(70,60,46,${(.065*a*wk).toFixed(3)})`);g.addColorStop(1,'rgba(70,60,46,0)');
+    b.fillStyle=g;b.fillRect(x-r,yy-r,r*2,r*2)
+   }}
   /* streaks down from the tops of letters: dirt the rain lifts off the paint edge */
-  for(let i=0;i<tops.length;i+=2){ARs(5,i);if(AR()>a*.12*wk)continue;const x=tops[i],y=tops[i+1],ln=(10+AR()*80)*a*P,g=b.createLinearGradient(0,y,0,y+ln);g.addColorStop(0,`rgba(60,52,40,${(.1+AR()*.12)*a*wk})`);g.addColorStop(1,'rgba(60,52,40,0)');b.strokeStyle=g;b.lineWidth=(.5+AR())*P;b.beginPath();b.moveTo(x,y);b.lineTo(x,y+ln);b.stroke()}}
+  for(let i=0;i<tops.length;i+=2){ARs(5,i);if(AR()>a*.027*wk)continue;const x=tops[i],y=tops[i+1],ln=(10+AR()*80)*a*P,g=b.createLinearGradient(0,y,0,y+ln);g.addColorStop(0,`rgba(60,52,40,${(.1+AR()*.12)*a*wk})`);g.addColorStop(1,'rgba(60,52,40,0)');b.strokeStyle=g;b.lineWidth=(.5+AR())*P;b.beginPath();b.moveTo(x,y);b.lineTo(x,y+ln);b.stroke()}}
    /* 5: the surface itself */
   if(ap[0]>.5&&RAIN>.4){/* weathered metal: old chips become small oxidation halos, based on the photo's sharp local wear */
-   const step=Math.max(2,Math.round(3*P));for(let y=step;y<h-step;y+=step)for(let x=step;x<w-step;x+=step){const rel=Math.abs(v120Relief(cur,x/P,y/P));if(rel<.42||ageHash(x,y)>a*a*.19*rel*RAIN)continue;const q=(y*w+x)*4;if(M[q+3]>12){b.fillStyle='rgba(110,84,52,'+(.12*a*rel)+')';}else{b.fillStyle='rgba(92,63,38,'+(.16*a*rel)+')';}b.fillRect(x,y,Math.max(1,P),Math.max(1,P*.7));}
+   const step=Math.max(2,Math.round(3*P));for(let y=step;y<h-step;y+=step)for(let x=step;x<w-step;x+=step){const rel=Math.abs(v120Relief(cur,x/P,y/P));if(rel<.42||ageHash(x,y)>a*a*.19*rel*RAIN)continue;const q=(y*w+x)*4;if(M[q+3]>12)continue;b.fillStyle='rgba(92,63,38,'+(.12*a*rel)+')';b.fillRect(x,y,Math.max(1,P),Math.max(1,P*.7));}
   }
   if(sid==='sticker'){/* paper: a restrained warm, matte finish, protected backing remains masked */
    b.fillStyle='rgba(230,220,195,'+(.07*a)+')';b.fillRect(0,0,w,h);
@@ -9296,9 +10008,21 @@ function camera159b(source,target,w,h,angle,flash,grain,scene){
 (()=>{
  const $s=id=>$('#'+id+'159'),panel=$s('studio'),desk=$s('desk'),shot=$s('shot'),msg=$s('message'),save=$s('save');
  const ages=['Now','24 hours','1 month','6 months','1 year'],buttons=ages.map((_,i)=>$('#age'+i+'a')),inputs=['angle','flash','grain','sharp'].map($s);
- let session=null,raf=0;
+ let session=null,raf=0,from159=null;
  const press=(b,v)=>b.setAttribute('aria-pressed',String(v));
- function tab(lens){$s('years').hidden=lens;$s('camera').hidden=!lens;press($s('time'),!lens);press($s('lens'),lens)}
+ function reveal159(show){
+  desk.hidden=!show;shot.setAttribute('aria-expanded',String(show));
+  shot.setAttribute('aria-label',(show?'Hide':'Show')+' editing controls')
+ }
+ function photoGroup159(adjust){
+  $s('looksPanel').hidden=adjust;$s('adjustPanel').hidden=!adjust;
+  press($s('looksTab'),!adjust);press($s('adjustTab'),adjust);
+  $s('deskScroll').scrollTop=0
+ }
+ function tab(lens){
+  $s('years').hidden=lens;$s('camera').hidden=!lens;$s('photoGroups').hidden=!lens;
+  press($s('time'),!lens);press($s('lens'),lens);reveal159(true);$s('deskScroll').scrollTop=0
+ }
  function dims(s,preview){
   const {width:w,height:h}=s.base,scale=preview?Math.min(1,1320/Math.max(w,h)):s.large?Math.max(1,Math.min(2,4096/Math.max(w,h),Math.sqrt(10000000/(w*h)))):1;
   return [Math.round(w*scale),Math.round(h*scale)]
@@ -9306,8 +10030,9 @@ function camera159b(source,target,w,h,angle,flash,grain,scene){
  function info(s){
   const [w,h]=dims(s,false);
   press($s('mono'),s.mono166);press($s('colour'),!s.mono166);
-  msg.textContent=(s.mono166?'B&W · ':'')+ages[s.age]+' · '+w+' × '+h+' · Tap image to hide controls';
+  msg.textContent=(s.mono166?'B&W · ':'')+ages[s.age]+' · '+w+' × '+h;
   $s('size').textContent=s.large?'Enlarged':'Native';press($s('size'),s.large);
+  $s('size').setAttribute('aria-label',s.large?'Use native PNG size':'Enlarge PNG output');
   buttons.forEach((b,i)=>press(b,i===s.age));
   ['degree','power','noise','detail'].forEach((id,i)=>$s(id).textContent=inputs[i].value+(i?'%':'°'));$s('realn').textContent=$s('real').value+'%'
  }
@@ -9334,7 +10059,7 @@ function camera159b(source,target,w,h,angle,flash,grain,scene){
   if(s.index!==s.age)msg.textContent='Building preview…';
   if(raf)cancelAnimationFrame(raf);
   raf=requestAnimationFrame(()=>{raf=0;if(session!==s)return;
-   try{process(s,shot,true);info(s);save.disabled=false}
+   try{process(s,shot,true);info(s);save.disabled=!!s.busy}
    catch(_){msg.textContent='Preview unavailable. Close and reopen to try again.'}
   })
  }
@@ -9348,7 +10073,7 @@ function camera159b(source,target,w,h,angle,flash,grain,scene){
  function reset(){$s('look').value=session.look171='';inputs.forEach(i=>i.value='0');inputs[3].value='62';$s('real').value='60';session.mono166=false;session.age=0;session.large=false;queue()}
  function open(lens){
   if(down||playOn||session)return;
-  closeSheets();const guide=TRACE.on;
+  from159=document.activeElement;closeSheets();const guide=TRACE.on;
   try{
    TRACE.on=false;compose();
    const base=cloneC(cv);
@@ -9375,14 +10100,15 @@ function camera159b(source,target,w,h,angle,flash,grain,scene){
    }
    const relief164=v120Field&&v120Field.id===cur.id&&v120Material(cur)[0]>.2?v120Field:null;
    session={base,cur,panes165,relief164,p:dpr,mask,inks:inkG.slice(),cols:colG.slice(),seed:((base.width*65537)^base.height^91827)>>>0,index:0};
-   panel.hidden=desk.hidden=false;tab(lens);reset();$s('exit').focus()
+   panel.hidden=false;photoGroup159(false);tab(lens);reset();$s('exit').focus()
   }catch(_){close();toast('Could not capture the wall')}
   finally{TRACE.on=guide;dirty=true}
  }
  function close(){
   if(raf)cancelAnimationFrame(raf);raf=0;
   if(session){freeC(session.base);if(session.aged)freeC(session.aged);if(session.d188&&session.d188.c)freeC(session.d188.c)}
-  session=null;shot.width=shot.height=1;panel.hidden=true;dirty=true
+  session=null;shot.width=shot.height=1;panel.hidden=true;dirty=true;
+  const from=from159;from159=null;(from?.getClientRects().length?from:$('#moreBtn'))?.focus()
  }
  async function exportShot(){
   const s=session;if(!s||s.busy||save.disabled)return;
@@ -9398,7 +10124,10 @@ function camera159b(source,target,w,h,angle,flash,grain,scene){
   finally{freeC(c);s.busy=false;if(session===s)save.disabled=false}
  }
  $s('ff').addEventListener('click',()=>open(false));$s('photo').addEventListener('click',()=>open(true));
- $s('time').addEventListener('click',()=>tab(false));$s('lens').addEventListener('click',()=>tab(true));
+ $s('time').addEventListener('click',()=>{tab(false);queue()});
+ $s('lens').addEventListener('click',()=>{tab(true);queue()});
+ $s('looksTab').addEventListener('click',()=>photoGroup159(false));
+ $s('adjustTab').addEventListener('click',()=>photoGroup159(true));
  $s('exit').addEventListener('click',close);$s('reset').addEventListener('click',reset);
  $s('size').addEventListener('click',()=>{session.large=!session.large;info(session)});
  for(const mode of ['mono','colour'])$s(mode).addEventListener('click',()=>{
@@ -9408,10 +10137,13 @@ function camera159b(source,target,w,h,angle,flash,grain,scene){
  save.addEventListener('click',exportShot);
  buttons.forEach((b,i)=>b.addEventListener('click',()=>{session.age=i;queue()}));
  inputs.forEach(i=>i.addEventListener('input',queue));$s('real').addEventListener('input',queue);
- shot.addEventListener('click',()=>{desk.hidden=!desk.hidden;shot.focus()});
+ shot.addEventListener('click',()=>{reveal159(desk.hidden);shot.focus()});
  document.addEventListener('keydown',e=>{if(!session)return;e.stopImmediatePropagation();
-  if(e.key==='Escape')close();else if(e.target===shot&&[' ','Enter'].includes(e.key)){e.preventDefault();shot.click()}
-  else if(e.key==='Tab'){const list=[shot,...Array.from(desk.querySelectorAll('button,input,select')).filter(n=>!n.disabled&&n.getClientRects().length)];e.preventDefault();list[(list.indexOf(document.activeElement)+(e.shiftKey?-1:1)+list.length)%list.length].focus()}
+  if(e.key==='Escape'){e.preventDefault();close()}else if(e.target===shot&&[' ','Enter'].includes(e.key)){e.preventDefault();shot.click()}
+  else if(e.key==='Tab'){
+   const list=Array.from(panel.querySelectorAll('button,input,select,canvas[tabindex]')).filter(n=>!n.disabled&&n.getClientRects().length);
+   const at=list.indexOf(document.activeElement);e.preventDefault();list[(at<0?(e.shiftKey?list.length-1:0):(at+(e.shiftKey?-1:1)+list.length)%list.length)]?.focus()
+  }
  },true)
 })();
 
@@ -9434,9 +10166,10 @@ $('#snd').addEventListener('click',e=>{muted=!muted;e.currentTarget.textContent=
 $('#wipeT').addEventListener('click',()=>{stopPlayback(false);recClear();push();ledP={};cillReset();if(LD){const c=LD.getContext('2d');c.save();c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,LD.width,LD.height);c.restore()}if(fh){fh.fill(0);flowOn=false}fastDry=false;resetBoard();/* V77: discard residual simulation/cache state after a full wipe, not a partial buff. */if(fsq)fsq.fill(0);runAcc=0;smWet=0;smB=null;_smT=0;smearOn=false;pad.dampT=0;gRet=0;gRetT=0;dryHold=0;ghkOk=false;ghkKey='';gvRect=null;gvAll();/* scratch canvases too, so nothing from the old wall can ever be drawn back */for(const o of [tmp,tmp2])try{o.x.setTransform(1,0,0,1,0,0);o.x.clearRect(0,0,o.c.width,o.c.height)}catch(_){}try{for(const k in TC){freeC(TC[k].c);delete TC[k]}}catch(_){}compose();dirty=false;toast('Wall wiped clean')});
 $('#surfs').addEventListener('click',e=>{const b=e.target.closest('.sc');if(!b)return;const _s=SURF_UI.find(s=>s.id===b.dataset.id);if(_s&&surfLocked(_s)){showPay('Unlock to use every surface. Black and white plastic are free.');return}goSurface(_s);closeSheets()});
 const step=d=>{goSurface(SURF_UI[(SURF_UI.indexOf(cur)+d+SURF_UI.length)%SURF_UI.length]);toast(cur.name)};
+$('#damp210').addEventListener('click',toggleDamp210);
 $('#wetOpt').addEventListener('click',()=>$('#wetBtn').click());
 $('#wetBtn').addEventListener('click',()=>{const on=!wetSet.has(cur.id);
- if(on){wetSeed=(Math.random()*1e9)>>>0;wetSet.add(cur.id)}else wetSet.delete(cur.id);bands[0].s=V(cur);renderSurfs();renderReact();save();
+ if(on){wetSeed=(Math.random()*1e9)>>>0;wetSet.add(cur.id)}else wetSet.delete(cur.id);bands[0].s=V(cur);if(dampSurfaces210.has(cur.id)){renderBg();dirty=true}renderSurfs();renderReact();save();
  if(on){spreadFromWall();wetReact()}else{wetQ.length=0;toast('Dry — the water’s gone, runs stop')}});
 $('#prevS').addEventListener('click',()=>step(-1));$('#nextS').addEventListener('click',()=>step(1));
 $('#sName').addEventListener('click',()=>openSheet('surfSheet'));
@@ -9859,8 +10592,14 @@ function recStart(p){
  const now=performance.now(),G=gDir();
  const gap=recLastT?Math.min(750,Math.max(60,now-recLastT)):0,gapReal=recLastT?Math.min(600000,Math.max(0,now-recLastT)):0,seed=rngFresh();rngSeed(seed);
  recCur={
-  wetBlend208:tool==='draw'?1:0,wetBlendSites208:[],seed,gapReal,material206:tool==='draw'&&(cur.id==='shop'||cur.id==='reddoor')?1:0,cloudDye201:tool==='draw'&&alcoholDye197(pen.ink,pen.props)?1:0,featherDye199:tool==='draw'&&alcoholDye197(pen.ink,pen.props)?1:0,streakAccent199:tool==='draw'&&streakFoam191()?1:0,strongStreak198:tool==='draw'&&streakFoam191()?1:0,dyePool197:tool==='draw'&&alcoholDye197(pen.ink,pen.props)?1:0,glassGlide196:tool==='draw'&&streakFoam191()?1:0,compactStreak195:tool==='draw'&&streakFoam191()&&compactStreak195()?1:0,wetOrder194:tool==='draw'&&wetOrderInk194(INK[pen.ink])?1:0,panelStreak193:tool==='draw'&&streakFoam191()?1:0,alcoholGlass192:tool==='draw'&&alcoholGlassActive192(surfAt(p.x,p.y),INK[pen.ink],curCol())?1:0,silverDense192:tool==='draw'&&silverDense192(surfAt(p.x,p.y),INK[pen.ink])?1:0,nibStreak191:tool==='draw'&&streakFoam191()?1:0,silverGlass190:tool==='draw'&&silverGlassPen190(surfAt(p.x,p.y),INK[pen.ink])?1:0,chromeDrag189:tool==='draw'&&chromeDragEnabled189(INK[pen.ink])?1:0,wetSites187:[],wetCover187:tool==='draw'&&roundWetCover187(INK[pen.ink])?1:0,roll179:tool==='draw'&&pen.id==='eptroller3'?1:0,cross186:tool==='draw'&&pen.id==='eptroller3'?1:0,wear158:[pen.drain||0,pen._wn||0,pen._wt||0],supply143:v2Nib.has(pen)?Array.from(v2Nib.get(pen).a):null,pt143:lastPT,clock143:p.t,nib143:[pen.fray,pen.round,pen.mush,pen.tipDry,pen.v128Bias,pen.sw].map(v=>Number.isFinite(v)?v:null),wet:wetSet.has(cur.id),bm:typeof buffMode!=='undefined'?buffMode:null,rc:typeof rollCol!=='undefined'?rollCol:null,
+  damp210:dampMode210()?1:0,dampWash211:dampMode210()?1:0,dampLong212:dampMode210()?1:0,wetBlend208:tool==='draw'?1:0,wetBlendSites208:[],seed,gapReal,material206:tool==='draw'&&(cur.id==='shop'||cur.id==='reddoor')?1:0,cloudDye201:tool==='draw'&&alcoholDye197(pen.ink,pen.props)?1:0,featherDye199:tool==='draw'&&alcoholDye197(pen.ink,pen.props)?1:0,streakAccent199:tool==='draw'&&streakFoam191()?1:0,strongStreak198:tool==='draw'&&streakFoam191()?1:0,dyePool197:tool==='draw'&&alcoholDye197(pen.ink,pen.props)?1:0,glassGlide196:tool==='draw'&&streakFoam191()?1:0,compactStreak195:tool==='draw'&&streakFoam191()&&compactStreak195()?1:0,wetOrder194:tool==='draw'&&wetOrderInk194(INK[pen.ink])?1:0,panelStreak193:tool==='draw'&&streakFoam191()?1:0,alcoholGlass192:tool==='draw'&&alcoholGlassActive192(surfAt(p.x,p.y),INK[pen.ink],curCol())?1:0,silverDense192:tool==='draw'&&silverDense192(surfAt(p.x,p.y),INK[pen.ink])?1:0,nibStreak191:tool==='draw'&&streakFoam191()?1:0,silverGlass190:tool==='draw'&&silverGlassPen190(surfAt(p.x,p.y),INK[pen.ink])?1:0,chromeDrag189:tool==='draw'&&chromeDragEnabled189(INK[pen.ink])?1:0,wetSites187:[],wetCover187:tool==='draw'&&roundWetCover187(INK[pen.ink])?1:0,roll179:tool==='draw'&&pen.id==='eptroller3'?1:0,cross186:tool==='draw'&&pen.id==='eptroller3'?1:0,wear158:[pen.drain||0,pen._wn||0,pen._wt||0],supply143:v2Nib.has(pen)?Array.from(v2Nib.get(pen).a):null,pt143:lastPT,clock143:p.t,nib143:[pen.fray,pen.round,pen.mush,pen.tipDry,pen.v128Bias,pen.sw].map(v=>Number.isFinite(v)?v:null),wet:wetSet.has(cur.id),bm:typeof buffMode!=='undefined'?buffMode:null,rc:typeof rollCol!=='undefined'?rollCol:null,
+  silverWet213:tool==='draw'&&silverGlassPen190(surfAt(p.x,p.y),INK[pen.ink])===2?1:0,
+  latch213:tool==='draw'&&cur.id==='reddoor'?1:0,
+  railCross215:tool==='draw'?1:0,
+  green214:tool==='draw'&&cur.id==='gbox'?1:0,
+  roughSkip215:tool==='draw'&&['night','unit','stairs'].includes(cur.id)?1:0,
   tool,penId:pen.id,fill:pen.fill||null,col:color,angle,leanSet,
+  surfaceBuff215:tool==='buff'?1:0,
   chiselCorner206:tool==='draw'&&pen.tip==='chisel'&&!pen.metal?1:0,
   sat:pen.sat??0,flow:pen.flow??1,mix:pen.mix??1,vs:pen.vs??3,life:pen.life??1,
   gap,t0:now,
@@ -9908,7 +10647,7 @@ function restorePlayState(st){
  if(!st)return;
  lastPT=st.pt;pressNow=st.pr;pressSlow=st.slow;leanNow=st.lean;lastUpT=st.up;tool=st.tool;pen=st.pen;color=st.color;angle=st.angle;leanSet=st.leanSet;
  if(st.bm){buffMode=st.bm;rollCol=st.rc}
- if(st.wet!==undefined&&st.wet!==wetSet.has(cur.id)){if(st.wet)wetSet.add(cur.id);else wetSet.delete(cur.id);try{bands[0].s=V(cur);renderSurfs();renderReact()}catch(_){}}
+ if(st.wet!==undefined&&st.wet!==wetSet.has(cur.id)){if(st.wet)wetSet.add(cur.id);else wetSet.delete(cur.id);try{bands[0].s=V(cur);if(dampSurfaces210.has(cur.id))renderBg();renderSurfs();renderReact()}catch(_){}}
  if(st.sat!==undefined)pen.sat=st.sat;
  if(st.flow!==undefined)pen.flow=st.flow;
  if(st.mix!==undefined)pen.mix=st.mix;
@@ -9997,6 +10736,7 @@ function stopPlayback(showMsg){
   restorePlayState(saved);
   if(saved.wall143)try{uPut(saved.wall143)}finally{uFree(saved.wall143)}
   fastDry=saved.fast;_rngS=saved.rng;
+  const wasDamp=dampMode210();dampReplay210=null;if(wasDamp||dampMode210())renderBg();syncDamp210();
  }
  dirty=true;if(showMsg)toast('Replay stopped')
 }
@@ -10009,9 +10749,9 @@ function runPlaybackSeq(seq,extraBrews,record=false){
  try{
   playSaved.wall143=uSnap();
   const g=playSaved.wall143[0].getContext('2d');
-  for(const L of bleedL){g.save();g.globalAlpha=L.a;g.globalCompositeOperation=L.comp||'source-over';g.drawImage(L.c,L.x,L.y);g.restore()}
+  for(const L of bleedL){if(L.dampWash211)L.upd(L.t0+L.dur+1);g.save();g.globalAlpha=L.a;g.globalCompositeOperation=L.comp||'source-over';g.drawImage(L.c,L.x,L.y);g.restore()}
  }catch(_){uFree(playSaved.wall143);playSaved=null;toast('Could not keep a copy of the wall');return}
- playOn=true;playGrav=null;fastDry=false;seq143={seq,extraBrews};
+ playOn=true;playGrav=null;fastDry=false;seq143={seq,extraBrews};dampReplay210=seq[0].damp210===1;dampReplayWash211=seq[0].dampWash211===1;dampReplayLong212=seq[0].dampLong212===1;
  try{
   undoing=true;resetBoard();clearTimeout(v120Timer);v120BuildField();compose();dirty=false;
  }catch(err){stopPlayback(false);toast('Could not prepare replay');return}finally{undoing=false}
@@ -10027,6 +10767,11 @@ function runPlaybackSeq(seq,extraBrews,record=false){
  const applyStrokeMeta=s=>{
   const targetPen=PENS.find(x=>x.id===s.penId)||pen;
   pen={...targetPen,props:targetPen.props?{...targetPen.props}:targetPen.props};
+ pen._silverWet213=s.silverWet213===1?1:0;
+ pen._latch213=s.latch213===1?1:0;
+ pen._railCross215=s.railCross215===1?1:0;pen._railSites215=s.railSites215;
+ pen._green214=s.green214===1?1:0;
+ pen._roughSkip215=s.roughSkip215===1?1:0;
  pen._wetBlend208=s.wetBlend208===1?1:0;pen._wetBlendSites208=s.wetBlendSites208;pen._material206=s.material206===1?1:0;pen._cloudDye201=s.cloudDye201===1?1:0;pen._featherDye199=s.featherDye199===1?1:0;pen._streakAccent199=s.streakAccent199===1?1:0;pen._strongStreak198=s.strongStreak198===1?1:0;pen._dyePool197=s.dyePool197===1?1:0;pen._glassGlide196=s.glassGlide196===1?1:0;pen._compactStreak195=s.compactStreak195===1;pen._wetOrder194=s.wetOrder194===1?1:0;pen._panelStreak193=s.panelStreak193===1?1:0;pen._alcoholGlass192=s.alcoholGlass192===1?1:0;pen._silverDense192=s.silverDense192===1?1:0;pen._nibStreak191=s.nibStreak191===1?1:0;pen._silverGlass190=s.silverGlass190===1?1:0;pen._chromeDrag189=s.chromeDrag189===1?1:0;pen._wetCover187=s.wetCover187===1?1:0;pen._wetSites187=s.wetSites187;pen._cross186=s.cross186===1?1:0;pen._rollPulse179=s.roll179===1?1:0;
   if(s.fill&&pen.fill!==s.fill){const b=findBottle(s.fill);if(b)fillPen(pen,b,true)}
   if(Array.isArray(s.wear158))['drain','_wn','_wt'].forEach((k,i)=>{if(Number.isFinite(s.wear158[i]))pen[k]=clamp(s.wear158[i],0,1e8)});
@@ -10036,7 +10781,8 @@ function runPlaybackSeq(seq,extraBrews,record=false){
 
   tool=s.tool;color=s.col;angle=s.angle;leanSet=s.leanSet;
   if(s.bm){buffMode=s.bm;rollCol=s.rc||null}
-  /* the wall was wet or dry when this stroke was written */if(s.wet!==undefined&&s.wet!==wetSet.has(cur.id)){if(s.wet)wetSet.add(cur.id);else wetSet.delete(cur.id);try{bands[0].s=V(cur);renderSurfs();renderReact()}catch(_){}}
+  /* the wall was wet or dry when this stroke was written */if(s.wet!==undefined&&s.wet!==wetSet.has(cur.id)){if(s.wet)wetSet.add(cur.id);else wetSet.delete(cur.id);try{bands[0].s=V(cur);if(dampSurfaces210.has(cur.id))renderBg();renderSurfs();renderReact()}catch(_){}}
+  dampReplayLong212=s.dampLong212===1;const damp=s.damp210===1,wash=s.dampWash211===1;if(damp!==dampReplay210||(damp&&wash!==dampReplayWash211)){dampReplay210=damp;dampReplayWash211=wash;renderBg();syncDamp210()}
   if(pen.squeeze)pen.sat=s.sat;
   pen.flow=s.flow;pen.mix=s.mix;if(s.vs!==undefined)pen.vs=s.vs;pen.life=s.life;
  };
@@ -10070,6 +10816,7 @@ function runPlaybackSeq(seq,extraBrews,record=false){
      const ev=event143(p,pt0);begin(p,ev,curS.chiselCorner206===1);feed(p,ev);last=point134(p);
      if(stroke&&!(pen.valve&&pen.flow<.35))stamp(last.x,last.y,0,ev);
     }else if(curS.tool==='buff'){
+     pad.surfaceBuff215=curS.surfaceBuff215===1?1:0;
      ageDrop();pad.load=0;pad.col=null;pad.dyeWash=false;pad.stk=null;pad.sb=null;pad.passId=(pad.passId||0)+1;pad.pool=0;pad.ptT=0;pad.runX=null;pad.holdT=0;pad.holdSq=0;pad.sqAcc=0;buffAt(p,p);
     }
     strokeEnd=replayStrokeEnd143(curS);pi=1;phase='draw';tPhase=now;dirty=true;
@@ -10155,7 +10902,15 @@ function cleanSeq(seq){const out=[];let tot=0;for(const s of seq.slice(0,3000)){
  const pts=[];for(const q of s.pts){if(!Array.isArray(q)||q.length<3||!q.slice(0,13).every(v=>isFinite(+v)))continue;const p=q.slice(0,13).map(Number);p[2]=Math.min(600000,Math.max(pts.length?pts[pts.length-1][2]:0,p[2]));if(p.length>=13)p[12]=p[12]?1:0;pts.push(p);if(++tot>200000)break}if(!pts.length)continue;
  const o=Object.assign({},s);o.pts=pts;o.chiselCorner206=s.tool==='draw'&&s.chiselCorner206===1?1:0;o.material206=s.material206===1?1:0;o.cloudDye201=s.cloudDye201===1?1:0;o.featherDye199=s.featherDye199===1?1:0;o.streakAccent199=s.streakAccent199===1?1:0;o.strongStreak198=s.strongStreak198===1?1:0;o.dyePool197=s.dyePool197===1?1:0;o.glassGlide196=s.glassGlide196===1?1:0;o.compactStreak195=s.compactStreak195===1?1:0;o.wetOrder194=s.wetOrder194===1?1:0;o.panelStreak193=s.panelStreak193===1?1:0;o.alcoholGlass192=s.alcoholGlass192===1?1:0;o.silverDense192=s.silverDense192===1?1:0;o.nibStreak191=s.nibStreak191===1?1:0;o.silverGlass190=s.silverGlass190===1?1:0;o.chromeDrag189=s.chromeDrag189===1?1:0;o.wetCover187=s.wetCover187===1?1:0;
  if((o.wetCover187||o.wetOrder194)&&Array.isArray(s.wetSites187))o.wetSites187=s.wetSites187.slice(0,120).filter(q=>Array.isArray(q)&&q.length===2&&q.every(v=>Number.isFinite(v)&&v>=0&&v<=1));else delete o.wetSites187;
+ o.damp210=s.damp210===1?1:0;o.dampWash211=o.damp210&&s.dampWash211===1?1:0;o.dampLong212=o.dampWash211&&s.dampLong212===1?1:0;
+ o.silverWet213=s.tool==='draw'&&s.silverWet213===1?1:0;
+ o.latch213=s.tool==='draw'&&s.latch213===1?1:0;
+ o.railCross215=s.tool==='draw'&&s.railCross215===1?1:0;
+ if(o.railCross215&&Array.isArray(s.railSites215))o.railSites215=s.railSites215.slice(0,16).filter(q=>Array.isArray(q)&&q.length===5&&q.every(Number.isFinite)&&q[0]>=0&&q[0]<=1&&q[1]>=0&&q[1]<=1&&Math.abs(q[2])<=1&&Math.abs(q[3])<=1&&q[4]>0&&q[4]<=.25);else delete o.railSites215;
+ o.green214=s.tool==='draw'&&s.green214===1?1:0;
+ o.roughSkip215=s.tool==='draw'&&s.roughSkip215===1?1:0;
  o.wetBlend208=s.tool==='draw'&&s.wetBlend208===1?1:0;
+ o.surfaceBuff215=s.tool==='buff'&&s.surfaceBuff215===1?1:0;
  if(o.wetBlend208&&Array.isArray(s.wetBlendSites208))o.wetBlendSites208=s.wetBlendSites208.slice(0,48).filter(q=>Array.isArray(q)&&q.length===6&&q.slice(0,5).every(Number.isFinite)&&q[0]>=0&&q[0]<=1&&q[1]>=0&&q[1]<=1&&Math.abs(q[2])<=1&&Math.abs(q[3])<=1&&q[4]>=0&&q[4]<=1&&/^#[0-9a-f]{6}$/i.test(q[5]));else delete o.wetBlendSites208;
 
  o.cross186=s.cross186===1?1:0;o.roll179=s.roll179===1?1:0;o.end143=Math.min(600000,Math.max(pts[pts.length-1][2],numOr(s.end143,0)));o.col=HEXC.test(String(s.col))?String(s.col):'#111111';if(s.rc!=null)o.rc=HEXC.test(String(s.rc))?String(s.rc):null;o.penId=IDRE.test(String(s.penId))?String(s.penId):null;o.fill=s.fill!=null&&IDRE.test(String(s.fill))?String(s.fill):null;

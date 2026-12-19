@@ -5,7 +5,7 @@ function drawLiveDrips(x){
  let _nMov=0;for(const _d of drips)if(_d.lvis&&!_d.dead&&!_d.soft&&!_d.et&&!_d.wash&&_d.vol>0&&_d.lre)_nMov++;
  x.save();x.setTransform(P,0,0,P,0,0);
  if(_nMov>14||(down&&cur.id==="night"&&_nMov>3)){/* REACHLAB FAST RUN DRAW: with many runs falling, draw each run's body as one filled path grouped by colour (one fill per colour) and drop the per-run shadow/rim/glint. This is what keeps the frame rate up while a tag drips - the fancy per-bead shading returns once only a few runs are left. */
-  const _G=new Map(),_grp=(col,al,mul)=>{const k=col+'|'+(mul?1:0)+'|'+al.toFixed(2);let g=_G.get(k);if(!g){g={col,al,mul,pa:new Path2D()};_G.set(k,g)}return g.pa};
+  const _G=new Map(),_silverGlints=[],_grp=(col,al,mul)=>{const k=col+'|'+(mul?1:0)+'|'+al.toFixed(2);let g=_G.get(k);if(!g){g={col,al,mul,pa:new Path2D()};_G.set(k,g)}return g.pa};
   for(const d of drips){
    if(!d.dead&&(d.t0&&now<d.t0&&d.t0-now<260)&&!d.soft&&!d.wash&&!d.et&&d.tc){if(window.HSPhysicsV10&&!lmOwn(d.x|0,d.y|0,d.sid)&&!smAt(d.x|0,d.y|0))continue;const col=nightBead145(d,d.col);if(typeof col!=='string'||col[0]!=='#')continue;const p=clamp((now-d.tc)/Math.max(1,d.t0-d.tc)),r=Math.max(.8,(d.r||1)*(.45+.75*p)),[gx,gy]=runDir(d),cx=d.x+gx*r*.5*p,cy=d.y+gy*r*.5*p,pa=_grp(col,d.ink?Math.min(1,d.ink.opacity+.04):1,false);pa.moveTo(cx+r,cy);pa.ellipse(cx,cy,r,r*(1+.35*p),Math.atan2(gy,gx)-Math.PI/2,0,TAU);continue}
    if(!d.lvis||d.dead||d.soft||d.et||d.wash||d.vol<=0||!d.lre)continue;
@@ -16,14 +16,17 @@ function drawLiveDrips(x){
    const tw=Math.max(.45,Math.min(rb*.92,d.lre)),bx0=d.lx-gx*rb*2.4,by0=d.ly-gy*rb*2.4;
    pa.moveTo(bx0+nx*tw,by0+ny*tw);pa.quadraticCurveTo(d.lx-gx*rb*.9+nx*tw*1.02,d.ly-gy*rb*.9+ny*tw*1.02,bx+nx*rb*.96,by+ny*rb*.96);pa.lineTo(bx-nx*rb*.96,by-ny*rb*.96);pa.quadraticCurveTo(d.lx-gx*rb*.9-nx*tw*1.02,d.ly-gy*rb*.9-ny*tw*1.02,bx0-nx*tw,by0-ny*tw);pa.closePath();
    pa.moveTo(bx+rb,by);pa.ellipse(bx,by,rb,rb*1.2,an-Math.PI/2,0,TAU);
+   if(_silverGlints.length<9&&silverGlassBead213(d))_silverGlints.push([bx,by,rb]);
   }
   for(const g of _G.values()){x.globalCompositeOperation=g.mul?'multiply':'source-over';x.globalAlpha=g.al;x.fillStyle=g.col;x.fill(g.pa)}
+  for(const [bx,by,rb] of _silverGlints)silverBeadGlint213(x,bx,by,rb,true);
   x.globalAlpha=1;x.globalCompositeOperation='source-over';x.restore();return}
  /* a run that hasn't let go yet: the bead swells on the letter's lower edge until it's heavy enough to fall */
  {const now=performance.now();for(const d of drips){if(d.dead||(!d.t0||now>=d.t0||d.t0-now>=260)||d.soft||d.wash||d.et||!d.tc)continue;if(window.HSPhysicsV10&&!lmOwn(d.x|0,d.y|0,d.sid)&&!smAt(d.x|0,d.y|0))continue;const col=nightBead145(d,d.col);if(typeof col!=='string'||col[0]!=='#')continue;
   const p=clamp((now-d.tc)/Math.max(1,d.t0-d.tc)),r=Math.max(.8,(d.r||1)*(.45+.75*p)),[gx,gy]=runDir(d),cx=d.x+gx*r*.5*p,cy=d.y+gy*r*.5*p;
   x.globalCompositeOperation='source-over';x.globalAlpha=d.ink?Math.min(1,d.ink.opacity+.04):1;x.fillStyle=col;x.beginPath();x.ellipse(cx,cy,r,r*(1+.35*p),Math.atan2(gy,gx)-Math.PI/2,0,TAU);x.fill();
-  if(lum(hex(col))<.85){x.globalAlpha=.35*p;x.fillStyle='#ffffff';x.beginPath();x.arc(cx-r*.35,cy-r*.2,Math.max(.35,r*.28),0,TAU);x.fill()}}x.globalAlpha=1}
+  if(silverGlassBead213(d))silverBeadGlint213(x,cx,cy,r,false);
+  else if(lum(hex(col))<.85){x.globalAlpha=.35*p;x.fillStyle='#ffffff';x.beginPath();x.arc(cx-r*.35,cy-r*.2,Math.max(.35,r*.28),0,TAU);x.fill()}}x.globalAlpha=1}
  for(let i=0;i<drips.length;i++){
   const d=drips[i];
   if(!d.lvis||d.dead||d.soft||d.et||d.wash||d.vol<=0||!d.lre)continue;
@@ -52,7 +55,8 @@ function drawLiveDrips(x){
    x.beginPath();x.arc(bx,by,rb*.82,an-.4,an+1.15);x.stroke();
   }
   /* 4. Curved-bead Fresnel rim + tilt-driven overhead Blinn-Phong specular matching paintOverheadGlare() */
-  if(lightOn){
+  if(silverGlassBead213(d))silverBeadGlint213(x,bx,by,rb,true);
+  else if(lightOn){
    const nl145=cur.id==='night'&&lampMap145(),gxL=(nl145?nl145.x:W*.50)+W*tx*.82,gyL=(nl145?nl145.y:H*.36)+H*ty*.72,dxL=(bx-gxL)/Math.max(1,W*.275),dyL=(by-gyL)/Math.max(1,H*.198),d2L=dxL*dxL+dyL*dyL;
    const fallL=nl145?1-sm(sodiumRange175(nl145,bx,by)):d2L<2.6?Math.exp(-d2L*1.1):0;
    let lxL=-tx*1.35+.12,lyL=-ty*1.35-.42,lzL=1.0;const lML=Math.hypot(lxL,lyL,lzL)||1;lxL/=lML;lyL/=lML;lzL/=lML;

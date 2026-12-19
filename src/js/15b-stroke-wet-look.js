@@ -365,3 +365,86 @@ function wetBleed(x,y,dw){const nc=curCol();if(!nc||nc[0]!=='#')return;const r0=
  t.x.globalCompositeOperation='destination-in';t.x.drawImage(idm.c,X,Y,D,D,0,0,D,D);t.x.globalCompositeOperation='source-over';
  const b=baked.x;b.save();b.setTransform(1,0,0,1,0,0);b.drawImage(t.c,X,Y);b.restore();
  const ci=inkCell(x+(Math.random()-.5)*rad,y+(Math.random()-.5)*rad);if(colG[ci]&&colG[ci]!==nc&&typeof colG[ci]==='string'&&colG[ci][0]==='#')colG[ci]=mixHex(colG[ci],nc,.2);dirty=true}
+
+// A cured pigment layer can lift the leading edge of the next nib for a
+// moment. Only the new film gets a short transfer loss. No tint is fetched,
+// and the underlying film is neither displaced nor redrawn as wet paint.
+function railCrossSites215(P,r,read,verify){
+ const hits=[],stride=1.5,minOutside=Math.max(2.6,Math.min(5,r*.37)),
+  rise=Math.max(2.4,Math.min(5.5,r*.37)),sep=Math.max(7,Math.min(20,r*.82));
+ let out=0,old=0,px,py,n=0;
+ for(let k=2;k+1<P.length&&hits.length<16&&n<2200;k+=2){
+  const ax=P[k-2],ay=P[k-1],dx=P[k]-ax,dy=P[k+1]-ay,len=Math.hypot(dx,dy);
+  if(len<.15)continue;
+  const u=dx/len,v=dy/len,count=Math.ceil(len/stride),step=len/count;
+  for(let j=1;j<=count&&hits.length<16&&n++<2200;j++){
+   const x=ax+dx*j/count,y=ay+dy*j/count,sid=read(x,y);
+   if(!sid){out+=step;old=0;px=x;py=y;continue}
+   // Only an entry from clear of the old stroke. Never texture a path
+   // just following the same ridge or a stroke that starts on it.
+   if(!old&&out>=minOutside&&read(x+u*rise,y+v*rise)===sid){
+    let lo=0,hi=1;
+    for(let i=0;i<4;i++){const m=(lo+hi)*.5;if(read(px+(x-px)*m,py+(y-py)*m)===sid)hi=m;else lo=m}
+    const cx=px+(x-px)*hi,cy=py+(y-py)*hi;
+    const floor=rise+1.6,wing=2.3;
+    // At a true transverse crossing, both wings have crossed a small
+    // distance ahead and were outside a little behind. A skim doesn't.
+    const probes=[-wing,wing];
+    if(probes.every(f=>read(cx+u*floor-v*f,cy+v*floor+u*f)===sid&&
+      read(cx-u*floor-v*f,cy-v*floor+u*f)!==sid)&&
+      !hits.some(q=>Math.hypot(cx-q[0],cy-q[1])<sep)){
+     const q=verify(cx+u*rise,cy+v*rise,sid,u,v);
+     if(q>0)hits.push([cx,cy,u,v,q]);
+    }
+   }
+   old=sid;out=0;px=x;py=y;
+  }
+ }
+ return hits
+}
+function primeRailCross215(s,ink){
+ if(demo||!stroke||!ink||ink.comp!=='source-over'||ink.chrome||ink.future||ink.etch||
+  ink.solid||isDyeInk(ink)||s.wet||pen.multi||pen.ink==='fluid')return;
+ if(playOn){if(pen._railCross215===1&&pen._railSites215?.length)stroke.railSites215=pen._railSites215;return}
+ const P=stroke.pts,r=Math.max(.9,R());if(P?.length<6)return;
+ const raised=Object.values(INK),read=(x,y)=>{
+  const sid=v126InkAt(x,y);
+  return sid>0&&sid<stroke.sid?sid:0
+ };
+ const verify=(x,y,sid,u,v)=>{
+  if(!v126Visible(x,y))return 0;
+  // The moisture grid records the body of a mark, not every feathered
+  // edge. Look a little farther into the same owned stroke before calling
+  // it cured; do not suppress a dry crossing because of adjacent wetness.
+  const scan=Math.max(9,Math.min(26,r*1.25+C));
+  for(let d=0;d<=scan;d+=2.6)for(const side of [0,-2.5,2.5]){
+   const X=x+u*d-v*side,Y=y+v*d+u*side;
+   if(read(X,Y)===sid&&(wg[inkCell(X,Y)]||0)>.075)return 0;
+  }
+  // idm is the actual stamped footprint and ink family (not the wider
+  // coarse film grid). Reject see-through liquids and stale ownership.
+  const a=idm.x.getImageData(Math.floor(x*dpr),Math.floor(y*dpr),1,1).data,
+   k=raised[Math.round(a[0]/20)-1];
+  if(a[3]<150||!k||k.chrome||k.raise<.11||isDyeInk(k))return 0;
+  return Math.min(.25, .115+k.raise*.32)
+ };
+ const sites=railCrossSites215(P,r,read,verify).map(([x,y,u,v,a])=>[x/W,y/H,u,v,a]);
+ if(sites.length){stroke.railSites215=sites;if(recCur)recCur.railSites215=sites}
+}
+function applyRailCross215(){
+ const sites=stroke?.railSites215;if(!sites?.length)return;
+ const g=stk.x,r=Math.max(.9,R()),a=Math.max(1.05,Math.min(4.1,r*.27)),
+  b=Math.max(.88,Math.min(13,r*.77));
+ g.save();g.setTransform(dpr,0,0,dpr,0,0);g.globalCompositeOperation='destination-out';
+ for(const [x,y,u,v,q] of sites){
+  g.save();const advance=a*.73;
+  g.translate(x*W+u*advance,y*H+v*advance);g.rotate(Math.atan2(v,u)-.15);g.scale(a,b);
+  const grad=g.createRadialGradient(0,0,0,0,0,1);
+  grad.addColorStop(0,'rgba(0,0,0,'+q+')');
+  grad.addColorStop(.38,'rgba(0,0,0,'+q*.75+')');
+  grad.addColorStop(.72,'rgba(0,0,0,'+q*.26+')');
+  grad.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=grad;g.fillRect(-1,-1,2,2);
+  g.restore()
+ }
+ g.restore()
+}

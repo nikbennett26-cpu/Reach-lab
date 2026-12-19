@@ -24,8 +24,14 @@ function recStart(p){
  const now=performance.now(),G=gDir();
  const gap=recLastT?Math.min(750,Math.max(60,now-recLastT)):0,gapReal=recLastT?Math.min(600000,Math.max(0,now-recLastT)):0,seed=rngFresh();rngSeed(seed);
  recCur={
-  wetBlend208:tool==='draw'?1:0,wetBlendSites208:[],seed,gapReal,material206:tool==='draw'&&(cur.id==='shop'||cur.id==='reddoor')?1:0,cloudDye201:tool==='draw'&&alcoholDye197(pen.ink,pen.props)?1:0,featherDye199:tool==='draw'&&alcoholDye197(pen.ink,pen.props)?1:0,streakAccent199:tool==='draw'&&streakFoam191()?1:0,strongStreak198:tool==='draw'&&streakFoam191()?1:0,dyePool197:tool==='draw'&&alcoholDye197(pen.ink,pen.props)?1:0,glassGlide196:tool==='draw'&&streakFoam191()?1:0,compactStreak195:tool==='draw'&&streakFoam191()&&compactStreak195()?1:0,wetOrder194:tool==='draw'&&wetOrderInk194(INK[pen.ink])?1:0,panelStreak193:tool==='draw'&&streakFoam191()?1:0,alcoholGlass192:tool==='draw'&&alcoholGlassActive192(surfAt(p.x,p.y),INK[pen.ink],curCol())?1:0,silverDense192:tool==='draw'&&silverDense192(surfAt(p.x,p.y),INK[pen.ink])?1:0,nibStreak191:tool==='draw'&&streakFoam191()?1:0,silverGlass190:tool==='draw'&&silverGlassPen190(surfAt(p.x,p.y),INK[pen.ink])?1:0,chromeDrag189:tool==='draw'&&chromeDragEnabled189(INK[pen.ink])?1:0,wetSites187:[],wetCover187:tool==='draw'&&roundWetCover187(INK[pen.ink])?1:0,roll179:tool==='draw'&&pen.id==='eptroller3'?1:0,cross186:tool==='draw'&&pen.id==='eptroller3'?1:0,wear158:[pen.drain||0,pen._wn||0,pen._wt||0],supply143:v2Nib.has(pen)?Array.from(v2Nib.get(pen).a):null,pt143:lastPT,clock143:p.t,nib143:[pen.fray,pen.round,pen.mush,pen.tipDry,pen.v128Bias,pen.sw].map(v=>Number.isFinite(v)?v:null),wet:wetSet.has(cur.id),bm:typeof buffMode!=='undefined'?buffMode:null,rc:typeof rollCol!=='undefined'?rollCol:null,
+  damp210:dampMode210()?1:0,dampWash211:dampMode210()?1:0,dampLong212:dampMode210()?1:0,wetBlend208:tool==='draw'?1:0,wetBlendSites208:[],seed,gapReal,material206:tool==='draw'&&(cur.id==='shop'||cur.id==='reddoor')?1:0,cloudDye201:tool==='draw'&&alcoholDye197(pen.ink,pen.props)?1:0,featherDye199:tool==='draw'&&alcoholDye197(pen.ink,pen.props)?1:0,streakAccent199:tool==='draw'&&streakFoam191()?1:0,strongStreak198:tool==='draw'&&streakFoam191()?1:0,dyePool197:tool==='draw'&&alcoholDye197(pen.ink,pen.props)?1:0,glassGlide196:tool==='draw'&&streakFoam191()?1:0,compactStreak195:tool==='draw'&&streakFoam191()&&compactStreak195()?1:0,wetOrder194:tool==='draw'&&wetOrderInk194(INK[pen.ink])?1:0,panelStreak193:tool==='draw'&&streakFoam191()?1:0,alcoholGlass192:tool==='draw'&&alcoholGlassActive192(surfAt(p.x,p.y),INK[pen.ink],curCol())?1:0,silverDense192:tool==='draw'&&silverDense192(surfAt(p.x,p.y),INK[pen.ink])?1:0,nibStreak191:tool==='draw'&&streakFoam191()?1:0,silverGlass190:tool==='draw'&&silverGlassPen190(surfAt(p.x,p.y),INK[pen.ink])?1:0,chromeDrag189:tool==='draw'&&chromeDragEnabled189(INK[pen.ink])?1:0,wetSites187:[],wetCover187:tool==='draw'&&roundWetCover187(INK[pen.ink])?1:0,roll179:tool==='draw'&&pen.id==='eptroller3'?1:0,cross186:tool==='draw'&&pen.id==='eptroller3'?1:0,wear158:[pen.drain||0,pen._wn||0,pen._wt||0],supply143:v2Nib.has(pen)?Array.from(v2Nib.get(pen).a):null,pt143:lastPT,clock143:p.t,nib143:[pen.fray,pen.round,pen.mush,pen.tipDry,pen.v128Bias,pen.sw].map(v=>Number.isFinite(v)?v:null),wet:wetSet.has(cur.id),bm:typeof buffMode!=='undefined'?buffMode:null,rc:typeof rollCol!=='undefined'?rollCol:null,
+  silverWet213:tool==='draw'&&silverGlassPen190(surfAt(p.x,p.y),INK[pen.ink])===2?1:0,
+  latch213:tool==='draw'&&cur.id==='reddoor'?1:0,
+  railCross215:tool==='draw'?1:0,
+  green214:tool==='draw'&&cur.id==='gbox'?1:0,
+  roughSkip215:tool==='draw'&&['night','unit','stairs'].includes(cur.id)?1:0,
   tool,penId:pen.id,fill:pen.fill||null,col:color,angle,leanSet,
+  surfaceBuff215:tool==='buff'?1:0,
   chiselCorner206:tool==='draw'&&pen.tip==='chisel'&&!pen.metal?1:0,
   sat:pen.sat??0,flow:pen.flow??1,mix:pen.mix??1,vs:pen.vs??3,life:pen.life??1,
   gap,t0:now,
@@ -73,7 +79,7 @@ function restorePlayState(st){
  if(!st)return;
  lastPT=st.pt;pressNow=st.pr;pressSlow=st.slow;leanNow=st.lean;lastUpT=st.up;tool=st.tool;pen=st.pen;color=st.color;angle=st.angle;leanSet=st.leanSet;
  if(st.bm){buffMode=st.bm;rollCol=st.rc}
- if(st.wet!==undefined&&st.wet!==wetSet.has(cur.id)){if(st.wet)wetSet.add(cur.id);else wetSet.delete(cur.id);try{bands[0].s=V(cur);renderSurfs();renderReact()}catch(_){}}
+ if(st.wet!==undefined&&st.wet!==wetSet.has(cur.id)){if(st.wet)wetSet.add(cur.id);else wetSet.delete(cur.id);try{bands[0].s=V(cur);if(dampSurfaces210.has(cur.id))renderBg();renderSurfs();renderReact()}catch(_){}}
  if(st.sat!==undefined)pen.sat=st.sat;
  if(st.flow!==undefined)pen.flow=st.flow;
  if(st.mix!==undefined)pen.mix=st.mix;
@@ -162,6 +168,7 @@ function stopPlayback(showMsg){
   restorePlayState(saved);
   if(saved.wall143)try{uPut(saved.wall143)}finally{uFree(saved.wall143)}
   fastDry=saved.fast;_rngS=saved.rng;
+  const wasDamp=dampMode210();dampReplay210=null;if(wasDamp||dampMode210())renderBg();syncDamp210();
  }
  dirty=true;if(showMsg)toast('Replay stopped')
 }
@@ -174,9 +181,9 @@ function runPlaybackSeq(seq,extraBrews,record=false){
  try{
   playSaved.wall143=uSnap();
   const g=playSaved.wall143[0].getContext('2d');
-  for(const L of bleedL){g.save();g.globalAlpha=L.a;g.globalCompositeOperation=L.comp||'source-over';g.drawImage(L.c,L.x,L.y);g.restore()}
+  for(const L of bleedL){if(L.dampWash211)L.upd(L.t0+L.dur+1);g.save();g.globalAlpha=L.a;g.globalCompositeOperation=L.comp||'source-over';g.drawImage(L.c,L.x,L.y);g.restore()}
  }catch(_){uFree(playSaved.wall143);playSaved=null;toast('Could not keep a copy of the wall');return}
- playOn=true;playGrav=null;fastDry=false;seq143={seq,extraBrews};
+ playOn=true;playGrav=null;fastDry=false;seq143={seq,extraBrews};dampReplay210=seq[0].damp210===1;dampReplayWash211=seq[0].dampWash211===1;dampReplayLong212=seq[0].dampLong212===1;
  try{
   undoing=true;resetBoard();clearTimeout(v120Timer);v120BuildField();compose();dirty=false;
  }catch(err){stopPlayback(false);toast('Could not prepare replay');return}finally{undoing=false}
@@ -192,6 +199,11 @@ function runPlaybackSeq(seq,extraBrews,record=false){
  const applyStrokeMeta=s=>{
   const targetPen=PENS.find(x=>x.id===s.penId)||pen;
   pen={...targetPen,props:targetPen.props?{...targetPen.props}:targetPen.props};
+ pen._silverWet213=s.silverWet213===1?1:0;
+ pen._latch213=s.latch213===1?1:0;
+ pen._railCross215=s.railCross215===1?1:0;pen._railSites215=s.railSites215;
+ pen._green214=s.green214===1?1:0;
+ pen._roughSkip215=s.roughSkip215===1?1:0;
  pen._wetBlend208=s.wetBlend208===1?1:0;pen._wetBlendSites208=s.wetBlendSites208;pen._material206=s.material206===1?1:0;pen._cloudDye201=s.cloudDye201===1?1:0;pen._featherDye199=s.featherDye199===1?1:0;pen._streakAccent199=s.streakAccent199===1?1:0;pen._strongStreak198=s.strongStreak198===1?1:0;pen._dyePool197=s.dyePool197===1?1:0;pen._glassGlide196=s.glassGlide196===1?1:0;pen._compactStreak195=s.compactStreak195===1;pen._wetOrder194=s.wetOrder194===1?1:0;pen._panelStreak193=s.panelStreak193===1?1:0;pen._alcoholGlass192=s.alcoholGlass192===1?1:0;pen._silverDense192=s.silverDense192===1?1:0;pen._nibStreak191=s.nibStreak191===1?1:0;pen._silverGlass190=s.silverGlass190===1?1:0;pen._chromeDrag189=s.chromeDrag189===1?1:0;pen._wetCover187=s.wetCover187===1?1:0;pen._wetSites187=s.wetSites187;pen._cross186=s.cross186===1?1:0;pen._rollPulse179=s.roll179===1?1:0;
   if(s.fill&&pen.fill!==s.fill){const b=findBottle(s.fill);if(b)fillPen(pen,b,true)}
   if(Array.isArray(s.wear158))['drain','_wn','_wt'].forEach((k,i)=>{if(Number.isFinite(s.wear158[i]))pen[k]=clamp(s.wear158[i],0,1e8)});
@@ -201,7 +213,8 @@ function runPlaybackSeq(seq,extraBrews,record=false){
 
   tool=s.tool;color=s.col;angle=s.angle;leanSet=s.leanSet;
   if(s.bm){buffMode=s.bm;rollCol=s.rc||null}
-  /* the wall was wet or dry when this stroke was written */if(s.wet!==undefined&&s.wet!==wetSet.has(cur.id)){if(s.wet)wetSet.add(cur.id);else wetSet.delete(cur.id);try{bands[0].s=V(cur);renderSurfs();renderReact()}catch(_){}}
+  /* the wall was wet or dry when this stroke was written */if(s.wet!==undefined&&s.wet!==wetSet.has(cur.id)){if(s.wet)wetSet.add(cur.id);else wetSet.delete(cur.id);try{bands[0].s=V(cur);if(dampSurfaces210.has(cur.id))renderBg();renderSurfs();renderReact()}catch(_){}}
+  dampReplayLong212=s.dampLong212===1;const damp=s.damp210===1,wash=s.dampWash211===1;if(damp!==dampReplay210||(damp&&wash!==dampReplayWash211)){dampReplay210=damp;dampReplayWash211=wash;renderBg();syncDamp210()}
   if(pen.squeeze)pen.sat=s.sat;
   pen.flow=s.flow;pen.mix=s.mix;if(s.vs!==undefined)pen.vs=s.vs;pen.life=s.life;
  };
@@ -235,6 +248,7 @@ function runPlaybackSeq(seq,extraBrews,record=false){
      const ev=event143(p,pt0);begin(p,ev,curS.chiselCorner206===1);feed(p,ev);last=point134(p);
      if(stroke&&!(pen.valve&&pen.flow<.35))stamp(last.x,last.y,0,ev);
     }else if(curS.tool==='buff'){
+     pad.surfaceBuff215=curS.surfaceBuff215===1?1:0;
      ageDrop();pad.load=0;pad.col=null;pad.dyeWash=false;pad.stk=null;pad.sb=null;pad.passId=(pad.passId||0)+1;pad.pool=0;pad.ptT=0;pad.runX=null;pad.holdT=0;pad.holdSq=0;pad.sqAcc=0;buffAt(p,p);
     }
     strokeEnd=replayStrokeEnd143(curS);pi=1;phase='draw';tPhase=now;dirty=true;

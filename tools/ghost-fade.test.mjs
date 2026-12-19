@@ -14,3 +14,10 @@ test('multiple passes lift progressively without making hard dyes as easy to era
  }
  assert(ghostLift(6,paint,true,1)>ghostLift(6,dye,true,1));
 });
+const gain=vm.runInNewContext(body+';buffGain215',{clamp:(v,a=0,b=1)=>Math.max(a,Math.min(v,b))});
+test('surface-dependent removal waits until after the first cloth pass',()=>{
+ const ordinary={hold:.12,bite:.03},stubborn={hold:.75,bite:.6};
+ assert.equal(gain(1.38,ordinary).glass,0);
+ assert(gain(4,ordinary).glass>gain(2,ordinary).glass);
+ assert(gain(4,stubborn).glass<gain(4,ordinary).glass*.55);
+});

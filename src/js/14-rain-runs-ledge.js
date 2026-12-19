@@ -781,7 +781,7 @@ function runDrips(frame147){const dt=frame147;exRead=0;runFalls(dt);runLedFeed()
   const target145=steady145?(.55+.45*sm(clamp(Math.abs(G.x))))*(.48+.52*sm(clamp(vr/.28))):1;
   const vGoal=(still||stalled?0:(pz?vTerm*.22:vTerm))*v120Contact(d,s)*(steady145?1+.23*(pinBurst-1):pinBurst)*(1-skin*skin*.92)*chBoost*target145;
   const resp=steady145?(vGoal<d.spd?8:5.5):2.2+3.6/Math.max(.35,muApp);
-  d.spd+=(vGoal-(d.spd||0))*(1-Math.exp(-dt*resp));const sp2=d.spd;/* inertia-weighted gravity steering: heavy paints curve in wider arcs on tilt, thin inks turn sharply */const steer=Math.min(1,dt*(1.9+2.6/Math.max(.4,fl.mu)));d.gx+=(G.x-d.gx)*steer;d.gy+=(G.y-d.gy)*steer;const gm2=Math.hypot(d.gx,d.gy)||1;if(gm2>.01){d.gx/=gm2;d.gy/=gm2}const _v6prevY=d.y;d.x+=d.gx*sp2*dt;d.y+=d.gy*sp2*dt;
+  d.spd+=(vGoal-(d.spd||0))*(1-Math.exp(-dt*resp));const sp2=d.spd*dampRunSlip210(d);/* inertia-weighted gravity steering: heavy paints curve in wider arcs on tilt, thin inks turn sharply */const steer=Math.min(1,dt*(1.9+2.6/Math.max(.4,fl.mu)));d.gx+=(G.x-d.gx)*steer;d.gy+=(G.y-d.gy)*steer;const gm2=Math.hypot(d.gx,d.gy)||1;if(gm2>.01){d.gx/=gm2;d.gy/=gm2}const _v6prevY=d.y;d.x+=d.gx*sp2*dt;d.y+=d.gy*sp2*dt;
   if(window.HSPhysicsV6&&SEAMS&&d.em&&!d.soft&&!d.et&&!d.wash&&!d.led&&!(bands&&bands[0]&&bands[0].s&&bands[0].s.noGrid)&&d.y>_v6prevY&&d.gy>.35){
    const _hh=baked.c.height/dpr,_edge=window.HSPhysicsV8?(ledgeLive()?Math.max(0,Math.min(_hh,Math.round((ledgeSpan()?.y0??_hh)*dpr)/dpr)):_hh):(ledgeLive()?ledgeY(d.x):_hh);
    for(const _f of [.36,.70]){const _sy=Math.round(baked.c.height*_f)/dpr,_bit=_f===.36?1:2;if(_sy>=_edge-2/dpr||(d._v6seam&_bit)||_v6prevY>=_sy||d.y<_sy)continue;

@@ -48,3 +48,82 @@ function silverGlassFinish190(x,b,s,kind){
  }
  x.restore()
 }
+
+// A transient reflection is not the pigment finish above. Keep its masks in
+// small stroke-local crops so tilts, curing and compositing need no pixel reads.
+const silverWet213=[];
+let silverWetAt213=0;
+function clearSilverWet213(){
+ for(const p of silverWet213){freeC(p.film);freeC(p.pool)}
+ if(silverWet213.length)dirty=true;
+ silverWet213.length=0;silverWetAt213=0
+}
+function silverWetAlpha213(age,life){
+ const u=clamp(1-age/life);return u*u*(3-2*u)
+}
+function silverWetLift213(){
+ if(!silverWet213.length&&(demo||!lightOn||silverGlassPen190(stroke.s,stroke.ink)!==2))return;
+ const [X,Y,w0,h0]=sBox(),w=Math.min(w0,stk.c.width-X),h=Math.min(h0,stk.c.height-Y),D=dpr;
+ if(w<2||h<2)return;
+ // An opaque crossing covers a previous reflection in the same footprint.
+ if(stroke.ink.opacity>.83)for(const p of silverWet213){
+  if(X+w<=p.x||Y+h<=p.y||X>=p.x+p.film.width||Y>=p.y+p.film.height)continue;
+  for(const c of [p.film,p.pool]){const q=c.getContext('2d');q.globalCompositeOperation='destination-out';q.drawImage(stk.c,X,Y,w,h,X-p.x,Y-p.y,w,h);q.globalCompositeOperation='source-over'}
+ }
+ if(demo||!lightOn||playOn&&pen._silverWet213!==1||silverGlassPen190(stroke.s,stroke.ink)!==2)return;
+ const m=document.createElement('canvas');m.width=w;m.height=h;
+ const q=m.getContext('2d');q.drawImage(stk.c,X,Y,w,h,0,0,w,h);
+ // Only the window-facing edge: a shifted inset minus a second inset.
+ // The crop accepts a second, narrower flash only where there's a deep chord
+ // behind the edge (broad painted turns/pools rather than fine, fast lines).
+ const r=R(),a=clamp(.65+r*.11,.8,2.4)*D,b=clamp(.85+r*.125,1.05,2.5)*D;
+ const layer=(pooled)=>{
+  const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');
+  x.drawImage(m,a*.66,a, w,h);
+  x.globalCompositeOperation='destination-out';x.drawImage(m,(a+b)*.66,a+b,w,h);
+  x.globalCompositeOperation='destination-in';x.drawImage(m,0,0);
+  if(pooled){const depth=clamp(r*2.15,5.4,39)*D;x.drawImage(m,-depth*.66,-depth,w,h)}
+  x.globalCompositeOperation='source-in';
+  const g=x.createLinearGradient(-X,-Y,stk.c.width*.78-X,stk.c.height*.34-Y);
+  const scene=[[0,.29],[.16,.85],[.29,.79],[.43,.24],[.56,.86],[.70,.96],[.82,.38],[.94,.76],[1,.53]];
+  for(const [t,k] of scene)g.addColorStop(t,`rgba(228,240,249,${pooled?k*k*k:k})`);
+  x.fillStyle=g;x.fillRect(0,0,w,h);return c
+ };
+ const film=layer(false),pool=layer(true);freeC(m);
+ const mass=clamp((stroke.dwell||0)/.32),pace=clamp(dryMul(),.62,1.75);
+ silverWet213.push({x:X,y:Y,film,pool,age:0,quick:2.1*pace,slow:(5.2+1.6*mass)*pace});
+ while(silverWet213.length>7||silverWet213.length>1&&silverWet213.reduce((n,p)=>n+p.film.width*p.film.height,0)>1_500_000){
+  const p=silverWet213.shift();freeC(p.film);freeC(p.pool)
+ }
+ silverWetAt213=performance.now();dirty=true
+}
+function tickSilverWet213(dt,fd,now){
+ if(!silverWet213.length)return;
+ const d=dt*(fd?14:1);
+ for(let i=silverWet213.length-1;i>=0;i--){
+  const p=silverWet213[i];p.age+=d;
+  if(p.age>=p.slow){freeC(p.film);freeC(p.pool);silverWet213.splice(i,1);dirty=true}
+ }
+ if(lightOn&&now-silverWetAt213>47){silverWetAt213=now;dirty=true}
+}
+function drawSilverWet213(x){
+ if(!lightOn||!silverWet213.length)return;
+ x.save();x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';
+ for(const p of silverWet213){
+  const f=silverWetAlpha213(p.age,p.quick),b=silverWetAlpha213(p.age,p.slow);
+  if(f>.007){x.globalAlpha=f*.76;x.drawImage(p.film,p.x,p.y)}
+  if(b>.007){x.globalAlpha=b*.72;x.drawImage(p.pool,p.x,p.y)}
+ }
+ x.restore()
+}
+function silverGlassBead213(d){
+ return lightOn&&d.silverWet213&&!cur.wet&&(cur.id==='shop'||cur.id==='glass')
+}
+function silverBeadGlint213(x,cx,cy,r,live){
+ // A short soft-cool arc plus one inset pin, not a white ring or an extra drop.
+ x.globalCompositeOperation='source-over';x.globalAlpha=live?.75:.54;
+ x.strokeStyle='#e7f2fa';x.lineWidth=Math.max(.56,Math.min(1.35,r*.23));x.lineCap='round';
+ x.beginPath();x.arc(cx,cy,r*.68,-2.62,-1.48);x.stroke();
+ x.globalAlpha=live?.81:.61;x.fillStyle='#f3f9ff';x.beginPath();
+ x.ellipse(cx-r*.24,cy-r*.38,Math.max(.26,r*.18),Math.max(.3,r*.26),-.57,0,TAU);x.fill()
+}
