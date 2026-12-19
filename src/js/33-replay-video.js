@@ -123,7 +123,7 @@ function closeVidModal(){
 }
 bindTap($('#vidClose'),closeVidModal);
 bindTap($('#vidShareBtn'),async()=>{if(lastVidBlob)await saveOrShareBlob(lastVidBlob,lastVidName,true)});
-bindTap($('#vidSaveBtn'),()=>savePress($('#vidSaveBtn'),async()=>lastVidBlob?await saveOrShareBlob(lastVidBlob,lastVidName,false):false));
+bindTap($('#vidSaveBtn'),async()=>{const b=$('#vidSaveBtn'),l=b.querySelector('span');if(b.classList.contains('busy')||!lastVidBlob)return;b.classList.add('busy');l.textContent='Saving…';let ok=false;try{ok=await saveOrShareBlob(lastVidBlob,lastVidName,false)}catch(_){}b.classList.remove('busy');l.textContent=ok?'Saved ✓':'Save';setTimeout(()=>{l.textContent='Save'},2200)});
 let videoId143=0,seq143=null;
 function stopPlayVideo(){
  const r=playRecMR;playRecMR=null;
