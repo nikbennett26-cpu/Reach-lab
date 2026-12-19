@@ -496,7 +496,7 @@ function clarity174(p,w,h,amount,scale){
 function box188(a,w,h,r){const t=new Float32Array(Math.max(w,h)),n=2*r+1;
  for(let y=0;y<h;y++){const o=y*w;let s=0;for(let i=-r;i<=r;i++)s+=a[o+Math.min(w-1,Math.max(0,i))];for(let x=0;x<w;x++){t[x]=s/n;s+=a[o+Math.min(w-1,x+r+1)]-a[o+Math.max(0,x-r)]}for(let x=0;x<w;x++)a[o+x]=t[x]}
  for(let x=0;x<w;x++){let s=0;for(let i=-r;i<=r;i++)s+=a[Math.min(h-1,Math.max(0,i))*w+x];for(let y=0;y<h;y++){t[y]=s/n;s+=a[Math.min(h-1,y+r+1)*w+x]-a[Math.max(0,y-r)*w+x]}for(let y=0;y<h;y++)a[y*w+x]=t[y]}}
-function depth188(src,sc,amt,w,h,nc){
+function depth188(src,sc,amt,w,h,nc,fl){fl=fl||0;
  const c0=nc?null:sc.d188;if(c0&&c0.src===src&&c0.amt===amt&&c0.w===w&&c0.h===h)return c0;
  if(!nc){if(c0&&c0.c)freeC(c0.c);sc.d188=null}
  const sw=sc.base?sc.base.width:src.width,sh=sc.base?sc.base.height:src.height,P=sc.p||1,M=sc.mask,none={src,amt,w,h,c:null,sc:sc};/* mask is at wall size; the flash pass hands in the resized preview */
@@ -508,12 +508,15 @@ function depth188(src,sc,amt,w,h,nc){
  const mc=Object.assign({},sc,{mask:MW});
  if(!any){const o={src,amt,w,h,c:out,sc:mc};if(!nc)sc.d188=o;return o}
  const q=w/sw,r=Math.max(1,Math.round(1.6*P*q)),Hh=A.slice();box188(Hh,w,h,r);box188(Hh,w,h,r);
- const K=2.8*r,L=Math.hypot(-.42,-.58,.70),lx=-.42/L,ly=-.58/L,lz=.70/L,hz0=lz+1,hl=Math.hypot(lx,ly,hz0),HX=lx/hl,HY=ly/hl,HZ=hz0/hl,sx=Math.max(2,Math.round(1.6*P*q*1.4)),sy=Math.max(3,Math.round(2.8*P*q*1.4));
+ const K=2.8*r,L=Math.hypot(-.42,-.58,.70),lx=nc?0:-.42/L,ly=nc?0:-.58/L,lz=nc?1:.70/L,hz0=lz+1,hl=Math.hypot(lx,ly,hz0),HX=lx/hl,HY=ly/hl,HZ=hz0/hl,sx=Math.max(2,Math.round(1.6*P*q*1.4)),sy=Math.max(3,Math.round(2.8*P*q*1.4));
+ const cx0=w*.52,cy0=h*.42,m2=.30*Math.pow(Math.min(w,h),2);
  for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const i=y*w+x,a=A[i],q4=i*4;
-  if(a<.04||Hh[i]<.22){const s=Hh[Math.max(0,y-sy)*w+Math.max(0,x-sx)];if(s>.12){const k=1-.42*amt*s*(a<.04?1-a/.04:0);d[q4]*=k;d[q4+1]*=k;d[q4+2]*=k}continue}
+  if(a<.04||Hh[i]<.22){if(nc)continue;const s=Hh[Math.max(0,y-sy)*w+Math.max(0,x-sx)];if(s>.12){const k=1-.42*amt*s*(a<.04?1-a/.04:0);d[q4]*=k;d[q4+1]*=k;d[q4+2]*=k}continue}
   const gx=(Hh[i+1]-Hh[i-1])*.5*K,gy=(Hh[i+w]-Hh[i-w])*.5*K,nl=Math.hypot(gx,gy,1),nx=-gx/nl,ny=-gy/nl,nz=1/nl;
   const dif=Math.max(0,nx*lx+ny*ly+nz*lz)/lz,sp=Math.pow(Math.max(0,nx*HX+ny*HY+nz*HZ),30),f=1+.6*amt*(dif-1)*Math.min(1,Hh[i]*5),th=Hh[i];
-  const gate=Math.min(1,th*5),add=255*amt*(1.15*sp+.1*th*th*th)*a*gate;
+  const gate=Math.min(1,th*5);let add=255*amt*(1.15*sp+.1*th*th*th)*a*gate;
+  /* flash sits on the camera, so the paint bounces it back: a glossy glare that is strongest near the middle of the frame and sits on the paint body, not on one side of each stroke */
+  if(nc&&fl>0){const ddx=x-cx0,ddy=y-cy0,fall=1/(1+(ddx*ddx+ddy*ddy)/m2),ridge=Math.pow(nz,6);add=255*fl*(.20*ridge+.16*sp)*fall*a*gate}
   d[q4]=Math.min(255,d[q4]*f+add);d[q4+1]=Math.min(255,d[q4+1]*f+add*.97);d[q4+2]=Math.min(255,d[q4+2]*f+add*.90)}
  g.putImageData(im,0,0);const o={src,amt,w,h,c:out,sc:mc};if(!nc)sc.d188=o;return o}
 function post188(t,w,h,amt,fl){fl=fl||0;
@@ -543,7 +546,7 @@ function camera159(source,target,w,h,angle,flash,grain,scene){
  /* with flash the paint would clip to flat white, so shade it after the flash instead of before */
  if(amt>0&&scene&&!flash){try{const o=depth188(source,scene,amt,w,h);if(o.c){src=o.c;sc=o.sc}}catch(_){}}
  camera159b(src,target,w,h,angle,flash,grain,sc);
- if(amt>0&&flash&&scene){try{const o=depth188(target,scene,Math.min(1,amt*1.25),w,h,1);if(o.c){const g=target.getContext('2d');g.drawImage(o.c,0,0);freeC(o.c)}}catch(_){}}
+ if(flash&&scene){try{const o=depth188(target,scene,Math.min(1,amt*1.25),w,h,1,flash);if(o.c){const g=target.getContext('2d');g.drawImage(o.c,0,0);freeC(o.c)}}catch(_){}}
  if(amt>0){try{post188(target,w,h,amt,flash)}catch(_){}}}
 function camera159b(source,target,w,h,angle,flash,grain,scene){
  target.width=w;target.height=h;
@@ -818,8 +821,8 @@ function camera159b(source,target,w,h,angle,flash,grain,scene){
  function frame159(v){
   const s=v.s;
   if(!(v.n++%6))try{v.mask=idm.x.getImageData(0,0,s.base.width,s.base.height).data}catch(_){}
-  /* no ink map while the tag is being drawn, so the paint shading cannot show the finished tag early */
-  const sc=Object.assign({},s,{mask:v.mask,inks:null,sharp174:+inputs[3].value/100,real188:+$s('real').value/100});
+  /* live ink map: paint is shaded only where it has been drawn so far */
+  const sc=Object.assign({},s,{mask:v.mask,inks:inkG,sharp174:+inputs[3].value/100,real188:+$s('real').value/100});
   try{camera159(cv,shot,v.w,v.h,+inputs[0].value,+inputs[1].value/100,+inputs[2].value/100,sc)}catch(_){}
  }
  function recStart159(){
