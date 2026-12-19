@@ -187,7 +187,7 @@ function runPlaybackSeq(seq,extraBrews,record=false){
  try{
   undoing=true;resetBoard();clearTimeout(v120Timer);v120BuildField();compose();dirty=false;
  }catch(err){stopPlayback(false);toast('Could not prepare replay');return}finally{undoing=false}
- if(record&&!startPlayVideo()){stopPlayback(false);return}
+ if(record===true&&!startPlayVideo()){stopPlayback(false);return}
 
  hudFade(true);
  updatePlaySpdBtn();

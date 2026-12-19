@@ -689,7 +689,7 @@ function camera159b(source,target,w,h,angle,flash,grain,scene){
 (()=>{
  const $s=id=>$('#'+id+'159'),panel=$s('studio'),desk=$s('desk'),shot=$s('shot'),msg=$s('message'),save=$s('save');
  const ages=['Now','24 hours','1 month','6 months','1 year'],buttons=ages.map((_,i)=>$('#age'+i+'a')),inputs=['angle','flash','grain','sharp'].map($s);
- let session=null,raf=0,from159=null;
+ let session=null,raf=0,from159=null,vid159=null,mode159=false;
  const press=(b,v)=>b.setAttribute('aria-pressed',String(v));
  function reveal159(show){
   desk.hidden=!show;shot.setAttribute('aria-expanded',String(show));
@@ -700,9 +700,12 @@ function camera159b(source,target,w,h,angle,flash,grain,scene){
   press($s('looksTab'),!adjust);press($s('adjustTab'),adjust);
   $s('deskScroll').scrollTop=0
  }
- function tab(lens){
+ function tab(m){
+  if(vid159)return;
+  const lens=m!==false;mode159=m;
   $s('years').hidden=lens;$s('camera').hidden=!lens;$s('photoGroups').hidden=!lens;
-  press($s('time'),!lens);press($s('lens'),lens);reveal159(true);$s('deskScroll').scrollTop=0
+  press($s('time'),!lens);press($s('lens'),m===true);press($s('video'),m==='video');
+  save.textContent=m==='video'?'Record video':'Save PNG';reveal159(true);$s('deskScroll').scrollTop=0
  }
  function dims(s,preview){
   const {width:w,height:h}=s.base,scale=preview?Math.min(1,1320/Math.max(w,h)):s.large?Math.max(1,Math.min(2,4096/Math.max(w,h),Math.sqrt(10000000/(w*h)))):1;
@@ -736,7 +739,9 @@ function camera159b(source,target,w,h,angle,flash,grain,scene){
   camera159(s.aged||s.base,target,...dims(s,preview),+inputs[0].value,+inputs[1].value/100,+inputs[2].value/100,s)
  }
  function queue(){
-  const s=session;if(!s)return;info(s);save.disabled=true;
+  const s=session;if(!s)return;info(s);
+  if(vid159){msg.textContent='Recording…';return}
+  save.disabled=true;
   if(s.index!==s.age)msg.textContent='Building preview…';
   if(raf)cancelAnimationFrame(raf);
   raf=requestAnimationFrame(()=>{raf=0;if(session!==s)return;
@@ -786,11 +791,70 @@ function camera159b(source,target,w,h,angle,flash,grain,scene){
   finally{TRACE.on=guide;dirty=true}
  }
  function close(){
+  if(vid159){const v=vid159;stopPlayback(false);recEnd159(v,false)}
   if(raf)cancelAnimationFrame(raf);raf=0;
   if(session){freeC(session.base);if(session.aged)freeC(session.aged);if(session.d188&&session.d188.c)freeC(session.d188.c)}
   session=null;shot.width=shot.height=1;panel.hidden=true;dirty=true;
   const from=from159;from159=null;(from?.getClientRects().length?from:$('#moreBtn'))?.focus()
  }
+ /* VIDEO (7.99.480): replay the tag and film it through the camera look */
+ function recorder159(stream,chunks){
+  for(const mime of ['video/mp4;codecs=avc1.42E01E','video/mp4','video/webm;codecs=vp8','video/webm','']){
+   try{
+    if(mime&&!MediaRecorder.isTypeSupported(mime))continue;
+    const r=new MediaRecorder(stream,{...(mime?{mimeType:mime}:{}),videoBitsPerSecond:4000000});
+    r.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};return r
+   }catch(_){}
+  }
+  return null
+ }
+ function recEnd159(v,keep){
+  if(vid159!==v)return;vid159=null;
+  if(v.raf)cancelAnimationFrame(v.raf);v.raf=0;v.keep=keep;
+  const r=v.mr;
+  if(r&&r.state!=='inactive'){try{r.stop()}catch(_){v.stream.getTracks().forEach(t=>t.stop())}}else v.stream.getTracks().forEach(t=>t.stop());
+  if(session===v.s){save.textContent='Record video';save.disabled=false;info(v.s);if(keep)msg.textContent='Preparing video…'}
+ }
+ function frame159(v){
+  const s=v.s;
+  if(!(v.n++%6))try{v.mask=idm.x.getImageData(0,0,s.base.width,s.base.height).data}catch(_){}
+  /* no ink map while the tag is being drawn, so the paint shading cannot show the finished tag early */
+  const sc=Object.assign({},s,{mask:v.mask,inks:null,sharp174:+inputs[3].value/100,real188:+$s('real').value/100});
+  try{camera159(cv,shot,v.w,v.h,+inputs[0].value,+inputs[1].value/100,+inputs[2].value/100,sc)}catch(_){}
+ }
+ function recStart159(){
+  const s=session;if(!s||s.busy||vid159||playOn||playTail)return;
+  const seq=recList();
+  if(!seq.length){msg.textContent='Nothing to record yet. Draw a tag on the wall first';return}
+  if(!shot.captureStream||typeof MediaRecorder==='undefined'){msg.textContent='This browser can’t record video';return}
+  const bw=s.base.width,bh=s.base.height,k=Math.min(1,720/Math.max(bw,bh)),w=Math.max(2,Math.round(bw*k)),h=Math.max(2,Math.round(bh*k));
+  const v={s,w,h,n:0,t:0,mask:null,chunks:[],raf:0,mr:null,stream:null,keep:false};
+  shot.width=w;shot.height=h;
+  v.stream=shot.captureStream(30);v.mr=recorder159(v.stream,v.chunks);
+  if(!v.mr){v.stream.getTracks().forEach(t=>t.stop());msg.textContent='Couldn’t start recording on this device';return}
+  v.mr.onstop=async()=>{
+   try{v.stream.getTracks().forEach(t=>t.stop())}catch(_){}
+   if(!v.keep)return;
+   if(!v.chunks.length){if(session===s)msg.textContent='No video frames captured';return}
+   const type=v.mr.mimeType||v.chunks[0].type||'video/webm',ext=type.includes('mp4')?'mp4':'webm';
+   let blob=new Blob(v.chunks,{type});
+   if(ext==='mp4')try{blob=new Blob([mp4FixDuration(new Uint8Array(await blob.arrayBuffer()))],{type})}catch(_){}
+   openVidModal(blob,'handstyle-photo-'+Date.now()+'.'+ext);
+   if(session===s)info(s)
+  };
+  vid159=v;
+  runPlaybackSeq(seq.slice(),null,'ext');
+  if(!playOn){vid159=null;v.stream.getTracks().forEach(t=>t.stop());return}
+  v.mr.start(500);save.textContent='Finish';save.disabled=false;msg.textContent='Recording…';
+  const tick=now=>{
+   if(vid159!==v)return;
+   if(!playOn){recEnd159(v,true);return}
+   if(now-v.t>=66){v.t=now;frame159(v)}
+   v.raf=requestAnimationFrame(tick)
+  };
+  v.raf=requestAnimationFrame(tick)
+ }
+ function recStop159(){const v=vid159;if(!v)return;stopPlayback(false);recEnd159(v,true)}
  async function exportShot(){
   const s=session;if(!s||s.busy||save.disabled)return;
   s.busy=true;save.disabled=true;msg.textContent='Preparing PNG…';
@@ -818,7 +882,8 @@ function camera159b(source,target,w,h,angle,flash,grain,scene){
   if(!session||session.mono166===(mode==='mono'))return;
   session.mono166=mode==='mono';queue()
  });
- save.addEventListener('click',exportShot);
+ save.addEventListener('click',()=>vid159?recStop159():mode159==='video'?recStart159():exportShot());
+ $s('video').addEventListener('click',()=>{tab('video');queue()});
  buttons.forEach((b,i)=>b.addEventListener('click',()=>{session.age=i;queue()}));
  inputs.forEach(i=>i.addEventListener('input',queue));$s('real').addEventListener('input',queue);
  shot.addEventListener('click',()=>{reveal159(desk.hidden);shot.focus()});
