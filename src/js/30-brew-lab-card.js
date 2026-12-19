@@ -809,6 +809,9 @@ function camera159b(source,target,w,h,angle,flash,grain,scene){
  $s('lens').addEventListener('click',()=>{tab(true);queue()});
  $s('looksTab').addEventListener('click',()=>photoGroup159(false));
  $s('adjustTab').addEventListener('click',()=>photoGroup159(true));
+ $s('tools').addEventListener('click',e=>{const b=e.target.closest('button[data-t]');if(!b)return;
+  for(const x of $s('tools').children)press(x,x===b);
+  for(const l of $s('adjustPanel').querySelectorAll('label'))l.classList.toggle('on',!!l.querySelector('#'+b.dataset.t+'159'))});
  $s('exit').addEventListener('click',close);$s('reset').addEventListener('click',reset);
  $s('size').addEventListener('click',()=>{session.large=!session.large;info(session)});
  for(const mode of ['mono','colour'])$s(mode).addEventListener('click',()=>{

@@ -610,7 +610,7 @@ body:has(#studio159:not([hidden])) :is(#emptyCta,#gRing,#guide,#toast,#modeChip)
 #studio159{position:fixed;inset:0;z-index:2147483646;height:100dvh;background:#0d0e0f;color:#f2f2ef;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto auto;grid-template-areas:"head" "stage" "desk" "foot";font:500 14px/1.3 system-ui;touch-action:manipulation;overflow:hidden}
 #studio159 *{box-sizing:border-box}
 #studio159 button{min-height:44px;border:0;border-radius:8px;color:inherit;background:#262829;font:700 15px/1 'Barlow Condensed',system-ui,sans-serif;letter-spacing:.025em;white-space:nowrap;cursor:pointer}
-#studio159 button[aria-pressed=true]{color:#fff;background:#363031;box-shadow:inset 0 -2px var(--acc)}
+#studio159 button[aria-pressed=true]{color:#fff;background:#2a2b2d;box-shadow:inset 0 -2px #f2f0ea}
 #studio159 :focus-visible{outline:2px solid #ffc0af;outline-offset:-3px}
 #studio159 button:disabled{opacity:.55}
 #head159{grid-area:head;display:flex;align-items:center;gap:8px;padding:max(5px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) 5px max(8px,env(safe-area-inset-left));background:#101112;border-bottom:1px solid #252627}
@@ -627,7 +627,7 @@ body:has(#studio159:not([hidden])) :is(#emptyCta,#gRing,#guide,#toast,#modeChip)
 #desk159 label{display:grid;grid-template-columns:77px minmax(0,1fr) 40px;gap:8px;align-items:center;min-height:40px;font-size:13px;font-weight:600}
 #desk159 label[for="look159"]{grid-template-columns:77px minmax(0,1fr);margin:4px 0}
 #look159{width:100%;min-height:44px;border:1px solid #484a4c;border-radius:8px;background:#242628;color:inherit;padding:0 8px;font:inherit;font-size:16px}
-#desk159 input{width:100%;margin:0;min-height:38px;touch-action:pan-y;accent-color:var(--acc)}
+#desk159 input{width:100%;margin:0;min-height:38px;touch-action:pan-y;accent-color:#f2f0ea}
 #desk159 output{text-align:right;font-size:12px;color:#c0c1c2;font-variant-numeric:tabular-nums}
 #colourRow159,#ageRow159{display:flex;gap:4px;align-items:center}
 #colourRow159 button,#ageRow159 button{flex:1;padding:0 4px;min-width:0}
@@ -636,7 +636,16 @@ body:has(#studio159:not([hidden])) :is(#emptyCta,#gRing,#guide,#toast,#modeChip)
 #foot159 button{padding:0 12px}
 #reset159{grid-area:reset}
 #size159{grid-area:size}
-#studio159 #save159{grid-area:save;background:#f34526;color:#0b0c0d;text-transform:uppercase}
+#studio159 #save159{grid-area:save;justify-self:end;background:transparent;color:#fff;font-size:17px;padding:0 6px}
+#studio159 #reset159,#studio159 #size159{background:transparent;color:#bcbdbe}
+#tools159{display:flex;gap:6px;overflow-x:auto;padding:6px 2px 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+#tools159::-webkit-scrollbar{display:none}
+#studio159 #tools159 button{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:5px;min-height:0;width:76px;padding:0;background:transparent;box-shadow:none;color:#bcbdbe;font:600 12px/1.1 system-ui}
+#tools159 i{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;border:1.5px solid #5d5f61}
+#tools159 button[aria-pressed=true]{color:#fff}
+#tools159 button[aria-pressed=true] i{border-color:#fff;background:#2a2b2d}
+#tools159 .ico{width:24px;height:24px}
+#adjustPanel159 label:not(.on){display:none}
 #message159{grid-area:info;align-self:center;justify-self:start;color:#babdbe;font-size:11px;font-variant-numeric:tabular-nums;line-height:1.15;min-height:13px;overflow-wrap:anywhere}
 #studio159:has(#desk159[hidden]){grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"head" "stage" "foot"}
 @media(orientation:landscape) and (min-width:640px),(min-width:950px){
@@ -672,11 +681,12 @@ body:has(#studio159:not([hidden])) :is(#emptyCta,#gRing,#guide,#toast,#modeChip)
       <option value="">Custom</option><option value="film">35mm</option><option value="snap">Disposable</option><option value="hp">HP5</option><option value="night">Night flash</option><option value="digital">Digital</option></select></label>
     </div>
     <div id="adjustPanel159" hidden role="group" aria-label="Fine adjustments">
-     <label>Perspective<input id="angle159" type="range" min="-30" max="30" value="0"><output id="degree159" aria-hidden="true"></output></label>
+     <label class="on">Perspective<input id="angle159" type="range" min="-30" max="30" value="0"><output id="degree159" aria-hidden="true"></output></label>
      <label>Flash<input id="flash159" type="range" min="0" max="100" value="0"><output id="power159" aria-hidden="true"></output></label>
      <label>Sharpness<input id="sharp159" type="range" min="0" max="100" value="62"><output id="detail159" aria-hidden="true"></output></label>
      <label>Realism<input id="real159" type="range" min="0" max="100" value="60"><output id="realn159" aria-hidden="true">60%</output></label>
      <label>Film grain<input id="grain159" type="range" min="0" max="100" value="0"><output id="noise159" aria-hidden="true"></output></label>
+     <div id="tools159" role="group" aria-label="Adjustments"><button type="button" data-t="angle" aria-pressed="true"><i><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h10l3 14H4z"/></svg></i>Perspective</button><button type="button" data-t="flash" aria-pressed="false"><i><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3L5 13.5h6L10 21l8-10.5h-6z"/></svg></i>Flash</button><button type="button" data-t="sharp" aria-pressed="false"><i><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 9-9 9-9-9z"/></svg></i>Sharpness</button><button type="button" data-t="real" aria-pressed="false"><i><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg></i>Realism</button><button type="button" data-t="grain" aria-pressed="false"><i><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="7" r=".8"/><circle cx="14" cy="6" r=".8"/><circle cx="18" cy="11" r=".8"/><circle cx="9" cy="12" r=".8"/><circle cx="15" cy="16" r=".8"/><circle cx="6" cy="18" r=".8"/><circle cx="12" cy="19" r=".8"/></svg></i>Film grain</button></div>
     </div>
    </section>
   </div>
@@ -760,7 +770,7 @@ body:has(#studio159:not([hidden])) :is(#emptyCta,#gRing,#guide,#toast,#modeChip)
   <details class="mgrp"><summary>App &amp; help</summary><div class="row"><button class="btn" id="coachBtn">Quick start</button><button class="btn" id="infoMore">How this pen reacts</button><button class="btn" id="fsBtn">Full screen</button><button class="btn" id="getAppBtn">Get the app</button><button class="btn" id="dlApp" hidden>Download app (HTML)</button><button class="btn" id="lagBtn" aria-pressed="false">Lag check: off</button></div></details>
   <details class="mgrp"><summary>Tips</summary><div id="tipsBox"><div class="row" style="justify-content:space-between;align-items:center"><span class="lbl">Tips <span style="opacity:.6;text-transform:none">· red dot = new</span></span><button class="btn" id="tipsClear">Clear</button></div><ol id="tipsList" class="small" style="margin:0 0 12px;padding-left:20px;max-height:180px;overflow:auto;line-height:1.45"><li style="opacity:.6">Tips from your drawing show up here.</li></ol></div></details>
   <div class="small" style="width:100%;text-align:center;opacity:.5;margin-top:4px">Fonts: Barlow, Barlow Condensed, Archivo Black and Poppins, used under the SIL Open Font License 1.1.</div>
-  <div class="small" id="buildTag" style="width:100%;text-align:center;opacity:.6;margin-top:6px">Handstyle Studio · version 7.99.477 · V175 · Natural drip contacts test</div>
+  <div class="small" id="buildTag" style="width:100%;text-align:center;opacity:.6;margin-top:6px">Handstyle Studio · version 7.99.478 · V175 · Natural drip contacts test</div>
   <p class="small">Built on published fluid physics (thin-film flow, contact-line pinning, capillary and gravity spreading, drying), worked in real units and checked against real drip footage. Pens are modelled on real ones. Dry times are sped up, and surface values are estimates, not lab measurements.</p>
  <div hidden style="display:none!important"><button class="btn pri" id="dryNow">Dry the wall now</button><button class="btn pri" id="playBtn">Replay tag</button><button class="btn" id="v125Photo">Import photo</button><input id="v125PhotoFile" type="file" accept="image/*" hidden><button class="btn" id="tagSave">Save tag recording</button><button class="btn" id="tagLoad">Play a tag recording</button></div></section>
 
@@ -10132,6 +10142,9 @@ function camera159b(source,target,w,h,angle,flash,grain,scene){
  $s('lens').addEventListener('click',()=>{tab(true);queue()});
  $s('looksTab').addEventListener('click',()=>photoGroup159(false));
  $s('adjustTab').addEventListener('click',()=>photoGroup159(true));
+ $s('tools').addEventListener('click',e=>{const b=e.target.closest('button[data-t]');if(!b)return;
+  for(const x of $s('tools').children)press(x,x===b);
+  for(const l of $s('adjustPanel').querySelectorAll('label'))l.classList.toggle('on',!!l.querySelector('#'+b.dataset.t+'159'))});
  $s('exit').addEventListener('click',close);$s('reset').addEventListener('click',reset);
  $s('size').addEventListener('click',()=>{session.large=!session.large;info(session)});
  for(const mode of ['mono','colour'])$s(mode).addEventListener('click',()=>{
