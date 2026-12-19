@@ -615,14 +615,18 @@ function camera159b(source,target,w,h,angle,flash,grain,scene){
    if(flash&&ink<1)for(let pi=0;pi<panes.length;pi++){const pane=panes[pi];if(u0>pane[0]&&u0<pane[2]&&v0>pane[1]&&v0<pane[3]){
     const unit=Math.min(sw,sh),dx=(u0-pane[4])*sw/unit,dy=(v0-pane[5])*sh/unit;
     const r2=dx*dx+dy*dy;
-    if(r2<.016){
+    if(r2<.07){
      const upper=pane[7],wired=pane[8];
      const axial=upper?dx*dx*.73+dy*dy*.93:wired?(dx+.24*dy)**2*.82+dy*dy*1.36:r2;
      const scatter=wired?1-.12*Math.sin(289*(dx+dy))*Math.sin(274*(dx-dy)):1;
-     const core=1/(1+Math.pow(axial/(upper?.000165:.000107),2));
-     const halo=1/(1+axial/(upper?.00115:.00081));
+     /* a real flash on glass: a blown-out core, a soft glare round it, a wide veil, dust lit up near the hot spot, and a faint lens ghost on the far side of the frame */
+     const core=1/(1+Math.pow(axial/(upper?.00055:.00038),2));
+     const halo=1/(1+axial/(upper?.0042:.0030));
+     const veil=1/(1+axial/.014);
+     const gdx=(u0-(1-pane[4]))*sw/unit,gdy=(v0-(1-pane[5]))*sh/unit,ghost=.30/(1+(gdx*gdx+gdy*gdy)/.00042);
+     const dust=Math.max(0,Math.sin((x*12.9898+y*78.233))*43758.5453%1);const dustLit=(dust>.992?1:0)*halo*.55;
      const feather=Math.min(1,160*Math.min(u0-pane[0],pane[2]-u0,v0-pane[1],pane[3]-v0));
-     glint=flash*(1-ink)*feather*(1-r2/.016)*(.79*core+.25*halo)*(pane[6]??1)*scatter;
+     glint=Math.min(1,flash*(1-ink)*feather*Math.max(0,1-r2/.07)*(1.15*core+.50*halo+.16*veil+dustLit+ghost*(1-r2/.07))*(pane[6]??1)*scatter);
     }
    }
    }
