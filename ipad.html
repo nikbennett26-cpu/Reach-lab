@@ -103,7 +103,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .btn[aria-pressed=false]{background:#121212;border-color:rgba(255,255,255,.07);color:#7c7a74}
 .btn[aria-pressed=true]{background:#17291e;border-color:#38d96c;color:#f5f5f2}
 .btn[aria-pressed=true]::before{background:#38d96c;box-shadow:0 0 6px rgba(56,217,108,.75)}
-.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.pri{background:transparent;border:1.5px solid rgba(255,255,255,.75);color:#f6f5f0}
 #moreSheet .btn.pri{background:var(--p2);border-color:var(--line);color:inherit}
 #moreSheet .btn.pri.go{background:#10261a;border-color:#2fd16a;color:#fff;box-shadow:inset 0 0 0 1px #2fd16a}/* actions, not toggles — they must never look 'on' */
 #moreSheet .btn.pri:active{background:#10261a;border-color:#2fd16a;color:#fff}
@@ -269,7 +269,7 @@ body.fs #fsMix.on{display:block}body.fs.drawing #fsMix{opacity:.85}
 .grab{width:44px;height:5px;border-radius:3px;background:rgba(255,255,255,.22);margin:0 auto 14px}
 .sheet h2{font-size:26px;letter-spacing:.02em;margin:2px 0 12px}
 .btn{border-radius:13px;background:linear-gradient(rgba(255,255,255,.06),rgba(255,255,255,.02)),var(--p2);box-shadow:inset 0 1px 0 rgba(255,255,255,.06);transition:transform .16s cubic-bezier(.2,.8,.2,1),background .2s,border-color .2s}.btn:active{transform:scale(.96)}
-.btn.pri{background:linear-gradient(#ff5233,#ff3d1f);box-shadow:0 6px 18px rgba(255,61,31,.35),inset 0 1px 0 rgba(255,255,255,.25)}
+.btn.pri{background:transparent;box-shadow:none}.btn.pri:active{background:rgba(255,255,255,.08)}
 .btn[aria-pressed]::before{width:22px;height:13px;border-radius:7px;background:radial-gradient(circle at 6.5px 50%,#fff 4.8px,transparent 5.3px),#3a3a3e;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);transition:background .18s}
 .btn[aria-pressed=true]::before{background:radial-gradient(circle at 15.5px 50%,#fff 4.8px,transparent 5.3px),#34d26a;box-shadow:0 0 8px rgba(52,210,106,.55)}
 .pen{padding:14px;border-radius:16px;gap:3px;background:linear-gradient(rgba(255,255,255,.05),rgba(255,255,255,.015)),var(--p2);box-shadow:inset 0 1px 0 rgba(255,255,255,.06);transition:transform .16s cubic-bezier(.2,.8,.2,1),border-color .2s}.pen:active{transform:scale(.97)}
@@ -778,7 +778,7 @@ body:has(#studio159:not([hidden])) :is(#emptyCta,#gRing,#guide,#toast,#modeChip)
   <details class="mgrp"><summary>App &amp; help</summary><div class="row"><button class="btn" id="coachBtn">Quick start</button><button class="btn" id="infoMore">How this pen reacts</button><button class="btn" id="fsBtn">Full screen</button><button class="btn" id="getAppBtn">Get the app</button><button class="btn" id="dlApp" hidden>Download app (HTML)</button><button class="btn" id="lagBtn" aria-pressed="false">Lag check: off</button></div></details>
   <details class="mgrp"><summary>Tips</summary><div id="tipsBox"><div class="row" style="justify-content:space-between;align-items:center"><span class="lbl">Tips <span style="opacity:.6;text-transform:none">· red dot = new</span></span><button class="btn" id="tipsClear">Clear</button></div><ol id="tipsList" class="small" style="margin:0 0 12px;padding-left:20px;max-height:180px;overflow:auto;line-height:1.45"><li style="opacity:.6">Tips from your drawing show up here.</li></ol></div></details>
   <div class="small" style="width:100%;text-align:center;opacity:.5;margin-top:4px">Fonts: Barlow, Barlow Condensed, Archivo Black and Poppins, used under the SIL Open Font License 1.1.</div>
-  <div class="small" id="buildTag" style="width:100%;text-align:center;opacity:.6;margin-top:6px">Handstyle Studio · version 7.99.481 · V175 · Natural drip contacts test</div>
+  <div class="small" id="buildTag" style="width:100%;text-align:center;opacity:.6;margin-top:6px">Handstyle Studio · version 7.99.482 · V175 · Natural drip contacts test</div>
   <p class="small">Built on published fluid physics (thin-film flow, contact-line pinning, capillary and gravity spreading, drying), worked in real units and checked against real drip footage. Pens are modelled on real ones. Dry times are sped up, and surface values are estimates, not lab measurements.</p>
  <div hidden style="display:none!important"><button class="btn pri" id="dryNow">Dry the wall now</button><button class="btn pri" id="ff159">Fast forward</button><button class="btn pri" id="playRecShareBtn">Record video</button><button class="btn pri" id="playBtn">Replay tag</button><button class="btn" id="v125Photo">Import photo</button><input id="v125PhotoFile" type="file" accept="image/*" hidden><button class="btn" id="tagSave">Save tag recording</button><button class="btn" id="tagLoad">Play a tag recording</button></div></section>
 
