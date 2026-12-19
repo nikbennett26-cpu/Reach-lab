@@ -327,7 +327,85 @@ function dripSettle(d,s,ex,ey,rb,hd){runShift(d);const m129=v129Source(d);
    of direction, drops fly on in the way the tip was going, as round dots and short teardrops that get smaller further out.
    Needs real squeeze (more past 100%) and speed; thick paint throws fewer, runny ink more. */
 function flingK(){if(!pen.squeeze||pen.metal||pen.dauber||demo)return 0;const I=INK[pen.ink];if(!I||I.solid||I.etch)return 0;const sq=clamp(((pen.sat??0)-.72)/.73);if(sq<=0)return 0;let rn=.5;try{rn=inkProfile().runny}catch(_){}return sq*(.55+.6*rn)}
-function flingDrops(x,y,ux,uy,v,k,n0){if(k<=0)return;const n=Math.min(18,Math.round(n0*k*(.6+Math.random()*.8)));if(n<1)return;const X=baked.x,col=darkSplat(curCol()),r0=pen.w*MM/2*curScale;X.save();X.fillStyle=col;
+function flingDrops(x,y,ux,uy,v,k,n0){
+ if(!playOn||pen._flickSpecks217===1)return flickSpecks217(x,y,ux,uy,v,k,n0);
+ return flingDropsLegacy217(x,y,ux,uy,v,k,n0)
+}
+function fleckSize217(r0,far,j){return Math.max(.39,Math.min(3.2,r0*(.255-.19*far)*(.61+.66*j)))}
+function fleckCanRun217(s,sz,k,rn,far){
+ return sz>=.9&&far<.78&&k>.24&&s.absorb<.42&&s.rough<.44&&
+  sz*(.72+.38*rn)*(1-s.absorb*.68-s.rough*.38)>.84
+}
+function flickSpecks217(x,y,ux,uy,v,k,n0){
+ if(k<=0)return;
+ const n=Math.min(18,Math.round(n0*k*(.6+Math.random()*.8)));
+ if(n<1)return;
+ const X=baked.x,col=darkSplat(curCol()),r0=pen.w*MM/2*curScale,candidates=[];
+ X.save();X.fillStyle=col;
+ for(let i=0;i<n;i++){
+  const sp=(Math.random()-.5)*(.30+.32*clamp(v/2))*(i%4===0?1.65:1),ca=Math.cos(sp),sa=Math.sin(sp),
+   dx=ux*ca-uy*sa,dy=ux*sa+uy*ca,far=Math.pow(Math.random(),1.6),d=r0*(1.2+far*(6+18*Math.min(1.5,v))),
+   sz=fleckSize217(r0,far,Math.random()),px=x+dx*d,py=y+dy*d+(upright?far*far*r0*1.5:0),
+   el=1+Math.min(.78,v*.46)*(1-far*.5);
+  X.globalAlpha=.88+.12*Math.random();
+  if(!v126Visible(px,py))continue;
+  X.beginPath();X.ellipse(px,py,sz*el,sz,Math.atan2(dy,dx),0,TAU);X.fill();
+  if(sz>1.1&&Math.random()<.30){X.globalAlpha=.62;X.lineCap='round';X.strokeStyle=col;X.lineWidth=sz*.40;
+   X.beginPath();X.moveTo(px,py);X.lineTo(px-dx*sz*1.9,py-dy*sz*1.9);X.stroke()}
+  if(sz>=.9&&far<.78)candidates.push({px,py,sz,el,dx,dy,far})
+ }
+ X.restore();
+ // Only a few landed beads have enough liquid to run. The fine mist stays put.
+ if(upright&&flowable()&&pen.ink!=='fluid'&&candidates.length&&(!stroke||(stroke.fleckRuns217||0)<2)){
+  let rn=.5;try{rn=inkProfile().runny}catch(_){}
+  candidates.sort((a,b)=>b.sz-a.sz||a.far-b.far);
+  const G=gDir(),gm=Math.hypot(G.x,G.y)||1,gx=G.x/gm,gy=G.y/gm;
+  let queued=0;
+  for(const p of candidates){
+   if(G.m<.18||queued>0&&n<10||queued>=2||stroke&&(stroke.fleckRuns217||0)>=2)break;
+   const sf=surfAt(p.px,p.py);
+   if(!fleckCanRun217(sf,p.sz,k,rn,p.far)||Math.random()>(queued?.25:.63))continue;
+   if(drips.some(q=>q.fleck217&&!q.dead&&Math.hypot(q.ox-p.px,q.y0s-p.py)<5))continue;
+   const c=gx*p.dx+gy*p.dy,r=p.sz/Math.sqrt(1-c*c+c*c/(p.el*p.el)),
+    rx=p.px+gx*r*.62,ry=p.py+gy*r*.62,before=drips.length;
+   drip(rx,ry,.21,{ty:pen.ink,col:curCol(),r:Math.max(.45,p.sz*.32),rMax:Math.max(.50,p.sz*.40),
+     force:1,delay:125+Math.random()*360,flickSource:1,v126Proof:1});
+   if(drips.length<=before)continue;
+   const q=drips.at(-1),travel=Math.min(16,Math.max(3.4,(2.5+p.sz*(3.25+rn*1.55))*(1-sf.absorb*.78-sf.rough*.38)));
+   q.fleck217={length:travel,duration:.32+travel*.026,age:0,walk:0,w:Math.min(1.28,Math.max(.62,p.sz*.73)),col};
+   q.sx=q.ex=q.lx=q.x;q.sy=q.ey=q.ly=q.y;q.em=1;q.out=2;q.snap=1;q.v126Checked=1;q.settled=1;
+   if(stroke)stroke.fleckRuns217=(stroke.fleckRuns217||0)+1;
+   queued++;
+  }
+ }
+ try{g3Mark(x-80,y-80,x+80,y+80,4)}catch(_){}
+ dirty=true
+}
+function advanceFleck217(d,dt){
+ const p=d.fleck217;
+ if(down&&stroke?.sid===d.sid)return;
+ const G=gDir(),gm=Math.hypot(G.x,G.y);
+ if(G.m<.18||gm<.01){d.dead=1;return}
+ p.age=Math.min(p.duration,p.age+dt);
+ const t=p.age/p.duration,goal=p.length*t*t*(3-2*t);
+ // Sub-pixel steps check the photo mask, then draw one continuous short tail.
+ let rem=goal-p.walk;
+ if(rem<=1e-5){if(t>=1)d.dead=1;return}
+ const gx=G.x/gm,gy=G.y/gm,a=d.x,b=d.y;
+ while(rem>1e-5){
+  const step=Math.min(rem,.65),x=d.x+gx*step,y=d.y+gy*step;
+  if(!v126Visible(x,y)){d.dead=1;break}
+  d.x=x;d.y=y;p.walk+=step;rem-=step
+ }
+ if(d.x!==a||d.y!==b){
+  const g=baked.x;g.save();g.setTransform(dpr,0,0,dpr,0,0);
+  g.globalCompositeOperation='source-over';g.strokeStyle=p.col;g.globalAlpha=.90;g.lineCap='round';
+  g.lineWidth=p.w*(.98-.43*t);g.beginPath();g.moveTo(a,b);g.lineTo(d.x,d.y);g.stroke();g.restore();
+  dirty=true
+ }
+ if(t>=1)d.dead=1
+}
+function flingDropsLegacy217(x,y,ux,uy,v,k,n0){if(k<=0)return;const n=Math.min(18,Math.round(n0*k*(.6+Math.random()*.8)));if(n<1)return;const X=baked.x,col=darkSplat(curCol()),r0=pen.w*MM/2*curScale;X.save();X.fillStyle=col;
  for(let i=0;i<n;i++){const sp=(Math.random()-.5)*(.30+.32*clamp(v/2))*(i%4===0?1.65:1),ca=Math.cos(sp),sa=Math.sin(sp),dx=ux*ca-uy*sa,dy=ux*sa+uy*ca,far=Math.pow(Math.random(),1.6),d=r0*(1.2+far*(6+18*Math.min(1.5,v))),sz=Math.max(.5,r0*(.42-.3*far)*(.6+Math.random()*.6)),px=x+dx*d,py=y+dy*d+(upright?far*far*r0*1.5:0),el=1+Math.min(1.2,v*.8)*(1-far*.5);
   X.globalAlpha=.88+.12*Math.random();X.beginPath();X.ellipse(px,py,sz*el,sz,Math.atan2(dy,dx),0,TAU);X.fill();
   /* V34: only a visibly deposited, sufficiently large flick can feed a short gravity run. */
@@ -447,4 +525,103 @@ function applyRailCross215(){
   g.restore()
  }
  g.restore()
+}
+
+// On a sustained retrace the nib moves some of the first pass sideways.
+// Separation at the two thin banks is visible even with identical pigment.
+function retraceSites220(P,r,read){
+ const result=[],stride=Math.max(2.4,r*.24),reach=Math.max(1.7,r*.48),min=Math.max(24,r*3.4);
+ let run=[],length=0,last=null,sid=0,wet=0,walk=0,prevX,prevY,ux=0,uy=0,n=0;
+ const flush=()=>{
+  if(length>=min&&run.length>=6&&result.length<4){
+   const pts=run.filter((q,i)=>i===0||i===run.length-1||i%Math.max(1,Math.ceil(run.length/19))===0);
+   result.push({pts,wet:wet/run.length});
+  }
+  run=[];last=null;length=0;sid=0;wet=0;
+ };
+ for(let i=2;i+1<P.length&&n<1700&&result.length<4;i+=2){
+  const ax=P[i-2],ay=P[i-1],dx=P[i]-ax,dy=P[i+1]-ay,len=Math.hypot(dx,dy);
+  if(len<.08)continue;
+  const u=dx/len,v=dy/len;
+  for(let j=stride-walk;j<=len&&n++<1700&&result.length<4;j+=stride){
+   const x=ax+u*j,y=ay+v*j,h=read(x,y),p=h?read(x-v*reach,y+u*reach):null,q=h?read(x+v*reach,y-u*reach):null;
+   const good=h&&p&&q&&h.sid===p.sid&&h.sid===q.sid;
+   if(!good||(sid&&(h.sid!==sid||u*ux+v*uy<.79||Math.hypot(x-prevX,y-prevY)>stride*1.6)))flush();
+   if(good&&result.length<4){
+    if(last)length+=Math.hypot(x-last[0],y-last[1]);
+    last=[x,y];run.push(last);sid=h.sid;wet+=Math.min(h.w,p.w,q.w);
+   }
+   prevX=x;prevY=y;ux=u;uy=v;
+  }
+  walk=(walk+len)%stride;
+ }
+ flush();return result
+}
+function primeRetrace220(s,ink){
+ if(demo||!stroke||!ink||ink.comp!=='source-over'||ink.chrome||ink.future||ink.etch||ink.solid||
+    isDyeInk(ink)||s.wet||s.absorb>.24||s.rough>.31||pen.metal||pen.dauber||pen.multi||
+    !['oil','alcpaint','water'].includes(pen.ink))return;
+ if(playOn){if(pen._wetRetrace220===1&&pen._retraceSpans220?.length)stroke.retraceSpans220=pen._retraceSpans220;return}
+ const P=stroke.pts,r=Math.max(.9,R()),col=curCol();if(!P||P.length<8||!/^#[0-9a-f]{6}$/i.test(col))return;
+ const rgb=hex(col),matching=new Map(),types=Object.keys(INK);
+ const read=(x,y)=>{
+  const sid=v126InkAt(x,y);
+  if(!sid||sid>=stroke.sid||!v126Visible(x,y))return null;
+  const i=inkCell(x,y),w=wg[i]||0,ty=types[(inkG[i]||0)-1];
+  if(w<.32||!['oil','alcpaint','water'].includes(ty))return null;
+  let same=matching.get(sid);
+  if(same===undefined){
+   const c=strokeTints151.get(sid)||colG[i];
+   same=!!c&&/^#[0-9a-f]{6}$/i.test(c)&&hex(c).reduce((v,z,j)=>v+Math.abs(z-rgb[j]),0)<=27;
+   matching.set(sid,same)
+  }
+  return same?{sid,w}:null
+ };
+ const spans=retraceSites220(P,r,read).map(q=>[clamp(q.wet),...q.pts.flatMap(([x,y])=>[x/W,y/H])]);
+ if(!spans.length)return;
+ stroke.retraceSpans220=spans;
+ if(recCur)recCur.retraceSpans220=spans;
+}
+function applyRetrace220(){
+ const spans=stroke?.retraceSpans220;if(!spans?.length)return;
+ const D=dpr,r=Math.max(.9,R()),col=curCol();if(!/^#[0-9a-f]{6}$/i.test(col))return;
+ const light=lum(hex(col)),thick=mixHex(col,light>.52?'#1e262b':'#080a0b',light>.52?.15:.24),
+  lip=mixHex(col,light>.52?'#c3d0d5':'#829098',light>.52?.12:.29);
+ for(const [wt,...q] of spans){
+  const pts=[];
+  for(let i=0;i<q.length;i+=2)pts.push([q[i]*W,q[i+1]*H]);
+  if(pts.length<2)continue;
+  const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]),pad=r+4;
+  const X=Math.max(0,Math.floor((Math.min(...xs)-pad)*D)),Y=Math.max(0,Math.floor((Math.min(...ys)-pad)*D)),
+   w=Math.min(stk.c.width,Math.ceil((Math.max(...xs)+pad)*D))-X,h=Math.min(stk.c.height,Math.ceil((Math.max(...ys)+pad)*D))-Y;
+  if(w<2||h<2||w*h>850000)continue;
+  const m=document.createElement('canvas'),layer=document.createElement('canvas');m.width=layer.width=w;m.height=layer.height=h;
+  const g=m.getContext('2d'),out=layer.getContext('2d');
+  const bearings=pts.map((p,i)=>{
+   const a=pts[Math.max(0,i-1)],b=pts[Math.min(pts.length-1,i+1)],x=b[0]-a[0],y=b[1]-a[1],d=Math.hypot(x,y)||1;return [-y/d,x/d];
+  });
+  const point=(i,off)=>[pts[i][0]+bearings[i][0]*off,pts[i][1]+bearings[i][1]*off];
+  const draw=(offset,width,strength,color)=>{
+   const first=pts[0],end=pts.at(-1),v=wt*.55+.45;
+   const path=(n)=>{g.beginPath();g.moveTo(...point(0,n));for(let i=1;i<pts.length;i++)g.lineTo(...point(i,n));g.stroke()};
+   // Taper both ends so the pass blends back into the full stroke.
+   const fade=g.createLinearGradient(first[0],first[1],end[0],end[1]);
+   for(const [x,a] of [[0,0],[.12,.68],[.24,1],[.77,.91],[.88,.56],[1,0]])fade.addColorStop(x,'rgba(255,255,255,'+a+')');
+   g.setTransform(D,0,0,D,-X,-Y);g.strokeStyle=fade;g.globalAlpha=strength*v;g.lineWidth=width;g.lineCap='round';g.lineJoin='round';path(offset);
+   g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;
+   g.globalCompositeOperation='destination-in';g.drawImage(stk.c,X,Y,w,h,0,0,w,h);
+   out.globalCompositeOperation='copy';
+   if(color){out.fillStyle=color;out.fillRect(0,0,w,h)}else out.drawImage(bg.c,X,Y,w,h,0,0,w,h);
+   out.globalCompositeOperation='destination-in';out.drawImage(m,0,0);
+   const b=baked.x;b.save();b.setTransform(1,0,0,1,0,0);b.globalAlpha=1;b.globalCompositeOperation='source-over';b.drawImage(layer,X,Y);b.restore();
+   g.globalCompositeOperation='source-over';g.clearRect(0,0,w,h);
+  };
+  // Two low banks stay inside the old mark. Borrow a little of the actual
+  // wall colour down the centre, rather than drawing a bright outline.
+  const band=Math.max(.75,Math.min(3.2,r*.18)),off=Math.max(1.0,Math.min(6.7,r*.39));
+  draw(-off,band,.43,thick);draw(off,band,.35,lip);
+  draw(0,Math.max(1.25,Math.min(6.9,r*.45)),.075,null);
+  draw(0,Math.max(.75,Math.min(3.5,r*.23)),.090,null);
+  freeC(m);freeC(layer);
+ }
 }
