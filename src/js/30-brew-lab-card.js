@@ -779,7 +779,7 @@ function camera159b(source,target,w,h,angle,flash,grain,scene){
 (()=>{
  const $s=id=>$('#'+id+'159'),panel=$s('studio'),desk=$s('desk'),shot=$s('shot'),msg=$s('message'),save=$s('save');
  const ages=['Now','24 hours','1 month','6 months','1 year'],buttons=ages.map((_,i)=>$('#age'+i+'a')),inputs=['angle','flash','grain','sharp'].map($s);
- let session=null,raf=0,from159=null,vid159=null,mode159=false;
+ let session=null,raf=0,from159=null,vid159=null,mode159=false,settle226=0,held226=null;
  const press=(b,v)=>b.setAttribute('aria-pressed',String(v));
  function reveal159(show){
   desk.hidden=!show;shot.setAttribute('aria-expanded',String(show));
@@ -791,14 +791,14 @@ function camera159b(source,target,w,h,angle,flash,grain,scene){
   $s('deskScroll').scrollTop=0
  }
  function tab(m){
-  if(vid159)return;
+  if(vid159||session?.finishing226)return;
   const lens=m!==false;mode159=m;
   $s('years').hidden=lens;$s('camera').hidden=!lens;$s('photoGroups').hidden=!lens;
   press($s('time'),!lens);press($s('lens'),m===true);press($s('video'),m==='video');
   save.textContent=m==='video'?'Record video':'Save PNG';reveal159(true);$s('deskScroll').scrollTop=0
  }
  function dims(s,preview){
-  const {width:w,height:h}=s.base,scale=preview?Math.min(1,1320/Math.max(w,h)):s.large?Math.max(1,Math.min(2,4096/Math.max(w,h),Math.sqrt(10000000/(w*h)))):1;
+  const {width:w,height:h}=s.base,scale=preview?Math.min(1,(preview==='draft'?540:1320)/Math.max(w,h)):s.large?Math.max(1,Math.min(2,4096/Math.max(w,h),Math.sqrt(10000000/(w*h)))):1;
   return [Math.round(w*scale),Math.round(h*scale)]
  }
  function info(s){
@@ -828,15 +828,31 @@ function camera159b(source,target,w,h,angle,flash,grain,scene){
   s.sharp174=+inputs[3].value/100;s.real188=$s('camera').hidden?0:+$s('real').value/100;
   camera159(s.aged||s.base,target,...dims(s,preview),+inputs[0].value,+inputs[1].value/100,+inputs[2].value/100,s)
  }
- function queue(){
+ function stopPreview226(){
+  if(raf)cancelAnimationFrame(raf);raf=0;
+  if(settle226)clearTimeout(settle226);settle226=0
+ }
+ function finishPreview226(s){
+  if(settle226)clearTimeout(settle226);
+  settle226=setTimeout(()=>{
+   settle226=0;if(session!==s||vid159||s.finishing226||held226!==null||s.busy)return;
+   queue()
+  },235)
+ }
+ function queue(draft=false){
   const s=session;if(!s)return;info(s);
-  if(vid159){msg.textContent='Recording…';return}
+  if(vid159||s.finishing226){msg.textContent=vid159?'Recording…':'Preparing video…';return}
+  stopPreview226();
   save.disabled=true;
   if(s.index!==s.age)msg.textContent='Building preview…';
-  if(raf)cancelAnimationFrame(raf);
-  raf=requestAnimationFrame(()=>{raf=0;if(session!==s)return;
-   try{process(s,shot,true);info(s);save.disabled=!!s.busy}
-   catch(_){msg.textContent='Preview unavailable. Close and reopen to try again.'}
+  // During a slider gesture, show the result at screen-preview size. The
+  // detailed preview catches up once the input settles. PNGs never use this path.
+  const quick=draft===true&&s.index===s.age;
+  raf=requestAnimationFrame(()=>{raf=0;if(session!==s||vid159||s.finishing226)return;
+   try{
+    process(s,shot,quick?'draft':true);s.draft226=quick;info(s);save.disabled=!!s.busy;
+    if(quick&&held226===null)finishPreview226(s)
+   }catch(_){msg.textContent='Preview unavailable. Close and reopen to try again.'}
   })
  }
  const looks171={film:[24,24,false],snap:[94,40,false],hp:[48,44,true],night:[100,12,false],digital:[0,0,false]};
@@ -846,7 +862,7 @@ function camera159b(source,target,w,h,angle,flash,grain,scene){
   if(values){inputs[1].value=values[0];inputs[2].value=values[1];session.mono166=values[2]}
   queue()
  });
- function reset(){$s('look').value=session.look171='';inputs.forEach(i=>i.value='0');inputs[3].value='62';$s('real').value='60';session.mono166=false;session.age=0;session.large=false;queue()}
+ function reset(){$s('look').value=session.look171='';inputs.forEach(i=>i.value='0');inputs[3].value='62';$s('real').value='60';session.mono166=false;session.age=0;session.large=false;queue(true)}
  function open(lens){
   if(down||playOn||session)return;
   from159=document.activeElement;closeSheets();const guide=TRACE.on;
@@ -882,7 +898,7 @@ function camera159b(source,target,w,h,angle,flash,grain,scene){
  }
  function close(){
   if(vid159){const v=vid159;stopPlayback(false);recEnd159(v,false)}
-  if(raf)cancelAnimationFrame(raf);raf=0;
+  stopPreview226();held226=null;
   if(session){freeC(session.base);if(session.aged)freeC(session.aged);if(session.d188&&session.d188.c)freeC(session.d188.c)}
   session=null;shot.width=shot.height=1;panel.hidden=true;dirty=true;
   const from=from159;from159=null;(from?.getClientRects().length?from:$('#moreBtn'))?.focus()
@@ -898,49 +914,87 @@ function camera159b(source,target,w,h,angle,flash,grain,scene){
   }
   return null
  }
+ const VIDEO_FPS226=24,VIDEO_SAMPLE226=400;
+ function releaseVideo226(v){
+  v.stream?.getTracks().forEach(t=>t.stop());
+  for(const canvas of [v.sample,v.maskCv,v.camera])if(canvas)freeC(canvas);
+  v.mask=null
+ }
  function recEnd159(v,keep){
   if(vid159!==v)return;vid159=null;
   if(v.raf)cancelAnimationFrame(v.raf);v.raf=0;v.keep=keep;
+  const s=v.s;
+  if(session===s){s.finishing226=keep;save.textContent='Record video';save.disabled=keep;if(keep)msg.textContent='Preparing video…'}
   const r=v.mr;
-  if(r&&r.state!=='inactive'){try{r.stop()}catch(_){v.stream.getTracks().forEach(t=>t.stop())}}else v.stream.getTracks().forEach(t=>t.stop());
-  if(session===v.s){save.textContent='Record video';save.disabled=false;info(v.s);if(keep)msg.textContent='Preparing video…'}
+  if(r&&r.state!=='inactive'){
+   try{r.stop();return}catch(_){}
+  }
+  releaseVideo226(v);v.chunks.length=0;
+  if(session===s){s.finishing226=false;if(keep){queue(true);toast('Couldn’t finish recording')}}
  }
  function frame159(v){
   const s=v.s;
-  if(!(v.n++%10))try{v.mask=idm.x.getImageData(0,0,s.base.width,s.base.height).data}catch(_){}
-  /* live ink map: paint is shaded only where it has been drawn so far */
-  const sc=Object.assign({},s,{mask:v.mask,inks:inkG,sharp174:+inputs[3].value/100,real188:+$s('real').value/100});
-  try{camera159(cv,shot,v.w,v.h,+inputs[0].value,+inputs[1].value/100,+inputs[2].value/100,sc)}catch(_){}
+  // Process a smaller image and ink map; the captured canvas stays at the
+  // original 540px size throughout. Never read a full wall mask during capture.
+  const sw=v.sample.width,sh=v.sample.height;
+  v.sampleCtx.drawImage(cv,0,0,sw,sh);
+  if(!(v.n++%2))try{
+   v.maskCtx.clearRect(0,0,sw,sh);
+   v.maskCtx.drawImage(idm.c,0,0,sw,sh);
+   v.mask=v.maskCtx.getImageData(0,0,sw,sh).data
+  }catch(_){}
+  const sc=Object.assign({},s,{p:s.p*sw/s.base.width,mask:v.mask,inks:inkG,
+   d188:null,track222:null,sharp174:+inputs[3].value/100,real188:+$s('real').value/100});
+  try{
+   camera159(v.sample,v.camera,sw,sh,+inputs[0].value,+inputs[1].value/100,+inputs[2].value/100,sc);
+   v.out.drawImage(v.camera,0,0,v.w,v.h)
+  }finally{if(sc.d188?.c)freeC(sc.d188.c)}
  }
  function recStart159(){
-  const s=session;if(!s||s.busy||vid159||playOn||playTail)return;
+  const s=session;if(!s||s.busy||s.finishing226||vid159||playOn||playTail)return;
   const seq=recList();
   if(!seq.length){msg.textContent='Nothing to record yet. Draw a tag on the wall first';return}
   if(!shot.captureStream||typeof MediaRecorder==='undefined'){msg.textContent='This browser can’t record video';return}
+  stopPreview226();
   const bw=s.base.width,bh=s.base.height,k=Math.min(1,540/Math.max(bw,bh)),w=Math.max(2,Math.round(bw*k)),h=Math.max(2,Math.round(bh*k));
-  const v={s,w,h,n:0,t:0,mask:null,chunks:[],raf:0,mr:null,stream:null,keep:false};
-  shot.width=w;shot.height=h;
-  v.stream=shot.captureStream(12);v.mr=recorder159(v.stream,v.chunks);
-  if(!v.mr){v.stream.getTracks().forEach(t=>t.stop());msg.textContent='Couldn’t start recording on this device';return}
+  const wk=Math.min(1,VIDEO_SAMPLE226/Math.max(w,h)),sw=Math.max(2,Math.round(w*wk)),sh=Math.max(2,Math.round(h*wk));
+  const canvas=()=>{const c=document.createElement('canvas');c.width=sw;c.height=sh;return c};
+  const v={s,w,h,n:0,next:0,mask:null,chunks:[],raf:0,mr:null,stream:null,keep:false,sample:canvas(),maskCv:canvas(),camera:canvas()};
+  v.sampleCtx=v.sample.getContext('2d');v.maskCtx=v.maskCv.getContext('2d',{willReadFrequently:true});
+  shot.width=w;shot.height=h;v.out=shot.getContext('2d',{willReadFrequently:true});v.out.imageSmoothingQuality='high';
+  const fail=text=>{releaseVideo226(v);v.chunks.length=0;if(session===s){s.finishing226=false;queue(true);toast(text)}};
+  try{v.stream=shot.captureStream(VIDEO_FPS226);v.mr=recorder159(v.stream,v.chunks)}catch(_){}
+  if(!v.mr){fail('Couldn’t start recording on this device');return}
+  v.mr.onerror=()=>{
+   if(vid159===v){vid159=null;if(v.raf)cancelAnimationFrame(v.raf);stopPlayback(false)}
+   v.keep=false;fail('Recording interrupted')
+  };
   v.mr.onstop=async()=>{
-   try{v.stream.getTracks().forEach(t=>t.stop())}catch(_){}
-   if(!v.keep)return;
-   if(!v.chunks.length){if(session===s)msg.textContent='No video frames captured';return}
+   releaseVideo226(v);
+   if(!v.keep||session!==s){v.chunks.length=0;return}
+   if(!v.chunks.length){fail('No video frames captured');return}
    const type=v.mr.mimeType||v.chunks[0].type||'video/webm',ext=type.includes('mp4')?'mp4':'webm';
-   let blob=new Blob(v.chunks,{type});
+   let blob=new Blob(v.chunks,{type});v.chunks.length=0;
    if(ext==='mp4')try{blob=new Blob([mp4FixDuration(new Uint8Array(await blob.arrayBuffer()))],{type})}catch(_){}
-   openVidModal(blob,'handstyle-photo-'+Date.now()+'.'+ext);
-   if(session===s)info(s);
-   v.chunks.length=0;v.mask=null
+   if(session!==s||!v.keep)return;
+   s.finishing226=false;save.disabled=false;info(s);
+   openVidModal(blob,'handstyle-photo-'+Date.now()+'.'+ext,()=>{
+    if(session===s){queue(true);save.focus()}
+   })
   };
   vid159=v;
   runPlaybackSeq(seq.slice(),null,'ext');
-  if(!playOn){vid159=null;v.stream.getTracks().forEach(t=>t.stop());return}
-  v.mr.start(500);save.textContent='Finish';save.disabled=false;msg.textContent='Recording…';
+  if(!playOn){vid159=null;fail('Couldn’t start the replay');return}
+  try{v.mr.start(500)}catch(_){vid159=null;stopPlayback(false);fail('Couldn’t start recording');return}
+  save.textContent='Finish';save.disabled=false;msg.textContent='Recording…';
+  const step=1000/VIDEO_FPS226;
   const tick=now=>{
    if(vid159!==v)return;
    if(!playOn){recEnd159(v,true);return}
-   if(now-v.t>=100){v.t=now;frame159(v)}
+   if(now>=v.next){
+    v.next=v.next?now+step-((now-v.next)%step):now+step;
+    try{frame159(v)}catch(_){}
+   }
    v.raf=requestAnimationFrame(tick)
   };
   v.raf=requestAnimationFrame(tick)
@@ -948,7 +1002,7 @@ function camera159b(source,target,w,h,angle,flash,grain,scene){
  function recStop159(){const v=vid159;if(!v)return;stopPlayback(false);recEnd159(v,true)}
  async function exportShot(){
   const s=session;if(!s||s.busy||save.disabled)return;
-  s.busy=true;save.disabled=true;msg.textContent='Preparing PNG…';
+  stopPreview226();s.busy=true;save.disabled=true;msg.textContent='Preparing PNG…';
   const c=document.createElement('canvas'),filename='Handstyle-'+(s.mono166?'BW-':'')+ages[s.age].replace(' ','-')+'-'+Date.now()+'.png';
   try{
    process(s,c,false);
@@ -957,11 +1011,14 @@ function camera159b(source,target,w,h,angle,flash,grain,scene){
    if(!blob||!await saveOrShareBlob(blob,filename,false))throw Error();
    if(session===s)msg.textContent='PNG exported · '+c.width+' × '+c.height
   }catch(_){if(session===s)msg.textContent='Could not save. Try native size in Safari or Chrome.'}
-  finally{freeC(c);s.busy=false;if(session===s)save.disabled=false}
+  finally{freeC(c);s.busy=false;if(session===s){
+   save.disabled=false;
+   if(s.draft226)raf=requestAnimationFrame(()=>{raf=0;if(session!==s||vid159)return;try{process(s,shot,true);s.draft226=false}catch(_){}});
+  }}
  }
  $s('ff').addEventListener('click',()=>open(false));$s('photo').addEventListener('click',()=>open(true));
- $s('time').addEventListener('click',()=>{tab(false);queue()});
- $s('lens').addEventListener('click',()=>{tab(true);queue()});
+ $s('time').addEventListener('click',()=>{tab(false);queue(true)});
+ $s('lens').addEventListener('click',()=>{tab(true);queue(true)});
  $s('looksTab').addEventListener('click',()=>photoGroup159(false));
  $s('adjustTab').addEventListener('click',()=>photoGroup159(true));
  $s('tools').addEventListener('click',e=>{const b=e.target.closest('button[data-t]');if(!b)return;
@@ -974,12 +1031,20 @@ function camera159b(source,target,w,h,angle,flash,grain,scene){
   session.mono166=mode==='mono';queue()
  });
  save.addEventListener('click',()=>vid159?recStop159():mode159==='video'?recStart159():exportShot());
- $s('video').addEventListener('click',()=>{tab('video');queue()});
+ $s('video').addEventListener('click',()=>{tab('video');queue(true)});
  buttons.forEach((b,i)=>b.addEventListener('click',()=>{session.age=i;queue()}));
- inputs.forEach(i=>i.addEventListener('input',queue));$s('real').addEventListener('input',queue);
+ for(const input of [...inputs,$s('real')]){
+  input.addEventListener('pointerdown',e=>{held226=e.pointerId;if(settle226){clearTimeout(settle226);settle226=0}});
+  input.addEventListener('input',()=>queue(true))
+ }
+ for(const type of ['pointerup','pointercancel'])document.addEventListener(type,e=>{
+  if(held226!==e.pointerId)return;held226=null;
+  if(session?.draft226&&!raf&&!vid159)finishPreview226(session)
+ },true);
  shot.addEventListener('click',()=>{reveal159(desk.hidden);shot.focus()});
- document.addEventListener('keydown',e=>{if(!session)return;e.stopImmediatePropagation();
-  if(e.key==='Escape'){e.preventDefault();close()}else if(e.target===shot&&[' ','Enter'].includes(e.key)){e.preventDefault();shot.click()}
+ document.addEventListener('keydown',e=>{if(!session)return;
+  if(!$('#vidView').hidden){if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();closeVidModal()}return}
+  e.stopImmediatePropagation();if(e.key==='Escape'){e.preventDefault();close()}else if(e.target===shot&&[' ','Enter'].includes(e.key)){e.preventDefault();shot.click()}
   else if(e.key==='Tab'){
    const list=Array.from(panel.querySelectorAll('button,input,select,canvas[tabindex]')).filter(n=>!n.disabled&&n.getClientRects().length);
    const at=list.indexOf(document.activeElement);e.preventDefault();list[(at<0?(e.shiftKey?list.length-1:0):(at+(e.shiftKey?-1:1)+list.length)%list.length)]?.focus()
