@@ -930,7 +930,8 @@ function camera159b(source,target,w,h,angle,flash,grain,scene){
    let blob=new Blob(v.chunks,{type});
    if(ext==='mp4')try{blob=new Blob([mp4FixDuration(new Uint8Array(await blob.arrayBuffer()))],{type})}catch(_){}
    openVidModal(blob,'handstyle-photo-'+Date.now()+'.'+ext);
-   if(session===s)info(s)
+   if(session===s)info(s);
+   v.chunks.length=0;v.mask=null
   };
   vid159=v;
   runPlaybackSeq(seq.slice(),null,'ext');
