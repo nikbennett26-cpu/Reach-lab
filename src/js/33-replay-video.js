@@ -93,7 +93,7 @@ function restorePlayState(st){
  try{renderTop();renderColors();showFlow()}catch(_){}
 }
 const REC_HOLD_MS=2500,REC_MAX_MS=20000;/* min hold on the finished tag; fresh ink keeps recording (drips, drying) up to the max */ /* how long the finished tag stays on screen at the end of a recorded replay */
-let lastVidBlob=null,lastVidName='handstyle-studio-replay.mp4',lastVidUrl='';
+let lastVidBlob=null,lastVidName='handstyle-studio-replay.mp4',lastVidUrl='',lastVidClose226=null;
 /* fixed in-app: a fragmented MP4 from MediaRecorder carries a wrong/zero duration in its header; players then show only the first seconds */
 function mp4FixDuration(u8){try{const d=new DataView(u8.buffer,u8.byteOffset,u8.byteLength),N=u8.length,u32=o=>d.getUint32(o),typ=o=>String.fromCharCode(u8[o+4],u8[o+5],u8[o+6],u8[o+7]);
  const kids=(s,e)=>{const r=[];let o=s;while(o+8<=e){let sz=u32(o),h=8;if(sz===1){sz=Number(d.getBigUint64(o+8));h=16}else if(sz===0)sz=e-o;if(sz<8||o+sz>e)break;r.push({o,sz,h,t:typ(o)});o+=sz}return r};
@@ -113,8 +113,8 @@ function mp4FixDuration(u8){try{const d=new DataView(u8.buffer,u8.byteOffset,u8.
  /* add the movie-extends header so players that read it know the full length up front */
  const out=new Uint8Array(N+16),od=new DataView(out.buffer);out.set(u8.subarray(0,mvex.o+8),0);od.setUint32(mvex.o+8,16);out.set([109,101,104,100],mvex.o+12);od.setUint32(mvex.o+16,0);od.setUint32(mvex.o+20,mDur);out.set(u8.subarray(mvex.o+8),mvex.o+24);
  od.setUint32(moov.o,moov.sz+16);od.setUint32(mvex.o,mvex.sz+16);return out}catch(_){return u8}}
-function openVidModal(blob,name){
- lastVidBlob=blob;lastVidName=name;
+function openVidModal(blob,name,closed=null){
+ lastVidBlob=blob;lastVidName=name;lastVidClose226=closed;
  if(lastVidUrl){try{URL.revokeObjectURL(lastVidUrl)}catch(_){}}
  lastVidUrl=URL.createObjectURL(blob);
  const vp=$('#vidPrev');if(vp){vp.src=lastVidUrl;vp.load();vp.play().catch(()=>{})}
@@ -124,6 +124,7 @@ function closeVidModal(){
  const vv=$('#vidView');if(vv)vv.hidden=true;
  const vp=$('#vidPrev');if(vp){try{vp.pause()}catch(_){}vp.removeAttribute('src');vp.load()}
  if(lastVidUrl){try{URL.revokeObjectURL(lastVidUrl)}catch(_){}lastVidUrl=''}
+ lastVidBlob=null;const closed=lastVidClose226;lastVidClose226=null;closed?.();
 }
 bindTap($('#vidClose'),closeVidModal);
 bindTap($('#vidShareBtn'),async()=>{if(lastVidBlob)await saveOrShareBlob(lastVidBlob,lastVidName,true)});
