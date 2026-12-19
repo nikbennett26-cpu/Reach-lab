@@ -92,7 +92,7 @@ function restorePlayState(st){
  document.querySelectorAll('[data-tool]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.tool===tool));
  try{renderTop();renderColors();showFlow()}catch(_){}
 }
-const REC_HOLD_MS=4000,REC_MAX_MS=30000;/* min hold on the finished tag; fresh ink keeps recording (drips, drying) up to the max */ /* how long the finished tag stays on screen at the end of a recorded replay */
+const REC_HOLD_MS=2500,REC_MAX_MS=20000;/* min hold on the finished tag; fresh ink keeps recording (drips, drying) up to the max */ /* how long the finished tag stays on screen at the end of a recorded replay */
 let lastVidBlob=null,lastVidName='handstyle-studio-replay.mp4',lastVidUrl='';
 /* fixed in-app: a fragmented MP4 from MediaRecorder carries a wrong/zero duration in its header; players then show only the first seconds */
 function mp4FixDuration(u8){try{const d=new DataView(u8.buffer,u8.byteOffset,u8.byteLength),N=u8.length,u32=o=>d.getUint32(o),typ=o=>String.fromCharCode(u8[o+4],u8[o+5],u8[o+6],u8[o+7]);
