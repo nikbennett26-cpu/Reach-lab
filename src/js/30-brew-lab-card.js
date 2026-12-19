@@ -496,14 +496,18 @@ function clarity174(p,w,h,amount,scale){
 function box188(a,w,h,r){const t=new Float32Array(Math.max(w,h)),n=2*r+1;
  for(let y=0;y<h;y++){const o=y*w;let s=0;for(let i=-r;i<=r;i++)s+=a[o+Math.min(w-1,Math.max(0,i))];for(let x=0;x<w;x++){t[x]=s/n;s+=a[o+Math.min(w-1,x+r+1)]-a[o+Math.max(0,x-r)]}for(let x=0;x<w;x++)a[o+x]=t[x]}
  for(let x=0;x<w;x++){let s=0;for(let i=-r;i<=r;i++)s+=a[Math.min(h-1,Math.max(0,i))*w+x];for(let y=0;y<h;y++){t[y]=s/n;s+=a[Math.min(h-1,y+r+1)*w+x]-a[Math.max(0,y-r)*w+x]}for(let y=0;y<h;y++)a[y*w+x]=t[y]}}
-function depth188(src,sc,amt,w,h,nc,fl){fl=fl||0;
+function depth188(src,sc,amt,w,h,nc,fl,ang){fl=fl||0;
  const c0=nc?null:sc.d188;if(c0&&c0.src===src&&c0.amt===amt&&c0.w===w&&c0.h===h)return c0;
  if(!nc){if(c0&&c0.c)freeC(c0.c);sc.d188=null}
  const sw=sc.base?sc.base.width:src.width,sh=sc.base?sc.base.height:src.height,P=sc.p||1,M=sc.mask,none={src,amt,w,h,c:null,sc:sc};/* mask is at wall size; the flash pass hands in the resized preview */
  if(!M||!sc.inks){if(!nc)sc.d188=none;return none}
  const out=document.createElement('canvas');out.width=w;out.height=h;const g=out.getContext('2d',{willReadFrequently:true});g.drawImage(src,0,0,w,h);
  const im=g.getImageData(0,0,w,h),d=im.data,n=w*h,A=new Float32Array(n),MW=new Uint8ClampedArray(n*4),IK=Object.keys(INK),kx=(sw-1)/(w-1),ky=(sh-1)/(h-1);let any=0;
- for(let y=0;y<h;y++){const oy=(y*ky)|0;for(let x=0;x<w;x++){const ox=(x*kx)|0,m=M[(oy*sw+ox)*4+3],i=y*w+x;MW[i*4+3]=m;if(m<30)continue;
+ /* flash pass runs after the perspective warp, so look the paint up through the same warp */
+ const th=(ang||0)*Math.PI/180,kk=.42*Math.sin(th),ft=1/(1+Math.abs(kk)),hx=(w-1)/2,hy=(h-1)/2,wp=!!ang&&nc,cth=Math.cos(th);
+ for(let y=0;y<h;y++){let oy=(y*ky)|0;for(let x=0;x<w;x++){let ox=(x*kx)|0;
+  if(wp){const u=x/hx-1,s2=ft/(1+kk*ft*u),sxx=hx*(1+u*s2),syy=hy+(y-hy)*s2*cth;ox=Math.round(sxx*kx);oy=Math.round(syy*ky);if(ox<0||oy<0||ox>=sw||oy>=sh)continue}
+  const m=M[(oy*sw+ox)*4+3],i=y*w+x;MW[i*4+3]=m;if(m<30)continue;
   const ii=sc.inks[inkCell(ox/P,oy/P)]|0;if(!ii)continue;const ty=IK[ii-1];if(ty&&(DYEINK[ty]||(INK[ty]&&INK[ty].chrome)))continue;A[i]=m/255;any=1}}
  const mc=Object.assign({},sc,{mask:MW});
  if(!any){const o={src,amt,w,h,c:out,sc:mc};if(!nc)sc.d188=o;return o}
@@ -546,7 +550,7 @@ function camera159(source,target,w,h,angle,flash,grain,scene){
  /* with flash the paint would clip to flat white, so shade it after the flash instead of before */
  if(amt>0&&scene&&!flash){try{const o=depth188(source,scene,amt,w,h);if(o.c){src=o.c;sc=o.sc}}catch(_){}}
  camera159b(src,target,w,h,angle,flash,grain,sc);
- if(flash&&scene){try{const o=depth188(target,scene,Math.min(1,amt*1.25),w,h,1,flash);if(o.c){const g=target.getContext('2d');g.drawImage(o.c,0,0);freeC(o.c)}}catch(_){}}
+ if(flash&&scene){try{const o=depth188(target,scene,Math.min(1,amt*1.25),w,h,1,flash,angle);if(o.c){const g=target.getContext('2d');g.drawImage(o.c,0,0);freeC(o.c)}}catch(_){}}
  if(amt>0){try{post188(target,w,h,amt,flash)}catch(_){}}}
 function camera159b(source,target,w,h,angle,flash,grain,scene){
  target.width=w;target.height=h;
