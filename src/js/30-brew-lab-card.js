@@ -499,7 +499,7 @@ function box188(a,w,h,r){const t=new Float32Array(Math.max(w,h)),n=2*r+1;
 function depth188(src,sc,amt,w,h,nc){
  const c0=nc?null:sc.d188;if(c0&&c0.src===src&&c0.amt===amt&&c0.w===w&&c0.h===h)return c0;
  if(!nc){if(c0&&c0.c)freeC(c0.c);sc.d188=null}
- const sw=src.width,sh=src.height,P=sc.p||1,M=sc.mask,none={src,amt,w,h,c:null,sc:sc};
+ const sw=sc.base?sc.base.width:src.width,sh=sc.base?sc.base.height:src.height,P=sc.p||1,M=sc.mask,none={src,amt,w,h,c:null,sc:sc};/* mask is at wall size; the flash pass hands in the resized preview */
  if(!M||!sc.inks){if(!nc)sc.d188=none;return none}
  const out=document.createElement('canvas');out.width=w;out.height=h;const g=out.getContext('2d',{willReadFrequently:true});g.drawImage(src,0,0,w,h);
  const im=g.getImageData(0,0,w,h),d=im.data,n=w*h,A=new Float32Array(n),MW=new Uint8ClampedArray(n*4),IK=Object.keys(INK),kx=(sw-1)/(w-1),ky=(sh-1)/(h-1);let any=0;
