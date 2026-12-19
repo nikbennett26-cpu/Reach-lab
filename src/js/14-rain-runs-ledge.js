@@ -715,11 +715,24 @@ function admit147(now,budget){
   const d=pick.queue[pick.pos++];d._run=1;pick.count++;
  }
 }
+// Budget dense floods, not a few visible heads on the wall. The old
+// frame and per-head skips stacked on the hoarding and made flow look jerky.
+function liveRunCadence228(now){
+ if(down||playOn||playTail||fastDry)return false;
+ const limit=QA.work>Math.max(14,QA.period*.84)?5:11;
+ let n=falls.length;if(n>limit||drips.length>32)return false;
+ for(const d of drips){
+  if(d.dead||!d._run||(d.t0&&d.t0>now))continue;
+  if(++n>limit)return false
+ }
+ return n>0;
+}
 function runDrips(frame147){const dt=frame147;exRead=0;runFalls(dt);runLedFeed();runLip(dt);try{runShelves(dt)}catch(e){if(!window.__shErr){window.__shErr=1;console.warn('shelves',e)}LPL.live=0;CP.live=0}if(!drips.length)return;mergeRuns(dt);
 /* REACHLAB CONCURRENCY BUDGET: on drippy dye at full squeeze a letter can hang hundreds of runs; letting them all travel at once
    is what dropped the frame rate. The same runs still all happen and the finished tag is identical - but only DRIP_BUDGET move at a
    time, and each waiting run starts the moment an earlier one finishes, so they cascade in instead of flooding out together. */
  const dense=drips.some(d=>d.v124Stage&&!d.dead),DRIP_BUDGET=v125Budget(LOWGPU?(dense?14:10):(dense?22:16),QA.lvl,down);let _dripActive=0;const _hs11Lip=lipYs(),_v105SG=seamSegs(),_v105LS=lipSegs(),_v105Now=performance.now();const night147=cur&&cur.id==='night'&&!fastDry;
+ const smooth228=night147&&liveRunCadence228(_v105Now);
  if(night147)admit147(_v105Now,down?DRIP_BUDGET:Math.ceil(DRIP_BUDGET*(QA.lvl>=2?1.15:1.55)));
  else{for(const _d of drips)if(_d._run&&!_d.dead)_dripActive++;/* V105: activate eligible queued runs oldest first, without advancing waiting heads. */for(const _d of drips){if(_dripActive>=DRIP_BUDGET)break;if(!_d.dead&&!_d._run&&!(_d.t0&&_v105Now<_d.t0)){_d._run=1;_dripActive++}}
 }
@@ -729,7 +742,7 @@ function runDrips(frame147){const dt=frame147;exRead=0;runFalls(dt);runLedFeed()
   if(d.rail182){advanceCarriageRail182(d,frame147);continue}
   if(d.em&&hardware173.length&&coverHit(d.x,d.y)&&catchFitting180(d,d.lx??d.x,d.ly??d.y,true))continue;
   let dt=frame147;
-  if(night147&&d.em&&d.lvis&&v120DripEligible(d)){
+  if(night147&&!smooth228&&d.em&&d.lvis&&v120DripEligible(d)){
    // Distribute updates by head speed and retain all elapsed simulation time.
    const interval=clamp(1.45/Math.max(1,d.spd||0),.022,down?.041:.039);
    const elapsed=frame147+(d.carry147||0);

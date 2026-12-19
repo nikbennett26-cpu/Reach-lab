@@ -93,7 +93,7 @@ function restorePlayState(st){
  try{renderTop();renderColors();showFlow()}catch(_){}
 }
 const REC_HOLD_MS=2500,REC_MAX_MS=20000;/* min hold on the finished tag; fresh ink keeps recording (drips, drying) up to the max */ /* how long the finished tag stays on screen at the end of a recorded replay */
-let lastVidBlob=null,lastVidName='handstyle-studio-replay.mp4',lastVidUrl='',lastVidClose226=null;
+let lastVidBlob=null,lastVidName='handstyle-studio-replay.mp4',lastVidUrl='',lastVidClose226=null,lastVidUpgrade227=null,lastVidBusy227=false,lastVidHd227=false,vidJob227=0;
 /* fixed in-app: a fragmented MP4 from MediaRecorder carries a wrong/zero duration in its header; players then show only the first seconds */
 function mp4FixDuration(u8){try{const d=new DataView(u8.buffer,u8.byteOffset,u8.byteLength),N=u8.length,u32=o=>d.getUint32(o),typ=o=>String.fromCharCode(u8[o+4],u8[o+5],u8[o+6],u8[o+7]);
  const kids=(s,e)=>{const r=[];let o=s;while(o+8<=e){let sz=u32(o),h=8;if(sz===1){sz=Number(d.getBigUint64(o+8));h=16}else if(sz===0)sz=e-o;if(sz<8||o+sz>e)break;r.push({o,sz,h,t:typ(o)});o+=sz}return r};
@@ -113,8 +113,11 @@ function mp4FixDuration(u8){try{const d=new DataView(u8.buffer,u8.byteOffset,u8.
  /* add the movie-extends header so players that read it know the full length up front */
  const out=new Uint8Array(N+16),od=new DataView(out.buffer);out.set(u8.subarray(0,mvex.o+8),0);od.setUint32(mvex.o+8,16);out.set([109,101,104,100],mvex.o+12);od.setUint32(mvex.o+16,0);od.setUint32(mvex.o+20,mDur);out.set(u8.subarray(mvex.o+8),mvex.o+24);
  od.setUint32(moov.o,moov.sz+16);od.setUint32(mvex.o,mvex.sz+16);return out}catch(_){return u8}}
-function openVidModal(blob,name,closed=null){
- lastVidBlob=blob;lastVidName=name;lastVidClose226=closed;
+function openVidModal(blob,name,closed=null,upgrade=null){
+ ++vidJob227;lastVidBlob=blob;lastVidName=name;lastVidClose226=closed;lastVidUpgrade227=upgrade;lastVidBusy227=false;lastVidHd227=false;
+ $('#vidSaveBtn').disabled=$('#vidShareBtn').disabled=false;
+ $('#vidSaveBtn span').textContent=upgrade?'Save HD':'Save';
+ $('#vidNote').textContent=upgrade?'Quick preview · Save renders a sharper video':'Your video is ready';
  if(lastVidUrl){try{URL.revokeObjectURL(lastVidUrl)}catch(_){}}
  lastVidUrl=URL.createObjectURL(blob);
  const vp=$('#vidPrev');if(vp){vp.src=lastVidUrl;vp.load();vp.play().catch(()=>{})}
@@ -124,11 +127,32 @@ function closeVidModal(){
  const vv=$('#vidView');if(vv)vv.hidden=true;
  const vp=$('#vidPrev');if(vp){try{vp.pause()}catch(_){}vp.removeAttribute('src');vp.load()}
  if(lastVidUrl){try{URL.revokeObjectURL(lastVidUrl)}catch(_){}lastVidUrl=''}
- lastVidBlob=null;const closed=lastVidClose226;lastVidClose226=null;closed?.();
+ ++vidJob227;lastVidBlob=null;lastVidUpgrade227=null;lastVidBusy227=false;const closed=lastVidClose226;lastVidClose226=null;closed?.();
 }
 bindTap($('#vidClose'),closeVidModal);
-bindTap($('#vidShareBtn'),async()=>{if(lastVidBlob)await saveOrShareBlob(lastVidBlob,lastVidName,true)});
-bindTap($('#vidSaveBtn'),async()=>{const b=$('#vidSaveBtn'),l=b.querySelector('span');if(b.classList.contains('busy')||!lastVidBlob)return;b.classList.add('busy');l.textContent='Saving…';let ok=false;try{ok=await saveOrShareBlob(lastVidBlob,lastVidName,false)}catch(_){}b.classList.remove('busy');l.textContent=ok?'Saved ✓':'Save';setTimeout(()=>{l.textContent='Save'},2200)});
+async function deliverVideo227(share){
+ if(!lastVidBlob||lastVidBusy227)return;
+ const job=vidJob227,button=$('#vidSaveBtn'),label=$('#vidSaveBtn span'),shareBtn=$('#vidShareBtn'),note=$('#vidNote');
+ if(button.classList.contains('busy'))return;
+ lastVidBusy227=true;button.disabled=shareBtn.disabled=true;
+ try{
+  if(lastVidUpgrade227){
+   $('#vidPrev').pause();label.textContent='Rendering…';
+   note.textContent='Rendering the high-quality export…';
+   const high=await lastVidUpgrade227(text=>{if(job===vidJob227)note.textContent=text});
+   if(job!==vidJob227)return;
+   if(!high){label.textContent='Save HD';note.textContent='Couldn’t render the high-quality export. Try again.';return}
+   lastVidBlob=high.blob;lastVidName=high.name;lastVidUpgrade227=null;lastVidHd227=true;
+   if(share){label.textContent='Save';note.textContent='High-quality video ready · tap Share again';return}
+  }
+  label.textContent='Saving…';
+  const ok=await saveOrShareBlob(lastVidBlob,lastVidName,share);
+  if(job===vidJob227){label.textContent=ok&&!share?'Saved ✓':'Save';note.textContent=ok?(lastVidHd227?'High-quality video ready':'Your video is ready'):'Video is ready · try Save again'}
+ }catch(_){if(job===vidJob227){label.textContent=lastVidUpgrade227?'Save HD':'Save';note.textContent='Couldn’t save the video. Try again.'}}
+ finally{if(job===vidJob227){lastVidBusy227=false;button.disabled=shareBtn.disabled=false}}
+}
+bindTap($('#vidShareBtn'),()=>deliverVideo227(true));
+bindTap($('#vidSaveBtn'),()=>deliverVideo227(false));
 let videoId143=0,seq143=null;
 function stopPlayVideo(){
  const r=playRecMR;playRecMR=null;
@@ -177,7 +201,7 @@ function stopPlayback(showMsg){
  }
  dirty=true;if(showMsg)toast('Replay stopped')
 }
-function runPlaybackSeq(seq,extraBrews,record=false){
+function runPlaybackSeq(seq,extraBrews,record=false,capture=null){
  if(!seq||!seq.length){toast('Nothing recorded on this wall yet. Draw a tag first');return}
  if(playOn||playTail)stopPlayback(false);
  closeSheets();
@@ -244,7 +268,11 @@ function runPlaybackSeq(seq,extraBrews,record=false){
    stopPlayback(false);if(!record)toast('Replay finished');return
   }
   curS=seq[si];
-  if(phase==='gap'){
+  if(phase==='touch'){
+   if(!capture.readyToMove(now)){playRaf=requestAnimationFrame(step);return}
+   phase='draw';tPhase=now;
+  }else if(phase==='gap'){
+   if(si===0&&capture&&!capture.ready(now)){playRaf=requestAnimationFrame(step);return}
    const wait=si===0?(record?100:0):clamp(curS.gap??curS.gapReal??0,0,750);
    if(now-tPhase>=wait){
     applyStrokeMeta(curS);if(curS.seed)rngSeed(curS.seed);
@@ -261,6 +289,7 @@ function runPlaybackSeq(seq,extraBrews,record=false){
      ageDrop();pad.load=0;pad.col=null;pad.dyeWash=false;pad.stk=null;pad.sb=null;pad.passId=(pad.passId||0)+1;pad.pool=0;pad.ptT=0;pad.runX=null;pad.holdT=0;pad.holdSq=0;pad.sqAcc=0;buffAt(p,p);
     }
     strokeEnd=replayStrokeEnd143(curS);pi=1;phase='draw';tPhase=now;dirty=true;
+    if(si===0&&capture){phase='touch';capture.touch()}
    }
   }else if(phase==='draw'){
    const elapsed=(now-tPhase)*playSpd;

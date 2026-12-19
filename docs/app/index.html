@@ -778,7 +778,7 @@ body:has(#studio159:not([hidden])) :is(#emptyCta,#gRing,#guide,#toast,#modeChip)
   <details class="mgrp"><summary>App &amp; help</summary><div class="row"><button class="btn" id="coachBtn">Quick start</button><button class="btn" id="infoMore">How this pen reacts</button><button class="btn" id="fsBtn">Full screen</button><button class="btn" id="getAppBtn">Get the app</button><button class="btn" id="dlApp" hidden>Download app (HTML)</button><button class="btn" id="lagBtn" aria-pressed="false">Lag check: off</button></div></details>
   <details class="mgrp"><summary>Tips</summary><div id="tipsBox"><div class="row" style="justify-content:space-between;align-items:center"><span class="lbl">Tips <span style="opacity:.6;text-transform:none">· red dot = new</span></span><button class="btn" id="tipsClear">Clear</button></div><ol id="tipsList" class="small" style="margin:0 0 12px;padding-left:20px;max-height:180px;overflow:auto;line-height:1.45"><li style="opacity:.6">Tips from your drawing show up here.</li></ol></div></details>
   <div class="small" style="width:100%;text-align:center;opacity:.5;margin-top:4px">Fonts: Barlow, Barlow Condensed, Archivo Black and Poppins, used under the SIL Open Font License 1.1.</div>
-  <div class="small" id="buildTag" style="width:100%;text-align:center;opacity:.6;margin-top:6px">Handstyle Studio · version 7.99.491 · V175 · Natural drip contacts test</div>
+  <div class="small" id="buildTag" style="width:100%;text-align:center;opacity:.6;margin-top:6px">Handstyle Studio · version 7.99.492 · Live drip cadence test</div>
   <p class="small">Built on published fluid physics (thin-film flow, contact-line pinning, capillary and gravity spreading, drying), worked in real units and checked against real drip footage. Pens are modelled on real ones. Dry times are sped up, and surface values are estimates, not lab measurements.</p>
  <div hidden style="display:none!important"><button class="btn pri" id="dryNow">Dry the wall now</button><button class="btn pri" id="ff159">Fast forward</button><button class="btn pri" id="playRecShareBtn">Record video</button><button class="btn pri" id="playBtn">Replay tag</button><button class="btn" id="v125Photo">Import photo</button><input id="v125PhotoFile" type="file" accept="image/*" hidden><button class="btn" id="tagSave">Save tag recording</button><button class="btn" id="tagLoad">Play a tag recording</button></div></section>
 
@@ -3324,6 +3324,20 @@ function localDripExit(x,y,sid,w,G,hit){
  /* If still buried in a long stem, wait for film transport instead of stamping a side bead. */
  return null;
 }
+// A held bead already gathered ink under the nib. Once it is lifted, let
+// fuller beads leave first instead of holding every run for a full second.
+function heldRunDelay228(d,now,id,replay){
+ const stagger=Math.max(0,d.hs?.dl||0);
+ if(replay)return (id==='night'?480:1000)+stagger;
+ const volume=Math.max(.1,d.vol||.1),full=clamp(Math.log2(1+volume)/2.3);
+ const oldEnough=clamp((now-(d.tc||now))/920);
+ const heavy=d.thick||d.ty==='oil'||d.ty==='water';
+ const gather=(heavy?395:295)-(heavy?188:157)*full-88*oldEnough;
+ return Math.max(105,gather)+stagger*.85;
+}
+function releaseHeldRun228(d,now,id,replay){
+ d.t0=now+heldRunDelay228(d,now,id,replay);d.hs=null
+}
 let _dHold=null;function drip(x,y,vol,o){_dHold=null;const _ox=x,_oy=y;if(o&&o.col)o=Object.assign({},o,{col:darkSplat(o.col)});dripTook=false;/* tone down the spilling: fewer runs start and each carries a little less paint */if(!(o&&(o.wash||o.et||o.force||o.refeed))){/* a squeezer squeezed past full floods: more runs, and fuller ones */const _fq=pen&&pen.squeeze&&!pen.metal?clamp(((pen.sat??0)-.95)/.25):0;if(!(o&&o.srcCell>=0&&localFilmEligible(surfAt(x,y),o.ty||pen.ink)))vol*=.72*(1+(window.HSPhysicsV7?.42:.8)*_fq);if(!(o&&o.srcCell>=0&&localFilmEligible(surfAt(x,y),o.ty||pen.ink))&&Math.random()>(window.HSPhysicsV7?.82+.10*_fq:.82+.18*_fq))return}/* a flooded paint bottle pushes far more paint into each run (OSCAR, LUBER) */if(!(o&&(o.soft||o.wash||o.et||o.flickSource))&&pen&&(!(o&&o.ty)||o.ty===pen.ink)){const _pf=paintFlood();if(_pf>0&&!(o&&o.srcCell>=0&&localFilmEligible(surfAt(x,y),o.ty||pen.ink)))vol*=1+(window.HSPhysicsV7?.85:1.8)*_pf}/* correction fluid is thick: normal squeeze never runs. Only near full squeeze does the odd short hairline run start, ending in a small bead (as in real correction-pen tags) */if(!(o&&(o.wash||o.et))&&((o&&o.ty)?o.ty==='fluid':pen&&pen.ink==='fluid')){const _sq=(pen&&pen.sat)||0;if(_sq<=1.05||Math.random()>clamp((_sq-1.05)/.25)*.16)return;o=o||{};o.lenK=Math.min(o.lenK||1,.3)}if(!upright||drips.length>(o&&o.wash?130:o&&o.v124Stage?125:90)||vol<.1)return;/* thick, binder-rich paint holds on the wall: fewer drips start at all */if(!(o&&(o.wash||o.et))&&!(o&&o.ty&&pen&&o.ty!==pen.ink)&&Math.random()>bindDripK()&&!(o&&(o.force||o.refeed||o.v124Stage)))return;const dsid=(o&&o.sid)||((stroke&&stroke.sid)||lmSeq);const _localExit=!!(o&&o.srcCell>=0&&localFilmEligible(surfAt(x,y),o.ty||pen.ink));if(_localExit){if(down&&stroke)return;const hit=(a,b)=>v126Own(a,b,dsid);if(o.rootVerified){if(!hit(x,y))return}else{const pos=localDripExit(x,y,dsid,o.w||R(),gDir(),hit);if(!pos)return;x=pos[0];y=pos[1];const G=gDir(),gm=Math.hypot(G.x,G.y)||1;const ix=x-G.x/gm*1.5,iy=y-G.y/gm*1.5;if(hit(ix,iy)){x=ix;y=iy;}}}/* a run can only leave from the UNDERSIDE of its own stroke: slide down to its bottom edge, not through older tags */if(!_localExit&&!(o&&(o.soft||o.wash||o.et||o.flickSource))){/* slide downhill along the actual pull of gravity - straight down, sideways or diagonal - to where the paint ends: the lowest point of the letter for this tilt */const G=gDir(),gm=Math.hypot(G.x,G.y);if(gm>.05){const ux=G.x/gm*2,uy=G.y/gm*2;let k=0;const hit=(a,b)=>v126Own(a,b,dsid,true);if(hit(x,y))while(k<90&&hit(x+ux,y+uy)){x+=ux;y+=uy;k+=2}}}const s=surfAt(x,y);if(s.absorb>.8)return;/* a bead that has sat and swelled always goes */const ty=(o&&o.ty&&INK[o.ty])?o.ty:pen.ink/* a run with no ink named takes the pen's ink */;
  /* ONE BEAD, ONE RUN: ink collecting at the same low point (the foot of a stem, the bottom of a bowl) gathers into a single bead.
     A second run starting right beside one that has only just left joins it as extra volume, instead of the two running side by
@@ -3337,7 +3351,7 @@ let _dHold=null;function drip(x,y,vol,o){_dHold=null;const _ox=x,_oy=y;if(o&&o.c
  latch213:!playOn||pen._latch213===1,
  green214:cur.id==='gbox'&&(!playOn||pen._green214===1),
  v126Proof:!!(o&&o.v126Proof),v124Stage:o&&o.v124Stage, tr:0,sepC:_tr&&_tr.sepC,sepK:_tr?_tr.sep:0,dash:false/* runs stay one continuous trail: the stick-slip dashes read as a trail that keeps missing */,frc:!!(o&&o.force),spK:(pen&&ty===pen.ink)?1+(window.HSPhysicsV7?2:4)*paintFlood():1,tauR:_tr?_tr.fade:(DYEINK[ty]?4:6),tauM:(o&&o.ty&&pen&&o.ty!==pen.ink)?1:dryMul(),y0s:y,ox:x,dcol:(pen&&ty===pen.ink&&pen.dryCol)||null,pickUp:!!(o&&o.pickUp),sid:dsid,bp:_dbp,props:(o&&o.props)||(pen&&pen.props)||null,srcCell:(o&&o.srcCell!=null)?o.srcCell:-1,localFilm:!!(o&&o.srcCell>=0&&localFilmEligible(s,ty)),wash:o&&o.wash,et:o&&o.et,x,y,vol,v0:vol,wet:s.wet,t0:o&&o.delay?performance.now()+o.delay:((!o||!(o.soft||o.wash||o.et||o.led||o.refeed))?(()=>{/* a heavily squeezed letter doesn't fire all its runs at once: each bead sags and lets go in its own time */const k=pen&&pen.squeeze?clamp(((pen.sat??0)-.95)/.4)*.7+paintFlood()*.7:0,dl=k>.02?Math.random()*k*1000:0;
- /* and runs from the letter you're still drawing wait until a second after you lift the pen: the phone spends the whole stroke on the letter */
+ /* Held heads release on lift; carry the pressure stagger so they do not all start together. */
  if(down&&stroke){_dHold={sid:stroke.sid,dl};return Infinity}return dl?performance.now()+dl:0})():0),hs:_dHold,tc:performance.now(),al:(o&&o.al&&(o.wash||o.soft))?o.al:undefined,/* a run is the same ink as the letter it leaves: an under-shaken pen lays a thin, see-through film, and so do its runs */mf:(o&&o.mf!=null)?o.mf:(!(o&&(o.soft||o.wash||o.et))&&pen&&pen.shake&&ty===pen.ink?Math.max(.9,Math.min(1,mixF()*primeF())):1),thick:o?!!o.thick:THICK(),visc:o&&o.visc?o.visc:1,soft:!!(o&&o.soft),pigRun:!!(o&&o.pigRun),w:o&&o.w?o.w:R(),r:Math.min(o&&o.rMax?o.rMax:o&&o.thick?3.6:(THICK()&&(!o||!o.ty||o.ty===pen.ink)&&!(o&&(o.soft||o.wash||o.et)))?4.4/* paint runs are thick: a third to a half of the line (reference clips) */:1.9,o&&o.r?o.r:(THICK()&&(!o||!o.ty||o.ty===pen.ink)&&!(o&&(o.soft||o.wash||o.et)))?Math.max(1.6,Math.min(4.4,R()*(.13+Math.random()*.13))):DYEINK[ty]?Math.max(.5,Math.min(1.3,R()*(.025+Math.random()*.05))):Math.max(.7,Math.min(1.9,R()*(.04+Math.random()*.09)))),ek:o&&o.ek,col:(o&&o.col)?o.col:INK[ty]&&INK[ty].etch&&ETCHABLE[s.id]?underLit(color):darkSplat(underLit(color)),ink:INK[ty],comp:(o&&o.comp)?o.comp:null,wk:o?(ty==='fluid'?'fluid':ty):pen.wet||pen.ink,id:Object.keys(INK).indexOf(ty)+1,ty,ph:Math.random()*9,st0:(o&&o.st0)||(stroke&&stroke.dryT0)||performance.now(),yFrac:(wetSpan&&wetSpan.y1>wetSpan.y0+8)?clamp((y-wetSpan.y0)/Math.max(40,wetSpan.y1-wetSpan.y0)):.5,ov:pen.valve?clamp((pen.flow-.95)/.35):pen.squeeze?clamp(((pen.sat??0)-.98)/.25):clamp((flowNow(null)-.95)/.4),pts:[],/* on a wet wall each run has its own reach: some die out a short way down, most get partway, a few go the distance */lk:(s.wet?1/(.45+.55*Math.random()):Math.exp(.8*Math.sqrt(-2*Math.log(Math.random()+1e-9))*Math.cos(6.2832*Math.random())))/((o&&o.lenK)||1)*(ty===(pen&&pen.ink)&&thinRun()?(Math.random()<.25?.22:.55):1)*(ty===(pen&&pen.ink)?1-.55*paintFlood():1),/* thin runny dye: long runs, and about one in four goes the distance */ /* dry walls too: each bead carries a different amount, so lengths spread widely (reference tags: many short runs, a few that go the distance) */maxT:o&&o.maxT?o.maxT:s.wet&&Math.random()>.16?Math.max(12,(H-y)*(.07+.93*Math.pow(Math.random(),2.1))):0});
  {const d=drips[drips.length-1],k=sinkOf(ty);if(o&&o.rh)d.rh=o.rh;else if(!d.soft&&!d.wash&&!d.et)d.rh=rheoFor(ty,d.props,(pen&&ty===pen.ink)?penRecipe():null);/* a run of freshly squeezed paint keeps the thinning it got going through the nib, so an over-squeezed paint really runs */if(d.rh&&d.rh.thx==null&&((o&&o.v124Stage)||(pen&&pen.squeeze&&ty===pen.ink))){const _fk=clamp((((o&&o.v124Stage?o.v124Squeeze:pen.sat)??0)-.85)/.45);if(_fk>.02)d.rh=Object.assign({},d.rh,{thx:Math.min(d.rh.thx??1,1-.8*_fk)})}if(d.rh&&!d.et){if(!d.soft&&!d.wash)d.rh=Object.assign({},d.rh,{tev:d.rh.tev*v125DryK(s)});d.lk=1;if(!(o&&o.maxT))d.maxT=0;/* RUN CHARACTER: where a wall catches (contact-angle hysteresis varies from spot to spot) some runs lose their paint quickly and stop as short stubs, most go a medium way, and a few get free and run a long way. Thicker paint gets fewer long runs. */if(!d.soft&&!d.wash&&!d.led&&!d.pigRun){const _mu=fluidOf(ty).mu,_v=clamp((_mu-.4)/1.4),_F=dripFlood(_ox,_oy,vol,dsid),_g=wallGrab(_ox,_oy);/* reach follows how the tag was written: a flooded spot sends a long run, a lean one a short stub; a grabby patch of wall shortens it, a slick one lets it go. Thicker paint still gets fewer long runs. */const _localRun=!!(o&&o.srcCell>=0&&localFilmEligible(s,ty)),_q=_localRun?clamp(.08+.86*clamp(Math.log1p(vol/.22)/Math.log(13))-.16*(_g-.5)-.12*_v):clamp(.12+.72*_F-.42*(_g-.5)-.3*_v*(1-_F*.5)+(Math.random()-.5)*.38*(1-.4*_F));d._F=_F;d._g=_g;d.lk=Math.exp(Math.log(1.5)+(Math.log(.6)-Math.log(1.5))*_q);d.kn=_q>.62?'m':_q>.3?'d':'c'}if(d.v124Stage){d.lk*=d.v124Stage.loss;d.tauR*=d.v124Stage.kind==='short'?.53:d.v124Stage.kind==='medium'?.90:1.25;d.rh=Object.assign({},d.rh,{tev:d.rh.tev*d.v124Stage.tau})}/* a physical run's reach comes from its paint and drying, not a dice roll *//* a run is about 60% as wide as the bead feeding it (reference footage: the moving tip is barely wider than its run) */const _g=beadGeo(d.rh,d.vol*VK,d.r/MM,s);if(!d.soft)d.r=Math.min(5.5,(d.w||R())*(pen&&pen.squeeze&&ty===pen.ink?.3:.4),Math.max(d.r,.6*_g.a*MM))/* and never wider than ~0.4 of the line feeding it (footage: 0.3–0.45) */}/* DYE RUNS carry the heavy settled pigment: as dark as the tag's settled bottom and rim, darker still from a flooded nib */if(k>0&&!d.wash&&!d.et&&!d.soft&&!d.al&&typeof d.col==='string'&&d.col[0]==='#'){const kk=Math.min(.6,k*(d.wet?1.3:1)),wall='#'+s.mean.map(v=>Math.round(v).toString(16).padStart(2,'0')).join('');
   d.wall=wall;d.kk=kk;var _dk=function(h,f){return (typeof h==='string'&&h[0]==='#'&&h.length>=7)?'#'+[1,3,5].map(function(o){return Math.max(0,Math.min(255,Math.round(parseInt(h.substr(o,2),16)*f))).toString(16).padStart(2,'0')}).join(''):h};d.pg={lite:_dk(d.col,.9),deep:_dk(d.col,.78),root:d.r*4+4};}}}
@@ -5139,11 +5153,24 @@ function admit147(now,budget){
   const d=pick.queue[pick.pos++];d._run=1;pick.count++;
  }
 }
+// Budget dense floods, not a few visible heads on the wall. The old
+// frame and per-head skips stacked on the hoarding and made flow look jerky.
+function liveRunCadence228(now){
+ if(down||playOn||playTail||fastDry)return false;
+ const limit=QA.work>Math.max(14,QA.period*.84)?5:11;
+ let n=falls.length;if(n>limit||drips.length>32)return false;
+ for(const d of drips){
+  if(d.dead||!d._run||(d.t0&&d.t0>now))continue;
+  if(++n>limit)return false
+ }
+ return n>0;
+}
 function runDrips(frame147){const dt=frame147;exRead=0;runFalls(dt);runLedFeed();runLip(dt);try{runShelves(dt)}catch(e){if(!window.__shErr){window.__shErr=1;console.warn('shelves',e)}LPL.live=0;CP.live=0}if(!drips.length)return;mergeRuns(dt);
 /* REACHLAB CONCURRENCY BUDGET: on drippy dye at full squeeze a letter can hang hundreds of runs; letting them all travel at once
    is what dropped the frame rate. The same runs still all happen and the finished tag is identical - but only DRIP_BUDGET move at a
    time, and each waiting run starts the moment an earlier one finishes, so they cascade in instead of flooding out together. */
  const dense=drips.some(d=>d.v124Stage&&!d.dead),DRIP_BUDGET=v125Budget(LOWGPU?(dense?14:10):(dense?22:16),QA.lvl,down);let _dripActive=0;const _hs11Lip=lipYs(),_v105SG=seamSegs(),_v105LS=lipSegs(),_v105Now=performance.now();const night147=cur&&cur.id==='night'&&!fastDry;
+ const smooth228=night147&&liveRunCadence228(_v105Now);
  if(night147)admit147(_v105Now,down?DRIP_BUDGET:Math.ceil(DRIP_BUDGET*(QA.lvl>=2?1.15:1.55)));
  else{for(const _d of drips)if(_d._run&&!_d.dead)_dripActive++;/* V105: activate eligible queued runs oldest first, without advancing waiting heads. */for(const _d of drips){if(_dripActive>=DRIP_BUDGET)break;if(!_d.dead&&!_d._run&&!(_d.t0&&_v105Now<_d.t0)){_d._run=1;_dripActive++}}
 }
@@ -5153,7 +5180,7 @@ function runDrips(frame147){const dt=frame147;exRead=0;runFalls(dt);runLedFeed()
   if(d.rail182){advanceCarriageRail182(d,frame147);continue}
   if(d.em&&hardware173.length&&coverHit(d.x,d.y)&&catchFitting180(d,d.lx??d.x,d.ly??d.y,true))continue;
   let dt=frame147;
-  if(night147&&d.em&&d.lvis&&v120DripEligible(d)){
+  if(night147&&!smooth228&&d.em&&d.lvis&&v120DripEligible(d)){
    // Distribute updates by head speed and retain all elapsed simulation time.
    const interval=clamp(1.45/Math.max(1,d.spd||0),.022,down?.041:.039);
    const elapsed=frame147+(d.carry147||0);
@@ -6915,7 +6942,7 @@ try{/* DYE POOLING: a wet dye marker stroke is deeper at its edges, where the fe
 try{/* SQUEEZER SPLATTER: a squeezer pressed past full floods the nib and flicks fine spatter off the end of the stroke (the splatter-bullet swatch, bar cleared so only the flecks are used) */if(pen&&pen.squeeze&&pen.ink!=='fluid'&&(pen.sat??0)>=.95&&stroke.pts&&!_tap&&stroke.pts.length>=8&&Math.random()<.2&&typeof curCol()==='string'){const im=_WEAR.splat;if(im&&im.complete&&im.naturalWidth){const P=stroke.pts,n=P.length,hw=R(),dp=dpr,ex=P[n-2],ey=P[n-1];let k=n-4;while(k>0&&Math.hypot(ex-P[k],ey-P[k+1])<3)k-=2;const dx=ex-P[k],dy=ey-P[k+1],dl=Math.hypot(dx,dy)||1,W=Math.max(40,hw*9),H=W*im.naturalHeight/im.naturalWidth,c=document.createElement('canvas');c.width=Math.ceil(W*dp);c.height=Math.ceil(H*dp);const x=c.getContext('2d');x.drawImage(im,0,0,c.width,c.height);/* the swatch's bar was cut out when it was loaded: only its loose flecks remain */x.globalCompositeOperation='source-in';x.fillStyle=darkSplat(curCol());x.fillRect(0,0,c.width,c.height);const X=stk.x;X.save();X.globalCompositeOperation='source-over';X.globalAlpha=.9;X.translate(ex+dx/dl*W*.25,ey+dy/dl*W*.25);X.rotate(Math.atan2(dy,dx));X.drawImage(c,-W/2,-H/2,W,H);X.restore()}}}catch(_e){}
 try{/* RZ30 / PX30 broad paint nib: a full, dense body with a crisp blunt start; the bristle-like fibres of the nib show only as fine ridges inside and as dry fringes of long hairlines along the edges and ragged end (reference: a stamped chisel brush) */if(0&&pen&&pen.model==='RZ30'&&stroke.pts&&!_tap&&stroke.pts.length>=8){const P0=stroke.pts,hw=R(),X=stk.x;let tot=0;const Q=[];for(let p=0;p+1<P0.length;p+=2){const n=Q.length;if(!n||Math.hypot(P0[p]-Q[n-1][0],P0[p+1]-Q[n-1][1])>=3)Q.push([P0[p],P0[p+1]])}for(let i=1;i<Q.length;i++)tot+=Math.hypot(Q[i][0]-Q[i-1][0],Q[i][1]-Q[i-1][1]);if(tot>hw*1.5&&Q.length>=4){const NQ=Q.length,nrm=Q.map((q,i)=>{const a=Q[Math.max(0,i-2)],b=Q[Math.min(NQ-1,i+2)],dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy)||1;return[-dy/l,dx/l]}),dp=dpr,bx0=Math.max(0,Math.floor((Math.min(...Q.map(q=>q[0]))-hw*1.7)*dp)),by0=Math.max(0,Math.floor((Math.min(...Q.map(q=>q[1]))-hw*1.7)*dp)),bx1=Math.min(stk.c.width,Math.ceil((Math.max(...Q.map(q=>q[0]))+hw*1.7)*dp)),by1=Math.min(stk.c.height,Math.ceil((Math.max(...Q.map(q=>q[1]))+hw*1.7)*dp)),BW=bx1-bx0,BH=by1-by0;if(BW<4||BH<4)throw 0;const ID=X.getImageData(bx0,by0,BW,BH).data,al=(x,y)=>{const px=(x*dp-bx0)|0,py=(y*dp-by0)|0;return px<0||py<0||px>=BW||py>=BH?0:ID[(py*BW+px)*4+3]},meas=(i,sg)=>{const q=Q[i],n=nrm[i];let d=0;const mx=hw*1.7;while(d<mx&&al(q[0]+n[0]*sg*d,q[1]+n[1]*sg*d)>110)d+=.7;return d},ep0=Q.map((q,i)=>meas(i,1)),em0=Q.map((q,i)=>meas(i,-1)),sm=A=>A.map((v,i)=>{let t=0,c=0;for(let k=-3;k<=3;k++){const j=i+k;if(j>=0&&j<NQ){t+=A[j];c++}}return t/c}),ep=sm(ep0),em=sm(em0),offs=(i,u)=>u>=0?u*ep[i]:u*em[i],hwl=Q.map((q,i)=>(ep[i]+em[i])/2),straight=(a,b)=>{for(let i=a+1;i<=b;i++){const u=nrm[i-1],v=nrm[i];if(u[0]*v[0]+u[1]*v[1]<.996)return false}return true},line=(st,en,f,wd,al,col)=>{X.strokeStyle=col;X.globalAlpha=al;X.lineWidth=wd;X.beginPath();for(let i=st;i<=en;i++){const nm=nrm[i],o=offs(i,f);i===st?X.moveTo(Q[i][0]+nm[0]*o,Q[i][1]+nm[1]*o):X.lineTo(Q[i][0]+nm[0]*o,Q[i][1]+nm[1]*o)}X.stroke()},pick=len=>{const st=(Math.random()*Math.max(1,NQ-len))|0,en=Math.min(NQ-1,st+len);return en-st>=3&&straight(st,en)?[st,en]:null},bias=Math.random()<.5?1:-1,dm=1.35;X.save();X.lineCap='butt';X.lineJoin='round';X.globalCompositeOperation='source-atop';const nl=Math.max(14,Math.min(60,Math.round(hw*2/.8)));for(let k=0;k<nl;k++){const f=(-1+2*Math.random())*.96,np=1+((Math.random()*3)|0);for(let m=0;m<np;m++){const r=pick(4+((Math.random()*12)|0));if(!r)continue;const lt=Math.random()<.5;line(r[0],r[1],f,.3+Math.random()*.4,(lt?.045:.04)*dm*(.5+Math.random()*.9),lt?'#ffffff':'#000000')}}X.globalCompositeOperation='destination-out';const lkN=clamp((penLowK()-.08)/.55);if(lkN>0){const nf=Math.max(4,Math.round(hw*.5*dm*lkN));for(let k=0;k<nf;k++){const side=Math.random()<.68?bias:-bias,f=side*(.82+.18*Math.random()),r=pick(6+((Math.random()*16)|0));if(!r)continue;line(r[0],r[1],f,.3+Math.random()*.3,Math.min(.95,(.3+Math.random()*.3)*(dm>1?1.15:1)),'#000')}{/* dry-chisel density profile: ink is thickest at the nib edges and thins toward the middle, where the fibres leave fine starved lanes */const nm2=Math.max(10,Math.round(hw*1.3));for(let k=0;k<nm2;k++){const f=(Math.random()*2-1)*.8,eb=Math.pow(Math.abs(f),1.4),dens=.22+eb*.72+(Math.random()-.5)*.3,r=pick(6+((Math.random()*24)|0));if(!r)continue;line(r[0],r[1],f,.45+Math.random()*.9,Math.max(0,Math.min(.5,(1-dens)*.42*dm*lkN)),'#000')}}{/* ragged end: the nib lifts and its last fibres leave the surface at different points */const e=Q[NQ-1],pv=Q[Math.max(0,NQ-4)];let dx=e[0]-pv[0],dy=e[1]-pv[1];const dl=Math.hypot(dx,dy)||1;dx/=dl;dy/=dl;const nx=-dy,ny=dx,hE=hwl[NQ-1],ne=Math.max(2,Math.round(hw*.25));for(let k=0;k<ne;k++){const f=(-1+2*Math.random()),len=hw*(.15+Math.random()*.7),x0=e[0]+nx*offs(NQ-1,f)-dx*len*.3,y0=e[1]+ny*offs(NQ-1,f)-dy*len*.3;X.strokeStyle='#000';X.globalAlpha=.45*lkN;X.lineWidth=.4+Math.random()*.5;X.beginPath();X.moveTo(x0,y0);X.lineTo(x0+dx*(len+hw*1.4),y0+dy*(len+hw*1.4));X.stroke()}}}X.globalCompositeOperation='source-over';X.fillStyle=X.strokeStyle=curCol();const nw=0;for(let k=0;k<nw;k++){const side=Math.random()<.68?bias:-bias,f=side*(1.02+.12*Math.random()),r=pick(3+((Math.random()*12)|0));if(!r)continue;line(r[0],r[1],f,.4+Math.random()*.5,.8,curCol())}X.restore();if(0){const e=Q[NQ-1],pv=Q[Math.max(0,NQ-4)],dx=e[0]-pv[0],dy=e[1]-pv[1],dl=Math.hypot(dx,dy)||1,n=2+((Math.random()*4)|0);X.save();X.fillStyle=curCol();for(let k=0;k<n;k++){const d=hw*(1.1+Math.random()*1.3),sp=(Math.random()-.5)*hw*2.2,r=.5+Math.random()*Math.random()*1.4;X.globalAlpha=.9;X.beginPath();X.arc(e[0]+dx/dl*d-dy/dl*sp,e[1]+dy/dl*d+dx/dl*sp,r,0,6.2832);X.fill()}X.restore()}}}}catch(_e){}
 try{if(pen&&pen.brand==='REF'&&pen.tex&&_TEX[pen.tex]&&stroke.pts&&!_tap&&stroke.pts.length>=4){const set=_TEX[pen.tex].filter(im=>im.complete&&im.naturalWidth);if(set.length){const tx=set[(Math.random()*set.length)|0];const P=stroke.pts,hw=R(),fr=Math.min(1,pen.fray||0),A=pen.tex==='dry'?0.04:pen.tex==='wet'?0.07:0.08;stk.x.save();stk.x.globalCompositeOperation='destination-out';stk.x.globalAlpha=A;for(let p=0;p+3<P.length;p+=2){const ax=P[p],ay=P[p+1],bx=P[p+2],by=P[p+3],dd=Math.hypot(bx-ax,by-ay);if(dd<.3)continue;const ang=Math.atan2(by-ay,bx-ax);stk.x.save();stk.x.translate(ax,ay);stk.x.rotate(ang);stk.x.drawImage(tx,0,-hw,dd+1.5,hw*2);stk.x.restore();}stk.x.globalAlpha=1;stk.x.globalCompositeOperation='source-over';stk.x.restore();}}}catch(_e){}
- lookFlush();{const n=performance.now();for(const d of drips)if(d.hs&&d.hs.sid===stroke.sid){d.t0=n+(cur.id==='night'?480:1000)+d.hs.dl;d.hs=null}}try{nibEnds()}catch(_){}landPulse(stroke);landRun(stroke);lastUpT=performance.now();{const Pp=stroke.pts||[];let mx=0;for(let i=2;i<Pp.length;i+=2)mx=Math.max(mx,Math.hypot(Pp[i]-Pp[0],Pp[i+1]-Pp[1]));const _dur=performance.now()-(stroke.p0t||downT),tap=mx<10&&_dur<380,_hold=mx<10&&_dur>=180;const _hp=(lastPT==='pen'?.40:.52);/* splats 25% more sensitive *//* a stylus reports real pressure, so a hard tap needs about 20% less of it than the old threshold */const _ok=tool==='draw'&&!demo&&!INK[pen.ink].solid&&!INK[pen.ink].etch&&flowNow(null)>.3&&last;if(_ok&&tap&&Math.max(stroke.pk||0,(stroke.pPeak||0)*.97)>_hp)splatBurst(last.x,last.y,stroke.s,clamp((Math.max(stroke.pk||0,(stroke.pPeak||0)*.97)-_hp)/(1-_hp)),_dur<=170);else if(_ok&&_hold)/* TAP AND HOLD: hold the nib still for about half a second and the splat goes off as you lift; works on any phone, finger or stylus. The longer the hold, the bigger the splat */splatBurst(last.x,last.y,stroke.s,clamp((_dur-180)/1000)*.85+.15);
+ lookFlush();{const n=performance.now();for(const d of drips)if(d.hs&&d.hs.sid===stroke.sid)releaseHeldRun228(d,n,cur.id,playOn||!!playTail);}try{nibEnds()}catch(_){}landPulse(stroke);landRun(stroke);lastUpT=performance.now();{const Pp=stroke.pts||[];let mx=0;for(let i=2;i<Pp.length;i+=2)mx=Math.max(mx,Math.hypot(Pp[i]-Pp[0],Pp[i+1]-Pp[1]));const _dur=performance.now()-(stroke.p0t||downT),tap=mx<10&&_dur<380,_hold=mx<10&&_dur>=180;const _hp=(lastPT==='pen'?.40:.52);/* splats 25% more sensitive *//* a stylus reports real pressure, so a hard tap needs about 20% less of it than the old threshold */const _ok=tool==='draw'&&!demo&&!INK[pen.ink].solid&&!INK[pen.ink].etch&&flowNow(null)>.3&&last;if(_ok&&tap&&Math.max(stroke.pk||0,(stroke.pPeak||0)*.97)>_hp)splatBurst(last.x,last.y,stroke.s,clamp((Math.max(stroke.pk||0,(stroke.pPeak||0)*.97)-_hp)/(1-_hp)),_dur<=170);else if(_ok&&_hold)/* TAP AND HOLD: hold the nib still for about half a second and the splat goes off as you lift; works on any phone, finger or stylus. The longer the hold, the bigger the splat */splatBurst(last.x,last.y,stroke.s,clamp((_dur-180)/1000)*.85+.15);
  /* correction-fluid pens round off every lift-off into a small teardrop blob instead of a blunt cut tip */
  else if(pen.ink==='fluid'&&!demo&&tool==='draw'&&last)blob(last.x,last.y,R()*.95,stroke.s)
  v132Finish(stroke,stroke.s);
@@ -8082,7 +8109,7 @@ function alleyLivePriority(){return !!(down&&stroke&&tool==='draw'&&cur&&((cur.i
 function frameBody(now){if(!down&&now-lastUpT>250)try{warmAlleyCache()}catch(_){}try{smearDry(now)}catch(_){}try{flushPen()}catch(_){}try{stylusPress(now)}catch(_){}{const _gd=Math.min(.1,Math.max(0,(now-(gRetT||now))/1000));gRetT=now;const _tg=(typeof pad!=='undefined'&&pad&&pad.dampT)?2.6:0;if(gRet<_tg&&!down){gRet=Math.min(_tg,gRet+_gd*((fastDry||now<dryHold)?3.5:.22));dirty=true}}rhGen++;const dt=(now-prev)/1000;prev=now;{const _l=fastDry||now<dryHold;if(_l!==dryLit){dryLit=_l;const _b=document.getElementById('dryBtn');if(_b){_b.classList.toggle('on',dryLit);_b.setAttribute('aria-pressed',dryLit?'true':'false')}document.body.classList.toggle('hsDryActive',dryLit);for(const el of document.querySelectorAll('#fsDry,.tools .dup.dry'))el.setAttribute('aria-pressed',dryLit?'true':'false')}}const alleyBusy=cur&&(cur.id==='alley'||cur.id==='night')&&(down||now-lastUpT<320);
  const look128=lookQ.length&&!down&&!alleyBusy&&(cur.id!=='night'||now-lastUpT>48);
  if(look128)lookStep();
- if(liftQ.length&&!down&&!alleyBusy&&!look128&&now-lastUpT>(cur&&cur.id==='sticker'?220:140))runLiftJob();if(stopRuns.length&&down)try{refeedRuns()}catch(_){}if(!down&&drips.length)for(const d of drips)if(d.t0===Infinity){d.t0=performance.now()+(cur.id==='night'?480:1000)+(d.hs?d.hs.dl:0);d.hs=null}/* (safety: a held run is always let go once the pen is up) */if(down){upT=now;fastDry=false}else if(!upT)upT=now;const fd=fastDry?(window.HSPhysicsV9?4:12):1,dryDone=(!down&&!drips.length)?2.6:1,dk=(1+(DRYK-1)*clamp((now-upT-500)/500))*fd,ddt=dt*dk*dryDone;tickSilverWet213(dt,fastDry&&!down,now);if(!down&&wgOn2)glossFade(dk*DRYALL*dryDone);let anyW=false;for(const k in WET)if(WET[k].active&&k!=='etch'){if((dryDone>1||fastDry)&&WET[k].until>now)WET[k].until-=dt*(fastDry?(window.HSPhysicsV9?3000:9000):1650);anyW=true}if(fastDry&&!down){const adv=dt*10000;for(const L of bleedL)L.t0-=L.slowFD?dt*1500/* a colour change still fades, just quicker */:adv;for(const c of chromes)c.t0-=adv;for(const p of shifts)p.t0-=adv;for(const p of etches)p.t0-=adv;if(etS)etS.e=(etS.e||0)+dt*5;for(const p of spreads)p.t0-=adv;for(const b of blooms)b.t0-=adv}if(!down&&(wgOn2||anyW)&&lightOn&&now-lAt>(LOWGPU?65:42))dirty=true;/* smoothly melt the wet sheen while drying */if(!down&&!drips.length&&now-lastSnapAt>1400&&(etches.length||shifts.length||spreads.length||chromes.length||bleedL.length)){lastSnapAt=now;prepSnap()}if(!down||((++bgTick&1)===0)){if((!fastDry||down)&&!alleyLivePriority())flowStep(down?dt*2:dt);if(!alleyLivePriority()&&!(down&&cur.id==='night')){runSpreads(now);runShifts(now);runEtches(now)}}stepTilt(now);
+ if(liftQ.length&&!down&&!alleyBusy&&!look128&&now-lastUpT>(cur&&cur.id==='sticker'?220:140))runLiftJob();if(stopRuns.length&&down)try{refeedRuns()}catch(_){}if(!down&&drips.length)for(const d of drips)if(d.t0===Infinity)releaseHeldRun228(d,performance.now(),cur.id,playOn||!!playTail);/* (safety: a held run is always let go once the pen is up) */if(down){upT=now;fastDry=false}else if(!upT)upT=now;const fd=fastDry?(window.HSPhysicsV9?4:12):1,dryDone=(!down&&!drips.length)?2.6:1,dk=(1+(DRYK-1)*clamp((now-upT-500)/500))*fd,ddt=dt*dk*dryDone;tickSilverWet213(dt,fastDry&&!down,now);if(!down&&wgOn2)glossFade(dk*DRYALL*dryDone);let anyW=false;for(const k in WET)if(WET[k].active&&k!=='etch'){if((dryDone>1||fastDry)&&WET[k].until>now)WET[k].until-=dt*(fastDry?(window.HSPhysicsV9?3000:9000):1650);anyW=true}if(fastDry&&!down){const adv=dt*10000;for(const L of bleedL)L.t0-=L.slowFD?dt*1500/* a colour change still fades, just quicker */:adv;for(const c of chromes)c.t0-=adv;for(const p of shifts)p.t0-=adv;for(const p of etches)p.t0-=adv;if(etS)etS.e=(etS.e||0)+dt*5;for(const p of spreads)p.t0-=adv;for(const b of blooms)b.t0-=adv}if(!down&&(wgOn2||anyW)&&lightOn&&now-lAt>(LOWGPU?65:42))dirty=true;/* smoothly melt the wet sheen while drying */if(!down&&!drips.length&&now-lastSnapAt>1400&&(etches.length||shifts.length||spreads.length||chromes.length||bleedL.length)){lastSnapAt=now;prepSnap()}if(!down||((++bgTick&1)===0)){if((!fastDry||down)&&!alleyLivePriority())flowStep(down?dt*2:dt);if(!alleyLivePriority()&&!(down&&cur.id==='night')){runSpreads(now);runShifts(now);runEtches(now)}}stepTilt(now);
  for(const p of PENS)if(p.shake&&p.mix>.25){const heavy=['alcpaint','oil','water'].includes(p.ink)||!!p.gloss;/* pigment settles out over many minutes, not seconds: a shaken pen stays usable for a good while, and writing keeps it stirred */const rate=heavy?1/1500:1/2600;p.mix=Math.max(.25,p.mix-dt*(down&&p===pen?rate*.05:rate))};mixT+=dt;if(mixT>.25){mixT=0;showMix()}
  /* a chisel dye squeezer (Duzee, Remar) keeps a dense line: letting the squeeze level sink starved it to a pale grey after the first stroke */if(pen&&pen.squeeze&&pen.tip==='chisel'&&(pen.sat??0)<.9)pen.sat=.9;
  /* the rag is applied once per frame, just before the picture is composed (not inside the touch handler), and no more often than it can keep up with: it was a heavy job run mid-touch every 24 ms, which starved the touch input and made the wipe stutter */if(buffQ&&down&&tool==='buff'){const gap=Math.max(16,Math.min(80,_bfCost*1.15));if(now-(toolMove._bt||0)>=gap){const q=buffQ;buffQ=null;toolMove._bt=now;const _t0=performance.now();buffAt(q.a,q.b);_bfCost=_bfCost*.6+(performance.now()-_t0)*.4}}
@@ -8126,7 +8153,7 @@ if(tool==='draw'&&pen.brand!=='REF'&&!pen.squeeze&&!stroke.ink.solid&&!pen.daube
  if(fastDry&&!down){
   runAcc=0;advanceFastRuns209(dt);runBlooms(now);runBleed(now);
  }else if(!down||(cur.id==="night"&&drips.length)||((bgTick&1)===0&&(!alleyLivePriority()||drips.some(d=>d._run&&!d.dead)))){
-  if(QA.lvl>=2&&!down){if((QA.ft=(QA.ft||0)+1)&1)stepRuns()}else stepRuns();runBlooms(now);runBleed(now)
+  if(QA.lvl>=2&&!down&&!liveRunCadence228(now)){if((QA.ft=(QA.ft||0)+1)&1)stepRuns()}else stepRuns();runBlooms(now);runBleed(now)
  }
  if(fastDry&&!down){
  const busy=drips.length||falls.length||spills.length||ledFeed.length||flowOn||wgOn||wgOn2||anyW||
@@ -10439,109 +10466,222 @@ function camera159b(source,target,w,h,angle,flash,grain,scene){
   finally{TRACE.on=guide;dirty=true}
  }
  function close(){
-  if(vid159){const v=vid159;stopPlayback(false);recEnd159(v,false)}
+  if(vid159){const v=vid159;v.keep=false;stopPlayback(false);recEnd159(v,false)}
   stopPreview226();held226=null;
   if(session){freeC(session.base);if(session.aged)freeC(session.aged);if(session.d188&&session.d188.c)freeC(session.d188.c)}
   session=null;shot.width=shot.height=1;panel.hidden=true;dirty=true;
   const from=from159;from159=null;(from?.getClientRects().length?from:$('#moreBtn'))?.focus()
  }
  /* VIDEO (7.99.480): replay the tag and film it through the camera look */
- function recorder159(stream,chunks){
-  for(const mime of ['video/mp4;codecs=avc1.42E01E','video/mp4','video/webm;codecs=vp8','video/webm','']){
+ function recorder159(stream,chunks,hd){
+  const codecs=hd?['video/mp4;codecs=avc1.420028','video/mp4','video/webm;codecs=vp8','video/webm','']:
+   ['video/mp4;codecs=avc1.42E01E','video/mp4','video/webm;codecs=vp8','video/webm',''];
+  for(const mime of codecs){
    try{
     if(mime&&!MediaRecorder.isTypeSupported(mime))continue;
-    const r=new MediaRecorder(stream,{...(mime?{mimeType:mime}:{}),videoBitsPerSecond:2500000});
+    const r=new MediaRecorder(stream,{...(mime?{mimeType:mime}:{}),videoBitsPerSecond:hd?8500000:2500000});
     r.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};return r
    }catch(_){}
   }
   return null
  }
- const VIDEO_FPS226=24,VIDEO_SAMPLE226=400;
+ const VIDEO_FPS226=24,VIDEO_SAMPLE226=400,VIDEO_HD227=1080;
+ // The high-quality pass applies the same still-camera look off the UI
+ // thread where available. Keep just one frame in flight, not an image queue.
+ function hdCamera227(v){
+  if(typeof Worker==='undefined'||typeof OffscreenCanvas==='undefined'||typeof createImageBitmap!=='function')return;
+  const source=[clarity174,box188,depth188,post188,camera159,flashBeam221,flashSpec221,
+   flashDiffuse221,flashBlack224,flashReturn224,flashTracks222,camera159b].map(f=>f.toString()).join('\n');
+  const inks=Object.fromEntries(Object.keys(INK).map(k=>[k,{chrome:!!INK[k].chrome,gloss:!!INK[k].gloss}]));
+  const js=`
+   const INK=${JSON.stringify(inks)},DYEINK=${JSON.stringify(DYEINK)};
+   const document={createElement:()=>new OffscreenCanvas(2,2)};
+   const clamp=(v,l=0,h=1)=>Math.max(l,Math.min(h,v)),sm=x=>x*x*(3-2*x);
+   const freeC=c=>{c.width=c.height=1};let grid=1,cell=1;
+   const inkCell=(x,y)=>Math.floor(y/cell)*grid+Math.floor(x/cell);
+   ${source}
+   let scene,w,h,cfg,input,out,maskCv,x,m;
+   onmessage=({data:d})=>{
+    if(d.init){
+     ({scene,w,h,cfg,grid,cell}=d);input=new OffscreenCanvas(w,h);out=new OffscreenCanvas(w,h);maskCv=new OffscreenCanvas(w,h);
+     x=input.getContext('2d');m=maskCv.getContext('2d',{willReadFrequently:true});postMessage({ready:true});return
+    }
+    const a=d.image,b=d.ink;
+    try{
+     if(!scene)throw Error('Camera not ready');
+     x.drawImage(a,0,0,w,h);m.clearRect(0,0,w,h);m.drawImage(b,0,0,w,h);
+     scene.mask=m.getImageData(0,0,w,h).data;scene.inks=d.cells;scene.track222=null;
+     camera159(input,out,w,h,cfg.angle,cfg.flash,cfg.grain,scene);
+     const shot=out.transferToImageBitmap();postMessage({shot},[shot])
+    }catch(_){postMessage({failed:true})}
+    finally{a?.close();b?.close();if(scene?.d188?.c)freeC(scene.d188.c);if(scene){scene.d188=null;scene.mask=null;scene.track222=null}}
+   };
+  `;
+  let url;
+  try{
+   url=URL.createObjectURL(new Blob([js],{type:'text/javascript'}));
+   const worker=v.worker=new Worker(url);v.workerUrl=url;
+   const fail=()=>{worker.terminate();v.worker=null;v.workerReady=false;v.pending=false;if(v.workerUrl){URL.revokeObjectURL(v.workerUrl);v.workerUrl=null}};
+   worker.onerror=fail;
+   worker.onmessage=({data:d})=>{
+    if(d.ready){v.workerReady=true;return}
+    v.pending=false;if(d.failed){fail();return}
+    if(d.shot){try{if(vid159===v&&!v.ending)v.out.drawImage(d.shot,0,0,v.w,v.h)}finally{d.shot.close()}}
+   };
+   const s=v.s;
+   worker.postMessage({init:true,w:v.w,h:v.h,cfg:v.c,grid:GW,cell:C,
+    scene:{p:s.p*v.w/s.base.width,panes165:s.panes165,relief164:s.relief164,flashRough221:s.flashRough221,
+    look171:v.c.look,mono166:v.c.mono,sharp174:v.c.sharp,real188:v.c.real}});
+  }catch(_){v.worker?.terminate();v.worker=null;if(url)URL.revokeObjectURL(url);v.workerUrl=null}
+ }
+ function sendHdFrame227(v){
+  if(!v.workerReady||!v.worker)return false;
+  if(v.pending)return true;
+  v.pending=true;const worker=v.worker,cells=inkG.slice();
+  Promise.allSettled([createImageBitmap(cv),createImageBitmap(idm.c)]).then(rr=>{
+   const [a,b]=rr.map(x=>x.status==='fulfilled'?x.value:null);
+   if(!a||!b||vid159!==v||v.ending||worker!==v.worker){a?.close();b?.close();v.pending=false;return}
+   try{worker.postMessage({image:a,ink:b,cells},[a,b,cells.buffer])}
+   catch(_){a.close();b.close();v.pending=false}
+  });
+  return true
+ }
  function releaseVideo226(v){
   v.stream?.getTracks().forEach(t=>t.stop());
-  for(const canvas of [v.sample,v.maskCv,v.camera])if(canvas)freeC(canvas);
+  v.worker?.terminate();v.worker=null;v.workerReady=false;
+  if(v.workerUrl){URL.revokeObjectURL(v.workerUrl);v.workerUrl=null}
+  for(const canvas of [v.sample,v.maskCv,v.camera,v.hd?v.outCv:null])if(canvas)freeC(canvas);
   v.mask=null
  }
+ function finishVideo227(v,result){
+  if(v.settled)return;v.settled=true;
+  if(vid159===v)vid159=null;
+  if(v.raf)cancelAnimationFrame(v.raf);
+  if(v.wait)clearTimeout(v.wait);
+  v.wait=0;releaseVideo226(v);v.chunks.length=0;
+  if(session===v.s){
+   v.s.finishing226=false;save.disabled=false;
+   if(!v.hd){save.textContent='Record video';info(v.s)}
+  }
+  v.resolve(result)
+ }
  function recEnd159(v,keep){
-  if(vid159!==v)return;vid159=null;
-  if(v.raf)cancelAnimationFrame(v.raf);v.raf=0;v.keep=keep;
-  const s=v.s;
-  if(session===s){s.finishing226=keep;save.textContent='Record video';save.disabled=keep;if(keep)msg.textContent='Preparing video…'}
+  if(vid159!==v)return;
+  if(v.raf)cancelAnimationFrame(v.raf);v.raf=0;v.keep=keep;v.ending=true;
+  if(session===v.s){v.s.finishing226=keep;save.disabled=keep;if(!v.hd&&keep)msg.textContent='Preparing video…'}
   const r=v.mr;
   if(r&&r.state!=='inactive'){
    try{r.stop();return}catch(_){}
   }
-  releaseVideo226(v);v.chunks.length=0;
-  if(session===s){s.finishing226=false;if(keep){queue(true);toast('Couldn’t finish recording')}}
+  finishVideo227(v,null)
  }
- function frame159(v){
-  const s=v.s;
-  // Process a smaller image and ink map; the captured canvas stays at the
-  // original 540px size throughout. Never read a full wall mask during capture.
-  const sw=v.sample.width,sh=v.sample.height;
+ function frame159(v,force=false){
+  const s=v.s,sw=v.sample.width,sh=v.sample.height;
   v.sampleCtx.drawImage(cv,0,0,sw,sh);
-  if(!(v.n++%2))try{
+  if(force||!(v.n++%2))try{
    v.maskCtx.clearRect(0,0,sw,sh);
    v.maskCtx.drawImage(idm.c,0,0,sw,sh);
    v.mask=v.maskCtx.getImageData(0,0,sw,sh).data
   }catch(_){}
   const sc=Object.assign({},s,{p:s.p*sw/s.base.width,mask:v.mask,inks:inkG,
-   d188:null,track222:null,sharp174:+inputs[3].value/100,real188:+$s('real').value/100});
+   d188:null,track222:null,look171:v.c.look,mono166:v.c.mono,sharp174:v.c.sharp,real188:v.c.real});
   try{
-   camera159(v.sample,v.camera,sw,sh,+inputs[0].value,+inputs[1].value/100,+inputs[2].value/100,sc);
+   camera159(v.sample,v.camera,sw,sh,v.c.angle,v.c.flash,v.c.grain,sc);
    v.out.drawImage(v.camera,0,0,v.w,v.h)
   }finally{if(sc.d188?.c)freeC(sc.d188.c)}
  }
+ function captureVideo227(s,seq,settings,hd=false,cut=null,onProgress=null){
+  return new Promise(resolve=>{
+   if(session!==s||s.busy||vid159||playOn||playTail||!seq.length||
+     !shot.captureStream||typeof MediaRecorder==='undefined'){resolve(null);return}
+   stopPreview226();
+   const bw=s.base.width,bh=s.base.height,k=Math.min(1,(hd?VIDEO_HD227:540)/Math.max(bw,bh));
+   const w=Math.max(2,Math.round(bw*k)),h=Math.max(2,Math.round(bh*k));
+   const wk=hd?1:Math.min(1,VIDEO_SAMPLE226/Math.max(w,h)),sw=Math.max(2,Math.round(w*wk)),sh=Math.max(2,Math.round(h*wk));
+   const canvas=()=>{const c=document.createElement('canvas');c.width=sw;c.height=sh;return c};
+   const v={s,w,h,n:0,next:0,mask:null,chunks:[],raf:0,mr:null,stream:null,keep:false,sample:canvas(),maskCv:canvas(),camera:canvas(),
+    outCv:hd?canvas():shot,hd,c:settings,resolve,readyAt:Infinity,moveAt:Infinity,touchAt:0,cut,ending:false};
+   v.sampleCtx=v.sample.getContext('2d');v.maskCtx=v.maskCv.getContext('2d',{willReadFrequently:true});
+   v.outCv.width=w;v.outCv.height=h;
+   v.out=v.outCv.getContext('2d',{willReadFrequently:true});v.out.imageSmoothingQuality='high';
+   const fail=()=>{if(vid159===v&&playOn)stopPlayback(false);v.keep=false;finishVideo227(v,null)};
+   vid159=v;
+   runPlaybackSeq(seq.slice(),null,'ext',{
+    ready:now=>now>=v.readyAt,
+    touch(){
+     // Capture the touchdown before the replay advances through its points.
+     try{compose();frame159(v,true)}catch(_){}
+     v.touchAt=performance.now();v.moveAt=v.touchAt+85;
+    },
+    readyToMove:now=>now>=v.moveAt
+   });
+   if(!playOn){fail();return}
+   // Seed the capture surface with a clean, correctly framed wall. Wait for
+   // the browser's recorder to actually start before releasing the first nib.
+   try{
+    frame159(v,true);
+    v.stream=v.outCv.captureStream(VIDEO_FPS226);v.mr=recorder159(v.stream,v.chunks,hd)
+   }catch(_){}
+   if(!v.mr){fail();return}
+   if(hd)hdCamera227(v);
+   v.mr.onerror=fail;
+   v.mr.onstart=()=>{
+    if(vid159!==v||v.ending)return;
+    if(v.wait)clearTimeout(v.wait);v.wait=0;
+    try{frame159(v,true)}catch(_){}
+    v.readyAt=performance.now()+220;
+   };
+   v.mr.onstop=async()=>{
+    if(v.settled)return;
+    if(!v.keep||session!==s||!v.chunks.length){finishVideo227(v,null);return}
+    const type=v.mr.mimeType||v.chunks[0].type||'video/webm',ext=type.includes('mp4')?'mp4':'webm';
+    let blob=new Blob(v.chunks,{type});v.chunks.length=0;
+    if(ext==='mp4')try{blob=new Blob([mp4FixDuration(new Uint8Array(await blob.arrayBuffer()))],{type})}catch(_){}
+    finishVideo227(v,session===s&&v.keep?{blob,name:'handstyle-photo-'+(hd?'hd-':'')+Date.now()+'.'+ext,cut:v.manualCut??null}:null)
+   };
+   v.wait=setTimeout(fail,4000);
+   try{v.mr.start(500)}catch(_){fail();return}
+   if(!hd){save.textContent='Finish';save.disabled=false;msg.textContent='Recording…'}
+   const step=1000/VIDEO_FPS226;let progressAt=0;
+   const tick=now=>{
+    if(vid159!==v||v.ending)return;
+    if(!playOn||(cut!==null&&v.touchAt&&now-v.touchAt>=cut)){
+     if(playOn)stopPlayback(false);recEnd159(v,true);return
+    }
+    if(now>=v.next){
+     v.next=v.next?now+step-((now-v.next)%step):now+step;
+     if(v.touchAt&&now>=v.moveAt)try{if(!hd||!sendHdFrame227(v))frame159(v)}catch(_){}
+     else if(v.readyAt===Infinity)try{v.out.drawImage(v.camera,0,0,v.w,v.h)}catch(_){}
+    }
+    if(hd&&v.touchAt&&now-progressAt>=400){
+     progressAt=now;onProgress?.('Rendering high quality · '+Math.floor((now-v.touchAt)/1000)+'s')
+    }
+    v.raf=requestAnimationFrame(tick)
+   };
+   v.raf=requestAnimationFrame(tick)
+  })
+ }
  function recStart159(){
   const s=session;if(!s||s.busy||s.finishing226||vid159||playOn||playTail)return;
-  const seq=recList();
+  const seq=recList().slice();
   if(!seq.length){msg.textContent='Nothing to record yet. Draw a tag on the wall first';return}
   if(!shot.captureStream||typeof MediaRecorder==='undefined'){msg.textContent='This browser can’t record video';return}
-  stopPreview226();
-  const bw=s.base.width,bh=s.base.height,k=Math.min(1,540/Math.max(bw,bh)),w=Math.max(2,Math.round(bw*k)),h=Math.max(2,Math.round(bh*k));
-  const wk=Math.min(1,VIDEO_SAMPLE226/Math.max(w,h)),sw=Math.max(2,Math.round(w*wk)),sh=Math.max(2,Math.round(h*wk));
-  const canvas=()=>{const c=document.createElement('canvas');c.width=sw;c.height=sh;return c};
-  const v={s,w,h,n:0,next:0,mask:null,chunks:[],raf:0,mr:null,stream:null,keep:false,sample:canvas(),maskCv:canvas(),camera:canvas()};
-  v.sampleCtx=v.sample.getContext('2d');v.maskCtx=v.maskCv.getContext('2d',{willReadFrequently:true});
-  shot.width=w;shot.height=h;v.out=shot.getContext('2d',{willReadFrequently:true});v.out.imageSmoothingQuality='high';
-  const fail=text=>{releaseVideo226(v);v.chunks.length=0;if(session===s){s.finishing226=false;queue(true);toast(text)}};
-  try{v.stream=shot.captureStream(VIDEO_FPS226);v.mr=recorder159(v.stream,v.chunks)}catch(_){}
-  if(!v.mr){fail('Couldn’t start recording on this device');return}
-  v.mr.onerror=()=>{
-   if(vid159===v){vid159=null;if(v.raf)cancelAnimationFrame(v.raf);stopPlayback(false)}
-   v.keep=false;fail('Recording interrupted')
-  };
-  v.mr.onstop=async()=>{
-   releaseVideo226(v);
-   if(!v.keep||session!==s){v.chunks.length=0;return}
-   if(!v.chunks.length){fail('No video frames captured');return}
-   const type=v.mr.mimeType||v.chunks[0].type||'video/webm',ext=type.includes('mp4')?'mp4':'webm';
-   let blob=new Blob(v.chunks,{type});v.chunks.length=0;
-   if(ext==='mp4')try{blob=new Blob([mp4FixDuration(new Uint8Array(await blob.arrayBuffer()))],{type})}catch(_){}
-   if(session!==s||!v.keep)return;
-   s.finishing226=false;save.disabled=false;info(s);
-   openVidModal(blob,'handstyle-photo-'+Date.now()+'.'+ext,()=>{
-    if(session===s){queue(true);save.focus()}
-   })
-  };
-  vid159=v;
-  runPlaybackSeq(seq.slice(),null,'ext');
-  if(!playOn){vid159=null;fail('Couldn’t start the replay');return}
-  try{v.mr.start(500)}catch(_){vid159=null;stopPlayback(false);fail('Couldn’t start recording');return}
-  save.textContent='Finish';save.disabled=false;msg.textContent='Recording…';
-  const step=1000/VIDEO_FPS226;
-  const tick=now=>{
-   if(vid159!==v)return;
-   if(!playOn){recEnd159(v,true);return}
-   if(now>=v.next){
-    v.next=v.next?now+step-((now-v.next)%step):now+step;
-    try{frame159(v)}catch(_){}
-   }
-   v.raf=requestAnimationFrame(tick)
-  };
-  v.raf=requestAnimationFrame(tick)
+  const look={look:s.look171,mono:s.mono166,sharp:+inputs[3].value/100,real:+$s('real').value/100,angle:+inputs[0].value,flash:+inputs[1].value/100,grain:+inputs[2].value/100};
+  captureVideo227(s,seq,look).then(clip=>{
+   if(session!==s)return;
+   if(!clip){queue(true);toast('Couldn’t finish recording');return}
+   openVidModal(clip.blob,clip.name,()=>{
+    if(session!==s)return;
+    if(vid159?.hd){const v=vid159;v.keep=false;if(playOn)stopPlayback(false);recEnd159(v,false)}
+    queue(true);save.focus()
+   },progress=>captureVideo227(s,seq,look,true,clip.cut,progress))
+  })
  }
- function recStop159(){const v=vid159;if(!v)return;stopPlayback(false);recEnd159(v,true)}
+ function recStop159(){
+  const v=vid159;if(!v||v.ending)return;
+  if(!v.hd)v.manualCut=Math.max(100,performance.now()-(v.touchAt||performance.now()));
+  stopPlayback(false);recEnd159(v,true)
+ }
  async function exportShot(){
   const s=session;if(!s||s.busy||save.disabled)return;
   stopPreview226();s.busy=true;save.disabled=true;msg.textContent='Preparing PNG…';
@@ -11108,7 +11248,7 @@ function restorePlayState(st){
  try{renderTop();renderColors();showFlow()}catch(_){}
 }
 const REC_HOLD_MS=2500,REC_MAX_MS=20000;/* min hold on the finished tag; fresh ink keeps recording (drips, drying) up to the max */ /* how long the finished tag stays on screen at the end of a recorded replay */
-let lastVidBlob=null,lastVidName='handstyle-studio-replay.mp4',lastVidUrl='',lastVidClose226=null;
+let lastVidBlob=null,lastVidName='handstyle-studio-replay.mp4',lastVidUrl='',lastVidClose226=null,lastVidUpgrade227=null,lastVidBusy227=false,lastVidHd227=false,vidJob227=0;
 /* fixed in-app: a fragmented MP4 from MediaRecorder carries a wrong/zero duration in its header; players then show only the first seconds */
 function mp4FixDuration(u8){try{const d=new DataView(u8.buffer,u8.byteOffset,u8.byteLength),N=u8.length,u32=o=>d.getUint32(o),typ=o=>String.fromCharCode(u8[o+4],u8[o+5],u8[o+6],u8[o+7]);
  const kids=(s,e)=>{const r=[];let o=s;while(o+8<=e){let sz=u32(o),h=8;if(sz===1){sz=Number(d.getBigUint64(o+8));h=16}else if(sz===0)sz=e-o;if(sz<8||o+sz>e)break;r.push({o,sz,h,t:typ(o)});o+=sz}return r};
@@ -11128,8 +11268,11 @@ function mp4FixDuration(u8){try{const d=new DataView(u8.buffer,u8.byteOffset,u8.
  /* add the movie-extends header so players that read it know the full length up front */
  const out=new Uint8Array(N+16),od=new DataView(out.buffer);out.set(u8.subarray(0,mvex.o+8),0);od.setUint32(mvex.o+8,16);out.set([109,101,104,100],mvex.o+12);od.setUint32(mvex.o+16,0);od.setUint32(mvex.o+20,mDur);out.set(u8.subarray(mvex.o+8),mvex.o+24);
  od.setUint32(moov.o,moov.sz+16);od.setUint32(mvex.o,mvex.sz+16);return out}catch(_){return u8}}
-function openVidModal(blob,name,closed=null){
- lastVidBlob=blob;lastVidName=name;lastVidClose226=closed;
+function openVidModal(blob,name,closed=null,upgrade=null){
+ ++vidJob227;lastVidBlob=blob;lastVidName=name;lastVidClose226=closed;lastVidUpgrade227=upgrade;lastVidBusy227=false;lastVidHd227=false;
+ $('#vidSaveBtn').disabled=$('#vidShareBtn').disabled=false;
+ $('#vidSaveBtn span').textContent=upgrade?'Save HD':'Save';
+ $('#vidNote').textContent=upgrade?'Quick preview · Save renders a sharper video':'Your video is ready';
  if(lastVidUrl){try{URL.revokeObjectURL(lastVidUrl)}catch(_){}}
  lastVidUrl=URL.createObjectURL(blob);
  const vp=$('#vidPrev');if(vp){vp.src=lastVidUrl;vp.load();vp.play().catch(()=>{})}
@@ -11139,11 +11282,32 @@ function closeVidModal(){
  const vv=$('#vidView');if(vv)vv.hidden=true;
  const vp=$('#vidPrev');if(vp){try{vp.pause()}catch(_){}vp.removeAttribute('src');vp.load()}
  if(lastVidUrl){try{URL.revokeObjectURL(lastVidUrl)}catch(_){}lastVidUrl=''}
- lastVidBlob=null;const closed=lastVidClose226;lastVidClose226=null;closed?.();
+ ++vidJob227;lastVidBlob=null;lastVidUpgrade227=null;lastVidBusy227=false;const closed=lastVidClose226;lastVidClose226=null;closed?.();
 }
 bindTap($('#vidClose'),closeVidModal);
-bindTap($('#vidShareBtn'),async()=>{if(lastVidBlob)await saveOrShareBlob(lastVidBlob,lastVidName,true)});
-bindTap($('#vidSaveBtn'),async()=>{const b=$('#vidSaveBtn'),l=b.querySelector('span');if(b.classList.contains('busy')||!lastVidBlob)return;b.classList.add('busy');l.textContent='Saving…';let ok=false;try{ok=await saveOrShareBlob(lastVidBlob,lastVidName,false)}catch(_){}b.classList.remove('busy');l.textContent=ok?'Saved ✓':'Save';setTimeout(()=>{l.textContent='Save'},2200)});
+async function deliverVideo227(share){
+ if(!lastVidBlob||lastVidBusy227)return;
+ const job=vidJob227,button=$('#vidSaveBtn'),label=$('#vidSaveBtn span'),shareBtn=$('#vidShareBtn'),note=$('#vidNote');
+ if(button.classList.contains('busy'))return;
+ lastVidBusy227=true;button.disabled=shareBtn.disabled=true;
+ try{
+  if(lastVidUpgrade227){
+   $('#vidPrev').pause();label.textContent='Rendering…';
+   note.textContent='Rendering the high-quality export…';
+   const high=await lastVidUpgrade227(text=>{if(job===vidJob227)note.textContent=text});
+   if(job!==vidJob227)return;
+   if(!high){label.textContent='Save HD';note.textContent='Couldn’t render the high-quality export. Try again.';return}
+   lastVidBlob=high.blob;lastVidName=high.name;lastVidUpgrade227=null;lastVidHd227=true;
+   if(share){label.textContent='Save';note.textContent='High-quality video ready · tap Share again';return}
+  }
+  label.textContent='Saving…';
+  const ok=await saveOrShareBlob(lastVidBlob,lastVidName,share);
+  if(job===vidJob227){label.textContent=ok&&!share?'Saved ✓':'Save';note.textContent=ok?(lastVidHd227?'High-quality video ready':'Your video is ready'):'Video is ready · try Save again'}
+ }catch(_){if(job===vidJob227){label.textContent=lastVidUpgrade227?'Save HD':'Save';note.textContent='Couldn’t save the video. Try again.'}}
+ finally{if(job===vidJob227){lastVidBusy227=false;button.disabled=shareBtn.disabled=false}}
+}
+bindTap($('#vidShareBtn'),()=>deliverVideo227(true));
+bindTap($('#vidSaveBtn'),()=>deliverVideo227(false));
 let videoId143=0,seq143=null;
 function stopPlayVideo(){
  const r=playRecMR;playRecMR=null;
@@ -11192,7 +11356,7 @@ function stopPlayback(showMsg){
  }
  dirty=true;if(showMsg)toast('Replay stopped')
 }
-function runPlaybackSeq(seq,extraBrews,record=false){
+function runPlaybackSeq(seq,extraBrews,record=false,capture=null){
  if(!seq||!seq.length){toast('Nothing recorded on this wall yet. Draw a tag first');return}
  if(playOn||playTail)stopPlayback(false);
  closeSheets();
@@ -11259,7 +11423,11 @@ function runPlaybackSeq(seq,extraBrews,record=false){
    stopPlayback(false);if(!record)toast('Replay finished');return
   }
   curS=seq[si];
-  if(phase==='gap'){
+  if(phase==='touch'){
+   if(!capture.readyToMove(now)){playRaf=requestAnimationFrame(step);return}
+   phase='draw';tPhase=now;
+  }else if(phase==='gap'){
+   if(si===0&&capture&&!capture.ready(now)){playRaf=requestAnimationFrame(step);return}
    const wait=si===0?(record?100:0):clamp(curS.gap??curS.gapReal??0,0,750);
    if(now-tPhase>=wait){
     applyStrokeMeta(curS);if(curS.seed)rngSeed(curS.seed);
@@ -11276,6 +11444,7 @@ function runPlaybackSeq(seq,extraBrews,record=false){
      ageDrop();pad.load=0;pad.col=null;pad.dyeWash=false;pad.stk=null;pad.sb=null;pad.passId=(pad.passId||0)+1;pad.pool=0;pad.ptT=0;pad.runX=null;pad.holdT=0;pad.holdSq=0;pad.sqAcc=0;buffAt(p,p);
     }
     strokeEnd=replayStrokeEnd143(curS);pi=1;phase='draw';tPhase=now;dirty=true;
+    if(si===0&&capture){phase='touch';capture.touch()}
    }
   }else if(phase==='draw'){
    const elapsed=(now-tPhase)*playSpd;
