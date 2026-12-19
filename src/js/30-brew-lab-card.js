@@ -514,12 +514,12 @@ function depth188(src,sc,amt,w,h,nc,fl,ang){fl=fl||0;
  const mc=Object.assign({},sc,{mask:MW});
  if(!any){const o={src,amt,w,h,c:out,sc:mc};if(!nc)sc.d188=o;return o}
  const q=w/sw,r=Math.max(1,Math.round(1.6*P*q)),Hh=A.slice();box188(Hh,w,h,r);box188(Hh,w,h,r);
- const K=.8*r,L=Math.hypot(-.42,-.58,.70),lx=nc?0:-.42/L,ly=nc?0:-.58/L,lz=nc?1:.70/L,hz0=lz+1,hl=Math.hypot(lx,ly,hz0),HX=lx/hl,HY=ly/hl,HZ=hz0/hl,sx=Math.max(2,Math.round(1.6*P*q*1.4)),sy=Math.max(3,Math.round(2.8*P*q*1.4));
+ const K=.68*r,L=Math.hypot(-.42,-.58,.70),lx=nc?0:-.42/L,ly=nc?0:-.58/L,lz=nc?1:.70/L,hz0=lz+1,hl=Math.hypot(lx,ly,hz0),HX=lx/hl,HY=ly/hl,HZ=hz0/hl,sx=Math.max(2,Math.round(1.6*P*q*1.4)),sy=Math.max(3,Math.round(2.8*P*q*1.4));
  const cx0=w*.52,cy0=h*.42,m2=.30*Math.pow(Math.min(w,h),2),m3=.05*Math.pow(Math.min(w,h),2);
  for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const i=y*w+x,a=A[i],q4=i*4;
-  if(a<.04||Hh[i]<.22){if(nc)continue;const s=Hh[Math.max(0,y-sy)*w+Math.max(0,x-sx)];if(s>.12){const k=1-.2*amt*s*(a<.04?1-a/.04:0);d[q4]*=k;d[q4+1]*=k;d[q4+2]*=k}continue}
+  if(a<.04||Hh[i]<.22){if(nc)continue;const s=Hh[Math.max(0,y-sy)*w+Math.max(0,x-sx)];if(s>.12){const k=1-.17*amt*s*(a<.04?1-a/.04:0);d[q4]*=k;d[q4+1]*=k;d[q4+2]*=k}continue}
   const gx=(Hh[i+1]-Hh[i-1])*.5*K,gy=(Hh[i+w]-Hh[i-w])*.5*K,nl=Math.hypot(gx,gy,1),nx=-gx/nl,ny=-gy/nl,nz=1/nl;
-  const dif=Math.max(0,nx*lx+ny*ly+nz*lz)/lz,sp=Math.pow(Math.max(0,nx*HX+ny*HY+nz*HZ),30),f=nc?1:1+.45*amt*(dif-1)*Math.min(1,Hh[i]*5),th=Hh[i];
+  const dif=Math.max(0,nx*lx+ny*ly+nz*lz)/lz,sp=Math.pow(Math.max(0,nx*HX+ny*HY+nz*HZ),30),f=nc?1:1+.38*amt*(dif-1)*Math.min(1,Hh[i]*5),th=Hh[i];
   const gate=Math.min(1,th*5);let add=255*amt*(1.15*sp+.1*th*th*th)*a*gate;
   /* flash sits on the camera, so the paint bounces it back: a glossy glare that is strongest near the middle of the frame and sits on the paint body, not on one side of each stroke */
   if(nc&&fl>0){const ddx=x-cx0,ddy=y-cy0,d2=ddx*ddx+ddy*ddy,fall=.35/(1+d2/m2)+.65/(1+d2/m3),ridge=Math.pow(nz,6);add=255*fl*G[i]*(.34*ridge+.26*sp)*fall*a*gate}
@@ -892,7 +892,7 @@ function camera159b(source,target,w,h,angle,flash,grain,scene){
   for(const mime of ['video/mp4;codecs=avc1.42E01E','video/mp4','video/webm;codecs=vp8','video/webm','']){
    try{
     if(mime&&!MediaRecorder.isTypeSupported(mime))continue;
-    const r=new MediaRecorder(stream,{...(mime?{mimeType:mime}:{}),videoBitsPerSecond:4000000});
+    const r=new MediaRecorder(stream,{...(mime?{mimeType:mime}:{}),videoBitsPerSecond:2500000});
     r.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};return r
    }catch(_){}
   }
@@ -907,7 +907,7 @@ function camera159b(source,target,w,h,angle,flash,grain,scene){
  }
  function frame159(v){
   const s=v.s;
-  if(!(v.n++%6))try{v.mask=idm.x.getImageData(0,0,s.base.width,s.base.height).data}catch(_){}
+  if(!(v.n++%10))try{v.mask=idm.x.getImageData(0,0,s.base.width,s.base.height).data}catch(_){}
   /* live ink map: paint is shaded only where it has been drawn so far */
   const sc=Object.assign({},s,{mask:v.mask,inks:inkG,sharp174:+inputs[3].value/100,real188:+$s('real').value/100});
   try{camera159(cv,shot,v.w,v.h,+inputs[0].value,+inputs[1].value/100,+inputs[2].value/100,sc)}catch(_){}
@@ -917,10 +917,10 @@ function camera159b(source,target,w,h,angle,flash,grain,scene){
   const seq=recList();
   if(!seq.length){msg.textContent='Nothing to record yet. Draw a tag on the wall first';return}
   if(!shot.captureStream||typeof MediaRecorder==='undefined'){msg.textContent='This browser can’t record video';return}
-  const bw=s.base.width,bh=s.base.height,k=Math.min(1,720/Math.max(bw,bh)),w=Math.max(2,Math.round(bw*k)),h=Math.max(2,Math.round(bh*k));
+  const bw=s.base.width,bh=s.base.height,k=Math.min(1,540/Math.max(bw,bh)),w=Math.max(2,Math.round(bw*k)),h=Math.max(2,Math.round(bh*k));
   const v={s,w,h,n:0,t:0,mask:null,chunks:[],raf:0,mr:null,stream:null,keep:false};
   shot.width=w;shot.height=h;
-  v.stream=shot.captureStream(30);v.mr=recorder159(v.stream,v.chunks);
+  v.stream=shot.captureStream(12);v.mr=recorder159(v.stream,v.chunks);
   if(!v.mr){v.stream.getTracks().forEach(t=>t.stop());msg.textContent='Couldn’t start recording on this device';return}
   v.mr.onstop=async()=>{
    try{v.stream.getTracks().forEach(t=>t.stop())}catch(_){}
@@ -939,7 +939,7 @@ function camera159b(source,target,w,h,angle,flash,grain,scene){
   const tick=now=>{
    if(vid159!==v)return;
    if(!playOn){recEnd159(v,true);return}
-   if(now-v.t>=66){v.t=now;frame159(v)}
+   if(now-v.t>=100){v.t=now;frame159(v)}
    v.raf=requestAnimationFrame(tick)
   };
   v.raf=requestAnimationFrame(tick)
