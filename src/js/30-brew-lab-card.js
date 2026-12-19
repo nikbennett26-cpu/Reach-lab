@@ -897,109 +897,222 @@ function camera159b(source,target,w,h,angle,flash,grain,scene){
   finally{TRACE.on=guide;dirty=true}
  }
  function close(){
-  if(vid159){const v=vid159;stopPlayback(false);recEnd159(v,false)}
+  if(vid159){const v=vid159;v.keep=false;stopPlayback(false);recEnd159(v,false)}
   stopPreview226();held226=null;
   if(session){freeC(session.base);if(session.aged)freeC(session.aged);if(session.d188&&session.d188.c)freeC(session.d188.c)}
   session=null;shot.width=shot.height=1;panel.hidden=true;dirty=true;
   const from=from159;from159=null;(from?.getClientRects().length?from:$('#moreBtn'))?.focus()
  }
  /* VIDEO (7.99.480): replay the tag and film it through the camera look */
- function recorder159(stream,chunks){
-  for(const mime of ['video/mp4;codecs=avc1.42E01E','video/mp4','video/webm;codecs=vp8','video/webm','']){
+ function recorder159(stream,chunks,hd){
+  const codecs=hd?['video/mp4;codecs=avc1.420028','video/mp4','video/webm;codecs=vp8','video/webm','']:
+   ['video/mp4;codecs=avc1.42E01E','video/mp4','video/webm;codecs=vp8','video/webm',''];
+  for(const mime of codecs){
    try{
     if(mime&&!MediaRecorder.isTypeSupported(mime))continue;
-    const r=new MediaRecorder(stream,{...(mime?{mimeType:mime}:{}),videoBitsPerSecond:2500000});
+    const r=new MediaRecorder(stream,{...(mime?{mimeType:mime}:{}),videoBitsPerSecond:hd?8500000:2500000});
     r.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};return r
    }catch(_){}
   }
   return null
  }
- const VIDEO_FPS226=24,VIDEO_SAMPLE226=400;
+ const VIDEO_FPS226=24,VIDEO_SAMPLE226=400,VIDEO_HD227=1080;
+ // The high-quality pass applies the same still-camera look off the UI
+ // thread where available. Keep just one frame in flight, not an image queue.
+ function hdCamera227(v){
+  if(typeof Worker==='undefined'||typeof OffscreenCanvas==='undefined'||typeof createImageBitmap!=='function')return;
+  const source=[clarity174,box188,depth188,post188,camera159,flashBeam221,flashSpec221,
+   flashDiffuse221,flashBlack224,flashReturn224,flashTracks222,camera159b].map(f=>f.toString()).join('\n');
+  const inks=Object.fromEntries(Object.keys(INK).map(k=>[k,{chrome:!!INK[k].chrome,gloss:!!INK[k].gloss}]));
+  const js=`
+   const INK=${JSON.stringify(inks)},DYEINK=${JSON.stringify(DYEINK)};
+   const document={createElement:()=>new OffscreenCanvas(2,2)};
+   const clamp=(v,l=0,h=1)=>Math.max(l,Math.min(h,v)),sm=x=>x*x*(3-2*x);
+   const freeC=c=>{c.width=c.height=1};let grid=1,cell=1;
+   const inkCell=(x,y)=>Math.floor(y/cell)*grid+Math.floor(x/cell);
+   ${source}
+   let scene,w,h,cfg,input,out,maskCv,x,m;
+   onmessage=({data:d})=>{
+    if(d.init){
+     ({scene,w,h,cfg,grid,cell}=d);input=new OffscreenCanvas(w,h);out=new OffscreenCanvas(w,h);maskCv=new OffscreenCanvas(w,h);
+     x=input.getContext('2d');m=maskCv.getContext('2d',{willReadFrequently:true});postMessage({ready:true});return
+    }
+    const a=d.image,b=d.ink;
+    try{
+     if(!scene)throw Error('Camera not ready');
+     x.drawImage(a,0,0,w,h);m.clearRect(0,0,w,h);m.drawImage(b,0,0,w,h);
+     scene.mask=m.getImageData(0,0,w,h).data;scene.inks=d.cells;scene.track222=null;
+     camera159(input,out,w,h,cfg.angle,cfg.flash,cfg.grain,scene);
+     const shot=out.transferToImageBitmap();postMessage({shot},[shot])
+    }catch(_){postMessage({failed:true})}
+    finally{a?.close();b?.close();if(scene?.d188?.c)freeC(scene.d188.c);if(scene){scene.d188=null;scene.mask=null;scene.track222=null}}
+   };
+  `;
+  let url;
+  try{
+   url=URL.createObjectURL(new Blob([js],{type:'text/javascript'}));
+   const worker=v.worker=new Worker(url);v.workerUrl=url;
+   const fail=()=>{worker.terminate();v.worker=null;v.workerReady=false;v.pending=false;if(v.workerUrl){URL.revokeObjectURL(v.workerUrl);v.workerUrl=null}};
+   worker.onerror=fail;
+   worker.onmessage=({data:d})=>{
+    if(d.ready){v.workerReady=true;return}
+    v.pending=false;if(d.failed){fail();return}
+    if(d.shot){try{if(vid159===v&&!v.ending)v.out.drawImage(d.shot,0,0,v.w,v.h)}finally{d.shot.close()}}
+   };
+   const s=v.s;
+   worker.postMessage({init:true,w:v.w,h:v.h,cfg:v.c,grid:GW,cell:C,
+    scene:{p:s.p*v.w/s.base.width,panes165:s.panes165,relief164:s.relief164,flashRough221:s.flashRough221,
+    look171:v.c.look,mono166:v.c.mono,sharp174:v.c.sharp,real188:v.c.real}});
+  }catch(_){v.worker?.terminate();v.worker=null;if(url)URL.revokeObjectURL(url);v.workerUrl=null}
+ }
+ function sendHdFrame227(v){
+  if(!v.workerReady||!v.worker)return false;
+  if(v.pending)return true;
+  v.pending=true;const worker=v.worker,cells=inkG.slice();
+  Promise.allSettled([createImageBitmap(cv),createImageBitmap(idm.c)]).then(rr=>{
+   const [a,b]=rr.map(x=>x.status==='fulfilled'?x.value:null);
+   if(!a||!b||vid159!==v||v.ending||worker!==v.worker){a?.close();b?.close();v.pending=false;return}
+   try{worker.postMessage({image:a,ink:b,cells},[a,b,cells.buffer])}
+   catch(_){a.close();b.close();v.pending=false}
+  });
+  return true
+ }
  function releaseVideo226(v){
   v.stream?.getTracks().forEach(t=>t.stop());
-  for(const canvas of [v.sample,v.maskCv,v.camera])if(canvas)freeC(canvas);
+  v.worker?.terminate();v.worker=null;v.workerReady=false;
+  if(v.workerUrl){URL.revokeObjectURL(v.workerUrl);v.workerUrl=null}
+  for(const canvas of [v.sample,v.maskCv,v.camera,v.hd?v.outCv:null])if(canvas)freeC(canvas);
   v.mask=null
  }
+ function finishVideo227(v,result){
+  if(v.settled)return;v.settled=true;
+  if(vid159===v)vid159=null;
+  if(v.raf)cancelAnimationFrame(v.raf);
+  if(v.wait)clearTimeout(v.wait);
+  v.wait=0;releaseVideo226(v);v.chunks.length=0;
+  if(session===v.s){
+   v.s.finishing226=false;save.disabled=false;
+   if(!v.hd){save.textContent='Record video';info(v.s)}
+  }
+  v.resolve(result)
+ }
  function recEnd159(v,keep){
-  if(vid159!==v)return;vid159=null;
-  if(v.raf)cancelAnimationFrame(v.raf);v.raf=0;v.keep=keep;
-  const s=v.s;
-  if(session===s){s.finishing226=keep;save.textContent='Record video';save.disabled=keep;if(keep)msg.textContent='Preparing video…'}
+  if(vid159!==v)return;
+  if(v.raf)cancelAnimationFrame(v.raf);v.raf=0;v.keep=keep;v.ending=true;
+  if(session===v.s){v.s.finishing226=keep;save.disabled=keep;if(!v.hd&&keep)msg.textContent='Preparing video…'}
   const r=v.mr;
   if(r&&r.state!=='inactive'){
    try{r.stop();return}catch(_){}
   }
-  releaseVideo226(v);v.chunks.length=0;
-  if(session===s){s.finishing226=false;if(keep){queue(true);toast('Couldn’t finish recording')}}
+  finishVideo227(v,null)
  }
- function frame159(v){
-  const s=v.s;
-  // Process a smaller image and ink map; the captured canvas stays at the
-  // original 540px size throughout. Never read a full wall mask during capture.
-  const sw=v.sample.width,sh=v.sample.height;
+ function frame159(v,force=false){
+  const s=v.s,sw=v.sample.width,sh=v.sample.height;
   v.sampleCtx.drawImage(cv,0,0,sw,sh);
-  if(!(v.n++%2))try{
+  if(force||!(v.n++%2))try{
    v.maskCtx.clearRect(0,0,sw,sh);
    v.maskCtx.drawImage(idm.c,0,0,sw,sh);
    v.mask=v.maskCtx.getImageData(0,0,sw,sh).data
   }catch(_){}
   const sc=Object.assign({},s,{p:s.p*sw/s.base.width,mask:v.mask,inks:inkG,
-   d188:null,track222:null,sharp174:+inputs[3].value/100,real188:+$s('real').value/100});
+   d188:null,track222:null,look171:v.c.look,mono166:v.c.mono,sharp174:v.c.sharp,real188:v.c.real});
   try{
-   camera159(v.sample,v.camera,sw,sh,+inputs[0].value,+inputs[1].value/100,+inputs[2].value/100,sc);
+   camera159(v.sample,v.camera,sw,sh,v.c.angle,v.c.flash,v.c.grain,sc);
    v.out.drawImage(v.camera,0,0,v.w,v.h)
   }finally{if(sc.d188?.c)freeC(sc.d188.c)}
  }
+ function captureVideo227(s,seq,settings,hd=false,cut=null,onProgress=null){
+  return new Promise(resolve=>{
+   if(session!==s||s.busy||vid159||playOn||playTail||!seq.length||
+     !shot.captureStream||typeof MediaRecorder==='undefined'){resolve(null);return}
+   stopPreview226();
+   const bw=s.base.width,bh=s.base.height,k=Math.min(1,(hd?VIDEO_HD227:540)/Math.max(bw,bh));
+   const w=Math.max(2,Math.round(bw*k)),h=Math.max(2,Math.round(bh*k));
+   const wk=hd?1:Math.min(1,VIDEO_SAMPLE226/Math.max(w,h)),sw=Math.max(2,Math.round(w*wk)),sh=Math.max(2,Math.round(h*wk));
+   const canvas=()=>{const c=document.createElement('canvas');c.width=sw;c.height=sh;return c};
+   const v={s,w,h,n:0,next:0,mask:null,chunks:[],raf:0,mr:null,stream:null,keep:false,sample:canvas(),maskCv:canvas(),camera:canvas(),
+    outCv:hd?canvas():shot,hd,c:settings,resolve,readyAt:Infinity,moveAt:Infinity,touchAt:0,cut,ending:false};
+   v.sampleCtx=v.sample.getContext('2d');v.maskCtx=v.maskCv.getContext('2d',{willReadFrequently:true});
+   v.outCv.width=w;v.outCv.height=h;
+   v.out=v.outCv.getContext('2d',{willReadFrequently:true});v.out.imageSmoothingQuality='high';
+   const fail=()=>{if(vid159===v&&playOn)stopPlayback(false);v.keep=false;finishVideo227(v,null)};
+   vid159=v;
+   runPlaybackSeq(seq.slice(),null,'ext',{
+    ready:now=>now>=v.readyAt,
+    touch(){
+     // Capture the touchdown before the replay advances through its points.
+     try{compose();frame159(v,true)}catch(_){}
+     v.touchAt=performance.now();v.moveAt=v.touchAt+85;
+    },
+    readyToMove:now=>now>=v.moveAt
+   });
+   if(!playOn){fail();return}
+   // Seed the capture surface with a clean, correctly framed wall. Wait for
+   // the browser's recorder to actually start before releasing the first nib.
+   try{
+    frame159(v,true);
+    v.stream=v.outCv.captureStream(VIDEO_FPS226);v.mr=recorder159(v.stream,v.chunks,hd)
+   }catch(_){}
+   if(!v.mr){fail();return}
+   if(hd)hdCamera227(v);
+   v.mr.onerror=fail;
+   v.mr.onstart=()=>{
+    if(vid159!==v||v.ending)return;
+    if(v.wait)clearTimeout(v.wait);v.wait=0;
+    try{frame159(v,true)}catch(_){}
+    v.readyAt=performance.now()+220;
+   };
+   v.mr.onstop=async()=>{
+    if(v.settled)return;
+    if(!v.keep||session!==s||!v.chunks.length){finishVideo227(v,null);return}
+    const type=v.mr.mimeType||v.chunks[0].type||'video/webm',ext=type.includes('mp4')?'mp4':'webm';
+    let blob=new Blob(v.chunks,{type});v.chunks.length=0;
+    if(ext==='mp4')try{blob=new Blob([mp4FixDuration(new Uint8Array(await blob.arrayBuffer()))],{type})}catch(_){}
+    finishVideo227(v,session===s&&v.keep?{blob,name:'handstyle-photo-'+(hd?'hd-':'')+Date.now()+'.'+ext,cut:v.manualCut??null}:null)
+   };
+   v.wait=setTimeout(fail,4000);
+   try{v.mr.start(500)}catch(_){fail();return}
+   if(!hd){save.textContent='Finish';save.disabled=false;msg.textContent='Recording…'}
+   const step=1000/VIDEO_FPS226;let progressAt=0;
+   const tick=now=>{
+    if(vid159!==v||v.ending)return;
+    if(!playOn||(cut!==null&&v.touchAt&&now-v.touchAt>=cut)){
+     if(playOn)stopPlayback(false);recEnd159(v,true);return
+    }
+    if(now>=v.next){
+     v.next=v.next?now+step-((now-v.next)%step):now+step;
+     if(v.touchAt&&now>=v.moveAt)try{if(!hd||!sendHdFrame227(v))frame159(v)}catch(_){}
+     else if(v.readyAt===Infinity)try{v.out.drawImage(v.camera,0,0,v.w,v.h)}catch(_){}
+    }
+    if(hd&&v.touchAt&&now-progressAt>=400){
+     progressAt=now;onProgress?.('Rendering high quality · '+Math.floor((now-v.touchAt)/1000)+'s')
+    }
+    v.raf=requestAnimationFrame(tick)
+   };
+   v.raf=requestAnimationFrame(tick)
+  })
+ }
  function recStart159(){
   const s=session;if(!s||s.busy||s.finishing226||vid159||playOn||playTail)return;
-  const seq=recList();
+  const seq=recList().slice();
   if(!seq.length){msg.textContent='Nothing to record yet. Draw a tag on the wall first';return}
   if(!shot.captureStream||typeof MediaRecorder==='undefined'){msg.textContent='This browser can’t record video';return}
-  stopPreview226();
-  const bw=s.base.width,bh=s.base.height,k=Math.min(1,540/Math.max(bw,bh)),w=Math.max(2,Math.round(bw*k)),h=Math.max(2,Math.round(bh*k));
-  const wk=Math.min(1,VIDEO_SAMPLE226/Math.max(w,h)),sw=Math.max(2,Math.round(w*wk)),sh=Math.max(2,Math.round(h*wk));
-  const canvas=()=>{const c=document.createElement('canvas');c.width=sw;c.height=sh;return c};
-  const v={s,w,h,n:0,next:0,mask:null,chunks:[],raf:0,mr:null,stream:null,keep:false,sample:canvas(),maskCv:canvas(),camera:canvas()};
-  v.sampleCtx=v.sample.getContext('2d');v.maskCtx=v.maskCv.getContext('2d',{willReadFrequently:true});
-  shot.width=w;shot.height=h;v.out=shot.getContext('2d',{willReadFrequently:true});v.out.imageSmoothingQuality='high';
-  const fail=text=>{releaseVideo226(v);v.chunks.length=0;if(session===s){s.finishing226=false;queue(true);toast(text)}};
-  try{v.stream=shot.captureStream(VIDEO_FPS226);v.mr=recorder159(v.stream,v.chunks)}catch(_){}
-  if(!v.mr){fail('Couldn’t start recording on this device');return}
-  v.mr.onerror=()=>{
-   if(vid159===v){vid159=null;if(v.raf)cancelAnimationFrame(v.raf);stopPlayback(false)}
-   v.keep=false;fail('Recording interrupted')
-  };
-  v.mr.onstop=async()=>{
-   releaseVideo226(v);
-   if(!v.keep||session!==s){v.chunks.length=0;return}
-   if(!v.chunks.length){fail('No video frames captured');return}
-   const type=v.mr.mimeType||v.chunks[0].type||'video/webm',ext=type.includes('mp4')?'mp4':'webm';
-   let blob=new Blob(v.chunks,{type});v.chunks.length=0;
-   if(ext==='mp4')try{blob=new Blob([mp4FixDuration(new Uint8Array(await blob.arrayBuffer()))],{type})}catch(_){}
-   if(session!==s||!v.keep)return;
-   s.finishing226=false;save.disabled=false;info(s);
-   openVidModal(blob,'handstyle-photo-'+Date.now()+'.'+ext,()=>{
-    if(session===s){queue(true);save.focus()}
-   })
-  };
-  vid159=v;
-  runPlaybackSeq(seq.slice(),null,'ext');
-  if(!playOn){vid159=null;fail('Couldn’t start the replay');return}
-  try{v.mr.start(500)}catch(_){vid159=null;stopPlayback(false);fail('Couldn’t start recording');return}
-  save.textContent='Finish';save.disabled=false;msg.textContent='Recording…';
-  const step=1000/VIDEO_FPS226;
-  const tick=now=>{
-   if(vid159!==v)return;
-   if(!playOn){recEnd159(v,true);return}
-   if(now>=v.next){
-    v.next=v.next?now+step-((now-v.next)%step):now+step;
-    try{frame159(v)}catch(_){}
-   }
-   v.raf=requestAnimationFrame(tick)
-  };
-  v.raf=requestAnimationFrame(tick)
+  const look={look:s.look171,mono:s.mono166,sharp:+inputs[3].value/100,real:+$s('real').value/100,angle:+inputs[0].value,flash:+inputs[1].value/100,grain:+inputs[2].value/100};
+  captureVideo227(s,seq,look).then(clip=>{
+   if(session!==s)return;
+   if(!clip){queue(true);toast('Couldn’t finish recording');return}
+   openVidModal(clip.blob,clip.name,()=>{
+    if(session!==s)return;
+    if(vid159?.hd){const v=vid159;v.keep=false;if(playOn)stopPlayback(false);recEnd159(v,false)}
+    queue(true);save.focus()
+   },progress=>captureVideo227(s,seq,look,true,clip.cut,progress))
+  })
  }
- function recStop159(){const v=vid159;if(!v)return;stopPlayback(false);recEnd159(v,true)}
+ function recStop159(){
+  const v=vid159;if(!v||v.ending)return;
+  if(!v.hd)v.manualCut=Math.max(100,performance.now()-(v.touchAt||performance.now()));
+  stopPlayback(false);recEnd159(v,true)
+ }
  async function exportShot(){
   const s=session;if(!s||s.busy||save.disabled)return;
   stopPreview226();s.busy=true;save.disabled=true;msg.textContent='Preparing PNG…';
