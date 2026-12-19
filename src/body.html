@@ -56,8 +56,8 @@ body:has(#studio159:not([hidden])) :is(#emptyCta,#gRing,#guide,#toast,#modeChip)
 #studio159 :focus-visible{outline:2px solid #ffc0af;outline-offset:-3px}
 #studio159 button:disabled{opacity:.55}
 #head159{grid-area:head;display:flex;align-items:center;gap:8px;padding:max(5px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) 5px max(8px,env(safe-area-inset-left));background:#101112;border-bottom:1px solid #252627}
-#head159 nav{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:3px;min-width:0;padding:2px;border-radius:10px;background:#1a1b1c}
-#head159 nav button{min-width:0;padding:0 6px;text-transform:uppercase;background:transparent;color:#bcbdbe}
+#head159 nav{flex:1;display:grid;grid-template-columns:1fr 1fr 1fr;gap:3px;min-width:0;padding:2px;border-radius:10px;background:#1a1b1c}
+#head159 nav button{min-width:0;padding:0 3px;text-transform:uppercase;background:transparent;color:#bcbdbe}
 #studio159 #exit159{display:grid;place-items:center;flex:0 0 44px;background:transparent;font:400 25px/1 system-ui}
 #stage159{grid-area:stage;min-width:0;min-height:0;position:relative;background:radial-gradient(ellipse at 42% 42%,#232426 0%,#141516 72%);padding:6px;isolation:isolate}
 #shot159{display:block;width:100%;height:100%;min-height:0;object-fit:contain;cursor:pointer;touch-action:manipulation}
@@ -78,6 +78,8 @@ body:has(#studio159:not([hidden])) :is(#emptyCta,#gRing,#guide,#toast,#modeChip)
 #foot159 button{padding:0 12px}
 #reset159{grid-area:reset}
 #size159{grid-area:size}
+#vidView{z-index:2147483647}
+#studio159:has(#video159[aria-pressed=true]) #size159{display:none}
 #studio159 #save159{grid-area:save;justify-self:end;background:transparent;color:#fff;font-size:17px;padding:0 6px}
 #studio159 #reset159,#studio159 #size159{background:transparent;color:#bcbdbe}
 #tools159{display:flex;gap:6px;overflow-x:auto;padding:6px 2px 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
@@ -101,7 +103,7 @@ body:has(#studio159:not([hidden])) :is(#emptyCta,#gRing,#guide,#toast,#modeChip)
 <div id="studio159" hidden role="dialog" aria-modal="true" aria-label="Photograph your tag">
  <header id="head159">
   <button type="button" id="exit159" aria-label="Back to wall">×</button>
-  <nav aria-label="Studio mode"><button type="button" id="time159" aria-controls="years159">Fast forward</button><button type="button" id="lens159" aria-controls="camera159">Photography</button></nav>
+  <nav aria-label="Studio mode"><button type="button" id="time159" aria-controls="years159">Fast forward</button><button type="button" id="lens159" aria-controls="camera159">Photography</button><button type="button" id="video159" aria-controls="camera159">Video</button></nav>
  </header>
  <div id="stage159"><canvas id="shot159" tabindex="0" role="button" aria-controls="desk159" aria-expanded="true" aria-label="Hide editing controls"></canvas></div>
  <div id="desk159">
@@ -206,15 +208,15 @@ body:has(#studio159:not([hidden])) :is(#emptyCta,#gRing,#guide,#toast,#modeChip)
   <h2>Settings</h2>
   <details class="mgrp"><summary>Wall</summary><div class="row"><button class="btn" id="wetOpt" aria-pressed="false">Wet surface: off</button><button class="btn" id="ledgeBtn" aria-pressed="true">Ledge: on</button><button class="btn" id="lightBtn" aria-pressed="true">Reflections: on</button><button class="btn" id="seamsBtn" aria-pressed="true">Seams: on</button><button class="btn" id="upright" aria-pressed="true">Drips: on</button></div><div style="margin:-4px 0 10px"><div style="width:100%"><label class="lbl" for="ageR">Age wall &amp; tag <span aria-hidden="true">·</span> <span id="ageV">fresh</span></label><input type="range" id="ageR" min="0" max="100" value="0" style="width:100%" aria-describedby="ageHelp216"><p class="small" id="ageHelp216" style="margin:3px 0 0">Slide back to Fresh to undo the weathering before drawing again.</p></div></div><div style="margin:0 0 10px"><label class="lbl" for="v125Lamp">Reflection direction</label><input type="range" id="v125Lamp" min="-100" max="100" value="0" style="width:100%"></div></details>
   <details class="mgrp"><summary>Touch &amp; feel</summary><div class="row"><button class="btn" id="handBtn" aria-pressed="false">Left-handed: off</button><button class="btn" id="v125Haptic" aria-pressed="false">Haptics: off</button><button class="btn" id="calBtn">Calibrate touch</button></div></details>
-  <details class="mgrp"><summary>Practice</summary><div class="row"><button class="btn pri" id="traceWall">Trace this tag</button></div><div id="traceAWrap" style="margin:-4px 0 10px"><label class="lbl" for="traceA">Guide strength — <span id="traceAV">35%</span></label><input type="range" id="traceA" min="5" max="80" value="35" style="width:100%" disabled></div><div class="row"><button class="btn pri" id="ff159">Fast forward</button></div></details>
-  <details class="mgrp"><summary>Save &amp; export</summary><div class="row"><button class="btn" id="wallShare">Share wall</button><button class="btn" id="v125Export">Save artwork</button><button class="btn pri" id="playRecShareBtn">Record video</button><button class="btn" id="photo159">Photography</button><button class="btn" id="brewSave" hidden>Back up brews</button><button class="btn" id="brewLoad" hidden>Load brews</button><input type="file" id="brewFile" accept="application/json,.json" hidden><input type="file" id="tagFile" accept="application/json,.json" hidden></div></details>
+  <details class="mgrp"><summary>Practice</summary><div class="row"><button class="btn pri" id="traceWall">Trace this tag</button></div><div id="traceAWrap" style="margin:-4px 0 10px"><label class="lbl" for="traceA">Guide strength — <span id="traceAV">35%</span></label><input type="range" id="traceA" min="5" max="80" value="35" style="width:100%" disabled></div></details>
+  <details class="mgrp"><summary>Save &amp; export</summary><div class="row"><button class="btn" id="wallShare">Share wall</button><button class="btn" id="v125Export">Save artwork</button><button class="btn pri" id="photo159">Photo studio</button><button class="btn" id="brewSave" hidden>Back up brews</button><button class="btn" id="brewLoad" hidden>Load brews</button><input type="file" id="brewFile" accept="application/json,.json" hidden><input type="file" id="tagFile" accept="application/json,.json" hidden></div></details>
   <details class="mgrp"><summary>Sound</summary><div class="row"><button class="btn" id="snd" aria-pressed="true">Sound on</button><button class="btn" id="musBtn" aria-pressed="true">Music: on</button></div><div style="margin:2px 0 10px"><label class="lbl" for="musR">Music volume — <span id="musV">50%</span></label><input type="range" id="musR" min="0" max="100" value="50" style="width:100%"></div><p class="small" style="opacity:.7;margin:2px 0 10px">Beat by @Hashfinger</p></details>
   <details class="mgrp"><summary>App &amp; help</summary><div class="row"><button class="btn" id="coachBtn">Quick start</button><button class="btn" id="infoMore">How this pen reacts</button><button class="btn" id="fsBtn">Full screen</button><button class="btn" id="getAppBtn">Get the app</button><button class="btn" id="dlApp" hidden>Download app (HTML)</button><button class="btn" id="lagBtn" aria-pressed="false">Lag check: off</button></div></details>
   <details class="mgrp"><summary>Tips</summary><div id="tipsBox"><div class="row" style="justify-content:space-between;align-items:center"><span class="lbl">Tips <span style="opacity:.6;text-transform:none">· red dot = new</span></span><button class="btn" id="tipsClear">Clear</button></div><ol id="tipsList" class="small" style="margin:0 0 12px;padding-left:20px;max-height:180px;overflow:auto;line-height:1.45"><li style="opacity:.6">Tips from your drawing show up here.</li></ol></div></details>
   <div class="small" style="width:100%;text-align:center;opacity:.5;margin-top:4px">Fonts: Barlow, Barlow Condensed, Archivo Black and Poppins, used under the SIL Open Font License 1.1.</div>
   <div class="small" id="buildTag" style="width:100%;text-align:center;opacity:.6;margin-top:6px">Handstyle Studio · version @@VERSION@@ · V175 · Natural drip contacts test</div>
   <p class="small">Built on published fluid physics (thin-film flow, contact-line pinning, capillary and gravity spreading, drying), worked in real units and checked against real drip footage. Pens are modelled on real ones. Dry times are sped up, and surface values are estimates, not lab measurements.</p>
- <div hidden style="display:none!important"><button class="btn pri" id="dryNow">Dry the wall now</button><button class="btn pri" id="playBtn">Replay tag</button><button class="btn" id="v125Photo">Import photo</button><input id="v125PhotoFile" type="file" accept="image/*" hidden><button class="btn" id="tagSave">Save tag recording</button><button class="btn" id="tagLoad">Play a tag recording</button></div></section>
+ <div hidden style="display:none!important"><button class="btn pri" id="dryNow">Dry the wall now</button><button class="btn pri" id="ff159">Fast forward</button><button class="btn pri" id="playRecShareBtn">Record video</button><button class="btn pri" id="playBtn">Replay tag</button><button class="btn" id="v125Photo">Import photo</button><input id="v125PhotoFile" type="file" accept="image/*" hidden><button class="btn" id="tagSave">Save tag recording</button><button class="btn" id="tagLoad">Play a tag recording</button></div></section>
 
  <section class="sheet" id="infoSheet" aria-label="Pen info"><div class="grab"></div>
   <div class="panel" id="spec"></div>
@@ -254,7 +256,7 @@ body:has(#studio159:not([hidden])) :is(#emptyCta,#gRing,#guide,#toast,#modeChip)
    <li><b>Nibs.</b> Twist two fingers to turn a chisel nib. Leave a pen too long and its tip dries out. Keep writing to wet it again.</li>
    <li><b>Wipe.</b> Tap <b>Wipe</b> to clear the wall and start again.</li>
    <li><b>Practice.</b> Open <b>More</b>, then <b>Practice</b>, and tap <b>Trace this tag</b> to follow a guide.</li>
-   <li><b>Save and share.</b> In <b>More</b>, open <b>Save &amp; export</b> to share the wall, save your artwork or record a video of your tag.</li>
+   <li><b>Save and share.</b> In <b>More</b>, open <b>Save &amp; export</b> to share the wall or save your artwork. Tap <b>Photo studio</b> there to fast forward, take photos or record a video of your tag.</li>
   </ol></details>
   <button class="btn pri" id="coachOk">Got it</button>
  </div><div id="coachBar" hidden><i></i></div></div>

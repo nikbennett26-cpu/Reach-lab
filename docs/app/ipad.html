@@ -614,8 +614,8 @@ body:has(#studio159:not([hidden])) :is(#emptyCta,#gRing,#guide,#toast,#modeChip)
 #studio159 :focus-visible{outline:2px solid #ffc0af;outline-offset:-3px}
 #studio159 button:disabled{opacity:.55}
 #head159{grid-area:head;display:flex;align-items:center;gap:8px;padding:max(5px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) 5px max(8px,env(safe-area-inset-left));background:#101112;border-bottom:1px solid #252627}
-#head159 nav{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:3px;min-width:0;padding:2px;border-radius:10px;background:#1a1b1c}
-#head159 nav button{min-width:0;padding:0 6px;text-transform:uppercase;background:transparent;color:#bcbdbe}
+#head159 nav{flex:1;display:grid;grid-template-columns:1fr 1fr 1fr;gap:3px;min-width:0;padding:2px;border-radius:10px;background:#1a1b1c}
+#head159 nav button{min-width:0;padding:0 3px;text-transform:uppercase;background:transparent;color:#bcbdbe}
 #studio159 #exit159{display:grid;place-items:center;flex:0 0 44px;background:transparent;font:400 25px/1 system-ui}
 #stage159{grid-area:stage;min-width:0;min-height:0;position:relative;background:radial-gradient(ellipse at 42% 42%,#232426 0%,#141516 72%);padding:6px;isolation:isolate}
 #shot159{display:block;width:100%;height:100%;min-height:0;object-fit:contain;cursor:pointer;touch-action:manipulation}
@@ -636,6 +636,8 @@ body:has(#studio159:not([hidden])) :is(#emptyCta,#gRing,#guide,#toast,#modeChip)
 #foot159 button{padding:0 12px}
 #reset159{grid-area:reset}
 #size159{grid-area:size}
+#vidView{z-index:2147483647}
+#studio159:has(#video159[aria-pressed=true]) #size159{display:none}
 #studio159 #save159{grid-area:save;justify-self:end;background:transparent;color:#fff;font-size:17px;padding:0 6px}
 #studio159 #reset159,#studio159 #size159{background:transparent;color:#bcbdbe}
 #tools159{display:flex;gap:6px;overflow-x:auto;padding:6px 2px 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
@@ -659,7 +661,7 @@ body:has(#studio159:not([hidden])) :is(#emptyCta,#gRing,#guide,#toast,#modeChip)
 <div id="studio159" hidden role="dialog" aria-modal="true" aria-label="Photograph your tag">
  <header id="head159">
   <button type="button" id="exit159" aria-label="Back to wall">×</button>
-  <nav aria-label="Studio mode"><button type="button" id="time159" aria-controls="years159">Fast forward</button><button type="button" id="lens159" aria-controls="camera159">Photography</button></nav>
+  <nav aria-label="Studio mode"><button type="button" id="time159" aria-controls="years159">Fast forward</button><button type="button" id="lens159" aria-controls="camera159">Photography</button><button type="button" id="video159" aria-controls="camera159">Video</button></nav>
  </header>
  <div id="stage159"><canvas id="shot159" tabindex="0" role="button" aria-controls="desk159" aria-expanded="true" aria-label="Hide editing controls"></canvas></div>
  <div id="desk159">
@@ -764,15 +766,15 @@ body:has(#studio159:not([hidden])) :is(#emptyCta,#gRing,#guide,#toast,#modeChip)
   <h2>Settings</h2>
   <details class="mgrp"><summary>Wall</summary><div class="row"><button class="btn" id="wetOpt" aria-pressed="false">Wet surface: off</button><button class="btn" id="ledgeBtn" aria-pressed="true">Ledge: on</button><button class="btn" id="lightBtn" aria-pressed="true">Reflections: on</button><button class="btn" id="seamsBtn" aria-pressed="true">Seams: on</button><button class="btn" id="upright" aria-pressed="true">Drips: on</button></div><div style="margin:-4px 0 10px"><div style="width:100%"><label class="lbl" for="ageR">Age wall &amp; tag <span aria-hidden="true">·</span> <span id="ageV">fresh</span></label><input type="range" id="ageR" min="0" max="100" value="0" style="width:100%" aria-describedby="ageHelp216"><p class="small" id="ageHelp216" style="margin:3px 0 0">Slide back to Fresh to undo the weathering before drawing again.</p></div></div><div style="margin:0 0 10px"><label class="lbl" for="v125Lamp">Reflection direction</label><input type="range" id="v125Lamp" min="-100" max="100" value="0" style="width:100%"></div></details>
   <details class="mgrp"><summary>Touch &amp; feel</summary><div class="row"><button class="btn" id="handBtn" aria-pressed="false">Left-handed: off</button><button class="btn" id="v125Haptic" aria-pressed="false">Haptics: off</button><button class="btn" id="calBtn">Calibrate touch</button></div></details>
-  <details class="mgrp"><summary>Practice</summary><div class="row"><button class="btn pri" id="traceWall">Trace this tag</button></div><div id="traceAWrap" style="margin:-4px 0 10px"><label class="lbl" for="traceA">Guide strength — <span id="traceAV">35%</span></label><input type="range" id="traceA" min="5" max="80" value="35" style="width:100%" disabled></div><div class="row"><button class="btn pri" id="ff159">Fast forward</button></div></details>
-  <details class="mgrp"><summary>Save &amp; export</summary><div class="row"><button class="btn" id="wallShare">Share wall</button><button class="btn" id="v125Export">Save artwork</button><button class="btn pri" id="playRecShareBtn">Record video</button><button class="btn" id="photo159">Photography</button><button class="btn" id="brewSave" hidden>Back up brews</button><button class="btn" id="brewLoad" hidden>Load brews</button><input type="file" id="brewFile" accept="application/json,.json" hidden><input type="file" id="tagFile" accept="application/json,.json" hidden></div></details>
+  <details class="mgrp"><summary>Practice</summary><div class="row"><button class="btn pri" id="traceWall">Trace this tag</button></div><div id="traceAWrap" style="margin:-4px 0 10px"><label class="lbl" for="traceA">Guide strength — <span id="traceAV">35%</span></label><input type="range" id="traceA" min="5" max="80" value="35" style="width:100%" disabled></div></details>
+  <details class="mgrp"><summary>Save &amp; export</summary><div class="row"><button class="btn" id="wallShare">Share wall</button><button class="btn" id="v125Export">Save artwork</button><button class="btn pri" id="photo159">Photo studio</button><button class="btn" id="brewSave" hidden>Back up brews</button><button class="btn" id="brewLoad" hidden>Load brews</button><input type="file" id="brewFile" accept="application/json,.json" hidden><input type="file" id="tagFile" accept="application/json,.json" hidden></div></details>
   <details class="mgrp"><summary>Sound</summary><div class="row"><button class="btn" id="snd" aria-pressed="true">Sound on</button><button class="btn" id="musBtn" aria-pressed="true">Music: on</button></div><div style="margin:2px 0 10px"><label class="lbl" for="musR">Music volume — <span id="musV">50%</span></label><input type="range" id="musR" min="0" max="100" value="50" style="width:100%"></div><p class="small" style="opacity:.7;margin:2px 0 10px">Beat by @Hashfinger</p></details>
   <details class="mgrp"><summary>App &amp; help</summary><div class="row"><button class="btn" id="coachBtn">Quick start</button><button class="btn" id="infoMore">How this pen reacts</button><button class="btn" id="fsBtn">Full screen</button><button class="btn" id="getAppBtn">Get the app</button><button class="btn" id="dlApp" hidden>Download app (HTML)</button><button class="btn" id="lagBtn" aria-pressed="false">Lag check: off</button></div></details>
   <details class="mgrp"><summary>Tips</summary><div id="tipsBox"><div class="row" style="justify-content:space-between;align-items:center"><span class="lbl">Tips <span style="opacity:.6;text-transform:none">· red dot = new</span></span><button class="btn" id="tipsClear">Clear</button></div><ol id="tipsList" class="small" style="margin:0 0 12px;padding-left:20px;max-height:180px;overflow:auto;line-height:1.45"><li style="opacity:.6">Tips from your drawing show up here.</li></ol></div></details>
   <div class="small" style="width:100%;text-align:center;opacity:.5;margin-top:4px">Fonts: Barlow, Barlow Condensed, Archivo Black and Poppins, used under the SIL Open Font License 1.1.</div>
-  <div class="small" id="buildTag" style="width:100%;text-align:center;opacity:.6;margin-top:6px">Handstyle Studio · version 7.99.479 · V175 · Natural drip contacts test</div>
+  <div class="small" id="buildTag" style="width:100%;text-align:center;opacity:.6;margin-top:6px">Handstyle Studio · version 7.99.480 · V175 · Natural drip contacts test</div>
   <p class="small">Built on published fluid physics (thin-film flow, contact-line pinning, capillary and gravity spreading, drying), worked in real units and checked against real drip footage. Pens are modelled on real ones. Dry times are sped up, and surface values are estimates, not lab measurements.</p>
- <div hidden style="display:none!important"><button class="btn pri" id="dryNow">Dry the wall now</button><button class="btn pri" id="playBtn">Replay tag</button><button class="btn" id="v125Photo">Import photo</button><input id="v125PhotoFile" type="file" accept="image/*" hidden><button class="btn" id="tagSave">Save tag recording</button><button class="btn" id="tagLoad">Play a tag recording</button></div></section>
+ <div hidden style="display:none!important"><button class="btn pri" id="dryNow">Dry the wall now</button><button class="btn pri" id="ff159">Fast forward</button><button class="btn pri" id="playRecShareBtn">Record video</button><button class="btn pri" id="playBtn">Replay tag</button><button class="btn" id="v125Photo">Import photo</button><input id="v125PhotoFile" type="file" accept="image/*" hidden><button class="btn" id="tagSave">Save tag recording</button><button class="btn" id="tagLoad">Play a tag recording</button></div></section>
 
  <section class="sheet" id="infoSheet" aria-label="Pen info"><div class="grab"></div>
   <div class="panel" id="spec"></div>
@@ -812,7 +814,7 @@ body:has(#studio159:not([hidden])) :is(#emptyCta,#gRing,#guide,#toast,#modeChip)
    <li><b>Nibs.</b> Twist two fingers to turn a chisel nib. Leave a pen too long and its tip dries out. Keep writing to wet it again.</li>
    <li><b>Wipe.</b> Tap <b>Wipe</b> to clear the wall and start again.</li>
    <li><b>Practice.</b> Open <b>More</b>, then <b>Practice</b>, and tap <b>Trace this tag</b> to follow a guide.</li>
-   <li><b>Save and share.</b> In <b>More</b>, open <b>Save &amp; export</b> to share the wall, save your artwork or record a video of your tag.</li>
+   <li><b>Save and share.</b> In <b>More</b>, open <b>Save &amp; export</b> to share the wall or save your artwork. Tap <b>Photo studio</b> there to fast forward, take photos or record a video of your tag.</li>
   </ol></details>
   <button class="btn pri" id="coachOk">Got it</button>
  </div><div id="coachBar" hidden><i></i></div></div>
@@ -10065,7 +10067,7 @@ function camera159b(source,target,w,h,angle,flash,grain,scene){
 (()=>{
  const $s=id=>$('#'+id+'159'),panel=$s('studio'),desk=$s('desk'),shot=$s('shot'),msg=$s('message'),save=$s('save');
  const ages=['Now','24 hours','1 month','6 months','1 year'],buttons=ages.map((_,i)=>$('#age'+i+'a')),inputs=['angle','flash','grain','sharp'].map($s);
- let session=null,raf=0,from159=null;
+ let session=null,raf=0,from159=null,vid159=null,mode159=false;
  const press=(b,v)=>b.setAttribute('aria-pressed',String(v));
  function reveal159(show){
   desk.hidden=!show;shot.setAttribute('aria-expanded',String(show));
@@ -10076,9 +10078,12 @@ function camera159b(source,target,w,h,angle,flash,grain,scene){
   press($s('looksTab'),!adjust);press($s('adjustTab'),adjust);
   $s('deskScroll').scrollTop=0
  }
- function tab(lens){
+ function tab(m){
+  if(vid159)return;
+  const lens=m!==false;mode159=m;
   $s('years').hidden=lens;$s('camera').hidden=!lens;$s('photoGroups').hidden=!lens;
-  press($s('time'),!lens);press($s('lens'),lens);reveal159(true);$s('deskScroll').scrollTop=0
+  press($s('time'),!lens);press($s('lens'),m===true);press($s('video'),m==='video');
+  save.textContent=m==='video'?'Record video':'Save PNG';reveal159(true);$s('deskScroll').scrollTop=0
  }
  function dims(s,preview){
   const {width:w,height:h}=s.base,scale=preview?Math.min(1,1320/Math.max(w,h)):s.large?Math.max(1,Math.min(2,4096/Math.max(w,h),Math.sqrt(10000000/(w*h)))):1;
@@ -10112,7 +10117,9 @@ function camera159b(source,target,w,h,angle,flash,grain,scene){
   camera159(s.aged||s.base,target,...dims(s,preview),+inputs[0].value,+inputs[1].value/100,+inputs[2].value/100,s)
  }
  function queue(){
-  const s=session;if(!s)return;info(s);save.disabled=true;
+  const s=session;if(!s)return;info(s);
+  if(vid159){msg.textContent='Recording…';return}
+  save.disabled=true;
   if(s.index!==s.age)msg.textContent='Building preview…';
   if(raf)cancelAnimationFrame(raf);
   raf=requestAnimationFrame(()=>{raf=0;if(session!==s)return;
@@ -10162,11 +10169,70 @@ function camera159b(source,target,w,h,angle,flash,grain,scene){
   finally{TRACE.on=guide;dirty=true}
  }
  function close(){
+  if(vid159){const v=vid159;stopPlayback(false);recEnd159(v,false)}
   if(raf)cancelAnimationFrame(raf);raf=0;
   if(session){freeC(session.base);if(session.aged)freeC(session.aged);if(session.d188&&session.d188.c)freeC(session.d188.c)}
   session=null;shot.width=shot.height=1;panel.hidden=true;dirty=true;
   const from=from159;from159=null;(from?.getClientRects().length?from:$('#moreBtn'))?.focus()
  }
+ /* VIDEO (7.99.480): replay the tag and film it through the camera look */
+ function recorder159(stream,chunks){
+  for(const mime of ['video/mp4;codecs=avc1.42E01E','video/mp4','video/webm;codecs=vp8','video/webm','']){
+   try{
+    if(mime&&!MediaRecorder.isTypeSupported(mime))continue;
+    const r=new MediaRecorder(stream,{...(mime?{mimeType:mime}:{}),videoBitsPerSecond:4000000});
+    r.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};return r
+   }catch(_){}
+  }
+  return null
+ }
+ function recEnd159(v,keep){
+  if(vid159!==v)return;vid159=null;
+  if(v.raf)cancelAnimationFrame(v.raf);v.raf=0;v.keep=keep;
+  const r=v.mr;
+  if(r&&r.state!=='inactive'){try{r.stop()}catch(_){v.stream.getTracks().forEach(t=>t.stop())}}else v.stream.getTracks().forEach(t=>t.stop());
+  if(session===v.s){save.textContent='Record video';save.disabled=false;info(v.s);if(keep)msg.textContent='Preparing video…'}
+ }
+ function frame159(v){
+  const s=v.s;
+  if(!(v.n++%6))try{v.mask=idm.x.getImageData(0,0,s.base.width,s.base.height).data}catch(_){}
+  /* no ink map while the tag is being drawn, so the paint shading cannot show the finished tag early */
+  const sc=Object.assign({},s,{mask:v.mask,inks:null,sharp174:+inputs[3].value/100,real188:+$s('real').value/100});
+  try{camera159(cv,shot,v.w,v.h,+inputs[0].value,+inputs[1].value/100,+inputs[2].value/100,sc)}catch(_){}
+ }
+ function recStart159(){
+  const s=session;if(!s||s.busy||vid159||playOn||playTail)return;
+  const seq=recList();
+  if(!seq.length){msg.textContent='Nothing to record yet. Draw a tag on the wall first';return}
+  if(!shot.captureStream||typeof MediaRecorder==='undefined'){msg.textContent='This browser can’t record video';return}
+  const bw=s.base.width,bh=s.base.height,k=Math.min(1,720/Math.max(bw,bh)),w=Math.max(2,Math.round(bw*k)),h=Math.max(2,Math.round(bh*k));
+  const v={s,w,h,n:0,t:0,mask:null,chunks:[],raf:0,mr:null,stream:null,keep:false};
+  shot.width=w;shot.height=h;
+  v.stream=shot.captureStream(30);v.mr=recorder159(v.stream,v.chunks);
+  if(!v.mr){v.stream.getTracks().forEach(t=>t.stop());msg.textContent='Couldn’t start recording on this device';return}
+  v.mr.onstop=async()=>{
+   try{v.stream.getTracks().forEach(t=>t.stop())}catch(_){}
+   if(!v.keep)return;
+   if(!v.chunks.length){if(session===s)msg.textContent='No video frames captured';return}
+   const type=v.mr.mimeType||v.chunks[0].type||'video/webm',ext=type.includes('mp4')?'mp4':'webm';
+   let blob=new Blob(v.chunks,{type});
+   if(ext==='mp4')try{blob=new Blob([mp4FixDuration(new Uint8Array(await blob.arrayBuffer()))],{type})}catch(_){}
+   openVidModal(blob,'handstyle-photo-'+Date.now()+'.'+ext);
+   if(session===s)info(s)
+  };
+  vid159=v;
+  runPlaybackSeq(seq.slice(),null,'ext');
+  if(!playOn){vid159=null;v.stream.getTracks().forEach(t=>t.stop());return}
+  v.mr.start(500);save.textContent='Finish';save.disabled=false;msg.textContent='Recording…';
+  const tick=now=>{
+   if(vid159!==v)return;
+   if(!playOn){recEnd159(v,true);return}
+   if(now-v.t>=66){v.t=now;frame159(v)}
+   v.raf=requestAnimationFrame(tick)
+  };
+  v.raf=requestAnimationFrame(tick)
+ }
+ function recStop159(){const v=vid159;if(!v)return;stopPlayback(false);recEnd159(v,true)}
  async function exportShot(){
   const s=session;if(!s||s.busy||save.disabled)return;
   s.busy=true;save.disabled=true;msg.textContent='Preparing PNG…';
@@ -10194,7 +10260,8 @@ function camera159b(source,target,w,h,angle,flash,grain,scene){
   if(!session||session.mono166===(mode==='mono'))return;
   session.mono166=mode==='mono';queue()
  });
- save.addEventListener('click',exportShot);
+ save.addEventListener('click',()=>vid159?recStop159():mode159==='video'?recStart159():exportShot());
+ $s('video').addEventListener('click',()=>{tab('video');queue()});
  buttons.forEach((b,i)=>b.addEventListener('click',()=>{session.age=i;queue()}));
  inputs.forEach(i=>i.addEventListener('input',queue));$s('real').addEventListener('input',queue);
  shot.addEventListener('click',()=>{reveal159(desk.hidden);shot.focus()});
@@ -10815,7 +10882,7 @@ function runPlaybackSeq(seq,extraBrews,record=false){
  try{
   undoing=true;resetBoard();clearTimeout(v120Timer);v120BuildField();compose();dirty=false;
  }catch(err){stopPlayback(false);toast('Could not prepare replay');return}finally{undoing=false}
- if(record&&!startPlayVideo()){stopPlayback(false);return}
+ if(record===true&&!startPlayVideo()){stopPlayback(false);return}
 
  hudFade(true);
  updatePlaySpdBtn();
