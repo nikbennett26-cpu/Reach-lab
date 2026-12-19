@@ -1,12 +1,37 @@
-# Handstyle Studio: Weather and Photography test bundle
+# Handstyle Studio: Wet Retrace test bundle
 
 This is a complete editable source snapshot for Reach-lab, based on
 `7cc62e024e39288161c5b33070e0dad9e15f8045` plus the source repair, RC1,
 orientation correction, surface-realism changes, the 3 mm rollerball mechanics, and wet-crossing coverage for loaded round
 squeezers, a softer feathered overlap, and shorter hardware runoff, plus dragged chrome and silver nib streaks, and distinct glass finishes, selective foam-nib streaks, denser silver crossings, and translucent alcohol dye on glass. No live changes have been made. This is not an approval to deploy. Let the owner test the two
-WeatherAndPhotoTest HTML builds together before any live release.
+WetRetraceTest HTML builds together before any live release.
 
 ## Latest changes
+
+- Retracing a still-wet, same-colour paint line on a smooth surface leaves
+  a slightly thinner centre and a little paint pushed into narrow shoulders.
+  This is kept within the retraced footprint with feathered ends. A single
+  crossing, a dry first stroke and a different-colour pass do not trigger it.
+  Existing wet colour pickup is separate and unchanged. Recorded spans keep
+  the new retrace effect in replays without changing old recordings.
+
+- Added the approved **02 Off-centre strike** and **04 Heavy contact** as
+  quick firm-impact variations alongside Air Splat and the stock masks.
+  The sprites cover just the deposit and fine flecks, with no baked-in
+  drips; any subsequent runoff still comes from the existing fluid engine.
+  No new control, changes to flicks/long holds or change to older replays.
+
+- **Air Splat** is a new shape in the existing hard-impact pool. Use a quick,
+  firm tap with a loaded squeezer, not a moving flick or a long hold. It
+  leaves a compact irregular contact pool and a fine one-sided spray, and
+  only the wet core can start a full impact drip. It alternates with the
+  existing masks and adds no control. Earlier replays retain the old pool.
+
+- Fast squeezer flicks throw finer paint specks. Most stay where they land;
+  a few larger, wet ones on smooth surfaces can sag into a tiny continuous
+  gravity tail. The tail starts inside the actual splatter and stops if it
+  hits masked hardware. The main stroke, squeeze, hard-tap splats and full
+  drips are unaltered. Older replays keep the former flick specks.
 
 - **Age the Wall:** the existing control still weathers both the tag and
   the wall. The new pass varies paint wear by edge thickness, exposure
@@ -126,8 +151,11 @@ node tools/silver-glass-browser.mjs
 node tools/silver-shine-browser.mjs
 node tools/rough-nib-skip-browser.mjs
 node tools/dry-crossing-browser.mjs
+node tools/wet-retrace-browser.mjs
 node tools/surface-buff-browser.mjs
 node tools/age-wall-browser.mjs
+node tools/flick-specks-browser.mjs
+node tools/air-splat-browser.mjs
 node tools/photography-browser.mjs
 node tools/alcohol-glass-browser.mjs
 node tools/alcohol-concentration-browser.mjs

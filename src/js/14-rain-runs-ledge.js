@@ -724,6 +724,7 @@ function runDrips(frame147){const dt=frame147;exRead=0;runFalls(dt);runLedFeed()
  else{for(const _d of drips)if(_d._run&&!_d.dead)_dripActive++;/* V105: activate eligible queued runs oldest first, without advancing waiting heads. */for(const _d of drips){if(_dripActive>=DRIP_BUDGET)break;if(!_d.dead&&!_d._run&&!(_d.t0&&_v105Now<_d.t0)){_d._run=1;_dripActive++}}
 }
   for(let i=drips.length-1;i>=0;i--){const d=drips[i];if(d.dead){try{runShift(d)}catch(_){}/* a run that stalled out still gets its finish (chrome streaks, light-dye lift) */if(!d.settled&&!d.soft&&!d.et&&!d.wash)bakeLiveBead(d);if(!d.settled&&d.pts&&d.pts.length>5&&!d.soft&&!d.et&&!d.wash){d.settled=1;try{dripSettle(d,surfAt(d.x,d.y),d.x,d.y,0,1)}catch(_){}}drips.splice(i,1);continue}if((d.t0&&_v105Now<d.t0)||!d._run)continue;
+  if(d.fleck217){advanceFleck217(d,frame147);continue}
   if(d.fit180){releaseFitting180(d,frame147);continue}
   if(d.rail182){advanceCarriageRail182(d,frame147);continue}
   if(d.em&&hardware173.length&&coverHit(d.x,d.y)&&catchFitting180(d,d.lx??d.x,d.ly??d.y,true))continue;

@@ -12,6 +12,13 @@ function cleanSeq(seq){const out=[];let tot=0;for(const s of seq.slice(0,3000)){
  o.railCross215=s.tool==='draw'&&s.railCross215===1?1:0;
  if(o.railCross215&&Array.isArray(s.railSites215))o.railSites215=s.railSites215.slice(0,16).filter(q=>Array.isArray(q)&&q.length===5&&q.every(Number.isFinite)&&q[0]>=0&&q[0]<=1&&q[1]>=0&&q[1]<=1&&Math.abs(q[2])<=1&&Math.abs(q[3])<=1&&q[4]>0&&q[4]<=.25);else delete o.railSites215;
  o.green214=s.tool==='draw'&&s.green214===1?1:0;
+ o.flickSpecks217=s.tool==='draw'&&s.flickSpecks217===1?1:0;
+ o.airSplat218=s.tool==='draw'&&s.airSplat218===1?1:0;
+ o.impactSplat219=s.tool==='draw'&&s.impactSplat219===1?1:0;
+ o.wetRetrace220=s.tool==='draw'&&s.wetRetrace220===1?1:0;
+ if(o.wetRetrace220&&Array.isArray(s.retraceSpans220))o.retraceSpans220=s.retraceSpans220.slice(0,4)
+  .filter(q=>Array.isArray(q)&&q.length>=5&&q.length<=45&&q.length%2===1&&q.every(v=>Number.isFinite(v)&&v>=0&&v<=1));
+ else delete o.retraceSpans220;
  o.roughSkip215=s.tool==='draw'&&s.roughSkip215===1?1:0;
  o.wetBlend208=s.tool==='draw'&&s.wetBlend208===1?1:0;
  o.surfaceBuff215=s.tool==='buff'&&s.surfaceBuff215===1?1:0;
