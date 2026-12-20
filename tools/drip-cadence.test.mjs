@@ -5,7 +5,7 @@ import vm from 'node:vm';
 const load=n=>readFileSync(new URL('../src/js/'+n,import.meta.url),'utf8');
 test('already-formed held beads release after a short, staggered rest',()=>{
  const s=load('09-drips.js'),a=s.indexOf('function heldRunDelay228'),b=s.indexOf('let _dHold=',a);
- const {delay,release}=vm.runInNewContext(s.slice(a,b)+';({delay:heldRunDelay228,release:releaseHeldRun228})',{clamp:(v)=>Math.max(0,Math.min(1,v))});
+ const {delay,release}=vm.runInNewContext(s.slice(a,b)+';({delay:heldRunDelay228,release:releaseHeldRun228})',{demo:false,fastDry:false,clamp:(v)=>Math.max(0,Math.min(1,v))});
  const thick={ty:'oil',vol:.23,tc:980,hs:{dl:120}},full={ty:'oil',vol:2.5,tc:580,hs:{dl:120}};
  assert(delay(full,1000,'wplastic',false)<delay(thick,1000,'wplastic',false));
  assert(delay(full,1000,'wplastic',false)>=105);
