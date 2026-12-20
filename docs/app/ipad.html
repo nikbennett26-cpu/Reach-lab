@@ -784,7 +784,7 @@ body:has(#studio159:not([hidden])) :is(#emptyCta,#gRing,#guide,#toast,#modeChip)
   <details class="mgrp"><summary>App &amp; help</summary><div class="row"><button class="btn" id="coachBtn">Quick start</button><button class="btn" id="infoMore">How this pen reacts</button><button class="btn" id="fsBtn">Full screen</button><button class="btn" id="getAppBtn">Get the app</button><button class="btn" id="dlApp" hidden>Download app (HTML)</button><button class="btn" id="lagBtn" aria-pressed="false">Lag check: off</button></div></details>
   <details class="mgrp"><summary>Tips</summary><div id="tipsBox"><div class="row" style="justify-content:space-between;align-items:center"><span class="lbl">Tips <span style="opacity:.6;text-transform:none">· red dot = new</span></span><button class="btn" id="tipsClear">Clear</button></div><ol id="tipsList" class="small" style="margin:0 0 12px;padding-left:20px;max-height:180px;overflow:auto;line-height:1.45"><li style="opacity:.6">Tips from your drawing show up here.</li></ol></div></details>
   <div class="small" style="width:100%;text-align:center;opacity:.5;margin-top:4px">Fonts: Barlow, Barlow Condensed, Archivo Black and Poppins, used under the SIL Open Font License 1.1.</div>
-  <div class="small" id="buildTag" style="width:100%;text-align:center;opacity:.6;margin-top:6px">Handstyle Studio · version 7.99.496 · Weathered surface contact test</div>
+  <div class="small" id="buildTag" style="width:100%;text-align:center;opacity:.6;margin-top:6px">Handstyle Studio · version 7.99.497 · Flat ledge pools test</div>
   <p class="small">Built on published fluid physics (thin-film flow, contact-line pinning, capillary and gravity spreading, drying), worked in real units and checked against real drip footage. Pens are modelled on real ones. Dry times are sped up, and surface values are estimates, not lab measurements.</p>
  <div hidden style="display:none!important"><button class="btn pri" id="dryNow">Dry the wall now</button><button class="btn pri" id="ff159">Fast forward</button><button class="btn pri" id="playRecShareBtn">Record video</button><button class="btn pri" id="playBtn">Replay tag</button><button class="btn" id="v125Photo">Import photo</button><input id="v125PhotoFile" type="file" accept="image/*" hidden><button class="btn" id="tagSave">Save tag recording</button><button class="btn" id="tagLoad">Play a tag recording</button></div></section>
 
@@ -5235,11 +5235,13 @@ function runShelves(dt){dt=Math.min(dt,.05);
  if(P&&P.live){const dx=C/MM,rhA=j=>P.rh[j]||(P.v[j]>0?rhFor(pen.ink):null);if(!P.spl||P.spl.length!==P.n)P.spl=new Float32Array(P.n);P.spl.fill(0);let act=shelfStep(P.v,P.ev,rhA,P.n,dx,dt,LEDGE_D,P.spl);
   for(let j=0;j<P.n;j++){if(P.inn[j]>0)P.inn[j]=Math.max(0,P.inn[j]-dt*.6);/* the run's foot levels into the puddle once it stops pouring */
    if(!P.coat||P.coat.length!==P.n)P.coat=new Float32Array(P.n);if(P.spl[j]>0){P.hg[j]+=P.spl[j];P.coat[j]+=P.spl[j]*.7;P.sp[j]=Math.min(P.h*1.15,P.sp[j]+P.spl[j]*.5)}const v=P.v[j];if(v<=0&&P.hg[j]<=0)continue;if(!P.c[j])P.c[j]=P.c[j-1]||P.c[j+1];const rh=rhA(j)||rhFor(pen.ink);
-   {if(!P.rt||P.rt.length!==P.n)P.rt=new Float32Array(P.n);const sl=P.spl[j];if(sl>0){P.rt[j]=P.rt[j]*.85+.15*sl/Math.max(dt,.001)/Math.max(1e-6,tateV(rh,1.2));if(P.rt[j]>(P.thr&&P.thr[j]?1.2:1.8)&&P.c[j]&&P.c[j][0]==='#'){/* a full ledge pours over the lip as a thread, not a string of separate drops */ledgeThread(j*C+C/2,P.y+P.sp[j],P.rt[j],P.c[j]);P.hg[j]=Math.max(0,P.hg[j]-sl);if(!P.thr)P.thr=new Uint8Array(P.n);P.thr[j]=1}else if(P.thr)P.thr[j]=0}else{P.rt[j]*=.9;if(P.thr)P.thr[j]=0}}
+   {if(!P.rt||P.rt.length!==P.n)P.rt=new Float32Array(P.n);const sl=P.spl[j];if(sl>0){P.rt[j]=P.rt[j]*.85+.15*sl/Math.max(dt,.001)/Math.max(1e-6,tateV(rh,1.2));if(P.rt[j]>(P.thr&&P.thr[j]?1.2:1.8)&&P.c[j]&&P.c[j][0]==='#'){/* a full ledge pours over the lip as a thread, not a string of separate drops */const q=ledgeFace231(P,j);ledgeThread(q.x,q.y,P.rt[j],P.c[j]);P.hg[j]=Math.max(0,P.hg[j]-sl);if(!P.thr)P.thr=new Uint8Array(P.n);P.thr[j]=1}else if(P.thr)P.thr[j]=0}else{P.rt[j]*=.9;if(P.thr)P.thr[j]=0}}
    /* GRAVITY NEVER LETS A WET BEAD STAY: the coat on the front face and the puddle behind it keep draining down into the bead (at the
       viscous drainage rate), so it swells until its weight beats the pinning and it falls. It only stays put once its ink has set. */
    if(P.hg[j]>0&&(P.ev[j]||0)<.9){const vd0=tateV(rh,1.2),need=vd0-P.hg[j];if(need>0){const tau=Math.max(1.5,Math.min(18,drainMs(rh,rheoEv(rh,P.ev[j]||0),4,.3)/1000));let q=Math.min(need,vd0/tau*dt);const fc=Math.min(q,P.coat[j]);P.coat[j]-=fc;let fp=0;if(q>fc){for(const jj of [j,j-1,j+1,j-2,j+2]){if(jj<0||jj>=P.n||P.v[jj]<=.01)continue;const t=Math.min(q-fc-fp,P.v[jj]*.4);P.v[jj]-=t;fp+=t;if(fp>=q-fc-1e-9)break}}if(fc+fp>0){P.hg[j]+=fc+fp;act+=.02;P.sp[j]=Math.max(0,P.sp[j]-(fc+fp)*.15)}}}
-   if(P.hg[j]>0){const vd=tateV(rh,1.2);if(P.hg[j]>=vd&&P.ev[j]<.9){P.hg[j]-=vd;const rr=Math.min(2.6,Math.cbrt(3*vd/(4*Math.PI))*MM*.75),b=falls.length;dropFall((lplLobe(P,j*C+C/2).a+lplLobe(P,j*C+C/2).b)/2,P.y+lplLobeDepth(P,j*C+C/2)-1.5+rr*6.4,rr,P.c[j]||'#808080');if(falls.length>b){falls[falls.length-1].hang=0;const Lq=lplLobe(P,j*C+C/2);ledgeStain((Lq.a+Lq.b)/2,P.y+Lq.d-1.5,P.h,rr,P.c[j])}act+=1}}}
+   if(P.hg[j]>0){const vd=tateV(rh,1.2);if(P.hg[j]>=vd&&P.ev[j]<.9){P.hg[j]-=vd;const rr=Math.min(2.6,Math.cbrt(3*vd/(4*Math.PI))*MM*.75),b=falls.length,q=ledgeFace231(P,j);
+    dropFall(q.x,Math.min(P.y+P.h+.8,q.y+Math.max(.8,rr*.9)),rr,P.c[j]||'#808080');
+    if(falls.length>b){falls[falls.length-1].hang=0;ledgeStain(q.x,q.y,Math.max(3,P.y+P.h-q.y),rr,P.c[j])}act+=1}}}
   /* beads on the same wet coat share their liquid: the smaller one has the higher Laplace pressure (2γ/r), so it drains into the bigger one
      through the film joining them, which swells past the pinning limit and falls. A speck too small to hang just draws back into the coat. */
   {const hgA=P.hg;for(let j=0;j<P.n;j++){if(!(hgA[j]>0)||(P.ev[j]||0)>=.9)continue;const rh=P.rh[j]||rhFor(pen.ink),vd0=tateV(rh,1.2);let jm=j;for(let m=-3;m<=3;m++){const q=j+m;if(q>=0&&q<P.n&&hgA[q]>hgA[jm])jm=q}
@@ -5262,43 +5264,88 @@ function cillArrive(CP,d,xw,col,re,L){CP.t=performance.now();CP.last=CP.t;CP.liv
  CP.in[ix]=Math.max(CP.in[ix],Math.min(2.5,re||d.r||1));const sg=Math.max(.6,(re||d.r||1)/MM/dx);let wS=0;const ws=[];for(let k=-Math.ceil(sg*2);k<=Math.ceil(sg*2);k++){const w=Math.exp(-k*k/(2*sg*sg));ws.push([k,w]);wS+=w}
  for(const [k,w] of ws){const j=ix+k;if(j<0||j>=CP.n)continue;const add=V*w/wS;if(CP.mm[j]>0)CP.ev[j]*=CP.mm[j]/(CP.mm[j]+add);CP.mm[j]+=add;if(w>.25)CP.c[j]=CP.c[j]?mixHex(CP.c[j],c0,Math.min(.6,add/(CP.mm[j]+.01))):c0}
  cillDirty=true;dirty=true;markInk(xw,L.y+2,(re||1)*2,d.id,col);return true}
-/* THE SCALLOPED EDGE: a liquid sheet hanging over a lip is Rayleigh-Taylor unstable, so its edge breaks into lobes at a spacing set
-   by the liquid (the finger spacing from capillary length and film height, same as where runs start), not at a fixed pitch. Noise picks
-   each lobe's width (±18%) and which ones win, so every pool is different: the lattice is seeded per pool (reset by a wipe, repeatable
-   in a replay), and a lobe grows deeper where more ink has spilled. */
-const _lamC=new WeakMap();
-function lplLam(P,k){const rh=P.rh[Math.max(0,Math.min(P.n-1,k))]||rhFor(pen.ink);let l=_lamC.get(rh);if(l==null){l=Math.max(10,Math.min(30,fingerGap(rh,shelfHcap(rh))*MM*.32));_lamC.set(rh,l)}return l}
-function lplH(P,n,t){const v=Math.sin((n+1)*12.9898+(P.seed||0)*78.233+t*37.719)*43758.5453;return v-Math.floor(v)}
-function lplSpS(P,k){let a=0,w=0;for(let m=-2;m<=2;m++){const kk=k+m,ww=3-Math.abs(m);a+=ww*((kk>=0&&kk<P.n)?(P.sp[kk]||0):0);w+=ww}return a/w}
-function lplLobe(P,xm){const k=Math.max(0,Math.min(P.n-1,Math.floor(xm/C))),lam=lplLam(P,k),ph=lplH(P,0,9)*lam,bd=m=>(m+.78*(lplH(P,m,1)-.5))*lam+ph;let n=Math.floor((xm-ph)/lam);while(xm<bd(n))n--;while(xm>=bd(n+1))n++;const a=bd(n),b=bd(n+1),kc=Math.max(0,Math.min(P.n-1,Math.floor((a+b)/C/2)));return{a,b,d:Math.max(1.2,(1.2+lplSpS(P,kc))*(.3+1.8*Math.pow(lplH(P,n,2),1.6)))}}
-function lplLobeDepth(P,xm){return lplLobe(P,xm).d}
-/* drawing the plain-ledge pool: a bead along the top edge, the coat it leaves down the front face, and the drop gathering under it */
-function drawLplC(){const P=LPL;if(!lplC)lplC=document.createElement('canvas');const top=Math.max(0,Math.floor(P.y-24)),cw=Math.round(W*dpr),ch=Math.round(Math.min(H-top,P.h*1.3+64)*dpr);let fresh=false;if(lplC.width!==cw||lplC.height!==ch||P.top!==top){lplC.width=cw;lplC.height=ch;P.top=top;fresh=true}
- if(!P.dirty&&!fresh)return;P.dirty=false;const x=lplC.getContext('2d');x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,cw,ch);x.setTransform(dpr,0,0,dpr,0,-top*dpr);
- const y0=P.y,dx=C/MM;let j=0;
- while(j<P.n){if(P.v[j]<=.05&&P.sp[j]<=0){j++;continue}let e=j;while(e<P.n&&(P.v[e]>.05||P.sp[e]>0))e++;
-  let best=j;for(let k=j;k<e;k++)if(P.v[k]>P.v[best])best=k;const c=P.c[best]||'#808080',dry=Math.min(1,P.ev[best]||0),X0=j*C,X1=e*C;
-  const hpx=k=>{if(P.v[k]<=.05)return 0;const rh=P.rh[k]||rhFor(pen.ink),hc=shelfHcap(rh),r=P.v[k]/(dx*hc);return Math.max(.9,hc*MM*1.5*Math.min(1,Math.sqrt(r/LEDGE_D)))};/* seen from in front: the puddle's own height, lower where it barely reaches out */
-  x.fillStyle=c;
-  /* the bead on the top edge, seen from in front: a low rounded ridge */
-  x.beginPath();x.moveTo(X0-1,y0+1.2);let px=X0-1,py=y0+1.2;for(let k=j;k<e;k++){const xm=k*C+C/2,ym=y0-hpx(k);x.quadraticCurveTo(px,py,(px+xm)/2,(py+ym)/2);px=xm;py=ym}x.quadraticCurveTo(px,py,X1+1,y0+1.2);x.closePath();x.fill();
-  /* the coat down the front face, with a soft lobed lower edge */
-  const spS=k=>{let a=0,w=0;for(let m=-2;m<=2;m++){const kk=k+m,ww=3-Math.abs(m);a+=ww*((kk>=j&&kk<e)?P.sp[kk]:0);w+=ww}return a/w};
-  /* the coat's lower edge is a row of rounded scallops of different depths, notched between (each lobe a bead of liquid on the lip),
-     like a puddle's edge on a real ledge; some lobes hang lower, and a drip only grows from one of those */
-  const lobeAt=xm=>lplLobeDepth(P,xm);
-  const lobes=(ox,oy)=>{x.rect(X0+ox,y0+oy-1,X1-X0,2.4);let pos=X0;while(pos<X1){const L=lplLobe(P,pos);x.moveTo(L.b+ox,y0+oy);x.ellipse((L.a+L.b)/2+ox,y0+oy,(L.b-L.a)/2,L.d,0,0,Math.PI);pos=L.b+.01}};
-  x.save();x.beginPath();x.rect(X0,y0-3,X1-X0,400);x.clip();x.beginPath();lobes(0,0);x.fill();
-  x.globalAlpha=.3;x.strokeStyle='#ffffff';x.lineWidth=.9;x.lineCap='round';{let pos=X0;while(pos<X1){const L=lplLobe(P,pos);if(L.d>=2.2){x.beginPath();x.ellipse((L.a+L.b)/2,y0,Math.max(1,(L.b-L.a)/2-1.4),L.d-1.1,0,.2*Math.PI,.8*Math.PI);x.stroke()}pos=L.b+.01}}x.restore();
-  /* the drop gathering where it spills, growing until it falls */
-  for(let k=j;k<e;k++){if(P.hg[k]<=0)continue;const rb=Math.min(2.6,Math.cbrt(3*P.hg[k]/(4*Math.PI))*MM*.75);if(rb<.6)continue;const Lb=lplLobe(P,k*C+C/2),xm=(Lb.a+Lb.b)/2,yb=y0+Lb.d-1.5,rh2=P.rh[k]||rhFor(pen.ink),fr=clamp(P.hg[k]/Math.max(1e-6,tateV(rh2,1.2))),by=yb+rb*(.9+5.5*Math.pow(fr,1.6)),bw=rb*(1-.1*fr),bh=rb*(1+.5*fr),nw=rb*Math.max(.3,.8-.55*fr);/* swells into a round bead that sags and stretches on a thinning neck as it nears letting go */x.beginPath();x.moveTo(xm-rb*.9,yb-3);x.bezierCurveTo(xm-nw,yb+rb*.2,xm-nw,by-bh*.6,xm-bw*.8,by-bh*.4);x.ellipse(xm,by,bw,bh,0,Math.PI*1.12,Math.PI*-0.12,true);x.bezierCurveTo(xm+nw,by-bh*.6,xm+nw,yb+rb*.2,xm+rb*.9,yb-3);x.closePath();x.fill()}
-  /* the run's foot widening into the bead while it still pours */
-  for(let k=j;k<e;k++){if(P.inn[k]<=0)continue;const xm=k*C+C/2,w0=Math.max(.4,P.inn[k]*.4),w1=w0*2.6+1.2,h=Math.min(10,Math.max(3,w0*6));x.beginPath();x.moveTo(xm-w0,y0-h-hpx(k));x.bezierCurveTo(xm-w0,y0-h*.3-hpx(k),xm-w1,y0-hpx(k)*.6,xm-w1*1.3,y0);x.lineTo(xm+w1*1.3,y0);x.bezierCurveTo(xm+w1,y0-hpx(k)*.6,xm+w0,y0-h*.3-hpx(k),xm+w0,y0-h-hpx(k));x.closePath();x.fill()}
-  /* wet gloss along the top, fading as it sets */
-  if(dry<.95){x.save();x.globalAlpha=.55*(1-dry);x.strokeStyle='#ffffff';x.lineWidth=1;x.beginPath();for(let k=j;k<e;k++){const xm=k*C+C/2,yy=y0-hpx(k)*.75;if(k===j)x.moveTo(xm,yy);else x.lineTo(xm,yy)}x.stroke();x.fillStyle='#ffffff';for(let k=j;k<e;k++){if(P.v[k]<.4||lplH(P,k,3)<.45)continue;const xm=k*C+C/2+(lplH(P,k,4)-.5)*3;x.globalAlpha=.4*(1-dry)*lplH(P,k,5);x.beginPath();x.ellipse(xm,y0-hpx(k)*.45,C*.3+lplH(P,k,6)*C*.35,Math.max(.6,hpx(k)*.12),0,0,TAU);x.fill()}x.restore()}
-  /* a soft contact shadow under the coat, on the face below */
-  x.save();x.globalCompositeOperation='destination-over';x.globalAlpha=.25;x.fillStyle='#000';x.beginPath();x.rect(X0,y0-3,X1-X0,400);x.clip();x.beginPath();lobes(.8,1.2);x.fill();x.restore();
-  j=e}}
+/* Front-on view of a shallow shelf: the footprint travels along the
+   rail and forward onto its top, not upwards into the wall. Convert the
+   solver's volume to projected depth. Only real overflow stains the face. */
+function ledgeFilm231(vol,hc,cellMM,faceHeight,grain=.5){
+ const reach=Math.max(0,vol)/(Math.max(.05,hc)*cellMM),fill=clamp(reach/LEDGE_D);
+ return Math.min(faceHeight*.23,3.25)*Math.pow(fill,.73)*(.89+.16*clamp(grain));
+}
+function ledgeFace231(P,k){
+ const s=P.sp[k]||0,b=((P.sp[k-1]||0)+(P.sp[k+1]||0))*.5;
+ const d=clamp((s*.83+b*.17)/Math.max(1,P.h),0,1);
+ const depth=Math.min(P.h-.3,2.15+P.h*.68*Math.pow(d,.72));
+ const s0=P.sp[k-1]||0,s1=P.sp[k+1]||0;
+ const drift=clamp((s1-s0)*.16,-C*.24,C*.24);
+ return {x:(k+.5)*C+drift,y:P.y+depth,depth,width:Math.min(C*.58,.50+1.15*Math.sqrt(d))};
+}
+function lplHash231(k,seed){
+ const r=Math.sin(k*12.9898+seed*78.233)*43758.5453;return r-Math.floor(r)
+}
+function drawLplC(){
+ const P=LPL;if(!lplC)lplC=document.createElement('canvas');
+ const top=Math.max(0,Math.floor(P.y-1)),cw=Math.round(W*dpr),ch=Math.round(Math.max(1,Math.min(H-top,P.h+16))*dpr);
+ let fresh=false;if(lplC.width!==cw||lplC.height!==ch||P.top!==top){lplC.width=cw;lplC.height=ch;P.top=top;fresh=true}
+ if(!P.dirty&&!fresh)return;P.dirty=false;const x=lplC.getContext('2d');
+ x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,cw,ch);x.setTransform(dpr,0,0,dpr,0,-top*dpr);
+ const y=P.y,dx=C/MM,end=k=>{const vv=P.v[k]||0;if(vv<.03)return 0;const rh=P.rh[k]||rhFor(pen.ink);return ledgeFilm231(vv,shelfHcap(rh),dx,P.h,lplHash231(k,P.seed||0))};
+ let j=0;while(j<P.n){
+  if(P.v[j]<.04){j++;continue}let e=j+1;while(e<P.n&&P.v[e]>=.04)e++;
+  let best=j;for(let k=j+1;k<e;k++)if(P.v[k]>P.v[best])best=k;
+  const colour=P.c[best]||'#808080',dry=clamp(P.ev[best]||0),a=j*C,b=e*C;
+  if(b<=0||a>=W){j=e;continue}
+  // Low contact line at the back. The irregular foreground edge is
+  // projected down onto the existing face, flat even when the pool widens.
+  const edge=k=>y+.20+Math.min(3.35,(end(k-1)+3*end(k)+end(k+1))*.2);
+  const p=new Path2D();p.moveTo(a-.24,y+.15);p.lineTo(b+.24,y+.15);
+  let px=b+.24,py=y+.15;
+  for(let k=e-1;k>=j;k--){const xm=(k+.5)*C,ym=edge(k);p.quadraticCurveTo(px,py,(px+xm)*.5,(py+ym)*.5);px=xm;py=ym}
+  p.quadraticCurveTo(px,py,a-.24,y+.15);p.closePath();
+  const g=x.createLinearGradient(0,y+.10,0,y+3.8);
+  g.addColorStop(0,rgbaOf(colour,.91));g.addColorStop(.46,rgbaOf(colour,.94));g.addColorStop(1,rgbaOf(colour,.38));
+  x.fillStyle=g;x.fill(p);
+  if(dry<.93){
+   x.save();x.clip(p);x.globalAlpha=.17*(1-dry);x.strokeStyle='#f6f4ee';x.lineWidth=.55;
+   x.beginPath();let active=false;
+   for(let k=j;k<e;k++){const xm=(k+.5)*C,ym=y+Math.max(.3,(edge(k)-y)*.57);if(end(k)<.80||lplHash231(k+29,P.seed||0)<.26){active=false;continue}if(active)x.lineTo(xm,ym);else{x.moveTo(xm-C*.25,ym);x.lineTo(xm,ym)}active=true}
+   x.stroke();x.restore();
+  }
+  j=e
+ }
+ // A busy sheet first leaves a faint flat coat. Only concentrated
+ // outlets get an individual trail, not one trail per simulation cell.
+ for(let a=0;a<P.n;){
+  if(P.sp[a]<.18){a++;continue}let e=a+1,best=a;
+  while(e<P.n&&P.sp[e]>=.18){if(P.sp[e]>P.sp[best])best=e;e++}
+  const col=P.c[best]||'#808080',gr=x.createLinearGradient(0,y+.3,0,y+5.1);
+  gr.addColorStop(0,rgbaOf(col,.63));gr.addColorStop(.6,rgbaOf(col,.34));gr.addColorStop(1,rgbaOf(col,0));
+  x.fillStyle=gr;x.beginPath();x.moveTo(a*C,y+.26);x.lineTo(e*C,y+.26);
+  for(let k=e-1;k>=a;k--){const s=(P.sp[k]*2+(P.sp[k-1]||0)+(P.sp[k+1]||0))*.25;
+   x.lineTo((k+.5)*C,y+.45+Math.min(4.7,Math.sqrt(s)*1.55))}
+  x.lineTo(a*C,y+.26);x.closePath();x.fill();a=e
+ }
+ const strength=k=>k>=0&&k<P.n?(P.hg[k]||0)*1.65+(P.sp[k]||0)*.72+(P.thr?.[k]||0)*.72+lplHash231(k+86,P.seed||0)*.49:0;
+ for(let k=0;k<P.n;k++){
+  const sp=P.sp[k]||0,head=P.hg[k]||0;if(sp<.25&&head<.16)continue;
+  const z=strength(k);
+  if(head<.25&&[-3,-2,-1,1,2,3].some(n=>strength(k+n)>z))continue;
+  const q=ledgeFace231(P,k),col=P.c[k]||'#808080',dry=clamp(P.ev[k]||0);
+  const w=q.width,d=q.y-y;
+  const g=x.createLinearGradient(0,y+.25,0,q.y+.15);
+  g.addColorStop(0,rgbaOf(col,.69));g.addColorStop(.80,rgbaOf(col,.59));g.addColorStop(1,rgbaOf(col,.32));
+  x.fillStyle=g;x.beginPath();x.moveTo(q.x-w,y+.26);
+  x.quadraticCurveTo(q.x-w*.71,y+d*.47,q.x-w*.47,q.y-.14);
+  x.quadraticCurveTo(q.x,q.y+.4,q.x+w*.51,q.y-.14);
+  x.quadraticCurveTo(q.x+w*.77,y+d*.42,q.x+w*.91,y+.26);x.closePath();x.fill();
+  if(head<.16||dry>.9)continue;
+  const rh=P.rh[k]||rhFor(pen.ink),f=clamp(head/Math.max(1e-6,tateV(rh,1.2)));
+  const rb=Math.min(1.38,Math.cbrt(3*head/(4*Math.PI))*MM*.48),low=rb*(.5+1.8*f);
+  if(rb<.35)continue;
+  x.fillStyle=col;x.beginPath();x.moveTo(q.x-w*.42,q.y-.36);
+  x.bezierCurveTo(q.x-rb*.37,q.y+.2,q.x-rb,q.y+low*.68,q.x,q.y+low);
+  x.bezierCurveTo(q.x+rb,q.y+low*.71,q.x+rb*.38,q.y+.22,q.x+w*.42,q.y-.36);x.closePath();x.fill();
+ }
+}
 /* ---------- SQUEEZE METER: green = the film it lays stays put, amber = some fingers drip, red = full drip ----------
    For the pen, brew and surface in use: what film a steady stroke at tag speed lays down at each squeeze level; whether the excess
    over the pinned film, gathered over one finger's width (λ), makes a bead heavy enough to slide; and how far that bead would get
