@@ -25,6 +25,7 @@ function recStart(p){
  const gap=recLastT?Math.min(750,Math.max(60,now-recLastT)):0,gapReal=recLastT?Math.min(600000,Math.max(0,now-recLastT)):0,seed=rngFresh();rngSeed(seed);
  recCur={
   damp210:dampMode210()?1:0,dampWash211:dampMode210()?1:0,dampLong212:dampMode210()?1:0,wetBlend208:tool==='draw'?1:0,wetBlendSites208:[],seed,gapReal,material206:tool==='draw'&&(cur.id==='shop'||cur.id==='reddoor')?1:0,cloudDye201:tool==='draw'&&alcoholDye197(pen.ink,pen.props)?1:0,featherDye199:tool==='draw'&&alcoholDye197(pen.ink,pen.props)?1:0,streakAccent199:tool==='draw'&&streakFoam191()?1:0,strongStreak198:tool==='draw'&&streakFoam191()?1:0,dyePool197:tool==='draw'&&alcoholDye197(pen.ink,pen.props)?1:0,glassGlide196:tool==='draw'&&streakFoam191()?1:0,compactStreak195:tool==='draw'&&streakFoam191()&&compactStreak195()?1:0,wetOrder194:tool==='draw'&&wetOrderInk194(INK[pen.ink])?1:0,panelStreak193:tool==='draw'&&streakFoam191()?1:0,alcoholGlass192:tool==='draw'&&alcoholGlassActive192(surfAt(p.x,p.y),INK[pen.ink],curCol())?1:0,silverDense192:tool==='draw'&&silverDense192(surfAt(p.x,p.y),INK[pen.ink])?1:0,nibStreak191:tool==='draw'&&streakFoam191()?1:0,silverGlass190:tool==='draw'&&silverGlassPen190(surfAt(p.x,p.y),INK[pen.ink])?1:0,chromeDrag189:tool==='draw'&&chromeDragEnabled189(INK[pen.ink])?1:0,wetSites187:[],wetCover187:tool==='draw'&&roundWetCover187(INK[pen.ink])?1:0,roll179:tool==='draw'&&pen.id==='eptroller3'?1:0,cross186:tool==='draw'&&pen.id==='eptroller3'?1:0,wear158:[pen.drain||0,pen._wn||0,pen._wt||0],supply143:v2Nib.has(pen)?Array.from(v2Nib.get(pen).a):null,pt143:lastPT,clock143:p.t,nib143:[pen.fray,pen.round,pen.mush,pen.tipDry,pen.v128Bias,pen.sw].map(v=>Number.isFinite(v)?v:null),wet:wetSet.has(cur.id),bm:typeof buffMode!=='undefined'?buffMode:null,rc:typeof rollCol!=='undefined'?rollCol:null,
+  micro230:tool==='draw'&&microWall230(cur.id)?1:0,
   silverWet213:tool==='draw'&&silverGlassPen190(surfAt(p.x,p.y),INK[pen.ink])===2?1:0,
   latch213:tool==='draw'&&cur.id==='reddoor'?1:0,
   railCross215:tool==='draw'?1:0,
@@ -228,6 +229,7 @@ function runPlaybackSeq(seq,extraBrews,record=false,capture=null){
  const applyStrokeMeta=s=>{
   const targetPen=PENS.find(x=>x.id===s.penId)||pen;
   pen={...targetPen,props:targetPen.props?{...targetPen.props}:targetPen.props};
+ pen._micro230=s.micro230===1?1:0;
  pen._silverWet213=s.silverWet213===1?1:0;
  pen._latch213=s.latch213===1?1:0;
  pen._railCross215=s.railCross215===1?1:0;pen._railSites215=s.railSites215;

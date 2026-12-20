@@ -1,3 +1,28 @@
+// The portrait door photo has printed/torn stickers. Their print isn't height.
+ // The landscape shot is a different, mostly clean leaf; never map these areas onto it.
+const DOOR_PRINT230=[
+ [13,775,81,829], [156,612,204,689], [164,729,222,786], [164,811,210,896],
+ [581,617,642,655], [577,738,642,824], [724,632,797,706], [724,698,801,873],
+ [560,899,598,946]
+];
+function doorPrintMap230(s){
+ if(s?.id!=='reddoor')return null;
+ const b=bands[0],im=phFor(s.id);
+ if(!b||b.s.id!==s.id||!im||im.width>=im.height)return null;
+ const q=photoRect(s.id,im,b.w,b.h);
+ return {ox:b.x+q.x,oy:b.y+q.y,sx:im.width/q.w,sy:im.height/q.h}
+}
+function doorPrint230(map,x,y){
+ if(!map)return 0;
+ const u=(x-map.ox)*map.sx,v=(y-map.oy)*map.sy;
+ if(u<9||u>805||v<608||v>950)return 0;
+ let k=0;
+ for(const [l,t,r,b] of DOOR_PRINT230){
+  const d=Math.min(u-l,r-u,v-t,b-v);
+  if(d>0){const a=Math.min(1,d/8);k=Math.max(k,a*a*(3-2*a));if(k>=1)return 1}
+ }
+ return k
+}
 /* DRIED PAINT TAKES THE WALL'S TEXTURE: a marker's paint is a thin film, so once it dries the wall's own relief shows through it -
    the pits, scratches and seams of the surface catch the light on the paint too, and on a rough wall the deepest pits stay bare
    (the nib skips them). Built from the bare wall (bg) and what has been painted (baked differs from bg), gated by ink type (paints
@@ -29,7 +54,7 @@ addEventListener('pointermove',e=>{if(!down||(cur&&cur.id==='sticker'))return;tr
 function v133Plane(label){return [0,-5,0,4,-24,-19,2,-29,-12][label]??0}
 function dtxBuild(){const W2=Math.max(1,baked.c.width>>1),H2=Math.max(1,baked.c.height>>1);if(!bg.c.width)return;dtxRelief(W2,H2);const V=DTX.prev;
  if(!V||V.length!==W2*H2*4){DTX.prev=dtxRead(W2,H2).slice();DTX.box=null;return}
- const sc=W2/W,B=DTX.box;DTX.box=null;let rx0=1,ry0=1,rx1=W2-1;const ry1=H2-1;if(B){rx0=Math.max(1,Math.floor((B.x0-70)*sc));rx1=Math.min(W2-1,Math.ceil((B.x1+70)*sc));ry0=Math.max(1,Math.floor((B.y0-70)*sc))}
+ const sc=W2/W,B=DTX.box,doorPrint=doorPrintMap230(cur);DTX.box=null;let rx0=1,ry0=1,rx1=W2-1;const ry1=H2-1;if(B){rx0=Math.max(1,Math.floor((B.x0-70)*sc));rx1=Math.min(W2-1,Math.ceil((B.x1+70)*sc));ry0=Math.max(1,Math.floor((B.y0-70)*sc))}
  const rw=rx1-rx0,rh=ry1-ry0;if(rw<2||rh<2)return;const P=dtxRead(W2,H2,rx0,ry0,rw,rh),G=DTX.bgD,Rl=DTX.rel;
  for(const k of ['c','p'])if(DTX[k].width!==rw||DTX[k].height!==rh){DTX[k].width=rw;DTX[k].height=rh}
  const cx=DTX.c.getContext('2d'),px=DTX.p.getContext('2d'),O=cx.createImageData(rw,rh),Q=px.createImageData(rw,rh),o=O.data,q=Q.data;
@@ -40,9 +65,9 @@ function dtxBuild(){const W2=Math.max(1,baked.c.width>>1),H2=Math.max(1,baked.c.
   const ch=Math.abs(P[l]-V[j])+Math.abs(P[l+1]-V[j+1])+Math.abs(P[l+2]-V[j+2]);if(ch<14)continue;/* only paint laid since the last pass */
   const df=Math.abs(P[l]-G[j])+Math.abs(P[l+1]-G[j+1])+Math.abs(P[l+2]-G[j+2]);if(df<18)continue;
   const gx=Math.min(GW-1,Math.floor(X/sc/C)),g=gate[inkG[gy*GW+gx]]??1,m=Math.min(1,(df-18)/60)*Math.min(1,(ch-14)/30)*g;if(m<=0)continue;any=1;
-  const kind=keys[inkG[gy*GW+gx]-1],fine=v133Blue(P[l],P[l+1],P[l+2],kind),plane=DTX.plane?DTX.plane[i]:0;const r=Rl[i],vc=TK>1.25?48*TK/1.2:48/* a very worked surface (the red door's peeling paint, panel edges and frames) shows through harder */,gv=DTX.gr?DTX.gr[i]:0,gs=DTX.gs?DTX.gs[i]*1.25:0/* the door's own light and shadow: lit lips, shaded corners, shadows thrown by the frame */,v=Math.max(0,Math.min(255,128+Math.max(-vc,Math.min(vc,r*1.6*TK))*fine-gv*150*fine+gs+plane));o[l]=o[l+1]=o[l+2]=v;o[l+3]=m*Math.max(TK>1.25?215:170,gv*255,Math.abs(gs)*3,Math.abs(plane)*5);
+  const mi=microSample230(cur,X/sc,Y/sc),micro=mi>=0?v120Field.micro230:null;const kind=keys[inkG[gy*GW+gx]-1],fine=v133Blue(P[l],P[l+1],P[l+2],kind),plane=DTX.plane?DTX.plane[i]:0;const paper=DYEINK[kind]||INK[kind]?.chrome||INK[kind]?.etch?0:doorPrint230(doorPrint,X/sc,Y/sc),r=Rl[i]*(1-.89*paper),vc=TK>1.25?48*TK/1.2:48/* a very worked surface (the red door's peeling paint, panel edges and frames) shows through harder */,gv=DTX.gr?DTX.gr[i]*(1-.93*paper):0,gs=DTX.gs?DTX.gs[i]*1.25*(1-.69*paper):0/* the door's own light and shadow: lit lips, shaded corners, shadows thrown by the frame */,v=Math.max(0,Math.min(255,128+Math.max(-vc,Math.min(vc,r*1.6*TK))*fine-gv*150*fine+gs+plane+(micro?micro.dry[mi]*.56:0)));const ms=micro?Math.max(0,micro.spec[mi]-11)*.12:0;o[l]=v+ms*.43;o[l+1]=v+ms*.82;o[l+2]=v+ms;o[l+3]=m*Math.max(TK>1.25?215:170,gv*255,Math.abs(gs)*3,Math.abs(plane)*5);
   /* pits deep enough that the nib skipped them stay bare wall */
-  if(rough>0&&r<-12){const a=Math.min(1,(-r-12)/20)*rough*m*.4*fine;q[l]=G[j];q[l+1]=G[j+1];q[l+2]=G[j+2];q[l+3]=a*255}}}
+  if(rough>0&&r<-12&&paper<.5){const a=Math.min(1,(-r-12)/20)*rough*m*.4*fine;q[l]=G[j];q[l+1]=G[j+1];q[l+2]=G[j+2];q[l+3]=a*255}}}
  if(any){cx.putImageData(O,0,0);px.putImageData(Q,0,0);const b=baked.x,k=baked.c.width/W2;b.save();b.setTransform(1,0,0,1,0,0);b.globalAlpha=1;b.imageSmoothingEnabled=true;b.globalCompositeOperation='source-over';b.drawImage(DTX.p,rx0*k,ry0*k,rw*k,rh*k);b.globalCompositeOperation='soft-light';b.drawImage(DTX.c,rx0*k,ry0*k,rw*k,rh*k);b.restore();patch(dtxRead(W2,H2,rx0,ry0,rw,rh))}else patch(P)}
 function dtxTick(){
  if(cur&&cur.id==='sticker'){DTX.key='';DTX.prev=null;DTX.box=null;DTX.dirty=false;return}

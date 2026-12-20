@@ -7,6 +7,7 @@ function cleanSeq(seq){const out=[];let tot=0;for(const s of seq.slice(0,3000)){
  const o=Object.assign({},s);o.pts=pts;o.chiselCorner206=s.tool==='draw'&&s.chiselCorner206===1?1:0;o.material206=s.material206===1?1:0;o.cloudDye201=s.cloudDye201===1?1:0;o.featherDye199=s.featherDye199===1?1:0;o.streakAccent199=s.streakAccent199===1?1:0;o.strongStreak198=s.strongStreak198===1?1:0;o.dyePool197=s.dyePool197===1?1:0;o.glassGlide196=s.glassGlide196===1?1:0;o.compactStreak195=s.compactStreak195===1?1:0;o.wetOrder194=s.wetOrder194===1?1:0;o.panelStreak193=s.panelStreak193===1?1:0;o.alcoholGlass192=s.alcoholGlass192===1?1:0;o.silverDense192=s.silverDense192===1?1:0;o.nibStreak191=s.nibStreak191===1?1:0;o.silverGlass190=s.silverGlass190===1?1:0;o.chromeDrag189=s.chromeDrag189===1?1:0;o.wetCover187=s.wetCover187===1?1:0;
  if((o.wetCover187||o.wetOrder194)&&Array.isArray(s.wetSites187))o.wetSites187=s.wetSites187.slice(0,120).filter(q=>Array.isArray(q)&&q.length===2&&q.every(v=>Number.isFinite(v)&&v>=0&&v<=1));else delete o.wetSites187;
  o.damp210=s.damp210===1?1:0;o.dampWash211=o.damp210&&s.dampWash211===1?1:0;o.dampLong212=o.dampWash211&&s.dampLong212===1?1:0;
+ o.micro230=s.tool==='draw'&&s.micro230===1?1:0;
  o.silverWet213=s.tool==='draw'&&s.silverWet213===1?1:0;
  o.latch213=s.tool==='draw'&&s.latch213===1?1:0;
  o.railCross215=s.tool==='draw'&&s.railCross215===1?1:0;
