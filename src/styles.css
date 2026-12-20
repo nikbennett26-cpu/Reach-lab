@@ -143,7 +143,7 @@ td.num{text-align:right;white-space:nowrap}
 @media(orientation:landscape) and (max-height:540px){.bar.top{top:max(4px,env(safe-area-inset-top));padding:3px 5px;left:0;right:0;margin:0 auto;max-width:720px}.penbtn{min-height:38px;padding:2px 8px 2px 6px}.ib{min-width:38px;min-height:38px}.sw{width:28px;height:28px}.status{top:calc(max(4px,env(safe-area-inset-top)) + 52px);padding:5px 7px}.status .meter{width:46px}.dock{bottom:max(4px,env(safe-area-inset-bottom));gap:4px;left:0;right:0;margin:0 auto;max-width:720px;grid-template-columns:1fr;align-items:center}.surfbar{padding:3px}.tools{padding:2px}.tb{min-height:42px;min-width:44px;padding:3px 4px;font-size:11px}.tb .ico{width:18px;height:18px}.sheet{max-height:88dvh}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 #fillBox.pulse{animation:fbp 1.4s ease-out}@keyframes fbp{0%{box-shadow:0 0 0 0 rgba(255,61,31,.75);border-radius:12px}100%{box-shadow:0 0 0 14px rgba(255,61,31,0);border-radius:12px}}
-#moreBtn.newtip{position:relative}#moreBtn.newtip::after{content:'';position:absolute;top:8px;right:calc(50% - 18px);width:8px;height:8px;border-radius:50%;background:#ff3d1f}
+#moreBtn.newtip{position:relative}#moreBtn.newtip::after{content:'';position:absolute;top:8px;right:calc(50% - 18px);width:8px;height:8px;border-radius:50%;background:#f2f0ea;animation:newDot494 2.4s ease-out infinite}@keyframes newDot494{0%{box-shadow:0 0 0 0 rgba(242,240,234,.55)}70%,100%{box-shadow:0 0 0 9px rgba(242,240,234,0)}}
 #intro{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:#f9f9f9;color:#1b1b1b;padding:24px;transition:opacity .45s ease}
 #intro.out{opacity:0;pointer-events:none}#intro .in{font-family:Poppins,Barlow,sans-serif;max-width:340px;width:100%;text-align:center;animation:inUp .6s ease both}
 #intro img{width:min(calc(100vw - 12px),640px);max-width:none;height:auto;margin:0 0 22px 50%;transform:translateX(-50%);display:block}#intro .in{max-width:380px}
@@ -545,3 +545,9 @@ html[data-ipad] body.inkbar .tools #wipeT{order:5}html[data-ipad] body.inkbar .t
  #float156 button[aria-expanded=false] svg{transform:rotate(180deg)}
  body.drawing #float156{opacity:.08;pointer-events:none}
 }
+
+/* overloaded pen: the flow bar glows and radiates outward */
+.sbar:has(.meter i.hot) .meter,#sqEdge:has(.ef.hot){animation:hotRadiate494 1.5s ease-out infinite}#sqEdge .ef.hot{box-shadow:0 0 8px 2px rgba(255,90,50,.8)}
+.sbar:has(.meter i.hot) .meter i.hot{box-shadow:0 0 6px 1px var(--acc)}
+@keyframes hotRadiate494{0%{box-shadow:0 0 0 0 rgba(255,150,60,.65),0 0 4px 0 rgba(255,150,60,.5)}70%{box-shadow:0 0 0 12px rgba(255,150,60,0),0 0 14px 4px rgba(255,150,60,.18)}100%{box-shadow:0 0 0 12px rgba(255,150,60,0),0 0 4px 0 rgba(255,150,60,0)}}
+@media(prefers-reduced-motion:reduce){.sbar:has(.meter i.hot) .meter,#sqEdge:has(.ef.hot),#moreBtn.newtip::after{animation:none}}
