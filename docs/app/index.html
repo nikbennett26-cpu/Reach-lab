@@ -778,7 +778,7 @@ body:has(#studio159:not([hidden])) :is(#emptyCta,#gRing,#guide,#toast,#modeChip)
   <details class="mgrp"><summary>App &amp; help</summary><div class="row"><button class="btn" id="coachBtn">Quick start</button><button class="btn" id="infoMore">How this pen reacts</button><button class="btn" id="fsBtn">Full screen</button><button class="btn" id="getAppBtn">Get the app</button><button class="btn" id="dlApp" hidden>Download app (HTML)</button><button class="btn" id="lagBtn" aria-pressed="false">Lag check: off</button></div></details>
   <details class="mgrp"><summary>Tips</summary><div id="tipsBox"><div class="row" style="justify-content:space-between;align-items:center"><span class="lbl">Tips <span style="opacity:.6;text-transform:none">· red dot = new</span></span><button class="btn" id="tipsClear">Clear</button></div><ol id="tipsList" class="small" style="margin:0 0 12px;padding-left:20px;max-height:180px;overflow:auto;line-height:1.45"><li style="opacity:.6">Tips from your drawing show up here.</li></ol></div></details>
   <div class="small" style="width:100%;text-align:center;opacity:.5;margin-top:4px">Fonts: Barlow, Barlow Condensed, Archivo Black and Poppins, used under the SIL Open Font License 1.1.</div>
-  <div class="small" id="buildTag" style="width:100%;text-align:center;opacity:.6;margin-top:6px">Handstyle Studio · version 7.99.492 · Live drip cadence test</div>
+  <div class="small" id="buildTag" style="width:100%;text-align:center;opacity:.6;margin-top:6px">Handstyle Studio · version 7.99.493 · Weathered surface contact test</div>
   <p class="small">Built on published fluid physics (thin-film flow, contact-line pinning, capillary and gravity spreading, drying), worked in real units and checked against real drip footage. Pens are modelled on real ones. Dry times are sped up, and surface values are estimates, not lab measurements.</p>
  <div hidden style="display:none!important"><button class="btn pri" id="dryNow">Dry the wall now</button><button class="btn pri" id="ff159">Fast forward</button><button class="btn pri" id="playRecShareBtn">Record video</button><button class="btn pri" id="playBtn">Replay tag</button><button class="btn" id="v125Photo">Import photo</button><input id="v125PhotoFile" type="file" accept="image/*" hidden><button class="btn" id="tagSave">Save tag recording</button><button class="btn" id="tagLoad">Play a tag recording</button></div></section>
 
@@ -1416,7 +1416,7 @@ function drawNeonThrough(x,W2,H2){const t=neonThrough();if(!t)return;x.save();x.
 const LIPS={alley:[1662/2133],alleyL:[1254/1536]};/*rl-tube-pen*/const TSTRIP={tube:[[0,.2407,.890,.2609,'h',9],[.229,.2609,.2747,.9426,'v',9],[.362,.1875,.638,.2186,'h',6],[.362,.1875,.638,.2186,'v',6],[.660,.190,.8405,.2155,'h',4],[.660,.190,.8405,.2155,'v',4],[.1794,.0291,.2195,.2388,'v',8,.2264,.2595]]};let _tsK='',_tsV=null,tsS=1;function tubeStrips(){const b=bands&&bands[0];if(!b||!TSTRIP[b.s.id])return null;const id=b.s.id,k=id+W+'x'+H;if(k===_tsK)return _tsV;const im=phFor(id);if(!im)return null;_tsK=k;const q=photoRect(id,im,b.w,b.h),fx=v=>v==null?null:b.x+q.x+q.w*v;_tsV=q.nine||q.split?null:TSTRIP[id].map(([x0,y0,x1,y1,a,m,c0,c1])=>({x0:fx(x0),x1:fx(x1),c0:fx(c0),c1:fx(c1),y0:b.y+q.y+q.h*y0,y1:b.y+q.y+q.h*y1,a,m}));return _tsV}let _lipK='',_lipY=null;
 /* LEDGES on a wall that isn't one flat sheet (the red door's frames, transom bar, window frame, side panels and the mouldings on the
    pilaster beside it): [y, x from, x to, strength] as fractions of the photo. A run crossing one kinks sideways, only within its width */
-const LSEG={reddoor:[[88/1672,0/941,118/941,0.8],[216/1672,0/941,118/941,0.8],[268/1672,0/941,118/941,0.8],[1402/1672,0/941,118/941,1],[1455/1672,0/941,118/941,1],[1480/1672,0/941,118/941,0.8]],reddoorL:[[43/1086,375/1448,545/1448,0.8],[59/1086,375/1448,545/1448,0.8],[140/1086,375/1448,545/1448,0.8],[171/1086,375/1448,545/1448,0.8],[914/1086,375/1448,545/1448,1],[954/1086,375/1448,545/1448,1],[101/1086,0/1448,340/1448,0.8],[660/1086,0/1448,340/1448,1]]}/* the door itself is handled by GEO below */;let _lsK='',_lsV=null;
+const LSEG={night:[[247/1672,724/941,902/941,.24]]/* paint runs over the sign face, with a small break at the lower rolled rim */,reddoor:[[88/1672,0/941,118/941,0.8],[216/1672,0/941,118/941,0.8],[268/1672,0/941,118/941,0.8],[1402/1672,0/941,118/941,1],[1455/1672,0/941,118/941,1],[1480/1672,0/941,118/941,0.8]],reddoorL:[[43/1086,375/1448,545/1448,0.8],[59/1086,375/1448,545/1448,0.8],[140/1086,375/1448,545/1448,0.8],[171/1086,375/1448,545/1448,0.8],[914/1086,375/1448,545/1448,1],[954/1086,375/1448,545/1448,1],[101/1086,0/1448,340/1448,0.8],[660/1086,0/1448,340/1448,1]]}/* the door itself is handled by GEO below */;let _lsK='',_lsV=null;
 /* DOOR GAPS: the vertical gaps round the red door's leaf, [x, y from, y to] as fractions of the photo. Paint can't fill them (they're in the
    mask), a run that strays close is drawn into the gap and carries on down inside it, out of sight */
 const SEAMV={reddoor:[[262/941,430/1672,1574/1672],[688.5/941,430/1672,1574/1672]],reddoorL:[[691.5/1448,270/1086,1022/1086],[1118/1448,270/1086,1022/1086]]};let _svK='',_svV=null;
@@ -1426,7 +1426,13 @@ function seamHere(x,y){if(hardware173.length&&hard173(x,y))return false;const S=
    slide quicker and thinner. [x0, y0, x1, y1] as fractions of the photo */
 const ZGLASS={reddoor:[[157/941,152/1672,800/941,397/1672],[412/941,634/1672,540/941,797/1672]],reddoorL:[[582/1448,95/1086,1226/1448,245/1086],[850/1448,408/1086,962/1448,525/1086]]};let _zgK='',_zgV=null;
 function glassZones(){const b=bands&&bands[0];if(!b)return null;const id=b.s.id,k=id+W+'x'+H;if(k===_zgK)return _zgV;const im=phFor(id);if(!im)return null;_zgK=k;_zgV=null;const L=ZGLASS[PHI[id+'L']&&W>H?id+'L':id];if(L){const q=photoRect(id,im,b.w,b.h);_zgV=L.map(([x0,y0,x1,y1])=>[b.x+q.x+q.w*x0,b.y+q.y+q.h*y0,b.x+q.x+q.w*x1,b.y+q.y+q.h*y1])}return _zgV}
-function zoneSurf(s,x,y){if(!ZGLASS[s.id])return s;const Z=glassZones();if(!Z)return s;for(const z of Z)if(x>=z[0]&&x<=z[2]&&y>=z[1]&&y<=z[3])return s._glass||(s._glass=Object.create(s,{absorb:{value:0,writable:true},rough:{value:.01,writable:true},repel:{value:.82,writable:true},flex:{value:0,writable:true},glassZone:{value:1}}));return s}
+// The construction notice is painted enamel mounted on the timber, not a hole
+// in the drawing area. Keep the material bounds in source-photo coordinates.
+let _notice230=null;
+function notice230(x,y){
+ const b=_notice230;return !!b&&x>=b.x0&&x<=b.x1&&y>=b.y0&&y<=b.y1;
+}
+function zoneSurf(s,x,y){if(s.id==='night'&&notice230(x,y))return s._notice230||(s._notice230=Object.create(s,{absorb:{value:.015},rough:{value:.038},repel:{value:.55},notice230:{value:1}}));if(!ZGLASS[s.id])return s;const Z=glassZones();if(!Z)return s;for(const z of Z)if(x>=z[0]&&x<=z[2]&&y>=z[1]&&y<=z[3])return s._glass||(s._glass=Object.create(s,{absorb:{value:0,writable:true},rough:{value:.01,writable:true},repel:{value:.82,writable:true},flex:{value:0,writable:true},glassZone:{value:1}}));return s}
 /* GEOMETRY (surface-specific, the red door only): a hand-traced map of the door's real shape - the raised leaf, the recessed side panels,
    the proud frame, the window frame, the glass set back behind them, the pilaster - with a light/shadow map worked out from it.
    Read once when the photo loads; strokes and runs look it up per point, nothing is estimated per frame.
@@ -1489,7 +1495,6 @@ function mkFor(id){
   const c=document.createElement('canvas');c.width=471;c.height=836;
   const m=c.getContext('2d');m.scale(c.width/941,c.height/1672);
   m.fillRect(0,0,941,126);m.fillRect(0,1528,941,144);
-  m.beginPath();if(m.roundRect)m.roundRect(715,133,195,115,8);else m.rect(715,133,195,115);m.fill();
   MIM.night=c
  }
  return PHI[id+'L']&&W>H?MIM[id+'L']:MIM[id]}
@@ -1622,6 +1627,10 @@ function boardGaps174(b,im,q){
 function buildCoverMask(b,im,mk){hardware173=[];const s=b.s,q=photoRect(s.id,im,b.w,b.h);coverYd=0;coverYc=1e9;if(!coverC)coverC=document.createElement('canvas');coverC.width=Math.round(W*dpr);coverC.height=Math.round(H*dpr);const x=coverC.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);drawPhoto(x,im,b.x,b.y,b.w,b.h,s.id);if(q.nine){/* the frame is everything outside the inner map */const f=q.nine.px;x.globalCompositeOperation='destination-out';x.fillRect(b.x+f,b.y+f,b.w-2*f,b.h-2*f)}else if(q.split){const t=document.createElement('canvas');t.width=coverC.width;t.height=coverC.height;const tx=t.getContext('2d');tx.setTransform(dpr,0,0,dpr,0,0);drawSplit(tx,mk,b.x,b.y,b.w,b.h,q.split);x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='destination-in';x.drawImage(t,0,0);x.setTransform(dpr,0,0,dpr,0,0)}else{x.globalCompositeOperation='destination-in';x.drawImage(mk,b.x+q.x,b.y+q.y,q.w,q.h)}x.globalCompositeOperation='source-over';if(q.fit||q.pad){x.save();x.beginPath();x.rect(b.x,b.y,b.w,b.h);x.rect(b.x+q.x+q.w,b.y+q.y,-q.w,q.h);x.clip('evenodd');if(q.pad)padBg(x,im,b.x,b.y,b.w,b.h,q);else fitWall(x,b.x,b.y,b.w,b.h);x.restore()}
  // iPad extends the hoarding rails into both side panels. Preserve the
  // original central mask; add matching protection only on the extended sides.
+ if(s.id==='night'){
+  const X=b.x+q.x,Y=b.y+q.y;
+  _notice230={x0:X+715/941*q.w,x1:X+910/941*q.w,y0:Y+133/1672*q.h,y1:Y+248/1672*q.h};
+ }
  const nightRails=s.id==='night'&&q.ipadFullWall&&q.x>.5;
  if(nightRails){
   x.save();x.beginPath();x.rect(b.x,b.y,q.x,b.h);x.rect(b.x+q.x+q.w,b.y,q.x,b.h);x.clip();
@@ -1636,7 +1645,7 @@ function buildCoverMask(b,im,mk){hardware173=[];const s=b.s,q=photoRect(s.id,im,
   const x1=Math.min(coverC.width,Math.ceil((full?b.x+b.w:b.x+q.x+q.w*(u+w)/941)*dpr)+2),y1=Math.min(coverC.height,Math.ceil((b.y+q.y+q.h*(v+h)/1672)*dpr)+2);
   return [x0,y0,x1-x0,y1-y0]
  };
- coverTiles=[box(0,0,941,126,nightRails),box(715,133,195,115),box(0,1528,941,144,nightRails)].filter(r=>r[2]>0&&r[3]>0);
+ coverTiles=[box(0,0,941,126,nightRails),box(0,1528,941,144,nightRails)].filter(r=>r[2]>0&&r[3]>0);
  coverTiles.night145=coverTiles.map(([x,y,w,h])=>{const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(coverC,-x,-y);return {c,x,y}})
  coverTiles.night145.push(...boardGaps174(b,im,q))
  }else if(s.id==='alley'||s.id==='sticker')cacheCoverTiles(s.id==='sticker')}
@@ -1994,16 +2003,20 @@ function skip172(s){
  g.drawImage(f.chips,x*f.sx/dpr,y*f.sy/dpr,w*f.sx/dpr,h*f.sy/dpr,x,y,w,h);g.restore()
 }
 
-function v120Invalidate(){fasteners172=null;if(v120Field?.chips)freeC(v120Field.chips);light139=null;if(v120Field&&v120Field.mask)freeC(v120Field.mask);field134=null;v120Field=null;clearTimeout(v120Timer);v120Lips=[];for(const z of v120Occlusion)freeC(z.cv);v120Occlusion=[];v120Timer=setTimeout(v120BuildField,100)}
+function v120Invalidate(){fasteners172=null;if(v120Field?.chips)freeC(v120Field.chips);if(v120Field?.micro230)for(const k of ["cut","fiber","pits","gloss"])freeC(v120Field.micro230[k]);light139=null;if(v120Field&&v120Field.mask)freeC(v120Field.mask);field134=null;v120Field=null;clearTimeout(v120Timer);v120Lips=[];for(const z of v120Occlusion)freeC(z.cv);v120Occlusion=[];v120Timer=setTimeout(v120BuildField,100)}
 function v120BuildField(){v120Timer=0;if(typeof down!=='undefined'&&down){v120Timer=setTimeout(v120BuildField,160);return}
  const s=bands[0]&&bands[0].s;if(!s||!bg.c.width||s.id==='sticker'||s.id==='tmap')return;
  const w=Math.max(8,Math.round(W*Math.min(1,720/Math.max(W,H)))),h=Math.max(8,Math.round(H*Math.min(1,720/Math.max(W,H))));
  let c;try{c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(bg.c,0,0,w,h);const a=g.getImageData(0,0,w,h).data,auto134=build134(s,a,w,h);field134=auto134;light139=scene139(s,a,w,h);lForce=true;if(!v120Material(s)[0])return;
+ const notice=s.id==='night'?_notice230:null,nx=notice?notice.x0*w/W:0,nr=notice?notice.x1*w/W:0,ny=notice?notice.y0*h/H:0,nb=notice?notice.y1*h/H:0;
  const l=new Float32Array(w*h),m=new Float32Array(w*h),bite=wall138(s)?new Uint8Array(w*h):null;for(let i=0;i<l.length;i++)l[i]=a[i*4]*.299+a[i*4+1]*.587+a[i*4+2]*.114;
- for(let y=2;y<h-2;y++)for(let x=2;x<w-2;x++){const i=y*w+x,near=(l[i-1]+l[i+1]+l[i-w]+l[i+w])*.25,wide=(l[i-2]+l[i+2]+l[i-w*2]+l[i+w*2])*.25;
+ for(let y=2;y<h-2;y++)for(let x=2;x<w-2;x++){
+ // Printed words are not embossing or pits that should punch through new ink.
+ if(notice&&y>=ny&&y<=nb&&x>=nx&&x<=nr)continue;
+ const i=y*w+x,near=(l[i-1]+l[i+1]+l[i-w]+l[i+w])*.25,wide=(l[i-2]+l[i+2]+l[i-w*2]+l[i+w*2])*.25;
  m[i]=clamp((l[i]-wide)*.035+(l[i]-near)*.018,-1,1);
  if(bite){const j=i*4;bite[i]=Math.round(255*tooth138(a[j],a[j+1],a[j+2],m[i],Math.abs(l[i]-near)))}}
- v120Field={id:s.id,w,h,m,bite,sx:w/W,sy:h/H};chipMask172(s,v120Field);}catch(_){}finally{if(c)freeC(c)}}
+ v120Field={id:s.id,w,h,m,bite,sx:w/W,sy:h/H};chipMask172(s,v120Field);microBuild230(s,v120Field,a,l);}catch(_){}finally{if(c)freeC(c)}}
 function v120Relief(s,x,y){const p=v120Field;if(!p||p.id!==s.id||s.glassZone)return 0;const u=Math.round(x*p.sx),v=Math.round(y*p.sy);return u>1&&v>1&&u<p.w-2&&v<p.h-2?p.m[v*p.w+u]*v120Material(s)[0]:0}
 /* V123: conservative material response, one film solver. Image contrast is not actual geometry. */
 /* V124: full-squeeze film keeps its pressure history, releasing separate reservoirs along the actual painted underside. */
@@ -2104,7 +2117,7 @@ function buildDoorDepth(b,im){const q=photoRect(b.s.id,im,b.w,b.h),land=im.width
  }else gr.addColorStop(.5,'rgba(0,0,0,.52)');
  gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,cv.width,cv.height);doorDepth.push({cv,l,top,x0,y0,x1,y1,r,vert,inner});}}
 function doorContact(x,y,s){if(s.id!=='reddoor'||!doorDepth.length)return 1;let k=0;for(const p of doorDepth){if(p.inner)continue;const d=p.vert?Math.abs(x-p.x0):Math.abs(y-p.y0);if(d>=p.r)continue;if(p.vert?(y<p.y0||y>p.y1):(x<p.x0||x>p.x1))continue;k=Math.max(k,1-d/p.r)}return 1-.22*k;}
-function renderBg(){hardware173=[];v120Invalidate();doorDepth=[];grainV=(grainV||0)+1;const x=bg.x;x.clearRect(0,0,W,H);seamOn=false;coverOn=false;coverYc=1e9;coverArr=null;coverTiles=null;for(const b of bands){ensure(b.s);const p=x.createPattern(b.s.tile,'repeat');p.setTransform(new DOMMatrix([1/dpr,0,0,1/dpr,0,0]));x.fillStyle=p;x.fillRect(b.x,b.y,b.w,b.h);const im=phFor(b.s.id);if(im){x.save();drawPhoto(x,im,b.x,b.y,b.w,b.h,b.s.id);v120BuildFeatures(b,im);if(b.s.id==='reddoor')buildDoorDepth(b,im);if(b.s.seamU)buildSeam(b,im);buildNeon(b);if(b.s.id==='sticker')v122BuildStickerCover(b,im,mkFor(b.s.id));else if(mkFor(b.s.id))buildCoverMask(b,im,mkFor(b.s.id));else if(b.s.coverV)buildCover(b,im);if(b.s.scan){/* flat scans carry their own grain: no repeating tile on top (its repeat showed as a grid) */}else if(b.s.id!=='stairs'){x.globalCompositeOperation='overlay';x.globalAlpha=.22;x.fillStyle=p;x.fillRect(b.x,b.y,b.w,b.h)}else{const g=stairsRailGeom(),lx=g.ox+g.w*.56,ly=g.oy+g.h_im*.20,lr=Math.max(W,H)*.48,lg=x.createRadialGradient(lx,ly,lr*.04,lx,ly,lr);lg.addColorStop(0,'rgba(255,255,248,.05)');lg.addColorStop(.35,'rgba(255,255,245,.015)');lg.addColorStop(1,'rgba(0,0,0,.20)');x.fillStyle=lg;x.fillRect(b.x,b.y,b.w,b.h);stairsLamp(x,g)}x.restore()}else if(b.s.scene)b.s.scene(x,b.x,b.y,b.w,b.h)}if(bands[0]&&bands[0].s.wet)drawWetField(x);else drawDamp210(x);/* broad light from the upper left, baked into the wall */if(lightOn&&!(bands[0]&&bands[0].s.id==='stairs'&&PHI.stairs)){if(!LIT||LIT.width!==Math.ceil(W/2))buildLit();x.drawImage(LIT,0,0,W,H)}if(ledgeLive()){if(LDG().sl){/* the handrail stands in front of the wall: it lives on its own layer above everything painted, so ink, buffs and runs all go behind it */if(!railC)railC=document.createElement('canvas');railC.width=Math.round(W*dpr);railC.height=Math.round(H*dpr);const rx=railC.getContext('2d');rx.setTransform(dpr,0,0,dpr,0,0);drawLedge(rx);railR=railRects(railC)}else drawLedge(x)}}
+function renderBg(){_notice230=null;hardware173=[];v120Invalidate();doorDepth=[];grainV=(grainV||0)+1;const x=bg.x;x.clearRect(0,0,W,H);seamOn=false;coverOn=false;coverYc=1e9;coverArr=null;coverTiles=null;for(const b of bands){ensure(b.s);const p=x.createPattern(b.s.tile,'repeat');p.setTransform(new DOMMatrix([1/dpr,0,0,1/dpr,0,0]));x.fillStyle=p;x.fillRect(b.x,b.y,b.w,b.h);const im=phFor(b.s.id);if(im){x.save();drawPhoto(x,im,b.x,b.y,b.w,b.h,b.s.id);v120BuildFeatures(b,im);if(b.s.id==='reddoor')buildDoorDepth(b,im);if(b.s.seamU)buildSeam(b,im);buildNeon(b);if(b.s.id==='sticker')v122BuildStickerCover(b,im,mkFor(b.s.id));else if(mkFor(b.s.id))buildCoverMask(b,im,mkFor(b.s.id));else if(b.s.coverV)buildCover(b,im);if(b.s.scan){/* flat scans carry their own grain: no repeating tile on top (its repeat showed as a grid) */}else if(b.s.id!=='stairs'){x.globalCompositeOperation='overlay';x.globalAlpha=.22;x.fillStyle=p;x.fillRect(b.x,b.y,b.w,b.h)}else{const g=stairsRailGeom(),lx=g.ox+g.w*.56,ly=g.oy+g.h_im*.20,lr=Math.max(W,H)*.48,lg=x.createRadialGradient(lx,ly,lr*.04,lx,ly,lr);lg.addColorStop(0,'rgba(255,255,248,.05)');lg.addColorStop(.35,'rgba(255,255,245,.015)');lg.addColorStop(1,'rgba(0,0,0,.20)');x.fillStyle=lg;x.fillRect(b.x,b.y,b.w,b.h);stairsLamp(x,g)}x.restore()}else if(b.s.scene)b.s.scene(x,b.x,b.y,b.w,b.h)}if(bands[0]&&bands[0].s.wet)drawWetField(x);else drawDamp210(x);/* broad light from the upper left, baked into the wall */if(lightOn&&!(bands[0]&&bands[0].s.id==='stairs'&&PHI.stairs)){if(!LIT||LIT.width!==Math.ceil(W/2))buildLit();x.drawImage(LIT,0,0,W,H)}if(ledgeLive()){if(LDG().sl){/* the handrail stands in front of the wall: it lives on its own layer above everything painted, so ink, buffs and runs all go behind it */if(!railC)railC=document.createElement('canvas');railC.width=Math.round(W*dpr);railC.height=Math.round(H*dpr);const rx=railC.getContext('2d');rx.setTransform(dpr,0,0,dpr,0,0);drawLedge(rx);railR=railRects(railC)}else drawLedge(x)}}
 let railC=null,railR=null;
 /* the strips of the rail layer that actually hold rail (it's a narrow band on a full-screen canvas): drawn instead of the whole layer */
 function railRects(c){try{const w=c.width,h=c.height,BS=24,d=c.getContext('2d',{willReadFrequently:true}).getImageData(0,0,w,h).data,out=[];
@@ -2680,6 +2693,177 @@ function shutterSlat175(d,slats,dt){
   d.spd=(d.spd||0)*.46;d.slatHold175={left:Math.min(.09,.037+held*.8),radius:Math.min(r,Math.max(.24,first*.56,r*.78))};break
  }
 }
+// Micro contact is independent of the photograph's printed colour. Height,
+// pores, seams and oil are material inputs; all consumers use the same field.
+const microClamp230=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+function microResponse230(h,dx,dy,curv,ao,por,oil,gap,steel,load,set=0){
+ const C=microClamp230,slope=C(Math.hypot(dx,dy)),ridge=C(h*.52-curv*.34+slope*.48);
+ const pocket=C(-h*.42+curv*.46+ao*.64),seal=1-por,film=C(load,0,1.4);
+ const lip=C(gap),bridge=lip*(1.03-.12*film);
+ const transfer=C(1-.45*ridge-.66*oil-bridge+.12*pocket,.08,1.13);
+ const uptake=C(por*(.59+.30*pocket)*(1-oil));
+ const mobility=C(1+.28*oil+.14*steel-.60*uptake-.49*lip,.20,1.40);
+ const rough=C(.18+.67*por+.22*ridge+.13*lip-.10*steel+set*.09*por);
+ const nx=dx*(1-.32*film*seal),ny=dy*(1-.32*film*seal);
+ const direct=C(-nx*.48-ny*.63,-.55,.55);
+ const spec=C((1-rough)*(1-rough)*seal*(.34+.27*steel)*(.58+.42*set)*(.45+.55*C(.52+direct)));
+ const shade=direct*(12+14*seal)-pocket*(10+13*film)+spec*20;
+ return {transfer,uptake,mobility,pocket,ridge,rough,spec,shade,lip};
+}
+function microWick230(por,grain,mu=1){
+ const w=microClamp230(por)*microClamp230(1/Math.sqrt(Math.max(.22,mu)),.40,1.3);
+ return {along:w*(1.65+4.25*grain),across:w*(1.4-1.06*grain)};
+}
+function microHex230(x,y,r,phase=0){
+ const a=Math.atan2(y,x)-phase,side=Math.PI/3;
+ const theta=a-side*Math.round(a/side);
+ return Math.hypot(x,y)*Math.cos(theta)/Math.max(.01,r*.866);
+}
+// Explicit shape of seating crease, top bevel, and oil outside the washer.
+// Nothing optical (e.g. bolt colour) creates an obstacle in the solver.
+function microBolt230(x,y,r,phase,hex=true){
+ const n=hex?microHex230(x,y,r,phase):Math.hypot(x,y)/r,rr=Math.hypot(x,y)/r;
+ const bevel=microClamp230(1-Math.abs(n-.88)/.20),edge=microClamp230(1-Math.abs(n-1.035)/.15);
+ const seat=microClamp230(1-Math.abs(rr-1.19)/.25)*(1-microClamp230((1-n)*12));
+ const oil=microClamp230(1-Math.abs(rr-1.53)/.46)*(.42+.15*Math.sin(x*12+y*7));
+ return {h:.74*microClamp230((1.02-n)*4)+bevel*.25-seat*.49,gap:edge*.88,ao:seat*.83,oil,steel:n<1.15?.94:rr<1.4?.43:0};
+}
+const microWall230=id=>id==='night'||id==='reddoor'||id==='unit'||id==='gbox';
+function microPhotoClass230(id,u,v,r,g,b,rel,edge,wood=0){
+ const C=microClamp230;
+ // Restrict orange corrosion to metal photos and to rough edges, not broad
+ // tungsten light. Wood must also land in photographed chipped regions.
+ const redCoat=id==='reddoor'?C(((g-b+5)*2.6-(r-g))/28):1;
+ const rust=id==='night'?0:redCoat*C((r-g-7)/31)*C((g-b-2)/19)*C((edge-2)/13);
+ const raw=wood*C((r-b-13)/44)*C((r-g+3)/31);
+ const weatheredBlue=id==='unit'&&b>r&&g>r?C((edge-7)/24)*C((-rel-.13)*1.25)*.17:0;
+ const por=C(.07+rust*.76+raw*.77+weatheredBlue);
+ const flake=C((edge-16)/29)*C((Math.abs(rel)-.29)/.48)*(raw>.18||rust>.11?.92:.33);
+ return {por,grain:raw>.16?C(raw*1.6):0,flake,rust,raw};
+}
+function microWood230(u,v){
+ const ellipse=(x,y,rx,ry)=>microClamp230((1.16-Math.hypot((u-x)/rx,(v-y)/ry))*2.8);
+ return Math.max(ellipse(.036,.279,.050,.035),ellipse(.095,.503,.030,.047),ellipse(.898,.349,.018,.021),ellipse(.905,.711,.013,.026));
+}
+function microReplay230(){return (playOn||playTail)&&pen._micro230!==1}
+function microSample230(s,x,y){
+ const f=v120Field,m=f?.micro230;
+ if(!m||!s||s.id!==f.id||s.wet||s.glassZone||microReplay230())return -1;
+ const u=Math.round(x*f.sx),v=Math.round(y*f.sy);
+ return u>1&&v>1&&u<f.w-2&&v<f.h-2?v*f.w+u:-1
+}
+function microBuild230(s,f,rgba,lum){
+ if(!microWall230(s.id)||s.wet)return;
+ const {w,h}=f,N=w*h, height=new Float32Array(N),por=new Uint8Array(N),gap=new Uint8Array(N),steel=new Uint8Array(N),ao=new Uint8Array(N),oil=new Uint8Array(N),grain=new Uint8Array(N);
+ const map={height,por,gap,steel,ao,oil,grain,dep:new Uint8Array(N),mob:new Uint8Array(N),pool:new Uint8Array(N),dry:new Int8Array(N),matte:new Uint8Array(N),spec:new Uint8Array(N)};
+ const im=phFor(s.id),b=bands[0];if(!im||!b)return;
+ const rect=photoRect(s.id,im,b.w,b.h),ix=b.x+rect.x,iy=b.y+rect.y;
+ const panes=s.id==='reddoor'?(glassZones()||[]):[],paper=doorPrintMap230(s),C=microClamp230;
+ const protectedAt=(x,y)=>doorPrint230(paper,x,y)>.52||panes.some(z=>x>=z[0]&&x<=z[2]&&y>=z[1]&&y<=z[3])||
+    (s.id==='night'&&(y<iy+.082*rect.h||y>iy+.908*rect.h||x>ix+.764*rect.w&&y<iy+.150*rect.h));
+ // Photos of hoarding screws already have authored positions for both layouts.
+ if(s.id==='night')screw172(-1e6,-1e6,0);
+ const heads=[...((s.id==='night'?fasteners172?.heads:[])||[])];
+ // Authored washer centres on the blue steel panel. The photo may crop,
+ // so map in source image coordinates, not viewport percentages.
+ const oldSteel=s.id==='unit'?(im.width>im.height?
+  [[.217,.214],[.278,.222],[.311,.224],[.477,.229],[.686,.222],[.720,.231],[.885,.233],[.974,.230],[.438,.306],[.902,.356],[.903,.396],[.348,.475],[.448,.477],[.754,.469],[.855,.474],[.483,.549],[.741,.553],[.355,.882],[.440,.881],[.762,.884],[.849,.880]]:
+  [[.307,.172],[.664,.178],[.691,.179],[.308,.288],[.307,.340],[.660,.289],[.692,.289],[.660,.395],[.690,.396],[.305,.496],[.332,.496],[.658,.501],[.691,.501],[.308,.711],[.664,.716],[.692,.716]]):[];
+ for(const [u,v] of oldSteel)heads.push({x:ix+u*rect.w,y:iy+v*rect.h,r:C(rect.h*.0035,1.6,4),hex:true});
+ for(let y=2;y<h-2;y++)for(let x=2;x<w-2;x++){
+  const px=x/f.sx,py=y/f.sy,i=y*w+x,k=i*4,u=(px-ix)/rect.w,v=(py-iy)/rect.h;
+  if(protectedAt(px,py)||u<0||u>1||v<0||v>1){map.dep[i]=128;map.mob[i]=128;continue}
+  const e=Math.max(Math.abs(lum[i+1]-lum[i-1]),Math.abs(lum[i+w]-lum[i-w]));
+  const cc=microPhotoClass230(s.id,u,v,rgba[k],rgba[k+1],rgba[k+2],f.m[i],e,s.id==='night'?microWood230(u,v):0);
+  height[i]=f.m[i]*(.20+.48*cc.por+.26*cc.flake);
+  por[i]=Math.round(cc.por*255);grain[i]=Math.round(cc.grain*255);
+  // A flake shadow gets a slot only when it sits below a lifted shoulder.
+  const lip=C((-f.m[i]-.10)*1.9)*C((Math.max(f.m[i-w],f.m[i-1],f.m[i+1])-.13)*2.35);
+  gap[i]=Math.round(255*lip*cc.flake*.90);
+  ao[i]=Math.round(255*C(-f.m[i])*(.16+.66*cc.por));
+  steel[i]=Math.round(255*C((1-cc.por)*.20));
+ }
+ for(const head of heads){
+  const r=head.r,far=r*2.2,cx=head.x*f.sx,cy=head.y*f.sy;
+  for(let y=Math.max(2,Math.floor(cy-far*f.sy));y<=Math.min(h-3,Math.ceil(cy+far*f.sy));y++)for(let x=Math.max(2,Math.floor(cx-far*f.sx));x<=Math.min(w-3,Math.ceil(cx+far*f.sx));x++){
+   const px=x/f.sx,py=y/f.sy;
+   if(map.dep[y*w+x]===128||Math.hypot(px-head.x,py-head.y)>far)continue;
+   const i=y*w+x,z=microBolt230(px-head.x,py-head.y,r,0,!!head.hex);
+   height[i]+=z.h;gap[i]=Math.max(gap[i],Math.round(255*z.gap));ao[i]=Math.max(ao[i],Math.round(255*z.ao));oil[i]=Math.round(255*z.oil);steel[i]=Math.max(steel[i],Math.round(255*z.steel));
+  }
+ }
+ const cut=new Uint8Array(N),fiber=new Uint8Array(N),pits=new Uint8Array(N);
+ for(let y=2;y<h-2;y++)for(let x=2;x<w-2;x++){
+  const i=y*w+x;if(map.dep[i])continue;
+  const z=height[i],dx=(height[i+1]-height[i-1])*.72,dy=(height[i+w]-height[i-w])*.72,k=(height[i-1]+height[i+1]+height[i-w]+height[i+w]-4*z)*.63;
+  const p=por[i]/255,g=grain[i]/255,response=microResponse230(z,dx,dy,k,ao[i]/255,p,oil[i]/255,gap[i]/255,steel[i]/255,.7,1);
+  map.dep[i]=Math.round(128*C(response.transfer*(1-.46*response.uptake)*(1+.15*response.pocket),.1,1.35));
+  map.mob[i]=Math.round(128*response.mobility);map.pool[i]=Math.round(255*response.pocket);map.matte[i]=Math.round(255*response.uptake);
+  map.dry[i]=Math.round(C(response.shade,-55,55));map.spec[i]=Math.round(response.spec*255);
+  cut[i]=Math.round(255*C((1-response.transfer)*(.38+.46*response.lip+.29*steel[i]/255),0,.86));
+  // Only open fibers accept the elongated halo; corrosion has shorter,
+  // irregular pockets, and sealed areas never enter either bleed mask.
+  fiber[i]=Math.round(255*C((p-.18)*.95)*g*(.40+.60*C(-z*1.9+.38)));
+  pits[i]=Math.round(255*C((p-.17)*.86)*(1-g)*(.24+.76*response.pocket));
+ }
+ const mask=(arr,invert=false)=>{const cv=document.createElement('canvas');cv.width=w;cv.height=h;const ctx=cv.getContext('2d'),a=ctx.createImageData(w,h);for(let i=0;i<N;i++)a.data[4*i+3]=invert?255-arr[i]:arr[i];ctx.putImageData(a,0,0);return cv};
+ map.cut=mask(cut);map.fiber=mask(fiber);map.pits=mask(pits);map.gloss=mask(map.matte,true);
+ f.micro230=map
+}
+function microFollow230(d,s,x0,y0){
+ const i=microSample230(s,d.x,d.y);if(i<0||!d.em||d.over||d.fit180||d.rail182||d.soft||d.wash||d.et||d.led)return;
+ const f=v120Field,m=f.micro230,dx=d.x-x0,dy=d.y-y0,ds=Math.hypot(dx,dy);if(ds<.015)return;
+ const h=m.height,gx=(h[i+1]-h[i-1])*.5,gy=(h[i+f.w]-h[i-f.w])*.5,nx=-dy/ds,ny=dx/ds;
+ // Descend across the flow toward a seating crease. A bounded sideways
+ // correction prevents a bolt from throwing a run at an exaggerated angle.
+ const side=microClamp230(-(gx*nx+gy*ny)*ds*(.33+.70*m.steel[i]/255),-.58,.58);
+ d.x+=nx*side;d.y+=ny*side;
+ const p=m.matte[i]/255;
+ if(p>.10)d.vol=Math.max(0,d.vol-Math.min(d.vol*.022,p*ds*.011));
+}
+function microStroke230(s,ink){
+ const f=v120Field,m=f?.micro230;if(!m||f.id!==s.id||s.wet||demo||microReplay230()||ink.etch||ink.solid||ink.chrome||ink.future)return;
+ const P=dpr,b=sBox(),X=b[0],Y=b[1],w=Math.min(stk.c.width-X,b[2]),h=Math.min(stk.c.height-Y,b[3]);
+ if(w<2||h<2)return;
+ const g=stk.x,cut=pen.squeeze?.82:.94,dye=!!DYEINK[pen.ink];
+ g.save();g.setTransform(1,0,0,1,0,0);sClip(g);
+ g.globalCompositeOperation='destination-out';g.globalAlpha=cut;
+ g.drawImage(m.cut,X*f.sx/P,Y*f.sy/P,w*f.sx/P,h*f.sy/P,X,Y,w,h);
+ g.restore();
+ if(!dye)return; // binder-rich paint films do not wick like solvent inks
+ const sc=Math.min(1,Math.sqrt(120000/(w*h))),u=Math.max(2,Math.ceil(w*sc)),v=Math.max(2,Math.ceil(h*sc));
+ const c=document.createElement('canvas');c.width=u;c.height=v;const z=c.getContext('2d'),wick=microWick230(.85,1,fluidOf(pen.ink).mu);
+ g.save();g.setTransform(1,0,0,1,0,0);sClip(g);g.globalCompositeOperation='destination-over';
+ for(const [mask,dx,dy,a] of [[m.fiber,.24,wick.along,.70],[m.pits,.9,1.6,.55]]){
+  z.clearRect(0,0,u,v);z.globalCompositeOperation='source-over';
+  for(const f0 of [-1,-.45,.48,1]){z.globalAlpha=Math.abs(f0)>.8?.33:.52;z.drawImage(stk.c,X,Y,w,h,dx*f0*P*sc,dy*f0*P*sc,u,v)}
+  z.globalAlpha=1;z.globalCompositeOperation='destination-in';z.drawImage(mask,X*f.sx/P,Y*f.sy/P,w*f.sx/P,h*f.sy/P,0,0,u,v);
+  g.globalAlpha=a;g.drawImage(c,X,Y,w,h)
+ }
+ g.restore();freeC(c)
+}
+function microGloss230(g,s){
+ const f=v120Field,m=f?.micro230;if(!m||f.id!==s.id||s.wet||microReplay230())return;
+ const P=dpr,[x,y,w,h]=sBox(),W0=Math.min(g.canvas.width-x,w),H0=Math.min(g.canvas.height-y,h);if(W0<1||H0<1)return;
+ g.save();g.globalCompositeOperation='destination-in';
+ g.drawImage(m.gloss,x*f.sx/P,y*f.sy/P,W0*f.sx/P,H0*f.sy/P,x,y,W0,H0);g.restore()
+}
+function microNib230(s,ink,x,y){
+ if(ink.solid||ink.etch||ink.future||ink.chrome)return 1;
+ const i=microSample230(s,x,y);if(i<0)return 1;
+ const m=v120Field.micro230,coverage=(m.dep[i]||128)/128;
+ return Math.max(.79,Math.min(1.015,.86+.14*coverage-.095*m.gap[i]/255))
+}
+
+// Light layers take the dry/wet film normal from the existing paint shader.
+// Fold the bare relief into that height mask without any new pixel read-back;
+ // rough pores scatter the specular lobe and glossy shoulders keep it.
+function microLight230(g,w,h,wet){
+ const f=v120Field,m=f?.micro230;
+ if(!m||f.id!==cur.id||cur.wet||microReplay230())return;
+ g.save();g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='destination-in';g.globalAlpha=wet?.89:1;
+ g.drawImage(m.gloss,0,0,w,h);g.restore()
+}
 /* ---------- WET-INK FLOW (thin-film model) ----------
    Ink lands as a film of some height in each 8px cell. A thin film is pinned by surface tension; anything above that
    is mobile and runs downhill, so ink collects at the bottom edges of letters, at slow spots, stroke ends and where you
@@ -2736,10 +2920,10 @@ const DRYFULL=1.55,FULLK=1.65;function flowDeposit(x,y,spd,f,s,dwell,probe,kS){i
  const fullFeed=pen.squeeze&&!s.wet&&localFilmEligible(s,pen.ink)?v123Flood(lvl):0;const silverFeed=(pen.squeeze&&!s.wet&&isDyeInk(ink)?1+0.85*Math.pow(clamp((lvl-1)/.5),1.35):1);/* V109: extra dye film at deliberate over-squeeze; no change to normal flow or rendered coverage. */
  if(probe)return amt*silverFeed*(1+2.15*fullFeed);/* dripMeter asks what a stroke would lay down, without laying it */
  /* momentum: part of the ink is thrown ahead along the stroke */if(stroke){stroke.lv=Math.max(stroke.lv||0,lvl);stroke.pmax=Math.max(stroke.pmax||0,pressNow)}const S=stroke,v=S&&S.v?Math.min(2.5,S.v):0,ax=v>.05?S.vx/v:0,ay=v>.05?S.vy/v:0,ahead=Math.min(r*1.1,v*r*.7);
- const dry125=v125DryK(s),_pcg=probe?null:panelContactGeom();
+ const mat230=v120Field?.id===s.id&&!s.wet?v120Field.micro230:null,dry125=v125DryK(s),_pcg=probe?null:panelContactGeom();
  const tint128=thinCol(pen.ink,col,.3),local128=localFilmEligible(s,pen.ink),opaque128=silverFinishActive()||!!INK[pen.ink].chrome;
  const put=(px,py,a,rr,own)=>{for(let gy=Math.max(0,Math.floor((py-rr)/C));gy<=Math.min(GH_-1,Math.floor((py+rr)/C));gy++)for(let gx=Math.max(0,Math.floor((px-rr)/C));gx<=Math.min(GW-1,Math.floor((px+rr)/C));gx++){const dx128=gx*C+C/2-px,dy128=gy*C+C/2-py,dd128=dx128*dx128+dy128*dy128;
- if(dd128>(rr+C*.5)*(rr+C*.5))continue;const d=Math.sqrt(dd128);const i=gy*GW+gx,_has=!!(inkG[i]||fh[i]>.05);/* POOLING: every extra layer laid over wet or dry ink adds more film than the one before, so a place crossed three or four times holds a thick pool that hangs and runs */if(!_has)lyG[i]=0;const _sd=S?(S.sid||0):0,_own=!!_sd&&lyS[i]===_sd;if(!_sd||lyS[i]!==_sd){lyS[i]=_sd;lyG[i]=_has?Math.min(6,(lyG[i]||1)+1):1}/* WET OVER WET: laid across ink that has not set yet (an earlier stroke, not this one), the film is thicker where they cross and runs sooner. Thin, runny inks (low tau) gain most; a thick binder-rich paint holds and gains little *//* DAB RULE: ink laid on the same spot a third time (or more) always builds enough film to let go, even a thick ink that never runs: one run per stroke, longer for runnier ink */if(!local128&&S&&_has&&!_own&&lyG[i]>=3&&!S.dabD&&!(S.s&&S.s.absorb>.6)){S.dabD=1;try{const _rn=inkProfile().runny,_rh=rheoFor(pen.ink,pen.props,penRecipe());_rh.thx=.12+.3*_rn;drip(px,py,.9+.25*(lyG[i]-3)+.7*_rn,{force:1,lenK:.5+.6*_rn,rh:_rh})}catch(_){}}const _pw=(_has&&!_own&&fw[i]>.2)?fw[i]:0,_ov=(_has?1+(.45+.2*prK)*Math.min(4,Math.max(1,lyG[i]-1)):1)*(1+_pw*.9*(thick?.45:1)*clamp(1.15-(tau-3)/14,.35,1.15));/* DAMP PATCH: ink laid where the buff left solvent/water is thinned by it, so it holds more liquid, runs sooner and stays wet longer */const _wa=(!probe&&water)?Math.min(1,water[i]||0):0;const _pcx=gx*C+C/2,_pcy=gy*C+C/2,_pdist=_pcg&&_pcy<_pcg.end?Math.min(Math.abs(_pcx-_pcg.x),Math.abs(_pcy-(_pcg.ys[0]??Infinity)),Math.abs(_pcy-(_pcg.ys[1]??Infinity))):Infinity,_pcf=1-(pen.squeeze&&!pen.metal?.40:.72)*clamp(1-_pdist/Math.max(1,C*.65));const _localOv=local128?(1+(_pw>0?.95*_pw*Math.min(2,Math.max(1,lyG[i]-1)):0)):_ov;const added=a*(1-d/(rr+C))*_localOv*(1+_wa*1.3)*_pcf,oldH=fh[i],oldW=fw[i],oldT=ft[i],oldCol=fcol[i];fh[i]+=added;fw[i]=1;ft[i]=tau*(1+_wa)*dry125;fid[i]=id;fcol[i]=tint128;if(window.HSPhysicsV3&&_pw>.2&&oldH>.05){const wetMass=oldH*oldW,k=added/Math.max(.001,wetMass+added);fw[i]=clamp((wetMass+added)/Math.max(.001,oldH+added));ft[i]=oldT*(1-k)+ft[i]*k;if(oldCol&&oldCol!==fcol[i])fcol[i]=mixHex(oldCol,fcol[i],v128Mix(k,oldW,s,!!DYEINK[pen.ink],opaque128));}/* V4: bounded directional wet-film shear, once per crossing cell. */if(window.HSPhysicsV4&&_pw>.2&&oldH>.05&&v>.08&&added>0){const ox=Math.abs(ax)>=Math.abs(ay)?Math.sign(ax):0,oy=ox?0:Math.sign(ay),xx=gx+ox,yy=gy+oy;if((ox||oy)&&xx>=0&&xx<GW&&yy>=0&&yy<GH_){const j=yy*GW+xx;if(fh[j]>.05&&fw[j]>.15){const mobile=clamp((_pw-.2)/.8),move=Math.min(oldH*.22*mobile*mobile*clamp(v/1.2)*(thick?.55:1)*(1-s.absorb*.8),added*.8,fh[i]*.25);if(move>.001){const h=fh[j],total=h+move,k=move/total,wet=fw[i];fh[i]-=move;fh[j]=total;fw[j]=clamp(fw[j]*(1-k)+wet*k);ft[j]=(ft[j]||tau)*(1-k)+ft[i]*k;if(fcol[i])fcol[j]=fcol[j]&&fcol[j]!==fcol[i]?mixHex(fcol[j],fcol[i],k):fcol[i];fRad[j]=Math.max(fRad[j]||0,_hw);}}}}fRad[i]=_hw;fk[i]=thick;fsq[i]=((oldH*oldW)*(fsq[i]||0)+added*((!probe&&pen.squeeze)?(pen.sat??0):0))/Math.max(.00001,oldH*oldW+added);/* the squeeze where this bit of line was drawn, for how close its drips hang */if(own||!frt[i]||fh[i]<=a){const e=tipEdge(x,y,gx*C+C/2,gy*C+C/2,(Math.random()-.5)*C*.6);fax[i]=e[0];fay[i]=e[1];frt[i]=1}}};
+ if(dd128>(rr+C*.5)*(rr+C*.5))continue;const d=Math.sqrt(dd128);const i=gy*GW+gx,_has=!!(inkG[i]||fh[i]>.05);/* POOLING: every extra layer laid over wet or dry ink adds more film than the one before, so a place crossed three or four times holds a thick pool that hangs and runs */if(!_has)lyG[i]=0;const _sd=S?(S.sid||0):0,_own=!!_sd&&lyS[i]===_sd;if(!_sd||lyS[i]!==_sd){lyS[i]=_sd;lyG[i]=_has?Math.min(6,(lyG[i]||1)+1):1}/* WET OVER WET: laid across ink that has not set yet (an earlier stroke, not this one), the film is thicker where they cross and runs sooner. Thin, runny inks (low tau) gain most; a thick binder-rich paint holds and gains little *//* DAB RULE: ink laid on the same spot a third time (or more) always builds enough film to let go, even a thick ink that never runs: one run per stroke, longer for runnier ink */if(!local128&&S&&_has&&!_own&&lyG[i]>=3&&!S.dabD&&!(S.s&&S.s.absorb>.6)){S.dabD=1;try{const _rn=inkProfile().runny,_rh=rheoFor(pen.ink,pen.props,penRecipe());_rh.thx=.12+.3*_rn;drip(px,py,.9+.25*(lyG[i]-3)+.7*_rn,{force:1,lenK:.5+.6*_rn,rh:_rh})}catch(_){}}const _pw=(_has&&!_own&&fw[i]>.2)?fw[i]:0,_ov=(_has?1+(.45+.2*prK)*Math.min(4,Math.max(1,lyG[i]-1)):1)*(1+_pw*.9*(thick?.45:1)*clamp(1.15-(tau-3)/14,.35,1.15));/* DAMP PATCH: ink laid where the buff left solvent/water is thinned by it, so it holds more liquid, runs sooner and stays wet longer */const _wa=(!probe&&water)?Math.min(1,water[i]||0):0;const _pcx=gx*C+C/2,_pcy=gy*C+C/2,_pdist=_pcg&&_pcy<_pcg.end?Math.min(Math.abs(_pcx-_pcg.x),Math.abs(_pcy-(_pcg.ys[0]??Infinity)),Math.abs(_pcy-(_pcg.ys[1]??Infinity))):Infinity,_pcf=1-(pen.squeeze&&!pen.metal?.40:.72)*clamp(1-_pdist/Math.max(1,C*.65));const _localOv=local128?(1+(_pw>0?.95*_pw*Math.min(2,Math.max(1,lyG[i]-1)):0)):_ov;const mi=mat230?microSample230(s,_pcx,_pcy):-1;const dep230=mi<0?1:(mat230.dep[mi]||128)/128,dt230=mi<0?1:1-.49*mat230.matte[mi]/255;const added=dep230*a*(1-d/(rr+C))*_localOv*(1+_wa*1.3)*_pcf,oldH=fh[i],oldW=fw[i],oldT=ft[i],oldCol=fcol[i];fh[i]+=added;fw[i]=1;ft[i]=tau*(1+_wa)*dry125*dt230;fid[i]=id;fcol[i]=tint128;if(window.HSPhysicsV3&&_pw>.2&&oldH>.05){const wetMass=oldH*oldW,k=added/Math.max(.001,wetMass+added);fw[i]=clamp((wetMass+added)/Math.max(.001,oldH+added));ft[i]=oldT*(1-k)+ft[i]*k;if(oldCol&&oldCol!==fcol[i])fcol[i]=mixHex(oldCol,fcol[i],v128Mix(k,oldW,s,!!DYEINK[pen.ink],opaque128));}/* V4: bounded directional wet-film shear, once per crossing cell. */if(window.HSPhysicsV4&&_pw>.2&&oldH>.05&&v>.08&&added>0){const ox=Math.abs(ax)>=Math.abs(ay)?Math.sign(ax):0,oy=ox?0:Math.sign(ay),xx=gx+ox,yy=gy+oy;if((ox||oy)&&xx>=0&&xx<GW&&yy>=0&&yy<GH_){const j=yy*GW+xx;if(fh[j]>.05&&fw[j]>.15){const mobile=clamp((_pw-.2)/.8),move=Math.min(oldH*.22*mobile*mobile*clamp(v/1.2)*(thick?.55:1)*(1-s.absorb*.8),added*.8,fh[i]*.25);if(move>.001){const h=fh[j],total=h+move,k=move/total,wet=fw[i];fh[i]-=move;fh[j]=total;fw[j]=clamp(fw[j]*(1-k)+wet*k);ft[j]=(ft[j]||tau)*(1-k)+ft[i]*k;if(fcol[i])fcol[j]=fcol[j]&&fcol[j]!==fcol[i]?mixHex(fcol[j],fcol[i],k):fcol[i];fRad[j]=Math.max(fRad[j]||0,_hw);}}}}fRad[i]=_hw;fk[i]=thick;fsq[i]=((oldH*oldW)*(fsq[i]||0)+added*((!probe&&pen.squeeze)?(pen.sat??0):0))/Math.max(.00001,oldH*oldW+added);/* the squeeze where this bit of line was drawn, for how close its drips hang */if(own||!frt[i]||fh[i]<=a){const e=tipEdge(x,y,gx*C+C/2,gy*C+C/2,(Math.random()-.5)*C*.6);fax[i]=e[0];fay[i]=e[1];frt[i]=1}}};
  /* V83: let the existing film store the local contact history, not a global stroke score. */const contactK=local128?(.38+.62*clamp(Math.max(1-spd/1.35,pF,Math.min(1,dw/.22),(turnBoost-1)/1.4,(decel-1)/1.25))) :1;const feedK=contactK+(1-contactK)*.92*fullFeed;put(x,y,amt*.7*feedK*silverFeed*(1+2.15*fullFeed),r,1);if(ahead>1)put(x+ax*ahead,y+ay*ahead,amt*.3*feedK*silverFeed*(1+2.15*fullFeed),r*.7,0);flowOn=true}
 /* A FIRM TOUCHDOWN STARTS A DRIP. Pressure at the very instant of contact is unreliable (the finger patch is still small and the reading is
    averaged with the last lift-off), so the landing is judged from the raw peak over the first ~90 ms. If it was a firm press and the nib
@@ -2812,7 +2996,7 @@ function flowStep(dt){if(!flowOn||!fh)return;dt=Math.min(dt,.05);const G=gDir(),
  for(let gy=ys[0];gy!==ys[1];gy+=ys[2])for(let gx=xs[0];gx!==xs[1];gx+=xs[2]){const i=gy*GW+gx;if(fh[i]<=0)continue;any=true;
   fw[i]*=Math.exp(-dt/(ft[i]*clamp(fh[i]/FPIN,.5,6)));/* drying time scales with film thickness *//* a swelling bead is thick enough to hold its solvent, so it doesn't dry out while it waits to drop */if(fw[i]<.04){fh[i]=0;fsq[i]=0;fid[i]=0;fcol[i]=null;fRad[i]=0;fk[i]=0;frt[i]=0;continue}
   if(fastDry&&!down&&fcd[i]>now)fcd[i]=Math.max(now,fcd[i]-(window.__hs9Extra||0));
-  const ty=keys[fid[i]-1]||pen.ink,fl=fluidOf(ty),s=surfAt(gx*C+C/2,gy*C+C/2),sf=hs22Factors(s),pin=FPIN*(.68+.32*fl.gamma)*sf[0];
+  const ty=keys[fid[i]-1]||pen.ink,fl=fluidOf(ty),s=surfAt(gx*C+C/2,gy*C+C/2),sf=hs22Factors(s),mi=microSample230(s,gx*C+C/2,gy*C+C/2),mm=mi>=0?v120Field.micro230:null,pin=FPIN*(.68+.32*fl.gamma)*sf[0]*(mm?1+.37*mm.pool[mi]/255:1);
   const ex=fh[i]-pin;if(ex<=0)continue;
   const muEff=fl.mu/Math.max(.08,Math.pow(fpl[i]>0?Math.max(fw[i],.6):fw[i],1.65));
   /* Phone laid flat: no downhill pull — excess wet ink pools & melts isotropically into the tag */
@@ -2823,13 +3007,13 @@ function flowStep(dt){if(!flowOn||!fh)return;dt=Math.min(dt,.05);const G=gDir(),
    continue;
   }
   /* cubic thin-film scaling (h^3) from Poiseuille/Navier-Stokes wall boundary condition */
-  const hEff=Math.min(2.2,ex+.18),gEff=gEffOf(G.m),flux=(fl.rho*gEff*hEff*hEff*hEff)/(3*muEff)*(1-s.absorb*.82)*(1-s.rough*.52)*sf[1];
+  const hEff=Math.min(2.2,ex+.18),gEff=gEffOf(G.m),flux=(fl.rho*gEff*hEff*hEff*hEff)/(3*muEff)*(1-s.absorb*.82)*(1-s.rough*.52)*sf[1]*(mm?(mm.mob[mi]||128)/128:1);
   const noFall=flux<.008;
   /* SURFACE TENSION: capillary pressure p = -gamma*lap(h) pushes film from bumps into hollows across the letter. Measured against
      gravity with the ink's own capillary length: (dp/dx)/(rho*g) = l_c^2 * HK * d(lap h) / dx^3, dx = one cell in mm */
   const capR=capL2(ty)*HK/((C/MM)*(C/MM)*(C/MM)),lapI=lapF(gx,gy);
   for(const sd of [-1,1]){const lx=gx+ldx*sd,ly=gy+ldy*sd;if(lx<0||lx>=GW||ly<0||ly>=GH_)continue;const lj=ly*GW+lx;if(!(inkG[lj]||fh[lj]>0))continue;
-   const dr=capR*(lapF(lx,ly)-lapI)*(window.HSPhysicsV5?1.25:1);if(dr<=0)continue;const hm=Math.min(2.2,.5*(fh[i]+fh[lj])+.18),
+   const mj=mm?microSample230(s,lx*C+C/2,ly*C+C/2):-1,bed=mj>=0?(mm.height[mi]-mm.height[mj])*.18:0;const dr=capR*(lapF(lx,ly)-lapI+bed)*(window.HSPhysicsV5?1.25:1);if(dr<=0)continue;const hm=Math.min(2.2,.5*(fh[i]+fh[lj])+.18),
     ql=ex*Math.min(.25,fl.rho*hm*hm*hm/(3*muEff)*dr*8.8*dt*(1-s.rough*.4)*sf[2]);if(ql>1e-5){const mobility=window.HSPhysicsV5&&fh[lj]>0?.2+.8*clamp((fw[lj]-.04)/.56):1;fMove(i,lj,window.HSPhysicsV5?Math.min(Math.max(0,fh[i]-pin)*.4,ql*mobility):ql,.96)}}
   const ex2=fh[i]-pin;/* what's left to sag after levelling */
   if(noFall){if(fpl[i]>0)fpl[i]=Math.max(0,fpl[i]-dt);continue}const nx=gx+ddx,ny=gy+ddy;if(nx<0||ny<0||nx>=GW||ny>=GH_){fh[i]=pin;continue}const j=ny*GW+nx,capG=(inkG[j]||fh[j]>0)?clamp(1+capR*(lapF(nx,ny)-lapI)/Math.max(.05,gEff),0,2):1;/* a bead swelling below pushes back; a hollow below pulls the film on */if(ex2<=0)continue;let q=ex2*Math.min(1,flux*capG*8.8*dt);
@@ -3336,7 +3520,15 @@ function heldRunDelay228(d,now,id,replay){
  return Math.max(105,gather)+stagger*.85;
 }
 function releaseHeldRun228(d,now,id,replay){
- d.t0=now+heldRunDelay228(d,now,id,replay);d.hs=null
+ d.t0=now+heldRunDelay228(d,now,id,replay);d.hs=null;
+ if(!replay&&!fastDry)armDripGather229(d,now,false)
+}
+/* A visible reservoir only for an ordinary letter-fed run, never rain,
+   splat specks or hardware runoff. Its material volume stays with the solver. */
+function armDripGather229(d,now,film){
+ if(demo||d.soft||d.wash||d.et||d.led||d.flickSource||d.pigRun||d.fit180||d.rail182||d.pickUp||d.frc)return;
+ if(film&&!d.t0)d.t0=now+Math.round((d.thick?205:165)-65*clamp(Math.log2(1+d.vol)/2));
+ if(Number.isFinite(d.t0)&&d.t0>now)d.gather229={start:Math.max(now,d.t0-420),root:null};
 }
 let _dHold=null;function drip(x,y,vol,o){_dHold=null;const _ox=x,_oy=y;if(o&&o.col)o=Object.assign({},o,{col:darkSplat(o.col)});dripTook=false;/* tone down the spilling: fewer runs start and each carries a little less paint */if(!(o&&(o.wash||o.et||o.force||o.refeed))){/* a squeezer squeezed past full floods: more runs, and fuller ones */const _fq=pen&&pen.squeeze&&!pen.metal?clamp(((pen.sat??0)-.95)/.25):0;if(!(o&&o.srcCell>=0&&localFilmEligible(surfAt(x,y),o.ty||pen.ink)))vol*=.72*(1+(window.HSPhysicsV7?.42:.8)*_fq);if(!(o&&o.srcCell>=0&&localFilmEligible(surfAt(x,y),o.ty||pen.ink))&&Math.random()>(window.HSPhysicsV7?.82+.10*_fq:.82+.18*_fq))return}/* a flooded paint bottle pushes far more paint into each run (OSCAR, LUBER) */if(!(o&&(o.soft||o.wash||o.et||o.flickSource))&&pen&&(!(o&&o.ty)||o.ty===pen.ink)){const _pf=paintFlood();if(_pf>0&&!(o&&o.srcCell>=0&&localFilmEligible(surfAt(x,y),o.ty||pen.ink)))vol*=1+(window.HSPhysicsV7?.85:1.8)*_pf}/* correction fluid is thick: normal squeeze never runs. Only near full squeeze does the odd short hairline run start, ending in a small bead (as in real correction-pen tags) */if(!(o&&(o.wash||o.et))&&((o&&o.ty)?o.ty==='fluid':pen&&pen.ink==='fluid')){const _sq=(pen&&pen.sat)||0;if(_sq<=1.05||Math.random()>clamp((_sq-1.05)/.25)*.16)return;o=o||{};o.lenK=Math.min(o.lenK||1,.3)}if(!upright||drips.length>(o&&o.wash?130:o&&o.v124Stage?125:90)||vol<.1)return;/* thick, binder-rich paint holds on the wall: fewer drips start at all */if(!(o&&(o.wash||o.et))&&!(o&&o.ty&&pen&&o.ty!==pen.ink)&&Math.random()>bindDripK()&&!(o&&(o.force||o.refeed||o.v124Stage)))return;const dsid=(o&&o.sid)||((stroke&&stroke.sid)||lmSeq);const _localExit=!!(o&&o.srcCell>=0&&localFilmEligible(surfAt(x,y),o.ty||pen.ink));if(_localExit){if(down&&stroke)return;const hit=(a,b)=>v126Own(a,b,dsid);if(o.rootVerified){if(!hit(x,y))return}else{const pos=localDripExit(x,y,dsid,o.w||R(),gDir(),hit);if(!pos)return;x=pos[0];y=pos[1];const G=gDir(),gm=Math.hypot(G.x,G.y)||1;const ix=x-G.x/gm*1.5,iy=y-G.y/gm*1.5;if(hit(ix,iy)){x=ix;y=iy;}}}/* a run can only leave from the UNDERSIDE of its own stroke: slide down to its bottom edge, not through older tags */if(!_localExit&&!(o&&(o.soft||o.wash||o.et||o.flickSource))){/* slide downhill along the actual pull of gravity - straight down, sideways or diagonal - to where the paint ends: the lowest point of the letter for this tilt */const G=gDir(),gm=Math.hypot(G.x,G.y);if(gm>.05){const ux=G.x/gm*2,uy=G.y/gm*2;let k=0;const hit=(a,b)=>v126Own(a,b,dsid,true);if(hit(x,y))while(k<90&&hit(x+ux,y+uy)){x+=ux;y+=uy;k+=2}}}const s=surfAt(x,y);if(s.absorb>.8)return;/* a bead that has sat and swelled always goes */const ty=(o&&o.ty&&INK[o.ty])?o.ty:pen.ink/* a run with no ink named takes the pen's ink */;
  /* ONE BEAD, ONE RUN: ink collecting at the same low point (the foot of a stem, the bottom of a bowl) gathers into a single bead.
@@ -3350,10 +3542,10 @@ let _dHold=null;function drip(x,y,vol,o){_dHold=null;const _ox=x,_oy=y;if(o&&o.c
   (silverGlassKind190(s,INK[ty],o?.col)===2||ty==='oil'&&pen?.ink===ty&&silverGlassPen190(s,INK.oil)===2),
  latch213:!playOn||pen._latch213===1,
  green214:cur.id==='gbox'&&(!playOn||pen._green214===1),
- v126Proof:!!(o&&o.v126Proof),v124Stage:o&&o.v124Stage, tr:0,sepC:_tr&&_tr.sepC,sepK:_tr?_tr.sep:0,dash:false/* runs stay one continuous trail: the stick-slip dashes read as a trail that keeps missing */,frc:!!(o&&o.force),spK:(pen&&ty===pen.ink)?1+(window.HSPhysicsV7?2:4)*paintFlood():1,tauR:_tr?_tr.fade:(DYEINK[ty]?4:6),tauM:(o&&o.ty&&pen&&o.ty!==pen.ink)?1:dryMul(),y0s:y,ox:x,dcol:(pen&&ty===pen.ink&&pen.dryCol)||null,pickUp:!!(o&&o.pickUp),sid:dsid,bp:_dbp,props:(o&&o.props)||(pen&&pen.props)||null,srcCell:(o&&o.srcCell!=null)?o.srcCell:-1,localFilm:!!(o&&o.srcCell>=0&&localFilmEligible(s,ty)),wash:o&&o.wash,et:o&&o.et,x,y,vol,v0:vol,wet:s.wet,t0:o&&o.delay?performance.now()+o.delay:((!o||!(o.soft||o.wash||o.et||o.led||o.refeed))?(()=>{/* a heavily squeezed letter doesn't fire all its runs at once: each bead sags and lets go in its own time */const k=pen&&pen.squeeze?clamp(((pen.sat??0)-.95)/.4)*.7+paintFlood()*.7:0,dl=k>.02?Math.random()*k*1000:0;
+ flickSource:!!(o&&o.flickSource),v126Proof:!!(o&&o.v126Proof),v124Stage:o&&o.v124Stage, tr:0,sepC:_tr&&_tr.sepC,sepK:_tr?_tr.sep:0,dash:false/* runs stay one continuous trail: the stick-slip dashes read as a trail that keeps missing */,frc:!!(o&&o.force),spK:(pen&&ty===pen.ink)?1+(window.HSPhysicsV7?2:4)*paintFlood():1,tauR:_tr?_tr.fade:(DYEINK[ty]?4:6),tauM:(o&&o.ty&&pen&&o.ty!==pen.ink)?1:dryMul(),y0s:y,ox:x,dcol:(pen&&ty===pen.ink&&pen.dryCol)||null,pickUp:!!(o&&o.pickUp),sid:dsid,bp:_dbp,props:(o&&o.props)||(pen&&pen.props)||null,srcCell:(o&&o.srcCell!=null)?o.srcCell:-1,localFilm:!!(o&&o.srcCell>=0&&localFilmEligible(s,ty)),wash:o&&o.wash,et:o&&o.et,x,y,vol,v0:vol,wet:s.wet,t0:o&&o.delay?performance.now()+o.delay:((!o||!(o.soft||o.wash||o.et||o.led||o.refeed))?(()=>{/* a heavily squeezed letter doesn't fire all its runs at once: each bead sags and lets go in its own time */const k=pen&&pen.squeeze?clamp(((pen.sat??0)-.95)/.4)*.7+paintFlood()*.7:0,dl=k>.02?Math.random()*k*1000:0;
  /* Held heads release on lift; carry the pressure stagger so they do not all start together. */
  if(down&&stroke){_dHold={sid:stroke.sid,dl};return Infinity}return dl?performance.now()+dl:0})():0),hs:_dHold,tc:performance.now(),al:(o&&o.al&&(o.wash||o.soft))?o.al:undefined,/* a run is the same ink as the letter it leaves: an under-shaken pen lays a thin, see-through film, and so do its runs */mf:(o&&o.mf!=null)?o.mf:(!(o&&(o.soft||o.wash||o.et))&&pen&&pen.shake&&ty===pen.ink?Math.max(.9,Math.min(1,mixF()*primeF())):1),thick:o?!!o.thick:THICK(),visc:o&&o.visc?o.visc:1,soft:!!(o&&o.soft),pigRun:!!(o&&o.pigRun),w:o&&o.w?o.w:R(),r:Math.min(o&&o.rMax?o.rMax:o&&o.thick?3.6:(THICK()&&(!o||!o.ty||o.ty===pen.ink)&&!(o&&(o.soft||o.wash||o.et)))?4.4/* paint runs are thick: a third to a half of the line (reference clips) */:1.9,o&&o.r?o.r:(THICK()&&(!o||!o.ty||o.ty===pen.ink)&&!(o&&(o.soft||o.wash||o.et)))?Math.max(1.6,Math.min(4.4,R()*(.13+Math.random()*.13))):DYEINK[ty]?Math.max(.5,Math.min(1.3,R()*(.025+Math.random()*.05))):Math.max(.7,Math.min(1.9,R()*(.04+Math.random()*.09)))),ek:o&&o.ek,col:(o&&o.col)?o.col:INK[ty]&&INK[ty].etch&&ETCHABLE[s.id]?underLit(color):darkSplat(underLit(color)),ink:INK[ty],comp:(o&&o.comp)?o.comp:null,wk:o?(ty==='fluid'?'fluid':ty):pen.wet||pen.ink,id:Object.keys(INK).indexOf(ty)+1,ty,ph:Math.random()*9,st0:(o&&o.st0)||(stroke&&stroke.dryT0)||performance.now(),yFrac:(wetSpan&&wetSpan.y1>wetSpan.y0+8)?clamp((y-wetSpan.y0)/Math.max(40,wetSpan.y1-wetSpan.y0)):.5,ov:pen.valve?clamp((pen.flow-.95)/.35):pen.squeeze?clamp(((pen.sat??0)-.98)/.25):clamp((flowNow(null)-.95)/.4),pts:[],/* on a wet wall each run has its own reach: some die out a short way down, most get partway, a few go the distance */lk:(s.wet?1/(.45+.55*Math.random()):Math.exp(.8*Math.sqrt(-2*Math.log(Math.random()+1e-9))*Math.cos(6.2832*Math.random())))/((o&&o.lenK)||1)*(ty===(pen&&pen.ink)&&thinRun()?(Math.random()<.25?.22:.55):1)*(ty===(pen&&pen.ink)?1-.55*paintFlood():1),/* thin runny dye: long runs, and about one in four goes the distance */ /* dry walls too: each bead carries a different amount, so lengths spread widely (reference tags: many short runs, a few that go the distance) */maxT:o&&o.maxT?o.maxT:s.wet&&Math.random()>.16?Math.max(12,(H-y)*(.07+.93*Math.pow(Math.random(),2.1))):0});
- {const d=drips[drips.length-1],k=sinkOf(ty);if(o&&o.rh)d.rh=o.rh;else if(!d.soft&&!d.wash&&!d.et)d.rh=rheoFor(ty,d.props,(pen&&ty===pen.ink)?penRecipe():null);/* a run of freshly squeezed paint keeps the thinning it got going through the nib, so an over-squeezed paint really runs */if(d.rh&&d.rh.thx==null&&((o&&o.v124Stage)||(pen&&pen.squeeze&&ty===pen.ink))){const _fk=clamp((((o&&o.v124Stage?o.v124Squeeze:pen.sat)??0)-.85)/.45);if(_fk>.02)d.rh=Object.assign({},d.rh,{thx:Math.min(d.rh.thx??1,1-.8*_fk)})}if(d.rh&&!d.et){if(!d.soft&&!d.wash)d.rh=Object.assign({},d.rh,{tev:d.rh.tev*v125DryK(s)});d.lk=1;if(!(o&&o.maxT))d.maxT=0;/* RUN CHARACTER: where a wall catches (contact-angle hysteresis varies from spot to spot) some runs lose their paint quickly and stop as short stubs, most go a medium way, and a few get free and run a long way. Thicker paint gets fewer long runs. */if(!d.soft&&!d.wash&&!d.led&&!d.pigRun){const _mu=fluidOf(ty).mu,_v=clamp((_mu-.4)/1.4),_F=dripFlood(_ox,_oy,vol,dsid),_g=wallGrab(_ox,_oy);/* reach follows how the tag was written: a flooded spot sends a long run, a lean one a short stub; a grabby patch of wall shortens it, a slick one lets it go. Thicker paint still gets fewer long runs. */const _localRun=!!(o&&o.srcCell>=0&&localFilmEligible(s,ty)),_q=_localRun?clamp(.08+.86*clamp(Math.log1p(vol/.22)/Math.log(13))-.16*(_g-.5)-.12*_v):clamp(.12+.72*_F-.42*(_g-.5)-.3*_v*(1-_F*.5)+(Math.random()-.5)*.38*(1-.4*_F));d._F=_F;d._g=_g;d.lk=Math.exp(Math.log(1.5)+(Math.log(.6)-Math.log(1.5))*_q);d.kn=_q>.62?'m':_q>.3?'d':'c'}if(d.v124Stage){d.lk*=d.v124Stage.loss;d.tauR*=d.v124Stage.kind==='short'?.53:d.v124Stage.kind==='medium'?.90:1.25;d.rh=Object.assign({},d.rh,{tev:d.rh.tev*d.v124Stage.tau})}/* a physical run's reach comes from its paint and drying, not a dice roll *//* a run is about 60% as wide as the bead feeding it (reference footage: the moving tip is barely wider than its run) */const _g=beadGeo(d.rh,d.vol*VK,d.r/MM,s);if(!d.soft)d.r=Math.min(5.5,(d.w||R())*(pen&&pen.squeeze&&ty===pen.ink?.3:.4),Math.max(d.r,.6*_g.a*MM))/* and never wider than ~0.4 of the line feeding it (footage: 0.3–0.45) */}/* DYE RUNS carry the heavy settled pigment: as dark as the tag's settled bottom and rim, darker still from a flooded nib */if(k>0&&!d.wash&&!d.et&&!d.soft&&!d.al&&typeof d.col==='string'&&d.col[0]==='#'){const kk=Math.min(.6,k*(d.wet?1.3:1)),wall='#'+s.mean.map(v=>Math.round(v).toString(16).padStart(2,'0')).join('');
+ {const d=drips[drips.length-1],k=sinkOf(ty);if(o&&o.rh)d.rh=o.rh;else if(!d.soft&&!d.wash&&!d.et)d.rh=rheoFor(ty,d.props,(pen&&ty===pen.ink)?penRecipe():null);/* a run of freshly squeezed paint keeps the thinning it got going through the nib, so an over-squeezed paint really runs */if(d.rh&&d.rh.thx==null&&((o&&o.v124Stage)||(pen&&pen.squeeze&&ty===pen.ink))){const _fk=clamp((((o&&o.v124Stage?o.v124Squeeze:pen.sat)??0)-.85)/.45);if(_fk>.02)d.rh=Object.assign({},d.rh,{thx:Math.min(d.rh.thx??1,1-.8*_fk)})}if(d.rh&&!d.et){if(!d.soft&&!d.wash)d.rh=Object.assign({},d.rh,{tev:d.rh.tev*v125DryK(s)});d.lk=1;if(!(o&&o.maxT))d.maxT=0;/* RUN CHARACTER: where a wall catches (contact-angle hysteresis varies from spot to spot) some runs lose their paint quickly and stop as short stubs, most go a medium way, and a few get free and run a long way. Thicker paint gets fewer long runs. */if(!d.soft&&!d.wash&&!d.led&&!d.pigRun){const _mu=fluidOf(ty).mu,_v=clamp((_mu-.4)/1.4),_F=dripFlood(_ox,_oy,vol,dsid),_g=wallGrab(_ox,_oy);/* reach follows how the tag was written: a flooded spot sends a long run, a lean one a short stub; a grabby patch of wall shortens it, a slick one lets it go. Thicker paint still gets fewer long runs. */const _localRun=!!(o&&o.srcCell>=0&&localFilmEligible(s,ty)),_q=_localRun?clamp(.08+.86*clamp(Math.log1p(vol/.22)/Math.log(13))-.16*(_g-.5)-.12*_v):clamp(.12+.72*_F-.42*(_g-.5)-.3*_v*(1-_F*.5)+(Math.random()-.5)*.38*(1-.4*_F));d._F=_F;d._g=_g;d.lk=Math.exp(Math.log(1.5)+(Math.log(.6)-Math.log(1.5))*_q);d.kn=_q>.62?'m':_q>.3?'d':'c'}if(d.v124Stage){d.lk*=d.v124Stage.loss;d.tauR*=d.v124Stage.kind==='short'?.53:d.v124Stage.kind==='medium'?.90:1.25;d.rh=Object.assign({},d.rh,{tev:d.rh.tev*d.v124Stage.tau})}/* a physical run's reach comes from its paint and drying, not a dice roll *//* a run is about 60% as wide as the bead feeding it (reference footage: the moving tip is barely wider than its run) */const _g=beadGeo(d.rh,d.vol*VK,d.r/MM,s);if(!d.soft)d.r=Math.min(5.5,(d.w||R())*(pen&&pen.squeeze&&ty===pen.ink?.3:.4),Math.max(d.r,.6*_g.a*MM))/* and never wider than ~0.4 of the line feeding it (footage: 0.3–0.45) */}/* DYE RUNS carry the heavy settled pigment: as dark as the tag's settled bottom and rim, darker still from a flooded nib */if(!down&&!playOn&&!playTail&&!fastDry&&(_localExit||Number.isFinite(d.t0)&&d.t0>0))armDripGather229(d,performance.now(),_localExit);if(k>0&&!d.wash&&!d.et&&!d.soft&&!d.al&&typeof d.col==='string'&&d.col[0]==='#'){const kk=Math.min(.6,k*(d.wet?1.3:1)),wall='#'+s.mean.map(v=>Math.round(v).toString(16).padStart(2,'0')).join('');
   d.wall=wall;d.kk=kk;var _dk=function(h,f){return (typeof h==='string'&&h[0]==='#'&&h.length>=7)?'#'+[1,3,5].map(function(o){return Math.max(0,Math.min(255,Math.round(parseInt(h.substr(o,2),16)*f))).toString(16).padStart(2,'0')}).join(''):h};d.pg={lite:_dk(d.col,.9),deep:_dk(d.col,.78),root:d.r*4+4};}}}
 /* PIGMENT IN A RUN: the heavy pigment rides down in the bulge at the front of a run, so the trail it leaves is a thinner,
    paler film (the wall shows through), the root where it hangs off the letter stays full colour, and the pigment piles
@@ -5276,7 +5468,7 @@ function runDrips(frame147){const dt=frame147;exRead=0;runFalls(dt);runLedFeed()
    if(trackR>.1)chanAdd(trackX,trackY,d.uid,(TAUS[d.ty]||1.5)*(d.tauM||1)*4200*(d.wet?2.5:1)*((typeof CARRY_WET!=='undefined'&&d.props&&CARRY_WET[d.props.base])||1),trackR)
   }
   
-  if(s.id==="passage")tileRun142(d,x0,y0,dt,nowT,fl.mu);else v120Follow(d,s,x0,y0,dt,nowT);if(still)d.vol-=dt*.042;if(d.maxT&&(d.tr||0)>d.maxT&&!d.led)d.vol-=dt*(1.4+d.vol*.8);/* this run has reached as far as its share of the water will carry it: it slows and stops with a bead */if(d.wet&&d.em&&!d.soft&&!d.et&&!d.wash&&!d.led&&!d.lipDone)wetSep(d,s,Math.hypot(d.x-x0,d.y-y0)/MM,_phy?trailFilm(_rh,_st,(d.spd||0)/MM,_geo):.02,_phy?_geo.h:1,dt);if(!stalled){if(_phy){if(d.em){const _ds=Math.hypot(d.x-x0,d.y-y0)/MM,_w=2*d.r/MM;d.vol-=(d.lk||1)*(1-.45*(d.inCh||0))*(_w*trailFilm(_rh,_st,(d.spd||0)/MM,_geo)*_ds+_w*_ds*s.absorb*.12)/VK}}else d.vol-=(d.lk||1)*dt*.58*.6*/* runs move ~0.58x as fast, so they spend ink per second slower too: same length, just slower */(1-.45*(d.inCh||0))*((.26+s.absorb*.9+s.rough*.5)*(d.wet?(1.20-wf*.70):1)+(gr?.68:0));}
+  if(s.id==="passage")tileRun142(d,x0,y0,dt,nowT,fl.mu);else{v120Follow(d,s,x0,y0,dt,nowT);microFollow230(d,s,x0,y0);} if(still)d.vol-=dt*.042;if(d.maxT&&(d.tr||0)>d.maxT&&!d.led)d.vol-=dt*(1.4+d.vol*.8);/* this run has reached as far as its share of the water will carry it: it slows and stops with a bead */if(d.wet&&d.em&&!d.soft&&!d.et&&!d.wash&&!d.led&&!d.lipDone)wetSep(d,s,Math.hypot(d.x-x0,d.y-y0)/MM,_phy?trailFilm(_rh,_st,(d.spd||0)/MM,_geo):.02,_phy?_geo.h:1,dt);if(!stalled){if(_phy){if(d.em){const _ds=Math.hypot(d.x-x0,d.y-y0)/MM,_w=2*d.r/MM;d.vol-=(d.lk||1)*(1-.45*(d.inCh||0))*(_w*trailFilm(_rh,_st,(d.spd||0)/MM,_geo)*_ds+_w*_ds*s.absorb*.12)/VK}}else d.vol-=(d.lk||1)*dt*.58*.6*/* runs move ~0.58x as fast, so they spend ink per second slower too: same length, just slower */(1-.45*(d.inCh||0))*((.26+s.absorb*.9+s.rough*.5)*(d.wet?(1.20-wf*.70):1)+(gr?.68:0));}
   if(catchFitting180(d,x0,y0)||s.id==='tube'&&catchCarriageRail182(d,x0,y0))continue;
   if(d.rT&&d.r<d.rT)d.r=Math.min(d.rT,d.r+dt*.6);if(d.wet)d.r=Math.max(.8,d.r*(1-dt*.02));if(d.et)d.r=Math.max(.45,d.r*(1-dt*.6));
   if(d.sy===undefined){d.sy=y0;d.sx=x0;d.fq=.025+Math.random()*.035}
@@ -5577,7 +5769,7 @@ function v132Finish(st,s){
 }
 function stamp(x,y,spd,e){const _k=stampK();/* REACHLAB-FIX D: random per-stamp events scaled to the stamp spacing */g3Mark(x,y,x,y,R()*1.8+8);if(stroke){stroke.pk=Math.max(stroke.pk||0,pressNow);if(!stroke.p0t)stroke.p0t=performance.now()}if(stroke&&stroke.air&&performance.now()<stroke.air&&Math.random()<.65)return;if(!demo&&pen.props&&pen.props.clog>0&&Math.random()<pen.props.clog*.32*_k){if(!stamp._clogT++){toast('Thick/incompatible mix is clogging the nib — thin it out or shake hard')}if(stroke)stroke.clogP=.9}/* a clogged nib starves in bursts (thin, streaky, dry patches) - it doesn't leave clean gaps */if(stroke&&stroke.clogP)stroke.clogP*=Math.pow(.93,_k);if(!demo&&pen.props&&pen.props.curdle>0&&Math.random()<pen.props.curdle*.26*_k){if(Math.random()<.35)sputter(x,y,R()*.65);return}if(pen.multi&&stroke)stroke.mDist=(stroke.mDist||0)+1;const s=surfAt(x,y),ink=INK[pen.ink];
  /* a new paint stick is shaped to a bullet point: thin line at first, wearing to a flat circle the full stick width */
- const rel125=demo?0:v120Relief(s,x,y),f=flowNow(e),localSupply=hs37Contact(x,y,spd,f,s)*(demo?1:doorContact(x,y,s)*v123Transfer(rel125,pressNow,pen.squeeze&&!pen.metal?1:0)*v125Contact(s,rel125,pressNow,spd,!pen.metal)),starve=clamp(((stroke&&stroke.clogP)||0)+(.55-f)*1.8+pen.tipDry*.95+(ink.solid?s.rough*1.2:0)+(pen.metal||ink.solid||pen.squeeze?0:Math.pow(clamp(spd/3),2)*.25*clamp((1.05-f)/.4))),fast=clamp(spd/3);/* a fast stroke outruns the nib's flow: thinner and a little starved */
+ const rel125=demo?0:v120Relief(s,x,y),f=flowNow(e),localSupply=hs37Contact(x,y,spd,f,s)*(demo?1:doorContact(x,y,s)*v123Transfer(rel125,pressNow,pen.squeeze&&!pen.metal?1:0)*v125Contact(s,rel125,pressNow,spd,!pen.metal)*microNib230(s,ink,x,y)),starve=clamp(((stroke&&stroke.clogP)||0)+(.55-f)*1.8+pen.tipDry*.95+(ink.solid?s.rough*1.2:0)+(pen.metal||ink.solid||pen.squeeze?0:Math.pow(clamp(spd/3),2)*.25*clamp((1.05-f)/.4))),fast=clamp(spd/3);/* a fast stroke outruns the nib's flow: thinner and a little starved */
  curScale=tipScale*(pen.tip==='needle'&&pen.w<=2&&!(pen.metal&&pen.squeeze&&pen.ink!=='fluid')?1.1-.2*clamp(spd/2.5):pen.metal||ink.solid?1:pen.squeeze?1.22-.74*clamp(spd/2.3):1.1-.56*clamp(spd/3)/* REACHLAB: a real marker/mop swells where the hand slows and at turns, and thins out on fast strokes - the line was nearly constant width before, which read as digital */)*(pen.adjust?.9+clamp(f-.5,0,.8)*.22:1)*(pen.ink==='alcohol'&&!pen.squeeze?1-fast*.12:1)*(pen.dauber?.38+pressNow*.55:!pen.metal?(lastPT==='pen'?.96+pressSlow*.28/* Pencil: the line's width follows the press slowly and only a little - a hand's pressure keeps drifting, and following it closely made sausage-wobbly lines */:.74+pressNow*.72):1)/* harder press spreads the nib: about +60% from a light to a hard press (reference tags) */*(spd<.12&&f>.7&&s.absorb<.3&&!pen.metal?1.05:1)*(1+(pen.mush||0)*.35)*(ink.solid?.42+.58*Math.sqrt(pen.sw||0):1)*(pen.ink==='fluid'||(pen.metal&&pen.squeeze)?(stroke?(stroke.fw=(stroke.fw||1.15)*.94+((c=>pen.ink==='fluid'?1.32-.72*c:1.32-.56*c)(clamp(((stroke.v||0)*.7+Math.min(spd,3)*.3-.06)/.9)))*.06)/* REACHLAB-FIX B: a steel ball or needle squeezer narrows ~10% when whipped, not 40%; correction fluid keeps its strong thinning */:1.15):1);if(pen.squeeze&&!pen.metal&&pen.tip==='round'&&stroke&&(!stroke.pts||stroke.pts.length<10))curScale=Math.min(curScale*.84,.82)/* the nib's first touch: the landing dot was too fat */;if(feltMk(pen)&&pen.tip==='bullet')curScale*=1+.3*Math.max(pen.round||0,pen.fray||0)/* a flattened, splayed bullet lays a wider line */;/* V71: contact character, independent of flow, permanent wear and rigid-tip spread. A chisel holds its blade width better at speed; a soft mop follows speed more readily. */if(!demo&&!pen.metal&&!pen.dauber&&!ink.solid&&!ink.etch&&!ink.chrome){const k=clamp(spd/2.5);if(pen.tip==='chisel')curScale*=1+.14*k;else if(pen.squeeze&&pen.tip==='round')curScale*=1+.07*(1-k)-.035*k;else if(!pen.squeeze&&pen.tip==='bullet')curScale*=1+.065*k;}if(!demo&&!ink.solid&&!ink.etch&&!ink.chrome&&!pen.dauber)curScale*=v123NibScale(pen.tip,pen.squeeze,pen.metal,spd,pressNow);if(localSupply<1)curScale*=.86+.14*localSupply;/* V50: reversible contact deformation, independent of permanent mush/wear. Distance-based response avoids input-rate dependence. */if(stroke&&!demo&&!pen.metal&&!pen.dauber&&!ink.solid&&pen.ink!=='fluid'&&((pen.squeeze&&pen.tip==='round')||feltMk(pen))){const foam=pen.squeeze&&pen.tip==='round',pr=clamp(lastPT==='pen'?pressSlow:pressNow),dx=stroke._v50x==null?0:x-stroke._v50x,dy=stroke._v50y==null?0:y-stroke._v50y,ds=Math.hypot(dx,dy),target=clamp((pr-.35)/.65)* (1-.45*clamp(spd/2.3)),old=stroke._v50c??target,k=1-Math.exp(-ds/Math.max(1.5,R()*(target>old?.38:.85)));stroke._v50c=old+(target-old)*k;stroke._v50x=x;stroke._v50y=y;curScale*=1+(foam?.12:pen.tip==='chisel'?.035:.055)*stroke._v50c;}/* V66: liquid spreading on rigid needle, rollerball and correction tips; replace the weak double-smoothed width response. */if(stroke&&!demo&&pen.metal&&(pen.tip==='needle'||pen.tip==='roller')&&!ink.solid&&!ink.etch){const slow=1-clamp(spd/1.05),pressure=clamp(lastPT==='pen'?pressSlow:pressNow),feed=clamp(f,0,1.5),load=clamp(feed/.8),profile=pen.ink==='fluid'?.88:pen.tip==='roller'?.72:1,target=(pen.ink==='fluid'?.68:pen.tip==='roller'?.82:.74)+profile*load*(.92*slow*slow+.48*pressure*slow+.18*pressure)*(1-.45*clamp(s.absorb||0));const dist=stroke._n64x==null?0:Math.hypot(x-stroke._n64x,y-stroke._n64y),old=stroke._n64k??target,k=1-Math.exp(-Math.max(.30,dist)/Math.max(.75,pen.w*.42));stroke._n64k=old+(target-old)*k;stroke._n64x=x;stroke._n64y=y;curScale=tipScale*stroke._n64k;}if(pen.brand==='REF'&&!pen.metal)curScale=Math.max(.74,Math.min(1.16,curScale))/* a hand-held marker swells a little where it lands, it never balloons into a bulb */;
  /* the nib catches the recessed grout line the same way a drip does (same TS/tileN period as the drip's
     seam-catch in runDrips) — a brief fattening right as the tag crosses a joint, as if the
@@ -6560,12 +6752,13 @@ function toothEdge(){const ink=stroke&&stroke.ink,s=stroke&&stroke.s;if(s&&s.id=
  /* V113: material-specific transfer and limited edge absorption; no change to fluid solver. */
  const mat=s.wet?null:(s.glassZone?{texture:0,wick:0,edge:.48}:({glass:{texture:0,wick:0,edge:.48},shop:{texture:0,wick:0,edge:.48},wplastic:{texture:.03,wick:.16,edge:.72},plastic:{texture:.06,wick:.14,edge:.78},door:{texture:.12,wick:.24,edge:.9},gbox:{texture:.21,wick:.36,edge:1.02},rbox:{texture:.22,wick:.38,edge:1.02},unit:{texture:.19,wick:.33,edge:1.02},alley:{texture:.2,wick:.55,edge:1.05},reddoor:{texture:.26,wick:.42,edge:1.02},sticker:{texture:.03,wick:.34,edge:.64},tmap:{texture:.018,wick:.06,edge:.62},tube:{texture:.035,wick:.1,edge:.68},tile:{texture:.09,wick:.24,edge:.88},stairs:{texture:.2,wick:.6,edge:1.08}}[s.id]||null)),texK=s.wet?0:(mat?mat.texture:Math.min(.19,rg*.48)),texStep=Math.max(1,Math.round(P*2));let tex=null;
  if(texK>0&&w*h<=1500000&&X+w<=bg.c.width&&Y+h<=bg.c.height)try{tex=bgPix(X,Y,w,h)}catch(_){}
+ const printMap=DYEINK[pen.ink]?null:doorPrintMap230(s);
  const txLum=k=>tex[k]*.299+tex[k+1]*.587+tex[k+2]*.114;
  const hs=(i,j)=>{let n=(i*374761393+j*668265263)>>>0;n=Math.imul(n^(n>>>13),1274126177)>>>0;return((n^(n>>>16))>>>0)/4294967296};
  const vn=(x,y)=>{const xi=Math.floor(x),yi=Math.floor(y),fx=sm(x-xi),fy=sm(y-yi),a=hs(xi+9001,yi),b=hs(xi+9002,yi),c=hs(xi+9001,yi+1),e=hs(xi+9002,yi+1);return a+(b-a)*fx+(c-a)*fy+(a-b-c+e)*fx*fy};
  for(let j=0;j<h;j++)for(let i=0;i<w;i++){const k=(j*w+i)*4,a=d[k+3],b=B[k+3]/255;if(a<=0&&b<.05)continue;
   const gx=X+i,gy=Y+j,nz=.55*hs(gx/g|0,gy/g|0)+.45*vn(gx/g2,gy/g2),e=Math.max(0,Math.min(1,(1-b)/.6));
-  if(a>0){let surfaceLoss=0;if(tex&&i>=texStep&&i<w-texStep&&j>=texStep&&j<h-texStep){const q=txLum(k),avg=(txLum(k-4*texStep)+txLum(k+4*texStep)+txLum(k-4*w*texStep)+txLum(k+4*w*texStep))*.25,contrast=clamp((Math.abs(q-avg)-5)/55);surfaceLoss=texK*contrast*(.65+.35*e)*(DYEINK[pen.ink]?1:.8)}const loss=Math.min(.85,(tooth+.6*e*lk)*nz*1.6*(mat?mat.edge:1)+surfaceLoss);d[k+3]=Math.round(a*(1-loss))}
+  if(a>0){let surfaceLoss=0;if(tex&&i>=texStep&&i<w-texStep&&j>=texStep&&j<h-texStep){const q=txLum(k),avg=(txLum(k-4*texStep)+txLum(k+4*texStep)+txLum(k-4*w*texStep)+txLum(k+4*w*texStep))*.25,contrast=clamp((Math.abs(q-avg)-5)/55);surfaceLoss=texK*contrast*(.65+.35*e)*(DYEINK[pen.ink]?1:.8)*(1-.94*doorPrint230(printMap,gx/P,gy/P))}const loss=Math.min(.85,(tooth+.6*e*lk)*nz*1.6*(mat?mat.edge:1)+surfaceLoss);d[k+3]=Math.round(a*(1-loss))}
   else if(nz>.6){const absorption=mat?(DYEINK[pen.ink]?mat.wick:mat.wick*.48):1;const f=Math.min(.7,b*1.5*(nz-.6)/.4*wick*absorption);if(f>.04){d[k]=col[0];d[k+1]=col[1];d[k+2]=col[2];d[k+3]=Math.round(255*f)}}}
  stk.x.putImageData(S,X,Y)}
 /* OVERLAP: paint that isn't fully opaque lets the layer underneath count — where a new stroke crosses paint already
@@ -6713,7 +6906,7 @@ function runLiftJob(){const t0=performance.now();while(liftQ.length){try{liftQ.s
    its local light/dark detail around mid-grey, laid over the letter with soft-light as the ink cures (any later ink on top
    picks it up too, as it would on the real wall). */
 function dyeTex(s){try{if(demo||!stroke||!pen)return;const paper158=s.id==='sticker';
- const mat130=v130Finish(s),rad130=R();const dye=!!DYEINK[pen.ink],I=INK[pen.ink],relief=v120Material(s)[0]>.2;if(!I||I.chrome||I.etch||I.solid||I.future||pen.dryCol||(!dye&&!relief&&!paper158))return;const st=stroke,wallKey=grainV,cc=curCol(),rgb=typeof cc==='string'&&/^#[0-9a-f]{6}$/i.test(cc)?hex(cc):[128,128,128],mean=(rgb[0]+rgb[1]+rgb[2])/3,ch=rgb.map(v=>(v-mean)/255),sep=dye?(.65+.35*clamp(s.absorb||0)):0;const fine133=v133Blue(rgb[0],rgb[1],rgb[2],pen.ink);const P=dpr,pad=Math.max(6,R()*2.5);const X=Math.max(0,Math.floor((stroke.x0-pad)*P)),Y=Math.max(0,Math.floor((stroke.y0-pad)*P)),X1=Math.min(stk.c.width,Math.ceil((stroke.x1+pad)*P)),Y1=Math.min(stk.c.height,Math.ceil((stroke.y1+pad)*P));const w=X1-X,h=Y1-Y;if(w<4||h<4||w*h>6e6)return;
+ const mat130=v130Finish(s),rad130=R();const dye=!!DYEINK[pen.ink],I=INK[pen.ink],relief=v120Material(s)[0]>.2;if(!I||I.chrome||I.etch||I.solid||I.future||pen.dryCol||(!dye&&!relief&&!paper158))return;const printMap=dye?null:doorPrintMap230(s),st=stroke,wallKey=grainV,cc=curCol(),rgb=typeof cc==='string'&&/^#[0-9a-f]{6}$/i.test(cc)?hex(cc):[128,128,128],mean=(rgb[0]+rgb[1]+rgb[2])/3,ch=rgb.map(v=>(v-mean)/255),sep=dye?(.65+.35*clamp(s.absorb||0)):0;const fine133=v133Blue(rgb[0],rgb[1],rgb[2],pen.ink);const P=dpr,pad=Math.max(6,R()*2.5);const X=Math.max(0,Math.floor((stroke.x0-pad)*P)),Y=Math.max(0,Math.floor((stroke.y0-pad)*P)),X1=Math.min(stk.c.width,Math.ceil((stroke.x1+pad)*P)),Y1=Math.min(stk.c.height,Math.ceil((stroke.y1+pad)*P));const w=X1-X,h=Y1-Y;if(w<4||h<4||w*h>6e6)return;
  if(paper158){
  // One low resolution, masked copy after lift. No per-frame sticker readbacks.
  const sc=Math.min(1,Math.sqrt(94000/(w*h))),u=Math.ceil(w*sc),v=Math.ceil(h*sc),c=document.createElement('canvas');c.width=u;c.height=v;
@@ -6725,7 +6918,7 @@ function dyeTex(s){try{if(demo||!stroke||!pen)return;const paper158=s.id==='stic
   const sw=Math.max(2,Math.round(w/(10*P))),sh=Math.max(2,Math.round(h/(10*P))),b=document.createElement('canvas');b.width=sw;b.height=sh;const bx=b.getContext('2d');bx.drawImage(f,0,0,sw,sh);
   const m=document.createElement('canvas');m.width=tw;m.height=th;const mx=m.getContext('2d',{willReadFrequently:true});mx.drawImage(b,0,0,tw,th);
   const A=fx.getImageData(0,0,tw,th),Bm=mx.getImageData(0,0,tw,th).data,D=A.data,fr=v123DyeSeparation(rgb),seed=(st.sid||1)*.71;
-  for(let j=0;j<th;j++)for(let k=0;k<tw;k++){const i=(j*tw+k)*4,xx=(k/sc+X)/P,yy=(j/sc+Y)/P,l=.3*D[i]+.59*D[i+1]+.11*D[i+2],lm=.3*Bm[i]+.59*Bm[i+1]+.11*Bm[i+2],cloud=!sep?0:.65*Math.sin(xx/9+Math.sin(yy/17)+seed)*Math.sin(yy/13+Math.sin(xx/21))+.35*Math.sin(xx/3.7+yy/7.1+seed),v=clamp(128+clamp((l-lm)*mat130.grain*fine133,-65,65)-(relief?clamp((lm-l-10)/38)*12*fine133:0)+sep*cloud*(mat130.grain<1?7:15),0,255),shift=sep*cloud*28;D[i]=clamp(v+(fr[0]-mean)/255*shift,0,255);D[i+1]=clamp(v+(fr[1]-mean)/255*shift,0,255);D[i+2]=clamp(v+(fr[2]-mean)/255*shift,0,255);D[i+3]=255}
+  for(let j=0;j<th;j++)for(let k=0;k<tw;k++){const i=(j*tw+k)*4,xx=(k/sc+X)/P,yy=(j/sc+Y)/P,l=.3*D[i]+.59*D[i+1]+.11*D[i+2],lm=.3*Bm[i]+.59*Bm[i+1]+.11*Bm[i+2],cloud=!sep?0:.65*Math.sin(xx/9+Math.sin(yy/17)+seed)*Math.sin(yy/13+Math.sin(xx/21))+.35*Math.sin(xx/3.7+yy/7.1+seed),v=clamp(128+clamp((l-lm)*mat130.grain*fine133,-65,65)-(relief?clamp((lm-l-10)/38)*12*fine133:0)+sep*cloud*(mat130.grain<1?7:15),0,255),shift=sep*cloud*28,print=1-.96*doorPrint230(printMap,xx,yy);D[i]=clamp(128+print*(v-128)+(fr[0]-mean)/255*shift,0,255);D[i+1]=clamp(128+print*(v-128)+(fr[1]-mean)/255*shift,0,255);D[i+2]=clamp(128+print*(v-128)+(fr[2]-mean)/255*shift,0,255);D[i+3]=255}
   fx.putImageData(A,0,0);x.clearRect(0,0,w,h);x.drawImage(f,0,0,w,h);
   if(dye)v130Corners(x,st,rad130,P,X,Y,mat130.pool);
   x.globalCompositeOperation='destination-in';x.drawImage(src,0,0);x.globalCompositeOperation='source-over';freeC(f);freeC(b);freeC(m);freeC(src);bleedL.push({sid:st,c,x:X,y:Y,t0,dur:6200,a:dye?.85:.48,comp:'soft-light'})})}catch(_){}}
@@ -6947,7 +7140,7 @@ try{if(pen&&pen.brand==='REF'&&pen.tex&&_TEX[pen.tex]&&stroke.pts&&!_tap&&stroke
  else if(pen.ink==='fluid'&&!demo&&tool==='draw'&&last)blob(last.x,last.y,R()*.95,stroke.s)
  v132Finish(stroke,stroke.s);
  /* Nib lift-off contact spike: breaking contact leaves a small meniscus bead that feeds drips at stroke ends */
- if(!demo&&upright&&tool==='draw'&&last&&flowable()&&(stroke.n||0)>2){const _fE=flowNow(null);if(_fE>.35)flowDeposit(last.x,last.y,.06,_fE*1.08*(pen.metal?.1:pen.squeeze?.45:1)/* a squeezer's lift-off bead stays small */,stroke.s,.20)}}try{primeRailCross215(stroke.s,stroke.ink)}catch(_){}findWetCover187();try{cornerWeb()}catch(_){}sputterCut();if(stroke.hq&&stroke.hq.length)liftHalo(stroke.hq,stroke.s);if(stroke.rvQ)reviveSpread(stroke.rvQ,stroke.s);clearSM();repelSkips();try{toothEdge()}catch(_){}{const o=overlapDark();if(o)bleedL.push(o)}primeWetBlend208(stroke.s,stroke.ink);try{primeRetrace220(stroke.s,stroke.ink)}catch(_){}markLetters();wipeRunsUnder();dampFinish210(stroke,stroke.ink);if(stroke.pq&&stroke.pq.length)pickQ.push(...stroke.pq);nibCarryOut();lForce=true;g3Dirty=true;slForce=true;if(slFixTouched)slFixDirty=true;if(!demo)glossAdd();releaseGlossScratch();flushStreaks(null,true);try{silverFilmFinish();lightFilmStreaks();skip172(stroke.s);chromeDragFilm189()}catch(_){}flickTail();const ink=stroke.ink,s=stroke.s,bx=baked.x;
+ if(!demo&&upright&&tool==='draw'&&last&&flowable()&&(stroke.n||0)>2){const _fE=flowNow(null);if(_fE>.35)flowDeposit(last.x,last.y,.06,_fE*1.08*(pen.metal?.1:pen.squeeze?.45:1)/* a squeezer's lift-off bead stays small */,stroke.s,.20)}}try{primeRailCross215(stroke.s,stroke.ink)}catch(_){}findWetCover187();try{cornerWeb()}catch(_){}sputterCut();if(stroke.hq&&stroke.hq.length)liftHalo(stroke.hq,stroke.s);if(stroke.rvQ)reviveSpread(stroke.rvQ,stroke.s);clearSM();repelSkips();try{toothEdge()}catch(_){}{const o=overlapDark();if(o)bleedL.push(o)}primeWetBlend208(stroke.s,stroke.ink);try{primeRetrace220(stroke.s,stroke.ink)}catch(_){}try{microStroke230(stroke.s,stroke.ink)}catch(_){}markLetters();wipeRunsUnder();dampFinish210(stroke,stroke.ink);if(stroke.pq&&stroke.pq.length)pickQ.push(...stroke.pq);nibCarryOut();lForce=true;g3Dirty=true;slForce=true;if(slFixTouched)slFixDirty=true;if(!demo)glossAdd();releaseGlossScratch();flushStreaks(null,true);try{silverFilmFinish();lightFilmStreaks();skip172(stroke.s);chromeDragFilm189()}catch(_){}flickTail();const ink=stroke.ink,s=stroke.s,bx=baked.x;
  if(s.wet&&!demo){}else if(stroke.wp&&stroke.wp.length&&!['water','alcohol','flow'].includes(pen.ink)){let made=0,lastI=-999;const maxRuns=Math.max(1,Math.min(5,Math.round(stroke.wp.length/85)));for(let i=0;i<stroke.wp.length&&made<maxRuns;i++){if(i-lastI<12)continue;const p=stroke.wp[i];if(Math.random()<.14*ink.run*bindDripK()){drip(p.x+(Math.random()-.5)*R()*.7,p.y+R()*.38,.2+Math.random()*Math.random()*1.05,{ty:pen.ink,col:curCol(),r:Math.max(.85,Math.min(3,R()*(.05+Math.random()*.12))),delay:Math.random()*700});lastI=i;made++;}}}
  else if(stroke.wp&&stroke.wp.length&&blooms.length<900){if(s.absorb<.4){const _p1=Math.random()*6.28,_p2=Math.random()*6.28,_p3=Math.random()*6.28;/* runs gather in clusters along the letter, with gaps between, and vary in weight and length - never one every few pixels */let made=0,lastI=-999,maxRuns=Math.max(2,Math.min(9,Math.round(stroke.wp.length/55)));stroke.wp.forEach((p,i)=>{if(made>=maxRuns||i-lastI<8)return;const cl=Math.max(0,.55+.75*Math.sin(i*.19+_p1)*Math.sin(i*.051+_p2)+.25*Math.sin(i*.43+_p3)),heavy=Math.random()<.12;const _fq=pen.squeeze&&!pen.metal?clamp(((pen.sat??0)-.95)/.25):0,cE=cl+_fq*(.8-cl)/* squeezed hard, the whole letter is flooded: runs come off it evenly, not in clusters */;if(cE<.2)return;for(let j=0;j<2+(_fq>.4?1:0);j++)if(Math.random()<.18*(ink.run||.8)*bindDripK()*cE*cE*(1+1.1*_fq)){drip(p.x+(Math.random()-.5)*R()*1.2,p.y+R()*(.08+Math.random()*.35),(.24+Math.random()*Math.random()*1.1)*(heavy?1.6:1),{ty:pen.ink,col:curCol(),r:Math.max(.45,Math.min(1.8,R()*(.02+Math.random()*.045)*(heavy?1.5:1))),al:.5+Math.random()*.25,delay:180+Math.random()*1200});lastI=i;made++;break;}})}const now=performance.now(),r=R();if(!pen.dryCol)stroke.wp.forEach((p,i)=>blooms.push({x:p.x,y:p.y,r,t0:now+i*9,life:2400+Math.random()*1200,col:color,ty:pen.ink,next:0,dripped:0}))}
  if(!demo&&!s.wet&&pen.life>.1)thickLook(lowCol(s));try{bubbleLook(lowCol(s),s)}catch(_){}if(!demo)settle(lowCol(s),s);if(!demo&&s.wet&&!dyeSplit(s,curCol()))wetWash(s,ink,curCol());if(!demo){stainDry();organicBloom(s,curCol())}if(!demo&&pen.dauber&&s.absorb<.4&&!s.wet){const P=stroke.pts||[],L=clamp(pen.life*1.2);for(let i=0;i<P.length;i+=2)if(Math.random()<.18*L)drip(P[i]+(Math.random()-.5)*R()*1.7,P[i+1]+R()*(.25+Math.random()*.25),.35+Math.random()*Math.random()*1.5*L,{ty:pen.ink,col:curCol(),r:.7+Math.random()*1.3,delay:400+Math.random()*2600})}shiftDry(s);if(s.id!=='sticker')dyeTex(s);coffeeRing(s);flushSputter(s);if(stroke.settleL){if(DYEINK[pen.ink]&&!s.wet)stroke.v129Bottom=stroke.settleL;bleedL.push(stroke.settleL);stroke.settleL=null}fadeLook();fullDrips(ink,s);queueBleed();alcoholGlassPools192(s,ink);dyeConcentration197(s,ink);const isPaint=!DYEINK[pen.ink]&&!ink.chrome&&!ink.etch&&ink.comp!=='multiply';
@@ -8283,7 +8476,7 @@ addEventListener('pagehide',clearGlossScratch);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)clearGlossScratch()});
 /* V18: optical response only; independent of fluid movement and cure time. */
 function wetShineK(ty){return ({oil:.94,alcpaint:.86,fluid:.78,water:.54,solid:.56,alcohol:.47,stain:.57,bleed:.52,flow:.89,future:.7,chrome:0,etch:0})[ty]??.65}
-function glossAdd(){if(INK[pen.ink]&&INK[pen.ink].etch)return;const pts=stroke&&stroke.pts,rad=R(),kSheen=(SHEEN[pen.ink]||0)*(((pen.squeeze&&pen.tip==='round'&&!pen.metal)||pen.tip==='roller')?0:1)*(pen.gloss?1.25:1)*(pen.sheen!=null?pen.sheen:1)*(1-.85*clamp((stroke&&stroke.s&&stroke.s.absorb)||0));if(kSheen>0&&!demo){const c=satC().getContext('2d'),tmpS=glScr(0,stk.c.width,stk.c.height);const tx=tmpS.getContext('2d');tx.save();tx.setTransform(1,0,0,1,0,0);sClip(tx);stampFlowSheen(tx,Math.min(1,kSheen*(INK[pen.ink].gloss?1:.9)),pts,rad);tx.setTransform(1,0,0,1,0,0);tx.globalCompositeOperation='destination-in';tx.drawImage(stk.c,0,0);tx.restore();c.save();c.setTransform(1,0,0,1,0,0);sClip(c);c.globalCompositeOperation='destination-out';c.drawImage(stk.c,0,0);c.globalCompositeOperation='source-over';c.globalAlpha=1;c.drawImage(tmpS,0,0);c.restore();satOn=true}if(!lightOn)return;const BW=baked.c.width,BH=baked.c.height;if(!GLW||GLW.width!==BW||GLW.height!==BH){GLW=document.createElement('canvas');GLW.width=BW;GLW.height=BH}const g=GLW.getContext('2d'),tmpG=glScr(1,BW,BH);const gx=tmpG.getContext('2d');gx.save();gx.setTransform(1,0,0,1,0,0);sClip(gx);stampFlowSheen(gx,window.HSPhysicsV18?v130Shine(pen.ink,stroke.s)*(1-.45*clamp((stroke&&stroke.s&&stroke.s.absorb)||0))*(((pen.squeeze&&pen.tip==='round'&&!pen.metal)||pen.tip==='roller')?.88:1):(((pen.squeeze&&pen.tip==='round'&&!pen.metal)||pen.tip==='roller')?0:1),pts,rad);gx.setTransform(1,0,0,1,0,0);gx.globalCompositeOperation='destination-in';gx.drawImage(stk.c,0,0);gx.restore();g.save();g.setTransform(1,0,0,1,0,0);sClip(g);g.globalCompositeOperation='destination-out';g.globalAlpha=1;g.drawImage(stk.c,0,0);g.globalCompositeOperation='source-over';g.drawImage(tmpG,0,0);g.restore();wgT2=performance.now();GLW.age=0;GLW.fade=1;GLW.tau=v130GlossTime(pen.ink,stroke.s,stroke)*dryMul()/* the wet shine fades on the brew's own drying clock */;wgOn2=true;lForce=true;slForce=true}
+function glossAdd(){if(INK[pen.ink]&&INK[pen.ink].etch)return;const pts=stroke&&stroke.pts,rad=R(),kSheen=(SHEEN[pen.ink]||0)*(((pen.squeeze&&pen.tip==='round'&&!pen.metal)||pen.tip==='roller')?0:1)*(pen.gloss?1.25:1)*(pen.sheen!=null?pen.sheen:1)*(1-.85*clamp((stroke&&stroke.s&&stroke.s.absorb)||0));if(kSheen>0&&!demo){const c=satC().getContext('2d'),tmpS=glScr(0,stk.c.width,stk.c.height);const tx=tmpS.getContext('2d');tx.save();tx.setTransform(1,0,0,1,0,0);sClip(tx);stampFlowSheen(tx,Math.min(1,kSheen*(INK[pen.ink].gloss?1:.9)),pts,rad);tx.setTransform(1,0,0,1,0,0);tx.globalCompositeOperation='destination-in';tx.drawImage(stk.c,0,0);microGloss230(tx,stroke.s);tx.restore();c.save();c.setTransform(1,0,0,1,0,0);sClip(c);c.globalCompositeOperation='destination-out';c.drawImage(stk.c,0,0);c.globalCompositeOperation='source-over';c.globalAlpha=1;c.drawImage(tmpS,0,0);c.restore();satOn=true}if(!lightOn)return;const BW=baked.c.width,BH=baked.c.height;if(!GLW||GLW.width!==BW||GLW.height!==BH){GLW=document.createElement('canvas');GLW.width=BW;GLW.height=BH}const g=GLW.getContext('2d'),tmpG=glScr(1,BW,BH);const gx=tmpG.getContext('2d');gx.save();gx.setTransform(1,0,0,1,0,0);sClip(gx);stampFlowSheen(gx,window.HSPhysicsV18?v130Shine(pen.ink,stroke.s)*(1-.45*clamp((stroke&&stroke.s&&stroke.s.absorb)||0))*(((pen.squeeze&&pen.tip==='round'&&!pen.metal)||pen.tip==='roller')?.88:1):(((pen.squeeze&&pen.tip==='round'&&!pen.metal)||pen.tip==='roller')?0:1),pts,rad);gx.setTransform(1,0,0,1,0,0);gx.globalCompositeOperation='destination-in';gx.drawImage(stk.c,0,0);microGloss230(gx,stroke.s);gx.restore();g.save();g.setTransform(1,0,0,1,0,0);sClip(g);g.globalCompositeOperation='destination-out';g.globalAlpha=1;g.drawImage(stk.c,0,0);g.globalCompositeOperation='source-over';g.drawImage(tmpG,0,0);g.restore();wgT2=performance.now();GLW.age=0;GLW.fade=1;GLW.tau=v130GlossTime(pen.ink,stroke.s,stroke)*dryMul()/* the wet shine fades on the brew's own drying clock */;wgOn2=true;lForce=true;slForce=true}
 function v130Shine(k,s){
  const spec=wetShineK(k);
  return Math.min(1.12,spec*v130Finish(s||{}).gloss*1.16)
@@ -8453,7 +8646,7 @@ function lightLayers(){const P=dpr,sc=.5,cw=Math.ceil(W*P*sc),ch=Math.ceil(H*P*s
  if(gFade>.005){m.globalAlpha=gFade;m.drawImage(GLW,0,0,GLW.width,GLW.height,0,0,cw,ch);maxS=Math.max(maxS,gFade)}
  for(const k in WET){const wk=WET[k];if(k==='etch')continue;if(wk.active){const env=wetEnv(wk,nowL);if(env>.005){m.globalAlpha=.85*env*(window.HSPhysicsV18?v130Shine(k,cur):1);m.drawImage(wk.c,0,0,wk.c.width,wk.c.height,0,0,cw,ch);maxS=Math.max(maxS,env)}}}
  m.globalAlpha=1;try{m.filter='none'}catch(_){}
- if(maxS>.005){paintOverheadGlare(x,cw,ch,LMASK,Math.min(1,.95*maxS));
+ if(maxS>.005){microLight230(m,cw,ch,true);paintOverheadGlare(x,cw,ch,LMASK,Math.min(1,.95*maxS));
   /* keep the shine ON the paint: the glare is worked out on softened, half-size paint, which spread a faint glow a few px past
      every thin drip once the daylight sheen got broad. Trim it to the paint pulled in by one pixel. */
   const sh=lightLayers._s||(lightLayers._s=document.createElement('canvas'));if(sh.width!==cw||sh.height!==ch){sh.width=cw;sh.height=ch}const sx=sh.getContext('2d');sx.setTransform(1,0,0,1,0,0);sx.filter='none';sx.globalCompositeOperation='copy';sx.drawImage(LMASK,0,0);sx.globalCompositeOperation='destination-in';for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]])sx.drawImage(LMASK,dx,dy);
@@ -8654,6 +8847,45 @@ function drawStairsLight(x){
 }
 
 /* ---------- LIVE 3D LIQUID DRIP BEADS (plump moving teardrop meniscus + tilt specular glint) ---------- */
+// Shared shape for the detailed and batched draw paths. Start wide and low,
+// then stretch a narrower neck under the letter without creating a second head.
+function dripGatherShape229(d,p){
+ const v=Math.max(.1,d.vol||.1),q=clamp(Math.log2(1+v)/2.1),r=Math.min(Math.max(.7,(d.w||5)*.36),Math.max(.62,(d.r||1)*(.70+.43*q)));
+ const t=sm(clamp(p)),pull=t*t;
+ return {width:r*(.68+.32*t),depth:r*(.34+.66*t+1.14*q*pull),neck:r*(.65-.31*pull),r,t}
+}
+function dripGather229(d,now){
+ const a=d.gather229;
+ if(!a||fastDry||playOn||playTail||d.dead||d.vol<=0||d.lvis||d.fit180||d.rail182||now<a.start)return null;
+ if(d._run&&now>d.t0+180)return null;
+ if(!a.root){
+  const G=gDir(),m=Math.hypot(G.x,G.y);if(m<.05)return null;
+  const gx=G.x/m,gy=G.y/m,hit=(x,y)=>v126Own(x,y,d.sid,false);
+  const pt=v126Find(d.ox??d.x,d.y0s??d.y,d.r||1,{x:gx,y:gy},hit);
+  if(!pt)return null;
+  let [x,y]=pt,len=0;
+  while(len<6&&hit(x+gx,y+gy)){x+=gx;y+=gy;len++}
+  if(len>=6)return null; // still inside a letter, not on its lower edge
+  a.root={x,y,gx,gy}
+ }
+ const {x,y,gx,gy}=a.root;
+ if(!v126Own(x,y,d.sid,false))return null;
+ const shape=dripGatherShape229(d,(now-a.start)/Math.max(1,d.t0-a.start));
+ if(!v126Visible(x+gx*shape.depth,y+gy*shape.depth))return null;
+ return {x,y,gx,gy,...shape};
+}
+function traceDripGather229(path,b){
+ const {x,y,gx,gy,width,depth,neck,r}=b,nx=-gy,ny=gx;
+ const xy=(u,v)=>[x+nx*u+gx*v,y+ny*u+gy*v];
+ const move=(u,v)=>path.moveTo(...xy(u,v));
+ const bez=(a,b,c,d,e,f)=>path.bezierCurveTo(...xy(a,b),...xy(c,d),...xy(e,f));
+ move(neck,-r*.55);
+ bez(neck,-r*.13,width,depth*.32,width,depth*.58);
+ bez(width,depth*.86,width*.48,depth,0,depth);
+ bez(-width*.48,depth,-width,depth*.86,-width,depth*.58);
+ bez(-width,depth*.32,-neck,-r*.13,-neck,-r*.55);
+ path.closePath();
+}
 function drawLiveDrips(x){
  if(!drips.length)return;
  const P=dpr,now=performance.now(),tx=clamp((tilt&&tilt.x)||0,-1,1),ty=clamp((tilt&&tilt.y)||0,-1,1);
@@ -8662,7 +8894,9 @@ function drawLiveDrips(x){
  if(_nMov>14||(down&&cur.id==="night"&&_nMov>3)){/* REACHLAB FAST RUN DRAW: with many runs falling, draw each run's body as one filled path grouped by colour (one fill per colour) and drop the per-run shadow/rim/glint. This is what keeps the frame rate up while a tag drips - the fancy per-bead shading returns once only a few runs are left. */
   const _G=new Map(),_silverGlints=[],_grp=(col,al,mul)=>{const k=col+'|'+(mul?1:0)+'|'+al.toFixed(2);let g=_G.get(k);if(!g){g={col,al,mul,pa:new Path2D()};_G.set(k,g)}return g.pa};
   for(const d of drips){
-   if(!d.dead&&(d.t0&&now<d.t0&&d.t0-now<260)&&!d.soft&&!d.wash&&!d.et&&d.tc){if(window.HSPhysicsV10&&!lmOwn(d.x|0,d.y|0,d.sid)&&!smAt(d.x|0,d.y|0))continue;const col=nightBead145(d,d.col);if(typeof col!=='string'||col[0]!=='#')continue;const p=clamp((now-d.tc)/Math.max(1,d.t0-d.tc)),r=Math.max(.8,(d.r||1)*(.45+.75*p)),[gx,gy]=runDir(d),cx=d.x+gx*r*.5*p,cy=d.y+gy*r*.5*p,pa=_grp(col,d.ink?Math.min(1,d.ink.opacity+.04):1,false);pa.moveTo(cx+r,cy);pa.ellipse(cx,cy,r,r*(1+.35*p),Math.atan2(gy,gx)-Math.PI/2,0,TAU);continue}
+   const b=dripGather229(d,now);
+   if(b){const col=nightBead145(d,d.col);if(typeof col==='string'&&col[0]==='#')traceDripGather229(_grp(col,d.ink?Math.min(1,d.ink.opacity+.04):1,false),b);continue}
+   if(!d.gather229&&!d.dead&&(d.t0&&now<d.t0&&d.t0-now<260)&&!d.soft&&!d.wash&&!d.et&&d.tc){if(window.HSPhysicsV10&&!lmOwn(d.x|0,d.y|0,d.sid)&&!smAt(d.x|0,d.y|0))continue;const col=nightBead145(d,d.col);if(typeof col!=='string'||col[0]!=='#')continue;const p=clamp((now-d.tc)/Math.max(1,d.t0-d.tc)),r=Math.max(.8,(d.r||1)*(.45+.75*p)),[gx,gy]=runDir(d),cx=d.x+gx*r*.5*p,cy=d.y+gy*r*.5*p,pa=_grp(col,d.ink?Math.min(1,d.ink.opacity+.04):1,false);pa.moveTo(cx+r,cy);pa.ellipse(cx,cy,r,r*(1+.35*p),Math.atan2(gy,gx)-Math.PI/2,0,TAU);continue}
    if(!d.lvis||d.dead||d.soft||d.et||d.wash||d.vol<=0||!d.lre)continue;
    const col=nightBead145(d,d.lcol||d.col);if(typeof col!=='string'||col[0]!=='#')continue;
    const vr=clamp(d.vol/(d.v0||1)),hd=d.thick?1.22:1.12,rb=Math.min(Math.max(1.05,(d.r||1)*1.45)/* never a balloon: a real end bead is at most about one and a half times the run */,Math.max(1.05,d.lre*(.95+.28*(1-vr))*hd*(d.ink&&!DYEINK[d.ty]?1.05:1)/* paint runs end in a fat rounded bulb */));d.lrb=rb;
@@ -8677,7 +8911,16 @@ function drawLiveDrips(x){
   for(const [bx,by,rb] of _silverGlints)silverBeadGlint213(x,bx,by,rb,true);
   x.globalAlpha=1;x.globalCompositeOperation='source-over';x.restore();return}
  /* a run that hasn't let go yet: the bead swells on the letter's lower edge until it's heavy enough to fall */
- {const now=performance.now();for(const d of drips){if(d.dead||(!d.t0||now>=d.t0||d.t0-now>=260)||d.soft||d.wash||d.et||!d.tc)continue;if(window.HSPhysicsV10&&!lmOwn(d.x|0,d.y|0,d.sid)&&!smAt(d.x|0,d.y|0))continue;const col=nightBead145(d,d.col);if(typeof col!=='string'||col[0]!=='#')continue;
+ {const now=performance.now();for(const d of drips){
+  const b=dripGather229(d,now);
+  if(b){
+   const col=nightBead145(d,d.col);if(typeof col!=='string'||col[0]!=='#')continue;
+   x.globalCompositeOperation='source-over';x.globalAlpha=d.ink?Math.min(1,d.ink.opacity+.04):1;
+   x.fillStyle=col;x.beginPath();traceDripGather229(x,b);x.fill();
+   if(silverGlassBead213(d)&&b.t>.45)silverBeadGlint213(x,b.x+b.gx*b.depth*.54,b.y+b.gy*b.depth*.54,b.width,false);
+   continue
+  }
+  if(d.gather229||d.dead||(!d.t0||now>=d.t0||d.t0-now>=260)||d.soft||d.wash||d.et||!d.tc)continue;if(window.HSPhysicsV10&&!lmOwn(d.x|0,d.y|0,d.sid)&&!smAt(d.x|0,d.y|0))continue;const col=nightBead145(d,d.col);if(typeof col!=='string'||col[0]!=='#')continue;
   const p=clamp((now-d.tc)/Math.max(1,d.t0-d.tc)),r=Math.max(.8,(d.r||1)*(.45+.75*p)),[gx,gy]=runDir(d),cx=d.x+gx*r*.5*p,cy=d.y+gy*r*.5*p;
   x.globalCompositeOperation='source-over';x.globalAlpha=d.ink?Math.min(1,d.ink.opacity+.04):1;x.fillStyle=col;x.beginPath();x.ellipse(cx,cy,r,r*(1+.35*p),Math.atan2(gy,gx)-Math.PI/2,0,TAU);x.fill();
   if(silverGlassBead213(d))silverBeadGlint213(x,cx,cy,r,false);
@@ -8729,6 +8972,31 @@ function drawLiveDrips(x){
  x.restore();
 }
 
+// The portrait door photo has printed/torn stickers. Their print isn't height.
+ // The landscape shot is a different, mostly clean leaf; never map these areas onto it.
+const DOOR_PRINT230=[
+ [13,775,81,829], [156,612,204,689], [164,729,222,786], [164,811,210,896],
+ [581,617,642,655], [577,738,642,824], [724,632,797,706], [724,698,801,873],
+ [560,899,598,946]
+];
+function doorPrintMap230(s){
+ if(s?.id!=='reddoor')return null;
+ const b=bands[0],im=phFor(s.id);
+ if(!b||b.s.id!==s.id||!im||im.width>=im.height)return null;
+ const q=photoRect(s.id,im,b.w,b.h);
+ return {ox:b.x+q.x,oy:b.y+q.y,sx:im.width/q.w,sy:im.height/q.h}
+}
+function doorPrint230(map,x,y){
+ if(!map)return 0;
+ const u=(x-map.ox)*map.sx,v=(y-map.oy)*map.sy;
+ if(u<9||u>805||v<608||v>950)return 0;
+ let k=0;
+ for(const [l,t,r,b] of DOOR_PRINT230){
+  const d=Math.min(u-l,r-u,v-t,b-v);
+  if(d>0){const a=Math.min(1,d/8);k=Math.max(k,a*a*(3-2*a));if(k>=1)return 1}
+ }
+ return k
+}
 /* DRIED PAINT TAKES THE WALL'S TEXTURE: a marker's paint is a thin film, so once it dries the wall's own relief shows through it -
    the pits, scratches and seams of the surface catch the light on the paint too, and on a rough wall the deepest pits stay bare
    (the nib skips them). Built from the bare wall (bg) and what has been painted (baked differs from bg), gated by ink type (paints
@@ -8760,7 +9028,7 @@ addEventListener('pointermove',e=>{if(!down||(cur&&cur.id==='sticker'))return;tr
 function v133Plane(label){return [0,-5,0,4,-24,-19,2,-29,-12][label]??0}
 function dtxBuild(){const W2=Math.max(1,baked.c.width>>1),H2=Math.max(1,baked.c.height>>1);if(!bg.c.width)return;dtxRelief(W2,H2);const V=DTX.prev;
  if(!V||V.length!==W2*H2*4){DTX.prev=dtxRead(W2,H2).slice();DTX.box=null;return}
- const sc=W2/W,B=DTX.box;DTX.box=null;let rx0=1,ry0=1,rx1=W2-1;const ry1=H2-1;if(B){rx0=Math.max(1,Math.floor((B.x0-70)*sc));rx1=Math.min(W2-1,Math.ceil((B.x1+70)*sc));ry0=Math.max(1,Math.floor((B.y0-70)*sc))}
+ const sc=W2/W,B=DTX.box,doorPrint=doorPrintMap230(cur);DTX.box=null;let rx0=1,ry0=1,rx1=W2-1;const ry1=H2-1;if(B){rx0=Math.max(1,Math.floor((B.x0-70)*sc));rx1=Math.min(W2-1,Math.ceil((B.x1+70)*sc));ry0=Math.max(1,Math.floor((B.y0-70)*sc))}
  const rw=rx1-rx0,rh=ry1-ry0;if(rw<2||rh<2)return;const P=dtxRead(W2,H2,rx0,ry0,rw,rh),G=DTX.bgD,Rl=DTX.rel;
  for(const k of ['c','p'])if(DTX[k].width!==rw||DTX[k].height!==rh){DTX[k].width=rw;DTX[k].height=rh}
  const cx=DTX.c.getContext('2d'),px=DTX.p.getContext('2d'),O=cx.createImageData(rw,rh),Q=px.createImageData(rw,rh),o=O.data,q=Q.data;
@@ -8771,9 +9039,9 @@ function dtxBuild(){const W2=Math.max(1,baked.c.width>>1),H2=Math.max(1,baked.c.
   const ch=Math.abs(P[l]-V[j])+Math.abs(P[l+1]-V[j+1])+Math.abs(P[l+2]-V[j+2]);if(ch<14)continue;/* only paint laid since the last pass */
   const df=Math.abs(P[l]-G[j])+Math.abs(P[l+1]-G[j+1])+Math.abs(P[l+2]-G[j+2]);if(df<18)continue;
   const gx=Math.min(GW-1,Math.floor(X/sc/C)),g=gate[inkG[gy*GW+gx]]??1,m=Math.min(1,(df-18)/60)*Math.min(1,(ch-14)/30)*g;if(m<=0)continue;any=1;
-  const kind=keys[inkG[gy*GW+gx]-1],fine=v133Blue(P[l],P[l+1],P[l+2],kind),plane=DTX.plane?DTX.plane[i]:0;const r=Rl[i],vc=TK>1.25?48*TK/1.2:48/* a very worked surface (the red door's peeling paint, panel edges and frames) shows through harder */,gv=DTX.gr?DTX.gr[i]:0,gs=DTX.gs?DTX.gs[i]*1.25:0/* the door's own light and shadow: lit lips, shaded corners, shadows thrown by the frame */,v=Math.max(0,Math.min(255,128+Math.max(-vc,Math.min(vc,r*1.6*TK))*fine-gv*150*fine+gs+plane));o[l]=o[l+1]=o[l+2]=v;o[l+3]=m*Math.max(TK>1.25?215:170,gv*255,Math.abs(gs)*3,Math.abs(plane)*5);
+  const mi=microSample230(cur,X/sc,Y/sc),micro=mi>=0?v120Field.micro230:null;const kind=keys[inkG[gy*GW+gx]-1],fine=v133Blue(P[l],P[l+1],P[l+2],kind),plane=DTX.plane?DTX.plane[i]:0;const paper=DYEINK[kind]||INK[kind]?.chrome||INK[kind]?.etch?0:doorPrint230(doorPrint,X/sc,Y/sc),r=Rl[i]*(1-.89*paper),vc=TK>1.25?48*TK/1.2:48/* a very worked surface (the red door's peeling paint, panel edges and frames) shows through harder */,gv=DTX.gr?DTX.gr[i]*(1-.93*paper):0,gs=DTX.gs?DTX.gs[i]*1.25*(1-.69*paper):0/* the door's own light and shadow: lit lips, shaded corners, shadows thrown by the frame */,v=Math.max(0,Math.min(255,128+Math.max(-vc,Math.min(vc,r*1.6*TK))*fine-gv*150*fine+gs+plane+(micro?micro.dry[mi]*.56:0)));const ms=micro?Math.max(0,micro.spec[mi]-11)*.12:0;o[l]=v+ms*.43;o[l+1]=v+ms*.82;o[l+2]=v+ms;o[l+3]=m*Math.max(TK>1.25?215:170,gv*255,Math.abs(gs)*3,Math.abs(plane)*5);
   /* pits deep enough that the nib skipped them stay bare wall */
-  if(rough>0&&r<-12){const a=Math.min(1,(-r-12)/20)*rough*m*.4*fine;q[l]=G[j];q[l+1]=G[j+1];q[l+2]=G[j+2];q[l+3]=a*255}}}
+  if(rough>0&&r<-12&&paper<.5){const a=Math.min(1,(-r-12)/20)*rough*m*.4*fine;q[l]=G[j];q[l+1]=G[j+1];q[l+2]=G[j+2];q[l+3]=a*255}}}
  if(any){cx.putImageData(O,0,0);px.putImageData(Q,0,0);const b=baked.x,k=baked.c.width/W2;b.save();b.setTransform(1,0,0,1,0,0);b.globalAlpha=1;b.imageSmoothingEnabled=true;b.globalCompositeOperation='source-over';b.drawImage(DTX.p,rx0*k,ry0*k,rw*k,rh*k);b.globalCompositeOperation='soft-light';b.drawImage(DTX.c,rx0*k,ry0*k,rw*k,rh*k);b.restore();patch(dtxRead(W2,H2,rx0,ry0,rw,rh))}else patch(P)}
 function dtxTick(){
  if(cur&&cur.id==='sticker'){DTX.key='';DTX.prev=null;DTX.box=null;DTX.dirty=false;return}
@@ -9157,7 +9425,7 @@ const glC=document.createElement('canvas'),glX=glC.getContext('2d');glC.width=gl
 function needGl(){if(glL.c.width!==baked.c.width||glL.c.height!==baked.c.height){glL.c.width=baked.c.width;glL.c.height=baked.c.height;glL.x.setTransform(dpr,0,0,dpr,0,0)}return glL}
 function drawGloss(x){if(!glossOn||!glL.c.width)return;if(nightGloss147())return;const w=Math.ceil(glL.c.width/2),h=Math.ceil(glL.c.height/2);if(glC.width!==w||glC.height!==h){glC.width=w;glC.height=h;glDirty=true}
  const now=performance.now(),mv=Math.abs(tilt.x-glT.x)+Math.abs(tilt.y-glT.y)>.012;
- if((glDirty||mv)&&now-glT.t>55&&!down&&(cur.id!=='night'||now-lastUpT>180)){paintOverheadGlare(glX,w,h,glL.c,.92,.5);underGlint(glX,w,h);glDirty=false;glT={x:tilt.x,y:tilt.y,t:now}}
+ if((glDirty||mv)&&now-glT.t>55&&!down&&(cur.id!=='night'||now-lastUpT>180)){paintOverheadGlare(glX,w,h,glL.c,.92,.5);microLight230(glX,w,h,false);underGlint(glX,w,h);glDirty=false;glT={x:tilt.x,y:tilt.y,t:now}}
  x.save();x.globalCompositeOperation='screen';x.globalAlpha=.88*(1-.82*(typeof etchAgeA==='number'?etchAgeA:0));x.drawImage(glC,0,0,glL.c.width,glL.c.height);x.restore()}
 /* COLOUR SHIFT: interference-pigment ink — the whole mark swings toward blue-violet as the viewing angle changes */
 const shL={c:document.createElement('canvas')};shL.x=shL.c.getContext('2d');shL.c.width=shL.c.height=0;let shiftOn=false,shDirty=true,shT2={k:-1,t:0};
@@ -11180,6 +11448,7 @@ function recStart(p){
  const gap=recLastT?Math.min(750,Math.max(60,now-recLastT)):0,gapReal=recLastT?Math.min(600000,Math.max(0,now-recLastT)):0,seed=rngFresh();rngSeed(seed);
  recCur={
   damp210:dampMode210()?1:0,dampWash211:dampMode210()?1:0,dampLong212:dampMode210()?1:0,wetBlend208:tool==='draw'?1:0,wetBlendSites208:[],seed,gapReal,material206:tool==='draw'&&(cur.id==='shop'||cur.id==='reddoor')?1:0,cloudDye201:tool==='draw'&&alcoholDye197(pen.ink,pen.props)?1:0,featherDye199:tool==='draw'&&alcoholDye197(pen.ink,pen.props)?1:0,streakAccent199:tool==='draw'&&streakFoam191()?1:0,strongStreak198:tool==='draw'&&streakFoam191()?1:0,dyePool197:tool==='draw'&&alcoholDye197(pen.ink,pen.props)?1:0,glassGlide196:tool==='draw'&&streakFoam191()?1:0,compactStreak195:tool==='draw'&&streakFoam191()&&compactStreak195()?1:0,wetOrder194:tool==='draw'&&wetOrderInk194(INK[pen.ink])?1:0,panelStreak193:tool==='draw'&&streakFoam191()?1:0,alcoholGlass192:tool==='draw'&&alcoholGlassActive192(surfAt(p.x,p.y),INK[pen.ink],curCol())?1:0,silverDense192:tool==='draw'&&silverDense192(surfAt(p.x,p.y),INK[pen.ink])?1:0,nibStreak191:tool==='draw'&&streakFoam191()?1:0,silverGlass190:tool==='draw'&&silverGlassPen190(surfAt(p.x,p.y),INK[pen.ink])?1:0,chromeDrag189:tool==='draw'&&chromeDragEnabled189(INK[pen.ink])?1:0,wetSites187:[],wetCover187:tool==='draw'&&roundWetCover187(INK[pen.ink])?1:0,roll179:tool==='draw'&&pen.id==='eptroller3'?1:0,cross186:tool==='draw'&&pen.id==='eptroller3'?1:0,wear158:[pen.drain||0,pen._wn||0,pen._wt||0],supply143:v2Nib.has(pen)?Array.from(v2Nib.get(pen).a):null,pt143:lastPT,clock143:p.t,nib143:[pen.fray,pen.round,pen.mush,pen.tipDry,pen.v128Bias,pen.sw].map(v=>Number.isFinite(v)?v:null),wet:wetSet.has(cur.id),bm:typeof buffMode!=='undefined'?buffMode:null,rc:typeof rollCol!=='undefined'?rollCol:null,
+  micro230:tool==='draw'&&microWall230(cur.id)?1:0,
   silverWet213:tool==='draw'&&silverGlassPen190(surfAt(p.x,p.y),INK[pen.ink])===2?1:0,
   latch213:tool==='draw'&&cur.id==='reddoor'?1:0,
   railCross215:tool==='draw'?1:0,
@@ -11383,6 +11652,7 @@ function runPlaybackSeq(seq,extraBrews,record=false,capture=null){
  const applyStrokeMeta=s=>{
   const targetPen=PENS.find(x=>x.id===s.penId)||pen;
   pen={...targetPen,props:targetPen.props?{...targetPen.props}:targetPen.props};
+ pen._micro230=s.micro230===1?1:0;
  pen._silverWet213=s.silverWet213===1?1:0;
  pen._latch213=s.latch213===1?1:0;
  pen._railCross215=s.railCross215===1?1:0;pen._railSites215=s.railSites215;
@@ -11528,6 +11798,7 @@ function cleanSeq(seq){const out=[];let tot=0;for(const s of seq.slice(0,3000)){
  const o=Object.assign({},s);o.pts=pts;o.chiselCorner206=s.tool==='draw'&&s.chiselCorner206===1?1:0;o.material206=s.material206===1?1:0;o.cloudDye201=s.cloudDye201===1?1:0;o.featherDye199=s.featherDye199===1?1:0;o.streakAccent199=s.streakAccent199===1?1:0;o.strongStreak198=s.strongStreak198===1?1:0;o.dyePool197=s.dyePool197===1?1:0;o.glassGlide196=s.glassGlide196===1?1:0;o.compactStreak195=s.compactStreak195===1?1:0;o.wetOrder194=s.wetOrder194===1?1:0;o.panelStreak193=s.panelStreak193===1?1:0;o.alcoholGlass192=s.alcoholGlass192===1?1:0;o.silverDense192=s.silverDense192===1?1:0;o.nibStreak191=s.nibStreak191===1?1:0;o.silverGlass190=s.silverGlass190===1?1:0;o.chromeDrag189=s.chromeDrag189===1?1:0;o.wetCover187=s.wetCover187===1?1:0;
  if((o.wetCover187||o.wetOrder194)&&Array.isArray(s.wetSites187))o.wetSites187=s.wetSites187.slice(0,120).filter(q=>Array.isArray(q)&&q.length===2&&q.every(v=>Number.isFinite(v)&&v>=0&&v<=1));else delete o.wetSites187;
  o.damp210=s.damp210===1?1:0;o.dampWash211=o.damp210&&s.dampWash211===1?1:0;o.dampLong212=o.dampWash211&&s.dampLong212===1?1:0;
+ o.micro230=s.tool==='draw'&&s.micro230===1?1:0;
  o.silverWet213=s.tool==='draw'&&s.silverWet213===1?1:0;
  o.latch213=s.tool==='draw'&&s.latch213===1?1:0;
  o.railCross215=s.tool==='draw'&&s.railCross215===1?1:0;

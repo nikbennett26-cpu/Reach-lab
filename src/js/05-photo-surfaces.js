@@ -44,7 +44,7 @@ function drawNeonThrough(x,W2,H2){const t=neonThrough();if(!t)return;x.save();x.
 const LIPS={alley:[1662/2133],alleyL:[1254/1536]};/*rl-tube-pen*/const TSTRIP={tube:[[0,.2407,.890,.2609,'h',9],[.229,.2609,.2747,.9426,'v',9],[.362,.1875,.638,.2186,'h',6],[.362,.1875,.638,.2186,'v',6],[.660,.190,.8405,.2155,'h',4],[.660,.190,.8405,.2155,'v',4],[.1794,.0291,.2195,.2388,'v',8,.2264,.2595]]};let _tsK='',_tsV=null,tsS=1;function tubeStrips(){const b=bands&&bands[0];if(!b||!TSTRIP[b.s.id])return null;const id=b.s.id,k=id+W+'x'+H;if(k===_tsK)return _tsV;const im=phFor(id);if(!im)return null;_tsK=k;const q=photoRect(id,im,b.w,b.h),fx=v=>v==null?null:b.x+q.x+q.w*v;_tsV=q.nine||q.split?null:TSTRIP[id].map(([x0,y0,x1,y1,a,m,c0,c1])=>({x0:fx(x0),x1:fx(x1),c0:fx(c0),c1:fx(c1),y0:b.y+q.y+q.h*y0,y1:b.y+q.y+q.h*y1,a,m}));return _tsV}let _lipK='',_lipY=null;
 /* LEDGES on a wall that isn't one flat sheet (the red door's frames, transom bar, window frame, side panels and the mouldings on the
    pilaster beside it): [y, x from, x to, strength] as fractions of the photo. A run crossing one kinks sideways, only within its width */
-const LSEG={reddoor:[[88/1672,0/941,118/941,0.8],[216/1672,0/941,118/941,0.8],[268/1672,0/941,118/941,0.8],[1402/1672,0/941,118/941,1],[1455/1672,0/941,118/941,1],[1480/1672,0/941,118/941,0.8]],reddoorL:[[43/1086,375/1448,545/1448,0.8],[59/1086,375/1448,545/1448,0.8],[140/1086,375/1448,545/1448,0.8],[171/1086,375/1448,545/1448,0.8],[914/1086,375/1448,545/1448,1],[954/1086,375/1448,545/1448,1],[101/1086,0/1448,340/1448,0.8],[660/1086,0/1448,340/1448,1]]}/* the door itself is handled by GEO below */;let _lsK='',_lsV=null;
+const LSEG={night:[[247/1672,724/941,902/941,.24]]/* paint runs over the sign face, with a small break at the lower rolled rim */,reddoor:[[88/1672,0/941,118/941,0.8],[216/1672,0/941,118/941,0.8],[268/1672,0/941,118/941,0.8],[1402/1672,0/941,118/941,1],[1455/1672,0/941,118/941,1],[1480/1672,0/941,118/941,0.8]],reddoorL:[[43/1086,375/1448,545/1448,0.8],[59/1086,375/1448,545/1448,0.8],[140/1086,375/1448,545/1448,0.8],[171/1086,375/1448,545/1448,0.8],[914/1086,375/1448,545/1448,1],[954/1086,375/1448,545/1448,1],[101/1086,0/1448,340/1448,0.8],[660/1086,0/1448,340/1448,1]]}/* the door itself is handled by GEO below */;let _lsK='',_lsV=null;
 /* DOOR GAPS: the vertical gaps round the red door's leaf, [x, y from, y to] as fractions of the photo. Paint can't fill them (they're in the
    mask), a run that strays close is drawn into the gap and carries on down inside it, out of sight */
 const SEAMV={reddoor:[[262/941,430/1672,1574/1672],[688.5/941,430/1672,1574/1672]],reddoorL:[[691.5/1448,270/1086,1022/1086],[1118/1448,270/1086,1022/1086]]};let _svK='',_svV=null;
@@ -54,7 +54,13 @@ function seamHere(x,y){if(hardware173.length&&hard173(x,y))return false;const S=
    slide quicker and thinner. [x0, y0, x1, y1] as fractions of the photo */
 const ZGLASS={reddoor:[[157/941,152/1672,800/941,397/1672],[412/941,634/1672,540/941,797/1672]],reddoorL:[[582/1448,95/1086,1226/1448,245/1086],[850/1448,408/1086,962/1448,525/1086]]};let _zgK='',_zgV=null;
 function glassZones(){const b=bands&&bands[0];if(!b)return null;const id=b.s.id,k=id+W+'x'+H;if(k===_zgK)return _zgV;const im=phFor(id);if(!im)return null;_zgK=k;_zgV=null;const L=ZGLASS[PHI[id+'L']&&W>H?id+'L':id];if(L){const q=photoRect(id,im,b.w,b.h);_zgV=L.map(([x0,y0,x1,y1])=>[b.x+q.x+q.w*x0,b.y+q.y+q.h*y0,b.x+q.x+q.w*x1,b.y+q.y+q.h*y1])}return _zgV}
-function zoneSurf(s,x,y){if(!ZGLASS[s.id])return s;const Z=glassZones();if(!Z)return s;for(const z of Z)if(x>=z[0]&&x<=z[2]&&y>=z[1]&&y<=z[3])return s._glass||(s._glass=Object.create(s,{absorb:{value:0,writable:true},rough:{value:.01,writable:true},repel:{value:.82,writable:true},flex:{value:0,writable:true},glassZone:{value:1}}));return s}
+// The construction notice is painted enamel mounted on the timber, not a hole
+// in the drawing area. Keep the material bounds in source-photo coordinates.
+let _notice230=null;
+function notice230(x,y){
+ const b=_notice230;return !!b&&x>=b.x0&&x<=b.x1&&y>=b.y0&&y<=b.y1;
+}
+function zoneSurf(s,x,y){if(s.id==='night'&&notice230(x,y))return s._notice230||(s._notice230=Object.create(s,{absorb:{value:.015},rough:{value:.038},repel:{value:.55},notice230:{value:1}}));if(!ZGLASS[s.id])return s;const Z=glassZones();if(!Z)return s;for(const z of Z)if(x>=z[0]&&x<=z[2]&&y>=z[1]&&y<=z[3])return s._glass||(s._glass=Object.create(s,{absorb:{value:0,writable:true},rough:{value:.01,writable:true},repel:{value:.82,writable:true},flex:{value:0,writable:true},glassZone:{value:1}}));return s}
 /* GEOMETRY (surface-specific, the red door only): a hand-traced map of the door's real shape - the raised leaf, the recessed side panels,
    the proud frame, the window frame, the glass set back behind them, the pilaster - with a light/shadow map worked out from it.
    Read once when the photo loads; strokes and runs look it up per point, nothing is estimated per frame.
@@ -117,7 +123,6 @@ function mkFor(id){
   const c=document.createElement('canvas');c.width=471;c.height=836;
   const m=c.getContext('2d');m.scale(c.width/941,c.height/1672);
   m.fillRect(0,0,941,126);m.fillRect(0,1528,941,144);
-  m.beginPath();if(m.roundRect)m.roundRect(715,133,195,115,8);else m.rect(715,133,195,115);m.fill();
   MIM.night=c
  }
  return PHI[id+'L']&&W>H?MIM[id+'L']:MIM[id]}
@@ -250,6 +255,10 @@ function boardGaps174(b,im,q){
 function buildCoverMask(b,im,mk){hardware173=[];const s=b.s,q=photoRect(s.id,im,b.w,b.h);coverYd=0;coverYc=1e9;if(!coverC)coverC=document.createElement('canvas');coverC.width=Math.round(W*dpr);coverC.height=Math.round(H*dpr);const x=coverC.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);drawPhoto(x,im,b.x,b.y,b.w,b.h,s.id);if(q.nine){/* the frame is everything outside the inner map */const f=q.nine.px;x.globalCompositeOperation='destination-out';x.fillRect(b.x+f,b.y+f,b.w-2*f,b.h-2*f)}else if(q.split){const t=document.createElement('canvas');t.width=coverC.width;t.height=coverC.height;const tx=t.getContext('2d');tx.setTransform(dpr,0,0,dpr,0,0);drawSplit(tx,mk,b.x,b.y,b.w,b.h,q.split);x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='destination-in';x.drawImage(t,0,0);x.setTransform(dpr,0,0,dpr,0,0)}else{x.globalCompositeOperation='destination-in';x.drawImage(mk,b.x+q.x,b.y+q.y,q.w,q.h)}x.globalCompositeOperation='source-over';if(q.fit||q.pad){x.save();x.beginPath();x.rect(b.x,b.y,b.w,b.h);x.rect(b.x+q.x+q.w,b.y+q.y,-q.w,q.h);x.clip('evenodd');if(q.pad)padBg(x,im,b.x,b.y,b.w,b.h,q);else fitWall(x,b.x,b.y,b.w,b.h);x.restore()}
  // iPad extends the hoarding rails into both side panels. Preserve the
  // original central mask; add matching protection only on the extended sides.
+ if(s.id==='night'){
+  const X=b.x+q.x,Y=b.y+q.y;
+  _notice230={x0:X+715/941*q.w,x1:X+910/941*q.w,y0:Y+133/1672*q.h,y1:Y+248/1672*q.h};
+ }
  const nightRails=s.id==='night'&&q.ipadFullWall&&q.x>.5;
  if(nightRails){
   x.save();x.beginPath();x.rect(b.x,b.y,q.x,b.h);x.rect(b.x+q.x+q.w,b.y,q.x,b.h);x.clip();
@@ -264,7 +273,7 @@ function buildCoverMask(b,im,mk){hardware173=[];const s=b.s,q=photoRect(s.id,im,
   const x1=Math.min(coverC.width,Math.ceil((full?b.x+b.w:b.x+q.x+q.w*(u+w)/941)*dpr)+2),y1=Math.min(coverC.height,Math.ceil((b.y+q.y+q.h*(v+h)/1672)*dpr)+2);
   return [x0,y0,x1-x0,y1-y0]
  };
- coverTiles=[box(0,0,941,126,nightRails),box(715,133,195,115),box(0,1528,941,144,nightRails)].filter(r=>r[2]>0&&r[3]>0);
+ coverTiles=[box(0,0,941,126,nightRails),box(0,1528,941,144,nightRails)].filter(r=>r[2]>0&&r[3]>0);
  coverTiles.night145=coverTiles.map(([x,y,w,h])=>{const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(coverC,-x,-y);return {c,x,y}})
  coverTiles.night145.push(...boardGaps174(b,im,q))
  }else if(s.id==='alley'||s.id==='sticker')cacheCoverTiles(s.id==='sticker')}
@@ -622,16 +631,20 @@ function skip172(s){
  g.drawImage(f.chips,x*f.sx/dpr,y*f.sy/dpr,w*f.sx/dpr,h*f.sy/dpr,x,y,w,h);g.restore()
 }
 
-function v120Invalidate(){fasteners172=null;if(v120Field?.chips)freeC(v120Field.chips);light139=null;if(v120Field&&v120Field.mask)freeC(v120Field.mask);field134=null;v120Field=null;clearTimeout(v120Timer);v120Lips=[];for(const z of v120Occlusion)freeC(z.cv);v120Occlusion=[];v120Timer=setTimeout(v120BuildField,100)}
+function v120Invalidate(){fasteners172=null;if(v120Field?.chips)freeC(v120Field.chips);if(v120Field?.micro230)for(const k of ["cut","fiber","pits","gloss"])freeC(v120Field.micro230[k]);light139=null;if(v120Field&&v120Field.mask)freeC(v120Field.mask);field134=null;v120Field=null;clearTimeout(v120Timer);v120Lips=[];for(const z of v120Occlusion)freeC(z.cv);v120Occlusion=[];v120Timer=setTimeout(v120BuildField,100)}
 function v120BuildField(){v120Timer=0;if(typeof down!=='undefined'&&down){v120Timer=setTimeout(v120BuildField,160);return}
  const s=bands[0]&&bands[0].s;if(!s||!bg.c.width||s.id==='sticker'||s.id==='tmap')return;
  const w=Math.max(8,Math.round(W*Math.min(1,720/Math.max(W,H)))),h=Math.max(8,Math.round(H*Math.min(1,720/Math.max(W,H))));
  let c;try{c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(bg.c,0,0,w,h);const a=g.getImageData(0,0,w,h).data,auto134=build134(s,a,w,h);field134=auto134;light139=scene139(s,a,w,h);lForce=true;if(!v120Material(s)[0])return;
+ const notice=s.id==='night'?_notice230:null,nx=notice?notice.x0*w/W:0,nr=notice?notice.x1*w/W:0,ny=notice?notice.y0*h/H:0,nb=notice?notice.y1*h/H:0;
  const l=new Float32Array(w*h),m=new Float32Array(w*h),bite=wall138(s)?new Uint8Array(w*h):null;for(let i=0;i<l.length;i++)l[i]=a[i*4]*.299+a[i*4+1]*.587+a[i*4+2]*.114;
- for(let y=2;y<h-2;y++)for(let x=2;x<w-2;x++){const i=y*w+x,near=(l[i-1]+l[i+1]+l[i-w]+l[i+w])*.25,wide=(l[i-2]+l[i+2]+l[i-w*2]+l[i+w*2])*.25;
+ for(let y=2;y<h-2;y++)for(let x=2;x<w-2;x++){
+ // Printed words are not embossing or pits that should punch through new ink.
+ if(notice&&y>=ny&&y<=nb&&x>=nx&&x<=nr)continue;
+ const i=y*w+x,near=(l[i-1]+l[i+1]+l[i-w]+l[i+w])*.25,wide=(l[i-2]+l[i+2]+l[i-w*2]+l[i+w*2])*.25;
  m[i]=clamp((l[i]-wide)*.035+(l[i]-near)*.018,-1,1);
  if(bite){const j=i*4;bite[i]=Math.round(255*tooth138(a[j],a[j+1],a[j+2],m[i],Math.abs(l[i]-near)))}}
- v120Field={id:s.id,w,h,m,bite,sx:w/W,sy:h/H};chipMask172(s,v120Field);}catch(_){}finally{if(c)freeC(c)}}
+ v120Field={id:s.id,w,h,m,bite,sx:w/W,sy:h/H};chipMask172(s,v120Field);microBuild230(s,v120Field,a,l);}catch(_){}finally{if(c)freeC(c)}}
 function v120Relief(s,x,y){const p=v120Field;if(!p||p.id!==s.id||s.glassZone)return 0;const u=Math.round(x*p.sx),v=Math.round(y*p.sy);return u>1&&v>1&&u<p.w-2&&v<p.h-2?p.m[v*p.w+u]*v120Material(s)[0]:0}
 /* V123: conservative material response, one film solver. Image contrast is not actual geometry. */
 /* V124: full-squeeze film keeps its pressure history, releasing separate reservoirs along the actual painted underside. */
@@ -732,7 +745,7 @@ function buildDoorDepth(b,im){const q=photoRect(b.s.id,im,b.w,b.h),land=im.width
  }else gr.addColorStop(.5,'rgba(0,0,0,.52)');
  gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,cv.width,cv.height);doorDepth.push({cv,l,top,x0,y0,x1,y1,r,vert,inner});}}
 function doorContact(x,y,s){if(s.id!=='reddoor'||!doorDepth.length)return 1;let k=0;for(const p of doorDepth){if(p.inner)continue;const d=p.vert?Math.abs(x-p.x0):Math.abs(y-p.y0);if(d>=p.r)continue;if(p.vert?(y<p.y0||y>p.y1):(x<p.x0||x>p.x1))continue;k=Math.max(k,1-d/p.r)}return 1-.22*k;}
-function renderBg(){hardware173=[];v120Invalidate();doorDepth=[];grainV=(grainV||0)+1;const x=bg.x;x.clearRect(0,0,W,H);seamOn=false;coverOn=false;coverYc=1e9;coverArr=null;coverTiles=null;for(const b of bands){ensure(b.s);const p=x.createPattern(b.s.tile,'repeat');p.setTransform(new DOMMatrix([1/dpr,0,0,1/dpr,0,0]));x.fillStyle=p;x.fillRect(b.x,b.y,b.w,b.h);const im=phFor(b.s.id);if(im){x.save();drawPhoto(x,im,b.x,b.y,b.w,b.h,b.s.id);v120BuildFeatures(b,im);if(b.s.id==='reddoor')buildDoorDepth(b,im);if(b.s.seamU)buildSeam(b,im);buildNeon(b);if(b.s.id==='sticker')v122BuildStickerCover(b,im,mkFor(b.s.id));else if(mkFor(b.s.id))buildCoverMask(b,im,mkFor(b.s.id));else if(b.s.coverV)buildCover(b,im);if(b.s.scan){/* flat scans carry their own grain: no repeating tile on top (its repeat showed as a grid) */}else if(b.s.id!=='stairs'){x.globalCompositeOperation='overlay';x.globalAlpha=.22;x.fillStyle=p;x.fillRect(b.x,b.y,b.w,b.h)}else{const g=stairsRailGeom(),lx=g.ox+g.w*.56,ly=g.oy+g.h_im*.20,lr=Math.max(W,H)*.48,lg=x.createRadialGradient(lx,ly,lr*.04,lx,ly,lr);lg.addColorStop(0,'rgba(255,255,248,.05)');lg.addColorStop(.35,'rgba(255,255,245,.015)');lg.addColorStop(1,'rgba(0,0,0,.20)');x.fillStyle=lg;x.fillRect(b.x,b.y,b.w,b.h);stairsLamp(x,g)}x.restore()}else if(b.s.scene)b.s.scene(x,b.x,b.y,b.w,b.h)}if(bands[0]&&bands[0].s.wet)drawWetField(x);else drawDamp210(x);/* broad light from the upper left, baked into the wall */if(lightOn&&!(bands[0]&&bands[0].s.id==='stairs'&&PHI.stairs)){if(!LIT||LIT.width!==Math.ceil(W/2))buildLit();x.drawImage(LIT,0,0,W,H)}if(ledgeLive()){if(LDG().sl){/* the handrail stands in front of the wall: it lives on its own layer above everything painted, so ink, buffs and runs all go behind it */if(!railC)railC=document.createElement('canvas');railC.width=Math.round(W*dpr);railC.height=Math.round(H*dpr);const rx=railC.getContext('2d');rx.setTransform(dpr,0,0,dpr,0,0);drawLedge(rx);railR=railRects(railC)}else drawLedge(x)}}
+function renderBg(){_notice230=null;hardware173=[];v120Invalidate();doorDepth=[];grainV=(grainV||0)+1;const x=bg.x;x.clearRect(0,0,W,H);seamOn=false;coverOn=false;coverYc=1e9;coverArr=null;coverTiles=null;for(const b of bands){ensure(b.s);const p=x.createPattern(b.s.tile,'repeat');p.setTransform(new DOMMatrix([1/dpr,0,0,1/dpr,0,0]));x.fillStyle=p;x.fillRect(b.x,b.y,b.w,b.h);const im=phFor(b.s.id);if(im){x.save();drawPhoto(x,im,b.x,b.y,b.w,b.h,b.s.id);v120BuildFeatures(b,im);if(b.s.id==='reddoor')buildDoorDepth(b,im);if(b.s.seamU)buildSeam(b,im);buildNeon(b);if(b.s.id==='sticker')v122BuildStickerCover(b,im,mkFor(b.s.id));else if(mkFor(b.s.id))buildCoverMask(b,im,mkFor(b.s.id));else if(b.s.coverV)buildCover(b,im);if(b.s.scan){/* flat scans carry their own grain: no repeating tile on top (its repeat showed as a grid) */}else if(b.s.id!=='stairs'){x.globalCompositeOperation='overlay';x.globalAlpha=.22;x.fillStyle=p;x.fillRect(b.x,b.y,b.w,b.h)}else{const g=stairsRailGeom(),lx=g.ox+g.w*.56,ly=g.oy+g.h_im*.20,lr=Math.max(W,H)*.48,lg=x.createRadialGradient(lx,ly,lr*.04,lx,ly,lr);lg.addColorStop(0,'rgba(255,255,248,.05)');lg.addColorStop(.35,'rgba(255,255,245,.015)');lg.addColorStop(1,'rgba(0,0,0,.20)');x.fillStyle=lg;x.fillRect(b.x,b.y,b.w,b.h);stairsLamp(x,g)}x.restore()}else if(b.s.scene)b.s.scene(x,b.x,b.y,b.w,b.h)}if(bands[0]&&bands[0].s.wet)drawWetField(x);else drawDamp210(x);/* broad light from the upper left, baked into the wall */if(lightOn&&!(bands[0]&&bands[0].s.id==='stairs'&&PHI.stairs)){if(!LIT||LIT.width!==Math.ceil(W/2))buildLit();x.drawImage(LIT,0,0,W,H)}if(ledgeLive()){if(LDG().sl){/* the handrail stands in front of the wall: it lives on its own layer above everything painted, so ink, buffs and runs all go behind it */if(!railC)railC=document.createElement('canvas');railC.width=Math.round(W*dpr);railC.height=Math.round(H*dpr);const rx=railC.getContext('2d');rx.setTransform(dpr,0,0,dpr,0,0);drawLedge(rx);railR=railRects(railC)}else drawLedge(x)}}
 let railC=null,railR=null;
 /* the strips of the rail layer that actually hold rail (it's a narrow band on a full-screen canvas): drawn instead of the whole layer */
 function railRects(c){try{const w=c.width,h=c.height,BS=24,d=c.getContext('2d',{willReadFrequently:true}).getImageData(0,0,w,h).data,out=[];

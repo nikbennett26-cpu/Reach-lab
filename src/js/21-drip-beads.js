@@ -1,4 +1,43 @@
 /* ---------- LIVE 3D LIQUID DRIP BEADS (plump moving teardrop meniscus + tilt specular glint) ---------- */
+// Shared shape for the detailed and batched draw paths. Start wide and low,
+// then stretch a narrower neck under the letter without creating a second head.
+function dripGatherShape229(d,p){
+ const v=Math.max(.1,d.vol||.1),q=clamp(Math.log2(1+v)/2.1),r=Math.min(Math.max(.7,(d.w||5)*.36),Math.max(.62,(d.r||1)*(.70+.43*q)));
+ const t=sm(clamp(p)),pull=t*t;
+ return {width:r*(.68+.32*t),depth:r*(.34+.66*t+1.14*q*pull),neck:r*(.65-.31*pull),r,t}
+}
+function dripGather229(d,now){
+ const a=d.gather229;
+ if(!a||fastDry||playOn||playTail||d.dead||d.vol<=0||d.lvis||d.fit180||d.rail182||now<a.start)return null;
+ if(d._run&&now>d.t0+180)return null;
+ if(!a.root){
+  const G=gDir(),m=Math.hypot(G.x,G.y);if(m<.05)return null;
+  const gx=G.x/m,gy=G.y/m,hit=(x,y)=>v126Own(x,y,d.sid,false);
+  const pt=v126Find(d.ox??d.x,d.y0s??d.y,d.r||1,{x:gx,y:gy},hit);
+  if(!pt)return null;
+  let [x,y]=pt,len=0;
+  while(len<6&&hit(x+gx,y+gy)){x+=gx;y+=gy;len++}
+  if(len>=6)return null; // still inside a letter, not on its lower edge
+  a.root={x,y,gx,gy}
+ }
+ const {x,y,gx,gy}=a.root;
+ if(!v126Own(x,y,d.sid,false))return null;
+ const shape=dripGatherShape229(d,(now-a.start)/Math.max(1,d.t0-a.start));
+ if(!v126Visible(x+gx*shape.depth,y+gy*shape.depth))return null;
+ return {x,y,gx,gy,...shape};
+}
+function traceDripGather229(path,b){
+ const {x,y,gx,gy,width,depth,neck,r}=b,nx=-gy,ny=gx;
+ const xy=(u,v)=>[x+nx*u+gx*v,y+ny*u+gy*v];
+ const move=(u,v)=>path.moveTo(...xy(u,v));
+ const bez=(a,b,c,d,e,f)=>path.bezierCurveTo(...xy(a,b),...xy(c,d),...xy(e,f));
+ move(neck,-r*.55);
+ bez(neck,-r*.13,width,depth*.32,width,depth*.58);
+ bez(width,depth*.86,width*.48,depth,0,depth);
+ bez(-width*.48,depth,-width,depth*.86,-width,depth*.58);
+ bez(-width,depth*.32,-neck,-r*.13,-neck,-r*.55);
+ path.closePath();
+}
 function drawLiveDrips(x){
  if(!drips.length)return;
  const P=dpr,now=performance.now(),tx=clamp((tilt&&tilt.x)||0,-1,1),ty=clamp((tilt&&tilt.y)||0,-1,1);
@@ -7,7 +46,9 @@ function drawLiveDrips(x){
  if(_nMov>14||(down&&cur.id==="night"&&_nMov>3)){/* REACHLAB FAST RUN DRAW: with many runs falling, draw each run's body as one filled path grouped by colour (one fill per colour) and drop the per-run shadow/rim/glint. This is what keeps the frame rate up while a tag drips - the fancy per-bead shading returns once only a few runs are left. */
   const _G=new Map(),_silverGlints=[],_grp=(col,al,mul)=>{const k=col+'|'+(mul?1:0)+'|'+al.toFixed(2);let g=_G.get(k);if(!g){g={col,al,mul,pa:new Path2D()};_G.set(k,g)}return g.pa};
   for(const d of drips){
-   if(!d.dead&&(d.t0&&now<d.t0&&d.t0-now<260)&&!d.soft&&!d.wash&&!d.et&&d.tc){if(window.HSPhysicsV10&&!lmOwn(d.x|0,d.y|0,d.sid)&&!smAt(d.x|0,d.y|0))continue;const col=nightBead145(d,d.col);if(typeof col!=='string'||col[0]!=='#')continue;const p=clamp((now-d.tc)/Math.max(1,d.t0-d.tc)),r=Math.max(.8,(d.r||1)*(.45+.75*p)),[gx,gy]=runDir(d),cx=d.x+gx*r*.5*p,cy=d.y+gy*r*.5*p,pa=_grp(col,d.ink?Math.min(1,d.ink.opacity+.04):1,false);pa.moveTo(cx+r,cy);pa.ellipse(cx,cy,r,r*(1+.35*p),Math.atan2(gy,gx)-Math.PI/2,0,TAU);continue}
+   const b=dripGather229(d,now);
+   if(b){const col=nightBead145(d,d.col);if(typeof col==='string'&&col[0]==='#')traceDripGather229(_grp(col,d.ink?Math.min(1,d.ink.opacity+.04):1,false),b);continue}
+   if(!d.gather229&&!d.dead&&(d.t0&&now<d.t0&&d.t0-now<260)&&!d.soft&&!d.wash&&!d.et&&d.tc){if(window.HSPhysicsV10&&!lmOwn(d.x|0,d.y|0,d.sid)&&!smAt(d.x|0,d.y|0))continue;const col=nightBead145(d,d.col);if(typeof col!=='string'||col[0]!=='#')continue;const p=clamp((now-d.tc)/Math.max(1,d.t0-d.tc)),r=Math.max(.8,(d.r||1)*(.45+.75*p)),[gx,gy]=runDir(d),cx=d.x+gx*r*.5*p,cy=d.y+gy*r*.5*p,pa=_grp(col,d.ink?Math.min(1,d.ink.opacity+.04):1,false);pa.moveTo(cx+r,cy);pa.ellipse(cx,cy,r,r*(1+.35*p),Math.atan2(gy,gx)-Math.PI/2,0,TAU);continue}
    if(!d.lvis||d.dead||d.soft||d.et||d.wash||d.vol<=0||!d.lre)continue;
    const col=nightBead145(d,d.lcol||d.col);if(typeof col!=='string'||col[0]!=='#')continue;
    const vr=clamp(d.vol/(d.v0||1)),hd=d.thick?1.22:1.12,rb=Math.min(Math.max(1.05,(d.r||1)*1.45)/* never a balloon: a real end bead is at most about one and a half times the run */,Math.max(1.05,d.lre*(.95+.28*(1-vr))*hd*(d.ink&&!DYEINK[d.ty]?1.05:1)/* paint runs end in a fat rounded bulb */));d.lrb=rb;
@@ -22,7 +63,16 @@ function drawLiveDrips(x){
   for(const [bx,by,rb] of _silverGlints)silverBeadGlint213(x,bx,by,rb,true);
   x.globalAlpha=1;x.globalCompositeOperation='source-over';x.restore();return}
  /* a run that hasn't let go yet: the bead swells on the letter's lower edge until it's heavy enough to fall */
- {const now=performance.now();for(const d of drips){if(d.dead||(!d.t0||now>=d.t0||d.t0-now>=260)||d.soft||d.wash||d.et||!d.tc)continue;if(window.HSPhysicsV10&&!lmOwn(d.x|0,d.y|0,d.sid)&&!smAt(d.x|0,d.y|0))continue;const col=nightBead145(d,d.col);if(typeof col!=='string'||col[0]!=='#')continue;
+ {const now=performance.now();for(const d of drips){
+  const b=dripGather229(d,now);
+  if(b){
+   const col=nightBead145(d,d.col);if(typeof col!=='string'||col[0]!=='#')continue;
+   x.globalCompositeOperation='source-over';x.globalAlpha=d.ink?Math.min(1,d.ink.opacity+.04):1;
+   x.fillStyle=col;x.beginPath();traceDripGather229(x,b);x.fill();
+   if(silverGlassBead213(d)&&b.t>.45)silverBeadGlint213(x,b.x+b.gx*b.depth*.54,b.y+b.gy*b.depth*.54,b.width,false);
+   continue
+  }
+  if(d.gather229||d.dead||(!d.t0||now>=d.t0||d.t0-now>=260)||d.soft||d.wash||d.et||!d.tc)continue;if(window.HSPhysicsV10&&!lmOwn(d.x|0,d.y|0,d.sid)&&!smAt(d.x|0,d.y|0))continue;const col=nightBead145(d,d.col);if(typeof col!=='string'||col[0]!=='#')continue;
   const p=clamp((now-d.tc)/Math.max(1,d.t0-d.tc)),r=Math.max(.8,(d.r||1)*(.45+.75*p)),[gx,gy]=runDir(d),cx=d.x+gx*r*.5*p,cy=d.y+gy*r*.5*p;
   x.globalCompositeOperation='source-over';x.globalAlpha=d.ink?Math.min(1,d.ink.opacity+.04):1;x.fillStyle=col;x.beginPath();x.ellipse(cx,cy,r,r*(1+.35*p),Math.atan2(gy,gx)-Math.PI/2,0,TAU);x.fill();
   if(silverGlassBead213(d))silverBeadGlint213(x,cx,cy,r,false);
