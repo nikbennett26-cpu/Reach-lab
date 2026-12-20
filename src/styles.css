@@ -477,7 +477,7 @@ body.inkbar .tools #wipeT{order:5}body.inkbar .tools #sName,body.inkbar .tools #
  .bar.top .pt small{gap:4px;font-size:11.5px!important}
  .bar.top #dryBtn{width:38px;min-width:38px;flex:none}
  .dock{width:256px;grid-template-columns:minmax(0,1fr)}
- body.inkbar .dock .tools.pn,.dock .tools{width:100%;grid-template-columns:repeat(5,minmax(0,1fr))}
+ body.inkbar .dock .tools.pn,.dock .tools{width:100%;margin:0;justify-self:center;grid-template-columns:repeat(5,minmax(0,1fr))}
  .dock .tools .tb{min-width:0;width:auto;justify-self:stretch;white-space:nowrap;font-size:9.5px}
 }
 /* which mode you're in when it isn't drawing */
