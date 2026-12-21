@@ -725,6 +725,14 @@ function v124Stage(gx,gy,sid){let h=(Math.imul(gx+1,73856093)^Math.imul(gy+1,193
  return {kind:'long',fraction:.85+.15*t,delay:60+320*t,loss:.48+.24*t,tau:1.15+.25*t,r:.62+.30*t}}
 function v124Volume(total,stage,canSlide){const max=Math.min(40,total),min=.1*VK;if(max<min)return 0;const aim=Math.min(max,Math.max(min,max*stage.fraction));for(let n=0;n<=4;n++){const v=aim+(max-aim)*n/4;if(canSlide(v))return v}return 0}
 function v124Root(x,y,ddx,ddy,w){let sid=0;for(let k=0;k<=12&&!sid;k+=2){for(const side of [0,-2,2]){const xx=x-ddx*k-ddy*side,yy=y-ddy*k+ddx*side;sid=v126Visible(xx,yy)?v126InkAt(xx,yy):0;if(sid){x=xx;y=yy;break}}}if(!sid)return null;const hit=(a,b)=>v126Own(a,b,sid),G=gDir(),pos=localDripExit(x,y,sid,w||R(),G,hit);if(!pos)return null;const gm=Math.hypot(G.x,G.y)||1,ix=pos[0]-G.x/gm*1.5,iy=pos[1]-G.y/gm*1.5;return {sid,x:hit(ix,iy)?ix:pos[0],y:hit(ix,iy)?iy:pos[1]}}
+// Along a flooded edge a few runs win and draw in the paint on either side of
+// them. The room each one claims varies, so they bunch and leave gaps instead of
+// following the film grid one cell at a time.
+function runRoom512(x,y,sid,w){
+ let h=(Math.imul(Math.floor(x/11)+7,73856093)^Math.imul(Math.floor(y/23)+3,19349663)^Math.imul((sid|0)+1,83492791))>>>0;h=Math.imul(h^(h>>>15),0x45d9f3b)>>>0;
+ const a=(h%997)/997,b=((h>>>11)%991)/991;
+ return {room:Math.max(8,w*(.72+2.0*a*a)),shift:(b-.5)*C*.95}
+}
 function v124Gap(level,normal){const k=v124Dense(level);return normal*(1-k)+Math.min(normal,Math.max(4,C*.73))*k}
 function v128Wear(p,d,pressure,rough,vx,vy,angle){
  if(p.metal||p.dauber||p.tip==='needle'||p.tip==='roller'||!(d>0))return;

@@ -34,3 +34,10 @@ test('bead stretches downhill and neck narrows while its attachment stays on the
  sim.fastDry=true;assert.equal(gather(heavy,1140),null);sim.fastDry=false;
  sim.playOn=true;assert.equal(gather(heavy,1140),null);sim.playOn=false;
 });
+test('runs along a flooded edge claim uneven room, never one per grid cell',()=>{
+ const src=readFileSync(new URL('../src/js/05-photo-surfaces.js',import.meta.url),'utf8');
+ const f=vm.runInNewContext(src.slice(src.indexOf('function runRoom512'),src.indexOf('function v124Gap'))+';runRoom512',{C:8});
+ const q=Array.from({length:60},(_,i)=>f(i*8,120,5,14)),r=q.map(v=>v.room);
+ assert(Math.min(...r)>8);assert(Math.max(...r)>Math.min(...r)*2);
+ assert(q.every(v=>Math.abs(v.shift)<4));assert.deepEqual(f(40,120,5,14),f(40,120,5,14));
+});
