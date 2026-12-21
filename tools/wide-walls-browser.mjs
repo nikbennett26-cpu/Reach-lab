@@ -26,7 +26,11 @@ for(const file of ['ipad.html','index.html']){
    return {gaps:candidates.slice(1).map((z,j)=>(z-candidates[j])/k),
      contact:candidates.every(z=>Math.abs(joint142(z,y).dx)<.0001)};
   });
-  return {wide:wide?.width||0,q,matches}
+  const edges=grid142.xs.map((xs)=>{
+   const inner=xs.filter(z=>z>1&&z<W-1);
+   return [inner[0],W-inner.at(-1)];
+  });
+  return {wide:wide?.width||0,q,matches,edges,W}
  };
  window.__wallPNG502=()=>bg.c.toDataURL('image/png');
  `+mark);
@@ -36,8 +40,8 @@ await new Promise(ok=>server.listen(0,'127.0.0.1',ok));
 let b;
 try{
  b=await chromium.launch(process.env.CHROME?{executablePath:process.env.CHROME,args:['--no-sandbox']}:undefined);
- for(const [file,name] of [['ipad.html','iPad (gen 7) landscape'],['index.html','Pixel 7']]){
-  const c=await b.newContext({...devices[name],deviceScaleFactor:1});const p=await c.newPage(),errs=[];
+ for(const [file,name,fit] of [['ipad.html','iPad (gen 7) landscape'],['ipad.html','iPad (gen 7) landscape',{width:1194,height:834}],['ipad.html','iPad (gen 7) landscape',{width:1366,height:1024}],['index.html','Pixel 7']]){
+  const c=await b.newContext({...devices[name],...(fit?{viewport:fit,screen:fit}:{}),deviceScaleFactor:1});const p=await c.newPage(),errs=[];
   p.on('pageerror',e=>errs.push(e.message));
   await p.goto('http://127.0.0.1:'+server.address().port+'/'+file);
   await p.waitForFunction(()=>typeof window.__wall502==='function');
@@ -53,11 +57,16 @@ try{
     assert(q.rails.every(Boolean),JSON.stringify(q));
    }else{
     assert(q.matches.every(({gaps,contact})=>contact&&gaps.every(v=>v>=282&&v<=290)),JSON.stringify(q));
+    if(isIPad){
+     const min=Math.min(...q.edges.flat()),halfTile=(q.W/q.q.tileModules)/2;
+     assert(min>=halfTile-1.1,JSON.stringify(q));
+     console.log('Smallest visible edge piece:',Math.round(min),'px (at least half a tile)');
+    }
    }
    if(process.env.SWALLS_OUT){
     const {writeFileSync}=await import('node:fs');
     const png=await p.evaluate(()=>window.__wallPNG502());
-    writeFileSync(process.env.SWALLS_OUT+'/'+(isIPad?'ipad':'phone')+'-'+id+'.png',Buffer.from(png.split(',')[1],'base64'));
+    writeFileSync(process.env.SWALLS_OUT+'/'+(isIPad?(fit?'ipad'+fit.width:'ipad'):'phone')+'-'+id+'.png',Buffer.from(png.split(',')[1],'base64'));
    }
    console.log(file,id,'continuous layout with aligned '+(id==='night'?'rails and sign':'tile grout'));
   }

@@ -45,6 +45,7 @@ if(tool==='draw'&&pen.brand!=='REF'&&!pen.squeeze&&!stroke.ink.solid&&!pen.daube
  if(!down)for(const k in WET){const w=WET[k];if(!w.active)continue;w.acc+=ddt*DRYALL;w.until-=(dk*DRYALL-1)*dt*1000;const kk=1-Math.exp(-w.acc/(TAUS[k]*(bands[0]&&bands[0].s.wet?2.5:1)));
   if(kk>(LOWGPU&&drips.length?.1:.035)){w.x.save();w.x.setTransform(1,0,0,1,0,0);w.x.globalCompositeOperation='destination-out';w.x.globalAlpha=kk;w.x.fillRect(0,0,w.c.width,w.c.height);w.x.restore();w.acc=0;dirty=true}
   if(now>w.until){/* the last of the wet sheen fades out over half a second rather than vanishing */w.fo=(w.fo||0)+1;w.x.save();w.x.setTransform(1,0,0,1,0,0);w.x.globalCompositeOperation='destination-out';w.x.globalAlpha=.14;w.x.fillRect(0,0,w.c.width,w.c.height);w.x.restore();dirty=true;if(w.fo>=30){w.fo=0;w.c.width=w.c.height=1;w.active=false}}else w.fo=0}
+ if(fastDry&&!down)wetFastCredit504+=Math.max(0,Math.min(.2,dt))*10;
  if(wgOn){let any=false;for(let i=0;i<wg.length;i++){if(wg[i]>0){wg[i]*=Math.exp(-ddt/wt[i]);/* on the same drying clock as the ink film (filmTau), no extra speed-up */if(wg[i]<.02)wg[i]=0;else any=true}}wgOn=any}
  if(uiDirty&&now-uiT>140){uiDirty=false;uiT=now;showFlow()}if(down&&stroke&&fricS)friction(true,fricV,fricS);
  /* CURING STAGE: a letter's finishing looks (darker edges, sag, shadow, glow) don't come in while you're still tagging or its runs

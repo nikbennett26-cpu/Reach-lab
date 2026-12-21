@@ -6,7 +6,7 @@ function prepSnap(){if(typeof rlAutoSave==="function")rlAutoSave()}
 function push(){}/* undo removed */
 
 
-function clearWet(){clearSilverWet213();if(wg)wg.fill(0);for(const k in WET){const w=WET[k];w.x.save();w.x.setTransform(1,0,0,1,0,0);w.x.clearRect(0,0,w.c.width,w.c.height);w.x.restore();w.active=false}}
+function clearWet(){wetContact504=null;clearSilverWet213();if(wg)wg.fill(0);for(const k in WET){const w=WET[k];w.x.save();w.x.setTransform(1,0,0,1,0,0);w.x.clearRect(0,0,w.c.width,w.c.height);w.x.restore();w.active=false}}
 function resetBoard(){fastDry=false;dryDeadline208=0;dryHold=0;nightCoverage157.clear();strokeTints151.clear();exCache.length=0;v129Profiles.clear();v129Tiles.clear();mergeSpot.clear();if(overL.c.width){overL.x.save();overL.x.setTransform(1,0,0,1,0,0);overL.x.clearRect(0,0,overL.c.width,overL.c.height);overL.x.restore()}overOn=false;/* hand every pending layer's canvas back before the lists are dropped, and forget everything the old tag left in the run and colour caches */try{for(const L of bleedL)if(L&&L.c)freeC(L.c);for(const q of chromes)if(q&&q.c)freeC(q.c)}catch(_){}exCache.length=0;if(typeof exRead!=='undefined')exRead=0;try{chanClear()}catch(_){}if(lyG){lyG.fill(0);lyS.fill(0)}if(fpl)fpl.fill(0);/* every ink layer below gets cleared on a new wall (a removed experimental paint layer was once the exception: its
    height-field data and canvas were never reset here, so a drawing made with it on one surface kept showing
    through on top of whatever you drew next, on any surface, looking like a leftover tag from somewhere else. */
