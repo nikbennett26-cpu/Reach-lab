@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 const code=readFileSync(new URL('../src/js/15m-rough-nib-skip.js',import.meta.url),'utf8');
 const env=(rel=()=>.31,over={})=>vm.runInNewContext(code+';({roughNibSurface215,roughNibDrive215,roughNibSample215})',{
- demo:false,playOn:false,pen:{tip:'round',squeeze:true,sat:.67},v120Field:{id:'night'},
+ demo:false,playOn:true,pen:{tip:'round',squeeze:true,sat:.67,_roughSkip215:1},v120Field:{id:'night'},
  v120Relief:rel,pressNow:.41,...over
 });
 const hoard={id:'night',rough:.16};
@@ -31,5 +31,6 @@ test('photo peaks pick spaced asymmetrical patches and missing/flat fields make 
  assert(cuts.every((q,i)=>!i||q[0]-cuts[i-1][0]>26));
  assert.equal(trial({v120Field:null},()=>.5,.5).length,0);
  assert.equal(trial({},()=>.006,.011).length,0);
- assert.equal(trial({playOn:true},()=>.5,.5).length,0);
+ assert.equal(trial({playOn:false},()=>.5,.5).length,0);
+ assert.equal(trial({pen:{tip:'bullet',sat:.67,_roughSkip215:0}},()=>.5,.5).length,0);
 });
