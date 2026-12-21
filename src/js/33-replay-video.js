@@ -34,7 +34,7 @@ function recStart(p){
   airSplat218:tool==='draw'&&pen.squeeze?1:0,
   impactSplat219:tool==='draw'&&pen.squeeze?1:0,
   wetRetrace220:tool==='draw'?1:0,
-  roughSkip215:tool==='draw'&&['night','unit','stairs'].includes(cur.id)?1:0,
+  roughSkip215:0, // New strokes use surface contact alone; preserve tagged legacy replays.
   tool,penId:pen.id,fill:pen.fill||null,col:color,angle,leanSet,
   surfaceBuff215:tool==='buff'?1:0,
   chiselCorner206:tool==='draw'&&pen.tip==='chisel'&&!pen.metal?1:0,

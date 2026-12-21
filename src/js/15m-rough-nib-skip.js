@@ -1,6 +1,5 @@
-// A soft nib can momentarily bridge the hard peaks of a rough face during
-// a fast flick. Keep the centreline and feed unchanged: this is only lost
-// transfer into a few very short, irregular patches of the current film.
+// Legacy replay only. The polygon mask read as repeated triangular cuts
+// on new marks. Let the material layer provide the actual surface tooth.
 function roughNibSurface215(s){
  return !s.wet&&!s.glassZone&&(s.id==='night'||s.id==='unit'||s.id==='stairs');
 }
@@ -11,7 +10,7 @@ function roughNibDrive215(spd,flow,pressure,sat,squeeze){
   (1-.76*clamp01((flow-.77)/.35))*(squeeze?1-.84*clamp01((sat-.78)/.20):1);
 }
 function roughNibSample215(st,s,ink,x,y,spd,f,r,rel){
- if(!roughNibSurface215(s)||demo||playOn&&pen._roughSkip215!==1||
+ if(!roughNibSurface215(s)||demo||!playOn||pen._roughSkip215!==1||
     pen.dauber||pen.metal||pen.multi||pen.smooth||pen.brand==='REF'||
     ink.chrome||ink.solid||ink.etch||ink.future||ink.fluid||
     (pen.tip!=='round'&&pen.tip!=='bullet'&&pen.tip!=='chisel'))return;

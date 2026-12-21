@@ -786,7 +786,7 @@ body:has(#studio159:not([hidden])) :is(#emptyCta,#gRing,#guide,#toast,#modeChip)
   <details class="mgrp"><summary>App &amp; help</summary><div class="row"><button class="btn" id="coachBtn">Quick start</button><button class="btn" id="infoMore">How this pen reacts</button><button class="btn" id="fsBtn">Full screen</button><button class="btn" id="getAppBtn">Get the app</button><button class="btn" id="dlApp" hidden>Download app (HTML)</button><button class="btn" id="lagBtn" aria-pressed="false">Lag check: off</button></div></details>
   <details class="mgrp"><summary>Tips</summary><div id="tipsBox"><div class="row" style="justify-content:space-between;align-items:center"><span class="lbl">Tips <span style="opacity:.6;text-transform:none">· red dot = new</span></span><button class="btn" id="tipsClear">Clear</button></div><ol id="tipsList" class="small" style="margin:0 0 12px;padding-left:20px;max-height:180px;overflow:auto;line-height:1.45"><li style="opacity:.6">Tips from your drawing show up here.</li></ol></div></details>
   <div class="small" style="width:100%;text-align:center;opacity:.5;margin-top:4px">Fonts: Barlow, Barlow Condensed, Archivo Black and Poppins, used under the SIL Open Font License 1.1.</div>
-  <div class="small" id="buildTag" style="width:100%;text-align:center;opacity:.6;margin-top:6px">Handstyle Studio · version 7.99.498 · Flat ledge pools test</div>
+  <div class="small" id="buildTag" style="width:100%;text-align:center;opacity:.6;margin-top:6px">Handstyle Studio · version 7.99.499 · Flat ledge pools test</div>
   <p class="small">Built on published fluid physics (thin-film flow, contact-line pinning, capillary and gravity spreading, drying), worked in real units and checked against real drip footage. Pens are modelled on real ones. Dry times are sped up, and surface values are estimates, not lab measurements.</p>
  <div hidden style="display:none!important"><button class="btn pri" id="dryNow">Dry the wall now</button><button class="btn pri" id="ff159">Fast forward</button><button class="btn pri" id="playRecShareBtn">Record video</button><button class="btn pri" id="playBtn">Replay tag</button><button class="btn" id="v125Photo">Import photo</button><input id="v125PhotoFile" type="file" accept="image/*" hidden><button class="btn" id="tagSave">Save tag recording</button><button class="btn" id="tagLoad">Play a tag recording</button></div></section>
 
@@ -5888,7 +5888,7 @@ function stamp(x,y,spd,e){const _k=stampK();/* REACHLAB-FIX D: random per-stamp 
  let t=pen.ink==='fluid'?Math.round(clamp((spd-1.8)*.15)*4)/4:leanNow*(pen.metal?.05:.2)+s.rough*(pen.ruff?.3:1)*(starve*.42+leanNow*.3)/* Ruff Stuff grips rough walls */+(pen.ink==='alcohol'?s.rough*Math.min(spd/2,1)*.08:0);
  const soft132=!demo&&stroke&&!pen.metal&&!pen.multi&&!ink.chrome&&!ink.etch&&!ink.future&&!ink.fluid&&!ink.solid&&!pen.smooth&&pen.brand!=='REF'&&pen.tip!=='roller'&&pen.tip!=='needle';
  if(soft132&&!stroke.tip137)stroke.tip137=tip137(pen);
- if(soft132&&roughNibSurface215(s))roughNibSample215(stroke,s,ink,x,y,spd,f,R()*curScale,rel125);
+ if(soft132&&playOn&&pen._roughSkip215===1&&roughNibSurface215(s))roughNibSample215(stroke,s,ink,x,y,spd,f,R()*curScale,rel125);
  const drag132=soft132?v132Drag(stroke,s,spd,f,pressNow):0;
  if(soft132&&!SMOOTH(s)&&!s.glassZone&&s.rough>.1){
   t+=clamp((s.rough-.1)*2.4)*(.09+.28*v128Tooth(rel125,s.rough)+.22*drag132)*(1-.65*pressNow)*(1-.65*clamp(f-.6))
@@ -8128,9 +8128,8 @@ function dampRunSlip210(d){
  if(d.soft||d.et||d.wash||d.led||!dampMode210())return 1;
  const k=dampHandling210(d.ty,d.ink,d.props);return k?1+k.slip*dampAt210(d.x,d.y):1;
 }
-// A soft nib can momentarily bridge the hard peaks of a rough face during
-// a fast flick. Keep the centreline and feed unchanged: this is only lost
-// transfer into a few very short, irregular patches of the current film.
+// Legacy replay only. The polygon mask read as repeated triangular cuts
+// on new marks. Let the material layer provide the actual surface tooth.
 function roughNibSurface215(s){
  return !s.wet&&!s.glassZone&&(s.id==='night'||s.id==='unit'||s.id==='stairs');
 }
@@ -8141,7 +8140,7 @@ function roughNibDrive215(spd,flow,pressure,sat,squeeze){
   (1-.76*clamp01((flow-.77)/.35))*(squeeze?1-.84*clamp01((sat-.78)/.20):1);
 }
 function roughNibSample215(st,s,ink,x,y,spd,f,r,rel){
- if(!roughNibSurface215(s)||demo||playOn&&pen._roughSkip215!==1||
+ if(!roughNibSurface215(s)||demo||!playOn||pen._roughSkip215!==1||
     pen.dauber||pen.metal||pen.multi||pen.smooth||pen.brand==='REF'||
     ink.chrome||ink.solid||ink.etch||ink.future||ink.fluid||
     (pen.tip!=='round'&&pen.tip!=='bullet'&&pen.tip!=='chisel'))return;
@@ -11555,7 +11554,7 @@ function recStart(p){
   airSplat218:tool==='draw'&&pen.squeeze?1:0,
   impactSplat219:tool==='draw'&&pen.squeeze?1:0,
   wetRetrace220:tool==='draw'?1:0,
-  roughSkip215:tool==='draw'&&['night','unit','stairs'].includes(cur.id)?1:0,
+  roughSkip215:0, // New strokes use surface contact alone; preserve tagged legacy replays.
   tool,penId:pen.id,fill:pen.fill||null,col:color,angle,leanSet,
   surfaceBuff215:tool==='buff'?1:0,
   chiselCorner206:tool==='draw'&&pen.tip==='chisel'&&!pen.metal?1:0,

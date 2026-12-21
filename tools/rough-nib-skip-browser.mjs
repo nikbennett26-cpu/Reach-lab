@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createServer} from 'node:http';
 import {chromium,devices} from 'playwright';
+const baseline=process.env.HS_BASELINE_DIR;
 const token='\n}\n</script>\n<script>/* inside the Android app';
 const probe=`
 let skipQA215,seenQA215=0;
@@ -23,8 +24,8 @@ roughNibSample215=(st,s,ink,x,y,spd,f,r,rel)=>{
  return baseSampleQA215(st,s,ink,x,y,spd,f,r,rel);
 };
 window.__skipQA215={
- setup(wall,sat){
-  window.__rlSel('eptm05',wall);resetBoard();ensureStd();
+ setup(wall,sat,tip){
+  window.__rlSel(tip,wall);resetBoard();ensureStd();
   const b=BOTTLES.find(q=>q.id==='std-oil-white');fillPen(pen,b,true);color=b.colors[0];
   Object.assign(pen,{sat,mix:1,life:1,flow:1,capped:false,tipDry:0});
   seenQA215=0;skipQA215=null;
@@ -34,7 +35,7 @@ window.__skipQA215={
  ready(){return v120Field?.id===cur.id&&stroke===null}
 };`;
 const pages=Object.fromEntries(['index.html','ipad.html'].map(n=>{
- const s=readFileSync(n,'utf8');assert.equal(s.split(token).length,2);return [n,s.replace(token,probe+token)]
+ const s=readFileSync(baseline?baseline+'/'+n:n,'utf8');assert.equal(s.split(token).length,2);return [n,s.replace(token,probe+token)]
 }));
 const srv=createServer((req,res)=>{
  const page=pages[req.url.slice(1)];if(!page){res.writeHead(404).end();return}
@@ -52,9 +53,9 @@ try{
   for(let i=0;i<4;i++){await p.evaluate(()=>{for(const el of document.querySelectorAll('button'))if(/^(start writing|got it|not now|done|skip guide)$/i.test(el.textContent.trim())&&el.offsetParent)el.click()});await p.waitForTimeout(100)}
   const r=await p.locator('#cv').boundingBox(),cdp=await c.newCDPSession(p);
   const touch=(type,x,y)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x:x+r.x,y:y+r.y,force:.46,id:1,radiusX:4,radiusY:4}]});
-  for(const [wall,mode,limit] of [['night','flick',4],['night','slow',1],['night','flood',1],['shop','flick',1]]){
+  for(const [wall,mode,limit,tip] of [['night','flick',4,'eptbullet3'],['night','marker-fast',3,'eptm05'],['night','slow',1,'eptbullet3'],['night','flood',1,'eptm05'],['unit','flick',2,'eptbullet3'],['shop','flick',1,'eptbullet3']]){
    const sat=mode==='flood'?1.25:.73;
-   await p.evaluate(([wall,sat])=>window.__skipQA215.setup(wall,sat),[wall,sat]);
+   await p.evaluate(([wall,sat,tip])=>window.__skipQA215.setup(wall,sat,tip),[wall,sat,tip]);
    if(wall==='night')await p.waitForFunction(()=>window.__skipQA215.ready());else await p.waitForTimeout(190);
    let count=0,n=0,strong=0;
    for(let j=0;j<limit;j++){
@@ -64,11 +65,11 @@ try{
     for(let i=1;i<=steps;i++)await touch('touchMove',x+i*step,y+Math.sin(i/steps*Math.PI)*9);
     await touch('touchEnd');await p.waitForTimeout(85);
     const q=await p.evaluate(()=>window.__skipQA215.get());console.log(file,wall,mode,q);
-    assert.equal(q.record,wall==='night'?1:0);
+    assert.equal(q.record,baseline&&['night','unit'].includes(wall)?1:0);
     if(q.n){count++;n+=q.n;strong+=q.strong;assert(q.dots>0&&q.added===0&&q.dots/q.ink<.14,JSON.stringify(q))}
    }
-   if(wall==='night'&&mode==='flick')assert(count>=2&&strong>=7&&n<33,JSON.stringify({file,count,n,strong}));
-   else assert.equal(count,0);
+   if(baseline&&wall==='night'&&mode==='flick')assert(count>=1&&strong>0,JSON.stringify({file,count,n,strong}));
+   if(!baseline||mode==='slow'||mode==='flood'||wall==='shop')assert.equal(count,0);
   }
   assert.deepEqual(err,[]);await c.close();
  }
