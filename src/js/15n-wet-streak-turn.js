@@ -1,82 +1,445 @@
 // Shift actual wet underpaint at a short, side-on crossing, including two
 // passes of the same colour. The substrate itself is never dragged.
-function wetTurnSites501(P,r,read){
- const out=[],step=Math.max(1.5,Math.min(4,r*.26));
- let phase=0,prev=null,hit=null,armed=false,n=0;
+function wetTurnSites501(P,r,read,ends=false){
+ const out=[],step=Math.max(1,Math.min(2,r*.18)),side=Math.min(8,r*.45);
+ let phase=0,hit=null,armed=false,n=0,last=null,walk=0;
+ const push=(h,tail,edge)=>{
+  const len=Math.hypot(tail.x-h.x,tail.y-h.y),cx=h.cx/h.n,cy=h.cy/h.n;
+  const q=Math.max(.24,Math.min(1,h.w/h.n*(edge?.72:1)));
+  const k=Math.max(r*.58,Math.min(r*2,(len-step)*.56));
+  if(out.length<8&&len<=Math.max(25,r*6.2)&&(!edge||h.n>=2&&walk>=Math.max(7,r*.68))&&
+     tail.u*h.u+tail.v*h.v>.58&&(h.core||h.n>=2)&&
+     !out.some(p=>Math.hypot(cx-p[0],cy-p[1])<Math.max(4,r*.62)))out.push([cx,cy,h.u,h.v,k,q,h.time/h.n]);
+ };
  for(let i=2;i+1<P.length&&n<1800&&out.length<8;i+=2){
   const x0=P[i-2],y0=P[i-1],dx=P[i]-x0,dy=P[i+1]-y0,L=Math.hypot(dx,dy);
-  if(L<.001)continue;const u=dx/L,v=dy/L;
+  if(L<.001)continue;const u=dx/L,v=dy/L;walk+=L;
   for(let t=step-phase;t<=L&&n++<1800;t+=step){
-   const x=x0+u*t,y=y0+v*t,h=read(x,y);
-   if(!h){
-    if(hit&&armed&&prev){
-     const len=Math.hypot(x-hit.x,y-hit.y);
-     if(hit.n>=2&&len>=Math.max(3,r*.33)&&len<=r*4.2&&u*hit.u+v*hit.v>.84){
-      const cx=(hit.x+prev.x)/2,cy=(hit.y+prev.y)/2,q=hit.w/hit.n,
-        half=Math.max(r*.58,Math.min(r*2,len*.50));
-      // Along-track runs and nearby retraces are dealt with elsewhere.
-      if(q>=.24&&!out.some(s=>Math.hypot(cx-s[0],cy-s[1])<Math.max(r*2,half*1.8)))
-       out.push([cx,cy,hit.u,hit.v,half,Math.min(1,q)])
-     }
-    }
+   const x=x0+u*t,y=y0+v*t,phaseAt=(i-2+2*t/L)/(P.length-2),m=read(x,y,phaseAt),h=m||read(x-v*side,y+u*side,phaseAt)||read(x+v*side,y-u*side,phaseAt);
+   last={x,y,u,v};
+   if(h){
+    if(!hit)hit={x,y,u,v,n:0,w:0,cx:0,cy:0,gap:0,core:0,time:0};
+    hit.n++;hit.w+=h.w;hit.time+=h.time||0;hit.cx+=x;hit.cy+=y;hit.gap=0;if(m)hit.core++;
+   }else if(hit&&++hit.gap<2)continue;
+   else{
+    if(hit&&(armed||ends))push(hit,last,!armed);
     hit=null;armed=true;
-   }else if(!hit){hit={x,y,u,v,sid:h.sid,w:h.w,n:1}}
-   else if(h.sid===hit.sid){hit.w+=h.w;hit.n++}
-   else{hit=null;armed=false}
-   prev={x,y};if(out.length>=8)break;
+   }
+   if(out.length>=8)break;
   }
   phase=(phase+L)%step;
  }
+ if(ends&&armed&&hit&&last)push(hit,last,true);
  return out
 }
-function wetTurnOffset501(s,t,r,half,wet){
+function wetTurnOffset501(s,t,r,half,wet,enhanced=false){
  const smooth=x=>{const q=Math.max(0,Math.min(1,x));return q*q*(3-2*q)};
- const bank=1-smooth((Math.abs(t)-r*.16)/(r*.80));
- const sweep=smooth((s+half+r*.7)/(r*.95))*(1-smooth((s-half*.45)/(r*1.6)));
- const grain=.71+.11*Math.cos(t/r*12+1.05)+.14*Math.cos(t/r*22-.65);
- const shift=r*Math.min(.94,.41+.47*wet)*bank*sweep*grain;
- return [shift,bank*sweep*(.54+.36*wet)]
+ const bank=1-smooth((Math.abs(t)-r*.16)/(r*(enhanced?.83:.80)));
+ const sweep=smooth((s+half+r*(enhanced?.86:.7))/(r*.95))*(1-smooth((s-half*(enhanced?.5:.45))/(r*(enhanced?1.75:1.6))));
+ const grain=(enhanced?.81:.71)+(enhanced?.10:.11)*Math.cos(t/r*12+1.05)+(enhanced?.08:.14)*Math.cos(t/r*22-.65);
+ const shift=r*(enhanced?Math.min(1.18,.58+.59*wet):Math.min(.94,.41+.47*wet))*bank*sweep*grain;
+ return [shift,bank*sweep*(enhanced?.67+.27*wet:.54+.36*wet)]
+}
+// The nip pulls a narrow shoulder of the old wet film along with it.
+// Most of the central displacement is hidden by opaque incoming paint.
+function wetTurnShoulder511(s,t,r,half,wet,contact,inner,local){
+ const f=x=>{const k=Math.max(0,Math.min(1,x));return k*k*(3-2*k)};
+ const sweep=f((s+half+r*.70)/(r*1.12))*(1-f((s-half*.62)/(r*1.45)));
+ const edge=f((inner-.42)/.5)*(1-f((local-.32)/.67));
+ const bank=1-f((Math.abs(t)-r*1.44)/(r*.24));
+ const fibres=.86+.14*Math.cos(t/r*16+s/r*1.4);
+ const fluid=f((wet-.16)/.58);
+ return [r*(.25+.27*fluid)*sweep*bank*edge*fibres,
+         (.24+.57*fluid)*sweep*bank*edge*contact];
+}
+// Fresh paint at the edge leaves a short, gradually thinning movement,
+// not a second mark. Follow filtered nib coverage to zero on the wall.
+function featherWetShoulder512(s,t,r,half,wet,near,inner,local){
+ const ease=x=>{const k=Math.max(0,Math.min(1,x));return k*k*(3-2*k)};
+ const sweep=ease((s+half+r*.56)/(r*1.15))*(1-ease((s-half*.56)/(r*1.36)));
+ const bound=1-ease((Math.abs(t)-r*1.42)/(r*.22));
+ const reach=ease((.62*inner+.38*near-.085)/.79);
+ const wetness=ease((wet-.16)/.60),cover=ease(local/.67);
+ const fibre=.93+.07*Math.cos(t/r*12+s/r*1.8);
+ return [Math.min(2.5,r*.22)*(.55+.45*wetness)*reach*sweep*fibre,
+         (.24+.31*wetness)*(.68+.32*cover)*reach*sweep*bound];
+}
+function softenWetDelta512(delta,alpha){
+ // No flat grey/lighter copy of the old edge on uncovered surface.
+ const limit=31+75*alpha;
+ return delta/(1+Math.abs(delta)/limit);
+}
+function wetTurnBox503(site,r,shoulder=false){
+ const [xn,yn,u,v,a]=site,D=dpr,x=xn*W,y=yn*H,half=a*r;
+ // Bound both the written band and the furthest bilinear source behind it.
+ const lo=-half-2.10*r,hi=shoulder?half*.62+1.78*r:half*.5+1.77*r,b=r*(shoulder?1.70:1);
+ const X=Math.max(0,Math.floor((x+Math.min(lo*u,hi*u)-Math.abs(v)*b)*D)-2),
+  Y=Math.max(0,Math.floor((y+Math.min(lo*v,hi*v)-Math.abs(u)*b)*D)-2),
+  w=Math.min(baked.c.width,Math.ceil((x+Math.max(lo*u,hi*u)+Math.abs(v)*b)*D)+2)-X,
+  h=Math.min(baked.c.height,Math.ceil((y+Math.max(lo*v,hi*v)+Math.abs(u)*b)*D)+2)-Y;
+ return w>=4&&h>=4&&w*h<=130000?{X,Y,w,h}:null
+}
+// Read before markLetters replaces the previous ink owners. Support comes
+// from the old deposit: bare surface may receive wet pigment, dried ink may not.
+// The idle frame clock deliberately rushes the finishing artwork; it is
+// not a measure of whether the nib can still move pigment underneath.
+let wetContact504=null,wetFastCredit504=0;
+function wetContactTau504(tau){
+ return Math.max(2,Math.min(9.5,1.9+.80*Math.sqrt(Math.max(0,tau))));
+}
+function wetContactNow504(){return performance.now()/1000+wetFastCredit504}
+function noteWetContact504(sid,ink,tau,initial){
+ if(!sid||!ink||ink.etch||ink.solid)return;
+ if(wetContact504?.grid!==wg)wetContact504={grid:wg,strokes:new Map()};
+ const map=wetContact504.strokes,now=wetContactNow504();
+ map.set(sid,{t:now,tau:wetContactTau504(tau),initial});
+ if(map.size>160)for(const [id,stamp] of map){
+  if(now-stamp.t>=25||map.size>320)map.delete(id);else break;
+ }
+}
+function wetContactAt504(sid,now){
+ const stamp=wetContact504?.grid===wg?wetContact504.strokes.get(sid):null;
+ return stamp?stamp.initial*Math.exp(-Math.max(0,now-stamp.t)/stamp.tau):0
+}
+function wetTurnProtect503(site,r,when=null){
+ const box=wetTurnBox503(site,r,stroke.turnShoulder511);if(!box)return null;
+ const {X,Y,w,h}=box,step=Math.max(1,Math.round(dpr*1.65)),
+  width=Math.ceil(w/step),height=Math.ceil(h/step),states=new Uint8Array(width*height);
+ for(let j=0;j<height;j++)for(let i=0;i<width;i++){
+  const x=(X+Math.min(w-.5,i*step+step*.5))/dpr,y=(Y+Math.min(h-.5,j*step+step*.5))/dpr,sid=v126InkAt(x,y);
+  if(sid&&sid<stroke.sid){const c=inkCell(x,y);states[j*width+i]=(when===null?(wg[c]||0):wetContactAt504(sid,when))>=.15?1:2}
+ }
+ return {box,step,width,states}
 }
 function primeWetTurn501(s,ink){
- if(!stroke||demo||!wg||s.wet||s.absorb>.46||!ink||ink.etch||ink.solid||ink.chrome||ink.future||pen.metal||pen.dauber||pen.multi)return;
- if(playOn){stroke.turns501=pen._wetTurn501||[];return}
- const P=stroke.pts||[],r=Math.max(2,Math.min(26,R()));
- if(P.length<8)return;
- const hit=(x,y)=>{const sid=v126InkAt(x,y);
-  if(!sid||sid>=stroke.sid||!v126Visible(x,y))return null;
-  const i=inkCell(x,y),w=wg[i]||0;return inkG[i]&&w>=.24?{sid,w}:null
+ if(!stroke||demo||!wg||!ink||ink.etch||ink.solid)return;
+ const r=Math.max(2,Math.min(26,R()));
+ if(playOn){
+  stroke.turns501=pen._wetTurn501||[];stroke.turnFoot506=pen._wetTurnMode503>=3;stroke.turnShoulder511=pen._wetTurnMode503>=4;stroke.turnFeather512=pen._wetTurnMode503===5;
+  stroke.turn503=[1,2,3,4,5].includes(pen._wetTurnMode503);
+  if(stroke.turn503)stroke.turnMask503=stroke.turns501.map(q=>wetTurnProtect503(q,r,pen._wetTurnMode503>=2?wetContactNow504():null));
+  return
+ }
+ const P=stroke.pts||[];
+ if(P.length<4)return;
+ const now=wetContactNow504(),started=Math.min(now,Math.max(now-25,(stroke.p0t||performance.now())/1000+wetFastCredit504));
+ const hit=(x,y,f)=>{
+  const sid=v126InkAt(x,y);
+  if(!sid||sid>=stroke.sid||!v126Visible(x,y)||!inkG[inkCell(x,y)])return null;
+  const t=started+(now-started)*f,w=wetContactAt504(sid,t);
+  return w>=.16?{sid,w:Math.max(.24,w),time:t}:null
  };
- const raw=wetTurnSites501(P,r,hit);
+ const raw=wetTurnSites501(P,r,hit,true);
  if(!raw.length)return;
  stroke.turns501=raw.map(([x,y,u,v,a,q])=>[x/W,y/H,u,v,a/r,q]);
- if(recCur)recCur.wetTurn501=stroke.turns501;
+ stroke.turn503=true;stroke.turnShoulder511=isOpaqueInk(ink)&&ink.comp==='source-over'&&!ink.chrome&&!ink.future;stroke.turnFeather512=stroke.turnShoulder511;stroke.turnMask503=stroke.turns501.map((q,i)=>wetTurnProtect503(q,r,raw[i][6]));
+ stroke.turnFoot506=true;
+ if(recCur){recCur.wetTurn501=stroke.turns501;recCur.wetTurnMode503=stroke.turnShoulder511?5:3}
 }
 function applyWetTurn501(){
  const sites=stroke?.turns501;
  if(!sites?.length)return;
  const D=dpr,r=Math.max(2,Math.min(26,R())),b=baked.x;
- for(const [xn,yn,u,v,a,wet] of sites){
-  const x=xn*W,y=yn*H,half=a*r,pad=Math.ceil((half+r*2.9)*D);
-  const X=Math.max(0,Math.floor(x*D)-pad),Y=Math.max(0,Math.floor(y*D)-pad),
-    w=Math.min(baked.c.width,Math.ceil(x*D)+pad)-X,h=Math.min(baked.c.height,Math.ceil(y*D)+pad)-Y;
-  if(w<4||h<4||w*h>130000)continue;
+ for(let index=0;index<sites.length;index++){
+  const site=sites[index],[xn,yn,u,v,a,wet]=site,x=xn*W,y=yn*H,half=a*r,
+   enhanced=!!stroke.turn503,shoulder=!!stroke.turnShoulder511,feather=!!stroke.turnFeather512,mask=stroke.turnMask503?.[index],box=mask?.box||wetTurnBox503(site,r,shoulder);
+  if(!box)continue;
+  const {X,Y,w,h}=box,at=(i,j)=>mask?mask.states[Math.floor(j/mask.step)*mask.width+Math.floor(i/mask.step)]:0;
   const old=b.getImageData(X,Y,w,h),wall=bg.x.getImageData(X,Y,w,h).data,
-    dst=b.createImageData(w,h),p=old.data,d=dst.data;
+    dst=b.createImageData(w,h),p=old.data,d=dst.data,top=stroke.turnFoot506?stk.x.getImageData(X,Y,w,h).data:null;
   d.set(p);
+  const alpha=(i,j)=>i>=0&&j>=0&&i<w&&j<h?top[(j*w+i)*4+3]/255:0;
+  const subAlpha=(x,y)=>{
+   const i=Math.floor(x),j=Math.floor(y),a=x-i,b=y-j;
+   return (alpha(i,j)*(1-a)+alpha(i+1,j)*a)*(1-b)+
+          (alpha(i,j+1)*(1-a)+alpha(i+1,j+1)*a)*b;
+  };
   for(let j=1;j<h-1;j++)for(let i=1;i<w-1;i++){
    const dx=(X+i+.5)/D-x,dy=(Y+j+.5)/D-y,s=dx*u+dy*v,t=-dx*v+dy*u;
-   if(Math.abs(t)>=r||s< -half-r*.7||s>half*.45+r*1.6)continue;
-   const [shift,m]=wetTurnOffset501(s,t,r,half,wet);
+   if(Math.abs(t)>=r*(shoulder?1.68:1)||s< -half-r*(enhanced?.86:.7)||
+      s>(shoulder?half*.62+r*1.75:half*(enhanced?.5:.45)+r*(enhanced?1.75:1.6))||at(i,j)===2)continue;
+   const id=(j*w+i)*4,local=top?top[id+3]/255:1;
+   let [shift,m]=wetTurnOffset501(s,t,r,half,wet,enhanced);
+   if(top)m*=Math.max(0,Math.min(1,(local*255-46)/148));
+   let feathered=false;
+   if(feather&&top&&local<.97){
+    const side=t<0?-1:1,dd=Math.min(3.05,Math.max(1.65,r*.25))*D,di=-v*side,dj=u*side;
+    const near=subAlpha(i-di*dd*.39,j-dj*dd*.39),tx=i-di*dd,ty=j-dj*dd;
+    const inner=.50*subAlpha(tx,ty)+.25*(subAlpha(tx-D*u*.55,ty-D*v*.55)+subAlpha(tx+D*u*.55,ty+D*v*.55));
+    if(inner>.09){
+     const [push,mix]=featherWetShoulder512(s,t,r,half,wet,near,inner,local);
+     if(mix>m){m=mix;shift=push;feathered=true}
+    }
+   }
+   else if(shoulder&&top&&local<.98){
+    const side=t<0?-1:1,dd=Math.max(1,r*.29*D),di=-v*side,dj=u*side;
+    const near=alpha(Math.round(i-di*dd*.49),Math.round(j-dj*dd*.49));
+    const inner=alpha(Math.round(i-di*dd),Math.round(j-dj*dd));
+    const [push,mix]=wetTurnShoulder511(s,t,r,half,wet,Math.max(local,near*.9,inner*.67),inner,local);
+    if(mix>m){m=mix;shift=push}
+   }
    if(shift<.05||m<.01||!v126Visible((X+i+.5)/D,(Y+j+.5)/D))continue;
    const xx=i-u*shift*D,yy=j-v*shift*D,x0=Math.floor(xx),y0=Math.floor(yy);
-   if(x0<0||y0<0||x0+1>=w||y0+1>=h)continue;
-   const wx=xx-x0,wy=yy-y0,id=(j*w+i)*4,q=(y0*w+x0)*4,bottom=w*4;
+   if(x0<0||y0<0||x0+1>=w||y0+1>=h||at(x0,y0)===2||at(x0+1,y0)===2||at(x0,y0+1)===2||at(x0+1,y0+1)===2)continue;
+   const wx=xx-x0,wy=yy-y0,q=(y0*w+x0)*4,bottom=w*4;
    for(let c=0;c<3;c++){
     const z=q+c,k=id+c,g0=(p[z]-wall[z])*(1-wx)+(p[z+4]-wall[z+4])*wx,
       g1=(p[z+bottom]-wall[z+bottom])*(1-wx)+(p[z+bottom+4]-wall[z+bottom+4])*wx;
-    d[k]=p[k]+m*(wall[k]+g0*(1-wy)+g1*wy-p[k]);
+    const delta=m*(wall[k]+g0*(1-wy)+g1*wy-p[k]);
+    d[k]=p[k]+(feathered?softenWetDelta512(delta,local):delta);
    }
   }
   b.putImageData(dst,X,Y);
  }
+}
+
+// At a short crossing a loaded opaque nib lays its own fibres over the old
+// ones, whether or not the lower film is wet. This is extra deposition, never
+// an eraser or relief effect: only a wet lower film can be moved above.
+function overlapPaint506(ink){
+ return !pen.multi&&!ink.chrome&&!ink.future&&isOpaqueInk(ink)&&ink.comp==='source-over'&&ink!==INK.fluid;
+}
+function primeOverlap506(ink){
+ if(!stroke||demo||!overlapPaint506(ink)||!idm.c.width)return;
+ if(playOn){stroke.overlap506=pen._overlap506;return}
+ const feed=clamp(mixF()*primeF()),P=stroke.pts||[];
+ if(P.length<4||feed<.37)return;
+ const r=Math.max(2,Math.min(26,R()));
+ const hits=wetTurnSites501(P,r,(x,y)=>{
+  const id=v126InkAt(x,y);
+  return id&&id<stroke.sid&&v126Visible(x,y)?{w:feed}:null
+ },wallGrainMode508());
+ if(!hits.length)return;
+ stroke.overlap506=hits.map(([x,y,u,v,k,f])=>[x/W,y/H,u,v,k/r,f]);
+ if(recCur)recCur.overlap506=stroke.overlap506;
+}
+function overlapEnvelope506(s,t,r,half){
+ const smooth=x=>{const q=Math.max(0,Math.min(1,x));return q*q*(3-2*q)};
+ return (1-smooth((Math.abs(s)-half*.62)/(r*1.18)))*
+        (1-smooth((Math.abs(t)-r*.48)/(r*.52)));
+}
+function finishOverlap506(ctx){
+ const sites=stroke?.overlap506;
+ if(!sites?.length)return;
+ const r=Math.max(2,Math.min(26,R())),D=dpr;
+ for(const site of sites){
+  const box=wetTurnBox503(site,r);if(!box)continue;
+  const [xn,yn,u,v,a,feed]=site,{X,Y,w,h}=box,x=xn*W,y=yn*H;
+  const old=idm.x.getImageData(X,Y,w,h).data;
+  const film=stk.x.getImageData(X,Y,w,h),p=film.data;
+  for(let j=0;j<h;j++)for(let i=0;i<w;i++){
+   const k=(j*w+i)*4+3;
+   // Leave thin fibre gaps open instead of painting a second solid band.
+   if(p[k]<84||old[k]<16){p[k]=0;continue}
+   const dx=(X+i+.5)/D-x,dy=(Y+j+.5)/D-y;
+   const support=overlapEnvelope506(dx*u+dy*v,-dx*v+dy*u,r,a*r);
+   p[k]=Math.round(p[k]*support*(.17+.36*feed)*Math.min(1,old[k]/180)*Math.min(1,(p[k]-84)/128));
+  }
+  const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').putImageData(film,0,0);
+  ctx.save();ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;ctx.drawImage(c,X,Y);ctx.restore();freeC(c);
+ }
+}
+
+// Matching paint should pass over itself without doubling its brightness or
+// darkness. Use the new stroke's own deposited colour and coverage against
+// the original panel; reduce only excess density in the old-and-new area.
+function penFilm507(){return !playOn||pen._penFilm507===1}
+function flattenOverlap507(ctx){
+ const sites=stroke?.overlap506;if(!sites?.length)return;
+ const col=curCol(),r=Math.max(2,Math.min(26,R())),D=dpr,lay=stroke.v129Alpha;
+ if(typeof col!=='string'||!Number.isFinite(lay)||lay<=0)return;
+ const rgb=hex(col);
+ for(let index=0;index<sites.length;index++){
+  const site=sites[index],saved=stroke.edgeBase510?.[index],box=saved?.box||wetTurnBox503(site,r);if(!box)continue;
+  const [xn,yn,u,v,a]=site,{X,Y,w,h}=box,cx=xn*W,cy=yn*H;
+  const old=idm.x.getImageData(X,Y,w,h).data,top=stk.x.getImageData(X,Y,w,h).data,
+    wall=bg.x.getImageData(X,Y,w,h).data,now=ctx.getImageData(X,Y,w,h),out=now.data;
+  let changed=false;
+  for(let j=1;j<h-1;j++)for(let i=1;i<w-1;i++){
+   const k=(j*w+i)*4,alpha=top[k+3]/255;
+   if(alpha<(saved?.pixels?.length ? .055 : .28)||old[k+3]<36)continue;
+   const x=(X+i+.5)/D,y=(Y+j+.5)/D,lower=colG[inkCell(x,y)];
+   if(lower!==col)continue;
+   const dx=x-cx,dy=y-cy,along=dx*u+dy*v;
+   // Use the true nib width, not a cylindrical cross-section: even oblique
+   // chisel shoulders must remain part of the same visible stroke.
+   const reach=overlapEnvelope506(along,0,r,a*r);
+   if(reach<=0||!v126Visible(x,y))continue;
+   const t=alpha*lay;
+   const norm=(rgb[0]-wall[k])**2+(rgb[1]-wall[k+1])**2+(rgb[2]-wall[k+2])**2;
+   if(norm<160)continue;
+   const e0=out[k]-wall[k]-(top[k]-wall[k])*t,
+     e1=out[k+1]-wall[k+1]-(top[k+1]-wall[k+1])*t,
+     e2=out[k+2]-wall[k+2]-(top[k+2]-wall[k+2])*t;
+   if(!stroke.evenFilm513&&e0*(rgb[0]-wall[k])+e1*(rgb[1]-wall[k+1])+e2*(rgb[2]-wall[k+2])>0){
+    let f=clamp((alpha-.28)/.55);f=f*f*(3-2*f)*reach*clamp(old[k+3]/178)*.94;
+    if(f>=.012){out[k]-=e0*f;out[k+1]-=e1*f;out[k+2]-=e2*f;changed=true}
+   }
+   if(saved?.pixels){
+    const before=saved.pixels,g=edgeGuard510(alpha,old[k+3]/255)*reach;
+    if(g<.012)continue;
+    const d0=before[k]-out[k],d1=before[k+1]-out[k+1],d2=before[k+2]-out[k+2],
+     gain=d0*(rgb[0]-wall[k])+d1*(rgb[1]-wall[k+1])+d2*(rgb[2]-wall[k+2]);
+    // Keep resolved lower paint under the upper nib's soft edge when it
+    // would otherwise be replaced by a narrow trace of bare substrate.
+    if(gain>norm*.0025){out[k]+=g*d0;out[k+1]+=g*d1;out[k+2]+=g*d2;changed=true}
+   }
+  }
+  if(changed)ctx.putImageData(now,X,Y);
+ }
+}
+
+// Light marker paint is opaque in character but its local film still has a
+// partial coverage. Don't add that coverage twice on a matching solid pass.
+function evenLightFilm513(s,ink){
+ if(playOn&&pen._evenFilm513!==1||demo||!stroke||!s||s.wet||s.glassZone||
+    ['glass','shop','tmap','sticker'].includes(s.id)||!overlapPaint506(ink))return false;
+ const col=curCol();if(typeof col!=='string'||!/^#[0-9a-f]{6}$/i.test(col))return false;
+ const rgb=hex(col),lo=Math.min(...rgb),hi=Math.max(...rgb);
+ return lo>154&&hi-lo<67;
+}
+function captureEvenFilm513(s,ink){
+ if(!evenLightFilm513(s,ink)||!colG||!idm.c.width)return null;
+ const [X,Y,w,h]=sBox(),D=dpr;
+ if(w<4||h<4||w*h>1850000)return null;
+ const col=curCol(),gx0=Math.max(0,Math.floor(X/D/C)),gy0=Math.max(0,Math.floor(Y/D/C)),
+  gx1=Math.min(GW-1,Math.floor((X+w)/D/C)),gy1=Math.min(GH_-1,Math.floor((Y+h)/D/C));
+ let found=false;
+ for(let y=gy0;y<=gy1&&!found;y++)for(let x=gx0;x<=gx1;x++)if(colG[y*GW+x]===col){found=true;break}
+ return found?{X,Y,w,h,col,old:baked.x.getImageData(X,Y,w,h).data}:null;
+}
+function capFilm513(old,next,mask){
+ const x=Math.max(0,Math.min(1,(mask-.24)/.44)),fade=x*x*(3-2*x);
+ // Allow mild extra body and preserve the antialiased edges of two strokes.
+ return Math.max(old,next)+Math.min(.002,Math.min(old,next)*.005)+
+  (1-fade)*Math.min(old,next)*(1-Math.max(old,next));
+}
+function finishEvenFilm513(ctx,q){
+ const {X,Y,w,h,col,old}=q,D=dpr,lay=stroke.v129Alpha;
+ if(!(lay>0))return;
+ const top=stk.x.getImageData(X,Y,w,h).data,mask=idm.x.getImageData(X,Y,w,h).data,
+  wall=bg.x.getImageData(X,Y,w,h).data,after=ctx.getImageData(X,Y,w,h),out=after.data;
+ const inkId=(Object.keys(INK).indexOf(pen.ink)+1)*20;
+ let changed=false;
+ for(let j=0;j<h;j++)for(let i=0;i<w;i++){
+  const k=(j*w+i)*4;
+  if(top[k+3]<25||mask[k+3]<64||Math.abs(mask[k]-inkId)>11)continue;
+  const x=(X+i+.5)/D,y=(Y+j+.5)/D;
+  if(colG[inkCell(x,y)]!==col||!v126Visible(x,y))continue;
+  // Project excess pigment on its own colour direction, not white/grey:
+  // the rest of the surface and nib detail is left in the original pixel.
+  const r=top[k]-wall[k],g=top[k+1]-wall[k+1],b=top[k+2]-wall[k+2],den=r*r+g*g+b*b;
+  if(den<2000)continue;
+  const prior=((old[k]-wall[k])*r+(old[k+1]-wall[k+1])*g+(old[k+2]-wall[k+2])*b)/den;
+  if(prior<.25)continue;
+  const now=((out[k]-wall[k])*r+(out[k+1]-wall[k+1])*g+(out[k+2]-wall[k+2])*b)/den,
+   excess=now-capFilm513(clamp(prior),top[k+3]*lay/255,mask[k+3]/255);
+  if(excess<=.0015)continue;
+  out[k]-=r*excess;out[k+1]-=g*excess;out[k+2]-=b*excess;changed=true;
+ }
+ if(changed)ctx.putImageData(after,X,Y);
+}
+// The same small-scale surface detail is visible through every paint pass.
+// Shade the pigment, not its alpha, so the surface never appears as holes
+// or a raised border. Strong panel seams and stickers are not microtexture.
+function wallGrainMode508(){return !playOn||pen._wallGrain508===1}
+function wallGrainStrength508(s){
+ if(!s||s.wet||s.glassZone||['glass','shop','tmap','sticker'].includes(s.id))return 0;
+ if(s.id==='plastic')return 1.85;
+ if(s.id==='night')return 1.28;
+ return (s.rough??0)>=.15?.88:0;
+}
+function wallGrainValue508(c,n,e,s,w){
+ const low=(n+e+s+w)*.25,edge=Math.max(c,n,e,s,w)-Math.min(c,n,e,s,w);
+ const reject=1-Math.max(0,Math.min(1,(edge-23)/24));
+ return Math.max(-7.8,Math.min(5.8,c-low))*reject;
+}
+function carryWallGrain508(){
+ if(!stroke||demo||!wallGrainMode508()||!markerContact500(pen,playOn)||!overlapPaint506(stroke.ink))return;
+ const strength=wallGrainStrength508(stroke.s);if(!strength)return;
+ const D=dpr,d=Math.max(1,Math.round(D*1.5)),sw=stk.c.width,sh=stk.c.height;
+ const X=Math.max(0,Math.floor(stroke.x0*D)-d-2),Y=Math.max(0,Math.floor(stroke.y0*D)-d-2),
+  w=Math.min(sw,Math.ceil(stroke.x1*D)+d+2)-X,h=Math.min(sh,Math.ceil(stroke.y1*D)+d+2)-Y;
+ if(w<=2*d||h<=2*d||w*h>1850000)return;
+ const ink=stk.x.getImageData(X,Y,w,h),p=ink.data,wall=bg.x.getImageData(X,Y,w,h).data;
+ const lum=(k)=>(wall[k]*54+wall[k+1]*183+wall[k+2]*19)/256;
+ const pitch=w*4,step=d*4,span=d*pitch;
+ for(let j=d;j<h-d;j++)for(let i=d;i<w-d;i++){
+  const k=j*pitch+i*4,alpha=p[k+3];
+  if(alpha<112)continue;
+  const delta=wallGrainValue508(lum(k),lum(k-span),lum(k+step),lum(k+span),lum(k-step));
+  if(Math.abs(delta)<.26)continue;
+  const tone=.46+.54*Math.max(p[k],p[k+1],p[k+2])/255,
+   value=delta*strength*tone*Math.min(1,(alpha-112)/122);
+  p[k]+=value;p[k+1]+=value;p[k+2]+=value;
+ }
+ stk.x.putImageData(ink,X,Y);
+}
+
+// Oil meniscus: only well-fed, high-deposit tools get this surface finish.
+// Unlike the old displaced outline, it is a colour change INSIDE the ink.
+function oilFinishMode509(){return !playOn||pen._oilFinish509===1}
+function oilLoad509(ink,p,feed){
+ if(ink!==INK.oil||!p||(!p.squeeze&&!p.dauber)||p.multi||p.metal||p.life<=.16)return 0;
+ const supply=p.squeeze?Math.max(0,Math.min(1,((p.sat??0)-.72)/.34)):
+  Math.max(0,Math.min(1,((p.flow??.86)-.72)/.34));
+ return supply*Math.max(0,Math.min(1,(feed-.54)/.40));
+}
+function oilLipValue509(a,inside,near,far,light){
+ // Reject weak coverage, worn-fibre gaps, and an outline outside the film.
+ if(a<154||inside<202||near>174||far>72)return 0;
+ const f=Math.max(0,Math.min(1,(a-154)/79))*
+  Math.max(0,Math.min(1,(174-near)/132));
+ return f*(light>=0?5.6*light:3.9*light);
+}
+function oilFinish509(){
+ if(!stroke||demo||stroke.s?.wet||!oilFinishMode509())return;
+ const load=oilLoad509(stroke.ink,pen,primeF()*mixF()),r=R();
+ if(load<.30||r<3||stroke.pts?.length<4)return;
+ const D=dpr,near=Math.max(1,Math.round(D*1.12)),far=Math.max(near+1,Math.ceil(Math.min(4.1,Math.max(2.8,r*.30))*D)),
+  sw=stk.c.width,sh=stk.c.height,X=Math.max(0,Math.floor(stroke.x0*D)-far-1),Y=Math.max(0,Math.floor(stroke.y0*D)-far-1),
+  w=Math.min(sw,Math.ceil(stroke.x1*D)+far+1)-X,h=Math.min(sh,Math.ceil(stroke.y1*D)+far+1)-Y;
+ if(w<=2*far||h<=2*far||w*h>1500000)return;
+ const p=stk.x.getImageData(X,Y,w,h),a=p.data,wallK=wallGrainStrength508(stroke.s),
+  wall=wallK?bg.x.getImageData(X,Y,w,h).data:null,old=idm.c.width?idm.x.getImageData(X,Y,w,h).data:null;
+ const p4=w*4,t=near*4,v=near*p4,dirs=[[-v,-far*p4,.83],[-t,-far*4,.55],[v,far*p4,-.83],[t,far*4,-.55]],
+  lum=k=>(wall[k]*54+wall[k+1]*183+wall[k+2]*19)/256;
+ for(let j=far;j<h-far;j++)for(let i=far;i<w-far;i++){
+  const k=j*p4+i*4,b=k+3,alpha=a[b];if(alpha<116)continue;
+  const m=Math.min(a[b-v],a[b-t],a[b+v],a[b+t]);
+  let lip=0;
+  if(m<=174&&alpha>=154){
+   for(const [d,f,l] of dirs)if(a[b+d]===m){
+    // Existing paint is not a cliff. Fade the lip out through the join.
+    lip=oilLipValue509(alpha,a[b-d],m,a[b+f],l)*(1-Math.min(1,(old?.[b]||0)/146))*
+      (.78+.22*Math.sin(i/D*.32+Math.sin(j/D*.29)*1.2));
+    break;
+   }
+  }
+  const grain=wall?wallGrainValue508(lum(k),lum(k-v),lum(k+t),lum(k+v),lum(k-t))*
+   Math.min(1.22,.71*wallK)*Math.min(1,(alpha-116)/106):0;
+  const value=(grain+lip)*load;
+  if(Math.abs(value)<.32)continue;
+  a[k]+=value;a[k+1]+=value;a[k+2]+=value;
+ }
+ stk.x.putImageData(p,X,Y);
+}
+
+// Remember actual underpaint after any legitimate wet movement and before
+// the soft upper edge is blended. Only short matching-paint joins use this.
+function captureEdgeBase510(){
+ const sites=stroke?.overlap506;
+ if(!sites?.length||(playOn&&pen._seamGuard510!==1))return;
+ const r=Math.max(2,Math.min(26,R())),col=curCol();let budget=430000;
+ stroke.edgeBase510=sites.map(site=>{
+  const x=site[0]*W,y=site[1]*H;
+  if(![-.54,0,.54].some(k=>colG[inkCell(clamp(x+site[2]*r*k,0,W-1),clamp(y+site[3]*r*k,0,H-1))]===col))return null;
+  const box=wetTurnBox503(site,r);if(!box||box.w*box.h>budget)return null;
+  budget-=box.w*box.h;
+  return {box,pixels:baked.x.getImageData(box.X,box.Y,box.w,box.h).data};
+ });
+}
+function edgeGuard510(upper,lower){
+ const smooth=x=>{const y=Math.max(0,Math.min(1,x));return y*y*(3-2*y)};
+ return smooth((upper-.045)/.16)*(1-smooth((upper-.75)/.20))*smooth((lower-.57)/.30);
 }

@@ -18,7 +18,7 @@ function fixture(tip='chisel') {
   const scope={navigator:{},playOn:false,tipCtx:null,stk:{x:ctx},pen,stroke:{gaps:[{}],v125Roll:18},TAU:Math.PI*2,
     g3Mark(){},poolNote(){}, inkPat(){},curCol(){},R:()=>4,MM:1,angle:24,curScale:1,leanNow:.4,
     sm:t=>t*t*(3-2*t),clamp,window:{HSPhysicsV2:true,HSPhysicsV20:true},INK:{oil:{}},
-    freshChisel157:()=>false,feltMk:()=>true,flushStreaks(){}};
+    freshChisel157:()=>false,penFilm507:()=>false,overlapPaint506:()=>true,feltMk:()=>true,flushStreaks(){}};
   return {scope,f:runInNewContext(drawCode+markerCode+streakCode+'\n;({chiselWT,tipPath,blob,streaks,chiselContactExtent})',scope),rotation:()=>rotation};
 }
 
@@ -67,4 +67,11 @@ test('surface joint probes use the rolled nib rather than the preset angle',()=>
   const [x,y]=calls[0],a=Math.PI*42/180;
   near((y-20)/(x-10),Math.tan(a));
   near(calls[0][0]+calls[1][0],20);near(calls[0][1]+calls[1][1],40);
+});
+
+test('modern liquid-paint felt routes starvation to soft fibres, not the rail cutter',()=>{
+  const {scope,f}=fixture();
+  scope.penFilm507=()=>true;
+  f.streaks({x:0,y:0},{x:0,y:8},.8);
+  assert.equal(scope.stroke.sq,undefined);
 });

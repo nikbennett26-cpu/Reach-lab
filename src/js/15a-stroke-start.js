@@ -219,6 +219,8 @@ function v2Supply(d,spd,f){if(!window.HSPhysicsV2||!pen||pen.metal||INK[pen.ink]
  const recover=1-Math.exp(-rest*.003/(1+.6*dry));
  let deficit=0;for(let j=0;j<8;j++){const rate=n.rates[j];let a=n.a[j];a+=(feed-a)*recover;a-=dry*Math.min(.4,rest*.0002)*rate;a+=(feed*(1-dry*.65)-a)*Math.min(.3,d*.012);a-=d*(window.HSPhysicsV3?.006:.0035)*demand*rate*(1-feed*.7);n.a[j]=clamp(a);deficit=Math.max(deficit,1-n.a[j])}return deficit}
 function streaks(a,b,sv){if(!stroke||!stroke.gaps)return;
+ // Felt paint uses the controlled fibre finish, never full-strength carved rails.
+ if(penFilm507()&&markerContact500(pen,playOn)&&overlapPaint506(INK[pen.ink]))return;
  // A fed chisel keeps its fibre channels filled. Worn, low and deliberately
  // throttled markers keep their normal streaks.
  if(markerContact500(pen,playOn)&&pen.id==='bpm85'&&pen.life>.34&&pen.flow>=.70&&pen.mix>=.75&&pen.tipDry<.15)return;

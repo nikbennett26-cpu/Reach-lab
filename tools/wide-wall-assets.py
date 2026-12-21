@@ -65,8 +65,8 @@ rows=[
 (852,985,236,810,287, (236,524),(524,810)),
 (985,1120,95,955,287, (381,669),(669,955)),
 (1120,1258,237,811,287, (237,525),(525,811)),
-(1258,1364,219,831,306, (219,527),(527,831)),
-(1364,1449,68,983,305, (68,374),(374,681))]
+(1258,1364,220,886,222, (220,443),(443,664)),
+(1364,1449,97,1004,227, (97,326),(552,779))]
 a=read('v175-underground-tiles.jpg');h,w=a.shape[:2];d=np.arange(1.,WING+1)
 tw=[]
 for left in (True,False):
@@ -95,4 +95,24 @@ for left in (True,False):
         out[y0:y1]=(1-fade)*ref+fade*(body+correction*(1-smooth(d/290))[None,:,None])
     out[1449:]=sample(a[1449:] if left else a[1449:,::-1],d*.67)
     tw.append(out)
-save(join(a,*tw),'passage-wide.jpg')
+
+# The full iPad elevation uses a half-brick stagger. Register every source
+# course to a single 286 px module. The app crops on module or half-module
+# boundaries, so the first and last visible tile are never slivers.
+wide=join(a,*tw)
+grid=[(87,380,674,967),(38,205,372,541,709,876,1044),(92,377,665,952),
+      (234,521,808),(94,379,666,953),(236,524,809),(94,381,668,954),
+      (236,524,810),(95,381,669,955),(237,525,811),(220,443,664,886),(97,326,552,779,1004)]
+phase=[143,0,143,0,143,0,143,0,143,0,143,0]
+xp=np.arange(wide.shape[1],dtype=float)-WING
+centre=(a.shape[1]-1)/2
+for i,(y0,y1,first,last,pitch,_,_) in enumerate(rows):
+    src=np.r_[np.arange(first-10*pitch,first,pitch),grid[i],last+pitch*np.arange(1,11)]
+    p=143 if i==1 else 286
+    origin=centre+phase[i]
+    dest=origin+round((src[0]-origin)/p)*p+np.arange(len(src))*p
+    # Locate the first genuine joint, not the far-off extrapolated knot.
+    dest+=round((first-dest[10])/p)*p
+    lookup=np.interp(xp,dest,src)+WING
+    wide[y0:y1]=sample(wide[y0:y1],lookup)
+save(wide,'passage-wide.jpg')
