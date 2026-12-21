@@ -440,37 +440,28 @@ function door134(T,x,y){
 // Boundaries in the original 1051 x 1497 photograph. Cache the cover transform.
 const beds142=[139,183,317,451,585,719,852,985,1120,1258,1364,1449];
 const ends142=[[38,205,372,541,709,876,1044],[92,377,665,952],[234,521,808],[94,379,666,953],[236,524,809],[94,381,668,954],[236,524,810],[95,381,669,955],[237,525,811],[219,527,831],[68,374,681,983]];
+const passageCrown502=[87,380,674,967],passagePitch502=[293,168,287,287,287,287,287,287,287,287,306,305];
 let grid142;
-// Same side sample widths and mirrored tile offsets as the iPad wall renderer.
-function passageJointCols142(b,q,im,row){
- const X=b.x+q.x,k=q.w/im.width,cols=row.map(u=>X+u*q.w/1051);
+// Landscape wings extend each course from its measured grout, without
+// bringing mirrored slivers or imaginary seams into the ink model.
+function passageJointCols142(b,q,im,row,i){
+ const X=b.x+q.x,k=q.w/1051,cols=row.map(u=>X+u*k);
  if(!q.ipadFullWall||q.x<=.5)return cols;
- for(const [left,fraction] of [[true,.244],[false,.251]]){
-  const sw=Math.max(2,Math.floor(im.width*fraction)),sx=left?0:im.width-sw,w=sw*k;
-  const side=left?X:X+q.w,gap=left?q.x:b.w-q.x-q.w;
-  if(w<=0||gap<=0)continue;
-  for(let i=0;i<Math.ceil(gap/w);i++){
-   const tx=left?side-(i+1)*w:side+i*w;
-   for(const u of row){
-    const px=u*im.width/1051-sx;
-    if(px<0||px>sw)continue;
-    const x=tx+(i%2===0?sw-px:px)*k;
-    if(x>=b.x&&x<=b.x+b.w)cols.push(x)
-   }
-  }
- }
- return cols
+ const step=passagePitch502[i]*k;
+ for(let z=cols[0]-step;z>=b.x-step;z-=step)if(z<X)cols.push(z);
+ for(let z=X+row.at(-1)*k+step;z<=b.x+b.w+step;z+=step)if(z>X+q.w)cols.push(z);
+ return cols.sort((a,b)=>a-b)
 }
 function joint142(x,y){
  const b=bands[0],im=phFor('passage');
  if(!b||!im)return null;
  let g=grid142;
- if(!g||g.b!==b||g.w!==b.w||g.h!==b.h||g.x!==b.x||g.y!==b.y){
+ if(!g||g.b!==b||g.im!==im||g.w!==b.w||g.h!==b.h||g.x!==b.x||g.y!==b.y){
   const q=photoRect('passage',im,b.w,b.h),k=q.h/1497;
-  g=grid142={b,w:b.w,h:b.h,x:b.x,y:b.y,k,ys:beds142.map(v=>b.y+q.y+v*k),stride:q.ipadFullWall?100:10,xs:ends142.map(r=>passageJointCols142(b,q,im,r))}
+  g=grid142={b,im,w:b.w,h:b.h,x:b.x,y:b.y,k,ys:beds142.map(v=>b.y+q.y+v*k),stride:q.ipadFullWall?100:10,xs:[passageCrown502,...ends142].map((r,i)=>passageJointCols142(b,q,im,r,i))}
  }
  let i=0;while(i<g.ys.length&&g.ys[i]<y)i++;
- const row=i-1,jr=i===g.ys.length||i&&y-g.ys[row]<g.ys[i]-y?row:i;
+ const row=i,jr=i===g.ys.length||i&&y-g.ys[i-1]<g.ys[i]-y?i-1:i;
  let dx=1e6,jc=-1;
  const cols=g.xs[row];
  if(cols)for(let j=0;j<cols.length;j++)if(Math.abs(x-cols[j])<Math.abs(dx)){dx=x-cols[j];jc=row*g.stride+j}
