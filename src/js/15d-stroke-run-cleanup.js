@@ -11,7 +11,8 @@ function wipeRunsUnder(){if(!RUNL.c.width||!runCovHit())return;const bx=baked.x;
  const rl=RUNL.x;rl.save();rl.setTransform(1,0,0,1,0,0);sClip(rl);rl.globalCompositeOperation='destination-out';Bx(rl,stk.c);Bx(rl,stk.c);rl.restore()}
 /* colour picked up from wet ink part-way through a letter shows in the marks laid down after that point; the whole-letter passes at
    lift (settling, bevel, rims, blends) use the colour the nib had when the letter started, or they would recolour the start of it too */
-function end(){if(!stroke)return;const dA=pen.dirtAmt,dC=pen.dirtCol;if(stroke.dirt0!==undefined){pen.dirtAmt=stroke.dirt0<.05?0:(stroke.dirt0+(dA||0))/2;pen.dirtCol=stroke.dirtCol0}try{endBody()}finally{pen.dirtAmt=dA;pen.dirtCol=dC}}
+function end(){if(!stroke)return;try{fed524(end0)}finally{DRY524=0;if(!playOn)_drySeed524=(Math.random()*1e9)|0}}
+function end0(){if(!stroke)return;const dA=pen.dirtAmt,dC=pen.dirtCol;if(stroke.dirt0!==undefined){pen.dirtAmt=stroke.dirt0<.05?0:(stroke.dirt0+(dA||0))/2;pen.dirtCol=stroke.dirtCol0}try{endBody()}finally{pen.dirtAmt=dA;pen.dirtCol=dC}}
 /* CAPILLARY CORNER WEBBING: where a wet stroke folds back on itself, or two wet lines meet at an acute angle, the liquid doesn't
    keep the sharp notch - surface tension fills it with a concave web whose edge is an arc of constant curvature (the meniscus
    sphere rolled into the corner: a morphological closing of the wet ink). How far it reaches is the capillary fill radius:
