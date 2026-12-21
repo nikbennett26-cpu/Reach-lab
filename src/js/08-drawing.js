@@ -23,7 +23,7 @@ const DYEINK={alcohol:1,stain:1,bleed:1,flow:1,future:1};let tipCtx=null,saidMus
 let leanSet=0,leanSen=0,leanNow=0;
 let curScale=1,tipScale=1,flickStarve=0,pressNow=.35,pressSlow=.35,pBase=0,saidPress=0,saidSolv=0;
 /* Apple Pencil: a normal grip already sits 30-55 deg off upright. Only a deliberate extra lean past that counts as leaning the nib. */
-function readLean(e){let l=-1;if(e.pointerType==='pen'){let tl=-1;if(typeof e.altitudeAngle==='number'&&e.altitudeAngle>0&&e.altitudeAngle<Math.PI/2+.01)tl=90-e.altitudeAngle*180/Math.PI;else if(e.tiltX||e.tiltY){const tx=Math.tan((e.tiltX||0)*Math.PI/180),ty=Math.tan((e.tiltY||0)*Math.PI/180);tl=Math.atan(Math.hypot(tx,ty))*180/Math.PI}if(tl>=0)l=clamp((tl-55)/25)}if(l>=0)leanSen=leanSen*.7+l*.3;leanNow=Math.max(leanSet,leanSen)}
+function readLean(e){let l=-1;if(e.pointerType==='pen'){let tl=-1;if(typeof e.altitudeAngle==='number'&&e.altitudeAngle>0&&e.altitudeAngle<Math.PI/2+.01)tl=90-e.altitudeAngle*180/Math.PI;else if(e.tiltX||e.tiltY){const tx=Math.tan((e.tiltX||0)*Math.PI/180),ty=Math.tan((e.tiltY||0)*Math.PI/180);tl=Math.atan(Math.hypot(tx,ty))*180/Math.PI}if(tl>=0)l=clamp((tl-55)/25)}if(l>=0)leanSen=e.type==='pointerdown'?l:leanSen*.7+l*.3;leanNow=Math.max(leanSet,leanSen)}
 let lastPT='pen',hs45PressureT=0;function readPress(e,sampleTime158){if(!e)return;const prevPT=lastPT;lastPT=e.pointerType||lastPT;readLean(e);const t=lastPT==='pen'&&Number.isFinite(sampleTime158)?sampleTime158:Number.isFinite(e.timeStamp)&&e.timeStamp>0?e.timeStamp:performance.now(),fresh=e.type==='pointerdown'||prevPT!==lastPT||!hs45PressureT||t-hs45PressureT>180,dt=Math.max(1,Math.min(50,t-hs45PressureT));hs45PressureT=t;let p=-1;
  if(lastPT==='pen'&&e.pressure>0)p=clamp(Math.pow(e.pressure/.65,.85));
  else if(lastPT==='touch'){const sz=((e.width||0)+(e.height||0))/2;
@@ -116,7 +116,7 @@ const ipad152=/iPad/.test(navigator.userAgent)||(navigator.platform==='MacIntel'
 function join152(ctx,x,y,r,preview){
  const track=preview||stroke,prev=track.nib152;
  const a=leanNow>.05&&stroke.v>.05?Math.atan2(stroke.vy,stroke.vx):0;
- const q=track.nib152={x,y,r,u:Math.cos(a),v:Math.sin(a),k:leanNow>.05?1-leanNow*.45:1};
+ const q=track.nib152={x,y,r,u:Math.cos(a),v:Math.sin(a),k:leanNow>.05&&!nibBody515()?1-leanNow*.45:1};
  if(!prev)return;
  const dx=x-prev.x,dy=y-prev.y,L=Math.hypot(dx,dy);
  if(L<.01||L>Math.max(1.25,pen.w*MM*(preview?.26:.21)))return;
@@ -148,8 +148,8 @@ function tipPath(x,c,y,join,flex=0){const ctx=tipCtx||stk.x,fr=pen.metal?0:pen.f
  if(pen.tip==='chisel'){const a=chiselContactAngle(),{w,t,rr}=chiselWT(sc);ctx.save();ctx.translate(c,y);ctx.rotate(a);const lift=chiselLift206(t,rr);if(lift>0)chiselLiftPath206(ctx,w/2,t/2,rr,stroke.chisel206,lift);else if(rr>.3&&ctx.roundRect)ctx.roundRect(-w/2,-t/2,w,t,rr);else ctx.rect(-w/2,-t/2,w,t);
   if(fr>.4&&Math.random()<(fr-.4)*.35){/* a loose fibre on a wrecked nib: the odd fleck right at the edge, not a spray */const u=(Math.random()-.5)*w,v=(Math.random()<.5?-1:1)*(t/2+Math.random()*fr*1.6),rr=.4+fr*.6;ctx.moveTo(u+rr,v);ctx.arc(u,v,rr,0,TAU)}ctx.restore()}
  else{const r=pen.w*MM/2*(1+fr*.3)*sc*(pen.metal?1:1-leanNow*.32)*(fr>.15&&!pen.metal?1+(Math.random()-.5)*fr*.1:1)/* a worn felt tip doesn't hold a clean edge: each touch is a little wider or narrower, so the edge goes ragged */;if(flex>.0005&&ctx.ellipse){
- ctx.ellipse(c,y,r*(1-.38*flex),r*(1+flex)*(leanNow>.05?1-leanNow*.45:1),stroke.flex171.angle,0,TAU)
- }else if(leanNow>.05&&!pen.metal&&ctx.ellipse){const la=stroke&&stroke.v>.05?Math.atan2(stroke.vy,stroke.vx):0;ctx.ellipse(c,y,r,r*(1-leanNow*.45),la,0,TAU)}else ctx.arc(c,y,r,0,TAU);if(join)join152(ctx,c,y,r,tipCtx?join:null);for(let k=0;k<2;k++)if(fr>.3&&!pen.metal&&ctx.ellipse&&Math.random()<(fr-.3)*.7){/* loose fibres: fine strands pulled out at the edge and dragged along the way the pen moves */const mv=stroke&&stroke.v>.03?Math.atan2(stroke.vy,stroke.vx):0,side=Math.random()<.5?1:-1,a=mv+side*Math.PI/2+(Math.random()-.5)*.5,d=r*(.92+Math.random()*.18),L=1+fr*6*Math.random(),cx=c+Math.cos(a)*d-Math.cos(mv)*L*.6,cy=y+Math.sin(a)*d-Math.sin(mv)*L*.6;ctx.moveTo(cx+L,cy);ctx.ellipse(cx,cy,L,Math.max(.22,.3*fr),mv+(Math.random()-.5)*.45,0,TAU)}}}
+ ctx.ellipse(c,y,r*(1-.38*flex),r*(1+flex)*(leanNow>.05&&!nibBody515()?1-leanNow*.45:1),stroke.flex171.angle,0,TAU)
+ }else if(leanNow>.05&&!pen.metal&&!nibBody515()&&ctx.ellipse){const la=stroke&&stroke.v>.05?Math.atan2(stroke.vy,stroke.vx):0;ctx.ellipse(c,y,r,r*(1-leanNow*.45),la,0,TAU)}else ctx.arc(c,y,r,0,TAU);if(join)join152(ctx,c,y,r,tipCtx?join:null);for(let k=0;k<2;k++)if(fr>.3&&!pen.metal&&ctx.ellipse&&Math.random()<(fr-.3)*.7){/* loose fibres: fine strands pulled out at the edge and dragged along the way the pen moves */const mv=stroke&&stroke.v>.03?Math.atan2(stroke.vy,stroke.vx):0,side=Math.random()<.5?1:-1,a=mv+side*Math.PI/2+(Math.random()-.5)*.5,d=r*(.92+Math.random()*.18),L=1+fr*6*Math.random(),cx=c+Math.cos(a)*d-Math.cos(mv)*L*.6,cy=y+Math.sin(a)*d-Math.sin(mv)*L*.6;ctx.moveTo(cx+L,cy);ctx.ellipse(cx,cy,L,Math.max(.22,.3*fr),mv+(Math.random()-.5)*.45,0,TAU)}}}
 function bleedAt(x,y,r,al,gx,gy=1){const ctx=stk.x,g=ctx.createRadialGradient(0,0,0,0,0,r),rgb=hex(color).join(',');
  g.addColorStop(0,`rgba(${rgb},${al})`);g.addColorStop(.6,`rgba(${rgb},${al*.6})`);g.addColorStop(1,`rgba(${rgb},0)`);
  ctx.save();ctx.translate(x,y);ctx.scale(gx,gy);ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,r,0,TAU);ctx.fill();ctx.restore()}
