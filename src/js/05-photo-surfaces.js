@@ -676,7 +676,7 @@ function v128Wear(p,d,pressure,rough,vx,vy,angle){
  if(!force)return;
  const a=angle*Math.PI/180;
  const side=(vy*Math.cos(a)-vx*Math.sin(a))/Math.max(.1,Math.hypot(vx,vy));
- const wear=(p.v128Bias||0)+side*Math.min(45,d)*force*(.3+rough)/6500;
+ const wear=(p.v128Bias||0)+side*Math.min(45,d)*force*(.3+rough)*broadWear500(p,playOn)/6500;
  p.v128Bias=clamp(wear,-1,1)
 }
 function v128Rates(bias){
