@@ -149,7 +149,7 @@ function primeWetTurn501(s,ink){
 function applyWetTurn501(){
  const sites=stroke?.turns501;
  if(!sites?.length)return;
- const D=dpr,r=Math.max(2,Math.min(26,R())),b=baked.x;
+ const D=dpr,r=Math.max(2,Math.min(26,R())),b=baked.x,needle=leanNeedle517();
  for(let index=0;index<sites.length;index++){
   const site=sites[index],[xn,yn,u,v,a,wet]=site,x=xn*W,y=yn*H,half=a*r,
    enhanced=!!stroke.turn503,shoulder=!!stroke.turnShoulder511,feather=!!stroke.turnFeather512,mask=stroke.turnMask503?.[index],box=mask?.box||wetTurnBox503(site,r,shoulder);
@@ -170,7 +170,11 @@ function applyWetTurn501(){
       s>(shoulder?half*.62+r*1.75:half*(enhanced?.5:.45)+r*(enhanced?1.75:1.6))||at(i,j)===2)continue;
    const id=(j*w+i)*4,local=top?top[id+3]/255:1;
    let [shift,m]=wetTurnOffset501(s,t,r,half,wet,enhanced);
-   if(top)m*=Math.max(0,Math.min(1,(local*255-46)/148));
+   if(top){
+    m*=Math.max(0,Math.min(1,(local*255-46+23*needle)/148));
+    // With less fresh paint over it, a fine nib's rake is more visible.
+    if(needle>.1&&local>.1){const lane=.62+.38*Math.cos(t/r*10+s/r*.52)**2;m=Math.min(.95,m*(1+.32*needle*lane));shift*=1+.19*needle*lane}
+   }
    let feathered=false;
    if(feather&&top&&local<.97){
     const side=t<0?-1:1,dd=Math.min(3.05,Math.max(1.65,r*.25))*D,di=-v*side,dj=u*side;
@@ -308,15 +312,35 @@ function evenLightFilm513(s,ink){
  const rgb=hex(col),lo=Math.min(...rgb),hi=Math.max(...rgb);
  return lo>154&&hi-lo<67;
 }
+function paintMergeMode517(){return !playOn||pen._paintMerge517===1}
+function paintMergeEligible517(s,ink){
+ return paintMergeMode517()&&!demo&&!!s&&!s.wet&&s.id!=='sticker'&&!pen.multi&&
+  isOpaqueInk(ink)&&!ink.solid&&!ink.chrome&&!ink.future&&ink.comp==='source-over'&&!silverDense192(s,ink)
+}
+function paintOverlapCandidate517(){
+ if(!paintMergeEligible517(stroke.s,stroke.ink)||!colG||!idm.c.width)return;
+ const [X,Y,w,h]=sBox(),D=dpr,col=curCol();
+ if(typeof col!=='string'||col[0]!=='#'||w*h>1850000)return;
+ const right=Math.min(GW-1,Math.floor((X+w)/D/C)),bottom=Math.min(GH_-1,Math.floor((Y+h)/D/C));
+ for(let y=Math.max(0,Math.floor(Y/D/C));y<=bottom;y++)for(let x=Math.max(0,Math.floor(X/D/C));x<=right;x++){
+  if(colG[y*GW+x]===col){stroke.paintOwners517=LM.slice();return}
+ }
+}
+function paintLevel517(under,top,fresh,starved){
+ const ease=x=>{const k=Math.max(0,Math.min(1,x));return k*k*(3-2*k)};
+ return .85*ease((under-.38)/.44)*ease((top-.55)/.38)*ease((fresh-.15)/.42)*(1-.94*starved);
+}
+function leanNeedle517(){return paintMergeMode517()&&pen.tip==='needle'?penLowK():0}
 function captureEvenFilm513(s,ink){
- if(!evenLightFilm513(s,ink)||!colG||!idm.c.width)return null;
+ const owners=stroke.paintOwners517;
+ if(!owners&&!evenLightFilm513(s,ink)||!colG||!idm.c.width)return null;
  const [X,Y,w,h]=sBox(),D=dpr;
  if(w<4||h<4||w*h>1850000)return null;
  const col=curCol(),gx0=Math.max(0,Math.floor(X/D/C)),gy0=Math.max(0,Math.floor(Y/D/C)),
   gx1=Math.min(GW-1,Math.floor((X+w)/D/C)),gy1=Math.min(GH_-1,Math.floor((Y+h)/D/C));
  let found=false;
  for(let y=gy0;y<=gy1&&!found;y++)for(let x=gx0;x<=gx1;x++)if(colG[y*GW+x]===col){found=true;break}
- return found?{X,Y,w,h,col,old:baked.x.getImageData(X,Y,w,h).data}:null;
+ return found?{X,Y,w,h,col,owners,old:baked.x.getImageData(X,Y,w,h).data}:null;
 }
 function capFilm513(old,next,mask){
  const x=Math.max(0,Math.min(1,(mask-.24)/.44)),fade=x*x*(3-2*x);
@@ -325,11 +349,12 @@ function capFilm513(old,next,mask){
   (1-fade)*Math.min(old,next)*(1-Math.max(old,next));
 }
 function finishEvenFilm513(ctx,q){
- const {X,Y,w,h,col,old}=q,D=dpr,lay=stroke.v129Alpha;
+ const {X,Y,w,h,col,old,owners}=q,D=dpr,lay=stroke.v129Alpha;
  if(!(lay>0))return;
  const top=stk.x.getImageData(X,Y,w,h).data,mask=idm.x.getImageData(X,Y,w,h).data,
   wall=bg.x.getImageData(X,Y,w,h).data,after=ctx.getImageData(X,Y,w,h),out=after.data;
- const inkId=(Object.keys(INK).indexOf(pen.ink)+1)*20;
+ const inkId=(Object.keys(INK).indexOf(pen.ink)+1)*20,low=owners?penLowK():0,nowTime=wetContactNow504(),
+  ws=owners?new Map():null;
  let changed=false;
  for(let j=0;j<h;j++)for(let i=0;i<w;i++){
   const k=(j*w+i)*4;
@@ -339,15 +364,55 @@ function finishEvenFilm513(ctx,q){
   // Project excess pigment on its own colour direction, not white/grey:
   // the rest of the surface and nib detail is left in the original pixel.
   const r=top[k]-wall[k],g=top[k+1]-wall[k+1],b=top[k+2]-wall[k+2],den=r*r+g*g+b*b;
-  if(den<2000)continue;
+  if(den<(owners?820:2000))continue;
   const prior=((old[k]-wall[k])*r+(old[k+1]-wall[k+1])*g+(old[k+2]-wall[k+2])*b)/den;
   if(prior<.25)continue;
   const now=((out[k]-wall[k])*r+(out[k+1]-wall[k+1])*g+(out[k+2]-wall[k+2])*b)/den,
    excess=now-capFilm513(clamp(prior),top[k+3]*lay/255,mask[k+3]/255);
-  if(excess<=.0015)continue;
-  out[k]-=r*excess;out[k+1]-=g*excess;out[k+2]-=b*excess;changed=true;
+  if(excess>.0015){out[k]-=r*excess;out[k+1]-=g*excess;out[k+2]-=b*excess;changed=true}
+  if(!owners||prior<.52||top[k+3]<141||mask[k+3]<100)continue;
+  const sid=owners[(y>>1)*LMW+(x>>1)];if(!sid)continue;
+  if(!ws.has(sid))ws.set(sid,wetContactAt504(sid,nowTime));
+  const f=paintLevel517(mask[k+3]/255,top[k+3]/255,ws.get(sid),low);
+  if(f<.012)continue;
+  // Let the newer nib's film take over old directional detail inside the
+  // wet join. Keep the wall grain in the new pass and never stamp a rim.
+  const a=top[k+3]*lay/255;
+  for(let c=0;c<3;c++){
+   const i=k+c,one=wall[i]+(top[i]-wall[i])*a;
+   out[i]+=Math.max(-10,Math.min(10,one-out[i]))*f;
+  }
+  changed=true;
  }
  if(changed)ctx.putImageData(after,X,Y);
+}
+// Silver paint keeps a flat reflective film. The old source-over mask
+// promoted .66 -> .88 -> .96 at intersections, although the paint colour
+// underneath already matched. Use a coverage union only on matching silver.
+function silverCoverage516(under,upper){return Math.max(Math.min(168,under),upper*.66)}
+function depositSilver516(ctx,s){
+ if(demo||playOn&&pen._silverEven516!==1||!silverFinishActive()||
+    !evenLightFilm513(s,stroke.ink)||!ctx.canvas.width)return false;
+ const col=curCol(),D=dpr,[X,Y,bw,bh]=sBox(),w=Math.min(bw,stk.c.width-X),h=Math.min(bh,stk.c.height-Y);
+ if(w<2||h<2||w*h>1850000)return false;
+ const gx0=Math.max(0,Math.floor(X/D/C)),gx1=Math.min(GW-1,Math.floor((X+w)/D/C)),
+  gy0=Math.max(0,Math.floor(Y/D/C)),gy1=Math.min(GH_-1,Math.floor((Y+h)/D/C));
+ let overlaps=false;
+ for(let y=gy0;y<=gy1&&!overlaps;y++)for(let x=gx0;x<=gx1;x++)if(colG[y*GW+x]===col){overlaps=true;break}
+ if(!overlaps)return false;
+ const prev=ctx.getImageData(X,Y,w,h).data,top=stk.x.getImageData(X,Y,w,h).data,oldType=Object.keys(INK).indexOf(pen.ink)+1;
+ // Other pigment and fresh areas go through the normal metal compositor.
+ ctx.drawImage(stk.c,0,0);
+ const mixed=ctx.getImageData(X,Y,w,h),out=mixed.data;
+ let changed=false;
+ for(let j=0;j<h;j++)for(let i=0;i<w;i++){
+  const k=(j*w+i)*4+3,c=inkCell((X+i+.5)/D,(Y+j+.5)/D);
+  if(!top[k]||!prev[k]||colG[c]!==col||inkG[c]!==oldType)continue;
+  const cap=silverCoverage516(prev[k],top[k]);
+  if(out[k]>cap){out[k]=cap;changed=true;}
+ }
+ if(changed)ctx.putImageData(mixed,X,Y);
+ return true
 }
 // The same small-scale surface detail is visible through every paint pass.
 // Shade the pigment, not its alpha, so the surface never appears as holes

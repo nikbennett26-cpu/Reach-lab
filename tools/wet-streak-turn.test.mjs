@@ -117,3 +117,21 @@ test('liquid ink stays movable during a tag, dries monotonically and has a defin
  }
  assert(f(26,8)>f(26,2));
 });
+
+test('matching silver passes do not stack reflective coverage to chrome levels',()=>{
+ const {silverCoverage516:f}=runInNewContext(src+';({silverCoverage516})');
+ assert.equal(Math.round(f(0,255)),168);
+ assert.equal(Math.round(f(168,255)),168);
+ assert.equal(f(167,77),167);
+ assert(Math.abs(f(70,155)-102.3)<1e-8);
+ assert.equal(f(246,155),168);
+});
+
+test('a loaded paint pen levels its wet join more than a starved one',()=>{
+ const {paintLevel517:f}=runInNewContext(src+';({paintLevel517})');
+ assert(f(1,1,.9,0)>.8);
+ assert(f(1,1,.9,.85)<.22);
+ assert.equal(f(1,1,.08,0),0);
+ assert.equal(f(1,.09,1,0),0);
+ assert.equal(f(.12,1,1,0),0);
+});

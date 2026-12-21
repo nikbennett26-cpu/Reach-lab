@@ -1,3 +1,363 @@
+# Handstyle Studio 7.99.517: One-Coat Wet Joins
+
+Unpublished cumulative test on 7.99.516. Wet crossings let the newer
+stroke redirect the wet paint. When a loaded paint pen crosses a wet
+stroke of the same paint, the films level more fully instead of reading
+as two stacked layers. Correction fluid and the 2 mm needle use this
+same rule. As a fine pen runs low, levelling backs off and more of the
+directional drag reads through the thin upper coat. The affected region
+is confined to the actual overlapping paint. Transparent dyes retain
+their own mixing, and unlike colours, dry joins and the special silver
+glass finish do not use the added wet levelling.
+
+Run `npm run build` to regenerate the four omitted HTML pages, then
+`npm run check`, `node --test tools/*.test.mjs` and
+`node tools/paint-merge-browser.mjs` (set CHROME if needed).
+The browser fixture covers the RZ30, correction pen and 2 mm needle,
+full and low ink, plus dry, unlike colour and alcohol dye controls.
+
+---
+
+# Handstyle Studio 7.99.516: Even Silver Crossings
+
+Unpublished cumulative test on 7.99.515. Hoarding silver had another
+source of pale patches after the paint coverage itself was corrected:
+reflective coverage stacked repeatedly wherever silver crossed silver.
+Matching silver now shares the existing sheen instead of adding another
+coat of shine. Normal silver reflections, the paint's wall grain, and
+the wet crossing behaviour remain. The rule ignores chrome, unlike
+paints, and the special glass finish. Saved older strokes retain their
+own reflection behaviour. Also enabled the Steel Door's live fitting
+run preview to match its already-saved runoff.
+
+Run `npm run build` to regenerate the four omitted HTML pages, then
+`npm run check`, `node --test tools/*.test.mjs`, and
+`node tools/silver-overlap-browser.mjs` (set CHROME if needed).
+The browser fixture measures the baked pigment and the displayed sheen
+separately, using an RZ30 silver crossing and a repeated overlap on Night
+Hoarding in phone and iPad profiles.
+
+---
+
+# Handstyle Studio 7.99.515: Steel Door Hardware
+
+Unpublished cumulative test on 7.99.514. The orange Steel Door's recessed
+key plate, raised latch barrel, hinge leaves and exposed fastener take
+paint. The nib contact thins at the real metal edges (less for soft foam)
+and the actual keyway, barrel recess and hinge joints remain clear. Where
+hardware crosses the cabinet seam, the seam now sits behind the hardware,
+rather than covering a painted hinge. A drip can catch on either hardware
+face, run down it and resume below the nearby edge. The other doors'
+geometry is untouched, as is the full-tag ink working time.
+
+Regenerate the four omitted HTML pages with `npm run build`. Run
+`npm run check`, `node --test tools/*.test.mjs`,
+`node tools/cabinet-hardware-browser.mjs` and
+`node tools/hardware-browser.mjs` (set CHROME if needed). The cabinet
+fixture uses the 8 mm bullet with silver, an RZ30, and flowing oil.
+
+---
+
+# Handstyle Studio 7.99.514: Full Tag Wet Time
+
+Unpublished cumulative test on 7.99.513. Liquid ink and paint now retain
+enough working time to move through a full tag. The nib-contact clock
+holds the fresh film, then gradually eases off according to ink and
+surface; it isn't reset by other strokes. Drip timing, drying visuals,
+grain and the even-paint overlap finish are unchanged. Fast Dry still
+settles the runs first, then clears wet contact. Old recordings keep
+their original timing.
+
+Regenerate the four omitted HTML pages with `npm run build`. Run
+`npm run check`, `node --test tools/*.test.mjs`, and
+`node tools/wet-contact-timing-browser.mjs` (set CHROME if needed).
+The browser fixture crosses the first stroke late in a tag with oil,
+paint and alcohol ink and checks natural dry and Fast Dry controls.
+Set WET_REAL_WAIT=1 to include a real-time late crossing.
+
+---
+
+# Handstyle Studio 7.99.513: Even Paint Overlaps
+
+Unpublished cumulative test on 7.99.512. On textured surfaces including
+Night Hoarding, overlapping opaque light passes of the same ink no longer
+build up to a visibly paler patch. The new pass uses the actual underlying
+film, sampled after directional wet drag but before the new coat, to cap
+only excess coverage. It also handles long overlaps that didn't register
+as individual crossing sites. Bare wall, other inks, underlying grain
+and wet displacement are unchanged. Older recordings retain their look.
+
+Run `npm run build` to regenerate the four omitted HTML pages. Verify with
+`npm run check`, `node --test tools/*.test.mjs` and
+`node tools/even-light-film-browser.mjs` (set CHROME if needed). The browser
+fixture covers white RZ30 diagonal and long overlaps on Night Hoarding, a
+single stroke and an unlike-colour crossing, in phone and iPad profiles.
+
+---
+
+# Handstyle Studio 7.99.512: Feathered Wet Crossings
+
+Unpublished cumulative test on 7.99.511. A broad RZ30 crossing could
+leave little grey tabs beside the upper pass: visible pigment was
+displaced too far, with too much contrast. The new shoulder samples the
+actual soft nib edge and tapers displacement and contrast as it leaves
+contact. It still moves the wet lower paint in the new stroke's direction.
+Dry paint, wall grain, the oil ridge and the clean-crossing guard are
+unchanged. Older saved strokes retain their recorded wet-turn mode.
+
+Regenerate the four omitted HTML pages with `npm run build`. Run
+`npm run check`, `node --test tools/*.test.mjs`, and
+`node tools/visible-wet-crossing-browser.mjs` (set CHROME if needed).
+The browser fixture compares the new and old displacement on the same
+actual painted crossing and includes an oblique white RZ30 pass.
+
+---
+
+# Handstyle Studio 7.99.511: Wet Paint Drag
+
+Unpublished cumulative test on 7.99.510. On a fresh crossing between
+separate strokes, the loaded opaque nib carries a narrow shoulder of
+actual lower paint along its direction of travel. Previously the upper
+opaque coat could hide almost all the displacement. This uses real nib
+coverage rather than adding a dark outline or stamping a new mark. Dry
+paint stays fixed. The grain, oil ridge and clean-crossing guard remain.
+The recorded wet-turn mode preserves the rendering of older backups.
+
+Regenerate the four omitted HTML pages with `npm run build`. Run
+`npm run check`, `node --test tools/*.test.mjs` and
+`node tools/visible-wet-crossing-browser.mjs` (set CHROME if needed).
+The browser fixture uses White Paint and the 8 mm bullet on Black Metal,
+in two sideways directions and vertically, plus dried paint and a chisel.
+
+---
+
+# Handstyle Studio 7.99.510: Clean Crossing Edges
+
+Unpublished cumulative update on 7.99.509. A narrow dark line at a
+same-colour crossing could appear when the partially covered edge of the
+upper nib pass exposed a little of the substrate. Keep the actual old
+paint under that feathered edge, sampled after any wet pigment movement.
+No new colour is painted outside the nib or over different colours; dense
+stroke centres, the surrounding wall, real panel joints and grain are left
+alone. Wet motion and the existing thick oil finish are retained.
+
+Regenerate the four omitted HTML pages with `npm run build`; then run
+`npm run check`, `node --test tools/*.test.mjs`,
+`node tools/crossing-hairline-browser.mjs`, and
+`node tools/pen-overlap-browser.mjs`. Set CHROME if needed.
+Only browser profiles were tested; this was not deployed.
+
+---
+
+# Handstyle Studio 7.99.509: Subtle Oil-Paint Ridge
+
+Unpublished cumulative update on 7.99.508. A well-fed high-build oil
+deposit gets subtle surface grain and a shallow light-catching lip at its
+inner edge. The finish is restricted to existing ink colour pixels, never
+changes alpha, and fades where another stroke already covers the surface.
+There is no displaced sag or cast-shadow layer for new oil strokes; real
+drips and pools are separate and unchanged. Ordinary felt-marker strokes
+and lightly fed oil get no added ridge. Smooth glass keeps its smooth body.
+Past recordings retain their original finish.
+
+Run `npm run build` to regenerate the four omitted pages, then
+`npm run check`, `node --test tools/*.test.mjs`,
+`node tools/oil-ridge-browser.mjs`, and
+`node tools/marker-flat-paint-browser.mjs`. Set CHROME if needed.
+Browser profiles only; not published.
+
+---
+
+# Handstyle Studio 7.99.508: Surface Grain Through the Join
+
+Unpublished cumulative test based on 7.99.507. Opaque felt-marker paint on
+textured surfaces now retains fine grain from the actual wall image rather
+than covering it with a smooth block. Both passes use the same fixed wall
+coordinates. Grain changes colour slightly inside deposited ink, never its
+opacity or footprint; panel seams, bare wall and glass are not roughened.
+Matching paint at a short crossing now also checks nib entry and exit, so the
+flat overlap rule can apply when a stroke begins or ends on an earlier mark.
+Wet pigment still follows the movement of the nib; softer felt streaks and
+drip behaviour are retained. Old recordings keep their original mode.
+
+Run `npm run build` to create the four omitted HTML files, then
+`npm run check`, `node --test tools/*.test.mjs`,
+`node tools/surface-grain-browser.mjs`, and
+`node tools/pen-overlap-browser.mjs`. Set CHROME to Chromium if needed.
+Verified in phone and landscape iPad browser profiles on Black Metal,
+Night Hoarding, and Glass as a control. No physical test or deployment.
+
+---
+
+# Handstyle Studio 7.99.507: Flat Overlaps and Felt Fibres
+
+Unpublished update on the cumulative 7.99.506 test stack. It removes the
+extra deposited overlap on new strokes. Same-colour opaque crossings
+are kept near the density of one pass, using the actual nib footprint,
+original panel texture and upper ink. Transparent or differently coloured
+ink still composites normally. The prior wet-only directional pull remains
+and cannot add a halo outside the nib. Older recordings keep their mode.
+
+Starved chisel and bullet oil/opaque paint use intermittent soft fibre
+tracks instead of full-strength carved rails. Does not change squeezers,
+rollerball lanes, ink capacity or actual drips. The accepted wall images
+and phone/iPad framing are unchanged.
+
+Rebuild the four omitted pages with `npm run build`; run `npm run check`,
+`node --test tools/*.test.mjs`, `node tools/pen-overlap-browser.mjs`,
+and `node tools/wet-streak-turn-browser.mjs`. Use CHROME if needed.
+The overlap fixture compares pale-on-pale brightness against the stroke
+beside it, tests paint travel in both directions, and confirms the
+modern dry felt doesn't queue carved channels. No physical-device test
+or deployment. Compare current main before merging into the live site.
+
+---
+
+# Handstyle Studio 7.99.506: Pen Overlap Test
+
+Unpublished source and diagnostic build based on the 7.99.505 test stack.
+The reference is a flat marker crossing: the upper nib's deposit covers
+more of the lower fibre texture without a dark rim, while thin streaks,
+the actual substrate, and aged/dry pigment outside the crossing stay visible.
+Fresh underpaint is carried in the actual direction of the new stroke only
+inside the nib's deposited footprint. Dry pigment does not move.
+Dry coverage applies only to opaque liquid paint; transparent dyes retain
+their normal blend. Recorded overlap sites reproduce the latest deposition
+in replay and existing recordings do not opt into the new mode.
+
+Live main checked at 476925f (7.99.502). Merge this cumulative source into
+current main rather than restoring the generated HTML from an older ZIP.
+No change to the accepted wall images in this revision. Browser fixtures
+test both directions, dry and wet, white and silver, and pale over dark on
+Black Metal and Night Hoarding, for phone and landscape iPad profiles.
+
+Regenerate the four omitted pages with `npm run build`, then run
+`npm run check`, `node --test tools/*.test.mjs`,
+`node tools/pen-overlap-browser.mjs` and `node tools/wet-streak-turn-browser.mjs`.
+Set CHROME to a Chromium binary if needed. Browser emulation only.
+Nothing has been published from this test build.
+
+---
+
+# Handstyle Studio 7.99.505: Flat Marker Paint
+
+Unpublished test on 7.99.504. Ordinary marker strokes no longer get
+an artificial cast shadow, duplicated sag edge or bevel from the
+post-stroke finish. The ink film stays flush to the wall. Internal
+silver sheen and fibre streaks use separate layers and remain. Squeeze
+pools, high-build correction fluid, actual drips, surface details,
+and wet-crossing timing are unchanged.
+
+Run `npm run build` to regenerate the four omitted HTML files;
+`npm run check`, `node --test tools/*.test.mjs`, and
+`node tools/marker-flat-paint-browser.mjs` verify this change.
+The latter checks the actual outline layer against the painted mask at
+the RZ30 silver/white stroke, with Chromium phone and iPad profiles.
+No physical-device verification and no deployment.
+
+---
+
+# Handstyle Studio 7.99.504: Wet Contact Timing
+
+Private update based on 7.99.503. Normal idle appearance acceleration changes
+depending on whether a drip is active. Crossings no longer use that variable
+visual clock to decide if pigment is movable. They use an ink-specific
+contact clock and the time the nib reaches each crossing. Fast Dry still
+accelerates and clears contact wetness. There are no changes to drip motion,
+visual curing, or wall art. Prior recorded crossing strengths stay available.
+
+Run `npm run build` to regenerate the four HTML files omitted from the source
+ZIP. Run `npm run check`, `node --test tools/*.test.mjs`, and the browser
+checks `node tools/wet-contact-timing-browser.mjs` and
+`node tools/wet-streak-turn-browser.mjs`. Set CHROME to a Chromium binary
+if needed. Browser emulation only; not published.
+
+---
+
+# Handstyle Studio 7.99.503: Wet Contact and Underground Tile Edges
+
+Private test. Includes 7.99.502 and retains its accepted night hoarding art
+byte-for-byte. The iPad Underground scene now uses a full/half-tile layout
+at its visible boundaries, coordinated with its grout physics; phone tile
+framing is unchanged.
+
+Wet pigment now follows the newer moving nib more clearly. Sampling
+covers the nib shoulders, thin quick diagonals, repeated passes and
+moving starts or finishes; smearing is feathered within the contact band.
+Wet-vs-dry response no longer depends on choosing a specific liquid pen
+family, but solid sticks, etching and dry underlayers do not qualify.
+Earlier recordings keep their earlier displacement envelope; new
+recordings save the crossing sites and an explicit revision flag.
+
+Run `npm run build` to regenerate the four omitted HTML files, followed by
+`npm run check`, `node --test tools/*.test.mjs`, and the Chromium checks
+`node tools/wide-walls-browser.mjs` and `node tools/wet-streak-turn-browser.mjs`
+with `CHROME` pointing to Chromium if necessary. No live deployment.
+No physical-device validation.
+
+---
+
+# Handstyle Studio 7.99.502: Continuous Walls test
+
+Private test based on 7.99.501. Includes marker wear and wet-streak crossing.
+The landscape iPad night hoarding and Underground tiles now show continuous
+panoramas derived from the original photographs, not mirrored strips. The
+phone framing is unchanged. The original signs, bottom rails, hardware and
+tile scale stay put. The tile interaction map extends the actual grout
+intervals into the iPad wings; the construction notice is still paintable.
+No landing-page change.
+
+Run `npm run build` to regenerate the four HTML files omitted here, then
+`npm run check`, `node --test tools/*.test.mjs`, and
+`node tools/wide-walls-browser.mjs`. The panoramic JPEGs are checked in;
+regenerating those optional art assets requires Python, Pillow and NumPy
+(`python tools/wide-wall-assets.py`). Phone and iPad Chromium profiles
+checked wall alignment; no physical iPad test. This ZIP is not a deployment.
+
+---
+
+# Handstyle Studio 7.99.501: Wet Streak Turn test
+
+Unpublished; includes the 7.99.500 Marker Wear changes (slower RZ30 wear,
+no synthetic chips in worn felt, dry fibre streaks intact, and squeezer-only
+slam splats). This revision does not change the site landing page.
+
+When a nib briefly crosses still-wet ink or paint, the old pigment is
+shifted in the new direction before that pass is laid down. A feathered
+local shear pulls the old streak sideways inside the contact footprint,
+including same-colour strokes. The wall texture itself does not shift.
+Long retraces keep their separate behaviour. Dry passes, unsupported
+specialty inks, and earlier recordings are not given a new drag.
+
+Try a white RZ30 vertical stroke on Black Plastic, then a sideways stroke
+while the first is wet. The sideways turn shows best through a streakier
+top stroke. Compare with the same crossing after the first has fully set.
+
+`npm run build` regenerates the phone/iPad pages and their Pages copies,
+which are omitted from this ZIP. `npm run check`, `node --test tools/*.test.mjs`
+and `node tools/wet-streak-turn-browser.mjs` check the revision. The browser
+test exercised touch strokes in phone and iPad Chromium profiles, checked
+the same-colour wet displacement and dry negative case, and verified that
+the recording saved the wet crossing. Not tested on physical devices.
+
+---
+
+## Previous handoff
+# Handstyle Studio 7.99.500: Marker Wear Test
+
+Unpublished phone and iPad web test. Base: live 7.99.499, commit `6029200`.
+
+- The RZ30 8.5 mm broad marker accumulates physical felt wear at 28% of its previous rate. This does not change barrel capacity.
+- Worn ordinary felt markers pull a few soft, partial fibre tracks instead of having hard chips punched into the stroke. Normal dry/low-ink directional streaks remain.
+- Non-squeeze felt chisels and bullets no longer throw software-generated contact spits or lift-off splatter. Normal tap marks and gravity-driven drips stay.
+- Slam/hold splats are squeezer-only for newly drawn strokes. Old recordings without the new marker flag retain their previous rules.
+- Browser tests simulate normal, heavily worn, and low-ink strokes, plus a loaded hold. They exercise the shipped web builds, not physical devices. The landing page and its animation are not part of this test.
+
+Source archive omits four generated HTML copies; restore them from source with `npm run build` before checking or publishing. Run `npm run check`, `node --test tools/*.test.mjs`, and `node tools/marker-contact-browser.mjs`.
+
+---
+
+## Earlier handoff notes
 # Handstyle Studio: Wet Retrace test bundle
 
 This is a complete editable source snapshot for Reach-lab, based on

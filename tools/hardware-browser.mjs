@@ -101,12 +101,12 @@ window.__hardwareBrowser180=(type)=>{
   }finally{gMode=oldMode;const i=drips.indexOf(flight);if(i>=0)drips.splice(i,1)}
  }
  const x=(fitting.a+fitting.z)*.5,y=fitting.y;
- const sample=(cx,cy)=>overL.c.width?overL.x.getImageData(Math.floor(cx*dpr),Math.floor(cy*dpr),1,1).data[3]:0;
+ const sample=(cx,cy)=>{const X=Math.floor(cx*dpr),Y=Math.floor(cy*dpr);if(fitting.cabinet515){const u=baked.x.getImageData(X,Y,1,1).data,v=bg.x.getImageData(X,Y,1,1).data;return Math.min(255,Math.abs(u[0]-v[0])+Math.abs(u[1]-v[1])+Math.abs(u[2]-v[2]))}return overL.c.width?overL.x.getImageData(X,Y,1,1).data[3]:0};
  const before=sample(x,y+1),snap=uSnap();
  const d={latch213:false,x,y:y+1,gy:1,gx:0,r:1.7,vol:.95,em:1,spd:24,col:'#f8f6f2',pts:[x,y-6,1]};
  const hit=catchFitting180(d,x,y-6),pause=d.fit180?.delay;
  const landed=sample(x,y+1);
- releaseFitting180(d,.55);
+ releaseFitting180(d,Math.max(.55,(pause||0)+.02));
  const after=sample(d.x,d.y-1),finalAlpha=sample(x,y+1);
  const saved=uSnap();uPut(snap);const undo=sample(x,y+1);
  uPut(saved);const redo=sample(x,y+1);uFree(snap);uFree(saved);
