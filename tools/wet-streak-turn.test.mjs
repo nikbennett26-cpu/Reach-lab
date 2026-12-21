@@ -105,3 +105,15 @@ test('a matching full-bodied light pass does not stack to double coverage',()=>{
  assert(f(.89,.37,1)>=.89);
  assert.equal(f(.89,.0,1),.89);
 });
+
+test('liquid ink stays movable during a tag, dries monotonically and has a definite end',()=>{
+ const {wetContactOpen514:f}=runInNewContext(src+';({wetContactOpen514})');
+ for(const tau of [2,3.5,6,9.5]){
+  assert.equal(f(0,tau),1);
+  assert.equal(f(12,tau),1);
+  assert(f(23,tau)>.48);
+  assert(f(28,tau)>0&&f(28,tau)<f(19,tau));
+  assert.equal(f(50,tau),0);
+ }
+ assert(f(26,8)>f(26,2));
+});

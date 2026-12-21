@@ -61,7 +61,7 @@ try{for(const [file,device] of [['index.html','Pixel 7'],['ipad.html','iPad (gen
  const box=await p.locator('#cv').boundingBox();
  const touch=(type,x,y)=>d.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x:x+box.x,y:y+box.y,force:.52,id:1,radiusX:3,radiusY:3}]});
  const draw=async(x,y,X,Y,steps=15)=>{await touch('touchStart',x,y);for(let j=1;j<=steps;j++)await touch('touchMove',x+(X-x)*j/steps,y+(Y-y)*j/steps);await touch('touchEnd');await p.waitForTimeout(85)};
- for(const [name,seconds,direction,tip] of [['bullet-right',0,1,'otr4001e'],['bullet-left',3,-1,'otr4001e'],['bullet-down',2,1,'otr4001e'],['dry',31,-1,'otr4001e'],['chisel',1,1,'bpm85'],['oblique',1,1,'bpm85']]){
+ for(const [name,seconds,direction,tip] of [['bullet-right',0,1,'otr4001e'],['bullet-left',3,-1,'otr4001e'],['bullet-down',2,1,'otr4001e'],['dry',55,-1,'otr4001e'],['chisel',1,1,'bpm85'],['oblique',1,1,'bpm85']]){
   await p.evaluate(t=>window.__turnSetup('plastic',t),tip);
   const X=box.width*.66,Y=box.height*.43,vertical=name==='bullet-down';
   if(vertical)await draw(X-66,Y,X+65,Y,12);else await draw(X,Y-100,X,Y+105,12);
