@@ -20,3 +20,13 @@ test('real visible tip contact feeds the lower drip without changing either path
  assert.equal(b.x,41);assert.equal(a.x,40);assert.equal(a.y,80);assert.equal(b.y,80.8);
  assert(!f.runTouch200(a,{...b,lvis:0}));
 });
+
+test('a run leaves a wet line through a funnel, widest on the uphill side',()=>{
+ const cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),g=vm.runInNewContext(src.slice(src.indexOf('function funnelShape521'),src.indexOf('function crossFunnel521'))+';funnelShape521',{clamp:cl});
+ const w=p=>p.length?Math.abs(p.at(-1)[0]-50):0;
+ const flat=g(()=>20,50,1.5,1,12),down=g(x=>20+(x-50)*.6,50,1.5,1,12),dry=g(()=>20,50,1.5,.25,12);
+ assert(Math.abs(w(flat.left)-w(flat.right))<.01);
+ assert(w(down.left)>w(down.right)*1.4);
+ assert(w(dry.left)<w(flat.left)&&dry.len<flat.len);
+ assert.equal(g(()=>null,50,1.5,1,12),null);
+});

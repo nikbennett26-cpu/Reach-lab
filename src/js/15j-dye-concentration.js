@@ -150,7 +150,7 @@ function dyeDrain520(s,col){
    // Surface tension holds the gathered ink in small swags below a flat line.
    if(e-last<wd*.45)continue;
    const swag=wd*.26*k*k*clamp(2.3-L/wd)*Math.max(0,wave-.27)*1.5;
-   if(swag>.6)for(let q=0;q<swag+1&&e+q<h;q++){const z=(row(e+q)*w+i)*4;if(p[z+3]>=70)break;u[z+3]=Math.max(u[z+3],255*clamp(.55+.6*k)*clamp(swag+.5-q))}
+   if(swag>.6)for(let q=-Math.ceil(D);q<swag+1&&e+q<h;q++){const z=(row(e+q)*w+i)*4;if(q>=0&&p[z+3]>=70)break;u[z+3]=Math.max(u[z+3],255*clamp(.55+.6*k)*clamp(swag+.5-q))}
   }
  }
  // Neighbouring columns share the film: ease the change where a flat stretch

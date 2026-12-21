@@ -186,6 +186,47 @@ function stretch165(pair,d,ctx,wet,fused){
   for(const g of [idm.x,wet])if(g){g.save();g.globalCompositeOperation='source-over';g.globalAlpha=1;g.fillStyle=g===wet?'#fff':'rgb('+d.id*20+',0,0)';paint(g);g.restore()}
   pair.filled=depth;if(close||depth>=ceiling||travelled>=FILM_TRACK_ROWS)pair.closed=true
  }
+// RUNS CROSSING A WET LINE (reference: VENIS clip, silver paint at night). The run
+// gives up paint to the line it meets, and the line hands it back along its lower
+// edge: a funnel gathers there, wider on the uphill side where the line drains
+// towards the run, and narrows into the run again.
+function funnelShape521(edge,x,neck,wet,len){
+ const span=neck*(1.5+2.5*wet)+1.2,near=Math.max(2,span*.5);
+ const yL=edge(x-near),yR=edge(x+near),y0=edge(x);if(y0==null)return null;
+ const slope=clamp(((yR??y0)-(yL??y0))/(2*near),-1,1);// screen y grows downwards
+ const a={l:span*(1+1.3*Math.max(0,slope)),r:span*(1+1.3*Math.max(0,-slope))};
+ const side=(dir,w)=>{const p=[];for(let k=1;k<=5;k++){const y=edge(x+dir*w*k/5);if(y==null||Math.abs(y-y0)>w*1.5+3)break;p.push([x+dir*w*k/5,y])}return p};
+ return {x,y0,neck,len:len*(.8+.5*wet)+span*.25,left:side(-1,a.l),right:side(1,a.r)}
+}
+function crossFunnel521(d,xw,yw,px0,py0,neck){
+ if(!d.em||d.soft||d.wash||d.et||d.led||d.ink?.chrome||(d.gy??1)<.75||d.r<.5)return null;
+ const sid=lmAt(xw|0,yw|0),other=sid&&sid!==d.sid&&trackOut521(d);
+ if(other){
+  const wet=wetContactAt504(sid,wetContactNow504());
+  d.in521={sid,wet:Math.max(wet,d.in521?.sid===sid?d.in521.wet:0)};d.fun521=null;return null
+ }
+ if(d.in521){
+  const q=d.in521;d.in521=null;
+  if(q.wet>.2){
+   const edge=x=>{// lowest painted point of that line under x, near where the run left it
+    let y=Math.round(py0)+7;const top=y-22;while(y>top&&lmAt(x|0,y|0)!==q.sid)y--;return y>top?y+.6:null};
+   const g=funnelShape521(edge,px0,Math.max(.7,neck),clamp(q.wet),Math.max(7,neck*7));
+   if(g&&(g.left.length>1||g.right.length>1))d.fun521={g,grow:1,k:0}
+  }
+ }
+ const f=d.fun521;if(!f?.grow)return null;
+ const g=f.g,k=clamp((yw-g.y0)/g.len);
+ if(k<=f.k+.04&&k<1)return null;
+ f.k=k;if(k>=1)f.grow=0;
+ const p=new Path2D(),reach=.45+.55*k,yN=g.y0+g.len*k,cut=a=>a.slice(0,Math.max(1,Math.round(a.length*reach))),l=cut(g.left),rr=cut(g.right),
+  A=l.at(-1)||[g.x-neck,g.y0],B=rr.at(-1)||[g.x+neck,g.y0],n=g.neck*(1.25-.2*k);
+ p.moveTo(A[0],A[1]-1.4);for(let i=l.length-2;i>=0;i--)p.lineTo(l[i][0],l[i][1]-1.4);p.lineTo(g.x,g.y0-1.4);for(const q of rr)p.lineTo(q[0],q[1]-1.4);
+ p.quadraticCurveTo(g.x+n+(B[0]-g.x-n)*.22,g.y0+(yN-g.y0)*.34,xw+n,yN);
+ p.lineTo(xw-n,yN);p.quadraticCurveTo(g.x-n+(A[0]-g.x+n)*.22,g.y0+(yN-g.y0)*.34,A[0],A[1]-1.4);p.closePath();
+ return p
+}
+// Only count a line the run has reached from outside, never the letter it hangs from.
+function trackOut521(d){return d.out===2||d.out===1&&(d.tr||0)>d.r*3+4}
 function runTouch200(a,b){
  if(!a.lvis||!b.lvis||!Number.isFinite(a.lx+a.ly+b.lx+b.ly+a.lre+b.lre))return false;
  if(a.lre<=0||b.lre<=0)return false;
@@ -925,7 +966,7 @@ function runDrips(frame147){const dt=frame147;exRead=0;runFalls(dt);runLedFeed()
   if(d.gapB&&trav<d.gapB&&!done&&!under){skip=true;dot=false;if(!d.gapM&&d.pts){d.gapM=1;d.pts.push(xw,yw,-1)}}/* no ink is laid across the break */
   const edgeSafeRun=!d.et&&!d.wash&&!d.soft&&!d.led&&!d.wet&&!s.wet;const jbC=d.jn&&!under?colG[inkCell(px0,py0-reP)]:null,jb=!edgeSafeRun&&d.jn&&!under&&!(jbC&&jbC[0]==='#'&&typeof d.col==='string'&&jbC!==d.col&&!(lum(hex(jbC))>0&&mixHex(jbC,d.col,.5)&&Math.abs(lum(hex(jbC))-lum(hex(d.col)))<.03&&hex(jbC).every((v,k)=>Math.abs(v-hex(d.col)[k])<28)))?Math.max(3,reP*1.5):0;/* the join reaches back into its own letter to hide the seam; leaving someone else's line it just starts at the edge, round, so no square of the run's colour is laid over that line */if(!under)d.jn=0;
   /* batch auxiliary mask writes every ~3px of travel (and on done) so 60fps stays silky smooth even with dozens of live drips */
-  const stepD=Math.hypot(xw-px0,yw-py0);d.auxA=(d.auxA||0)+stepD;const doAux=done||d.auxA>=3||jb>0;if(doAux)d.auxA=0;
+  const stepD=Math.hypot(xw-px0,yw-py0);d.auxA=(d.auxA||0)+stepD;const doAux=done||d.auxA>=3||jb>0||!!d.fun521?.grow;if(doAux)d.auxA=0;
   const ax0=d.alx!==undefined?d.alx:px0,ay0=d.aly!==undefined?d.aly:py0;if(doAux&&!under){d.alx=xw;d.aly=yw}
   const jointGloss=tileGroutGloss181(d,xw,yw,px0,py0);
   let skipOther129=false;if(!under&&!skip){
@@ -949,7 +990,7 @@ function runDrips(frame147){const dt=frame147;exRead=0;runFalls(dt);runLedFeed()
    /* PICK-UP: a run sliding over another colour dissolves a little of it (a lot if that ink is still wet) and carries it on down, fading as it goes */
    if(!d.et&&!d.soft&&!d.wash&&colG&&typeof d.col==='string'&&d.col[0]==='#'){if(d.pkK)d.pkK*=.985;const ci=Math.floor(yw/C)*GW+Math.floor(xw/C),oc=colG[ci];if(typeof oc==='string'&&oc[0]==='#'&&oc!==d.col&&oc!==d.pk){const A=hex(oc),B=hex(d.col);if(Math.abs(A[0]-B[0])+Math.abs(A[1]-B[1])+Math.abs(A[2]-B[2])>70){const w=(wg&&wg[ci])||0,g=w>.25?.05+.12*w:DYEINK[d.ty]?.025:0;if(g>0){d.pk=d.pk&&d.pkK>.04?mixHex(d.pk,oc,.35):oc;d.pkK=Math.min(.5,(d.pkK||0)+g)}}}}
    const skipOther=!d.et&&!d.soft&&trav<reD*5+4/* only where the run leaves its own letter (no dark cap on a neighbouring line); further down it is paint running over paint and stays visible, instead of a trail that vanishes and reappears across every other letter */&&(onOther(xw,yw+reD*.7)||onOther(xw,yw-reD*.7));
-   skipOther129=skipOther;const wetCx=!d.wk?null:wetC(d.wk).x;for(const [ctx,st,comp,al,sx0,sy0,rst] of targets){const wide=rst===1||ctx===wetCx;/* the light layers are read at half size: a thin run needs a little extra width there or its sheen vanishes and it looks like different ink from its letter */if(ctx===fjL.x)fjOn=true;if(skipOther&&ctx===baked.x)continue;
+   const funnel=crossFunnel521(d,xw,yw,px0,py0,reD);skipOther129=skipOther;const wetCx=!d.wk?null:wetC(d.wk).x;for(const [ctx,st,comp,al,sx0,sy0,rst] of targets){const wide=rst===1||ctx===wetCx;/* the light layers are read at half size: a thin run needs a little extra width there or its sheen vanishes and it looks like different ink from its letter */if(ctx===fjL.x)fjOn=true;if(skipOther&&ctx===baked.x)continue;
     let ea=al*(ctx===baked.x&&d.al?d.al:1)*((d.ink&&isOpaqueInk(d.ink)&&!d.wet&&(d.mf||1)>.82)?1:(d.mf||1)),fs=st;/* same rule the letter's own ink follows (applyInk): an opaque paint that is mixed and primed well enough lays solid, so its runs match the letter instead of reading grey */if(d.ink.chrome&&ctx===baked.x&&typeof fs==='string'&&fs[0]==='#')fs=mixHex(fs,'#7f8fa3',.42);/* a chrome run is finished the same cool, slightly dark way as the letter it hangs from */let tint=false;
     const mat129=ctx===baked.x&&v129Source(d);
     const pat129=mat129&&DYEINK[d.ty]&&!d._onL&&!(d.pkK>.02)&&v129Pattern(mat129,xw,yw,sx0,sy0,Math.max(reD,rePD)*5);
@@ -968,7 +1009,7 @@ function runDrips(frame147){const dt=frame147;exRead=0;runFalls(dt);runLedFeed()
     if(!compX&&DYEINK[d.ty]&&lmAt(xw|0,yw|0)&&!lmOwn(xw|0,yw|0,d.sid))compX='multiply';/* a dye run crossing older paint darkens it (two layers of dye), it doesn't lay a pale stripe over it */
     if(ctx===baked.x&&!compX&&d.exC&&!DYEINK[d.ty]/* a dye run keeps its own drying colour: copying a pale patch or a not-yet-dried letter left pale or odd-coloured runs */&&!d.wash&&!d.soft&&!d.et&&typeof fs==='string'&&fs[0]==='#')fs=mixHex(fs,d.exC,.9);/* paints that lay solid (not dye) take the letter's look as well */
          if(ctx===baked.x&&v120DripEligible(d)&&typeof fs==='string'&&fs[0]==='#'){const k=v120Relief(s,xw,yw);if(Math.abs(k)>.08)fs=mixHex(fs,k>0?'#f4eee0':'#242321',Math.min(.18,Math.abs(k)*.2))}
-     ctx.save();ctx.globalCompositeOperation=compX||(tint?'multiply':comp);ctx.globalAlpha=ea;ctx.fillStyle=s.id==='night'&&ctx===baked.x&&v120DripEligible(d)?nightFilm157(d,fs,xw,yw):fs;
+     ctx.save();ctx.globalCompositeOperation=compX||(tint?'multiply':comp);ctx.globalAlpha=ea;ctx.fillStyle=s.id==='night'&&ctx===baked.x&&v120DripEligible(d)?nightFilm157(d,fs,xw,yw):fs;if(funnel&&ctx!==overL.x)ctx.fill(funnel);
     if(ctx===baked.x&&edgeSafeRun&&!dot){
      curtain161(d,xw,yw,reD,ctx,wetCx);
      if(hardware173.length&&d.em&&!d.over&&!d.ink.chrome&&!(d.pkK>.02)){
