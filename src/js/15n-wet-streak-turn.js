@@ -518,3 +518,47 @@ function edgeGuard510(upper,lower){
  const smooth=x=>{const y=Math.max(0,Math.min(1,x));return y*y*(3-2*y)};
  return smooth((upper-.045)/.16)*(1-smooth((upper-.75)/.20))*smooth((lower-.57)/.30);
 }
+
+// PAINT DIRECTION. A felt nib combs wet paint into fine ridges that run the way
+// it travelled. The ridges are laid in path order and each pass replaces what it
+// covers, so at a crossing the last pass sets the direction, including where one
+// long line loops back over itself.
+let combTex518=null;
+function combTexture518(){
+ if(combTex518)return combTex518;
+ const w=768,h=96,c=document.createElement('canvas');c.width=w;c.height=h;
+ const g=c.getContext('2d'),im=g.createImageData(w,h),d=im.data;let q=90210;
+ const rnd=()=>{q=(Math.imul(q,1664525)+1013904223)>>>0;return q/4294967296},lanes=[];
+ for(let k=0;k<74;k++)lanes.push({y:rnd()*h,w:.55+rnd()*rnd()*2.1,a:(rnd()<.5?-1:1)*(.35+.65*rnd()),p:rnd()*TAU,n:1+Math.floor(rnd()*3),m:rnd()*TAU});
+ for(let x=0;x<w;x++)for(let y=0;y<h;y++){
+  let v=0;
+  for(const l of lanes){const dy=(y-l.y-1.1*Math.sin(x/w*TAU*l.n+l.p))/l.w;if(dy>-3&&dy<3)v+=l.a*Math.exp(-dy*dy)*Math.max(0,.42+.58*Math.sin(x/w*TAU*(l.n+1)+l.m))}
+  v=Math.max(-1,Math.min(1,v));const i=(y*w+x)*4;d[i]=d[i+1]=d[i+2]=v>0?255:0;d[i+3]=Math.abs(v)*255
+ }
+ g.putImageData(im,0,0);return combTex518=c
+}
+function combPaint518(s,ink){
+ if(demo||playOn&&pen._combPaint518!==1||!s||s.wet||!overlapPaint506(ink)||pen.metal||pen.tip==='needle'||pen.w<3)return;
+ const Q=stroke.pts||[];if(Q.length<8)return;
+ // Carry the ridges out over the nib's own footprint at both ends.
+ const P=Q.slice(),reach=R()*1.25,end=(x,y,a,b)=>{const L=Math.hypot(x-a,y-b);return L>.5?[x+(x-a)/L*reach,y+(y-b)/L*reach]:null},
+  m=Q.length,e0=end(Q[0],Q[1],Q[4],Q[5]),e1=end(Q[m-2],Q[m-1],Q[m-6],Q[m-5]);
+ if(e0)P.unshift(e0[0],e0[1]);if(e1)P.push(e1[0],e1[1]);
+ const n=P.length,[X,Y,w,h]=sBox(),D=dpr;if(w<3||h<3||w*h>4200000)return;
+ const blade=pen.tip==='chisel'?chiselWT(1):null,a0=chiselContactAngle(),T=combTexture518();
+ const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');
+ let run=(stroke.sid*137)%T.width,ang=null;
+ for(let i=0;i+3<n;i+=2){
+  const x=P[i],y=P[i+1],dx=P[i+2]-x,dy=P[i+3]-y,L=Math.hypot(dx,dy);if(L<.2)continue;
+  const to=Math.atan2(dy,dx);ang=ang===null?to:ang+Math.atan2(Math.sin(to-ang),Math.cos(to-ang))*.55;
+  const nx=-Math.sin(ang),ny=Math.cos(ang),
+   hw=(blade?chiselContactExtent(blade.w,blade.t,blade.rr,nx*Math.cos(a0)+ny*Math.sin(a0),-nx*Math.sin(a0)+ny*Math.cos(a0)):R())*1.12,len=L+1.2;
+  if(run+len>=T.width)run=0;
+  g.setTransform(D*Math.cos(ang),D*Math.sin(ang),-D*Math.sin(ang),D*Math.cos(ang),x*D-X,y*D-Y);
+  g.clearRect(0,-hw,len,2*hw);g.drawImage(T,run,0,len,T.height,0,-hw,len,2*hw);run+=L
+ }
+ const x=stk.x,rgb=hex(curCol()),lm=(.3*rgb[0]+.59*rgb[1]+.11*rgb[2])/255;
+ x.save();x.setTransform(1,0,0,1,0,0);sClip(x);x.globalCompositeOperation='source-atop';
+ x.globalAlpha=(.075+.045*Math.max(0,1-lm))*(.7+.3*clamp((pen.w-3)/8))*(window.__comb??1);
+ x.drawImage(c,X,Y);x.restore();freeC(c)
+}
