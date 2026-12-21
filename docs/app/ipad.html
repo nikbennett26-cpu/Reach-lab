@@ -786,7 +786,7 @@ body:has(#studio159:not([hidden])) :is(#emptyCta,#gRing,#guide,#toast,#modeChip)
   <details class="mgrp"><summary>App &amp; help</summary><div class="row"><button class="btn" id="coachBtn">Quick start</button><button class="btn" id="infoMore">How this pen reacts</button><button class="btn" id="fsBtn">Full screen</button><button class="btn" id="getAppBtn">Get the app</button><button class="btn" id="dlApp" hidden>Download app (HTML)</button><button class="btn" id="lagBtn" aria-pressed="false">Lag check: off</button></div></details>
   <details class="mgrp"><summary>Tips</summary><div id="tipsBox"><div class="row" style="justify-content:space-between;align-items:center"><span class="lbl">Tips <span style="opacity:.6;text-transform:none">· red dot = new</span></span><button class="btn" id="tipsClear">Clear</button></div><ol id="tipsList" class="small" style="margin:0 0 12px;padding-left:20px;max-height:180px;overflow:auto;line-height:1.45"><li style="opacity:.6">Tips from your drawing show up here.</li></ol></div></details>
   <div class="small" style="width:100%;text-align:center;opacity:.5;margin-top:4px">Fonts: Barlow, Barlow Condensed, Archivo Black and Poppins, used under the SIL Open Font License 1.1.</div>
-  <div class="small" id="buildTag" style="width:100%;text-align:center;opacity:.6;margin-top:6px">Handstyle Studio · version 7.99.511 · Flat ledge pools test</div>
+  <div class="small" id="buildTag" style="width:100%;text-align:center;opacity:.6;margin-top:6px">Handstyle Studio · version 7.99.512 · Flat ledge pools test</div>
   <p class="small">Built on published fluid physics (thin-film flow, contact-line pinning, capillary and gravity spreading, drying), worked in real units and checked against real drip footage. Pens are modelled on real ones. Dry times are sped up, and surface values are estimates, not lab measurements.</p>
  <div hidden style="display:none!important"><button class="btn pri" id="dryNow">Dry the wall now</button><button class="btn pri" id="ff159">Fast forward</button><button class="btn pri" id="playRecShareBtn">Record video</button><button class="btn pri" id="playBtn">Replay tag</button><button class="btn" id="v125Photo">Import photo</button><input id="v125PhotoFile" type="file" accept="image/*" hidden><button class="btn" id="tagSave">Save tag recording</button><button class="btn" id="tagLoad">Play a tag recording</button></div></section>
 
@@ -2146,6 +2146,14 @@ function v124Stage(gx,gy,sid){let h=(Math.imul(gx+1,73856093)^Math.imul(gy+1,193
  return {kind:'long',fraction:.85+.15*t,delay:60+320*t,loss:.48+.24*t,tau:1.15+.25*t,r:.62+.30*t}}
 function v124Volume(total,stage,canSlide){const max=Math.min(40,total),min=.1*VK;if(max<min)return 0;const aim=Math.min(max,Math.max(min,max*stage.fraction));for(let n=0;n<=4;n++){const v=aim+(max-aim)*n/4;if(canSlide(v))return v}return 0}
 function v124Root(x,y,ddx,ddy,w){let sid=0;for(let k=0;k<=12&&!sid;k+=2){for(const side of [0,-2,2]){const xx=x-ddx*k-ddy*side,yy=y-ddy*k+ddx*side;sid=v126Visible(xx,yy)?v126InkAt(xx,yy):0;if(sid){x=xx;y=yy;break}}}if(!sid)return null;const hit=(a,b)=>v126Own(a,b,sid),G=gDir(),pos=localDripExit(x,y,sid,w||R(),G,hit);if(!pos)return null;const gm=Math.hypot(G.x,G.y)||1,ix=pos[0]-G.x/gm*1.5,iy=pos[1]-G.y/gm*1.5;return {sid,x:hit(ix,iy)?ix:pos[0],y:hit(ix,iy)?iy:pos[1]}}
+// Along a flooded edge a few runs win and draw in the paint on either side of
+// them. The room each one claims varies, so they bunch and leave gaps instead of
+// following the film grid one cell at a time.
+function runRoom512(x,y,sid,w){
+ let h=(Math.imul(Math.floor(x/11)+7,73856093)^Math.imul(Math.floor(y/23)+3,19349663)^Math.imul((sid|0)+1,83492791))>>>0;h=Math.imul(h^(h>>>15),0x45d9f3b)>>>0;
+ const a=(h%997)/997,b=((h>>>11)%991)/991;
+ return {room:Math.max(8,w*(.72+2.0*a*a)),shift:(b-.5)*C*.95}
+}
 function v124Gap(level,normal){const k=v124Dense(level);return normal*(1-k)+Math.min(normal,Math.max(4,C*.73))*k}
 function v128Wear(p,d,pressure,rough,vx,vy,angle){
  if(p.metal||p.dauber||p.tip==='needle'||p.tip==='roller'||!(d>0))return;
@@ -3132,7 +3140,7 @@ function flowStep(dt){if(!flowOn||!fh)return;dt=Math.min(dt,.05);const G=gDir(),
   /* POOL FIRST, THEN RUN: surplus that reaches the letter's lower edge doesn't fall the instant it arrives. It gathers into a swelling
      bead held by surface tension, and only lets go once it has sat there long enough to get heavy: a heavier overload goes sooner,
      thick or syrupy ink hangs on longer, and while it waits more ink sags down into it, so the run that finally drops is a fuller one */
-  else if(!(denseEdge&&down&&stroke)&&now>fcd[i]&&(frt[i]>0||lmAt(gx*C+C/2,gy*C+C/2))&&flowRelease(i,gx,gy,ldx,ldy,ty,s,gEff,pin)){const F0=_fr;let ox=gx*C+C/2-ddx*C*.45,oy=gy*C+C/2-ddy*C*.45;if(frt[i]>0&&!localFilmEligible(s,ty)){ox=fax[i];oy=fay[i]}/* the next finger forms about a wavelength from one that has just left */const _curtain=s.wet?0:clamp((fh[i]/Math.max(.01,pin)-2.1)/2.4)*clamp((fw[i]-.35)/.5),gap0=Math.max(s.wet?0:C*.9,F0.lam*MM*(s.wet?.9:(1.35-.65*_curtain)*v123RunGap(fsq?fsq[i]:0)));let _sid=0,root=null;if(F0.stage){root=v124Root(ox,oy,ddx,ddy,fRad[i]);if(!root){fcd[i]=now+160;continue}ox=root.x;oy=root.y;_sid=root.sid}const gapPx=F0.stage?v124Gap(fsq[i],gap0):gap0;let tooClose=false;for(let q=drips.length-1;q>=0;q--){const dq=drips[q];if(!dq.dead&&!dq.soft&&!dq.wash&&(!F0.stage||dq.sid===_sid)&&Math.hypot((F0.stage?(dq.ox??dq.sx??dq.x):(dq.sx??dq.x))-ox,(dq.y0s??dq.y)-oy)<gapPx){tooClose=true;break}}if(tooClose){fcd[i]=now+220;continue}for(let k=0;k<=8&&!_sid;k+=2)_sid=lmAt((ox-ddx*k)|0,(oy-ddy*k)|0);if(localFilmEligible(s,ty)&&!_sid){fcd[i]=now+120;continue}drip(ox,oy,F0.V/VK,{sid:_sid||undefined,ty,col:filmTint151(i,_sid),r:F0.stage?F0.stage.r:.6,v124Stage:F0.stage,v124Squeeze:fsq[i],rootVerified:!!root,delay:F0.stage&&F0.stage.delay,thick:!!fk[i],visc:.35+.65*fw[i],src:1,pool:1,srcCell:i,w:fRad[i],rh:F0.rh,al:F0.f>.05?1-.35*F0.f:undefined});/* an ordinary run of diluted ink (paler), not a solvent wash: it fingers and merges like any run */if(dripTook){/* only the ink the run actually carried leaves the film: an over-size bead leaves the rest behind to go as the next run */for(const k of F0.cells)if(fh[k]>pin)fh[k]=pin+(fh[k]-pin)*(1-F0.take)}fcd[i]=now+(F0.stage?850:300)}}
+  else if(!(denseEdge&&down&&stroke)&&now>fcd[i]&&(frt[i]>0||lmAt(gx*C+C/2,gy*C+C/2))&&flowRelease(i,gx,gy,ldx,ldy,ty,s,gEff,pin)){const F0=_fr;let ox=gx*C+C/2-ddx*C*.45,oy=gy*C+C/2-ddy*C*.45;if(frt[i]>0&&!localFilmEligible(s,ty)){ox=fax[i];oy=fay[i]}/* the next finger forms about a wavelength from one that has just left */const _curtain=s.wet?0:clamp((fh[i]/Math.max(.01,pin)-2.1)/2.4)*clamp((fw[i]-.35)/.5),gap0=Math.max(s.wet?0:C*.9,F0.lam*MM*(s.wet?.9:(1.35-.65*_curtain)*v123RunGap(fsq?fsq[i]:0)));let _sid=0,root=null;if(F0.stage){root=v124Root(ox,oy,ddx,ddy,fRad[i]);if(!root){fcd[i]=now+160;continue}ox=root.x;oy=root.y;_sid=root.sid}const claim=F0.stage?runRoom512(ox,oy,_sid,Math.max(6,(fRad[i]||R())*.95)):null;const gapPx=claim?Math.max(v124Gap(fsq[i],gap0),claim.room):gap0;let tooClose=false;for(let q=drips.length-1;q>=0;q--){const dq=drips[q];if(!dq.dead&&!dq.soft&&!dq.wash&&(!F0.stage||dq.sid===_sid)&&Math.hypot((F0.stage?(dq.ox??dq.sx??dq.x):(dq.sx??dq.x))-ox,(dq.y0s??dq.y)-oy)<gapPx){tooClose=true;break}}if(tooClose){fcd[i]=now+220;continue}if(claim){const sx=ox+(ddy?claim.shift:0),sy=oy+(ddx?claim.shift:0);if(v126Own(sx,sy,_sid)){ox=sx;oy=sy}}for(let k=0;k<=8&&!_sid;k+=2)_sid=lmAt((ox-ddx*k)|0,(oy-ddy*k)|0);if(localFilmEligible(s,ty)&&!_sid){fcd[i]=now+120;continue}drip(ox,oy,F0.V/VK,{sid:_sid||undefined,ty,col:filmTint151(i,_sid),r:F0.stage?F0.stage.r:.6,v124Stage:F0.stage,v124Squeeze:fsq[i],rootVerified:!!root,delay:F0.stage&&F0.stage.delay,thick:!!fk[i],visc:.35+.65*fw[i],src:1,pool:1,srcCell:i,w:fRad[i],rh:F0.rh,al:F0.f>.05?1-.35*F0.f:undefined});/* an ordinary run of diluted ink (paler), not a solvent wash: it fingers and merges like any run */if(dripTook){/* only the ink the run actually carried leaves the film: an over-size bead leaves the rest behind to go as the next run */for(const k of F0.cells)if(fh[k]>pin)fh[k]=pin+(fh[k]-pin)*(1-F0.take)}fcd[i]=now+(F0.stage?850:300)}}
  flowOn=any}
 let LM=new Uint16Array(1),LMW=1,LMH=1,lmSeq=1,v126GapMask=new Uint8Array(1);
 function lmAlloc(){LMW=Math.ceil(W/2)+1;LMH=Math.ceil(H/2)+1;LM=new Uint16Array(LMW*LMH);v126GapMask=new Uint8Array(LMW*LMH);SM=new Uint8Array(LMW*LMH)}
@@ -4952,12 +4960,15 @@ function crossFunnel521(d,xw,yw,px0,py0,neck){
   const wet=wetContactAt504(sid,wetContactNow504());
   d.in521={sid,wet:Math.max(wet,d.in521?.sid===sid?d.in521.wet:0)};d.fun521=null;return null
  }
+ // A run swells out of its own line the same way, with shoulders, not as a bead
+ // stuck to the edge.
+ if(!d.own521&&d.v124Stage&&!sid){d.own521=1;if(!d.in521&&d.sid)d.in521={sid:d.sid,wet:.3,own:1}}
  if(d.in521){
   const q=d.in521;d.in521=null;
   if(q.wet>.2){
    const edge=x=>{// lowest painted point of that line under x, near where the run left it
     let y=Math.round(py0)+7;const top=y-22;while(y>top&&lmAt(x|0,y|0)!==q.sid)y--;return y>top?y+.6:null};
-   const g=funnelShape521(edge,px0,Math.max(.7,neck),clamp(q.wet),Math.max(7,neck*7));
+   const g=q.own?funnelShape521(edge,px0,Math.max(.7,neck),-.08,Math.max(4,neck*2.6)):funnelShape521(edge,px0,Math.max(.7,neck),clamp(q.wet),Math.max(7,neck*7));
    if(g&&(g.left.length>1||g.right.length>1))d.fun521={g,grow:1,k:0}
   }
  }
@@ -5509,8 +5520,8 @@ function flowRelease(i,gx,gy,ldx,ldy,ty,s,gEff,pin){
  const rh=rhFor(ty),st=freshThin(rheoAt(rh,-Math.log(Math.max(.02,fw[i]))*rh.tev,s.wet),i),hMm=fh[i]*HK,lam=fingerGap(rh,hMm)*Math.exp(.6*Math.sqrt(-2*Math.log(Math.random()+1e-9))*Math.cos(6.2832*Math.random())),/* the film is never perfectly even, so runs bunch and leave gaps rather than hang like a comb (reference tags) */hMax=Math.max(0,Math.round(lam*MM/C/2)),sqP=fsq?fsq[i]:0,sqT=sqP>1.2?Math.pow(clamp((sqP-1.2)/.3),1.3):0,sqG=s.wet?1/(1+4*sqT):1/(1+1.8*sqT),sqF=1+3*sqT,/* a pencil squeezed past 120% hangs its runs closer: by 150% the narrowest strip is a fifth as wide */hMin=Math.min(hMax,Math.max(0,Math.round(lam*SPC_MIN*sqG*MM/C/2))),cA=(C/MM)*(C/MM);
  /* V124: a saturated strip first tries its own wet mass instead of sharing the whole wavelength. */
  if(localFilmEligible(s,ty)&&v124Dense(sqP)>.35){
-  const stage=v124Stage(gx,gy,lyS[i]||0),maxHalf=1;
-  for(let half=0;half<=maxHalf;half++){let total=0;const cells=[];
+  const stage=v124Stage(gx,gy,lyS[i]||0),maxHalf=3,minHalf=stage.kind==='short'?1:2;
+  for(let half=minHalf;half<=maxHalf;half++){let total=0;const cells=[];
    for(let k=-half;k<=half;k++){const x=gx+ldx*k,y=gy+ldy*k;if(x<0||y<0||x>=GW||y>=GH_)continue;const j=y*GW+x,e=fh[j]-pin;if(e>0&&fw[j]>.08&&fid[j]===fid[i]&&(!lyS[i]||!lyS[j]||lyS[j]===lyS[i])){total+=e*HK*cA;cells.push(j)}}
    const V=v124Volume(total,stage,v=>slideSpeed(rh,st,v,beadGeo(rh,v,.3,s),gEff,s)>0);
    if(V>0){_fr={V,cells,lam:(2*half+1)*C/MM,rh,f:0,take:V/total,stage};return true}
