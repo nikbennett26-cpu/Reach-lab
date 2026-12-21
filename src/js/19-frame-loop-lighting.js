@@ -196,7 +196,7 @@ addEventListener('pagehide',clearGlossScratch);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)clearGlossScratch()});
 /* V18: optical response only; independent of fluid movement and cure time. */
 function wetShineK(ty){return ({oil:.94,alcpaint:.86,fluid:.78,water:.54,solid:.56,alcohol:.47,stain:.57,bleed:.52,flow:.89,future:.7,chrome:0,etch:0})[ty]??.65}
-function glossAdd(){if(INK[pen.ink]&&INK[pen.ink].etch)return;const pts=stroke&&stroke.pts,rad=R(),kSheen=(SHEEN[pen.ink]||0)*(((pen.squeeze&&pen.tip==='round'&&!pen.metal)||pen.tip==='roller')?0:1)*(pen.gloss?1.25:1)*(pen.sheen!=null?pen.sheen:1)*(1-.85*clamp((stroke&&stroke.s&&stroke.s.absorb)||0));if(kSheen>0&&!demo){const c=satC().getContext('2d'),tmpS=glScr(0,stk.c.width,stk.c.height);const tx=tmpS.getContext('2d');tx.save();tx.setTransform(1,0,0,1,0,0);sClip(tx);stampFlowSheen(tx,Math.min(1,kSheen*(INK[pen.ink].gloss?1:.9)),pts,rad);tx.setTransform(1,0,0,1,0,0);tx.globalCompositeOperation='destination-in';tx.drawImage(stk.c,0,0);microGloss230(tx,stroke.s);tx.restore();c.save();c.setTransform(1,0,0,1,0,0);sClip(c);c.globalCompositeOperation='destination-out';c.drawImage(stk.c,0,0);c.globalCompositeOperation='source-over';c.globalAlpha=1;c.drawImage(tmpS,0,0);c.restore();satOn=true}if(!lightOn)return;const BW=baked.c.width,BH=baked.c.height;if(!GLW||GLW.width!==BW||GLW.height!==BH){GLW=document.createElement('canvas');GLW.width=BW;GLW.height=BH}const g=GLW.getContext('2d'),tmpG=glScr(1,BW,BH);const gx=tmpG.getContext('2d');gx.save();gx.setTransform(1,0,0,1,0,0);sClip(gx);stampFlowSheen(gx,window.HSPhysicsV18?v130Shine(pen.ink,stroke.s)*(1-.45*clamp((stroke&&stroke.s&&stroke.s.absorb)||0))*(((pen.squeeze&&pen.tip==='round'&&!pen.metal)||pen.tip==='roller')?.88:1):(((pen.squeeze&&pen.tip==='round'&&!pen.metal)||pen.tip==='roller')?0:1),pts,rad);gx.setTransform(1,0,0,1,0,0);gx.globalCompositeOperation='destination-in';gx.drawImage(stk.c,0,0);microGloss230(gx,stroke.s);gx.restore();g.save();g.setTransform(1,0,0,1,0,0);sClip(g);g.globalCompositeOperation='destination-out';g.globalAlpha=1;g.drawImage(stk.c,0,0);g.globalCompositeOperation='source-over';g.drawImage(tmpG,0,0);g.restore();wgT2=performance.now();GLW.age=0;GLW.fade=1;GLW.tau=v130GlossTime(pen.ink,stroke.s,stroke)*dryMul()/* the wet shine fades on the brew's own drying clock */;wgOn2=true;lForce=true;slForce=true}
+function glossAdd(){if(INK[pen.ink]&&INK[pen.ink].etch)return;const pts=stroke&&stroke.pts,rad=R(),kSheen=(SHEEN[pen.ink]||0)*(((pen.squeeze&&pen.tip==='round'&&!pen.metal)||pen.tip==='roller')?0:1)*(pen.gloss?1.25:1)*(pen.sheen!=null?pen.sheen:1)*(1-.85*clamp((stroke&&stroke.s&&stroke.s.absorb)||0));if(kSheen>0&&!demo){const c=satC().getContext('2d'),tmpS=glScr(0,stk.c.width,stk.c.height);const tx=tmpS.getContext('2d');tx.save();tx.setTransform(1,0,0,1,0,0);sClip(tx);stampFlowSheen(tx,Math.min(1,kSheen*(INK[pen.ink].gloss?1:.9)),pts,rad);tx.setTransform(1,0,0,1,0,0);tx.globalCompositeOperation='destination-in';tx.drawImage(stk.c,0,0);microGloss230(tx,stroke.s);tx.restore();c.save();c.setTransform(1,0,0,1,0,0);sClip(c);c.globalCompositeOperation='destination-out';c.drawImage(stk.c,0,0);c.globalCompositeOperation='source-over';c.globalAlpha=1;c.drawImage(tmpS,0,0);c.restore();satOn=true}if(!lightOn)return;const BW=baked.c.width,BH=baked.c.height;if(!GLW||GLW.width!==BW||GLW.height!==BH){GLW=document.createElement('canvas');GLW.width=BW;GLW.height=BH}const g=GLW.getContext('2d'),tmpG=glScr(1,BW,BH);const gx=tmpG.getContext('2d');gx.save();gx.setTransform(1,0,0,1,0,0);sClip(gx);stampFlowSheen(gx,window.HSPhysicsV18?v130Shine(pen.ink,stroke.s)*(1-.45*clamp((stroke&&stroke.s&&stroke.s.absorb)||0))*(((pen.squeeze&&pen.tip==='round'&&!pen.metal)||pen.tip==='roller')?.88:1):(((pen.squeeze&&pen.tip==='round'&&!pen.metal)||pen.tip==='roller')?0:1),pts,rad);gx.setTransform(1,0,0,1,0,0);gx.globalCompositeOperation='destination-in';gx.drawImage(stk.c,0,0);microGloss230(gx,stroke.s);gx.restore();g.save();g.setTransform(1,0,0,1,0,0);sClip(g);g.globalCompositeOperation='destination-out';g.globalAlpha=1;g.drawImage(stk.c,0,0);g.globalCompositeOperation='source-over';g.drawImage(tmpG,0,0);g.restore();{GLW.paint523=pen.ink==='oil'||pen.ink==='alcpaint'||pen.ink==='fluid';const q=hex(/^#[0-9a-f]{6}$/i.test(curCol())?curCol():'#888888');try{filmLay523()}catch(_){}GLW.dark523=clamp(1-(.3*q[0]+.59*q[1]+.11*q[2])/150)}wgT2=performance.now();GLW.age=0;GLW.fade=1;GLW.tau=v130GlossTime(pen.ink,stroke.s,stroke)*dryMul()/* the wet shine fades on the brew's own drying clock */;wgOn2=true;lForce=true;slForce=true}
 function v130Shine(k,s){
  const spec=wetShineK(k);
  return Math.min(1.12,spec*v130Finish(s||{}).gloss*1.16)
@@ -338,6 +338,71 @@ function nightGlint175(ctx,cw,ch,rim){
  for(const [at,colour] of stops)gradient.addColorStop(at,colour);
  nightGlintCache175.set(ctx,{X,Y,R,rim,gradient});return gradient
 }
+// ROOM IN WET PAINT (reference: glossy black oil tag by a window). A wet enamel film
+// is a mirror: dark paint shows a broad, soft patch of daylight and one thin lamp
+// line, and is deep black everywhere else. The grooves of each stroke break the
+// picture up. It stays where the room is, slides with the tilt and goes as it cures.
+const ROOM523={night:['#d98a3c',.30,.02,.62,.46,'#ffd9a0',.10],tube:['#a9bcae',.10,.10,.80,.24,'#f2fff2',.17],tmap:['#a9bcae',.10,.10,.80,.24,'#f2fff2',.17],passage:['#93a0a6',.18,.04,.60,.34,'#fff6e2',.15],stairs:['#9aa6ad',.18,.04,.60,.34,'#fff6e2',.15]};
+const ROOMDAY523=['#7d96ba',.40,.10,.56,.52,'#fff3dc',.115];
+let room523=null;
+function roomView523(cw,ch){
+ const [col,rx,ry,rw,rh,lamp,ly]=ROOM523[cur?.id]||ROOMDAY523,w=Math.max(8,cw>>2),h=Math.max(8,ch>>2);
+ const c=room523||(room523=document.createElement('canvas')),dx=(tilt.x||0)*w*.42,dy=(tilt.y||0)*h*.30,key=[cur?.id,w,h,dx.toFixed(1),dy.toFixed(1)].join();
+ if(c.key===key)return c;c.key=key;c.width=w;c.height=h;
+ const g=c.getContext('2d'),R=hex(col),fade=(a)=>`rgba(${R[0]},${R[1]},${R[2]},${a})`;
+ // Two panes with a dark bar between them, soft at the edges.
+ for(const [px,pw] of [[rx,rw*.56],[rx+rw*.62,rw*.38]])for(let i=0;i<7;i++){
+  const k=i*.014*w,x0=px*w+dx+k,y0=ry*h+dy+k;
+  g.fillStyle=fade(.26);g.fillRect(x0,y0+i*.006*h,Math.max(1,pw*w-2*k),Math.max(1,rh*h-2.6*k))
+ }
+ g.fillStyle=fade(.035);g.fillRect(0,0,w,h);
+ g.strokeStyle=lamp;g.lineWidth=Math.max(.8,h*.0045);g.beginPath();
+ for(let x=0;x<=w;x+=3)g.lineTo(x,ly*h+dy*1.6+Math.sin(x*.19)*h*.0016+x/w*h*.012);g.stroke();
+ return c
+}
+// How well each spot of the film mirrors the room. A fresh stroke is laid in whole,
+// then its fibre grooves and the stretches that face away are cut out of it.
+let film523=null;
+function filmLay523(){
+ const Q=stroke?.pts||[],m=Q.length,bw=Math.ceil(baked.c.width/2),bh=Math.ceil(baked.c.height/2);
+ const c=film523||(film523=document.createElement('canvas'));if(c.width!==bw||c.height!==bh){c.width=bw;c.height=bh}
+ const g=c.getContext('2d'),P=dpr*bw/baked.c.width;g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;
+ g.globalCompositeOperation='destination-out';g.drawImage(stk.c,0,0,bw,bh);
+ if(!(pen.ink==='oil'||pen.ink==='alcpaint'||pen.ink==='fluid')||m<4){g.globalCompositeOperation='source-over';return}
+ // Worked on its own small canvas, so an older line underneath keeps its grooves.
+ const X=Math.max(0,Math.floor(stroke.x0*P)-2),Y=Math.max(0,Math.floor(stroke.y0*P)-2),w=Math.min(bw,Math.ceil(stroke.x1*P)+2)-X,h=Math.min(bh,Math.ceil(stroke.y1*P)+2)-Y;
+ if(w<2||h<2){g.globalCompositeOperation='source-over';return}
+ const t=document.createElement('canvas');t.width=w;t.height=h;const x=t.getContext('2d');x.drawImage(stk.c,X/P*dpr,Y/P*dpr,w/P*dpr,h/P*dpr,0,0,w,h);
+ x.globalCompositeOperation='destination-out';x.lineCap='butt';x.setTransform(P,0,0,P,-X,-Y);
+ const r=R(),wd=Math.max(2,2*r*curScale),seed=Math.imul(stroke.sid||1,2654435761)&0x7fffffff,N=[],step=Math.max(1.5,wd*.16);let run=0,lx=Q[0],ly=Q[1];
+ for(let i=2;i<m;i+=2){const dx=Q[i]-lx,dy=Q[i+1]-ly,L=Math.hypot(dx,dy);if(L<step)continue;N.push([lx,ly,-dy/L,dx/L,run/wd]);run+=L;lx=Q[i];ly=Q[i+1]}
+ if(N.length){const z=N[N.length-1];N.push([lx,ly,z[2],z[3],run/wd]);
+  // Carry the grooves on through both round ends.
+  const e=wd*.5,o=N[0],q=N[N.length-1];N.unshift([o[0]-o[3]*e,o[1]+o[2]*e,o[2],o[3],-.5]);N.push([q[0]+q[3]*e,q[1]-q[2]*e,q[2],q[3],run/wd+.5])}
+ const S=v=>{const k=clamp(v);return k*k*(3-2*k)};
+ const seg=(i,o,wide,a)=>{if(a<.03)return;const p=N[i],q=N[i+1];x.globalAlpha=Math.min(1,a);x.lineWidth=wide;x.beginPath();x.moveTo(p[0]+p[2]*o,p[1]+p[3]*o);x.lineTo(q[0]+q[2]*o+(q[0]-p[0])*.04,q[1]+q[3]*o+(q[1]-p[1])*.04);x.stroke()};
+ const lanes=Math.max(5,Math.min(22,Math.round(wd*.75)));
+ for(let i=0;i+1<N.length;i++){
+  const at=N[i][4],away=S((noise522(at*.55,3,seed)-.36)*3.2);
+  for(let j=0;j<lanes;j++){
+   const u=(j+.5)/lanes*2-1,n=noise522(j*1.7,at*.75,seed+9),k=noise522(j*.42,at*.6,seed+21);
+   seg(i,u*wd*.52,wd*1.15/lanes,.85*away*S(.55+(k-.40)*2.6)+.95*S((n-.60)*4.5))
+  }
+ }
+ x.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.drawImage(t,X,Y);freeC(t)
+}
+function roomShine523(x,cw,ch,now){
+ const c=rim171;if(!c||!GLW)return;const g=c.getContext('2d');let any=false;
+ g.globalCompositeOperation='copy';g.fillStyle='rgba(0,0,0,0)';g.fillRect(0,0,cw,ch);
+ // Buffing, wiping and curing all thin the shine layer, so it says where there is still wet film.
+ const k=wgOn2&&GLW.paint523&&film523?Math.pow(GLW.fade??1,.45):0;
+ if(k>.04){any=true;g.globalCompositeOperation='lighter';for(const a of [1,1,.8]){g.globalAlpha=a*k;g.drawImage(GLW,0,0,cw,ch)}g.globalAlpha=1;g.globalCompositeOperation='destination-in';g.drawImage(film523,0,0,cw,ch)}
+ g.globalCompositeOperation='lighter';
+ for(const q of ['oil','alcpaint','fluid']){const w=WET[q];if(!w||!w.active||!w.c.width)continue;const a=wetEnv(w,now)*.42;if(a<.03)continue;any=true;g.globalAlpha=a;g.drawImage(w.c,0,0,cw,ch)}
+ g.globalAlpha=1;if(!any){g.globalCompositeOperation='source-over';return}
+ g.globalCompositeOperation='source-in';g.imageSmoothingEnabled=true;g.drawImage(roomView523(cw,ch),0,0,cw,ch);g.globalCompositeOperation='source-over';
+ x.globalAlpha=.12+.80*(GLW.dark523??.35);x.drawImage(c,0,0)
+}
 let rim171;
 function wetEdge171(x,cw,ch,now){
  const lamp=lamp139(),dx=(.5-lamp.x)*1.5-(tilt.x||0)*.7,dy=Math.max(.32,.87-lamp.y)-(tilt.y||0)*.7;
@@ -354,6 +419,7 @@ function wetEdge171(x,cw,ch,now){
   g.fillStyle=cur.id==='night'?nightGlint175(g,cw,ch,true):'#fff9eb';
   g.fillRect(0,0,cw,ch);x.globalAlpha=(cur.id==='night'?.62:.32)*a;x.drawImage(c,0,0)
  }
+ try{roomShine523(x,cw,ch,now)}catch(_){}
  x.restore()
 }
 function lightLayers(){const P=dpr,sc=.5,cw=Math.ceil(W*P*sc),ch=Math.ceil(H*P*sc);if(!LCOMB||LCOMB.width!==cw||LCOMB.height!==ch){LCOMB=document.createElement('canvas');LCOMB.width=cw;LCOMB.height=ch;LMASK=document.createElement('canvas');LMASK.width=cw;LMASK.height=ch}
