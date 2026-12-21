@@ -12,10 +12,11 @@ function bareAt524(life){
  return a[1]+(b[1]-a[1])*k
 }
 function dryPen524(p){return !!p&&!demo&&tool==='draw'&&p.ink!=='fluid'&&!p.multi&&!p.dauber&&!!INK[p.ink]&&!INK[p.ink].solid&&!INK[p.ink].etch&&(!playOn||p._dryLanes524===1)}
-// The barrel sets the floor; a sealed-off valve, a nib left open in the air and
-// a barely squeezed bottle each starve the tip as well, and wake up as you write.
+// The barrel sets the floor; a valve that needs pumping and a nib left open in the
+// air starve the tip as well, and wake up as you write. A squeezer that has not been
+// squeezed yet still has a wet foam, so a full one always draws solid.
 function dryLevel524(p){
- const parts=[bareAt524(p.life??1),p.valve?.55*clamp((.44-(p.flow??1))/.44):0,.62*clamp(((p.tipDry||0)-.25)*1.35),p.squeeze?.50*clamp((.42-(p.sat??0))/.42):0];
+ const parts=[bareAt524(p.life??1),p.valve?.55*clamp((.32-(p.flow??1))/.32):0,.62*clamp(((p.tipDry||0)-.25)*1.35)];
  return 1-parts.reduce((k,b)=>k*(1-b),1)
 }
 // The older effects are given a pen that feeds properly, so nothing starves twice.

@@ -12,9 +12,9 @@ test('the bare share on the wall is the share asked for',()=>{
  for(const kind of [0,1,2])for(const b of [.09,.27,.51,.75]){let n=0,t=0;const lim=box.thread524(b,kind);
   for(let i=0;i<240;i++)for(let j=0;j<60;j++){t++;if(box.threads524(j*3.1+400,i*41.7+200,77,kind)<lim)n++}
   assert.ok(Math.abs(n/t-b)<.07,`kind ${kind}: asked ${b}, got ${(n/t).toFixed(2)}`)}});
-test('a dried tip, a closed valve and a slack bottle starve a full pen too',()=>{
+test('a dried tip and an unpumped valve starve a full pen, a fresh one never streaks',()=>{
  assert.equal(box.dryLevel524({life:1,flow:1,tipDry:0}),0);
- assert.ok(box.dryLevel524({life:1,flow:1,tipDry:.9})>.4);assert.ok(box.dryLevel524({life:1,valve:1,flow:.05})>.4);assert.ok(box.dryLevel524({life:1,squeeze:1,sat:0})>.4)});
+ assert.ok(box.dryLevel524({life:1,flow:1,tipDry:.9})>.4);assert.ok(box.dryLevel524({life:1,valve:1,flow:.05})>.4);assert.equal(box.dryLevel524({life:1,squeeze:1,sat:0,flow:.35}),0);assert.equal(box.dryLevel524({life:1,valve:1,flow:.35}),0)});
 test('the pen keeps its true ink level while the older effects see a fed nib',()=>{
  const p={life:.1,flow:1,tipDry:.5};box.pen(p);box.set(.4);box.fed524(()=>{assert.ok(p.life>=.5);p.life-=.01},10);
  assert.ok(Math.abs(p.life-.09)<1e-9);assert.ok(p.tipDry<.5&&p.tipDry>.4);box.set(0)});
