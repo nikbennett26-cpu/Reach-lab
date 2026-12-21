@@ -6,6 +6,7 @@ import {runInNewContext} from 'node:vm';
 const read = name => readFileSync(new URL('../src/js/'+name+'.js',import.meta.url),'utf8');
 const drawing=read('08-drawing'), start=read('15a-stroke-start');
 const drawCode=drawing.slice(drawing.indexOf('function chWear('),drawing.indexOf('let AC=null'));
+const markerCode=start.slice(start.indexOf("function markerContact500("),start.indexOf("function feltWearFilm500("));
 const streakCode=start.slice(start.indexOf('function streaks('),start.indexOf('function flushStreaks('));
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-8,`${a} != ${b}`);
@@ -14,11 +15,11 @@ function fixture(tip='chisel') {
   let rotation=NaN;
   const ctx={beginPath(){},save(){},translate(){},rotate(a){rotation=a},roundRect(){},rect(){},restore(){},fill(){}};
   const pen={tip,w:8,th:3,ink:'oil',valve:true,fray:0,mush:0,life:.25,flow:.3,tipDry:.5};
-  const scope={navigator:{},tipCtx:null,stk:{x:ctx},pen,stroke:{gaps:[{}],v125Roll:18},TAU:Math.PI*2,
+  const scope={navigator:{},playOn:false,tipCtx:null,stk:{x:ctx},pen,stroke:{gaps:[{}],v125Roll:18},TAU:Math.PI*2,
     g3Mark(){},poolNote(){}, inkPat(){},curCol(){},R:()=>4,MM:1,angle:24,curScale:1,leanNow:.4,
     sm:t=>t*t*(3-2*t),clamp,window:{HSPhysicsV2:true,HSPhysicsV20:true},INK:{oil:{}},
     freshChisel157:()=>false,feltMk:()=>true,flushStreaks(){}};
-  return {scope,f:runInNewContext(drawCode+streakCode+'\n;({chiselWT,tipPath,blob,streaks,chiselContactExtent})',scope),rotation:()=>rotation};
+  return {scope,f:runInNewContext(drawCode+markerCode+streakCode+'\n;({chiselWT,tipPath,blob,streaks,chiselContactExtent})',scope),rotation:()=>rotation};
 }
 
 test('rolled chisel stamp and pool use one actual blade angle',()=>{

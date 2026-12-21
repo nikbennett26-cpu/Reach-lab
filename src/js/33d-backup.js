@@ -21,6 +21,9 @@ function cleanSeq(seq){const out=[];let tot=0;for(const s of seq.slice(0,3000)){
   .filter(q=>Array.isArray(q)&&q.length>=5&&q.length<=45&&q.length%2===1&&q.every(v=>Number.isFinite(v)&&v>=0&&v<=1));
  else delete o.retraceSpans220;
  o.roughSkip215=s.tool==='draw'&&s.roughSkip215===1?1:0;
+ o.markerContact500=s.tool==='draw'&&s.markerContact500===1?1:0;
+ if(s.tool==='draw'&&Array.isArray(s.wetTurn501))o.wetTurn501=s.wetTurn501.slice(0,8).filter(q=>Array.isArray(q)&&q.length===6&&q.every(Number.isFinite)&&q[0]>=0&&q[0]<=1&&q[1]>=0&&q[1]<=1&&Math.abs(Math.hypot(q[2],q[3])-1)<.03&&q[4]>=.57&&q[4]<=2.01&&q[5]>=.24&&q[5]<=1);
+ else delete o.wetTurn501;
  o.wetBlend208=s.tool==='draw'&&s.wetBlend208===1?1:0;
  o.surfaceBuff215=s.tool==='buff'&&s.surfaceBuff215===1?1:0;
  if(o.wetBlend208&&Array.isArray(s.wetBlendSites208))o.wetBlendSites208=s.wetBlendSites208.slice(0,48).filter(q=>Array.isArray(q)&&q.length===6&&q.slice(0,5).every(Number.isFinite)&&q[0]>=0&&q[0]<=1&&q[1]>=0&&q[1]<=1&&Math.abs(q[2])<=1&&Math.abs(q[3])<=1&&q[4]>=0&&q[4]<=1&&/^#[0-9a-f]{6}$/i.test(q[5]));else delete o.wetBlendSites208;
