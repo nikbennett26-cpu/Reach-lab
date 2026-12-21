@@ -1,0 +1,14 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+const read=f=>fs.readFileSync(new URL('../src/js/'+f,import.meta.url),'utf8');
+const s=read('15n-wet-streak-turn.js'),i=s.indexOf('function wetMoveMode518'),j=s.indexOf('function wetMove518(');
+const make=()=>{const c={clamp:(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),TAU:Math.PI*2,playOn:false,pen:{},Math};vm.createContext(c);vm.runInContext(s.slice(i,j)+';globalThis.R=WETMOVE518',c);return c};
+test('every fluid follows the movement rule, thick paint most',()=>{const c=make();
+ for(const k of ['oil','water','alcohol','fluid','alcpaint','stain','bleed','flow','chrome'])assert.ok(c.R[k]?.every(v=>v>0&&v<=1),k);
+ assert.ok(c.R.oil[0]>c.R.alcpaint[0]&&c.R.alcpaint[0]>c.R.alcohol[0])});
+test('one nib keeps its own grooves, and wear cuts them deeper',()=>{const c=make(),a=c.nibLanes518({id:'bpm85'}),b=c.nibLanes518({id:'bpm85'}),w=c.nibLanes518({id:'bpm85',fray:.8}),o=c.nibLanes518({id:'otr4001e'});
+ assert.deepEqual(a,b);assert.notDeepEqual(a,o);assert.ok(w.length>a.length);assert.ok(w[30][2]<a[30][2])});
+test('older recordings keep their look',()=>{const c=make();assert.equal(c.wetMoveMode518(),true);c.playOn=true;assert.equal(c.wetMoveMode518(),false);c.pen._combPaint518=1;assert.equal(c.wetMoveMode518(),true);
+ assert.match(read('33-replay-video.js'),/pen\._combPaint518=s\.combPaint518===1\?1:0/);assert.match(read('33d-backup.js'),/o\.combPaint518=s\.tool==='draw'&&s\.combPaint518===1\?1:0/)});

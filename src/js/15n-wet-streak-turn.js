@@ -518,3 +518,91 @@ function edgeGuard510(upper,lower){
  const smooth=x=>{const y=Math.max(0,Math.min(1,x));return y*y*(3-2*y)};
  return smooth((upper-.045)/.16)*(1-smooth((upper-.75)/.20))*smooth((lower-.57)/.30);
 }
+
+// WET MOVEMENT (reference: worn RZ30, silver oil on a painted wall). One rule for
+// every fluid: the nib scrapes up the detail it meets and lays it down again
+// further along its own path, together with the grooves cut by its own fibres. So
+// an older line bends the way the new one travelled, and the last pass always sets
+// the direction, also where one long line loops back over itself.
+// Fluids differ only in how far they carry detail and how well they hold it.
+function wetMoveMode518(){return !playOn||pen._combPaint518===1}
+const WETMOVE518={oil:[1,1],water:[.8,.75],alcpaint:[.8,.8],fluid:[.7,.85],chrome:[.6,.35],alcohol:[.6,.85],stain:[.65,.9],bleed:[.6,.85],flow:[.65,.75]};
+// The same nib keeps the same grooves from one stroke to the next.
+function nibLanes518(p){
+ let q=2166136261;for(const ch of String(p.id))q=Math.imul(q^ch.charCodeAt(0),16777619)>>>0;
+ const rnd=()=>{q=(Math.imul(q,1664525)+1013904223)>>>0;return q/4294967296},wear=clamp(Math.max(p.fray||0,(p.round||0)*.8,(p.mush||0)*.7)),
+  soft=p.squeeze||p.dauber?.8:p.metal?.22:1,lanes=[];
+ for(let k=0;k<30;k++)lanes.push([rnd()*1.9-.95,.35+rnd()*.7,(rnd()<.62?-1:1)*(1.1+2.6*rnd())*soft,70+rnd()*230,rnd()*TAU]);
+ const deep=[-.58+rnd()*.3,.18+rnd()*.42,rnd()*1.2-.6];
+ for(let k=0;k<(wear>.35?3:2);k++)lanes.push([deep[k],.55+.5*wear,-(k?7:12)*(.62+.75*wear)*soft,260+rnd()*420,rnd()*TAU]);
+ return lanes
+}
+function wetMove518(s,ink){
+ if(demo||!wetMoveMode518()||!s||!ink||ink.solid||ink.etch||ink.future||pen.multi||pen.w<2)return;
+ const Q=stroke.pts||[],m=Q.length,rule=WETMOVE518[pen.ink]||[.7,.7];if(m<8)return;
+ const D=dpr,pad=R()*1.8+5,X=Math.max(0,Math.floor((Math.min(...Q.filter((_,i)=>!(i&1)))-pad)*D)),Y=Math.max(0,Math.floor((Math.min(...Q.filter((_,i)=>i&1))-pad)*D)),
+  w=Math.min(stk.c.width,Math.ceil((Math.max(...Q.filter((_,i)=>!(i&1)))+pad)*D))-X,h=Math.min(stk.c.height,Math.ceil((Math.max(...Q.filter((_,i)=>i&1))+pad)*D))-Y;
+ if(w<3||h<3||w*h>3400000)return;
+ const [carry,hold]=rule,gain=hold*(s.wet?.45:1)*(1-.55*clamp(s.absorb||0)),reach=R()*1.3,P=[];
+ const end=(x,y,a,b)=>{const L=Math.hypot(x-a,y-b);return L>.5?[x+(x-a)/L*reach,y+(y-b)/L*reach]:null};
+ const e0=end(Q[0],Q[1],Q[4],Q[5]),e1=end(Q[m-2],Q[m-1],Q[m-6],Q[m-5]);
+ if(e0)P.push(e0);for(let i=0;i<m;i+=2)P.push([Q[i],Q[i+1]]);if(e1)P.push(e1);
+ const top=stk.x.getImageData(X,Y,w,h),px=top.data,H=new Float32Array(w*h),seen=new Int32Array(w*h);
+ // Old detail comes from the wall itself, so undo, wipe and buff need no extra state.
+ let met=false;for(let i=0;i<m&&!met;i+=2)for(const [a,b] of [[0,0],[-1,0],[1,0],[0,-1],[0,1]]){const id=v126InkAt(Q[i]+a*R(),Q[i+1]+b*R());if(id&&id!==stroke.sid){met=true;break}}
+ const has=met&&idm.c.width>0,old=has?baked.x.getImageData(X,Y,w,h).data:null,cov=has?idm.x.getImageData(X,Y,w,h).data:null,
+  wetOf=new Map(),now=wetContactNow504();
+ const wetHere=(ix,iy)=>{const id=LM[Math.min(LMH-1,Math.floor((iy+Y)/D/2))*LMW+Math.min(LMW-1,Math.floor((ix+X)/D/2))];
+  if(!id||id===stroke.sid)return 0;if(!wetOf.has(id))wetOf.set(id,wetContactAt504(id,now));return wetOf.get(id)};
+ const blade=pen.tip==='chisel'?chiselWT(1):null,a0=chiselContactAngle(),lanes=nibLanes518(pen),
+  low=penLowK(),N=Math.max(8,Math.min(190,Math.ceil(R()*2.5*D/.72))),C=new Float32Array(N),V=new Float32Array(N),G=new Float32Array(N),ok=new Float32Array(N);
+ // A groove is thin paint, so it leans towards the wall: dark on a dark wall,
+ // light through black ink on a pale one.
+ const rgb=hex(curCol()),lm=(.3*rgb[0]+.59*rgb[1]+.11*rgb[2])/255,
+  wp=bg.x.getImageData(Math.max(0,Math.min(bg.c.width-1,Math.round(Q[m>>2<<1]*D))),Math.max(0,Math.min(bg.c.height-1,Math.round(Q[(m>>2<<1)+1]*D))),1,1).data,
+  thin=lm<.2||(.3*wp[0]+.59*wp[1]+.11*wp[2])/255-lm>.25?-1:1;
+ // Picked-up detail is already at its real strength, so it is carried, never boosted.
+ const g=Math.max(.05,gain*(thin<0?(DYEINK[pen.ink]?3.4:1.9):1.25+.95*lm)*(METAL[color]?1.55:1));
+ let ang=null,run=0,tick=1;const back=Math.max(6,R()*1.6*D);
+ for(let k=0;k+1<P.length;k++){
+  const [x0,y0]=P[k],dx=P[k+1][0]-x0,dy=P[k+1][1]-y0,L=Math.hypot(dx,dy);if(L<.15)continue;
+  const from=ang===null?Math.atan2(dy,dx):ang,to=from+Math.atan2(Math.sin(Math.atan2(dy,dx)-from),Math.cos(Math.atan2(dy,dx)-from))*.6;ang=to;
+  const nx=-Math.sin(to),ny=Math.cos(to),hw=(blade?chiselContactExtent(blade.w,blade.t,blade.rr,nx*Math.cos(a0)+ny*Math.sin(a0),-nx*Math.sin(a0)+ny*Math.cos(a0)):R()*1.05)*1.06,
+   n=Math.max(1,Math.min(60,Math.ceil((L+hw*Math.abs(to-from))*D/.72)));
+  // This nib's own fibres for this short run; they swell and fade slowly.
+  G.fill(0);
+  for(const [at,wd,amp,len,ph] of lanes){
+   const f=Math.max(0,.45+.55*Math.sin(run/len*TAU+ph));if(f<.02)continue;
+   const c=(at+1)*.5*(N-1),sd=Math.max(.6,wd*D*.42*N/(2*hw*D)),A=amp*f*(1+.7*low);
+   for(let j=Math.max(0,Math.floor(c-3*sd));j<=Math.min(N-1,Math.ceil(c+3*sd));j++){const z=(j-c)/sd;G[j]+=A*Math.exp(-z*z)}
+  }
+  for(const sd of [-1,1])for(const [at,amp] of [[.86,-5.5],[.95,3]]){const c=(sd*at+1)*.5*(N-1),q=Math.max(.7,.5*D*N/(2*hw*D));for(let j=Math.max(0,Math.floor(c-3*q));j<=Math.min(N-1,Math.ceil(c+3*q));j++){const z=(j-c)/q;G[j]+=amp*Math.exp(-z*z)*(pen.metal?.3:1)}}
+  for(let q=0;q<n;q++,tick++){
+   const f=q/n,a=from+(to-from)*f,ux=-Math.sin(a),uy=Math.cos(a),x=((x0+dx*f)*D)-X,y=((y0+dy*f)*D)-Y;
+   for(let j=0;j<N;j++){
+    const t=(j/(N-1)*2-1)*hw*D,ix=Math.floor(x+ux*t),iy=Math.floor(y+uy*t);ok[j]=0;V[j]=0;
+    if(ix<0||iy<0||ix>=w||iy>=h)continue;
+    const c=iy*w+ix;
+    if(seen[c]){if(tick-seen[c]>back){V[j]=H[c];ok[j]=2}}
+    else if(has&&cov[c*4+3]>120){const wv=wetHere(ix,iy);if(wv>.08){const z=c*4;V[j]=.3*old[z]+.59*old[z+1]+.11*old[z+2];ok[j]=.35+.65*wv}}
+   }
+   for(let j=0;j<N;j++){
+    let v=0,wv=ok[j];
+    if(wv===2){v=V[j];wv=1}
+    else if(wv>0){let a=0,b=0;for(let z=Math.max(0,j-7);z<=Math.min(N-1,j+7);z++)if(ok[z]>0&&ok[z]<2){a+=V[z];b++}v=b>5?Math.max(-20,Math.min(20,V[j]-a/b))/g:0}
+    // Scrape up quickly, let go slowly: that is what trails an old line along.
+    if(wv>0)C[j]+=(v*carry*wv-C[j])*.16;else C[j]*=.985;
+   }
+   for(let j=0;j<N;j++){
+    const t=(j/(N-1)*2-1)*hw*D,ix=Math.floor(x+ux*t),iy=Math.floor(y+uy*t);
+    if(ix<0||iy<0||ix>=w||iy>=h)continue;const c=iy*w+ix;H[c]=G[j]*thin+C[j];seen[c]=tick
+   }
+  }
+  run+=L
+ }
+ for(let c=0,z=0;c<H.length;c++,z+=4){
+  if(px[z+3]<24||!seen[c])continue;const v=H[c]*g;
+  px[z]+=v;px[z+1]+=v;px[z+2]+=v
+ }
+ stk.x.putImageData(top,X,Y)
+}
