@@ -5,7 +5,7 @@ import vm from 'node:vm';
 const read=f=>fs.readFileSync(new URL('../src/js/'+f,import.meta.url),'utf8');
 const pick=(src,name)=>{const i=src.indexOf('function '+name+'(');assert.ok(i>=0,name);let d=0,j=src.indexOf('{',i);for(let k=j;k<src.length;k++){if(src[k]==='{')d++;else if(src[k]==='}'&&!--d)return src.slice(i,k+1)}};
 const start=read('15a-stroke-start.js'),draw=read('08-drawing.js');
-const box=()=>{const c={clamp:(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),playOn:false,pen:{},leanSet:0,leanSen:0,leanNow:0};vm.createContext(c);vm.runInContext(pick(start,'nibBody515')+pick(start,'nibDry515')+pick(draw,'readLean'),c);return c};
+const box=()=>{const c={clamp:(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),playOn:false,DRY524:0,pen:{},leanSet:0,leanSen:0,leanNow:0};vm.createContext(c);vm.runInContext(pick(start,'nibBody515')+pick(start,'nibDry515')+pick(draw,'readLean'),c);return c};
 test('new strokes use the shared nib shape; untagged recordings do not',()=>{
  const c=box();assert.equal(c.nibBody515(),true);c.playOn=true;assert.equal(c.nibBody515(),false);
  c.pen._nibBody515=1;assert.equal(c.nibBody515(),true)});

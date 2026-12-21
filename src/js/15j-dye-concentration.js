@@ -125,7 +125,7 @@ function drainTone520(d,L,w,front){
 }
 function drainLoad520(p,s){
  const feed=p.squeeze?((p.sat??0)-.45)/.55:p.valve?((p.flow??1)-.45)/.5:.62;
- return clamp(feed)*clamp((p.life??1)/.3)*(1-.85*clamp(s.absorb||0))*(1-unmixK(p))
+ return clamp(feed)*clamp((p.life??1)/.3)*(1-.85*clamp(s.absorb||0))*(1-unmixK(p))*(1-clamp(DRY524*6))/* a nib running dry has nothing to pool */
 }
 function dyeDrain520(s,col){
  if(playOn&&pen._drain520!==1||!upright)return false;
@@ -248,7 +248,7 @@ function lightPaintDrain522(s,ink){
  const col=curCol();if(typeof col!=='string'||METAL[col.toLowerCase()])return false;
  const K=lightFilmK(ink,s),G=gDir(),width=2*R()*curScale,Q=stroke.pts||[],m=Q.length;
  if(K<.08||m<8||G.flat||Math.abs(G.y)<Math.abs(G.x)*1.6)return false;
- const load=drainLoad520(pen,s),size=clamp((width-4)/9)*(pen.metal||pen.tip==='roller'?.4:1),most=K*size*(.80-.16*load);
+ const load=drainLoad520(pen,s),size=clamp((width-4)/9)*(pen.metal||pen.tip==='roller'?.4:1),most=K*size*(.80-.16*load)*(1-clamp(DRY524*3));
  if(most<.06)return false;
  // Worked out below full size: it has to be quick on a phone.
  const q=Math.min(1,1.5/dpr),D=dpr*q,wd=width*D,X=Math.max(0,Math.floor(stroke.x0*dpr)-2),Y=Math.max(0,Math.floor(stroke.y0*dpr)-2),

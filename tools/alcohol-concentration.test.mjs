@@ -53,7 +53,7 @@ test('new dye concentration uses broad irregular overlapping patches, never para
  assert.equal(JSON.stringify(l),JSON.stringify(clouds({pts},sites)));
 });
 test('dye drains to the bottom of a flat line and evenly down an upright one',()=>{
- const {drainTone520:tone,drainLoad520:load}=vm.runInNewContext(code+';({drainTone520,drainLoad520})',{hex,clamp,unmixK:()=>0});
+ const {drainTone520:tone,drainLoad520:load}=vm.runInNewContext(code+';({drainTone520,drainLoad520})',{hex,clamp,unmixK:()=>0,DRY524:0});
  assert(tone(1,20,20,.5)<.05&&tone(19,20,20,.5)>.95);
  const mid=tone(200,400,20,.5);assert(mid>.2&&mid<.5&&tone(399,400,20,.5)>.9);
  let p=-1;for(let d=0;d<20;d++){const v=tone(d,20,20,.5);assert(v>=p);p=v}
