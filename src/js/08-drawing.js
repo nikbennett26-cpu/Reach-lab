@@ -24,8 +24,18 @@ let leanSet=0,leanSen=0,leanNow=0;
 let curScale=1,tipScale=1,flickStarve=0,pressNow=.35,pressSlow=.35,pBase=0,saidPress=0,saidSolv=0;
 /* Apple Pencil: a normal grip already sits 30-55 deg off upright. Only a deliberate extra lean past that counts as leaning the nib. */
 function readLean(e){let l=-1;if(e.pointerType==='pen'){let tl=-1;if(typeof e.altitudeAngle==='number'&&e.altitudeAngle>0&&e.altitudeAngle<Math.PI/2+.01)tl=90-e.altitudeAngle*180/Math.PI;else if(e.tiltX||e.tiltY){const tx=Math.tan((e.tiltX||0)*Math.PI/180),ty=Math.tan((e.tiltY||0)*Math.PI/180);tl=Math.atan(Math.hypot(tx,ty))*180/Math.PI}if(tl>=0)l=clamp((tl-55)/25)}if(l>=0)leanSen=e.type==='pointerdown'?l:leanSen*.7+l*.3;leanNow=Math.max(leanSet,leanSen)}
+// Pencil force to nib pressure. Light and everyday force keep the old curve;
+// from there it eases on to full force instead of stopping at 65%.
+function pencilPress516(f){
+ const k=.35,base=x=>Math.pow(x/.65,.85);
+ if(f<=k)return clamp(base(f));
+ const a=base(k),n=.85*a/k*(1-k)/(1-a);
+ return clamp(a+(1-a)*(1-Math.pow(1-clamp((f-k)/(1-k)),n)))
+}
+// 0 for a firm press, 1 for a full one: the last bit of squash in a soft nib.
+function hardPress516(){return lastPT==='pen'&&(!playOn||pen._hardPress516===1)?clamp((pressSlow-.86)/.14):0}
 let lastPT='pen',hs45PressureT=0;function readPress(e,sampleTime158){if(!e)return;const prevPT=lastPT;lastPT=e.pointerType||lastPT;readLean(e);const t=lastPT==='pen'&&Number.isFinite(sampleTime158)?sampleTime158:Number.isFinite(e.timeStamp)&&e.timeStamp>0?e.timeStamp:performance.now(),fresh=e.type==='pointerdown'||prevPT!==lastPT||!hs45PressureT||t-hs45PressureT>180,dt=Math.max(1,Math.min(50,t-hs45PressureT));hs45PressureT=t;let p=-1;
- if(lastPT==='pen'&&e.pressure>0)p=clamp(Math.pow(e.pressure/.65,.85));
+ if(lastPT==='pen'&&e.pressure>0)p=pencilPress516(e.pressure);
  else if(lastPT==='touch'){const sz=((e.width||0)+(e.height||0))/2;
  if(sz>2){if(!pBase||sz<pBase)pBase=sz;else pBase+=(sz-pBase)*.0008;p=clamp((sz/pBase-1)/.42)*.82+.18}if(e.pressure>0&&e.pressure!==.5&&e.pressure!==1)p=Math.max(p,e.pressure);
  if(p<0)p=.35;/* devices without usable contact-area or force data get a neutral touch, not the previous pen's pressure */
