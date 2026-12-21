@@ -222,3 +222,82 @@ function dyeConcentrationLay197(s,col,{c,x,X,Y,w,h,swags}){
  bleedL.push({c,x:X,y:Y,t0:performance.now()+210,dur:s.wet?2900:1700,
   a:.94,comp:'multiply',concentration197:1});
 }
+// LIGHT PAINT ON A DARK WALL (reference: white oil mop tag on a black panel). A
+// white or yellow coat only covers where it is thick. The wet film hangs along the
+// upper side of its line and pools where the nib starts, turns and stops. Past that
+// ragged front it is thin: the wall greys it and the fibre lanes show, running the
+// way the nib went. Surface tension keeps a full, bright rim all the way round.
+function noise522(x,y,seed){
+ const a=Math.floor(x),b=Math.floor(y),f=x-a,g=y-b,u=f*f*(3-2*f),v=g*g*(3-2*g);
+ const at=(i,j)=>{let h=Math.imul(i,374761393)+Math.imul(j,668265263)^seed;h=Math.imul(h^h>>>13,1274126177);return((h^h>>>16)>>>0)/4294967296};
+ return (at(a,b)*(1-u)+at(a+1,b)*u)*(1-v)+(at(a,b+1)*(1-u)+at(a+1,b+1)*u)*v
+}
+// How thin the coat is. v: -1 on the side the film hangs from, 1 on the far side.
+// run: distance travelled in line widths, u: which fibre of the nib.
+function lightThin522(v,run,u,load,seed){
+ const S=x=>{const k=Math.max(0,Math.min(1,x));return k*k*(3-2*k)};
+ const slow=noise522(run*.42,0,seed),front=-.42+.62*load+1.15*(slow-.42)+.42*(noise522(run*1.9,3,seed)-.5)+.20*(noise522(run*6,7,seed)-.5),
+  soft=.05+.42*S(noise522(run*.33,11,seed)*1.6-.45);
+ const fibre=.62*noise522(u*10,run*.5,seed+5)+.38*noise522(u*27,run*1.1,seed+6);
+ // Fibres poke through the front first, so it ends in fingers, not in a line.
+ const t=S((v-front+(fibre-.5)*.55+soft)/(2*soft));
+ return t*Math.max(.10,Math.min(1.15,.62+2.3*(fibre-.47)))
+}
+function lightPaintDrain522(s,ink){
+ if(demo||!stroke||!upright||(playOn&&pen._lightDrain522!==1))return false;
+ const col=curCol();if(typeof col!=='string'||METAL[col.toLowerCase()])return false;
+ const K=lightFilmK(ink,s),G=gDir(),width=2*R()*curScale,Q=stroke.pts||[],m=Q.length;
+ if(K<.08||m<8||G.flat||Math.abs(G.y)<Math.abs(G.x)*1.6)return false;
+ const load=drainLoad520(pen,s),size=clamp((width-4)/9)*(pen.metal||pen.tip==='roller'?.4:1),most=K*size*(.80-.16*load);
+ if(most<.06)return false;
+ // Worked out below full size: it has to be quick on a phone.
+ const q=Math.min(1,1.5/dpr),D=dpr*q,wd=width*D,X=Math.max(0,Math.floor(stroke.x0*dpr)-2),Y=Math.max(0,Math.floor(stroke.y0*dpr)-2),
+  fw=Math.min(stk.c.width,Math.ceil(stroke.x1*dpr)+2)-X,fh=Math.min(stk.c.height,Math.ceil(stroke.y1*dpr)+2)-Y,w=Math.ceil(fw*q),h=Math.ceil(fh*q);
+ if(w<4||h<4||w*h>1700000)return false;
+ const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});
+ x.drawImage(stk.c,X,Y,fw,fh,0,0,w,h);
+ const im=x.getImageData(0,0,w,h),p=im.data,n=w*h,sg=G.y<0?-1:1,seed=Math.imul(stroke.sid||1,2654435761)&0x7fffffff;
+ const E=new Float32Array(n),T=new Float32Array(n),A=new Float32Array(n).fill(-1);
+ // Distance to the edge of the line, for the rim.
+ for(let i=0;i<n;i++)E[i]=p[i*4+3]<90?0:99;
+ for(let y=0,i=0;y<h;y++)for(let a=0;a<w;a++,i++)if(E[i])E[i]=Math.min(E[i],(a?E[i-1]:0)+1,(y?E[i-w]:0)+1,(y&&a?E[i-w-1]:0)+1.41,(y&&a<w-1?E[i-w+1]:0)+1.41);
+ for(let y=h-1,i=n-1;y>=0;y--)for(let a=w-1;a>=0;a--,i--)if(E[i])E[i]=Math.min(E[i],(a<w-1?E[i+1]:0)+1,(y<h-1?E[i+w]:0)+1,(y<h-1&&a<w-1?E[i+w+1]:0)+1.41,(y<h-1&&a?E[i+w-1]:0)+1.41);
+ // Follow the nib, one narrow slice at a time.
+ const P=[Q[0],Q[1]];let total=0;const far=Math.max(1.2,width*.07);
+ for(let i=2;i<m;i+=2){const d=Math.hypot(Q[i]-P[P.length-2],Q[i+1]-P[P.length-1]);if(d<far)continue;P.push(Q[i],Q[i+1]);total+=d}
+ const k=P.length;if(k<4)return false;
+ const lanes=Math.max(6,Math.ceil(wd*1.25/.7)),blade=pen.tip==='chisel',side=noise522(seed%97,1,seed)<.5?-1:1;let ang=null,run=0;
+ // A turn floods on both sides of the corner, so look ahead as well as back.
+ const pool=new Float32Array(k);
+ for(let i=2;i+3<k;i+=2)pool[i]=Math.min(1,Math.abs(Math.atan2((P[i]-P[i-2])*(P[i+3]-P[i+1])-(P[i+1]-P[i-1])*(P[i+2]-P[i]),(P[i]-P[i-2])*(P[i+2]-P[i])+(P[i+1]-P[i-1])*(P[i+3]-P[i+1])))/.9);
+ const spill=(i,j)=>pool[i]=Math.max(pool[i],pool[j]*Math.exp(-Math.hypot(P[i]-P[j],P[i+1]-P[j+1])/(width*.55)));
+ for(let i=2;i<k;i+=2)spill(i,i-2);for(let i=k-4;i>=0;i-=2)spill(i,i+2);
+ for(let i=0;i+3<k;i+=2){
+  const x0=P[i],y0=P[i+1],dx=P[i+2]-x0,dy=P[i+3]-y0,L=Math.hypot(dx,dy),to0=Math.atan2(dy,dx),from=ang===null?to0:ang;
+  const bend=Math.atan2(Math.sin(to0-from),Math.cos(to0-from)),to=from+bend*.6;ang=to;
+  const reach=blade?width*.62:width*.56,steps=Math.max(1,Math.ceil((L+reach*Math.abs(to-from))*D/.7));
+  for(let z=0;z<steps;z++){
+   const f=z/steps,a=from+(to-from)*f,nx=-Math.sin(a),ny=Math.cos(a),r=(run+L*f)/width,
+    // The film hangs from the upper side; on an upright line it leans to one side.
+    dir=Math.max(-1,Math.min(1,ny*sg*2.2+side*(1-Math.min(1,Math.abs(ny)*2.2))*(.45+.55*noise522(r*.5,29,seed)))),
+    ends=Math.min(1,Math.max(0,Math.min(r-.25,(total-run-L*f)/width-.10)/.75)),fill=ends*(1-clamp((pool[i]*(1-f)+pool[i+2]*f-.12)*1.5));
+   for(let j=0;j<lanes;j++){
+    const u=j/(lanes-1)*2-1,ix=Math.floor((x0+dx*f+nx*u*reach)*D-X*q),iy=Math.floor((y0+dy*f+ny*u*reach)*D-Y*q);
+    if(ix<0||iy<0||ix>=w||iy>=h)continue;const o=iy*w+ix;if(!E[o])continue;
+    // Two passes of one line make a full coat.
+    if(A[o]>=0&&r-A[o]>1.3){T[o]=0;A[o]=r;continue}
+    if(A[o]>=0&&T[o]===0&&r-A[o]<.05)continue;
+    A[o]=r;T[o]=fill>0?fill*lightThin522(u*dir,r,u,load,seed):0
+   }
+  }
+  run+=L
+ }
+ const rim=Math.max(1.1,wd*.065);
+ for(let i=0,z=3;i<n;i++,z+=4){
+  const t=T[i];if(!E[i]||t<.01){p[z]=0;continue}
+  p[z]=255*clamp(most*t*clamp((E[i]-rim)/(rim*.8)))
+ }
+ x.putImageData(im,0,0);
+ const o=stk.x;o.save();o.setTransform(1,0,0,1,0,0);o.globalAlpha=1;o.globalCompositeOperation='destination-out';o.imageSmoothingEnabled=true;o.drawImage(c,0,0,w,h,X,Y,fw,fh);o.restore();freeC(c);
+ return true
+}

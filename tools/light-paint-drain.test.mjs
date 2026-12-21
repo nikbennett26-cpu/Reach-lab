@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+const src=fs.readFileSync(new URL('../src/js/15j-dye-concentration.js',import.meta.url),'utf8');
+const cut=(a,b)=>src.slice(src.indexOf(a),src.indexOf(b));
+const {lightThin522}=new Function(cut('function noise522(','function lightPaintDrain522(')+';return {lightThin522}')();
+const mean=(v,load)=>{let s=0,n=0;for(let seed=1;seed<30;seed++)for(let r=0;r<12;r+=.37)for(let u=-1;u<=1;u+=.25){s+=lightThin522(v,r,u,load,seed*7919);n++}return s/n};
+test('light paint is thicker on the side it hangs from',()=>{assert.ok(mean(-.8,.5)<.12);assert.ok(mean(.8,.5)>mean(-.8,.5)*3)});
+test('a flooded nib leaves less thin paint than a lean one',()=>assert.ok(mean(.5,1)<mean(.5,.1)));
+test('the thin coat never cuts right through to nothing',()=>{for(let i=0;i<4000;i++){const t=lightThin522(Math.sin(i),i*.01,Math.cos(i*3),.4,i);assert.ok(t>=0&&t<=1.15)}});
+test('old recordings keep their own look',()=>assert.match(src,/playOn&&pen\._lightDrain522!==1/));
