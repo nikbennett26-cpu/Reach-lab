@@ -1,0 +1,12 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+const src=fs.readFileSync(new URL('../src/js/08-drawing.js',import.meta.url),'utf8');
+const i=src.indexOf('function pencilPress516'),j=src.indexOf("let lastPT='pen',hs45PressureT");
+const c={clamp:(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),lastPT:'pen',playOn:false,pen:{},pressSlow:1};
+vm.createContext(c);vm.runInContext(src.slice(i,j),c);
+const old=f=>Math.min(1,Math.pow(f/.65,.85));
+test('light and everyday Pencil force feel the same',()=>{for(let f=.02;f<=.5;f+=.02)assert.ok(Math.abs(c.pencilPress516(f)-old(f))<.035,String(f))});
+test('force keeps counting right up to a full press',()=>{let p=0;for(let f=.02;f<=1;f+=.02){const v=c.pencilPress516(f);assert.ok(v>p);p=v}assert.ok(c.pencilPress516(.65)<.92);assert.ok(c.pencilPress516(1)>.999)});
+test('extra squash is Pencil only and leaves old recordings alone',()=>{assert.equal(c.hardPress516(),1);c.lastPT='touch';assert.equal(c.hardPress516(),0);c.lastPT='pen';c.playOn=true;assert.equal(c.hardPress516(),0);c.pen._hardPress516=1;assert.equal(c.hardPress516(),1);c.pressSlow=.8;assert.equal(c.hardPress516(),0)});
