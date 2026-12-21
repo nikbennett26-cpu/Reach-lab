@@ -88,18 +88,28 @@ function wetContactTau504(tau){
  return Math.max(2,Math.min(9.5,1.9+.80*Math.sqrt(Math.max(0,tau))));
 }
 function wetContactNow504(){return performance.now()/1000+wetFastCredit504}
+// Give the ink a working time separate from the animated drip/dry look.
+// A full tag can still rake the first line; age keeps running and quietly
+// falls away even if the writer keeps adding unrelated strokes.
+function wetContactOpen514(age,tau){
+ const hold=14+Math.min(7,tau*.72),release=18+Math.min(9,tau*.95);
+ const x=Math.max(0,Math.min(1,(age-hold)/release));
+ return 1-x*x*(3-2*x);
+}
 function noteWetContact504(sid,ink,tau,initial){
  if(!sid||!ink||ink.etch||ink.solid)return;
  if(wetContact504?.grid!==wg)wetContact504={grid:wg,strokes:new Map()};
  const map=wetContact504.strokes,now=wetContactNow504();
- map.set(sid,{t:now,tau:wetContactTau504(tau),initial});
+ map.set(sid,{t:now,tau:wetContactTau504(tau),initial,fullTag:!playOn||pen._wetOpen514===1});
  if(map.size>160)for(const [id,stamp] of map){
-  if(now-stamp.t>=25||map.size>320)map.delete(id);else break;
+  if(now-stamp.t>=(stamp.fullTag?55:25)||map.size>320)map.delete(id);else break;
  }
 }
 function wetContactAt504(sid,now){
  const stamp=wetContact504?.grid===wg?wetContact504.strokes.get(sid):null;
- return stamp?stamp.initial*Math.exp(-Math.max(0,now-stamp.t)/stamp.tau):0
+ if(!stamp)return 0;
+ const age=Math.max(0,now-stamp.t);
+ return stamp.initial*(stamp.fullTag?wetContactOpen514(age,stamp.tau):Math.exp(-age/stamp.tau));
 }
 function wetTurnProtect503(site,r,when=null){
  const box=wetTurnBox503(site,r,stroke.turnShoulder511);if(!box)return null;
@@ -122,7 +132,7 @@ function primeWetTurn501(s,ink){
  }
  const P=stroke.pts||[];
  if(P.length<4)return;
- const now=wetContactNow504(),started=Math.min(now,Math.max(now-25,(stroke.p0t||performance.now())/1000+wetFastCredit504));
+ const now=wetContactNow504(),started=Math.min(now,Math.max(now-55,(stroke.p0t||performance.now())/1000+wetFastCredit504));
  const hit=(x,y,f)=>{
   const sid=v126InkAt(x,y);
   if(!sid||sid>=stroke.sid||!v126Visible(x,y)||!inkG[inkCell(x,y)])return null;
