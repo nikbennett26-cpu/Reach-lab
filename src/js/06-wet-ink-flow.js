@@ -12,7 +12,7 @@ let LD=null;function ldCtx(){const w=Math.max(1,Math.ceil(baked.c.width/2)),h=Ma
    pressure soaks in; and where the nib lands to start a letter it floods, so letter starts stain hardest. */
 /* REACHLAB-FIX 1: how much of the reference film one stamp lays. seg() spaces a chisel's stamps by its thickness and a wide round nib's more tightly than a bullet's; without this the film per cm followed the stamp count, not the nib */
 /* REACHLAB-FIX C: half the width a chisel is laying across its direction of travel (a round nib: its radius) */
-function chiselHW(){if(pen.tip!=='chisel'||!pen.th||!stroke)return R();const v=Math.hypot(stroke.vx||0,stroke.vy||0);if(v<.02)return R();const tx=stroke.vx/v,ty=stroke.vy/v,nx=-ty,ny=tx,a=angle*Math.PI/180,ux=Math.cos(a),uy=Math.sin(a),W=pen.w*MM/2*(1-leanNow*.28),T=Math.max(.5,pen.th*MM/2*(1-leanNow*.6));return clamp(Math.abs(W*(nx*ux+ny*uy))+Math.abs(T*(-nx*uy+ny*ux)),T,R())}
+function chiselHW(){if(pen.tip!=='chisel'||!pen.th||!stroke)return R();const v=Math.hypot(stroke.vx||0,stroke.vy||0);if(v<.02)return R();const tx=stroke.vx/v,ty=stroke.vy/v,nx=-ty,ny=tx,a=nibBody515()?chiselContactAngle():angle*Math.PI/180,ux=Math.cos(a),uy=Math.sin(a),W=pen.w*MM/2*(1-leanNow*.28),T=Math.max(.5,pen.th*MM/2*(1-leanNow*.6));return clamp(Math.abs(W*(nx*ux+ny*uy))+Math.abs(T*(-nx*uy+ny*ux)),T,R())}
 function stampK(){const k=INK[pen.ink];if(!k||k.solid)return 1;const st=pen.tip==='chisel'?Math.max(.9,pen.th*MM*.11):Math.max(.6,pen.w*MM*(pen.dauber?.18:pen.w>12?.12:.15));return clamp(st/Math.max(.6,pen.w*MM*.28),.05,1.5)}
 function loadDeposit(x,y,spd,f,kS){if(demo)return;const c=ldCtx(),r=pen.w*MM/2*curScale;const pe=lastPT==='pen'?pressNow:.45+.55*pressNow;
  let st=1;if(stroke){const lp=stroke.ldP;stroke.ldL=(stroke.ldL||0)+(lp?Math.hypot(x-lp.x,y-lp.y):0);stroke.ldP={x,y};st=1+(pen.squeeze?1.3:2.4)*Math.exp(-stroke.ldL/(r*1.6+2))}
@@ -25,7 +25,7 @@ function metalPrimed(){return pen.squeeze?(pen.sat??0)>=.9:flowNow(null)>=.95}
 /* where the painted edge of the current nib is, below a point: walks across the tip at the given offset and returns the
    lowest point that is still ink (just inside it), using the real tip shape — a rotated chisel or a round nib */
 function tipEdge(cx,cy,ox,oy,jit){const G=gDir(),vt=Math.abs(G.y)>=Math.abs(G.x),ux=vt?0:Math.sign(G.x)||1,uy=vt?Math.sign(G.y)||1:0,nx=-uy,ny=ux,sc=curScale;let dx=(ox-cx)*nx+(oy-cy)*ny+(jit||0),lo,hi;
- if(pen.tip==='chisel'){const a=angle*Math.PI/180,ca=Math.cos(a),sa=Math.sin(a),hw=pen.w*MM*sc*(1-leanNow*.28)/2,ht=Math.max(.5,pen.th*MM*Math.max(.35,sc)*(1-leanNow*.6)/2),K=[[nx*ca+ny*sa,ux*ca+uy*sa,hw],[-nx*sa+ny*ca,-ux*sa+uy*ca,ht]],ext=hw*Math.abs(K[0][0])+ht*Math.abs(K[1][0]);
+ if(pen.tip==='chisel'){const a=nibBody515()?chiselContactAngle():angle*Math.PI/180,ca=Math.cos(a),sa=Math.sin(a),hw=pen.w*MM*sc*(1-leanNow*.28)/2,ht=Math.max(.5,pen.th*MM*Math.max(.35,sc)*(1-leanNow*.6)/2),K=[[nx*ca+ny*sa,ux*ca+uy*sa,hw],[-nx*sa+ny*ca,-ux*sa+uy*ca,ht]],ext=hw*Math.abs(K[0][0])+ht*Math.abs(K[1][0]);
   dx=clamp(dx,-ext*.8,ext*.8);lo=-1e9;hi=1e9;for(const [na,ga,h] of K){if(Math.abs(ga)<1e-4)continue;const u=(h-dx*na)/ga,v=(-h-dx*na)/ga;lo=Math.max(lo,Math.min(u,v));hi=Math.min(hi,Math.max(u,v))}if(hi<lo||hi>1e8){lo=hi=0}}
  else{const r=pen.w*MM/2*sc*(pen.metal?1:1-leanNow*.32);dx=clamp(dx,-r*.8,r*.8);hi=Math.sqrt(r*r-dx*dx);lo=-hi}
  const sAl=hi-Math.min(1.5,(hi-lo)*.25);return [cx+dx*nx+sAl*ux,cy+dx*ny+sAl*uy]}
