@@ -138,21 +138,21 @@ function fittingFront207(g,q,progress){
  }
 }
 function drawFittingFront207(g){
- for(const d of drips){const q=d.fit180;if(!q||!(q.h.front207||q.lip?.green)||!q.drain||!q.frontTime)continue;
+ for(const d of drips){const q=d.fit180;if(!q||!(q.h.front207||q.h.cabinet515||q.lip?.green)||!q.drain||!q.frontTime)continue;
   const {h}=q;g.save();g.setTransform(dpr,0,0,dpr,0,0);g.beginPath();
   if(g.roundRect)g.roundRect(h.a,h.y,h.z-h.a,h.v-h.y,h.k);
   else g.rect(h.a,h.y,h.z-h.a,h.v-h.y);
-  g.clip();fittingFront207(g,q,1-Math.max(0,q.delay)/q.frontTime);g.restore()
+  if(h.cabinet515&&cabinetSocket515){const a=cabinetSocket515;g.moveTo(a.x+a.rx,a.y);g.ellipse(a.x,a.y,a.rx,a.ry,0,0,TAU);g.clip('evenodd');g.beginPath();if(g.roundRect)g.roundRect(h.a,h.y,h.z-h.a,h.v-h.y,h.k);else g.rect(h.a,h.y,h.z-h.a,h.v-h.y);g.clip()}else g.clip();fittingFront207(g,q,1-Math.max(0,q.delay)/q.frontTime);g.restore()
  }
 }
 function fittingPaint180(q,drain,frontProgress=1){
- const {h,x,y,r,col,end}=q,g=need(overL).x,w=h.z-h.a,v=h.v-h.y;
+ const {h,x,y,r,col,end}=q,g=h.cabinet515?baked.x:need(overL).x,w=h.z-h.a,v=h.v-h.y;
  if(w<1||v<1)return;
- overOn=true;g.save();g.globalCompositeOperation='source-over';g.beginPath();
+ if(!h.cabinet515)overOn=true;g.save();g.globalCompositeOperation='source-over';g.beginPath();
  if(g.roundRect)g.roundRect(h.a,h.y,w,v,h.k);else g.rect(h.a,h.y,w,v);
  g.clip();
  const yy=Math.min(h.v-.15,Math.max(h.y+r*.63,y+r*.35));
- if(drain&&(h.front207||q.lip?.green)){
+ if(drain&&(h.front207||h.cabinet515||q.lip?.green)){
   fittingFront207(g,q,frontProgress);
  }else if(drain){
   // The sheen on the metal is local. The released run isn't a curved
@@ -170,7 +170,7 @@ function fittingPaint180(q,drain,frontProgress=1){
  g.restore();dirty=true
 }
 function catchFitting180(d,x0,y0,coarse=false){
- const red=hardware173.some(h=>h.front207),green=d.green214===true&&cur.id==='gbox';
+ const red=hardware173.some(h=>h.front207||h.cabinet515),green=d.green214===true&&cur.id==='gbox';
  // A verified trail can leave its source mask in the same step that it hits
  // the latch, before the normal emission flag is set later in the tick.
  const leaving=(red||green)&&!d.em&&d.v126Checked&&d.sy!==undefined&&
@@ -180,12 +180,14 @@ function catchFitting180(d,x0,y0,coarse=false){
  // A coarse photo-mask cell can begin just above the true metal contour.
  const nose=coarse?(red?8.5:5.5):Math.min(3.2,1.1+d.r*.8);
  const hit=fittingContact180(hardware173,x0,y0,d.x+(d.gx||0)*nose,d.y+d.gy*nose,d.fitLast180);
- if(!hit||(leaving&&!hit.h.front207&&!(green&&hit.h.green214)))return false;
+ if(!hit||(leaving&&!hit.h.front207&&!hit.h.cabinet515&&!(green&&hit.h.green214)))return false;
  if(leaving)d.em=1;
  const q=fittingRoute180(hit,d.r,d.vol,d.thick,d.gx,d.gy);
  if(green&&q.h.green214&&q.drain){
   q.lip=fittingGreenLip214(hit,d.gx);
   q.frontTime=q.delay=Math.min(.74,q.delay+q.lip.sat+(q.h.v-q.y)*.009);
+ }else if(q.h.cabinet515&&q.drain){
+  q.frontTime=q.delay=Math.min(.72,q.delay+(q.h.v-q.y)*.014);
  }else if(q.h.front207&&q.drain){
   if(q.h.lip213&&d.latch213!==false){
    q.lip=fittingLip213(hit,d.gx);
@@ -239,8 +241,8 @@ function releaseFitting180(d,dt){
    const corner={...q,x:q.lip.corner,end:q.lip.corner};
    spot=fittingReleaseSpot180(corner,W,H,coverHit)
   }
- }else if(q.drain)spot=fittingReleaseSpot180(q,W,H,coverHit);
- if(!spot){if(q.drain&&(q.h.front207||q.lip?.green))fittingPaint180(q,true);d.dead=d.settled=1;return}
+ }else if(q.drain)spot=fittingReleaseSpot180(q,W,H,q.h.cabinet515?(x,y)=>coverHit(x,y)||seamHere(x,y)||hard173(x,y):coverHit);
+ if(!spot){if(q.drain&&(q.h.front207||q.h.cabinet515||q.lip?.green))fittingPaint180(q,true);d.dead=d.settled=1;return}
  if(spot.base===q.h){q.exit=spot;fittingPaint180(q,true)}
  else{
   fittingPaint180(q,true);

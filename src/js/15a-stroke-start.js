@@ -108,6 +108,7 @@ function stamp(x,y,spd,e){const _k=stampK();/* REACHLAB-FIX D: random per-stamp 
  if(s.wet&&!demo){stroke.wp=stroke.wp||[];if(!stroke.lw||Math.hypot(x-stroke.lw.x,y-stroke.lw.y)>4){stroke.lw={x,y};if(stroke.wp.length<500)stroke.wp.push({x,y})}}
 
  /* smooth walls take a solid film: a flat colour fill is far cheaper on the GPU than a texture pattern */const lc=rollerCrossInk186(ink,x,y,lowCol(s));stk.x.fillStyle=pen.multi?multiFill(x,y):SMOOTH(s)?alcoholGlassColor192(s,ink,lc):inkPat(s,lc,q);
+ if(!demo)curScale*=cabinetNib515(s,x,y,spd,pressNow,pen.squeeze&&!pen.metal);
  const base132=curScale;
  if(soft132&&pen.tip==='round'&&(hardware173.length||s.id==='night'||s.id==='reddoor'||s.id==='shop'||s.id==='glass')){
   const r=R()*curScale,prev=stroke.touch172;
