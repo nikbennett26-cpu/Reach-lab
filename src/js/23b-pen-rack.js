@@ -29,14 +29,22 @@ async function drawMark(p,r){const cv=$('#pnMark');if(!cv)return;const seq=++mar
    A pen nobody has filled yet keeps its own old mess. */
 const DYES=/^(alcohol|stain|bleed|flow)$/;
 async function dressPen(p,r,cv){const used=!(p.empty||p.fillReq)||p.fill,c=used?inkIn(p):r.own,rgb=hex(c),dye=!!used&&DYES.test(p.ink)&&lum(rgb)<.8,shiny=used?p.ink==='chrome'||/silver|chrome/.test(p.fill||'')||r.id==='bpm85'&&c===p.colors[0]:false,key=[c,dye,shiny].join();
- if(cv.dataset.look===key)return;cv.dataset.look=key;const n=dye?2:0,[body,ink]=await Promise.all([markGet('photo'+r.id,RACK_PHOTO[r.id]),markGet('pic'+(n+1)+r.id,r.pic[n+1])]);if(cv.dataset.look!==key)return;
- const w=cv.width,h=cv.height,t=document.createElement('canvas');t.width=w;t.height=h;const x=t.getContext('2d'),y=cv.getContext('2d');
+ if(cv.dataset.look===key)return;cv.dataset.look=key;const n=dye?2:0,bullet=['eptbullet3','otr4001e'].includes(r.id),[photo,ink,legacy]=await Promise.all([markGet('photo'+r.id,RACK_PHOTO[r.id]),markGet('pic'+(n+1)+r.id,r.pic[n+1]),bullet?markGet('pic'+n+r.id,r.pic[n]):Promise.resolve(null)]);if(cv.dataset.look!==key)return;
+ const w=cv.width,h=cv.height;
+ // Use the real felt-shaped original tip and neck, gently transition to the
+ // new photo's scuffed body below the collar. Maintain the original physical scale.
+ let body=photo;
+ if(bullet&&legacy){
+  const b=document.createElement('canvas'),o=document.createElement('canvas');b.width=o.width=w;b.height=o.height=h;
+  const bx=b.getContext('2d'),ox=o.getContext('2d'),lo=r.id==='otr4001e'?.22:.13,hi=r.id==='otr4001e'?.36:.23;
+  const fade=(x,invert)=>{const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,invert?'white':'transparent');g.addColorStop(lo,invert?'white':'transparent');g.addColorStop(hi,invert?'transparent':'white');g.addColorStop(1,invert?'transparent':'white');x.globalCompositeOperation='destination-in';x.fillStyle=g;x.fillRect(0,0,w,h);x.globalCompositeOperation='source-over'};
+  bx.drawImage(photo,0,0,w,h);fade(bx,false);ox.drawImage(legacy,0,0,w,h);fade(ox,true);bx.globalCompositeOperation='lighter';bx.drawImage(o,0,0);bx.globalCompositeOperation='source-over';body=b;
+ }
+ const t=document.createElement('canvas');t.width=w;t.height=h;const x=t.getContext('2d'),y=cv.getContext('2d');
  x.drawImage(ink,0,0,w,h);x.globalCompositeOperation='multiply';x.fillStyle=c;x.fillRect(0,0,w,h);
  if(shiny){const g=x.createLinearGradient(0,0,w,0);[[0,'#333'],[.2,'#fff'],[.36,'#777'],[.52,'#444'],[.7,'#eee'],[1,'#333']].forEach(q=>g.addColorStop(...q));x.globalCompositeOperation='overlay';x.globalAlpha=.6;x.fillStyle=g;x.fillRect(0,0,w,h);x.globalAlpha=1}
- y.globalCompositeOperation='source-over';y.clearRect(0,0,w,h);y.drawImage(body,0,0,w,h);/* retain each original dye vs paint tint map, but concentrate residue near the nib
-    instead of hiding the photographic body. The underlying drawing engine is untouched. */
- const fall=x.createLinearGradient(0,0,0,h);[[0,1],[.18,1],[.3,.48],[.54,.14],[1,.10]].forEach(([at,a])=>fall.addColorStop(at,'rgba(255,255,255,'+a+')'));x.globalCompositeOperation='destination-in';x.fillStyle=fall;x.fillRect(0,0,w,h);
- y.globalCompositeOperation='lighter';y.globalAlpha=.65;y.drawImage(t,0,0);y.globalAlpha=1;y.globalCompositeOperation='destination-in';y.drawImage(body,0,0,w,h);y.globalCompositeOperation='source-over'}
+ y.globalCompositeOperation='source-over';y.clearRect(0,0,w,h);y.drawImage(body,0,0,w,h);/* Retain the original color-dependent ink residue over the improved scuffed bodies. */
+ y.globalCompositeOperation='lighter';y.drawImage(t,0,0);y.globalCompositeOperation='destination-in';y.drawImage(body,0,0,w,h);y.globalCompositeOperation='source-over'}
 function renderRack(){const el=$('#rack');if(!el||!el.childElementCount)return;/* nothing to draw until the pens are first opened */
  const p=rackPen||pen,r=rackOf(p),lock=penLocked(p),dry=needsInk(p);
  for(const b of el.children){const q=PENS.find(z=>z.id===b.dataset.id),k=rackOf(q);b.setAttribute('aria-pressed',q===p);dressPen(q,k,b.firstElementChild);b.setAttribute('aria-label',`${k.name}, ${k.mm} mm${penLocked(q)?', locked':''}`)}
