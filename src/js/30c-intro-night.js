@@ -24,12 +24,12 @@ function layout(){dpr=Math.min(2,devicePixelRatio||1);vw=innerWidth;vh=innerHeig
 /* THE BULB: bright white the moment the page shows, flickering straight away, then it hums. Every few seconds it stutters, now and then it nearly goes out.
    Never more than three dips in a second, so it is safe to look at. */
 let lv=1,bz=1,lf=[],lnext=2.7;
-const HELLO=[[.14,1],[.04,.08],[.30,1],[.04,.12],[.30,1],[.12,.05],[.12,1]];
-function hello(){lf=HELLO.slice();lf.T=0;lv=1;bz=1;lnext=clock+2.7}
+const HELLO=[[1,1],[.04,.08],[.30,1],[.04,.12],[.30,1],[.12,.05],[.12,1]];
+function hello(){lf=HELLO.slice();lf.T=0;lv=1;bz=1;lnext=clock+3.6}
 /* The arrival flicker is the CSS .blink layer, which starts with the first paint. Time here only runs once frames come
    smoothly; then .blink is let go in one of its bright rests and the bulb above carries on. Coming back starts it again. */
 let clock=0,begun=false,calm=0,waited=0;
-function letGo(){const b=document.querySelector('.blink'),a=b&&b.getAnimations?b.getAnimations()[0]:null,c=a?(+a.currentTime||0)%3200:3200;if(b)setTimeout(()=>b.remove(),Math.max(0,1100-c))}
+function letGo(){const b=document.querySelector('.blink'),a=b&&b.getAnimations?b.getAnimations()[0]:null,c=a?(+a.currentTime||0)%4400:4400;if(b)setTimeout(()=>b.remove(),Math.max(0,1960-c))}
 function tick(ms){if(!begun){waited+=ms;calm=ms<45?calm+1:0;if(calm>3||waited>1500){begun=true;letGo()}return 0}const dt=Math.min(.05,ms/1000);clock+=dt;return dt}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&begun)hello()});
 function bulb(t,dt){if(reduce)return 1;
