@@ -786,7 +786,7 @@ body:has(#studio159:not([hidden])) :is(#emptyCta,#gRing,#guide,#toast,#modeChip)
   <details class="mgrp"><summary>App &amp; help</summary><div class="row"><button class="btn" id="coachBtn">Quick start</button><button class="btn" id="infoMore">How this pen reacts</button><button class="btn" id="fsBtn">Full screen</button><button class="btn" id="getAppBtn">Get the app</button><button class="btn" id="dlApp" hidden>Download app (HTML)</button><button class="btn" id="lagBtn" aria-pressed="false">Lag check: off</button></div></details>
   <details class="mgrp"><summary>Tips</summary><div id="tipsBox"><div class="row" style="justify-content:space-between;align-items:center"><span class="lbl">Tips <span style="opacity:.6;text-transform:none">· red dot = new</span></span><button class="btn" id="tipsClear">Clear</button></div><ol id="tipsList" class="small" style="margin:0 0 12px;padding-left:20px;max-height:180px;overflow:auto;line-height:1.45"><li style="opacity:.6">Tips from your drawing show up here.</li></ol></div></details>
   <div class="small" style="width:100%;text-align:center;opacity:.5;margin-top:4px">Fonts: Barlow, Barlow Condensed, Archivo Black and Poppins, used under the SIL Open Font License 1.1.</div>
-  <div class="small" id="buildTag" style="width:100%;text-align:center;opacity:.6;margin-top:6px">Handstyle Studio · version 7.99.522 · Flat ledge pools test</div>
+  <div class="small" id="buildTag" style="width:100%;text-align:center;opacity:.6;margin-top:6px">Handstyle Studio · version 7.99.523 · Flat ledge pools test</div>
   <p class="small">Built on published fluid physics (thin-film flow, contact-line pinning, capillary and gravity spreading, drying), worked in real units and checked against real drip footage. Pens are modelled on real ones. Dry times are sped up, and surface values are estimates, not lab measurements.</p>
  <div hidden style="display:none!important"><button class="btn pri" id="dryNow">Dry the wall now</button><button class="btn pri" id="ff159">Fast forward</button><button class="btn pri" id="playRecShareBtn">Record video</button><button class="btn pri" id="playBtn">Replay tag</button><button class="btn" id="v125Photo">Import photo</button><input id="v125PhotoFile" type="file" accept="image/*" hidden><button class="btn" id="tagSave">Save tag recording</button><button class="btn" id="tagLoad">Play a tag recording</button></div></section>
 
@@ -3254,17 +3254,27 @@ function pencilPress516(f){
  const a=base(k),n=.85*a/k*(1-k)/(1-a);
  return clamp(a+(1-a)*(1-Math.pow(1-clamp((f-k)/(1-k)),n)))
 }
+// An iPad reports everyday writing as only a fifth to a third of the Pencil's range,
+// so the curve above left a pen half shut until you leaned on it. Here normal writing
+// already opens the nib, a firm hand fills it, and there is still room to go harder.
+const PAD_PENCIL230=typeof navigator!=='undefined'&&/iPad|Macintosh/.test(navigator.userAgent||'');
+function pencilPress230(f){
+ f=clamp(f);const pts=[[0,0],[.04,.14],[.12,.36],[.22,.58],[.33,.75],[.48,.88],[.70,.965],[1,1]];
+ let i=1;while(i<pts.length-1&&f>pts[i][0])i++;
+ const slope=k=>k<=0?3.6:k>=pts.length-1?.06:(pts[k+1][1]-pts[k-1][1])/(pts[k+1][0]-pts[k-1][0]),[x0,y0]=pts[i-1],[x1,y1]=pts[i],d=x1-x0,t=(f-x0)/d,a=t*t,b=a*t;
+ return clamp((2*b-3*a+1)*y0+(b-2*a+t)*d*slope(i-1)+(3*a-2*b)*y1+(b-a)*d*slope(i))
+}
 // 0 for a firm press, 1 for a full one: the last bit of squash in a soft nib.
 function hardPress516(){return lastPT==='pen'&&(!playOn||pen._hardPress516===1)?clamp((pressSlow-.86)/.14):0}
 let lastPT='pen',hs45PressureT=0;function readPress(e,sampleTime158){if(!e)return;const prevPT=lastPT;lastPT=e.pointerType||lastPT;readLean(e);const t=lastPT==='pen'&&Number.isFinite(sampleTime158)?sampleTime158:Number.isFinite(e.timeStamp)&&e.timeStamp>0?e.timeStamp:performance.now(),fresh=e.type==='pointerdown'||prevPT!==lastPT||!hs45PressureT||t-hs45PressureT>180,dt=Math.max(1,Math.min(50,t-hs45PressureT));hs45PressureT=t;let p=-1;
- if(lastPT==='pen'&&e.pressure>0)p=pencilPress516(e.pressure);
+ if(lastPT==='pen'&&e.pressure>0)p=(PAD_PENCIL230?pencilPress230:pencilPress516)(e.pressure);
  else if(lastPT==='touch'){const sz=((e.width||0)+(e.height||0))/2;
  if(sz>2){if(!pBase||sz<pBase)pBase=sz;else pBase+=(sz-pBase)*.0008;p=clamp((sz/pBase-1)/.42)*.82+.18}if(e.pressure>0&&e.pressure!==.5&&e.pressure!==1)p=Math.max(p,e.pressure);
  if(p<0)p=.35;/* devices without usable contact-area or force data get a neutral touch, not the previous pen's pressure */
  if(pen&&pen.squeeze&&stroke&&!fresh&&performance.now()-downT>150){const sk=1-clamp(((stroke.v||0)-.15)/.5);p=Math.max(p,.25+.5*sk)} }
  else if(lastPT==='mouse')p=.35;
  if(p>=0){if(stroke&&!stroke.landDone){stroke.pPeak=Math.max(stroke.pPeak||0,p);if(stroke.tDown&&!stroke.landQueued158&&(e.timeStamp||performance.now())-stroke.tDown>=90){const S1=stroke;S1.landQueued158=true;setTimeout(()=>{if(stroke===S1)landPulse(S1)},0)}}
- if(fresh){pressNow=p;pressSlow=p}else{const a=1-Math.exp(-dt/(lastPT==='pen'?24:32)),b=1-Math.exp(-dt/160);pressNow+=(p-pressNow)*a;pressSlow+=(p-pressSlow)*b;}
+ if(fresh){pressNow=p;pressSlow=p}else{const a=1-Math.exp(-dt/(lastPT==='pen'?24:32)),b=1-Math.exp(-dt/(lastPT==='pen'&&PAD_PENCIL230?85:160));pressNow+=(p-pressNow)*a;pressSlow+=(p-pressSlow)*b;}
  if(!saidPress&&p>.65){saidPress=1;toast('Pressure picked up — press harder for fatter, wetter lines')}}}
 function mixHex(a,b,t){const A=hex(a),B=hex(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('')}
 /* BLACK INK UNDERTONES (real formulation data): dye blacks are blends — a yellow-brown dye with black, violet and/or blue
@@ -11462,6 +11472,43 @@ function clarity174(p,w,h,amount,scale){
 function box188(a,w,h,r){const t=new Float32Array(Math.max(w,h)),n=2*r+1;
  for(let y=0;y<h;y++){const o=y*w;let s=0;for(let i=-r;i<=r;i++)s+=a[o+Math.min(w-1,Math.max(0,i))];for(let x=0;x<w;x++){t[x]=s/n;s+=a[o+Math.min(w-1,x+r+1)]-a[o+Math.max(0,x-r)]}for(let x=0;x<w;x++)a[o+x]=t[x]}
  for(let x=0;x<w;x++){let s=0;for(let i=-r;i<=r;i++)s+=a[Math.min(h-1,Math.max(0,i))*w+x];for(let y=0;y<h;y++){t[y]=s/n;s+=a[Math.min(h-1,y+r+1)*w+x]-a[Math.max(0,y-r)*w+x]}for(let y=0;y<h;y++)a[y*w+x]=t[y]}}
+// REAL LIGHT. Everything below adds light the way a sensor receives it, in linear
+// units, and only goes back to picture values at the end.
+let lut230=null;
+function light230(){
+ if(lut230)return lut230;
+ const lin=new Float32Array(256),out=new Uint8ClampedArray(4097);
+ for(let i=0;i<256;i++){const v=i/255;lin[i]=v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4)}
+ for(let i=0;i<4097;i++){const v=i/4096;out[i]=Math.round(255*(v<=.0031308?v*12.92:1.055*Math.pow(v,1/2.4)-.055))}
+ const fine=new Float32Array(1026),back=new Float32Array(2050);// finer steps for the flash, which works between picture values
+ for(let i=0;i<1026;i++)fine[i]=toLin230(i/1024);
+ for(let i=0;i<2050;i++)back[i]=toPic230((i/2048)**2);
+ return lut230={lin,out,fine,back}
+}
+function toLin230(v){return v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4)}
+function toPic230(v){return v<=0?0:v<=.0031308?v*12.92:1.055*Math.pow(v,1/2.4)-.055}
+// How the light falls across the wall, told apart from the wall's own colours. Light
+// changes slowly; a tile border or a painted panel changes at once. So keep the slow
+// changes, drop the sudden ones, and rebuild the picture from what is left.
+function shade230(Y,w,h){
+ const n=w*h,L=new Float32Array(n),E=new Float32Array(n),gx=new Float32Array(n),gy=new Float32Array(n);
+ for(let i=0;i<n;i++)L[i]=Math.log(Math.max(.006,Y[i]));
+ const keep=d=>{const q=d/.13;return d/(1+q*q*q*q)};
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x;if(x<w-1)gx[i]=keep(L[i+1]-L[i]);if(y<h-1)gy[i]=keep(L[i+w]-L[i])}
+ for(let k=0;k<260;k++)for(let y=0;y<h;y++)for(let x=(y+k)&1;x<w;x+=2){
+  const i=y*w+x;let s=0,c=0;
+  if(x>0){s+=E[i-1]+gx[i-1];c++}if(x<w-1){s+=E[i+1]-gx[i];c++}
+  if(y>0){s+=E[i-w]+gy[i-w];c++}if(y<h-1){s+=E[i+w]-gy[i];c++}
+  E[i]+=1.86*(s/(c+.004)-E[i])
+ }
+ let mean=0;for(let i=0;i<n;i++)mean+=E[i];mean/=n;
+ for(let i=0;i<n;i++)E[i]=Math.exp(Math.max(-1.25,Math.min(.75,E[i]-mean)));
+ return E
+}
+function grid230(m,G,c,step,x,y){
+ const fx=Math.max(0,Math.min(m.lw-1.001,x/m.q-.5)),fy=Math.max(0,Math.min(m.lh-1.001,y/m.q-.5)),i=fx|0,j=fy|0,a=fx-i,b=fy-j,k=(j*m.lw+i)*step+c,d=m.lw*step;
+ return (G[k]*(1-a)+G[k+step]*a)*(1-b)+(G[k+d]*(1-a)+G[k+d+step]*a)*b
+}
 // PAINT SITS IN THE WALL. A marker line is thinner than a hair, so a camera sees no
 // bevel, no ridge of light and no shadow beside it. What ties it to the wall is that
 // both catch the same light, the wall's own grain shows through the coat, and the
@@ -11472,27 +11519,34 @@ function wall188(sc){
  for(let i=0,j=0;i<n;i++,j+=4)L[i]=.3*data[j]+.59*data[j+1]+.11*data[j+2];
  const B=L.slice();box188(B,w,h,r);
  const fine=new Int8Array(n);for(let i=0;i<n;i++)fine[i]=Math.max(-46,Math.min(46,L[i]-B[i]));
- // The light on the wall, from broad areas only.
- const q=Math.max(4,Math.round(w/60)),lw=Math.max(2,Math.ceil(w/q)),lh=Math.max(2,Math.ceil(h/q)),S=new Float32Array(lw*lh);let mean=0;
- for(let y=0;y<lh;y++)for(let x=0;x<lw;x++){const v=B[Math.min(h-1,y*q+(q>>1))*w+Math.min(w-1,x*q+(q>>1))];S[y*lw+x]=v;mean+=v}
- mean=Math.max(12,mean/S.length);box188(S,lw,lh,5);box188(S,lw,lh,5);
- for(let i=0;i<S.length;i++)S[i]=Math.max(.87,Math.min(1.06,Math.pow(Math.max(4,S[i])/mean,.30)));
- sc.wallSrc188=null;return sc.wall188={w,h,fine,S,q,lw,lh}
+ const q=Math.max(4,Math.round(Math.min(w,h)/60)),lw=Math.max(2,Math.ceil(w/q)),lh=Math.max(2,Math.ceil(h/q)),lin=light230().lin;
+ const Y=new Float32Array(lw*lh),V=[0,1,2].map(()=>new Float32Array(lw*lh)),mean=[0,0,0],st=Math.max(1,q>>2);
+ for(let y=0;y<lh;y++)for(let x=0;x<lw;x++){
+  const t=[0,0,0];let c=0;
+  for(let b=y*q;b<Math.min(h,(y+1)*q);b+=st)for(let a=x*q;a<Math.min(w,(x+1)*q);a+=st){const o=(b*w+a)*4;t[0]+=lin[data[o]];t[1]+=lin[data[o+1]];t[2]+=lin[data[o+2]];c++}
+  const i=y*lw+x;for(let k=0;k<3;k++){V[k][i]=t[k]/Math.max(1,c);mean[k]+=V[k][i]/(lw*lh)}
+  Y[i]=.2126*V[0][i]+.7152*V[1][i]+.0722*V[2][i]
+ }
+ const E=shade230(Y,lw,lh),veil=new Float32Array(lw*lh);
+ // Stray light inside the lens: a wide, weak copy of the scene laid over everything.
+ const total=Math.max(.002,.2126*mean[0]+.7152*mean[1]+.0722*mean[2]);
+ box188(Y,lw,lh,9);box188(Y,lw,lh,9);for(let i=0;i<lw*lh;i++)veil[i]=.8*Y[i]/total+.2;
+ sc.wallSrc188=null;return sc.wall188={w,h,fine,E,veil,mean,q,lw,lh}
 }
-function wallLight188(m,x,y){
- const fx=Math.max(0,Math.min(m.lw-1.001,x/m.q-.5)),fy=Math.max(0,Math.min(m.lh-1.001,y/m.q-.5)),i=fx|0,j=fy|0,a=fx-i,b=fy-j,k=j*m.lw+i;
- return (m.S[k]*(1-a)+m.S[k+1]*a)*(1-b)+(m.S[k+m.lw]*(1-a)+m.S[k+m.lw+1]*a)*b
-}
-function depth188(src,sc,amt,w,h){
- const c0=sc.d188;if(c0&&c0.src===src&&c0.amt===amt&&c0.w===w&&c0.h===h)return c0;
+function depth188(src,sc,amt,w,h,flash=0){
+ const c0=sc.d188;if(c0&&c0.src===src&&c0.amt===amt&&c0.flash===flash&&c0.w===w&&c0.h===h)return c0;
  if(c0&&c0.c)freeC(c0.c);sc.d188=null;
- const sw=sc.base?sc.base.width:src.width,sh=sc.base?sc.base.height:src.height,M=sc.mask,none={src,amt,w,h,c:null,sc};
+ const sw=sc.base?sc.base.width:src.width,sh=sc.base?sc.base.height:src.height,M=sc.mask,none={src,amt,flash,w,h,c:null,sc};
  if(!M){sc.d188=none;return none}
  const map=wall188(sc),out=document.createElement('canvas');out.width=w;out.height=h;
  const g=out.getContext('2d',{willReadFrequently:true});g.imageSmoothingQuality='high';g.drawImage(src,0,0,w,h);
  const im=g.getImageData(0,0,w,h),d=im.data,s0=d.slice(),n=w*h,A=new Uint8ClampedArray(n),MW=new Uint8ClampedArray(n*4),kx=(sw-1)/(w-1),ky=(sh-1)/(h-1);
  for(let y=0,i=0;y<h;y++){const oy=((y*ky+.5)|0)*sw;for(let x=0;x<w;x++,i++){const m=M[(oy+((x*kx+.5)|0))*4+3];A[i]=m;MW[i*4+3]=m}}
  const mx=map?(map.w-1)/(w-1):0,my=map?(map.h-1)/(h-1):0,k=Math.min(1,amt*1.35),row=w*4,rim=.86*Math.min(1,.25+Math.min(w,h)/700);
+ const {lin,out:pic}=light230(),P=sc.p||1,VEIL=.0065,grey=map?.2126*map.mean[0]+.7152*map.mean[1]+.0722*map.mean[2]:0,fall=sc.surf225==='night'?.4:.8,/* the night wall already lights its ink */
+  dusk=map?1-(1-flash)*(1-Math.max(.70,Math.min(1,Math.pow(grey/.10,.30)))):1;/* in a dim street, paint is dim too, until the flash fires */
+ const wave=[[w,5.1,.4],[h,7.7,.9],[w,2.6,2.1],[h,4.1,.2]].map(([n,f,o])=>Float32Array.from({length:n},(_,i)=>Math.sin(i/n*f+o)));
+ const shine=[.5,...Object.keys(INK).map(ty=>INK[ty]?.chrome?.2:INK[ty]?.gloss?1:/oil|paint|fluid/.test(ty)?.92:DYEINK[ty]?.7:.55)];
  for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){
   const i=y*w+x,a=A[i],lo=Math.min(a,A[i-1],A[i+1],A[i-w],A[i+w]),hi=Math.max(a,A[i-1],A[i+1],A[i-w],A[i+w]);if(hi<24)continue;
   const j=i*4;let R=d[j],G=d[j+1],B=d[j+2];
@@ -11501,15 +11555,29 @@ function depth188(src,sc,amt,w,h){
    const e=rim*k,z=c=>(s0[j+c]*4+2*(s0[j-4+c]+s0[j+4+c]+s0[j-row+c]+s0[j+row+c])+s0[j-row-4+c]+s0[j-row+4+c]+s0[j+row-4+c]+s0[j+row+4+c])/16;
    R+=(z(0)-R)*e;G+=(z(1)-G)*e;B+=(z(2)-B)*e
   }
+  if(a>200&&lo>150&&h>700&&x>4&&x<w-5&&y>4&&y<h-5&&s0[j-12]+s0[j-11]+s0[j-10]<210){
+   // A pinprick inside dark paint is one lit pixel here, but far below what a lens
+   // resolves. Fade lone dots into the coat; lines and streaks carry on past them.
+   const v=(o)=>s0[o]+s0[o+1]+s0[o+2],c=v(j),n0=v(j-12),n1=v(j+12),n2=v(j-row*3),n3=v(j+row*3),n4=v(j-row*3-12),n5=v(j+row*3+12),n6=v(j-row*3+12),n7=v(j+row*3-12),top=Math.max(n0,n1,n2,n3,n4,n5,n6,n7);
+   if(top<210&&c>top+14){const f=.85*k,av=o=>(s0[j-12+o]+s0[j+12+o]+s0[j-row*3+o]+s0[j+row*3+o])/4;R+=(av(0)-R)*f;G+=(av(1)-G)*f;B+=(av(2)-B)*f}
+  }
   if(map&&a>24){
-   const wx=x*mx,wy=y*my,t=a/255*k,lum=(.3*R+.59*G+.11*B)/255,light=1+(wallLight188(map,wx,wy)*(1+.03*lum)-1)*t;
+   const r0=s0[j-3],r1=s0[j+5],r2=s0[j-row+1],r3=s0[j+row+1],wx=x*mx,wy=y*my,t=a/255*k,lum=(.3*R+.59*G+.11*B)/255,fine=map.fine[((wy+.5)|0)*map.w+((wx+.5)|0)];
    // Grain shows as shade on pale paint and as a faint glint on dark paint.
-   const grain=map.fine[((wy+.5)|0)*map.w+((wx+.5)|0)]*t*(.30+.34*lum);
-   R=R*light+grain;G=G*light+grain;B=B*light+grain
+   const grain=fine*t*(.30+.34*lum);
+   const at=((((y*ky+.5)|0)/P)|0),film=sc.inks?shine[(sc.inks[inkCell((x*kx)/P,at)]||0)]??.5:.6;
+   // The paint gets the light the wall gets, mirrors a few percent of the street in
+   // front of it, and is seen through the same stray light in the lens.
+   const e=(1+(grid230(map,map.E,0,1,wx,wy)-1)*t*fall)*(1-t+t*dusk),slope=((r1-r0)*.6+(r3-r2))*.011,/* the film's own ridges tip towards the light or away from it */
+    broad=.5+.25*(wave[0][x]*wave[1][y]+wave[2][x]*wave[3][y]),/* a street is not evenly bright */
+    haze=grid230(map,map.veil,0,1,wx,wy),near=Math.min(1.15,.3+.7*haze),sheen=near*t*film*.044*(1-.85*flash)*(.10+.62*broad*broad)*(1.15-.5*y/h)*Math.max(.25,Math.min(2.6,1+fine*.03+slope));
+   R=pic[Math.min(4096,(lin[R+grain<0?0:R+grain>255?255:(R+grain+.5)|0]*e+sheen*(.6*grey+.4*map.mean[0])+t*VEIL*haze*map.mean[0])*4096+.5|0)];
+   G=pic[Math.min(4096,(lin[G+grain<0?0:G+grain>255?255:(G+grain+.5)|0]*e+sheen*(.6*grey+.4*map.mean[1])+t*VEIL*haze*map.mean[1])*4096+.5|0)];
+   B=pic[Math.min(4096,(lin[B+grain<0?0:B+grain>255?255:(B+grain+.5)|0]*e+sheen*(.6*grey+.4*map.mean[2])+t*VEIL*haze*map.mean[2])*4096+.5|0)]
   }
   d[j]=R;d[j+1]=G;d[j+2]=B
  }
- g.putImageData(im,0,0);return sc.d188={src,amt,w,h,c:out,sc:Object.assign({},sc,{mask:MW})}
+ g.putImageData(im,0,0);return sc.d188={src,amt,flash,w,h,c:out,sc:Object.assign({},sc,{mask:MW,p:(sc.p||1)*w/sw,base:null})}
 }
 function post188(t,w,h,amt,fl,mono,ang){fl=fl||0;
  // Seen at a slant, the far side of the wall drifts out of focus and gets a little less light.
@@ -11539,8 +11607,7 @@ function post188(t,w,h,amt,fl,mono,ang){fl=fl||0;
  g.save();g.globalCompositeOperation='screen';g.globalAlpha=.24*amt;g.imageSmoothingQuality='high';g.drawImage(bl,0,0,w,h);g.restore();sm.width=bl.width=1}
 function camera159(source,target,w,h,angle,flash,grain,scene){
  const amt=scene&&scene.real188||0;let src=source,sc=scene;
- // Flash owns the returns and uses the original ink coverage in wall space.
- if(amt>0&&scene&&!flash){try{const o=depth188(source,scene,amt,w,h);if(o.c){src=o.c;sc=o.sc}}catch(_){}}
+ if(amt>0&&scene){try{const o=depth188(source,scene,amt,w,h,flash);if(o.c){src=o.c;sc=o.sc}}catch(_){}}
  camera159b(src,target,w,h,angle,flash,grain,sc);
  if(amt>0){try{post188(target,w,h,amt,flash,flash&&scene?.mono166,angle)}catch(_){}}}
 function flashBeam221(u,v){
@@ -11557,14 +11624,16 @@ function flashSpec221(u,v,aspect,ink,gloss,lum,delta,fine,angle){
  const body=ink*ink;
  return body*gloss*(.88*core+.17*halo)*facet*(1-.70*lum);
 }
-function flashDiffuse221(base,power,beam,glass,ink,white,night){
- const dark=night?.96:.84;
- const dim=1-power*dark*(glass?.99:.86)*(1-.66*ink+.16*ink*(1-white))*(glass?1:1-.73*white*(1-ink));
- // Light illuminates the material already there: no additive grey on
- // unpainted glass, and no flat white overlay on fine ink/bare tile detail.
- const refl=glass?(ink*.95+.045):(.70+.27*ink);
- const lit=base*dim+power*beam*refl*(.17+(glass?0:.15*(1-ink)*(1-white))+.50*white)*Math.sqrt(base)*(1-.30*base);
- return lit<=.81?lit:.81+.19*(1-Math.exp(-(lit-.81)/.19));
+// One flash lights paint and wall alike. The street light drops away as the shutter
+// shortens; what the flash adds depends on how pale the surface is and how far it
+// is from the lamp. Nothing stays bright just because it is paint.
+function flashDiffuse221(tone,power,beam,glass,ink,shade,gain,night){
+ const L=light230(),q=tone<=0?0:tone>=1?1024:tone*1024,qi=q|0,t=L.fine[qi]+(L.fine[qi+1]-L.fine[qi])*(q-qi),amb=t*(1-power*(night?.97:.86));
+ // Behind a window there is only the dark shop, too far away for the flash.
+ const back=glass?.05+.95*ink:1;
+ const v=amb+power*gain*beam*back*t/Math.max(.4,shade);
+ const o=Math.sqrt(v<=.70?v:.70+.30*(1-Math.exp(-(v-.70)/.30)))*2048,oi=o|0;
+ return L.back[oi]+(L.back[oi+1]-L.back[oi])*(o-oi)
 }
 // A compact optical reflection. Both lobes fade smoothly towards the
 // unlit ink. Coverage can soften a reflection, never brighten an edge.
@@ -11646,6 +11715,7 @@ function camera159b(source,target,w,h,angle,flash,grain,scene){
  clarity174(p,w,h,amount,w/source.width);
  if(plain){g.putImageData(im,0,0);return}
  const src=angle?p.slice():p;
+ let shade230v=1;
  const theta=angle*Math.PI/180,k=.42*Math.sin(theta),fit=1/(1+Math.abs(k)),cx=(w-1)/2,cy=(h-1)/2;
  // Use actual ink and glass coverage before applying the photo grade.
  const sw=source.width,sh=source.height,mask=scene?.mask;
@@ -11673,6 +11743,8 @@ function camera159b(source,target,w,h,angle,flash,grain,scene){
   thumb.width=thumb.height=1
  }
  const wm=flash?wall188(scene||{}):null,mat225=flash?flashWall225(scene?.surf225):null,pane225=flash?flashWall225('glass'):null,allGlass225=mat225&&mat225[0]<.02,paper225=scene?.surf225==='tmap',/* a printed map sits right behind that glass and takes the light */peel=flash?flashPeel225():null,wide225=Math.max(1,w/h),[hx,hy]=flash?flashSpot225(theta,wide225):[0,0],tall=wide225*sh/sw,/* a wide picture is measured by its height, so an iPad gets the same burst as a phone */px225=1/Math.max(.5,(scene?.p||1)*.46);
+ // The camera meters the flash: a pale wall needs less of it than a dark one.
+ let gain230=1.3;if(meter){let t=0;for(const v of meter)t+=v;gain230=Math.max(.95,1.55-.75*t/meter.length)}
  let seed=384915;
  for(let x=0;x<w;x++){
   const u=x/cx-1,scale=fit/(1+k*fit*u),sx=cx*(1+u*scale),ix=Math.max(0,Math.min(w-2,Math.floor(sx))),fx=sx-ix;
@@ -11733,6 +11805,7 @@ function camera159b(source,target,w,h,angle,flash,grain,scene){
     }
    }}
    const beam=flash?flashBeam221(x/(w-1),y/(h-1)):0;
+   if(wm&&!(y&3))shade230v=grid230(wm,wm.E,0,1,u0*(wm.w-1),v0*(wm.h-1));// changes too slowly to need every pixel
    const fine=flash&&ink>.05?((Math.imul((u0*sw)|0,1597334677)^Math.imul((v0*sh)|0,3812015801))>>>20)/4095:0;
    const texture=relief&&flash&&ink>.05?Math.min(1,Math.abs(relief.m[Math.round(v0*(relief.h-1))*relief.w+Math.round(u0*(relief.w-1))])):0;
    const sheen=gloss*(paneHere?1:1-.41*rough)*(1-.17*texture);
@@ -11783,7 +11856,7 @@ function camera159b(source,target,w,h,angle,flash,grain,scene){
    if(mono){
     // Panchromatic channel mix with a gentle yellow-filter bias.
     const base=(.325*rgb[0]+.585*rgb[1]+.09*rgb[2])/255;
-    const lit=flash?flashDiffuse221(base,flash,beam,paneHere&&!paper225,ink,white,night)+detail:base;
+    const lit=flash?flashDiffuse221(base,flash,beam,paneHere&&!paper225,ink,shade230v,gain230,night)+detail*.4:base;
     const exp=Math.max(0,Math.min(1,lit+(1-lit)*Math.min(.985,1-(1-Math.min(.96,glint+spec))*(1-hot))-groove));
     const mid=4*exp*(1-exp);
     const tone=exp+(.105+.105*flash)*mid*(exp-.5);
@@ -11793,7 +11866,7 @@ function camera159b(source,target,w,h,angle,flash,grain,scene){
    }
    for(let c=0;c<3;c++){
     const tone=rgb[c]/255;
-    const lit=flash?flashDiffuse221(tone,flash,beam,paneHere&&!paper225,ink,white,night)+detail:tone;
+    const lit=flash?flashDiffuse221(tone,flash,beam,paneHere&&!paper225,ink,shade230v,gain230,night)+detail*.4:tone;
     const specTint=c===0?.97:c===1?.99:1;
     p[i+c]=255*(lit+(1-lit)*Math.min(.99,1-(1-Math.min(.96,(glint+spec)*specTint))*(1-hot*(c===0?.985:1)))-groove)+noise*(1-.35*flash*white*ink);
    }
@@ -11965,8 +12038,8 @@ function camera159b(source,target,w,h,angle,flash,grain,scene){
  // thread where available. Keep just one frame in flight, not an image queue.
  function hdCamera227(v){
   if(typeof Worker==='undefined'||typeof OffscreenCanvas==='undefined'||typeof createImageBitmap!=='function')return;
-  const source=[clarity174,box188,wall188,wallLight188,depth188,post188,camera159,flashBeam221,flashSpec221,
-   flashDiffuse221,flashBlack224,flashReturn224,flashTracks222,flashWall225,flashSpot225,flashLobe225,flashPeel225,camera159b].map(f=>f.toString()).join('\n')+'\nlet peel225=null;';
+  const source=[clarity174,box188,light230,toLin230,toPic230,shade230,grid230,wall188,depth188,post188,camera159,flashBeam221,flashSpec221,
+   flashDiffuse221,flashBlack224,flashReturn224,flashTracks222,flashWall225,flashSpot225,flashLobe225,flashPeel225,camera159b].map(f=>f.toString()).join('\n')+'\nlet peel225=null,lut230=null;';
   const inks=Object.fromEntries(Object.keys(INK).map(k=>[k,{chrome:!!INK[k].chrome,gloss:!!INK[k].gloss}]));
   const js=`
    const INK=${JSON.stringify(inks)},DYEINK=${JSON.stringify(DYEINK)};

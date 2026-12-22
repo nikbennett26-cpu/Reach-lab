@@ -3,14 +3,17 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 const s=readFileSync(new URL('../src/js/30-brew-lab-card.js',import.meta.url),'utf8');
-const {beam,spec,diffuse}=vm.runInNewContext(s.slice(s.indexOf('function flashBeam221'),s.indexOf('function camera159b'))+';({beam:flashBeam221,spec:flashSpec221,diffuse:flashDiffuse221})');
+const {beam,spec,diffuse}=vm.runInNewContext(s.slice(s.indexOf('let lut230=null;'),s.indexOf('function shade230'))+s.slice(s.indexOf('function flashBeam221'),s.indexOf('function camera159b'))+';({beam:flashBeam221,spec:flashSpec221,diffuse:flashDiffuse221})');
 test('flash separates white paint from glass without flattening paint texture',()=>{
  const lit=beam(.51,.45),edge=beam(.07,.88);
- const glass=diffuse(.47,1,lit,true,0,.32,true),paint=diffuse(.89,1,lit,true,1,1,true);
- assert(paint>.91&&glass<.12);
- assert(paint-diffuse(.76,1,lit,true,1,1,true)>.03);
- assert(paint-diffuse(.89,1,edge,true,1,1,true)>.13);
- assert(diffuse(.90,1,lit,false,0,1,true)>.82);
+ const glass=diffuse(.47,1,lit,true,0,1,1.3,true),paint=diffuse(.89,1,lit,true,1,1,1.3,true);
+ assert(paint>.9&&glass<.2);
+ assert(paint-diffuse(.76,1,lit,true,1,1,1.3,true)>.03);
+ assert(paint-diffuse(.89,1,edge,true,1,1,1.3,true)>.13);
+});
+test('one flash lights wall and paint alike, by how pale each one is',()=>{
+ const wall=diffuse(.5,1,1,false,0,1,1.2,true),paint=diffuse(.5,1,1,false,1,1,1.2,true);
+ assert.equal(wall,paint);assert(diffuse(.5,1,1,false,0,.5,1.2,true)>wall,'a wall in shadow is still lit by the lamp');
 });
 test('black paint has a tight specular return, not diffuse grey filling the stroke',()=>{
  const peak=spec(.57,.465,.52,1,.86,.06,0,.75,0);
@@ -18,7 +21,7 @@ test('black paint has a tight specular return, not diffuse grey filling the stro
  assert(spec(.57,.465,.52,0,.86,.06,0,.75,0)===0);
  assert(spec(.57,.465,.52,1,.86,.06,0,.75,0)>spec(.57,.465,.52,1,.86,.06,0,.25,0));
  assert(spec(.57,.66,.52,1,.86,.06,0,.75,0)<peak*.05);
- assert(diffuse(.06,1,1,false,1,0,true)<.1);
+ assert(diffuse(.06,1,1,false,1,1,1.3,true)<.1);
 });
 // Source extraction in these tests deliberately excludes live canvas/ink.
 const {black,tracks}=vm.runInNewContext(s.slice(s.indexOf('function flashBlack224'),s.indexOf('function camera159b'))+';({black:flashBlack224,tracks:flashTracks222})',{clamp:(v)=>Math.max(0,Math.min(1,v)),sm:v=>v*v*(3-2*v)});

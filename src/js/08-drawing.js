@@ -32,17 +32,27 @@ function pencilPress516(f){
  const a=base(k),n=.85*a/k*(1-k)/(1-a);
  return clamp(a+(1-a)*(1-Math.pow(1-clamp((f-k)/(1-k)),n)))
 }
+// An iPad reports everyday writing as only a fifth to a third of the Pencil's range,
+// so the curve above left a pen half shut until you leaned on it. Here normal writing
+// already opens the nib, a firm hand fills it, and there is still room to go harder.
+const PAD_PENCIL230=typeof navigator!=='undefined'&&/iPad|Macintosh/.test(navigator.userAgent||'');
+function pencilPress230(f){
+ f=clamp(f);const pts=[[0,0],[.04,.14],[.12,.36],[.22,.58],[.33,.75],[.48,.88],[.70,.965],[1,1]];
+ let i=1;while(i<pts.length-1&&f>pts[i][0])i++;
+ const slope=k=>k<=0?3.6:k>=pts.length-1?.06:(pts[k+1][1]-pts[k-1][1])/(pts[k+1][0]-pts[k-1][0]),[x0,y0]=pts[i-1],[x1,y1]=pts[i],d=x1-x0,t=(f-x0)/d,a=t*t,b=a*t;
+ return clamp((2*b-3*a+1)*y0+(b-2*a+t)*d*slope(i-1)+(3*a-2*b)*y1+(b-a)*d*slope(i))
+}
 // 0 for a firm press, 1 for a full one: the last bit of squash in a soft nib.
 function hardPress516(){return lastPT==='pen'&&(!playOn||pen._hardPress516===1)?clamp((pressSlow-.86)/.14):0}
 let lastPT='pen',hs45PressureT=0;function readPress(e,sampleTime158){if(!e)return;const prevPT=lastPT;lastPT=e.pointerType||lastPT;readLean(e);const t=lastPT==='pen'&&Number.isFinite(sampleTime158)?sampleTime158:Number.isFinite(e.timeStamp)&&e.timeStamp>0?e.timeStamp:performance.now(),fresh=e.type==='pointerdown'||prevPT!==lastPT||!hs45PressureT||t-hs45PressureT>180,dt=Math.max(1,Math.min(50,t-hs45PressureT));hs45PressureT=t;let p=-1;
- if(lastPT==='pen'&&e.pressure>0)p=pencilPress516(e.pressure);
+ if(lastPT==='pen'&&e.pressure>0)p=(PAD_PENCIL230?pencilPress230:pencilPress516)(e.pressure);
  else if(lastPT==='touch'){const sz=((e.width||0)+(e.height||0))/2;
  if(sz>2){if(!pBase||sz<pBase)pBase=sz;else pBase+=(sz-pBase)*.0008;p=clamp((sz/pBase-1)/.42)*.82+.18}if(e.pressure>0&&e.pressure!==.5&&e.pressure!==1)p=Math.max(p,e.pressure);
  if(p<0)p=.35;/* devices without usable contact-area or force data get a neutral touch, not the previous pen's pressure */
  if(pen&&pen.squeeze&&stroke&&!fresh&&performance.now()-downT>150){const sk=1-clamp(((stroke.v||0)-.15)/.5);p=Math.max(p,.25+.5*sk)} }
  else if(lastPT==='mouse')p=.35;
  if(p>=0){if(stroke&&!stroke.landDone){stroke.pPeak=Math.max(stroke.pPeak||0,p);if(stroke.tDown&&!stroke.landQueued158&&(e.timeStamp||performance.now())-stroke.tDown>=90){const S1=stroke;S1.landQueued158=true;setTimeout(()=>{if(stroke===S1)landPulse(S1)},0)}}
- if(fresh){pressNow=p;pressSlow=p}else{const a=1-Math.exp(-dt/(lastPT==='pen'?24:32)),b=1-Math.exp(-dt/160);pressNow+=(p-pressNow)*a;pressSlow+=(p-pressSlow)*b;}
+ if(fresh){pressNow=p;pressSlow=p}else{const a=1-Math.exp(-dt/(lastPT==='pen'?24:32)),b=1-Math.exp(-dt/(lastPT==='pen'&&PAD_PENCIL230?85:160));pressNow+=(p-pressNow)*a;pressSlow+=(p-pressSlow)*b;}
  if(!saidPress&&p>.65){saidPress=1;toast('Pressure picked up — press harder for fatter, wetter lines')}}}
 function mixHex(a,b,t){const A=hex(a),B=hex(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('')}
 /* BLACK INK UNDERTONES (real formulation data): dye blacks are blends — a yellow-brown dye with black, violet and/or blue
