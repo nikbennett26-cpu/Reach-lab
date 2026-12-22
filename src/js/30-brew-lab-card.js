@@ -654,7 +654,7 @@ function flashWall225(id){
 }
 // Where the camera sees its own flash. Turn away from the wall and the spot slides
 // to the near side, then leaves the picture: that is how you dodge the glare.
-function flashSpot225(theta){return [.535+1.22*Math.tan(theta),.415]}
+function flashSpot225(theta,wide=1){return [.535+1.22*Math.tan(theta)/wide,.415]}
 function flashLobe225(dx,dy,nx,ny,a){const x=.40*dx-nx,y=.40*dy-ny,q=1+(x*x+y*y)/(a*a);return 1/(q*q)}
 let peel225=null;
 function flashPeel225(){
@@ -706,7 +706,7 @@ function camera159b(source,target,w,h,angle,flash,grain,scene){
   for(let j=0;j<meter.length;j++)meter[j]=(.28*a[j*4]+.62*a[j*4+1]+.1*a[j*4+2])/255;
   thumb.width=thumb.height=1
  }
- const wm=flash?wall188(scene||{}):null,mat225=flash?flashWall225(scene?.surf225):null,pane225=flash?flashWall225('glass'):null,allGlass225=mat225&&mat225[0]<.02,paper225=scene?.surf225==='tmap',/* a printed map sits right behind that glass and takes the light */peel=flash?flashPeel225():null,[hx,hy]=flash?flashSpot225(theta):[0,0],tall=sh/sw,px225=1/Math.max(.5,(scene?.p||1)*.46);
+ const wm=flash?wall188(scene||{}):null,mat225=flash?flashWall225(scene?.surf225):null,pane225=flash?flashWall225('glass'):null,allGlass225=mat225&&mat225[0]<.02,paper225=scene?.surf225==='tmap',/* a printed map sits right behind that glass and takes the light */peel=flash?flashPeel225():null,wide225=Math.max(1,w/h),[hx,hy]=flash?flashSpot225(theta,wide225):[0,0],tall=wide225*sh/sw,/* a wide picture is measured by its height, so an iPad gets the same burst as a phone */px225=1/Math.max(.5,(scene?.p||1)*.46);
  let seed=384915;
  for(let x=0;x<w;x++){
   const u=x/cx-1,scale=fit/(1+k*fit*u),sx=cx*(1+u*scale),ix=Math.max(0,Math.min(w-2,Math.floor(sx))),fx=sx-ix;
@@ -773,7 +773,7 @@ function camera159b(source,target,w,h,angle,flash,grain,scene){
    const spec=flash&&gloss?flash*.40*flashReturn224(u0-hx+.565,v0-hy+.465,aspect,ink,sheen,lum,delta,fine,inner,0):0;
    let hot=0;
    if(flash){
-    const dx=u0-hx,dy=(v0-hy)*tall,near=dx*dx+dy*dy;
+    const dx=(u0-hx)*wide225,dy=(v0-hy)*tall,near=dx*dx+dy*dy;
     if(near<.55){
      const wx=u0*sw*px225,wy=v0*sh*px225,xi=Math.floor(wx),yi=Math.floor(wy),fa=wx-xi,fb=wy-yi,x0=xi&127,x1=(xi+1)&127,y0=(yi&127)*128,y1=((yi+1)&127)*128,
       soft=c=>(peel[(y0+x0)*2+c]*(1-fa)+peel[(y0+x1)*2+c]*fa)*(1-fb)+(peel[(y1+x0)*2+c]*(1-fa)+peel[(y1+x1)*2+c]*fa)*fb;

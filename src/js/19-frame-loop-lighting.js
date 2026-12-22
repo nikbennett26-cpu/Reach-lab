@@ -110,19 +110,28 @@ function qaTick(now){if(window.HSPhysicsV28){
    stable), up to 0.15 s per update (a long hitch is only partly made up rather than jumping). */
 // Keep the regular fluid solver. Small steps preserve contact with thin hardware
 // and grout; the per-frame work cap yields to the UI, never truncates the run.
+// A tablet wall holds several times the runs of a phone, so each step costs more.
+// Rather than doing fewer steps there (and barely speeding up at all), take longer
+// ones, up to the same 0.05 s the ordinary run clock already uses.
+const FAST_DRY_RATE230=8;let dryStepMs230=1.5;
+function fastDryPlan230(dt,ms){
+ const goal=Math.min(.32,Math.max(0,dt)*FAST_DRY_RATE230),most=Math.max(1,Math.ceil(goal/.016)),least=Math.max(1,Math.ceil(goal/.05));
+ const steps=Math.max(least,Math.min(most,Math.floor(11/Math.max(.2,ms))));
+ return {steps,step:goal/steps}
+}
 function advanceFastRuns209(dt){
- const step=Math.min(Math.max(0,dt),.020),extra=step*1000*.875,beg=performance.now();
- if(!step||!fastDryRunWork209())return;
+ if(!(dt>0)||!fastDryRunWork209())return;
+ const {steps,step}=fastDryPlan230(dt,dryStepMs230),extra=step*1000*.875,beg=performance.now();let done=0;
  window.__hs9Extra=extra;
  try{
-  for(let i=0;i<8;i++){
+  for(let i=0;i<steps;i++){
    const now=performance.now(),advance=t=>Number.isFinite(t)&&t>now?Math.max(now,t-extra):t;
    for(const d of drips){d.t0=advance(d.t0);d.stl=advance(d.stl);d.pz=advance(d.pz);d.stlN=advance(d.stlN)}
    for(const f of ledFeed)f.next=advance(f.next);
-   flowStep(step);runDrips(step);wetStep();
-   if(i>=1&&(performance.now()-beg>7||!fastDryRunWork209()))break;
+   flowStep(step);runDrips(step);wetStep();done++;
+   if(performance.now()-beg>34||!fastDryRunWork209())break;
   }
- }finally{window.__hs9Extra=0}
+ }finally{window.__hs9Extra=0;if(done)dryStepMs230+=((performance.now()-beg)/done-dryStepMs230)*.35}
 }
 let runAcc=0;function stepRuns(){let t=Math.min(runAcc,.15);runAcc=0;while(t>1e-4){const h=Math.min(t,.05);runDrips(h);wetStep();t-=h}}
 let frErr=0,frSaid=0;function frame(now){const _qaStart=window.HSPhysicsV28?performance.now():0;try{qaTick(now)}catch(_){}try{frameBody(now);frErr=0}catch(e){frErr++;try{prev=now;console.error('FRAME',e&&e.stack)}catch(_){}
