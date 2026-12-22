@@ -57,7 +57,7 @@ function drawNight(L){const [px,py,rx,ry]=set.pool;nx.setTransform(1,0,0,1,0,0);
 /* THE BEAM: warm light caught in the dusty air between the lamp and the wall */
 function makeBeam(){const W=bc.width=120,H=bc.height=120,x=bc.getContext('2d'),im=x.createImageData(W,H),d=im.data;
  for(let j=0,p=0;j<H;j++)for(let i=0;i<W;i++,p+=4){const X=((i+.5)/W*vw-cov.ox)/cov.s,Y=((j+.5)/H*vh-cov.oy)/cov.s,[lx,ly]=set.lamp,[px,py,rx,ry]=set.pool,k=(Y-ly)/(py+ry*.7-ly),w=rx*(.13+.80*k),q=Math.abs(X-(lx+(px-lx)*k))/w,
-   e=Math.max(0,1-q*q),fall=Math.max(0,1-k),glow=Math.exp(-(((X-lx)/(rx*.34))**2+((Y-ly)/(rx*.40))**2)),v=.24*e*e*fall**1.7*(.86+.14*Math.cos(q*9+k*2))+.62*glow;
+   e=Math.max(0,1-q*q),fall=Math.max(0,1-k),glow=Math.exp(-(((X-lx)/(rx*.34))**2+((Y-ly)/(rx*.40))**2)),v=.34*e*e*fall**1.7*(.86+.14*Math.cos(q*9+k*2))+.92*glow;
    d[p]=255;d[p+1]=236;d[p+2]=206;d[p+3]=Math.min(255,255*v)+Math.random()|0}
  x.putImageData(im,0,0)}
 function drawBeam(L){fx.save();fx.globalCompositeOperation='lighter';fx.globalAlpha=Math.min(1,L);fx.imageSmoothingEnabled=true;fx.imageSmoothingQuality='high';fx.drawImage(bc,0,0,vw,vh);fx.restore()}
