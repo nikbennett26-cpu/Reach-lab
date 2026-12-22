@@ -5,7 +5,7 @@ import {runInNewContext} from 'node:vm';
 
 const read = name => readFileSync(new URL('../src/js/'+name+'.js',import.meta.url),'utf8');
 const drawing=read('08-drawing'), start=read('15a-stroke-start');
-const drawCode='const solid530=()=>false;'+drawing.slice(drawing.indexOf('function chWear('),drawing.indexOf('let AC=null'));
+const drawCode='const solid530=()=>false,fluidPen531=()=>false;'+drawing.slice(drawing.indexOf('function chWear('),drawing.indexOf('let AC=null'));
 const markerCode=start.slice(start.indexOf("function markerContact500("),start.indexOf("function feltWearFilm500("));
 const streakCode=start.slice(start.indexOf('function streaks('),start.indexOf('function flushStreaks('));
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));

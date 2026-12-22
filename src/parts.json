@@ -37,6 +37,7 @@
  "js/15n-wet-streak-turn.js",
  "js/15p-running-dry.js",
  "js/15q-rz30-paint.js",
+ "js/15r-correction-starve.js",
  "js/16-finger-tools.js",
  "js/17-history-reset.js",
  "js/17b-undo.js",
