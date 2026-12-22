@@ -431,7 +431,7 @@ function wallGrainValue508(c,n,e,s,w){
 }
 function carryWallGrain508(){
  if(!stroke||demo||!wallGrainMode508()||!markerContact500(pen,playOn)||!overlapPaint506(stroke.ink))return;
- const strength=wallGrainStrength508(stroke.s);if(!strength)return;
+ const strength=wallGrainStrength508(stroke.s)*(solid530(pen)?.38:1);if(!strength)return;/* thick paint fills the grain */
  const D=dpr,d=Math.max(1,Math.round(D*1.5)),sw=stk.c.width,sh=stk.c.height;
  const X=Math.max(0,Math.floor(stroke.x0*D)-d-2),Y=Math.max(0,Math.floor(stroke.y0*D)-d-2),
   w=Math.min(sw,Math.ceil(stroke.x1*D)+d+2)-X,h=Math.min(sh,Math.ceil(stroke.y1*D)+d+2)-Y;

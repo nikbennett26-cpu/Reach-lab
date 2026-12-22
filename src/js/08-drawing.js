@@ -74,8 +74,8 @@ const curCol=()=>underLit(_curCol0());const _curCol0=()=>{if(!(pen.dirtAmt>(wetM
    it thickens toward an oval and loses a little width, so thick-to-thin fades until it writes almost like a bullet.
    Pressing it flat (mush) and fraying wear the shape too. One function so every place that draws the nib agrees. */
 function chWear(){return pen.metal?0:clamp(Math.max(pen.round||0,(pen.mush||0)*.85,(pen.fray||0)*.5))}
-function chiselWT(sc){const fr=pen.metal?0:pen.fray||0,wv=chWear(),w0=pen.w*MM,t0=pen.th*MM,
- w=w0*(1+fr*.15)*(1-.22*wv)*sc*(1-leanNow*.28),t=(t0*(1+fr*.5)+Math.max(0,w0-t0)*.45*wv)*Math.max(.35,sc)*(1-leanNow*.6);return {w,t,rr:Math.min(t,w)/2*(pen.metal?0:.28+.72*sm(clamp(wv*1.23)))}}
+function chiselWT(sc){const rz=solid530(pen)/* a hard broad felt: blunt corners from the start, and it stays a broad nib */,fr=pen.metal?0:(pen.fray||0)*(rz?.35:1),wv=chWear()*(rz?.35:1),w0=pen.w*MM,t0=pen.th*MM,
+ w=w0*(1+fr*.15)*(1-.22*wv)*sc*(1-leanNow*.28),t=(t0*(1+fr*.5)+Math.max(0,w0-t0)*.45*wv)*Math.max(.35,sc)*(1-leanNow*.6);return {w,t,rr:Math.min(t,w)/2*(pen.metal?0:rz?.62+.25*sm(clamp(wv*2)):.28+.72*sm(clamp(wv*1.23)))}}
 // Roll is part of the contact footprint, not just the visible stamp. Keep the
 // sweep, dry fibres, pools and joint probes pointed at the same blade edge.
 function chiselContactAngle(){return (angle+((stroke&&stroke.v125Roll)||0))*Math.PI/180}
@@ -166,7 +166,7 @@ function flex171(st,x,y,r){
 }
 function tipPath(x,c,y,join,flex=0){const ctx=tipCtx||stk.x,fr=pen.metal?0:pen.fray,sc=curScale;ctx.beginPath();
  if(pen.tip==='chisel'){const a=chiselContactAngle(),{w,t,rr}=chiselWT(sc);ctx.save();ctx.translate(c,y);ctx.rotate(a);const lift=chiselLift206(t,rr);if(lift>0)chiselLiftPath206(ctx,w/2,t/2,rr,stroke.chisel206,lift);else if(rr>.3&&ctx.roundRect)ctx.roundRect(-w/2,-t/2,w,t,rr);else ctx.rect(-w/2,-t/2,w,t);
-  if(fr>.4&&Math.random()<(fr-.4)*.35){/* a loose fibre on a wrecked nib: the odd fleck right at the edge, not a spray */const u=(Math.random()-.5)*w,v=(Math.random()<.5?-1:1)*(t/2+Math.random()*fr*1.6),rr=.4+fr*.6;ctx.moveTo(u+rr,v);ctx.arc(u,v,rr,0,TAU)}ctx.restore()}
+  if(fr>.4&&Math.random()<(fr-.4)*.35&&!solid530(pen)){/* a loose fibre on a wrecked nib: the odd fleck right at the edge, not a spray */const u=(Math.random()-.5)*w,v=(Math.random()<.5?-1:1)*(t/2+Math.random()*fr*1.6),rr=.4+fr*.6;ctx.moveTo(u+rr,v);ctx.arc(u,v,rr,0,TAU)}ctx.restore()}
  else{const r=pen.w*MM/2*(1+fr*.3)*sc*(pen.metal?1:1-leanNow*.32)*(fr>.15&&!pen.metal?1+(Math.random()-.5)*fr*.1:1)/* a worn felt tip doesn't hold a clean edge: each touch is a little wider or narrower, so the edge goes ragged */;if(flex>.0005&&ctx.ellipse){
  ctx.ellipse(c,y,r*(1-.38*flex),r*(1+flex)*(leanNow>.05&&!nibBody515()?1-leanNow*.45:1),stroke.flex171.angle,0,TAU)
  }else if(leanNow>.05&&!pen.metal&&!nibBody515()&&ctx.ellipse){const la=stroke&&stroke.v>.05?Math.atan2(stroke.vy,stroke.vx):0;ctx.ellipse(c,y,r,r*(1-leanNow*.45),la,0,TAU)}else ctx.arc(c,y,r,0,TAU);if(join)join152(ctx,c,y,r,tipCtx?join:null);for(let k=0;k<2;k++)if(fr>.3&&!pen.metal&&ctx.ellipse&&Math.random()<(fr-.3)*.7){/* loose fibres: fine strands pulled out at the edge and dragged along the way the pen moves */const mv=stroke&&stroke.v>.03?Math.atan2(stroke.vy,stroke.vx):0,side=Math.random()<.5?1:-1,a=mv+side*Math.PI/2+(Math.random()-.5)*.5,d=r*(.92+Math.random()*.18),L=1+fr*6*Math.random(),cx=c+Math.cos(a)*d-Math.cos(mv)*L*.6,cy=y+Math.sin(a)*d-Math.sin(mv)*L*.6;ctx.moveTo(cx+L,cy);ctx.ellipse(cx,cy,L,Math.max(.22,.3*fr),mv+(Math.random()-.5)*.45,0,TAU)}}}
