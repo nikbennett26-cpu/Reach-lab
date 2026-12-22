@@ -10,7 +10,7 @@ function litStreak(x,E,w,h,k,from,to){const t=rackLit.x,u=.36+.40*Math.sin(Math.
  x.globalAlpha=1}
 function litPen(cv){const o=cv._lit;if(!o)return;if(o.fill)barrelDraw(o);const x=cv.getContext('2d'),w=cv.width,h=cv.height;x.globalCompositeOperation='source-over';x.globalAlpha=1;x.clearRect(0,0,w,h);x.drawImage(o.base,0,0)}
 function litKeep(cv,id,fill){const was=cv._lit?.fill,base=document.createElement('canvas');base.width=cv.width;base.height=cv.height;base.getContext('2d').drawImage(cv,0,0);cv._lit={base,fill};if(fill){Object.assign(fill,{a:was?.a||0,v:(was?.v||0)+4,w:.6,ph:was?.ph||0});barrels.add(cv)}litPen(cv)}
-/* INK IN THE SEE-THROUGH PENS (squeezer, rollerball, bullet, metal tip): the ink inside is cut at a waterline that swings with the phone, with a swipe of the shelf and when it is picked up.
+/* INK IN THE SEE-THROUGH PENS (squeezer, rollerball, 8 mm bullet, metal tip): the ink inside is cut at a waterline that swings with the phone, with a swipe of the shelf and when it is picked up.
    The line stands as high as there is ink left, so it drops as the pen is used. Layers: bottle, ink, then the drips on the outside. */
 const barrels=new Set();let barrelX=0;
 function barrelDraw(o){const f=o.fill,b=o.base,w=b.width,h=b.height,x=b.getContext('2d');x.globalCompositeOperation='source-over';x.globalAlpha=1;x.clearRect(0,0,w,h);x.drawImage(f.under,0,0);const life=f.used?Math.max(0,Math.min(1,f.p.life??1)):0;
