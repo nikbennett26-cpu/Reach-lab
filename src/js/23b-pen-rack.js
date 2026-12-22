@@ -9,7 +9,7 @@ const RACK=[
  {id:'tippex',name:'Correction pen',mm:'1.3',line:'White fluid, metal tip',w:27.7,h:117.7,own:'#f4f4f0',pic:['@@DATAURI:image/webp:pen2-tippex.webp@@','@@DATAURI:image/webp:pen2-tippex-ink.webp@@','@@DATAURI:image/webp:pen2-tippex-shine.webp@@'],mark:['@@DATAURI:image/webp:stage-tippex.webp@@']},
  {id:'otr8001',name:'Metal tip',mm:'2',line:'Wet, raised line',w:28.0,h:75.8,own:'#17181a',pic:['@@DATAURI:image/webp:pen2-otr8001.webp@@','@@DATAURI:image/webp:pen2-otr8001-ink.webp@@','@@DATAURI:image/webp:pen2-otr8001-shine.webp@@'],mark:['@@DATAURI:image/webp:stage-otr8001.webp@@','@@DATAURI:image/webp:stage-otr8001-t.webp@@']},
  {id:'eptroller3',name:'Rollerball',mm:'3',line:'Fast and flooded',w:31.0,h:137.0,own:'#f0efe9',pic:['@@DATAURI:image/webp:pen2-eptroller3.webp@@','@@DATAURI:image/webp:pen2-eptroller3-ink.webp@@','@@DATAURI:image/webp:pen2-eptroller3-shine.webp@@'],mark:['@@DATAURI:image/webp:stage-eptroller3.webp@@']},
- {id:'eptm05',name:'Squeezer',mm:'5',line:'Loads of drips',w:25.7,h:132.0,own:'#c9c9c4',pic:['@@DATAURI:image/webp:pen2-eptm05.webp@@','@@DATAURI:image/webp:pen2-eptm05-ink.webp@@','@@DATAURI:image/webp:pen2-eptm05-shine.webp@@','@@DATAURI:image/webp:pen2-eptm05-t-ink.webp@@','@@DATAURI:image/webp:pen2-eptm05-t-shine.webp@@'],mark:['@@DATAURI:image/webp:stage-eptm05.webp@@','@@DATAURI:image/webp:stage-eptm05-t.webp@@']}];
+ {id:'eptm05',name:'Squeezer',mm:'5',line:'Loads of drips',w:25.7,h:132.0,own:'#c9c9c4',pic:['@@DATAURI:image/webp:pen2-eptm05.webp@@','@@DATAURI:image/webp:pen2-eptm05-ink.webp@@','@@DATAURI:image/webp:pen2-eptm05-shine.webp@@','@@DATAURI:image/webp:pen2-eptm05-t-ink.webp@@','@@DATAURI:image/webp:pen2-eptm05-t-shine.webp@@'],fill:'@@DATAURI:image/webp:pen2-eptm05-fill.webp@@',mark:['@@DATAURI:image/webp:stage-eptm05.webp@@','@@DATAURI:image/webp:stage-eptm05-t.webp@@']}];
 /* On a phone the pens fill the screen on one long shelf and the test marks are on the wall above them; on a wide screen the marks sit with the inks */
 const WIDE=matchMedia('(orientation:landscape) and (min-width:760px)');
 function placeMarks(){const st=$('#penSheet .stages');if(WIDE.matches)$('#inkWall').insertBefore(st,$('#inkRack'));else $('#rack').before(st)}
@@ -37,11 +37,14 @@ const DYES=/^(alcohol|stain|bleed|flow)$/;
 async function dressPen(p,r,cv){const used=!(p.empty||p.fillReq)||p.fill,c=used?inkIn(p):r.own,rgb=hex(c),dye=!!used&&!!r.pic[3]&&DYES.test(p.ink)&&lum(rgb)<.8,shiny=used?p.ink==='chrome'||/silver|chrome/.test(p.fill||'')||r.id==='bpm85'&&c===p.colors[0]:false,key=[c,dye,shiny].join();
  if(cv.dataset.look===key)return;cv.dataset.look=key;const n=dye?3:1,[body,ink,shine]=await Promise.all([markGet('pen'+r.id,r.pic[0]),markGet('ink'+n+r.id,r.pic[n]),markGet('shn'+n+r.id,r.pic[n+1])]);if(cv.dataset.look!==key)return;
  const w=body.naturalWidth,h=body.naturalHeight;if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
- const t=document.createElement('canvas');t.width=w;t.height=h;const x=t.getContext('2d',{willReadFrequently:true}),px=im=>{x.clearRect(0,0,w,h);x.drawImage(im,0,0,w,h);return x.getImageData(0,0,w,h)},B=px(body),I=px(ink).data,S=px(shine).data,D=B.data;
- for(let k=0;k<D.length;k+=4){const a=I[k+3]/255,s=S[k];if(!a&&!s)continue;let l=I[k]/170,g=s;if(shiny){l=.30+.78*l*l;g=Math.min(255,s*1.15)}
-  /* ink over pen, both with soft edges */const ba=D[k+3]/255,oa=Math.max(ba,I[k]>40?a+ba*(1-a):0);if(!oa)continue;const m=Math.min(1,a/oa);
-  for(let q=0;q<3;q++){const b=D[k+q]*(1-m)+Math.min(255,rgb[q]*l)*m;D[k+q]=b+(255-b)*g/255*.85}D[k+3]=oa*255}
- x.putImageData(B,0,0);const y=cv.getContext('2d');y.globalCompositeOperation='source-over';y.globalAlpha=1;y.clearRect(0,0,w,h);y.drawImage(t,0,0);litKeep(cv,r.id)}
+ const mk=()=>{const o=document.createElement('canvas');o.width=w;o.height=h;return o},t=mk(),x=t.getContext('2d',{willReadFrequently:true}),px=im=>{x.clearRect(0,0,w,h);x.drawImage(im,0,0,w,h);return x.getImageData(0,0,w,h)},I=px(ink),S=px(shine).data,D=I.data;
+ /* the ink as a layer of its own: lit colour, with the shine worked in as white */
+ for(let k=0;k<D.length;k+=4){const a=D[k+3]/255,s=S[k];if(!a&&!s)continue;let l=D[k]/170,g=s;if(shiny){l=.30+.78*l*l;g=Math.min(255,s*1.15)}g*=.85/255;const oa=1-(1-a)*(1-g);
+  for(let q=0;q<3;q++)D[k+q]=(Math.min(255,rgb[q]*l)*a*(1-g)+255*g)/oa;D[k+3]=oa*255}
+ x.putImageData(I,0,0);const y=cv.getContext('2d');y.globalCompositeOperation='source-over';y.globalAlpha=1;y.clearRect(0,0,w,h);y.drawImage(body,0,0);let fill=null;
+ if(r.fill){const F=await markGet('fill'+r.id,r.fill);if(cv.dataset.look!==key)return;const T=px(F),d=T.data;for(let k=0;k<d.length;k+=4){const l=d[k]/170;for(let q=0;q<3;q++)d[k+q]=Math.min(255,rgb[q]*l)}const o=mk();o.getContext('2d').putImageData(T,0,0);
+  const under=mk();under.getContext('2d').drawImage(cv,0,0);const over=mk();over.getContext('2d').putImageData(I,0,0);fill={p,used,c:rgb,ink:o,under,over,tmp:mk(),k:/oil/.test(p.ink)?{spring:42,drag:3.2}:dye?{spring:95,drag:1.6}:{spring:64,drag:2.4}}}
+ x.putImageData(I,0,0);y.drawImage(t,0,0);litKeep(cv,r.id,fill)}
 function renderRack(){const el=$('#rack');if(!el||!el.childElementCount)return;/* nothing to draw until the pens are first opened */
  const p=rackPen||pen,r=rackOf(p),lock=penLocked(p),dry=needsInk(p);
  for(const b of el.children){const q=PENS.find(z=>z.id===b.dataset.id),k=rackOf(q);b.setAttribute('aria-pressed',q===p);dressPen(q,k,b.firstElementChild);b.setAttribute('aria-label',`${k.name}, ${k.mm} mm${penLocked(q)?', locked':''}`)}
@@ -52,8 +55,9 @@ function tunePen(on){$('#penSet').hidden=!on;$('#penTune').setAttribute('aria-ex
 function takePen(p){if(p===pen)return;pen=p;color=pen.colors[0];renderColors();renderReact();renderTop();save()}
 function openPens(){ensureStd();buildRack();placeMarks();rackPen=pen;inkTab=null;tunePen(false);renderRack();openSheet('penSheet');rackShow();litOpen();sloshOn()}
 /* the Ink button, the colour ring and an empty pen all land on the same shelf */function openInk(){openPens()}
+$('#rack').addEventListener('scroll',()=>sloshOn(),{passive:true});/* a swipe sets the ink swinging */
 $('#rack').addEventListener('click',e=>{const b=e.target.closest('.rpen');if(!b)return;const p=PENS.find(q=>q.id===b.dataset.id);if(!p)return;const again=p===(rackPen||pen);rackPen=p;
- if(again){$('#penGo').click();return}/* a second tap picks it up */inkTab=null;tunePen(false);if(!penLocked(p))takePen(p);renderRack();rackShow(true)});
+ if(again){$('#penGo').click();return}/* a second tap picks it up */inkTab=null;tunePen(false);if(!penLocked(p))takePen(p);renderRack();rackShow(true);if(p.id==='eptm05'&&barrel?._lit?.fill)barrel._lit.fill.v+=5;sloshOn()});
 $('#penGo').addEventListener('click',()=>{const p=rackPen||pen;if(penLocked(p)){showPay('Unlock to use every pen. The 8 mm marker, 3 mm rollerball squeezer and RZ30 are free.');return}
  takePen(p);if(needsInk(p)){for(const q of sloshes)q.v+=3+Math.random()*3;sloshOn();return}goMarker();closeSheets();if(p.shake&&p.mix<.6)toast(rackOf(p).name+': shake it first')});
 $('#penTune').addEventListener('click',()=>tunePen($('#penSet').hidden));$('#penShake').addEventListener('click',()=>shake());$('#penX').addEventListener('click',()=>closeSheets());
