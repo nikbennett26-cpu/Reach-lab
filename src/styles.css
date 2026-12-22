@@ -377,6 +377,9 @@ body.inkbar .bar.top{padding-bottom:12px}
 #inkTank{flex:none;align-self:center;width:34px;height:28px;margin:0 2px 0 3px;padding:0;border-radius:6px;border:1px solid #555;background:#333;position:relative;overflow:hidden;cursor:pointer}
 #inkTank canvas{position:absolute;left:0;top:0;display:block}
 #inkTank.shk{animation:tankShk .45s ease}
+#inkTank{transition:box-shadow .35s ease,border-color .35s ease}
+#inkTank.full230{border-color:#4fce78;box-shadow:0 0 0 1px rgba(79,206,120,.45),0 0 9px 2px rgba(79,206,120,.50)}
+#inkTank.shake230{border-color:#ffb02e;box-shadow:0 0 0 1px rgba(255,176,46,.45),0 0 9px 2px rgba(255,176,46,.50)}
 @keyframes tankShk{0%,100%{transform:none}20%{transform:rotate(-9deg)}45%{transform:rotate(8deg)}70%{transform:rotate(-5deg)}}
 #nibG{flex:none;align-self:center;width:11px;height:16px;margin-right:2px}
 #sqEdge{position:absolute;left:10px;right:10px;bottom:4px;height:5px;border-radius:3px;background:#2c2c2c;touch-action:none;cursor:ew-resize}
