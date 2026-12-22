@@ -25,7 +25,7 @@ function layout(){dpr=Math.min(1.5,devicePixelRatio||1);vw=innerWidth;vh=innerHe
    Never more than three dips in a second, so it is safe to look at. */
 let lv=0,bz=0,lf=[[.22,0],[.04,.6],[.29,.05],[.05,.85],[.28,.2],[.1,1]],lnext=2.6;lf.T=0;
 function bulb(t,dt){if(reduce)return 1;
- if(!lf.length&&t>lnext){const k=Math.random();lf=k<.5?[[.035,.25],[.30,1],[.04,.12],[.12,1]]:k<.82?[[.035,.1],[.30,1],[.03,.3],[.30,.95],[.045,.08],[.12,1]]:[[.03,.3],[.30,1],[.32,.06],[.03,.8],[.30,.12],[.12,1]];lf.T=0;lnext=t+1.8+Math.random()*3}
+ if(!lf.length&&t>lnext){const k=Math.random();lf=k<.5?[[.035,.25],[.30,1],[.04,.12],[.12,1]]:k<.82?[[.035,.1],[.30,1],[.03,.3],[.30,.95],[.045,.08],[.12,1]]:[[.03,.3],[.30,1],[.32,.06],[.03,.8],[.30,.12],[.12,1]];lf.T=0;lnext=t+1.75+Math.random()*1.5}
  let tg=1;if(lf.length){lf.T+=dt;let a=0;for(const [d,l] of lf){a+=d;tg=l;if(lf.T<a)break}if(lf.T>=a){lf.length=0;tg=1}}
  lv+=(tg-lv)*(1-Math.exp(-dt*(tg<lv?110:80)));/* a fast, shallow buzz round each stutter: too slight to count as a flash */bz+=((lf.length?1:.25)-bz)*(1-Math.exp(-dt*5));return Math.max(0,lv*(.95+.01*Math.sin(t*1.3)+.045*bz*Math.sin(t*113)*Math.sin(t*17)))}
 
@@ -35,9 +35,9 @@ function carStep(t,dt){if(reduce)return;if(HL.k<0&&t>HL.next){HL.k=0;HL.dir=Math
 
 /* THE DARK, drawn small and stretched: a night fill with the lamp's pool and the headlights cut out of it */
 function hole(nx,x,y,rx,ry,stops,a){nx.save();nx.globalAlpha=a;nx.translate(toX(x)*NS,toY(y)*NS);nx.scale(rx*cov.s*NS,ry*cov.s*NS);const g=nx.createRadialGradient(0,-.16,0,0,0,1);for(const [p,v] of stops)g.addColorStop(p,`rgba(0,0,0,${v})`);nx.fillStyle=g;nx.fillRect(-1,-1,2,2);nx.restore()}
-function drawNight(L){const [px,py,rx,ry]=set.pool;nx.setTransform(1,0,0,1,0,0);nx.globalCompositeOperation='source-over';nx.globalAlpha=1;nx.clearRect(0,0,nc.width,nc.height);nx.fillStyle='rgba(3,5,10,.90)';nx.fillRect(0,0,nc.width,nc.height);
+function drawNight(L){const [px,py,rx,ry]=set.pool;nx.setTransform(1,0,0,1,0,0);nx.globalCompositeOperation='source-over';nx.globalAlpha=1;nx.clearRect(0,0,nc.width,nc.height);nx.fillStyle='rgba(2,3,7,.94)';nx.fillRect(0,0,nc.width,nc.height);
  nx.globalCompositeOperation='destination-out';
- hole(nx,px,py,rx,ry,[[0,1],[.38,.97],[.60,.80],[.76,.46],[.88,.17],[1,0]],Math.min(1,L));
+ hole(nx,px,py,rx,ry,[[0,1],[.24,1],[.42,.86],[.58,.60],[.74,.30],[.88,.09],[1,0]],Math.min(1,L));
  if(HL.k>=0){const u=HL.dir>0?HL.k:1-HL.k,a=Math.sin(HL.k*Math.PI)**.8,x=set.car[0]+(set.car[1]-set.car[0])*u,w=set.H*.42;
   hx.setTransform(1,0,0,1,0,0);hx.globalCompositeOperation='source-over';hx.globalAlpha=1;hx.clearRect(0,0,hc.width,hc.height);
   hole(hx,x,set.car[2],w*1.5,w,[[0,.62],[.4,.40],[.75,.10],[1,0]],a);hole(hx,x-w*.55*HL.dir,set.car[2]+w*.1,w*.8,w*.6,[[0,.45],[.5,.2],[1,0]],a);
@@ -49,7 +49,7 @@ function drawNight(L){const [px,py,rx,ry]=set.pool;nx.setTransform(1,0,0,1,0,0);
 /* THE BEAM: warm light caught in the dusty air between the lamp and the wall */
 function makeBeam(){const W=bc.width=120,H=bc.height=120,x=bc.getContext('2d'),im=x.createImageData(W,H),d=im.data;
  for(let j=0,p=0;j<H;j++)for(let i=0;i<W;i++,p+=4){const X=((i+.5)/W*vw-cov.ox)/cov.s,Y=((j+.5)/H*vh-cov.oy)/cov.s,[lx,ly]=set.lamp,[px,py,rx,ry]=set.pool,k=(Y-ly)/(py+ry*.7-ly),w=rx*(.13+.80*k),q=Math.abs(X-(lx+(px-lx)*k))/w,
-   e=Math.max(0,1-q*q),fall=Math.max(0,1-k),glow=Math.exp(-(((X-lx)/(rx*.34))**2+((Y-ly)/(rx*.40))**2)),v=.40*e*e*fall**1.7*(.86+.14*Math.cos(q*9+k*2))+.55*glow;
+   e=Math.max(0,1-q*q),fall=Math.max(0,1-k),glow=Math.exp(-(((X-lx)/(rx*.34))**2+((Y-ly)/(rx*.40))**2)),v=.24*e*e*fall**1.7*(.86+.14*Math.cos(q*9+k*2))+.62*glow;
    d[p]=255;d[p+1]=226;d[p+2]=180;d[p+3]=Math.min(255,255*v)+Math.random()|0}
  x.putImageData(im,0,0)}
 function drawBeam(L){fx.save();fx.globalCompositeOperation='lighter';fx.globalAlpha=Math.min(1,L);fx.imageSmoothingEnabled=true;fx.imageSmoothingQuality='high';fx.drawImage(bc,0,0,vw,vh);fx.restore()}
@@ -77,8 +77,8 @@ let D=[];
 function makeDrips(){D=set.drips.map(([x,y,w],i)=>({x,y,w,len:0,max:50+Math.random()*90,start:2.2+i*2.1+Math.random()*1.5,stick:0,wob:Math.random()*9}))}
 function drawDrips(t,dt){for(const d of D){if(!reduce&&t>d.start&&d.len<d.max){if(d.stick>0)d.stick-=dt;else{const left=1-d.len/d.max;d.len+=(6+46*left*left)*dt;if(Math.random()<dt*.35)d.stick=.5+Math.random()*1.4}}
   if(d.len<1)continue;const w=Math.max(1.4,d.w*cov.s),sw=k=>Math.sin((k+d.wob*20)/40)*1.6-Math.sin(d.wob/2)*1.6,path=()=>{fx.beginPath();for(let k=-9;k<=d.len;k+=3)fx.lineTo(toX(d.x+sw(k)),toY(d.y+k))};fx.lineCap=fx.lineJoin='round';
-  fx.save();fx.shadowColor='rgba(0,0,0,.6)';fx.shadowBlur=w*.5*dpr;fx.shadowOffsetY=w*.2*dpr;path();fx.strokeStyle='rgb(226,223,214)';fx.lineWidth=w;fx.stroke();fx.restore();
-  const bx=toX(d.x+sw(d.len)),by=toY(d.y+d.len);fx.fillStyle='rgb(234,231,223)';fx.beginPath();fx.ellipse(bx,by,w*.72,w*.95,0,0,7);fx.fill();fx.fillStyle='rgba(255,255,255,.8)';fx.beginPath();fx.arc(bx-w*.2,by-w*.2,w*.18,0,7);fx.fill()}}
+  fx.save();fx.shadowColor='rgba(0,0,0,.6)';fx.shadowBlur=w*.5*dpr;fx.shadowOffsetY=w*.2*dpr;path();fx.strokeStyle='rgb(238,236,229)';fx.lineWidth=w;fx.stroke();fx.restore();
+  const bx=toX(d.x+sw(d.len)),by=toY(d.y+d.len);fx.fillStyle='rgb(248,246,240)';fx.beginPath();fx.ellipse(bx,by,w*.72,w*.95,0,0,7);fx.fill();fx.fillStyle='rgba(255,255,255,.8)';fx.beginPath();fx.arc(bx-w*.2,by-w*.2,w*.18,0,7);fx.fill()}}
 function scene(t,dt){fx.setTransform(dpr,0,0,dpr,0,0);fx.clearRect(0,0,vw,vh);const L=bulb(t,dt);carStep(t,dt);drawDrips(t,dt);if(!reduce)drawMoths(t,L,true);drawNight(L);drawBeam(L);if(!reduce){drawMoths(t,L,false);drawMotes(t,dt,L)}}
 /* scene:end */
 /* the words and buttons float just off the wall */
