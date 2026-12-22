@@ -145,7 +145,7 @@ td.num{text-align:right;white-space:nowrap}
 #fillBox.pulse{animation:fbp 1.4s ease-out}@keyframes fbp{0%{box-shadow:0 0 0 0 rgba(255,61,31,.75);border-radius:12px}100%{box-shadow:0 0 0 14px rgba(255,61,31,0);border-radius:12px}}
 #moreBtn.newtip{position:relative}#moreBtn.newtip::after{display:none}
 #intro{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:#f9f9f9;color:#1b1b1b;padding:24px;transition:opacity .45s ease}
-#intro.out{opacity:0;pointer-events:none}#intro .in{font-family:Poppins,Barlow,sans-serif;max-width:340px;width:100%;text-align:center;animation:inUp .6s ease both}
+#intro.out{opacity:0;pointer-events:none}#intro .in{font-family:Poppins,Barlow,sans-serif;max-width:340px;width:100%;text-align:center;animation:inUp .35s ease both}
 #intro img{width:min(calc(100vw - 12px),640px);max-width:none;height:auto;margin:0 0 22px 50%;transform:translateX(-50%);display:block}#intro .in{max-width:380px}
 #intro .wm{display:flex;align-items:flex-start;justify-content:center;gap:10px;line-height:1}
 #intro .rc{font-family:'Archivo Black','Arial Black',Impact,sans-serif;font-size:56px;color:#fff;letter-spacing:-.01em;-webkit-text-stroke:1.4px #1a5fb4;paint-order:stroke fill;text-shadow:1px 1px 0 #1a5fb4,2px 2px 0 #1a5fb4,3px 3px 0 #1a5fb4,4px 4px 0 #1a5fb4,5px 5px 0 #1a5fb4}#intro .lb{font-family:Poppins,'Barlow',sans-serif;font-weight:700;font-size:26px;color:#1a5fb4;margin-top:2px}
@@ -451,10 +451,10 @@ body.inkbar .tools #wipeT{order:5}body.inkbar .tools #sName,body.inkbar .tools #
 /* start screen (30c-intro-night.js): the logo on the black metal wall. ::before is the still night light, used until the live
    spotlight takes over (and if it never does) */
 #intro{overflow:hidden;background:#000 url('@@DATAURI:image/jpeg:black-metal-wide.jpg@@') left center/cover no-repeat}
-#intro::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:radial-gradient(80vh 56vh at 59vh 42vh,rgba(2,3,7,0) 52%,rgba(2,3,7,.07) 62%,rgba(2,3,7,.36) 73%,rgba(2,3,7,.69) 84%,rgba(2,3,7,.94))}
+#intro::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:radial-gradient(56vh 74vh at 59vh -11vh,rgba(255,240,214,1),rgba(255,236,206,.78) 20%,rgba(255,236,206,.31) 40%,rgba(255,236,206,.10) 60%,rgba(255,236,206,.02) 80%,rgba(255,236,206,0)),radial-gradient(62vh 74vh at 59vh -8vh,rgba(255,236,206,.20),rgba(255,236,206,0)),radial-gradient(80vh 56vh at 59vh 42vh,rgba(2,3,7,0) 52%,rgba(2,3,7,.07) 62%,rgba(2,3,7,.36) 73%,rgba(2,3,7,.69) 84%,rgba(2,3,7,.94))}
 #intro.live::before{display:none}
 #intro::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(50% 75% at 100% 100%,rgba(0,0,0,.75),rgba(0,0,0,0))}
-@media (orientation:portrait){#intro{background:#000 url('@@DATAURI:image/jpeg:black-metal-tall.jpg@@') center/cover no-repeat}#intro::before{background:radial-gradient(36vh 36vh at 50% 31vh,rgba(2,3,7,0) 52%,rgba(2,3,7,.07) 62%,rgba(2,3,7,.36) 73%,rgba(2,3,7,.69) 84%,rgba(2,3,7,.94))}#intro::after{background:linear-gradient(rgba(0,0,0,0) 48%,rgba(0,0,0,.72) 68%)}}
+@media (orientation:portrait){#intro{background:#000 url('@@DATAURI:image/jpeg:black-metal-tall.jpg@@') center/cover no-repeat}#intro::before{background:radial-gradient(24vh 33vh at 50% -7.8vh,rgba(255,240,214,1),rgba(255,236,206,.78) 20%,rgba(255,236,206,.31) 40%,rgba(255,236,206,.10) 60%,rgba(255,236,206,.02) 80%,rgba(255,236,206,0)),radial-gradient(26vh 48vh at 50% -6vh,rgba(255,236,206,.20),rgba(255,236,206,0)),radial-gradient(36vh 36vh at 50% 31vh,rgba(2,3,7,0) 52%,rgba(2,3,7,.07) 62%,rgba(2,3,7,.36) 73%,rgba(2,3,7,.69) 84%,rgba(2,3,7,.94))}#intro::after{background:linear-gradient(rgba(0,0,0,0) 48%,rgba(0,0,0,.72) 68%)}}
 /* the first flicker. It is plain CSS so it runs from the first moment the page shows, even while the app is still loading behind it */
 #intro .blink{position:absolute;inset:0;z-index:1;pointer-events:none;background:#020307;opacity:0;will-change:opacity;animation:blink 3.2s linear infinite}
 @keyframes blink{0%,4.38%{opacity:0}4.94%,5.62%{opacity:0.95}6.56%,15.62%{opacity:0}16.19%,17.19%{opacity:0.9}18.12%,28.75%{opacity:0}29.31%,32.19%{opacity:0.95}33.44%,100%{opacity:0}}
