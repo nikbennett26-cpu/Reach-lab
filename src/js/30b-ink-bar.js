@@ -27,7 +27,11 @@
   const c=TK.col,full='rgb('+c.join(',')+')',sep=TK.sep,lv=H-TK.life*H,sl=Math.tan(TK.ang),N=14;
   const surf=(px,k)=>lv+(px-W/2)*sl*k+TK.amp*Math.sin(px*.45+TK.ph)*k;
   const fill=(k,top,col)=>{x.beginPath();x.moveTo(0,H);for(let i=0;i<=N;i++){const px=W*i/N;x.lineTo(px,Math.min(H,top(px,k)))}x.lineTo(W,H);x.closePath();x.fillStyle=col;x.fill()};
-  fill(1,surf,sep>.02?mixW(c,.55*sep+.1):full);
+  // Unshaken paint leaves clear binder on top. Pale paint can't get paler, so there it
+  // shows as the oily grey-brown it really is.
+  const pale=clamp(((.3*c[0]+.59*c[1]+.11*c[2])-130)/70),oil=c.map((v,i)=>v+([112,104,84][i]-v)*Math.min(1,.45+sep));
+  const top=c.map((v,i)=>v+(255-v)*(.55*sep+.1)).map((v,i)=>v+(oil[i]-v)*pale);
+  fill(1,surf,sep>.02?mixW(top,0):full);
   if(sep>.02){const sh=TK.life*H*Math.min(1,.25+.4*sep);fill(.45,(px,k)=>H-sh+(px-W/2)*sl*k,full)}
   x.beginPath();for(let i=0;i<=N;i++){const px=W*i/N,py=surf(px,1);i?x.lineTo(px,py):x.moveTo(px,py)}x.strokeStyle=mixW(c,.4);x.lineWidth=1.4;if(TK.life<.995)x.stroke()}
  let lastT=performance.now();
@@ -36,6 +40,8 @@
   const a0=TK.ang;TK.v+=((tg-TK.ang)*60-TK.v*5.5)*dt;TK.ang+=TK.v*dt;TK.amp=Math.min(2.6,TK.amp*Math.pow(.25,dt)+Math.abs(TK.v)*dt*9);TK.ph+=dt*9;
   if(Math.abs(TK.ang-a0)>.0004||TK.amp>.04||TK.dirty){TK.dirty=0;drawTank()}}
  requestAnimationFrame(tick);
+ // What the tank tells you at a glance: green, full and ready; amber, shake it first.
+ function tankState230(empty,life,shakes,mix){return empty?'':shakes&&mix<.5?'shake':life>=.9?'full':''}
  let last='';
  function sync(){try{
   const empty=(pen.empty||pen.fillReq)&&!pen.fill,life=empty?0:clamp(pen.life??1),col=hx(typeof color==='string'?color:(pen.colors&&pen.colors[0])),
@@ -43,8 +49,9 @@
    fw=(document.getElementById('flowI')||{}).style?.width||'0%',fc=(document.getElementById('flowI')||{}).className||'',
    wear=pen.metal?0:clamp(Math.max(pen.fray||0,pen.round||0,pen.mush||0,pen.sw||0)),dry=clamp(pen.tipDry||0);
   const key=[empty,life.toFixed(3),col,mix.toFixed(2),can,fw,fc,wear.toFixed(2),dry.toFixed(2),!!pen.metal].join('|');if(key===last)return;last=key;
+  const st230=tankState230(empty,life,!!pen.shake,mix);tank.classList.toggle('full230',st230==='full');tank.classList.toggle('shake230',st230==='shake');
   TK.life=life;TK.col=col;TK.sep=pen.shake?(1-mix):0;TK.dirty=1;
-  tank.setAttribute('aria-label',empty?'Empty tank':`Ink left ${Math.round(life*100)}%`+(pen.shake?`, mixed ${Math.round(mix*100)}%`:''));
+  tank.setAttribute('aria-label',empty?'Empty tank':`Ink left ${Math.round(life*100)}%`+(pen.shake?`, mixed ${Math.round(mix*100)}%`:'')+(st230==='full'?', full and ready':st230==='shake'?', tap to shake':''));
   /* the nib: a sharp point when fresh, rounding off as it wears; grey when it dries out */
   const tip=19-7*wear,sh=3*wear;np.setAttribute('d',`M2 1H12V${10-sh}C12 ${10-sh+3*wear} ${9.5+wear} ${tip} 7 ${tip}C${4.5-wear} ${tip} 2 ${10-sh+3*wear} 2 ${10-sh}Z`);
   np.style.fill=pen.metal?'#b9c0c7':dry>.2?'#7a7a7a':'#dcdcdc';
