@@ -11,7 +11,9 @@ const GROUT_KEEP=.96,GROUT_STAIN=0;
 function ghostLift202(pass,bm,smooth,por){
  const hold=clamp(bm?.hold||0),bite=clamp(bm?.bite||0);
  const late=clamp((pass-1.4)/3.4);
- return clamp((.035+.19*late)*(.74+.26*(1-por))*(1-hold*.49)*(1-(smooth?bite*.23:bite*.12)),.014,.24)
+ // Violet stainer (hold .99, nothing else goes past .95): the dye is in the wall, so rubbing barely thins it.
+ const stain=clamp((hold-.95)/.03);
+ return clamp((.035+.19*late)*(.74+.26*(1-por))*(1-hold*.49)*(1-(smooth?bite*.23:bite*.12)),.014,.24)*(1-.93*stain)
 }
 // Material response is based on the wiping footprint, not its centre.
 // Only subtract from deposited paint/ghost: a clean grout joint stays clean.

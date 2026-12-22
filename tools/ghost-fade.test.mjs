@@ -21,3 +21,8 @@ test('surface-dependent removal waits until after the first cloth pass',()=>{
  assert(gain(4,ordinary).glass>gain(2,ordinary).glass);
  assert(gain(4,stubborn).glass<gain(4,ordinary).glass*.55);
 });
+test('the violet stainer keeps its purple ghost through many passes',()=>{
+ const stain={hold:.99,bite:.8},dye={hold:.74,bite:.30};
+ let left=1,plain=1;for(let pass=1;pass<=12;pass++){left*=1-ghostLift(pass,stain,true,1);plain*=1-ghostLift(pass,dye,true,1)}
+ assert(left>.85,'stain left '+left);assert(plain<left*.6);
+});

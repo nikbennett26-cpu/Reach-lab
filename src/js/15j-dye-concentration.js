@@ -6,6 +6,8 @@ function alcoholDye197(ty,pr){
 }
 function alcoholBuff197(ty,pr,b){
  if(!alcoholDye197(ty,pr))return b;
+ // The violet stainer is all dye: the top wipes off as usual, what soaked in stays. hold .99 marks it on the wall for ghostLift202.
+ if(pr&&pr.stainer)return {...b,lift:Math.min(b.lift,.5),ghost:1,hold:.99,bite:.8,tint:pr.ghostDye};
  // Keep unusually resistant brews stronger, never reset their profile.
  return {...b,lift:Math.min(b.lift,.48),ghost:Math.max(b.ghost,.79),
   hold:Math.max(b.hold,.74),bite:Math.max(b.bite,.30)};
