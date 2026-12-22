@@ -786,7 +786,7 @@ body:has(#studio159:not([hidden])) :is(#emptyCta,#gRing,#guide,#toast,#modeChip)
   <details class="mgrp"><summary>App &amp; help</summary><div class="row"><button class="btn" id="coachBtn">Quick start</button><button class="btn" id="infoMore">How this pen reacts</button><button class="btn" id="fsBtn">Full screen</button><button class="btn" id="getAppBtn">Get the app</button><button class="btn" id="dlApp" hidden>Download app (HTML)</button><button class="btn" id="lagBtn" aria-pressed="false">Lag check: off</button></div></details>
   <details class="mgrp"><summary>Tips</summary><div id="tipsBox"><div class="row" style="justify-content:space-between;align-items:center"><span class="lbl">Tips <span style="opacity:.6;text-transform:none">· red dot = new</span></span><button class="btn" id="tipsClear">Clear</button></div><ol id="tipsList" class="small" style="margin:0 0 12px;padding-left:20px;max-height:180px;overflow:auto;line-height:1.45"><li style="opacity:.6">Tips from your drawing show up here.</li></ol></div></details>
   <div class="small" style="width:100%;text-align:center;opacity:.5;margin-top:4px">Fonts: Barlow, Barlow Condensed, Archivo Black and Poppins, used under the SIL Open Font License 1.1.</div>
-  <div class="small" id="buildTag" style="width:100%;text-align:center;opacity:.6;margin-top:6px">Handstyle Studio · version 7.99.519 · Flat ledge pools test</div>
+  <div class="small" id="buildTag" style="width:100%;text-align:center;opacity:.6;margin-top:6px">Handstyle Studio · version 7.99.520 · Flat ledge pools test</div>
   <p class="small">Built on published fluid physics (thin-film flow, contact-line pinning, capillary and gravity spreading, drying), worked in real units and checked against real drip footage. Pens are modelled on real ones. Dry times are sped up, and surface values are estimates, not lab measurements.</p>
  <div hidden style="display:none!important"><button class="btn pri" id="dryNow">Dry the wall now</button><button class="btn pri" id="ff159">Fast forward</button><button class="btn pri" id="playRecShareBtn">Record video</button><button class="btn pri" id="playBtn">Replay tag</button><button class="btn" id="v125Photo">Import photo</button><input id="v125PhotoFile" type="file" accept="image/*" hidden><button class="btn" id="tagSave">Save tag recording</button><button class="btn" id="tagLoad">Play a tag recording</button></div></section>
 
@@ -11536,8 +11536,8 @@ function camera159(source,target,w,h,angle,flash,grain,scene){
  if(amt>0){try{post188(target,w,h,amt,flash,flash&&scene?.mono166,angle)}catch(_){}}}
 function flashBeam221(u,v){
  // Falloff belongs to the light, not a dark overlay around the frame.
- const x=(u-.51)/.68,y=(v-.45)/.72,r=x*x+y*y;
- return 1/(1+1.50*r+1.8*r*r)
+ const x=(u-.51)/.64,y=(v-.45)/.68,r=x*x+y*y;
+ return 1/(1+1.65*r+2.1*r*r)
 }
 function flashSpec221(u,v,aspect,ink,gloss,lum,delta,fine,angle){
  // Direct-camera return: tight, textured highlight in the ink footprint,
@@ -11554,7 +11554,7 @@ function flashDiffuse221(base,power,beam,glass,ink,white,night){
  // Light illuminates the material already there: no additive grey on
  // unpainted glass, and no flat white overlay on fine ink/bare tile detail.
  const refl=glass?(ink*.95+.045):(.70+.27*ink);
- const lit=base*dim+power*beam*refl*(.17+.50*white)*Math.sqrt(base)*(1-.30*base);
+ const lit=base*dim+power*beam*refl*(.17+(glass?0:.15*(1-ink)*(1-white))+.50*white)*Math.sqrt(base)*(1-.30*base);
  return lit<=.81?lit:.81+.19*(1-Math.exp(-(lit-.81)/.19));
 }
 // A compact optical reflection. Both lobes fade smoothly towards the
@@ -11600,6 +11600,31 @@ function flashTracks222(p,w,h,r){
  }
  return out;
 }
+// THE FLASH IN THE WALL. A flash beside the lens is seen again wherever the surface
+// faces the camera squarely. A smooth panel gives a burnt-out spot, a rougher one a
+// wide sheen, and the grain breaks its edge into sparkle.
+// Each wall: [roughness, strength, orange peel].
+function flashWall225(id){
+ return {plastic:[.054,1,.030],wplastic:[.060,.9,.022],reddoor:[.068,.62,.024],night:[.080,.46,.024],gbox:[.066,.75,.024],rbox:[.066,.75,.024],
+  tile:[.036,.95,.012],stairs:[.130,.26,.030],passage:[.050,.80,.014],tmap:[.017,1,.002],tube:[.058,.75,.018],unit:[.085,.55,.024],sticker:[.062,.70,.016],
+  glass:[.017,1,.002],shop:[.017,1,.002],mirror:[.015,1,.001]}[id]||[.10,.35,.03]
+}
+// Where the camera sees its own flash. Turn away from the wall and the spot slides
+// to the near side, then leaves the picture: that is how you dodge the glare.
+function flashSpot225(theta){return [.535+1.22*Math.tan(theta),.415]}
+function flashLobe225(dx,dy,nx,ny,a){const x=.40*dx-nx,y=.40*dy-ny,q=1+(x*x+y*y)/(a*a);return 1/(q*q)}
+let peel225=null;
+function flashPeel225(){
+ if(peel225)return peel225;
+ // A tileable field of soft dimples, stored as slopes.
+ const n=128,H=new Float32Array(n*n);let s=77123;const rnd=()=>(s=(Math.imul(s,1664525)+1013904223)>>>0)/4294967296;
+ for(const [step,amp] of [[8,1],[4,.55]]){const m=n/step,G=Array.from({length:m*m},rnd);
+  for(let y=0;y<n;y++)for(let x=0;x<n;x++){const X=x/step,Y=y/step,i=X|0,j=Y|0,f=X-i,g=Y-j,u=f*f*(3-2*f),v=g*g*(3-2*g),at=(a,b)=>G[(b%m)*m+a%m];
+   H[y*n+x]+=amp*((at(i,j)*(1-u)+at(i+1,j)*u)*(1-v)+(at(i,j+1)*(1-u)+at(i+1,j+1)*u)*v)}}
+ const N=new Float32Array(n*n*2);
+ for(let y=0;y<n;y++)for(let x=0;x<n;x++){N[(y*n+x)*2]=3.4*(H[y*n+(x+1)%n]-H[y*n+(x+n-1)%n]);N[(y*n+x)*2+1]=3.4*(H[((y+1)%n)*n+x]-H[((y+n-1)%n)*n+x])}
+ return peel225=N
+}
 function camera159b(source,target,w,h,angle,flash,grain,scene){
  target.width=w;target.height=h;
  const g=target.getContext('2d',{willReadFrequently:true});
@@ -11638,6 +11663,7 @@ function camera159b(source,target,w,h,angle,flash,grain,scene){
   for(let j=0;j<meter.length;j++)meter[j]=(.28*a[j*4]+.62*a[j*4+1]+.1*a[j*4+2])/255;
   thumb.width=thumb.height=1
  }
+ const wm=flash?wall188(scene||{}):null,mat225=flash?flashWall225(scene?.surf225):null,pane225=flash?flashWall225('glass'):null,allGlass225=mat225&&mat225[0]<.02,paper225=scene?.surf225==='tmap',/* a printed map sits right behind that glass and takes the light */peel=flash?flashPeel225():null,[hx,hy]=flash?flashSpot225(theta):[0,0],tall=sh/sw,px225=1/Math.max(.5,(scene?.p||1)*.46);
  let seed=384915;
  for(let x=0;x<w;x++){
   const u=x/cx-1,scale=fit/(1+k*fit*u),sx=cx*(1+u*scale),ix=Math.max(0,Math.min(w-2,Math.floor(sx))),fx=sx-ix;
@@ -11701,7 +11727,33 @@ function camera159b(source,target,w,h,angle,flash,grain,scene){
    const fine=flash&&ink>.05?((Math.imul((u0*sw)|0,1597334677)^Math.imul((v0*sh)|0,3812015801))>>>20)/4095:0;
    const texture=relief&&flash&&ink>.05?Math.min(1,Math.abs(relief.m[Math.round(v0*(relief.h-1))*relief.w+Math.round(u0*(relief.w-1))])):0;
    const sheen=gloss*(paneHere?1:1-.41*rough)*(1-.17*texture);
-   const spec=flash&&gloss?flash*flashReturn224(u0,v0,aspect,ink,sheen,lum,delta,fine,inner,theta):0;
+   const spec=flash&&gloss?flash*.40*flashReturn224(u0-hx+.565,v0-hy+.465,aspect,ink,sheen,lum,delta,fine,inner,0):0;
+   let hot=0;
+   if(flash){
+    const dx=u0-hx,dy=(v0-hy)*tall,near=dx*dx+dy*dy;
+    if(near<.55){
+     const wx=u0*sw*px225,wy=v0*sh*px225,xi=Math.floor(wx),yi=Math.floor(wy),fa=wx-xi,fb=wy-yi,x0=xi&127,x1=(xi+1)&127,y0=(yi&127)*128,y1=((yi+1)&127)*128,
+      soft=c=>(peel[(y0+x0)*2+c]*(1-fa)+peel[(y0+x1)*2+c]*fa)*(1-fb)+(peel[(y1+x0)*2+c]*(1-fa)+peel[(y1+x1)*2+c]*fa)*fb;
+     const clear=paneHere||allGlass225,m=clear?pane225:mat225;
+     let nx=soft(0)*m[2],ny=soft(1)*m[2],smear=0;
+     if(clear){
+      // Clean glass gives a small hard burst. Old finger marks and wiping light up
+      // faintly round it, in long slanting streaks.
+      const q=((((wy*.22-wx*.13)|0)&127)*128+(((wx*.035)|0)&127))*2;
+      smear=(.030+.05*Math.max(0,peel[q+1]+.25))/(1+near/.012)
+     }else if(wm){
+      const X=Math.max(1,Math.min(wm.w-2,(u0*wm.w)|0)),Y=Math.max(1,Math.min(wm.h-2,(v0*wm.h)|0)),z=Y*wm.w+X,F=wm.fine;
+      nx+=(F[z+1]-F[z-1])*.0011;ny+=(F[z+wm.w]-F[z-wm.w])*.0011
+     }
+     const bare=m[1]*flashLobe225(dx,dy,nx,ny,m[0]+(clear?0:.02*texture))+smear;
+     // Paint levels over the grain and shines as its own film.
+     const coat=gloss?.72*gloss*flashLobe225(dx,dy,nx*.36+delta*.05,ny*.36+(fine-.5)*.010,.040+.07*(1-gloss)):0;
+     // There is one flash, so a pane next to the hot spot doesn't show a second.
+     glint*=near<.12?0:.45;
+     const fade=near>.40?(.55-near)/.15:1;
+     hot=1-Math.exp(-4.2*flash*fade*(bare*(1-ink)+coat*ink));
+    }
+   }
    let groove=0;
    if(tracks&&ink>.54&&white>.28&&low>.47){
     const row=iy*w+ix;
@@ -11720,8 +11772,8 @@ function camera159b(source,target,w,h,angle,flash,grain,scene){
    if(mono){
     // Panchromatic channel mix with a gentle yellow-filter bias.
     const base=(.325*rgb[0]+.585*rgb[1]+.09*rgb[2])/255;
-    const lit=flash?flashDiffuse221(base,flash,beam,paneHere,ink,white,night)+detail:base;
-    const exp=Math.max(0,Math.min(1,lit+(1-lit)*Math.min(.96,glint+spec)-groove));
+    const lit=flash?flashDiffuse221(base,flash,beam,paneHere&&!paper225,ink,white,night)+detail:base;
+    const exp=Math.max(0,Math.min(1,lit+(1-lit)*Math.min(.985,1-(1-Math.min(.96,glint+spec))*(1-hot))-groove));
     const mid=4*exp*(1-exp);
     const tone=exp+(.105+.105*flash)*mid*(exp-.5);
     const grey=255*tone+noise*(.22+.78*mid);
@@ -11730,9 +11782,9 @@ function camera159b(source,target,w,h,angle,flash,grain,scene){
    }
    for(let c=0;c<3;c++){
     const tone=rgb[c]/255;
-    const lit=flash?flashDiffuse221(tone,flash,beam,paneHere,ink,white,night)+detail:tone;
+    const lit=flash?flashDiffuse221(tone,flash,beam,paneHere&&!paper225,ink,white,night)+detail:tone;
     const specTint=c===0?.97:c===1?.99:1;
-    p[i+c]=255*(lit+(1-lit)*Math.min(.96,(glint+spec)*specTint)-groove)+noise*(1-.35*flash*white*ink);
+    p[i+c]=255*(lit+(1-lit)*Math.min(.99,1-(1-Math.min(.96,(glint+spec)*specTint))*(1-hot*(c===0?.985:1)))-groove)+noise*(1-.35*flash*white*ink);
    }
   }
  }
@@ -11745,14 +11797,14 @@ function camera159b(source,target,w,h,angle,flash,grain,scene){
   m.drawImage(target,0,0,small.width,small.height);
   const glow=m.getImageData(0,0,small.width,small.height),a=glow.data;
   for(let i=0;i<a.length;i+=4){
-   const t=Math.max(0,(Math.min(a[i],a[i+1],a[i+2])-184)/71);
+   const t=Math.max(0,(Math.min(a[i],a[i+1],a[i+2])-218)/37);
    a[i]=255*t*t;a[i+1]=mono?a[i]:246*t*t;a[i+2]=mono?a[i]:231*t*t;
   }
   m.putImageData(glow,0,0);
   const blur=document.createElement('canvas');
   blur.width=Math.max(1,Math.round(small.width/5));blur.height=Math.max(1,Math.round(small.height/5));
   const z=blur.getContext('2d');z.imageSmoothingQuality='high';z.drawImage(small,0,0,blur.width,blur.height);
-  g.save();g.globalCompositeOperation='screen';g.globalAlpha=.034*flash;g.drawImage(blur,0,0,w,h);g.restore();
+  g.save();g.globalCompositeOperation='screen';g.globalAlpha=.17*flash;g.drawImage(blur,0,0,w,h);g.restore();
   small.width=blur.width=1
  }
 }
@@ -11872,7 +11924,7 @@ function camera159b(source,target,w,h,angle,flash,grain,scene){
    }
    const relief164=v120Field&&v120Field.id===cur.id&&v120Material(cur)[0]>.2?v120Field:null;
    let wallSrc188=null;try{wallSrc188={w:bg.c.width,h:bg.c.height,data:bg.x.getImageData(0,0,bg.c.width,bg.c.height).data}}catch(_){}
-   session={wallSrc188,base,cur,panes165,relief164,flashRough221:v120Material(cur)[0],p:dpr,mask,inks:inkG.slice(),cols:colG.slice(),seed:((base.width*65537)^base.height^91827)>>>0,index:0};
+   session={surf225:cur.id,wallSrc188,base,cur,panes165,relief164,flashRough221:v120Material(cur)[0],p:dpr,mask,inks:inkG.slice(),cols:colG.slice(),seed:((base.width*65537)^base.height^91827)>>>0,index:0};
    panel.hidden=false;photoGroup159(false);tab(lens);reset();$s('exit').focus()
   }catch(_){close();toast('Could not capture the wall')}
   finally{TRACE.on=guide;dirty=true}
@@ -11903,7 +11955,7 @@ function camera159b(source,target,w,h,angle,flash,grain,scene){
  function hdCamera227(v){
   if(typeof Worker==='undefined'||typeof OffscreenCanvas==='undefined'||typeof createImageBitmap!=='function')return;
   const source=[clarity174,box188,wall188,wallLight188,depth188,post188,camera159,flashBeam221,flashSpec221,
-   flashDiffuse221,flashBlack224,flashReturn224,flashTracks222,camera159b].map(f=>f.toString()).join('\n');
+   flashDiffuse221,flashBlack224,flashReturn224,flashTracks222,flashWall225,flashSpot225,flashLobe225,flashPeel225,camera159b].map(f=>f.toString()).join('\n')+'\nlet peel225=null;';
   const inks=Object.fromEntries(Object.keys(INK).map(k=>[k,{chrome:!!INK[k].chrome,gloss:!!INK[k].gloss}]));
   const js=`
    const INK=${JSON.stringify(inks)},DYEINK=${JSON.stringify(DYEINK)};
@@ -11942,7 +11994,7 @@ function camera159b(source,target,w,h,angle,flash,grain,scene){
    };
    const s=v.s;
    worker.postMessage({init:true,w:v.w,h:v.h,cfg:v.c,grid:GW,cell:C,
-    scene:{p:s.p*v.w/s.base.width,wallSrc188:null,wall188:s.wall188||wall188(s)||null,panes165:s.panes165,relief164:s.relief164?{w:s.relief164.w,h:s.relief164.h,m:s.relief164.m}:null/* plain numbers only: the wall field also holds canvases, which a worker can't be sent */,flashRough221:s.flashRough221,
+    scene:{p:s.p*v.w/s.base.width,surf225:s.surf225,wallSrc188:null,wall188:s.wall188||wall188(s)||null,panes165:s.panes165,relief164:s.relief164?{w:s.relief164.w,h:s.relief164.h,m:s.relief164.m}:null/* plain numbers only: the wall field also holds canvases, which a worker can't be sent */,flashRough221:s.flashRough221,
     look171:v.c.look,mono166:v.c.mono,sharp174:v.c.sharp,real188:v.c.real}});
   }catch(_){v.worker?.terminate();v.worker=null;if(url)URL.revokeObjectURL(url);v.workerUrl=null}
  }
