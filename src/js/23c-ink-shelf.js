@@ -1,33 +1,11 @@
-/* INK SHELF: refill bottles on a ledge under the pens. Alcohol ink comes in square jugs, oil paint in flasks, paint in tall bottles, and the violet stainer in a plain round one.
-   No two bottles on a shelf have the same drips. Each bottle is two drawings, one full and one empty, both tinted to the ink; the full one shows up to a waterline that moves.
-   lv is where the liquid sits (share of the height from the top), spring and drag how it moves: ink is quick, oil is heavy and clings to the glass. */
+/* INK SHELF: refill bottles under the pens, after Nik's reference photos. Alcohol ink is a slim flask with an aluminium cap: the ink is so strong it looks black, and only shows its colour where it
+   is a thin film on the glass above. Oil paint is an old round-shouldered bottle, and it separates: oil on top, a dark band and settled paint at the bottom. Paint is a plain bottle with a big cap; the violet stainer is a narrow one.
+   src holds the glass (R how lit, G shine, B thick glass at the edge) and the finished cap; the ink is worked out here. lv is where the liquid sits (share of the height from the top), spring and drag how it moves: ink is quick, oil is heavy and clings. */
 const BOTTLE={
- 'Alcohol ink':{lv:.40,spring:95,drag:1.7,film:0,pics:[
-  ['@@DATAURI:image/webp:ink-alcohol0.webp@@','@@DATAURI:image/webp:ink-alcohol0-ink.webp@@','@@DATAURI:image/webp:ink-alcohol0-air.webp@@','@@DATAURI:image/webp:ink-alcohol0-air-ink.webp@@'],
-  ['@@DATAURI:image/webp:ink-alcohol1.webp@@','@@DATAURI:image/webp:ink-alcohol1-ink.webp@@','@@DATAURI:image/webp:ink-alcohol1-air.webp@@','@@DATAURI:image/webp:ink-alcohol1-air-ink.webp@@'],
-  ['@@DATAURI:image/webp:ink-alcohol2.webp@@','@@DATAURI:image/webp:ink-alcohol2-ink.webp@@','@@DATAURI:image/webp:ink-alcohol2-air.webp@@','@@DATAURI:image/webp:ink-alcohol2-air-ink.webp@@'],
-  ['@@DATAURI:image/webp:ink-alcohol3.webp@@','@@DATAURI:image/webp:ink-alcohol3-ink.webp@@','@@DATAURI:image/webp:ink-alcohol3-air.webp@@','@@DATAURI:image/webp:ink-alcohol3-air-ink.webp@@']]},
- 'Oil-based paint':{lv:.425,spring:42,drag:3.4,film:0.55,pics:[
-  ['@@DATAURI:image/webp:ink-oil0.webp@@','@@DATAURI:image/webp:ink-oil0-ink.webp@@','@@DATAURI:image/webp:ink-oil0-air.webp@@','@@DATAURI:image/webp:ink-oil0-air-ink.webp@@'],
-  ['@@DATAURI:image/webp:ink-oil1.webp@@','@@DATAURI:image/webp:ink-oil1-ink.webp@@','@@DATAURI:image/webp:ink-oil1-air.webp@@','@@DATAURI:image/webp:ink-oil1-air-ink.webp@@'],
-  ['@@DATAURI:image/webp:ink-oil2.webp@@','@@DATAURI:image/webp:ink-oil2-ink.webp@@','@@DATAURI:image/webp:ink-oil2-air.webp@@','@@DATAURI:image/webp:ink-oil2-air-ink.webp@@'],
-  ['@@DATAURI:image/webp:ink-oil3.webp@@','@@DATAURI:image/webp:ink-oil3-ink.webp@@','@@DATAURI:image/webp:ink-oil3-air.webp@@','@@DATAURI:image/webp:ink-oil3-air-ink.webp@@'],
-  ['@@DATAURI:image/webp:ink-oil4.webp@@','@@DATAURI:image/webp:ink-oil4-ink.webp@@','@@DATAURI:image/webp:ink-oil4-air.webp@@','@@DATAURI:image/webp:ink-oil4-air-ink.webp@@'],
-  ['@@DATAURI:image/webp:ink-oil5.webp@@','@@DATAURI:image/webp:ink-oil5-ink.webp@@','@@DATAURI:image/webp:ink-oil5-air.webp@@','@@DATAURI:image/webp:ink-oil5-air-ink.webp@@']]},
- 'Paint':{lv:.425,spring:64,drag:2.5,film:0.3,pics:[
-  ['@@DATAURI:image/webp:ink-paint0.webp@@','@@DATAURI:image/webp:ink-paint0-ink.webp@@','@@DATAURI:image/webp:ink-paint0-air.webp@@','@@DATAURI:image/webp:ink-paint0-air-ink.webp@@'],
-  ['@@DATAURI:image/webp:ink-paint1.webp@@','@@DATAURI:image/webp:ink-paint1-ink.webp@@','@@DATAURI:image/webp:ink-paint1-air.webp@@','@@DATAURI:image/webp:ink-paint1-air-ink.webp@@'],
-  ['@@DATAURI:image/webp:ink-paint2.webp@@','@@DATAURI:image/webp:ink-paint2-ink.webp@@','@@DATAURI:image/webp:ink-paint2-air.webp@@','@@DATAURI:image/webp:ink-paint2-air-ink.webp@@'],
-  ['@@DATAURI:image/webp:ink-paint3.webp@@','@@DATAURI:image/webp:ink-paint3-ink.webp@@','@@DATAURI:image/webp:ink-paint3-air.webp@@','@@DATAURI:image/webp:ink-paint3-air-ink.webp@@'],
-  ['@@DATAURI:image/webp:ink-paint4.webp@@','@@DATAURI:image/webp:ink-paint4-ink.webp@@','@@DATAURI:image/webp:ink-paint4-air.webp@@','@@DATAURI:image/webp:ink-paint4-air-ink.webp@@'],
-  ['@@DATAURI:image/webp:ink-paint5.webp@@','@@DATAURI:image/webp:ink-paint5-ink.webp@@','@@DATAURI:image/webp:ink-paint5-air.webp@@','@@DATAURI:image/webp:ink-paint5-air-ink.webp@@']]},
- 'Violet':{lv:.375,spring:95,drag:1.7,film:0,pics:[
-  ['@@DATAURI:image/webp:ink-violet0.webp@@','@@DATAURI:image/webp:ink-violet0-ink.webp@@','@@DATAURI:image/webp:ink-violet0-air.webp@@','@@DATAURI:image/webp:ink-violet0-air-ink.webp@@']]}};
-const BOTTLE_PHOTO={
- 'Alcohol ink':{src:'@@DATAURI:image/webp:rack-photo-bottle-alcohol.webp@@',cap:.126},
- 'Oil-based paint':{src:'@@DATAURI:image/webp:rack-photo-bottle-oil.webp@@',cap:.114},
- 'Paint':{src:'@@DATAURI:image/webp:rack-photo-bottle-paint.webp@@',cap:.178},
- 'Violet':{src:'@@DATAURI:image/webp:rack-photo-bottle-violet.webp@@',cap:.18}};
+ 'Alcohol ink':{lv:.43,spring:95,drag:1.7,film:0,cap:.153,src:'@@DATAURI:image/webp:bot2-alcohol.webp@@'},
+ 'Oil-based paint':{lv:.345,spring:42,drag:3.4,film:.55,cap:.155,src:'@@DATAURI:image/webp:bot2-oil.webp@@'},
+ 'Paint':{lv:.385,spring:64,drag:2.5,film:.3,cap:.199,src:'@@DATAURI:image/webp:bot2-paint.webp@@'},
+ 'Violet':{lv:.42,spring:95,drag:1.7,film:0,cap:.150,src:'@@DATAURI:image/webp:bot2-violet.webp@@'}};
 const TABN={'Alcohol ink':'Alcohol ink','Oil-based paint':'Oil paint','Paint':'Paint','Mine':'My mixes'};
 let inkTab=null,inkKey='',sloshes=[],sloshRaf=0,sloshT=0;
 const inkMine=()=>BOTTLES.filter(b=>b.brand==='Brew Lab'||b.brand==='Ink bench');
@@ -41,42 +19,40 @@ function renderInks(p){const box=$('#inkRack'),K=inkKinds(p),now=inkNow(p);if(!K
  const L=inkList(p,inkTab),key=L.map(b=>[b.id,b.c,b.lock,b.kind,b.name].join()).join('|');
  const tabNamed=inkTab==='Mine';/* a colour needs no name: you can see it, and the button says it. Own mixes keep the name they were given, and the stainer is marked because it looks like the purple */
  if(key!==inkKey){inkKey=key;box.style.setProperty('--n',Math.max(4,Math.min(6.4,L.length)));box.innerHTML=L.map((b,i)=>`<button type="button" class="ibot" data-i="${i}"><canvas class="bglow" aria-hidden="true"></canvas><canvas class="brefl" aria-hidden="true"></canvas><canvas class="bbot" aria-hidden="true"></canvas><b>${b.lock?'<svg viewBox="0 0 12 14" aria-hidden="true"><path d="M3 6V4a3 3 0 0 1 6 0v2M1.5 6h9v7h-9z"/></svg>':''}${tabNamed||b.kind==='Violet'?esc(tabNamed?b.name:'Stain'):''}</b></button>`).join('');
-  sloshes=L.map((b,i)=>({b,cv:box.children[i].querySelector('.bbot'),k:BOTTLE[b.kind],n:i%BOTTLE[b.kind].pics.length,a:0,v:0,w:0,ph:i*1.7,film:0,lv:((i*37)%11-5)*.004}));for(const q of sloshes)fillBottle(q)}
+  sloshes=L.map((b,i)=>({b,cv:box.children[i].querySelector('.bbot'),k:BOTTLE[b.kind],n:i,a:0,v:0,w:0,ph:i*1.7,film:0,lv:((i*37)%11-5)*.004}));for(const q of sloshes)fillBottle(q)}
  [...box.children].forEach((e,i)=>{const b=L[i];sloshes[i].on=b.on;e.setAttribute('aria-pressed',b.on);e.setAttribute('aria-label',b.name+(b.lock?', locked':''));if(b.on&&box.scrollWidth>box.clientWidth+4&&e.offsetLeft+e.offsetWidth>box.clientWidth)box.scrollLeft=e.offsetLeft-box.clientWidth/2});sloshOn()}
-/* tint the full and the empty drawing once, then only the waterline has to be redrawn */
+/* the colour a strong dye shows as a thin film with light behind it */
+const dyeBright=c=>{const mx=Math.max(...c),mn=Math.min(...c);if(mx<60&&mx-mn<20)return[92,86,104];const k=255/mx;return c.map(v=>Math.max(0,Math.min(255,(v-mn*.5)*k*(mx/(mx-mn*.5)))))};
+/* paint the full and the empty bottle once, then only the waterline has to be redrawn */
 async function fillBottle(q){
- const n=q.b.kind+q.n+'-',photo=BOTTLE_PHOTO[q.b.kind],P=await Promise.all([markGet('photoBottle'+q.b.kind,photo.src),markGet('ink'+n+'3',q.k.pics[q.n][3]),markGet('bottleWear','@@DATAURI:image/webp:bottle-wear.webp@@')]),w=P[0].naturalWidth,h=P[0].naturalHeight;
- const base=document.createElement('canvas');base.width=w;base.height=h;const cx=base.getContext('2d');cx.drawImage(P[0],0,0,w,h);const pix=cx.getImageData(0,0,w,h);
- const neck=document.createElement('canvas');neck.width=w;neck.height=h;const nc=neck.getContext('2d');nc.drawImage(P[1],0,0,w,h);const stains=nc.getImageData(0,0,w,h).data,c=hex(q.b.c),metal=/silver|chrome/i.test(q.b.name),isDye=q.b.kind==='Alcohol ink'||q.b.kind==='Violet';
- /* The photo gives the glass: its rim, shoulder and shine. The liquid gets its own body on top of that: rounded across, deeper toward the foot, lit along the left.
-    Dye lets light through, so it glows at the edges and goes dense in the middle; paint is solid. The oil flask has a bare metal cap */
- const steel=q.b.kind==='Oil-based paint',violet=q.b.kind==='Violet',cl=v=>v<0?0:v>1?1:v,G=(x,m,s)=>Math.exp(-(((x-m)/s)**2));
- /* wear: every bottle takes a different piece of the same scratched, smudged, inky tile */
- const wc=document.createElement('canvas');wc.width=wc.height=384;const wx=wc.getContext('2d');wx.drawImage(P[2],0,0,384,384);const WR=wx.getImageData(0,0,384,384).data,ox=(q.n*137+q.b.kind.length*53)%384,oy=(q.n*211+q.b.kind.length*29)%384,messy=.35+.65*((q.n*7+3)%5)/4;
- const mk=full=>{const o=document.createElement('canvas');o.width=w;o.height=h;const z=o.getContext('2d'),d=z.createImageData(w,h),D=d.data,S=pix.data;
- for(let j=0;j<h;j++){const Y=j/h,deep=cl((Y-q.k.lv)/(1-q.k.lv));let x0=0,x1=w-1;while(x0<x1&&S[(j*w+x0)*4+3]<90)x0++;while(x1>x0&&S[(j*w+x1)*4+3]<90)x1--;const wide=Math.max(4,x1-x0);
- for(let i=0;i<w;i++){const k=(j*w+i)*4,a=S[k+3]/255;if(a<.01)continue;const l=(S[k]+S[k+1]+S[k+2])/3;
- const wk=(((j+oy)%384)*384+(i+ox)%384)*4,scr=WR[wk]/255,smu=WR[wk+1]/255,flm=WR[wk+2]/255;if(Y<photo.cap){if(steel){const m=cl((l-14)/92),v=74+178*Math.pow(m,.72);D[k]=v*.985;D[k+1]=v;D[k+2]=v*1.02}else{D[k]=S[k];D[k+1]=S[k+1];D[k+2]=S[k+2]}{/* scuffed cap, with the ink that ran down when it was last closed */const m=cl((flm-.52+.34*messy*(Y/photo.cap)-.10)*5)*.9,z=.45+l/150;for(let p=0;p<3;p++){let v=D[k+p]+scr*(steel?-46:62)+smu*(steel?-18:14);D[k+p]=v*(1-m)+Math.min(255,c[p]*z)*m}}D[k+3]=S[k+3];continue}
- const u=(i-x0)/wide,e=Math.abs(u-.5)*2,shine=cl((l-176)/64),shade=cl((150-l)/90),spill=Y<q.k.lv-.012?cl(stains[k]/255*1.7-.08):0;let r,g,b,A;
- if(full){
-  const round=.70+.34*G(u,.30,.24)+.10*G(u,.80,.12)-.26*Math.pow(e,5);
-  let t=round*(1.08-.26*deep)*(1-.38*shade);if(isDye)t*=.80+.52*Math.pow(e,3)*(1-shade)+.20*(1-deep);if(violet)t*=1.25-.72*cl(deep*1.5);if(metal)t*=.70+.52*Math.cos((u-.27)*Math.PI*2.6)**2;
-  const hi=cl(Math.pow(shine,1.35)*.72+.16*G(u,.13,.035)*(1-deep*.5)),f=cl(.05*(1-e));
-  r=(c[0]*t+255*f*.25)*(1-hi)+255*hi;g=(c[1]*t+255*f*.25)*(1-hi)+255*hi;b=(c[2]*t+255*f*.25)*(1-hi)+255*hi;A=a*(isDye?.96:1)}
- else{const v=Math.min(255,l*.86+shine*60);r=v*.97;g=v;b=v*1.03;A=a*cl(.10+.80*shine+.42*Math.pow(e,6)+.45*shade)}
- if(spill){const t=.72+.45*G(u,.35,.3);r=r*(1-spill)+Math.min(255,c[0]*t+10)*spill;g=g*(1-spill)+Math.min(255,c[1]*t+10)*spill;b=b*(1-spill)+Math.min(255,c[2]*t+10)*spill;A=Math.max(A,a*spill)}
- if(!full&&!spill){/* ink dried on the inside of the glass, thickest just above where it sits now */const up=(q.k.lv-Y)/(q.k.lv-photo.cap),m=cl(flm*1.5-.30-up*.75+.55*Math.exp(-up*9))*(isDye?.62:.86)*cl(up*20+1),z=.55+l/300;if(m>0){r=r*(1-m)+c[0]*z*m;g=g*(1-m)+c[1]*z*m;b=b*(1-m)+c[2]*z*m;A=Math.max(A,a*m*.92)}}
- {const h=scr*.30+smu*.11;r+=(232-r)*h;g+=(230-g)*h;b+=(222-b)*h;if(!full)A=Math.max(A,a*h*.8)}
- D[k]=r;D[k+1]=g;D[k+2]=b;D[k+3]=A*255}}
+ const [im,wr]=await Promise.all([markGet('bot'+q.b.kind,q.k.src),markGet('bottleWear','@@DATAURI:image/webp:bottle-wear.webp@@')]),w=im.naturalWidth,h=im.naturalHeight,get=(i,W,H)=>{const o=document.createElement('canvas');o.width=W;o.height=H;const x=o.getContext('2d');x.drawImage(i,0,0,W,H);return x.getImageData(0,0,W,H).data};
+ const S=get(im,w,h),WR=get(wr,384,384),c=hex(q.b.c),kd=q.b.kind,dye=kd==='Alcohol ink'||kd==='Violet',oil=kd==='Oil-based paint',metal=/silver|chrome/i.test(q.b.name)||lum(c)>.5&&Math.max(...c)-Math.min(...c)<14&&lum(c)<.82,cb=dye?dyeBright(c):c,cl=v=>v<0?0:v>1?1:v,ox=(q.n*137+kd.length*53)%384,oy=(q.n*211+kd.length*29)%384,messy=.35+.65*((q.n*7+3)%5)/4,cap=q.k.cap,rnd=k=>{const v=Math.sin((q.n+1)*12.99+k*78.23+kd.length)*43758.5;return v-Math.floor(v)};
+ /* what ran down the last time it was poured */
+ const runs=[];for(let k=0;k<(rnd(1)<.3?0:rnd(2)<.6?1:2);k++)runs.push({x:w*(.40+.22*rnd(3+k)),l:h*(.05+.17*rnd(6+k)),r:1.7+2.1*rnd(9+k),p:rnd(12+k)*6});
+ const mk=full=>{const o=document.createElement('canvas');o.width=w;o.height=h;const z=o.getContext('2d'),d=z.createImageData(w,h),D=d.data;
+ for(let j=0;j<h;j++){const Y=j/h;for(let i=0;i<w;i++){const k=(j*w+i)*4,a=S[k+3]/255;if(a<.01)continue;const wk=(((j+oy)%384)*384+(i+ox)%384)*4,scr=WR[wk]/255,smu=WR[wk+1]/255,flm=WR[wk+2]/255;
+ if(Y<cap){/* cap: scuffed, and stained where the ink got to it */const l=(S[k]+S[k+1]+S[k+2])/3,m=cl((flm-.56+.34*messy*(Y/cap)-.10)*5)*.85,z=.40+l/190;for(let p=0;p<3;p++){const v=S[k+p]+scr*(dye&&kd!=='Violet'?-46:62)+smu*(dye?-14:14);D[k+p]=v*(1-m)+Math.min(255,cb[p]*z)*m}D[k+3]=S[k+3];continue}
+ const R=S[k]/255,sh=S[k+1]/255,B=S[k+2]/255;let r,g,b,A;const put=(x,y,t)=>{r=x;g=y;b=t};
+ if(dye){if(full){/* nearly black: light only gets through at the very edge */const t=.045+.085*R,e=B*.42;put(c[0]*t+cb[0]*e+5,c[1]*t+cb[1]*e+5,c[2]*t+cb[2]*e+7);A=a}
+  else{/* a film of dye on lit glass */const deep=.62+.52*R-.42*B-.16*smu+.20*(flm-.4),wt=cl(.16*R+.10*(1-flm)-.12)*150;put(cb[0]*deep+wt,cb[1]*deep+wt,cb[2]*deep+wt);A=a*cl(.90+.1*B)}}
+ else if(full){let t=.30+.80*R;if(metal)t=.22+.62*R+.42*R*R*R;t*=1-.45*B;put(c[0]*t,c[1]*t,c[2]*t);A=a;
+  if(oil){/* it has stood too long: a dark band of solvent low down, settled paint under it */const y=Y+.012*(flm-.5)+.006*Math.sin(i*.09+q.n),bd=cl((y-.868)*70)*cl((.952-y)*60),s=metal?.86:.32,u=[52,41,27];const st=.45+.75*R;r=r*(1-bd*s)+u[0]*st*bd*s;g=g*(1-bd*s)+u[1]*st*bd*s;b=b*(1-bd*s)+u[2]*st*bd*s;
+   const f=cl((y-.945)*60),gr=1-.34*f*(smu+.5*scr)+.16*f*(flm-.5);r*=gr;g*=gr;b*=gr;const sp=bd*cl((scr-.28)*3)*.7;r+=(c[0]*.8-r)*sp;g+=(c[1]*.8-g)*sp;b+=(c[2]*.8-b)*sp;if(metal){const m=cl((smu-.42)*2.2)*.16;r*=1-m*.5;g*=1-m*.55;b*=1-m*.95}}}
+ else{/* empty glass, with paint dried on the inside, thickest just above where it stands now */const v=70+120*R;put(v*.96,v,v*1.03);A=a*(.10+.42*B);const up=(q.k.lv-Y)/(q.k.lv-cap),m=cl(flm*1.5-.30-up*.75+.60*Math.exp(-up*9))*.9*cl(up*20+1),t=.42+.66*R;if(m>0){r=r*(1-m)+c[0]*t*m;g=g*(1-m)+c[1]*t*m;b=b*(1-m)+c[2]*t*m;A=Math.max(A,a*m*.94)}}
+ /* glass on top: shine, hairlines, smears, and the runs down the outside */
+ const y0=(Y-cap)*h;let dr=0;for(const n of runs){if(y0>n.l+n.r*1.3)continue;const x=i-n.x-1.6*Math.sin(y0*.045+n.p),W=n.r*(y0>n.l-3?1.25:.62+.75*Math.exp(-y0/9)+.14*Math.sin(y0*.11+n.p));dr=Math.max(dr,cl(W+.5-Math.hypot(x,Math.max(0,y0-n.l))))}
+ const wear=scr*(dye&&!full?.12:.22)+smu*(full?.07:.03),h1=cl(sh*(dye?1.02:.82));r+=(236-r)*wear;g+=(234-g)*wear;b+=(228-b)*wear;if(dr){const t=(.50+.62*R)*(dye?.62:1),v=dye?cb:c;r=r*(1-dr)+v[0]*t*dr;g=g*(1-dr)+v[1]*t*dr;b=b*(1-dr)+v[2]*t*dr;A=Math.max(A,a*dr)}
+ r+=(255-r)*h1;g+=(255-g)*h1;b+=(255-b)*h1;A=Math.max(A,a*cl(h1+wear));D[k]=r;D[k+1]=g;D[k+2]=b;D[k+3]=A*255}}
  z.putImageData(d,0,0);return o};
- q.full=mk(true);q.air=mk(false);q.cv.width=w;q.cv.height=h;q.cv.style.aspectRatio=w+'/'+h;if(q.b.kind==='Violet'){q.cv.style.width='calc(min(84%,var(--bw,54px))*.66)';q.cv.previousElementSibling.style.width=q.cv.style.width};q.lip=`rgba(${c.map(v=>Math.round(v+(255-v)*.45)).join()},.8)`;q.top=`rgba(${c.map(v=>Math.round(v*.82+(255-v)*.20)).join()},.92)`;q.cap=photo.cap;q.E=litEdges(q.full);litGlow(q);drawBottle(q)}
+ q.full=mk(true);q.air=mk(false);q.cv.width=w;q.cv.height=h;q.cv.style.aspectRatio=w+'/'+h;q.cv.style.setProperty('--as',(w/h).toFixed(3));q.dye=dye;q.sep=oil?(metal?.62:.26):0;q.lip=dye?`rgba(${cb.map(v=>Math.round(v+(255-v)*.55)).join()},.75)`:`rgba(${c.map(v=>Math.round(v+(255-v)*.45)).join()},.8)`;q.top=dye?`rgba(${cb.map(v=>Math.round(v+(255-v)*.16)).join()},.96)`:`rgba(${c.map(v=>Math.round(v*.82+(255-v)*.20)).join()},.92)`;q.cap=cap;q.E=litEdges(q.full);litGlow(q);drawBottle(q)}
 function drawBottle(q){if(!q.full)return;const x=q.cv.getContext('2d'),w=q.cv.width,h=q.cv.height,L=h*(q.k.lv+q.lv),line=o=>{x.beginPath();for(let i=0;i<=16;i++){const u=i/16,y=L+o+Math.tan(q.a)*(u-.5)*w+q.w*h*.016*Math.sin(u*7.5+q.ph)+q.w*h*.006*Math.sin(u*15-q.ph*1.6);i?x.lineTo(u*w,y):x.moveTo(0,y)}};
  const part=(im,y)=>{x.save();line(0);x.lineTo(w,y);x.lineTo(0,y);x.closePath();x.clip();x.drawImage(im,0,0);x.restore()};
  x.globalCompositeOperation='source-over';x.clearRect(0,0,w,h);part(q.air,0);
  if(q.film>.01){x.save();line(-q.film*h*.05);x.lineTo(w,L);x.lineTo(0,L);x.closePath();x.clip();x.globalAlpha=Math.min(.45,q.film*.6);x.drawImage(q.full,0,0);x.restore()}
  part(q.full,h);
+ if(q.sep){/* clear oil that has risen to the top of the paint, riding under the waterline */x.globalCompositeOperation='source-atop';const g=x.createLinearGradient(0,L,0,L+h*.085);g.addColorStop(0,`rgba(166,150,62,${q.sep})`);g.addColorStop(.45,`rgba(158,142,66,${q.sep*.62})`);g.addColorStop(1,'rgba(150,140,80,0)');x.save();line(0);x.lineTo(w,L+h*.12);x.lineTo(0,L+h*.12);x.closePath();x.clip();x.fillStyle=g;x.fillRect(0,L-h*.08,w,h*.22);x.restore();x.globalCompositeOperation='source-over'}
  /* the far edge of the liquid: an oval of lighter colour behind the front waterline */
- x.globalCompositeOperation='source-atop';x.beginPath();const at=u=>L+Math.tan(q.a)*(u-.5)*w+q.w*h*.016*Math.sin(u*7.5+q.ph)+q.w*h*.006*Math.sin(u*15-q.ph*1.6);for(let i=0;i<=20;i++){const u=i/20;x.lineTo(u*w,at(u)+1)}for(let i=20;i>=0;i--){const u=i/20,o=Math.sqrt(Math.max(0,1-((u-.5)/.46)**2));x.lineTo(u*w,at(u)-h*.026*o)}x.closePath();x.fillStyle=q.top;x.fill();
+ x.globalCompositeOperation='source-atop';x.beginPath();const at=u=>L+Math.tan(q.a)*(u-.5)*w+q.w*h*.016*Math.sin(u*7.5+q.ph)+q.w*h*.006*Math.sin(u*15-q.ph*1.6);for(let i=0;i<=20;i++){const u=i/20;x.lineTo(u*w,at(u)+1)}for(let i=20;i>=0;i--){const u=i/20,o=Math.sqrt(Math.max(0,1-((u-.5)/.46)**2));x.lineTo(u*w,at(u)-h*(q.dye?.040:.026)*o)}x.closePath();x.fillStyle=q.top;x.fill();
  line(1);x.lineWidth=h*.007;x.strokeStyle=q.lip;x.stroke();if(q.E){const k=.45+.55*Math.min(1,Math.abs(rackLit.x)*1.6);litStreak(x,q.E,w,h,k*(q.b.kind==='Oil-based paint'?1:.55),0,q.cap);litStreak(x,q.E,w,h,k*.8,q.cap+.05,.965)}x.globalCompositeOperation='source-over'}
 /* the slosh: a damped spring for the tilt of the surface, ripples that follow how hard it was moved, and a lazy swirl while a bottle is picked. It leans with the phone too */
 const sloshStill=matchMedia('(prefers-reduced-motion:reduce)');
