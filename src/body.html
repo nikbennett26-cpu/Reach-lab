@@ -182,16 +182,17 @@ body:has(#studio159:not([hidden])) :is(#emptyCta,#gRing,#guide,#toast,#modeChip)
   <div class="rackwall"><div class="grab"></div><h2>Pens</h2><button class="rackx" id="penX" type="button" aria-label="Close pens"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
    <div class="rack" id="rack" role="group" aria-label="Pens"></div></div>
   <div class="pinfo">
-   <h3 class="pnname"><span id="pnName"></span> <small id="pnSize"></small></h3><p class="pnline" id="pnLine"></p>
-   <canvas id="pnMark" width="1032" height="330" role="img" aria-label="The line this pen draws"></canvas>
-   <button class="btn pri" id="penGo" type="button"></button>
+   <h3 class="pnname"><span id="pnName"></span><small id="pnSize"></small></h3><p class="pnline" id="pnLine"></p>
+   <canvas id="pnMark" width="1120" height="370" role="img" aria-label="The line this pen draws"></canvas>
+   <button id="penGo" type="button"></button>
    <div id="penSet">
-    <div class="row pnbtns"><button class="btn" id="penInk" type="button">Change ink</button><button class="btn" id="penShake" type="button">Shake</button><button class="btn" id="flip" hidden>Flip end</button><button class="btn" id="newnib">New nib</button><button class="btn" id="newpen">New pen</button></div>
-    <p class="hint" id="hint"></p>
-    <div class="row" id="angleBox"><div><label class="lbl" for="angle">Chisel angle</label><span id="angleV" class="artbox"></span><br><input id="angle" type="range" min="0" max="180" value="40"></div></div>
-    <div class="row" id="vsBox" hidden><div><label class="lbl" for="vs">Flow valve: <span id="vsV"></span></label><br><input id="vs" type="range" min="1" max="5" step="1" value="3"></div></div>
-    <div class="row" id="leanBox"><div><label class="lbl" for="lean">Lean: a tilting stylus adds to this</label><span id="leanV" class="artbox"></span><br><input id="lean" type="range" min="0" max="60" step="5" value="0"></div></div>
+    <button class="pnink" id="penInk" type="button" aria-label="Change ink"><i id="pnDot"></i><span id="pnInkN"></span><em id="pnInkGo">Change</em></button>
+    <div class="pntools"><button id="penShake" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5.5l6-1.6 3.4 12.6-6 1.6z"/><path d="M5.5 8.5l1.8 6.6M3 11l1 3.6M21 9.4l-1-3.6"/></svg><span>Shake</span></button><button id="flip" type="button" hidden><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4v15M4.5 7.5L8 4l3.5 3.5M16 20V5M12.5 16.5L16 20l3.5-3.5"/></svg><span></span></button><button id="newnib" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 20v-7l7-4.5V20z"/><path d="M6.5 20h11M8.5 13h7M18.5 3v4M16.5 5h4"/></svg><span>New nib</span></button><button id="newpen" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 21V10l1.2-4h2.6l1.2 4v11z"/><path d="M11 6V3h2v3M9.5 13h5M18.5 3v4M16.5 5h4"/></svg><span>New pen</span></button></div>
+    <div class="pnset" id="angleBox"><label for="angle">Angle</label><span id="angleV" class="artbox"></span><input id="angle" type="range" min="0" max="180" value="40"></div>
+    <div class="pnset" id="vsBox" hidden><label for="vs">Flow</label><span id="vsV" class="artbox"></span><input id="vs" type="range" min="1" max="5" step="1" value="3"></div>
+    <div class="pnset" id="leanBox"><label for="lean">Lean</label><span id="leanV" class="artbox"></span><input id="lean" type="range" min="0" max="60" step="5" value="0"></div>
    </div>
+   <p class="hint" id="hint"></p>
   </div>
  </section>
 

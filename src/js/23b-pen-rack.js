@@ -1,5 +1,5 @@
 /* PEN RACK: every pen stands on one ledge at its true size against the others (w and h are millimetres).
-   Tap a pen and it lifts, with its own line drawn underneath. The line pictures are the app's own ink. */
+   Tap a pen and it lifts, with its own line drawn on the wall underneath. The line pictures are the app's own ink. */
 const RACK=[
  {id:'eptneedle1',name:'Fine tip',mm:'1',line:'Thin and sharp',w:12.8,h:131.4,img:'@@DATAURI:image/webp:pen-eptneedle1.webp@@',mark:'@@DATAURI:image/webp:mark-eptneedle1.webp@@'},
  {id:'eptbullet3',name:'Bullet',mm:'3',line:'Even, round line',w:15.2,h:128.8,img:'@@DATAURI:image/webp:pen-eptbullet3.webp@@',mark:'@@DATAURI:image/webp:mark-eptbullet3.webp@@'},
@@ -16,20 +16,21 @@ const needsInk=p=>!!((p.empty||p.fillReq)&&(!p.fill||p.life<=0));
 function payPrice(){let pr='';try{pr=window.RLBilling&&window.RLBilling.price?String(window.RLBilling.price()||''):''}catch(_){}return pr||(stripeReady()?'\u00a31.99':'')}
 function buildRack(){const el=$('#rack');if(el.childElementCount)return;
  el.innerHTML=RACK.filter(r=>PENS.some(p=>p.id===r.id)).map(r=>`<button class="rpen" type="button" data-id="${r.id}" style="--w:${r.w};--h:${r.h}"><img src="${r.img}" alt="" draggable="false"><b>${r.mm}</b></button>`).join('')}
-/* the line picture is white paint (silver for the RZ30); tint it to what is really in the pen, on a pale wall when the ink is dark */
-const markIm={};let markSeq=0;
-function drawMark(p,r){const cv=$('#pnMark');if(!cv)return;const seq=++markSeq,x=cv.getContext('2d');if(!r.mark){x.clearRect(0,0,cv.width,cv.height);return}
- const im=markIm[r.id]||(markIm[r.id]=Object.assign(new Image(),{src:r.mark}));
- const go=()=>{if(seq!==markSeq)return;const W0=cv.width,H0=cv.height,c=needsInk(p)?null:p===pen?color:p.colors[0],own=!c||c===PENS.find(q=>q.id===r.id).colors[0]&&(r.id==='bpm85'||r.id==='tippex');
-  const dark=!own&&lum(hex(c))<.2;cv.classList.toggle('pale',dark);x.clearRect(0,0,W0,H0);const w=W0*.92,h=w*im.height/im.width,X=(W0-w)/2,Y=(H0-h)/2;
-  x.drawImage(im,X,Y,w,h);if(!own){x.globalCompositeOperation='multiply';x.fillStyle=c;x.fillRect(X,Y,w,h);x.globalCompositeOperation='destination-in';x.drawImage(im,X,Y,w,h);x.globalCompositeOperation='source-over'}};
- if(im.complete&&im.naturalWidth)go();else im.addEventListener('load',go,{once:true})}
+/* the flick is white paint (silver for the RZ30), lifted from the app's own wall. Tint it to what is really in the pen; dark ink gets a rolled patch of pale paint to show up on */
+const markIm={patch:null};let markSeq=0;const markGet=(k,src)=>{let im=markIm[k];if(!im){im=markIm[k]=new Image();im.src=src}return im.complete&&im.naturalWidth?Promise.resolve(im):new Promise(r=>im.addEventListener('load',()=>r(im),{once:true}))};
+const inkIn=p=>p===pen?color:p.colors[0];
+async function drawMark(p,r){const cv=$('#pnMark');if(!cv)return;const seq=++markSeq,x=cv.getContext('2d'),W0=cv.width,H0=cv.height;if(!r.mark){x.clearRect(0,0,W0,H0);return}
+ const c=needsInk(p)?null:inkIn(p),own=!c||(r.id==='bpm85'||r.id==='tippex')&&c===PENS.find(q=>q.id===r.id).colors[0],dark=!own&&lum(hex(c))<.3;
+ const im=await markGet(r.id,r.mark),bg=dark?await markGet('patch','@@DATAURI:image/webp:mark-patch.webp@@'):null;if(seq!==markSeq)return;
+ x.clearRect(0,0,W0,H0);x.globalCompositeOperation='source-over';x.drawImage(im,0,0);
+ if(!own){x.globalCompositeOperation='multiply';x.fillStyle=c;x.fillRect(0,0,W0,H0);x.globalCompositeOperation='destination-in';x.drawImage(im,0,0)}
+ if(bg){x.globalCompositeOperation='destination-over';x.drawImage(bg,0,0)}x.globalCompositeOperation='source-over'}
 function renderRack(){const el=$('#rack');if(!el||!el.childElementCount)return;/* nothing to draw until the pens are first opened */
  const p=rackPen||pen,r=rackOf(p),lock=penLocked(p),dry=needsInk(p);
  for(const b of el.children){const q=PENS.find(z=>z.id===b.dataset.id),k=rackOf(q);b.setAttribute('aria-pressed',q===p);b.setAttribute('aria-label',`${k.name}, ${k.mm} mm${penLocked(q)?', locked':''}`)}
- $('#pnName').textContent=r.name;$('#pnSize').textContent=r.mm+' mm';$('#pnLine').textContent=r.line+(lock?'':dry?'. Empty':(p.empty||p.fillReq)&&p.inkLabel&&!/empty/i.test(p.inkLabel)?'. '+p.inkLabel.replace(/ \(.*\)/,'').replace(/^./,c=>c.toUpperCase()):'');
+ $('#pnName').textContent=r.name;$('#pnSize').textContent=r.mm+' mm';$('#pnLine').textContent=r.line+(!lock&&dry?'. Empty':'');
  const pr=payPrice();$('#penGo').textContent=lock?'Unlock all pens'+(pr?' for '+pr:''):dry?'Fill with ink':'Use this pen';
- $('#penSet').hidden=lock||p!==pen||dry;$('#penInk').hidden=!(p.empty||p.fillReq)||dry;$('#penShake').hidden=!p.shake;drawMark(p,r)}
+ $('#penSet').hidden=lock||p!==pen||dry;const own=!(p.empty||p.fillReq),nm=String(p.inkLabel||'').replace(/ \(.*\)/,'').replace(/^./,c=>c.toUpperCase());$('#pnDot').style.background=inkIn(p);$('#pnInkN').textContent=nm||'Ink';$('#penInk').disabled=own;$('#pnInkGo').hidden=own;$('#hint').hidden=$('#penSet').hidden;$('#penShake').hidden=!p.shake;drawMark(p,r)}
 function takePen(p){if(p===pen)return;pen=p;color=pen.colors[0];renderColors();renderReact();renderTop();save()}
 function openPens(){buildRack();rackPen=pen;renderRack();openSheet('penSheet')}
 $('#rack').addEventListener('click',e=>{const b=e.target.closest('.rpen');if(!b)return;const p=PENS.find(q=>q.id===b.dataset.id);if(!p)return;const again=p===(rackPen||pen);rackPen=p;
