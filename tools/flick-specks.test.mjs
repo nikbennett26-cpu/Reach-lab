@@ -25,3 +25,10 @@ test('a short fleck trail stays attached and stops instead of crossing a covered
  assert.deepEqual(points[0],[5,2]);
  assert(points.every(([x,y])=>x===5&&y<9));
 });
+test('a heavy fleck runs well down a smooth wall, a light one barely moves',()=>{
+ const {fleckRun525}=vm.runInNewContext(range+'\n;({fleckRun525})',{clamp:(v,a=0,b=1)=>Math.max(a,Math.min(b,v))}),smooth={rough:.03,absorb:.03};
+ const big=fleckRun525(2.6,.7,smooth,.9),small=fleckRun525(.95,.7,smooth,.2);
+ assert(big.length>38&&big.length<=78&&small.length<14);
+ assert(big.duration>.9&&big.duration<3.5);
+ assert(fleckRun525(2.6,.7,{rough:.4,absorb:.4},.9).length<big.length*.6);
+});
