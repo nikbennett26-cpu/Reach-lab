@@ -496,47 +496,70 @@ function clarity174(p,w,h,amount,scale){
 function box188(a,w,h,r){const t=new Float32Array(Math.max(w,h)),n=2*r+1;
  for(let y=0;y<h;y++){const o=y*w;let s=0;for(let i=-r;i<=r;i++)s+=a[o+Math.min(w-1,Math.max(0,i))];for(let x=0;x<w;x++){t[x]=s/n;s+=a[o+Math.min(w-1,x+r+1)]-a[o+Math.max(0,x-r)]}for(let x=0;x<w;x++)a[o+x]=t[x]}
  for(let x=0;x<w;x++){let s=0;for(let i=-r;i<=r;i++)s+=a[Math.min(h-1,Math.max(0,i))*w+x];for(let y=0;y<h;y++){t[y]=s/n;s+=a[Math.min(h-1,y+r+1)*w+x]-a[Math.max(0,y-r)*w+x]}for(let y=0;y<h;y++)a[y*w+x]=t[y]}}
-/* how well each ink bounces a flash: oil and opaque paints are glossy, alcohol dye inks soak in and stay flat */
-const GLOSS188={oil:1,fluid:.95,alcpaint:.7,water:.55};
-function depth188(src,sc,amt,w,h,nc,fl,ang){fl=fl||0;
- const c0=nc?null:sc.d188;if(c0&&c0.src===src&&c0.amt===amt&&c0.w===w&&c0.h===h)return c0;
- if(!nc){if(c0&&c0.c)freeC(c0.c);sc.d188=null}
- const sw=sc.base?sc.base.width:src.width,sh=sc.base?sc.base.height:src.height,P=sc.p||1,M=sc.mask,none={src,amt,w,h,c:null,sc:sc};/* mask is at wall size; the flash pass hands in the resized preview */
- if(!M||!sc.inks){if(!nc)sc.d188=none;return none}
- const out=document.createElement('canvas');out.width=w;out.height=h;const g=out.getContext('2d',{willReadFrequently:true});g.drawImage(src,0,0,w,h);
- const im=g.getImageData(0,0,w,h),d=im.data,n=w*h,A=new Float32Array(n),G=new Float32Array(n),MW=new Uint8ClampedArray(n*4),IK=Object.keys(INK),kx=(sw-1)/(w-1),ky=(sh-1)/(h-1);let any=0;
- /* flash pass runs after the perspective warp, so look the paint up through the same warp */
- const th=(ang||0)*Math.PI/180,kk=.42*Math.sin(th),ft=1/(1+Math.abs(kk)),hx=(w-1)/2,hy=(h-1)/2,wp=!!ang&&nc,cth=Math.cos(th);
- for(let y=0;y<h;y++){let oy=(y*ky)|0;for(let x=0;x<w;x++){let ox=(x*kx)|0;
-  if(wp){const u=x/hx-1,s2=ft/(1+kk*ft*u),sxx=hx*(1+u*s2),syy=hy+(y-hy)*s2*cth;ox=Math.round(sxx*kx);oy=Math.round(syy*ky);if(ox<0||oy<0||ox>=sw||oy>=sh)continue}
-  const m=M[(oy*sw+ox)*4+3],i=y*w+x;MW[i*4+3]=m;if(m<30)continue;
-  const ii=sc.inks[inkCell(ox/P,oy/P)]|0;if(!ii)continue;const ty=IK[ii-1];if(ty&&(DYEINK[ty]||(INK[ty]&&INK[ty].chrome)))continue;A[i]=m/255;G[i]=GLOSS188[ty]??.4;any=1}}
- const mc=Object.assign({},sc,{mask:MW});
- if(!any){const o={src,amt,w,h,c:out,sc:mc};if(!nc)sc.d188=o;return o}
- const q=w/sw,r=Math.max(1,Math.round(1.6*P*q)),Hh=A.slice();box188(Hh,w,h,r);box188(Hh,w,h,r);
- const K=.68*r,L=Math.hypot(-.42,-.58,.70),lx=nc?0:-.42/L,ly=nc?0:-.58/L,lz=nc?1:.70/L,hz0=lz+1,hl=Math.hypot(lx,ly,hz0),HX=lx/hl,HY=ly/hl,HZ=hz0/hl,sx=Math.max(2,Math.round(1.6*P*q*1.4)),sy=Math.max(3,Math.round(2.8*P*q*1.4));
- const cx0=w*.52,cy0=h*.42,m2=.30*Math.pow(Math.min(w,h),2),m3=.05*Math.pow(Math.min(w,h),2);
- for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const i=y*w+x,a=A[i],q4=i*4;
-  if(a<.04||Hh[i]<.22){if(nc)continue;const s=Hh[Math.max(0,y-sy)*w+Math.max(0,x-sx)];if(s>.12){const k=1-.17*amt*s*(a<.04?1-a/.04:0);d[q4]*=k;d[q4+1]*=k;d[q4+2]*=k}continue}
-  const gx=(Hh[i+1]-Hh[i-1])*.5*K,gy=(Hh[i+w]-Hh[i-w])*.5*K,nl=Math.hypot(gx,gy,1),nx=-gx/nl,ny=-gy/nl,nz=1/nl;
-  const dif=Math.max(0,nx*lx+ny*ly+nz*lz)/lz,sp=Math.pow(Math.max(0,nx*HX+ny*HY+nz*HZ),30),f=nc?1:1+.38*amt*(dif-1)*Math.min(1,Hh[i]*5),th=Hh[i];
-  const gate=Math.min(1,th*5);let add=255*amt*(1.15*sp+.1*th*th*th)*a*gate;
-  /* flash sits on the camera, so the paint bounces it back: a glossy glare that is strongest near the middle of the frame and sits on the paint body, not on one side of each stroke */
-  if(nc&&fl>0){const ddx=x-cx0,ddy=y-cy0,d2=ddx*ddx+ddy*ddy,fall=.35/(1+d2/m2)+.65/(1+d2/m3),ridge=Math.pow(nz,6);add=255*fl*G[i]*(.34*ridge+.26*sp)*fall*a*gate}
-  d[q4]=Math.min(255,d[q4]*f+add);d[q4+1]=Math.min(255,d[q4+1]*f+add*.97);d[q4+2]=Math.min(255,d[q4+2]*f+add*.90)}
- g.putImageData(im,0,0);const o={src,amt,w,h,c:out,sc:mc};if(!nc)sc.d188=o;return o}
-function post188(t,w,h,amt,fl,mono){fl=fl||0;
- const g=t.getContext('2d',{willReadFrequently:true}),im=g.getImageData(0,0,w,h),p=im.data,k=Math.max(1,Math.min(w,h)/700),cx=(w-1)/2,cy=(h-1)/2,rm=Math.hypot(cx,cy),ca=1.6*amt*k/rm,sf=.55*amt;
+// PAINT SITS IN THE WALL. A marker line is thinner than a hair, so a camera sees no
+// bevel, no ridge of light and no shadow beside it. What ties it to the wall is that
+// both catch the same light, the wall's own grain shows through the coat, and the
+// lens draws the edge of the line as softly as everything else.
+function wall188(sc){
+ const W0=sc.wallSrc188;if(!W0||sc.wall188!==undefined)return sc.wall188;
+ const {w,h,data}=W0,n=w*h,L=new Float32Array(n),r=Math.max(1,Math.round((sc.p||1)*1.7));
+ for(let i=0,j=0;i<n;i++,j+=4)L[i]=.3*data[j]+.59*data[j+1]+.11*data[j+2];
+ const B=L.slice();box188(B,w,h,r);
+ const fine=new Int8Array(n);for(let i=0;i<n;i++)fine[i]=Math.max(-46,Math.min(46,L[i]-B[i]));
+ // The light on the wall, from broad areas only.
+ const q=Math.max(4,Math.round(w/60)),lw=Math.max(2,Math.ceil(w/q)),lh=Math.max(2,Math.ceil(h/q)),S=new Float32Array(lw*lh);let mean=0;
+ for(let y=0;y<lh;y++)for(let x=0;x<lw;x++){const v=B[Math.min(h-1,y*q+(q>>1))*w+Math.min(w-1,x*q+(q>>1))];S[y*lw+x]=v;mean+=v}
+ mean=Math.max(12,mean/S.length);box188(S,lw,lh,5);box188(S,lw,lh,5);
+ for(let i=0;i<S.length;i++)S[i]=Math.max(.87,Math.min(1.06,Math.pow(Math.max(4,S[i])/mean,.30)));
+ sc.wallSrc188=null;return sc.wall188={w,h,fine,S,q,lw,lh}
+}
+function wallLight188(m,x,y){
+ const fx=Math.max(0,Math.min(m.lw-1.001,x/m.q-.5)),fy=Math.max(0,Math.min(m.lh-1.001,y/m.q-.5)),i=fx|0,j=fy|0,a=fx-i,b=fy-j,k=j*m.lw+i;
+ return (m.S[k]*(1-a)+m.S[k+1]*a)*(1-b)+(m.S[k+m.lw]*(1-a)+m.S[k+m.lw+1]*a)*b
+}
+function depth188(src,sc,amt,w,h){
+ const c0=sc.d188;if(c0&&c0.src===src&&c0.amt===amt&&c0.w===w&&c0.h===h)return c0;
+ if(c0&&c0.c)freeC(c0.c);sc.d188=null;
+ const sw=sc.base?sc.base.width:src.width,sh=sc.base?sc.base.height:src.height,M=sc.mask,none={src,amt,w,h,c:null,sc};
+ if(!M){sc.d188=none;return none}
+ const map=wall188(sc),out=document.createElement('canvas');out.width=w;out.height=h;
+ const g=out.getContext('2d',{willReadFrequently:true});g.imageSmoothingQuality='high';g.drawImage(src,0,0,w,h);
+ const im=g.getImageData(0,0,w,h),d=im.data,s0=d.slice(),n=w*h,A=new Uint8ClampedArray(n),MW=new Uint8ClampedArray(n*4),kx=(sw-1)/(w-1),ky=(sh-1)/(h-1);
+ for(let y=0,i=0;y<h;y++){const oy=((y*ky+.5)|0)*sw;for(let x=0;x<w;x++,i++){const m=M[(oy+((x*kx+.5)|0))*4+3];A[i]=m;MW[i*4+3]=m}}
+ const mx=map?(map.w-1)/(w-1):0,my=map?(map.h-1)/(h-1):0,k=Math.min(1,amt*1.35),row=w*4,rim=.86*Math.min(1,.25+Math.min(w,h)/700);
+ for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){
+  const i=y*w+x,a=A[i],lo=Math.min(a,A[i-1],A[i+1],A[i-w],A[i+w]),hi=Math.max(a,A[i-1],A[i+1],A[i-w],A[i+w]);if(hi<24)continue;
+  const j=i*4;let R=d[j],G=d[j+1],B=d[j+2];
+  if(hi-lo>70){
+   // The rim of the line: average it as a sensor would, so it isn't a cut-out.
+   const e=rim*k,z=c=>(s0[j+c]*4+2*(s0[j-4+c]+s0[j+4+c]+s0[j-row+c]+s0[j+row+c])+s0[j-row-4+c]+s0[j-row+4+c]+s0[j+row-4+c]+s0[j+row+4+c])/16;
+   R+=(z(0)-R)*e;G+=(z(1)-G)*e;B+=(z(2)-B)*e
+  }
+  if(map&&a>24){
+   const wx=x*mx,wy=y*my,t=a/255*k,lum=(.3*R+.59*G+.11*B)/255,light=1+(wallLight188(map,wx,wy)*(1+.03*lum)-1)*t;
+   // Grain shows as shade on pale paint and as a faint glint on dark paint.
+   const grain=map.fine[((wy+.5)|0)*map.w+((wx+.5)|0)]*t*(.30+.34*lum);
+   R=R*light+grain;G=G*light+grain;B=B*light+grain
+  }
+  d[j]=R;d[j+1]=G;d[j+2]=B
+ }
+ g.putImageData(im,0,0);return sc.d188={src,amt,w,h,c:out,sc:Object.assign({},sc,{mask:MW})}
+}
+function post188(t,w,h,amt,fl,mono,ang){fl=fl||0;
+ // Seen at a slant, the far side of the wall drifts out of focus and gets a little less light.
+ const lean=.42*Math.sin((ang||0)*Math.PI/180),away=x=>Math.max(0,-Math.sign(lean)*(x/(w-1)*2-1))*Math.min(1,Math.abs(lean)/.15);
+ const g=t.getContext('2d',{willReadFrequently:true}),im=g.getImageData(0,0,w,h),p=im.data,k=Math.max(1,Math.min(w,h)/700),cx=(w-1)/2,cy=(h-1)/2,rm=Math.hypot(cx,cy),ca=1.6*amt*k/rm,soft=new Float32Array(w),dim=new Float32Array(w),small=Math.min(1,.12+Math.min(w,h)/640);/* a small video frame is already soft */
+ for(let x=0;x<w;x++){const f=away(x);soft[x]=Math.min(1,amt*(.55+.85*f)*small);dim[x]=1-.13*amt*f}
  const s0=p.slice(),s1=new Uint8ClampedArray(s0.length);
  /* lens softness: blend toward a 3x3 blur */
- for(let y=0;y<h;y++){const ym=Math.max(0,y-1)*w,y0=y*w,yp=Math.min(h-1,y+1)*w;for(let x=0;x<w;x++){const xm=Math.max(0,x-1),xp=Math.min(w-1,x+1),i=(y0+x)*4;
+ for(let y=0;y<h;y++){const ym=Math.max(0,y-1)*w,y0=y*w,yp=Math.min(h-1,y+1)*w;for(let x=0;x<w;x++){const xm=Math.max(0,x-1),xp=Math.min(w-1,x+1),i=(y0+x)*4,sf=soft[x];
   for(let c=0;c<3;c++){const b=(s0[(ym+xm)*4+c]+2*s0[(ym+x)*4+c]+s0[(ym+xp)*4+c]+2*s0[(y0+xm)*4+c]+4*s0[i+c]+2*s0[(y0+xp)*4+c]+s0[(yp+xm)*4+c]+2*s0[(yp+x)*4+c]+s0[(yp+xp)*4+c])/16;s1[i+c]=s0[i+c]+(b-s0[i+c])*sf}s1[i+3]=255}}
  const bil=(xf,yf,c)=>{xf=xf<0?0:xf>w-1.001?w-1.001:xf;yf=yf<0?0:yf>h-1.001?h-1.001:yf;const x0=xf|0,y0=yf|0,fx=xf-x0,fy=yf-y0,i=(y0*w+x0)*4+c;return(s1[i]*(1-fx)+s1[i+4]*fx)*(1-fy)+(s1[i+w*4]*(1-fx)+s1[i+w*4+4]*fx)*fy};
  let seed=918273;const rnd=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
  for(let y=0;y<h;y++){const vy=(y-cy)/rm,fall=1+.04*amt*(1-2*y/h);for(let x=0;x<w;x++){const vx=(x-cx)/rm,r2=vx*vx+vy*vy,i=(y*w+x)*4;
   /* colour fringing: red pushed out, blue pulled in, growing toward the corners */
   let R=s1[i],G=s1[i+1],B=s1[i+2];if(!mono&&r2>.12){R=bil(x+vx*ca*rm,y+vy*ca*rm,0);B=bil(x-vx*ca*rm,y-vy*ca*rm,2)}
-  const vg=fl?1:(1-.38*amt*r2*(1+r2*.4))*fall;R*=vg;G*=vg;B*=vg;
+  const vg=fl?1:(1-.38*amt*r2*(1+r2*.4))*fall*dim[x];R*=vg;G*=vg;B*=vg;
   /* gentle S-curve, then sensor noise: more in the shadows, a little colour noise */
   const l=(R*.3+G*.59+B*.11)/255,sg=(2.4+7*(1-l)*(1-l))*amt,u=rnd(),nn=(u-.5)*sg*2.2,s=.1*amt*l*(1-l)*(l-.5)*255;
   p[i]=R+s+nn;p[i+1]=G+s+nn*(mono?1:.9);p[i+2]=B+s+nn*(mono?1:1.1)}}
@@ -545,15 +568,15 @@ function post188(t,w,h,amt,fl,mono){fl=fl||0;
  /* bloom: a faint glow round the brightest spots (paint shine, the white plate) */
  const sc2=Math.min(1,320/Math.min(w,h)),sm=document.createElement('canvas');sm.width=Math.max(2,Math.round(w*sc2));sm.height=Math.max(2,Math.round(h*sc2));
  const m=sm.getContext('2d',{willReadFrequently:true});m.drawImage(t,0,0,sm.width,sm.height);const bd=m.getImageData(0,0,sm.width,sm.height),a=bd.data;
- for(let i=0;i<a.length;i+=4){const v=Math.max(0,(Math.max(a[i],a[i+1],a[i+2])-190)/65);a[i]=255*v*v;a[i+1]=mono?a[i]:246*v*v;a[i+2]=mono?a[i]:228*v*v}
+ for(let i=0;i<a.length;i+=4){const v=Math.max(0,(Math.max(a[i],a[i+1],a[i+2])-222)/33);a[i]=255*v*v;a[i+1]=mono?a[i]:246*v*v;a[i+2]=mono?a[i]:228*v*v}
  m.putImageData(bd,0,0);const bl=document.createElement('canvas');bl.width=Math.max(1,sm.width>>2);bl.height=Math.max(1,sm.height>>2);const z=bl.getContext('2d');z.imageSmoothingQuality='high';z.drawImage(sm,0,0,bl.width,bl.height);
- g.save();g.globalCompositeOperation='screen';g.globalAlpha=.5*amt;g.imageSmoothingQuality='high';g.drawImage(bl,0,0,w,h);g.restore();sm.width=bl.width=1}
+ g.save();g.globalCompositeOperation='screen';g.globalAlpha=.24*amt;g.imageSmoothingQuality='high';g.drawImage(bl,0,0,w,h);g.restore();sm.width=bl.width=1}
 function camera159(source,target,w,h,angle,flash,grain,scene){
  const amt=scene&&scene.real188||0;let src=source,sc=scene;
  // Flash owns the returns and uses the original ink coverage in wall space.
  if(amt>0&&scene&&!flash){try{const o=depth188(source,scene,amt,w,h);if(o.c){src=o.c;sc=o.sc}}catch(_){}}
  camera159b(src,target,w,h,angle,flash,grain,sc);
- if(amt>0){try{post188(target,w,h,amt,flash,flash&&scene?.mono166)}catch(_){}}}
+ if(amt>0){try{post188(target,w,h,amt,flash,flash&&scene?.mono166,angle)}catch(_){}}}
 function flashBeam221(u,v){
  // Falloff belongs to the light, not a dark overlay around the frame.
  const x=(u-.51)/.68,y=(v-.45)/.72,r=x*x+y*y;
@@ -891,7 +914,8 @@ function camera159b(source,target,w,h,angle,flash,grain,scene){
     panes165.push(hit||[l,t,r,b,0,0,0])
    }
    const relief164=v120Field&&v120Field.id===cur.id&&v120Material(cur)[0]>.2?v120Field:null;
-   session={base,cur,panes165,relief164,flashRough221:v120Material(cur)[0],p:dpr,mask,inks:inkG.slice(),cols:colG.slice(),seed:((base.width*65537)^base.height^91827)>>>0,index:0};
+   let wallSrc188=null;try{wallSrc188={w:bg.c.width,h:bg.c.height,data:bg.x.getImageData(0,0,bg.c.width,bg.c.height).data}}catch(_){}
+   session={wallSrc188,base,cur,panes165,relief164,flashRough221:v120Material(cur)[0],p:dpr,mask,inks:inkG.slice(),cols:colG.slice(),seed:((base.width*65537)^base.height^91827)>>>0,index:0};
    panel.hidden=false;photoGroup159(false);tab(lens);reset();$s('exit').focus()
   }catch(_){close();toast('Could not capture the wall')}
   finally{TRACE.on=guide;dirty=true}
@@ -916,12 +940,12 @@ function camera159b(source,target,w,h,angle,flash,grain,scene){
   }
   return null
  }
- const VIDEO_FPS226=24,VIDEO_SAMPLE226=400,VIDEO_HD227=1080;
+ const VIDEO_FPS226=24,VIDEO_SAMPLE226=540,VIDEO_HD227=1280;
  // The high-quality pass applies the same still-camera look off the UI
  // thread where available. Keep just one frame in flight, not an image queue.
  function hdCamera227(v){
   if(typeof Worker==='undefined'||typeof OffscreenCanvas==='undefined'||typeof createImageBitmap!=='function')return;
-  const source=[clarity174,box188,depth188,post188,camera159,flashBeam221,flashSpec221,
+  const source=[clarity174,box188,wall188,wallLight188,depth188,post188,camera159,flashBeam221,flashSpec221,
    flashDiffuse221,flashBlack224,flashReturn224,flashTracks222,camera159b].map(f=>f.toString()).join('\n');
   const inks=Object.fromEntries(Object.keys(INK).map(k=>[k,{chrome:!!INK[k].chrome,gloss:!!INK[k].gloss}]));
   const js=`
@@ -961,7 +985,7 @@ function camera159b(source,target,w,h,angle,flash,grain,scene){
    };
    const s=v.s;
    worker.postMessage({init:true,w:v.w,h:v.h,cfg:v.c,grid:GW,cell:C,
-    scene:{p:s.p*v.w/s.base.width,panes165:s.panes165,relief164:s.relief164,flashRough221:s.flashRough221,
+    scene:{p:s.p*v.w/s.base.width,wallSrc188:null,wall188:s.wall188||wall188(s)||null,panes165:s.panes165,relief164:s.relief164?{w:s.relief164.w,h:s.relief164.h,m:s.relief164.m}:null/* plain numbers only: the wall field also holds canvases, which a worker can't be sent */,flashRough221:s.flashRough221,
     look171:v.c.look,mono166:v.c.mono,sharp174:v.c.sharp,real188:v.c.real}});
   }catch(_){v.worker?.terminate();v.worker=null;if(url)URL.revokeObjectURL(url);v.workerUrl=null}
  }
@@ -1014,7 +1038,7 @@ function camera159b(source,target,w,h,angle,flash,grain,scene){
    v.maskCtx.drawImage(idm.c,0,0,sw,sh);
    v.mask=v.maskCtx.getImageData(0,0,sw,sh).data
   }catch(_){}
-  const sc=Object.assign({},s,{p:s.p*sw/s.base.width,mask:v.mask,inks:inkG,
+  wall188(s);const sc=Object.assign({},s,{base:null,p:s.p*sw/s.base.width,mask:v.mask,inks:inkG,
    d188:null,track222:null,look171:v.c.look,mono166:v.c.mono,sharp174:v.c.sharp,real188:v.c.real});
   try{
    camera159(v.sample,v.camera,sw,sh,v.c.angle,v.c.flash,v.c.grain,sc);
