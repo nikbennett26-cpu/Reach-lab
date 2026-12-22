@@ -1,8 +1,8 @@
 /* PEN RACK: every pen stands on one ledge at its true size against the others (w and h are millimetres).
    Tap a pen and it lifts, with its own line drawn on the wall underneath. The line pictures are the app's own ink. */
 const RACK=[
- {id:'eptneedle1',name:'Fine tip',mm:'1',line:'Thin and sharp',w:12.8,h:131.4,img:'@@DATAURI:image/webp:pen-eptneedle1.webp@@',mark:'@@DATAURI:image/webp:mark-eptneedle1.webp@@'},
- {id:'eptbullet3',name:'Bullet',mm:'3',line:'Even, round line',w:15.2,h:128.8,img:'@@DATAURI:image/webp:pen-eptbullet3.webp@@',mark:'@@DATAURI:image/webp:mark-eptbullet3.webp@@'},
+ {id:'eptneedle1',name:'Fine tip',mm:'1',line:'Thin and sharp',w:12.2,h:136.0,img:'@@DATAURI:image/webp:pen-eptneedle1.webp@@',mark:'@@DATAURI:image/webp:mark-eptneedle1.webp@@'},
+ {id:'eptbullet3',name:'Bullet',mm:'3',line:'Even, round line',w:14.6,h:141.0,img:'@@DATAURI:image/webp:pen-eptbullet3.webp@@',mark:'@@DATAURI:image/webp:mark-eptbullet3.webp@@'},
  {id:'otr4001e',name:'Pocket bullet',mm:'8',line:'Fat, soft edge',w:18.0,h:103.8,img:'@@DATAURI:image/webp:pen-otr4001e.webp@@',mark:'@@DATAURI:image/webp:mark-otr4001e.webp@@'},
  {id:'eptchisel8',name:'Chisel',mm:'8',line:'Thick and thin',w:23.0,h:125.9,img:'@@DATAURI:image/webp:pen-eptchisel8.webp@@',mark:'@@DATAURI:image/webp:mark-eptchisel8.webp@@'},
  {id:'bpm85',name:'RZ30',mm:'8.5',line:'Dense, covers anything',w:22.2,h:141.9,img:'@@DATAURI:image/webp:pen-bpm85.webp@@',mark:'@@DATAURI:image/webp:mark-bpm85.webp@@'},
