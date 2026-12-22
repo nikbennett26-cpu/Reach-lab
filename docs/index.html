@@ -81,11 +81,11 @@ function layout(){dpr=Math.min(1.5,devicePixelRatio||1);vw=innerWidth;vh=innerHe
 
 /* THE BULB: strikes up when the page opens, then hums. Every few seconds it stutters, now and then it nearly goes out.
    Never more than three dips in a second, so it is safe to look at. */
-let lv=0,lf=[[.35,0],[.09,.55],[.30,.06],[.12,.8],[.34,.25],[.2,1]],lnext=5;lf.T=0;
+let lv=0,bz=0,lf=[[.22,0],[.04,.6],[.29,.05],[.05,.85],[.28,.2],[.1,1]],lnext=2.6;lf.T=0;
 function bulb(t,dt){if(reduce)return 1;
- if(!lf.length&&t>lnext){const k=Math.random();lf=k<.5?[[.07,.45],[.3,1],[.08,.3],[.2,1]]:k<.8?[[.06,.2],[.34,.9],[.07,.35],[.36,1],[.06,.55],[.2,1]]:[[.08,.5],[.32,.95],[.75,.10],[.09,.7],[.34,.18],[.25,1]];lf.T=0;lnext=t+3.5+Math.random()*5.5}
+ if(!lf.length&&t>lnext){const k=Math.random();lf=k<.5?[[.035,.25],[.30,1],[.04,.12],[.12,1]]:k<.82?[[.035,.1],[.30,1],[.03,.3],[.30,.95],[.045,.08],[.12,1]]:[[.03,.3],[.30,1],[.32,.06],[.03,.8],[.30,.12],[.12,1]];lf.T=0;lnext=t+1.8+Math.random()*3}
  let tg=1;if(lf.length){lf.T+=dt;let a=0;for(const [d,l] of lf){a+=d;tg=l;if(lf.T<a)break}if(lf.T>=a){lf.length=0;tg=1}}
- lv+=(tg-lv)*(1-Math.exp(-dt*(tg<lv?42:26)));return Math.max(0,lv*(.965+.02*Math.sin(t*1.3)+.015*Math.sin(t*11.7)))}
+ lv+=(tg-lv)*(1-Math.exp(-dt*(tg<lv?110:80)));/* a fast, shallow buzz round each stutter: too slight to count as a flash */bz+=((lf.length?1:.25)-bz)*(1-Math.exp(-dt*5));return Math.max(0,lv*(.95+.01*Math.sin(t*1.3)+.045*bz*Math.sin(t*113)*Math.sin(t*17)))}
 
 /* THE CAR: headlights slide along the wall, cut by the posts it passes */
 let HL={next:7,k:-1,dir:1};
