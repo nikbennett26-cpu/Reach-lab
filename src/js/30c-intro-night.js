@@ -2,8 +2,10 @@
    good when the start screen closes. The website (docs/index.html) carries a copy of the scene part: change both together. */
 (()=>{const it=document.getElementById('intro');if(!it||it.hidden)return;const inn=it.querySelector('.in');if(!inn)return;
 const mkEl=(t,id)=>{const e=document.createElement(t);e.id=id;e.setAttribute('aria-hidden','true');it.insertBefore(e,it.firstChild);return e};
+/* the wall photo and the night over it live in one box, so the shading can never stop short of the wall (on an iPad it left a bare grey strip along the bottom). Outside the box is plain black */
+const scn=document.createElement('div');scn.className='scn';scn.setAttribute('aria-hidden','true');it.insertBefore(scn,it.firstChild);
 const flt=document.createElement('div');flt.className='flt';while(inn.firstChild)flt.appendChild(inn.firstChild);inn.appendChild(flt);
-const bgUrl=()=>{const m=/url\(["']?([^"')]+)["']?\)/.exec(getComputedStyle(it).backgroundImage||'');return m?m[1]:''};
+const bgUrl=()=>{const m=/url\(["']?([^"')]+)["']?\)/.exec(getComputedStyle(scn).backgroundImage||'');return m?m[1]:''};
 let stopped=false,onMove=null,onTilt=null,onResize=null;function stop(){if(stopped)return;stopped=true;if(onMove)removeEventListener('pointermove',onMove);if(onTilt)removeEventListener('deviceorientation',onTilt);if(onResize)removeEventListener('resize',onResize);document.getElementById('inFx')?.remove()}
 
 const tall=matchMedia('(orientation:portrait)'),reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -18,7 +20,7 @@ const fc=mkEl('canvas','inFx'),fx=fc.getContext('2d'),nc=document.createElement(
 let set=null,vw=0,vh=0,dpr=1,cov={s:1,ox:0,oy:0},photo=null,NS=.25;
 const pick=()=>tall.matches?SETS.p:SETS.w,load=src=>new Promise((r,j)=>{const i=new Image();i.onload=()=>r(i);i.onerror=j;i.src=src});
 const toX=x=>cov.ox+x*cov.s,toY=y=>cov.oy+y*cov.s;
-function layout(){dpr=Math.min(2,devicePixelRatio||1);vw=innerWidth;vh=innerHeight;fc.width=Math.round(vw*dpr);fc.height=Math.round(vh*dpr);nc.width=Math.ceil(vw*NS);nc.height=Math.ceil(vh*NS);hc.width=nc.width;hc.height=nc.height;
+function layout(){dpr=Math.min(2,devicePixelRatio||1);vw=fc.clientWidth||innerWidth;vh=fc.clientHeight||innerHeight;fc.width=Math.round(vw*dpr);fc.height=Math.round(vh*dpr);nc.width=Math.ceil(vw*NS);nc.height=Math.ceil(vh*NS);hc.width=nc.width;hc.height=nc.height;
  const s=Math.max(vw/set.W,vh/set.H);cov={s,ox:(vw-set.W*s)*set.pos[0],oy:(vh-set.H*s)*set.pos[1]};makeBeam();makeMotes()}
 
 /* THE BULB: bright white the moment the page shows, flickering straight away, then it hums. Every few seconds it stutters, now and then it nearly goes out.
@@ -89,6 +91,7 @@ function drawDrips(t,dt){for(const d of D){if(!reduce&&t>d.start&&d.len<d.max){i
   const bx=toX(d.x+sw(d.len)),by=toY(d.y+d.len);fx.fillStyle='rgb(255,255,254)';fx.beginPath();fx.ellipse(bx,by,w*.72,w*.95,0,0,7);fx.fill();fx.fillStyle='rgba(255,255,255,.8)';fx.beginPath();fx.arc(bx-w*.2,by-w*.2,w*.18,0,7);fx.fill()}}
 function scene(t,dt){fx.setTransform(dpr,0,0,dpr,0,0);fx.clearRect(0,0,vw,vh);const L=bulb(t,dt);carStep(t,dt);drawDrips(t,dt);if(!reduce)drawMoths(t,L,true);drawNight(L);drawBeam(L);if(!reduce){drawMoths(t,L,false);drawMotes(t,dt,L)}}
 /* scene:end */
+scn.appendChild(fc);try{new ResizeObserver(()=>onResize&&onResize()).observe(scn)}catch(_){}
 /* the words stay still: a tilting, drifting layer is always drawn slightly soft */
 function draw(now){if(it.hidden){stop();return}const dt=tick(now-(draw.p||now-100));draw.p=now;if(photo){scene(clock,dt);it.classList.add('live')}if(!reduce)requestAnimationFrame(draw)}
 async function start(){set=pick();try{photo=await load(bgUrl())}catch(_){photo=null}layout();if(photo){makeDrips()}}
