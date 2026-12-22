@@ -39,8 +39,8 @@ function inkList(p,tab){if(!(p.empty||p.fillReq))return p.colors.map(c=>({c,name
 function renderInks(p){const box=$('#inkRack'),K=inkKinds(p),now=inkNow(p);if(!K.includes(inkTab))inkTab=now&&K.includes(now.kind)?now.kind:K[0]||null;
  $('#inkTabs').innerHTML=K.length?K.map(k=>`<button type="button" data-k="${k}" aria-pressed="${k===inkTab}">${TABN[k]}</button>`).join(''):`<span>${esc(String(p.inkLabel||'Comes filled').replace(/ \(.*\)/,'').replace(/^./,c=>c.toUpperCase()))}</span>`;
  const L=inkList(p,inkTab),key=L.map(b=>[b.id,b.c,b.lock,b.kind,b.name].join()).join('|');
- if(key!==inkKey){inkKey=key;box.style.setProperty('--n',Math.max(4,Math.min(6.4,L.length)));box.innerHTML=L.map((b,i)=>`<button type="button" class="ibot" data-i="${i}"><canvas aria-hidden="true"></canvas><b>${b.lock?'<svg viewBox="0 0 12 14" aria-hidden="true"><path d="M3 6V4a3 3 0 0 1 6 0v2M1.5 6h9v7h-9z"/></svg>':''}${esc(b.name)}</b></button>`).join('');
-  sloshes=L.map((b,i)=>({b,cv:box.children[i].firstElementChild,k:BOTTLE[b.kind],n:i%BOTTLE[b.kind].pics.length,a:0,v:0,w:0,ph:i*1.7,film:0,lv:((i*37)%11-5)*.004}));for(const q of sloshes)fillBottle(q)}
+ if(key!==inkKey){inkKey=key;box.style.setProperty('--n',Math.max(4,Math.min(6.4,L.length)));box.innerHTML=L.map((b,i)=>`<button type="button" class="ibot" data-i="${i}"><canvas class="bglow" aria-hidden="true"></canvas><canvas class="brefl" aria-hidden="true"></canvas><canvas class="bbot" aria-hidden="true"></canvas><b>${b.lock?'<svg viewBox="0 0 12 14" aria-hidden="true"><path d="M3 6V4a3 3 0 0 1 6 0v2M1.5 6h9v7h-9z"/></svg>':''}${esc(b.name)}</b></button>`).join('');
+  sloshes=L.map((b,i)=>({b,cv:box.children[i].querySelector('.bbot'),k:BOTTLE[b.kind],n:i%BOTTLE[b.kind].pics.length,a:0,v:0,w:0,ph:i*1.7,film:0,lv:((i*37)%11-5)*.004}));for(const q of sloshes)fillBottle(q)}
  [...box.children].forEach((e,i)=>{const b=L[i];sloshes[i].on=b.on;e.setAttribute('aria-pressed',b.on);e.setAttribute('aria-label',b.name+(b.lock?', locked':''));if(b.on&&box.scrollWidth>box.clientWidth+4&&e.offsetLeft+e.offsetWidth>box.clientWidth)box.scrollLeft=e.offsetLeft-box.clientWidth/2});sloshOn()}
 /* tint the full and the empty drawing once, then only the waterline has to be redrawn */
 async function fillBottle(q){
@@ -64,7 +64,7 @@ async function fillBottle(q){
  if(spill){const t=.72+.45*G(u,.35,.3);r=r*(1-spill)+Math.min(255,c[0]*t+10)*spill;g=g*(1-spill)+Math.min(255,c[1]*t+10)*spill;b=b*(1-spill)+Math.min(255,c[2]*t+10)*spill;A=Math.max(A,a*spill)}
  D[k]=r;D[k+1]=g;D[k+2]=b;D[k+3]=A*255}}
  z.putImageData(d,0,0);return o};
- q.full=mk(true);q.air=mk(false);q.cv.width=w;q.cv.height=h;q.cv.style.aspectRatio=w+'/'+h;if(q.b.kind==='Violet')q.cv.style.width='calc(min(84%,var(--bw,54px))*.66)';q.lip=`rgba(${c.map(v=>Math.round(v+(255-v)*.45)).join()},.8)`;q.top=`rgba(${c.map(v=>Math.round(v*.82+(255-v)*.20)).join()},.92)`;drawBottle(q)}
+ q.full=mk(true);q.air=mk(false);q.cv.width=w;q.cv.height=h;q.cv.style.aspectRatio=w+'/'+h;if(q.b.kind==='Violet'){q.cv.style.width='calc(min(84%,var(--bw,54px))*.66)';q.cv.previousElementSibling.style.width=q.cv.style.width};q.lip=`rgba(${c.map(v=>Math.round(v+(255-v)*.45)).join()},.8)`;q.top=`rgba(${c.map(v=>Math.round(v*.82+(255-v)*.20)).join()},.92)`;q.cap=photo.cap;q.E=litEdges(q.full);litGlow(q);drawBottle(q)}
 function drawBottle(q){if(!q.full)return;const x=q.cv.getContext('2d'),w=q.cv.width,h=q.cv.height,L=h*(q.k.lv+q.lv),line=o=>{x.beginPath();for(let i=0;i<=16;i++){const u=i/16,y=L+o+Math.tan(q.a)*(u-.5)*w+q.w*h*.016*Math.sin(u*7.5+q.ph)+q.w*h*.006*Math.sin(u*15-q.ph*1.6);i?x.lineTo(u*w,y):x.moveTo(0,y)}};
  const part=(im,y)=>{x.save();line(0);x.lineTo(w,y);x.lineTo(0,y);x.closePath();x.clip();x.drawImage(im,0,0);x.restore()};
  x.globalCompositeOperation='source-over';x.clearRect(0,0,w,h);part(q.air,0);
@@ -72,13 +72,13 @@ function drawBottle(q){if(!q.full)return;const x=q.cv.getContext('2d'),w=q.cv.wi
  part(q.full,h);
  /* the far edge of the liquid: an oval of lighter colour behind the front waterline */
  x.globalCompositeOperation='source-atop';x.beginPath();const at=u=>L+Math.tan(q.a)*(u-.5)*w+q.w*h*.016*Math.sin(u*7.5+q.ph)+q.w*h*.006*Math.sin(u*15-q.ph*1.6);for(let i=0;i<=20;i++){const u=i/20;x.lineTo(u*w,at(u)+1)}for(let i=20;i>=0;i--){const u=i/20,o=Math.sqrt(Math.max(0,1-((u-.5)/.46)**2));x.lineTo(u*w,at(u)-h*.026*o)}x.closePath();x.fillStyle=q.top;x.fill();
- line(1);x.lineWidth=h*.007;x.strokeStyle=q.lip;x.stroke();x.globalCompositeOperation='source-over'}
+ line(1);x.lineWidth=h*.007;x.strokeStyle=q.lip;x.stroke();if(q.E){const k=.45+.55*Math.min(1,Math.abs(rackLit.x)*1.6);litStreak(x,q.E,w,h,k*(q.b.kind==='Oil-based paint'?1:.55),0,q.cap);litStreak(x,q.E,w,h,k*.8,q.cap+.05,.965)}x.globalCompositeOperation='source-over'}
 /* the slosh: a damped spring for the tilt of the surface, ripples that follow how hard it was moved, and a lazy swirl while a bottle is picked. It leans with the phone too */
 const sloshStill=matchMedia('(prefers-reduced-motion:reduce)');
 function sloshOn(){if(sloshRaf||sloshStill.matches)return;sloshT=0;sloshRaf=requestAnimationFrame(sloshStep)}
-function sloshStep(now){sloshRaf=0;if(!$('#penSheet').classList.contains('open')||document.hidden)return;const dt=Math.min(.034,sloshT?(now-sloshT)/1000:.016);sloshT=now;const lean=typeof tilt!=='undefined'&&tilt.live?Math.max(-.2,Math.min(.2,-tilt.x*.16)):0;let busy=false;
+function sloshStep(now){sloshRaf=0;if(!$('#penSheet').classList.contains('open')||document.hidden)return;const dt=Math.min(.034,sloshT?(now-sloshT)/1000:.016);sloshT=now;/* the surface stays level while the bottle turns with the phone. tilt.tx is the raw reading: the eased one stops when the wall has no metal on it */const lean=gyro||tilt.live?Math.max(-.2,Math.min(.2,-tilt.tx*.16)):0,lit=litStep(now);let busy=Math.abs(rackLit.x-Math.max(-1.4,Math.min(1.4,(tilt.tx||0)*1.15)))>.012;
  for(const q of sloshes){const goal=lean+(q.on?.10*Math.sin(now*.0021)+.055*Math.sin(now*.0034+1):0);q.v+=((goal-q.a)*q.k.spring-q.v*q.k.drag)*dt;q.a=Math.max(-.34,Math.min(.34,q.a+q.v*dt));const e=Math.min(1,Math.abs(q.v)*.45);q.w+=(e-q.w)*Math.min(1,dt*(e>q.w?9:1.6));q.ph+=dt*(5+q.k.spring*.05);q.film=Math.max(q.film*(1-dt*.35),q.k.film*q.w);
-  const mv=q.on||Math.abs(q.v)+q.w+q.film>.03||Math.abs(q.a-goal)>.004;if(mv){busy=true;drawBottle(q);q.cv.style.rotate=q.on?(-q.a*9).toFixed(2)+'deg':''}else if(q.cv.style.rotate)q.cv.style.rotate=''}
+  const mv=q.on||Math.abs(q.v)+q.w+q.film>.03||Math.abs(q.a-goal)>.004;if(mv||lit){busy=busy||mv;drawBottle(q);q.cv.style.rotate=q.on?(-q.a*9).toFixed(2)+'deg':''}else if(q.cv.style.rotate)q.cv.style.rotate=''}
  if(busy||lean)sloshRaf=requestAnimationFrame(sloshStep)}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&$('#penSheet').classList.contains('open'))sloshOn()});
 $('#inkTabs').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;inkTab=b.dataset.k;renderInks(rackPen||pen)});

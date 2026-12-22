@@ -46,16 +46,16 @@ async function dressPen(p,r,cv){const used=!(p.empty||p.fillReq)||p.fill,c=used?
  y.globalCompositeOperation='source-over';y.clearRect(0,0,w,h);y.drawImage(body,0,0,w,h);/* Retain the original color-dependent ink residue over the improved scuffed bodies. */
  /* Paint covers what is under it. Without this the colour only adds light, so red on a white barrel turned peach and silver blew out to white. */
  const u=document.createElement('canvas');u.width=w;u.height=h;const m=u.getContext('2d');m.fillStyle='#fff';m.fillRect(0,0,w,h);m.globalCompositeOperation='difference';m.drawImage(ink,0,0,w,h);y.globalCompositeOperation='multiply';/* light inks need less covering, and some of the photo's grain should always show through */y.globalAlpha=1-.45*lum(rgb);y.drawImage(u,0,0);y.globalAlpha=.45*(1-lum(rgb));y.drawImage(u,0,0);y.globalAlpha=1;
- y.globalCompositeOperation='lighter';y.drawImage(t,0,0);y.globalCompositeOperation='destination-in';y.drawImage(body,0,0,w,h);y.globalCompositeOperation='source-over'}
+ y.globalCompositeOperation='lighter';y.drawImage(t,0,0);y.globalCompositeOperation='destination-in';y.drawImage(body,0,0,w,h);y.globalCompositeOperation='source-over';litKeep(cv,r.id)}
 function renderRack(){const el=$('#rack');if(!el||!el.childElementCount)return;/* nothing to draw until the pens are first opened */
  const p=rackPen||pen,r=rackOf(p),lock=penLocked(p),dry=needsInk(p);
  for(const b of el.children){const q=PENS.find(z=>z.id===b.dataset.id),k=rackOf(q);b.setAttribute('aria-pressed',q===p);dressPen(q,k,b.firstElementChild);b.setAttribute('aria-label',`${k.name}, ${k.mm} mm${penLocked(q)?', locked':''}`)}
  $('#pnName').textContent=r.name;$('#pnSize').textContent=r.mm+' mm';
  const pr=payPrice(),b=inkNow(p);$('#penGo').textContent=lock?'Unlock all pens'+(pr?' for '+pr:''):dry?'Tap a bottle to fill it':'Draw with '+(b?b.name:cname(inkIn(p))).toLowerCase();$('#penGo').classList.toggle('wait',!lock&&dry);
- $('#penTune').hidden=lock||p!==pen||dry;if($('#penTune').hidden)tunePen(false);$('#penShake').hidden=!p.shake;drawMark(p,r);renderInks(p)}
+ $('#penTune').hidden=lock||p!==pen||dry;if($('#penTune').hidden)tunePen(false);$('#penShake').hidden=!p.shake;drawMark(p,r);renderInks(p);litFocus()}
 function tunePen(on){$('#penSet').hidden=!on;$('#penTune').setAttribute('aria-expanded',on)}
 function takePen(p){if(p===pen)return;pen=p;color=pen.colors[0];renderColors();renderReact();renderTop();save()}
-function openPens(){ensureStd();buildRack();rackPen=pen;inkTab=null;tunePen(false);renderRack();openSheet('penSheet');sloshOn()}
+function openPens(){ensureStd();buildRack();rackPen=pen;inkTab=null;tunePen(false);renderRack();openSheet('penSheet');litOpen();sloshOn()}
 /* the Ink button, the colour ring and an empty pen all land on the same shelf */function openInk(){openPens()}
 $('#rack').addEventListener('click',e=>{const b=e.target.closest('.rpen');if(!b)return;const p=PENS.find(q=>q.id===b.dataset.id);if(!p)return;const again=p===(rackPen||pen);rackPen=p;
  if(again){$('#penGo').click();return}/* a second tap picks it up */inkTab=null;tunePen(false);if(!penLocked(p))takePen(p);renderRack()});
