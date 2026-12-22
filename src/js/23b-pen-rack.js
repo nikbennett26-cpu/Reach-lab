@@ -39,7 +39,8 @@ async function dressPen(p,r,cv){const used=!(p.empty||p.fillReq)||p.fill,c=used?
  const w=body.naturalWidth,h=body.naturalHeight;if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
  const t=document.createElement('canvas');t.width=w;t.height=h;const x=t.getContext('2d',{willReadFrequently:true}),px=im=>{x.clearRect(0,0,w,h);x.drawImage(im,0,0,w,h);return x.getImageData(0,0,w,h)},B=px(body),I=px(ink).data,S=px(shine).data,D=B.data;
  for(let k=0;k<D.length;k+=4){const a=I[k+3]/255,s=S[k];if(!a&&!s)continue;let l=I[k]/170,g=s;if(shiny){l=.30+.78*l*l;g=Math.min(255,s*1.15)}
-  for(let q=0;q<3;q++){const v=Math.min(255,rgb[q]*l),b=D[k+q]*(1-a)+v*a;D[k+q]=b+(255-b)*g/255*.85}if(I[k+3]>D[k+3]&&I[k]>40)D[k+3]=I[k+3]}
+  /* ink over pen, both with soft edges */const ba=D[k+3]/255,oa=Math.max(ba,I[k]>40?a+ba*(1-a):0);if(!oa)continue;const m=Math.min(1,a/oa);
+  for(let q=0;q<3;q++){const b=D[k+q]*(1-m)+Math.min(255,rgb[q]*l)*m;D[k+q]=b+(255-b)*g/255*.85}D[k+3]=oa*255}
  x.putImageData(B,0,0);const y=cv.getContext('2d');y.globalCompositeOperation='source-over';y.globalAlpha=1;y.clearRect(0,0,w,h);y.drawImage(t,0,0);litKeep(cv,r.id)}
 function renderRack(){const el=$('#rack');if(!el||!el.childElementCount)return;/* nothing to draw until the pens are first opened */
  const p=rackPen||pen,r=rackOf(p),lock=penLocked(p),dry=needsInk(p);
