@@ -789,7 +789,7 @@ body:has(#studio159:not([hidden])) :is(#emptyCta,#gRing,#guide,#toast,#modeChip)
   <details class="mgrp"><summary>App &amp; help</summary><div class="row"><button class="btn" id="coachBtn">Quick start</button><button class="btn" id="infoMore">How this pen reacts</button><button class="btn" id="fsBtn">Full screen</button><button class="btn" id="getAppBtn">Get the app</button><button class="btn" id="dlApp" hidden>Download app (HTML)</button><button class="btn" id="lagBtn" aria-pressed="false">Lag check: off</button></div></details>
   <details class="mgrp"><summary>Tips</summary><div id="tipsBox"><div class="row" style="justify-content:space-between;align-items:center"><span class="lbl">Tips <span style="opacity:.6;text-transform:none">· red dot = new</span></span><button class="btn" id="tipsClear">Clear</button></div><ol id="tipsList" class="small" style="margin:0 0 12px;padding-left:20px;max-height:180px;overflow:auto;line-height:1.45"><li style="opacity:.6">Tips from your drawing show up here.</li></ol></div></details>
   <div class="small" style="width:100%;text-align:center;opacity:.5;margin-top:4px">Fonts: Barlow, Barlow Condensed, Archivo Black and Poppins, used under the SIL Open Font License 1.1.</div>
-  <div class="small" id="buildTag" style="width:100%;text-align:center;opacity:.6;margin-top:6px">Handstyle Studio · version 7.99.528 · Flat ledge pools test</div>
+  <div class="small" id="buildTag" style="width:100%;text-align:center;opacity:.6;margin-top:6px">Handstyle Studio · version 7.99.529 · Flat ledge pools test</div>
   <p class="small">Built on published fluid physics (thin-film flow, contact-line pinning, capillary and gravity spreading, drying), worked in real units and checked against real drip footage. Pens are modelled on real ones. Dry times are sped up, and surface values are estimates, not lab measurements.</p>
  <div hidden style="display:none!important"><button class="btn pri" id="dryNow">Dry the wall now</button><button class="btn pri" id="ff159">Fast forward</button><button class="btn pri" id="playRecShareBtn">Record video</button><button class="btn pri" id="playBtn">Replay tag</button><button class="btn" id="v125Photo">Import photo</button><input id="v125PhotoFile" type="file" accept="image/*" hidden><button class="btn" id="tagSave">Save tag recording</button><button class="btn" id="tagLoad">Play a tag recording</button></div></section>
 
@@ -9340,16 +9340,22 @@ function fluidLow531(p){
  const life=p.life??1,empty=Math.pow(clamp((.46-life)/.40),.8),slack=.42*clamp((.24-(p.sat??0))/.24),dry=.5*clamp((p.tipDry||0)-.2);
  return clamp(1-(1-empty)*(1-slack)*(1-dry))
 }
+// The gap comes in well before the line breaks up: from about four fifths full on quick
+// lines, a little wider and more often as it drops. Only the gap uses this, not the beads.
+function fluidGap531(p){
+ if(playOn&&p._gapEarly533!==1)return 0;
+ return Math.pow(clamp((.84-(p.life??1))/.50),.6)
+}
 // How starved the ball is right here. film: what is still riding on the ball, 0..1.
 function fluidStarve531(low,fast,film,wander){return Math.max(0,low*(.11+.92*fast)*(1.12-.30*film)+.46*low*(.25+.75*fast)*(wander-.5))}
 // Shape of the line at one point. half and channel are shares of the half width.
-function fluidShape531(S,t,wide){
- const ease=k=>{const v=clamp(k);return v*v*(3-2*v)},c=ease((S-.17)/.20),b=clamp((S-.46)/.34);
+function fluidShape531(S,t,wide,G=S){
+ const ease=k=>{const v=clamp(k);return v*v*(3-2*v)},c=ease((G-.17)/.20),b=clamp((S-.46)/.34);
  // A bead is a blunt little pad, fullest just behind its leading end, then bare wall.
  const P=q=>{q-=Math.floor(q);if(q>.74)return 0;const u=Math.pow(q/.74,.86)*2-1;return Math.pow(1-Math.pow(Math.abs(u),2.4),.72)};
  const neck=b*1.12,side=q=>Math.max(0,1+.22*b-neck*(1-P(q))-.10*b),l=side(t),r=side(t+.20*(1-b)*Math.min(1,b*4));
  // A thin line in a wet stroke, wider as the ball dries; in a bead only a small eye.
- const open=c*(.09+.12*wide+.08*clamp((S-.30)/.30))*(b>0?1-b*(1-.62*clamp((P(t)-.72)/.28)):1);
+ const open=c*(.09+.12*wide+.08*clamp((G-.30)/.30))*(b>0?1-b*(1-.62*clamp((P(t)-.72)/.28)):1);
  return {l,r,open}
 }
 function fluidLay531(x,y,spd){
@@ -9363,9 +9369,9 @@ function fluidLay531(x,y,spd){
  // The ball carries a little fluid with it. A long quick pull uses that up.
  F.film=clamp(F.film-d*.0042*fast+(1-F.film)*(1-Math.exp(-d*(1-fast)*.03)));
  F.run+=d;
- const S=fluidStarve531(low,fast,F.film,noise522(F.run/(hw*17),1,F.seed)),wide=noise522(F.run/(hw*9),5,F.seed);
+ const wander=noise522(F.run/(hw*17),1,F.seed),early=fluidGap531({life:(fluidReal531||pen).life,_gapEarly533:pen._gapEarly533}),S=fluidStarve531(low,fast,F.film,wander),wide=noise522(F.run/(hw*9),5,F.seed);
  F.t+=d/(hw*2*(1.9+1.1*fast)*F.k);if(F.t>=1){F.t-=Math.floor(F.t);F.k=.72+.75*noise522(F.run*.37,9,F.seed)}
- const m=fluidShape531(S,F.t,wide);
+ const m=fluidShape531(S,F.t,wide,Math.max(S,Math.min(.44,fluidStarve531(early,fast,F.film,wander))));
  // As the ball lifts off, the two rails run back together into one rounded point.
  if(tipScale<.98)m.open*=clamp((tipScale-.72)/.26);
  const ux=dx/d,uy=dy/d;
@@ -12925,7 +12931,7 @@ function recStart(p){
   airSplat218:tool==='draw'&&pen.squeeze?1:0,
   impactSplat219:tool==='draw'&&pen.squeeze?1:0,
   wetRetrace220:tool==='draw'?1:0,
-  markerContact500:tool==='draw'?1:0,penFilm507:tool==='draw'?1:0,wallGrain508:tool==='draw'?1:0,oilFinish509:tool==='draw'?1:0,seamGuard510:tool==='draw'?1:0,evenFilm513:tool==='draw'?1:0,nibBody515:tool==='draw'?1:0,hardPress516:tool==='draw'?1:0,combPaint518:tool==='draw'?1:0,fuzzEdge519:tool==='draw'?1:0,drain520:tool==='draw'?1:0,lightDrain522:tool==='draw'?1:0,dryLanes524:tool==='draw'?1:0,fleckRun525:tool==='draw'?1:0,rzPaint530:tool==='draw'?1:0,fluid531:tool==='draw'?1:0,ballTip532:tool==='draw'?1:0,drySeed524:_drySeed524,wetOpen514:tool==='draw'?1:0,silverEven516:tool==='draw'?1:0,paintMerge517:tool==='draw'?1:0,
+  markerContact500:tool==='draw'?1:0,penFilm507:tool==='draw'?1:0,wallGrain508:tool==='draw'?1:0,oilFinish509:tool==='draw'?1:0,seamGuard510:tool==='draw'?1:0,evenFilm513:tool==='draw'?1:0,nibBody515:tool==='draw'?1:0,hardPress516:tool==='draw'?1:0,combPaint518:tool==='draw'?1:0,fuzzEdge519:tool==='draw'?1:0,drain520:tool==='draw'?1:0,lightDrain522:tool==='draw'?1:0,dryLanes524:tool==='draw'?1:0,fleckRun525:tool==='draw'?1:0,rzPaint530:tool==='draw'?1:0,fluid531:tool==='draw'?1:0,ballTip532:tool==='draw'?1:0,gapEarly533:tool==='draw'?1:0,drySeed524:_drySeed524,wetOpen514:tool==='draw'?1:0,silverEven516:tool==='draw'?1:0,paintMerge517:tool==='draw'?1:0,
   roughSkip215:0, // New strokes use surface contact alone; preserve tagged legacy replays.
   tool,penId:pen.id,fill:pen.fill||null,col:color,angle,leanSet,
   surfaceBuff215:tool==='buff'?1:0,
@@ -13132,7 +13138,7 @@ function runPlaybackSeq(seq,extraBrews,record=false,capture=null){
  pen._wetRetrace220=s.wetRetrace220===1?1:0;pen._retraceSpans220=s.retraceSpans220;
  pen._roughSkip215=s.roughSkip215===1?1:0;
  pen._markerContact500=s.markerContact500===1?1:0;
- pen._paintMerge517=s.paintMerge517===1?1:0;pen._silverEven516=s.silverEven516===1?1:0;pen._nibBody515=s.nibBody515===1?1:0;pen._hardPress516=s.hardPress516===1?1:0;pen._combPaint518=s.combPaint518===1?1:0;pen._fuzzEdge519=s.fuzzEdge519===1?1:0;pen._drain520=s.drain520===1?1:0;pen._lightDrain522=s.lightDrain522===1?1:0;pen._dryLanes524=s.dryLanes524===1?1:0;pen._fleckRun525=s.fleckRun525===1?1:0;pen._rzPaint530=s.rzPaint530===1?1:0;pen._fluid531=s.fluid531===1?1:0;pen._ballTip532=s.ballTip532===1?1:0;if(s.dryLanes524===1)_drySeed524=(+s.drySeed524||0)|0;pen._wetOpen514=s.wetOpen514===1?1:0;pen._evenFilm513=s.evenFilm513===1?1:0;pen._seamGuard510=s.seamGuard510===1?1:0;pen._oilFinish509=s.oilFinish509===1?1:0;pen._wallGrain508=s.wallGrain508===1?1:0;pen._penFilm507=s.penFilm507===1?1:0;pen._overlap506=s.overlap506;pen._wetTurn501=s.wetTurn501;pen._wetTurnMode503=s.wetTurnMode503;
+ pen._paintMerge517=s.paintMerge517===1?1:0;pen._silverEven516=s.silverEven516===1?1:0;pen._nibBody515=s.nibBody515===1?1:0;pen._hardPress516=s.hardPress516===1?1:0;pen._combPaint518=s.combPaint518===1?1:0;pen._fuzzEdge519=s.fuzzEdge519===1?1:0;pen._drain520=s.drain520===1?1:0;pen._lightDrain522=s.lightDrain522===1?1:0;pen._dryLanes524=s.dryLanes524===1?1:0;pen._fleckRun525=s.fleckRun525===1?1:0;pen._rzPaint530=s.rzPaint530===1?1:0;pen._fluid531=s.fluid531===1?1:0;pen._ballTip532=s.ballTip532===1?1:0;pen._gapEarly533=s.gapEarly533===1?1:0;if(s.dryLanes524===1)_drySeed524=(+s.drySeed524||0)|0;pen._wetOpen514=s.wetOpen514===1?1:0;pen._evenFilm513=s.evenFilm513===1?1:0;pen._seamGuard510=s.seamGuard510===1?1:0;pen._oilFinish509=s.oilFinish509===1?1:0;pen._wallGrain508=s.wallGrain508===1?1:0;pen._penFilm507=s.penFilm507===1?1:0;pen._overlap506=s.overlap506;pen._wetTurn501=s.wetTurn501;pen._wetTurnMode503=s.wetTurnMode503;
  pen._wetBlend208=s.wetBlend208===1?1:0;pen._wetBlendSites208=s.wetBlendSites208;pen._material206=s.material206===1?1:0;pen._cloudDye201=s.cloudDye201===1?1:0;pen._featherDye199=s.featherDye199===1?1:0;pen._streakAccent199=s.streakAccent199===1?1:0;pen._strongStreak198=s.strongStreak198===1?1:0;pen._dyePool197=s.dyePool197===1?1:0;pen._glassGlide196=s.glassGlide196===1?1:0;pen._compactStreak195=s.compactStreak195===1;pen._wetOrder194=s.wetOrder194===1?1:0;pen._panelStreak193=s.panelStreak193===1?1:0;pen._alcoholGlass192=s.alcoholGlass192===1?1:0;pen._silverDense192=s.silverDense192===1?1:0;pen._nibStreak191=s.nibStreak191===1?1:0;pen._silverGlass190=s.silverGlass190===1?1:0;pen._chromeDrag189=s.chromeDrag189===1?1:0;pen._wetCover187=s.wetCover187===1?1:0;pen._wetSites187=s.wetSites187;pen._cross186=s.cross186===1?1:0;pen._rollPulse179=s.roll179===1?1:0;
   if(s.fill&&pen.fill!==s.fill){const b=findBottle(s.fill);if(b)fillPen(pen,b,true)}
   if(Array.isArray(s.wear158))['drain','_wn','_wt'].forEach((k,i)=>{if(Number.isFinite(s.wear158[i]))pen[k]=clamp(s.wear158[i],0,1e8)});
@@ -13283,7 +13289,7 @@ function cleanSeq(seq){const out=[];let tot=0;for(const s of seq.slice(0,3000)){
   .filter(q=>Array.isArray(q)&&q.length>=5&&q.length<=45&&q.length%2===1&&q.every(v=>Number.isFinite(v)&&v>=0&&v<=1));
  else delete o.retraceSpans220;
  o.roughSkip215=s.tool==='draw'&&s.roughSkip215===1?1:0;
- o.markerContact500=s.tool==='draw'&&s.markerContact500===1?1:0;o.penFilm507=s.tool==='draw'&&s.penFilm507===1?1:0;o.wallGrain508=s.tool==='draw'&&s.wallGrain508===1?1:0;o.oilFinish509=s.tool==='draw'&&s.oilFinish509===1?1:0;o.paintMerge517=s.tool==='draw'&&s.paintMerge517===1?1:0;o.silverEven516=s.tool==='draw'&&s.silverEven516===1?1:0;o.nibBody515=s.tool==='draw'&&s.nibBody515===1?1:0;o.hardPress516=s.tool==='draw'&&s.hardPress516===1?1:0;o.combPaint518=s.tool==='draw'&&s.combPaint518===1?1:0;o.fuzzEdge519=s.tool==='draw'&&s.fuzzEdge519===1?1:0;o.drain520=s.tool==='draw'&&s.drain520===1?1:0;o.lightDrain522=s.tool==='draw'&&s.lightDrain522===1?1:0;o.dryLanes524=s.tool==='draw'&&s.dryLanes524===1?1:0;o.fleckRun525=s.tool==='draw'&&s.fleckRun525===1?1:0;o.rzPaint530=s.tool==='draw'&&s.rzPaint530===1?1:0;o.fluid531=s.tool==='draw'&&s.fluid531===1?1:0;o.ballTip532=s.tool==='draw'&&s.ballTip532===1?1:0;o.drySeed524=Math.max(0,Math.min(1e9,+s.drySeed524||0))|0;o.wetOpen514=s.tool==='draw'&&s.wetOpen514===1?1:0;o.evenFilm513=s.tool==='draw'&&s.evenFilm513===1?1:0;o.seamGuard510=s.tool==='draw'&&s.seamGuard510===1?1:0;
+ o.markerContact500=s.tool==='draw'&&s.markerContact500===1?1:0;o.penFilm507=s.tool==='draw'&&s.penFilm507===1?1:0;o.wallGrain508=s.tool==='draw'&&s.wallGrain508===1?1:0;o.oilFinish509=s.tool==='draw'&&s.oilFinish509===1?1:0;o.paintMerge517=s.tool==='draw'&&s.paintMerge517===1?1:0;o.silverEven516=s.tool==='draw'&&s.silverEven516===1?1:0;o.nibBody515=s.tool==='draw'&&s.nibBody515===1?1:0;o.hardPress516=s.tool==='draw'&&s.hardPress516===1?1:0;o.combPaint518=s.tool==='draw'&&s.combPaint518===1?1:0;o.fuzzEdge519=s.tool==='draw'&&s.fuzzEdge519===1?1:0;o.drain520=s.tool==='draw'&&s.drain520===1?1:0;o.lightDrain522=s.tool==='draw'&&s.lightDrain522===1?1:0;o.dryLanes524=s.tool==='draw'&&s.dryLanes524===1?1:0;o.fleckRun525=s.tool==='draw'&&s.fleckRun525===1?1:0;o.rzPaint530=s.tool==='draw'&&s.rzPaint530===1?1:0;o.fluid531=s.tool==='draw'&&s.fluid531===1?1:0;o.ballTip532=s.tool==='draw'&&s.ballTip532===1?1:0;o.gapEarly533=s.tool==='draw'&&s.gapEarly533===1?1:0;o.drySeed524=Math.max(0,Math.min(1e9,+s.drySeed524||0))|0;o.wetOpen514=s.tool==='draw'&&s.wetOpen514===1?1:0;o.evenFilm513=s.tool==='draw'&&s.evenFilm513===1?1:0;o.seamGuard510=s.tool==='draw'&&s.seamGuard510===1?1:0;
  if(s.tool==='draw'&&Array.isArray(s.wetTurn501))o.wetTurn501=s.wetTurn501.slice(0,8).filter(q=>Array.isArray(q)&&q.length===6&&q.every(Number.isFinite)&&q[0]>=0&&q[0]<=1&&q[1]>=0&&q[1]<=1&&Math.abs(Math.hypot(q[2],q[3])-1)<.03&&q[4]>=.57&&q[4]<=2.01&&q[5]>=.24&&q[5]<=1);
  else delete o.wetTurn501;
  o.wetTurnMode503=o.wetTurn501?.length&&[1,2,3,4,5].includes(s.wetTurnMode503)?s.wetTurnMode503:0;
