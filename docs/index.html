@@ -44,8 +44,8 @@ h1{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
  .say{left:max(24px,env(safe-area-inset-left));right:max(24px,env(safe-area-inset-right));bottom:max(30px,env(safe-area-inset-bottom));width:auto;max-width:460px;margin:0 auto}
 }
 /* the first flicker. It is plain CSS so it runs from the first moment the page shows, even while the app is still loading behind it */
-.blink{position:fixed;inset:0;z-index:1;pointer-events:none;background:#020307;opacity:0;will-change:opacity;animation:blink 3.2s linear infinite}
-@keyframes blink{0%,4.38%{opacity:0}4.94%,5.62%{opacity:0.95}6.56%,15.62%{opacity:0}16.19%,17.19%{opacity:0.9}18.12%,28.75%{opacity:0}29.31%,32.19%{opacity:0.95}33.44%,100%{opacity:0}}
+.blink{position:fixed;inset:0;z-index:1;pointer-events:none;background:#020307;opacity:0;will-change:opacity;animation:blink 4.4s linear infinite}
+@keyframes blink{0%,22.73%{opacity:0}23.14%,23.64%{opacity:0.95}24.32%,30.91%{opacity:0}31.32%,32.05%{opacity:0.9}32.73%,40.45%{opacity:0}40.86%,42.95%{opacity:0.95}43.86%,100%{opacity:0}}
 @media (prefers-reduced-motion:reduce){.blink{animation:none}}
 #fx{position:fixed;inset:0;width:100%;height:100%;display:block;pointer-events:none}
 main{z-index:2}
@@ -86,12 +86,12 @@ function layout(){dpr=Math.min(2,devicePixelRatio||1);vw=innerWidth;vh=innerHeig
 /* THE BULB: bright white the moment the page shows, flickering straight away, then it hums. Every few seconds it stutters, now and then it nearly goes out.
    Never more than three dips in a second, so it is safe to look at. */
 let lv=1,bz=1,lf=[],lnext=2.7;
-const HELLO=[[.14,1],[.04,.08],[.30,1],[.04,.12],[.30,1],[.12,.05],[.12,1]];
-function hello(){lf=HELLO.slice();lf.T=0;lv=1;bz=1;lnext=clock+2.7}
+const HELLO=[[1,1],[.04,.08],[.30,1],[.04,.12],[.30,1],[.12,.05],[.12,1]];
+function hello(){lf=HELLO.slice();lf.T=0;lv=1;bz=1;lnext=clock+3.6}
 /* The arrival flicker is the CSS .blink layer, which starts with the first paint. Time here only runs once frames come
    smoothly; then .blink is let go in one of its bright rests and the bulb above carries on. Coming back starts it again. */
 let clock=0,begun=false,calm=0,waited=0;
-function letGo(){const b=document.querySelector('.blink'),a=b&&b.getAnimations?b.getAnimations()[0]:null,c=a?(+a.currentTime||0)%3200:3200;if(b)setTimeout(()=>b.remove(),Math.max(0,1100-c))}
+function letGo(){const b=document.querySelector('.blink'),a=b&&b.getAnimations?b.getAnimations()[0]:null,c=a?(+a.currentTime||0)%4400:4400;if(b)setTimeout(()=>b.remove(),Math.max(0,1960-c))}
 function tick(ms){if(!begun){waited+=ms;calm=ms<45?calm+1:0;if(calm>3||waited>1500){begun=true;letGo()}return 0}const dt=Math.min(.05,ms/1000);clock+=dt;return dt}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&begun)hello()});
 function bulb(t,dt){if(reduce)return 1;
