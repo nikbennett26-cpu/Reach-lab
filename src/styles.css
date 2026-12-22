@@ -439,18 +439,22 @@ body.inkbar .tools #wipeT{order:5}body.inkbar .tools #sName,body.inkbar .tools #
 }
 /* OPENING SCREEN (7.99.327): the painted Handstyle Studio wall, the same as the website. The photo carries the name, so the
    written-on logo is gone; the words and the button sit low in the right-hand corner (bottom-centre on an upright screen). */
-#intro{background:radial-gradient(70% 70% at 100% 100%,rgba(0,0,0,.72),rgba(0,0,0,0) 70%),#000 url('@@DATAURI:image/jpeg:v175-intro-landscape.jpg@@') left center/cover no-repeat;place-items:end end;padding:0 max(4vw,env(safe-area-inset-right)) max(6vh,env(safe-area-inset-bottom)) 24px}
+#intro{place-items:end end;padding:0 max(4vw,env(safe-area-inset-right)) max(6vh,env(safe-area-inset-bottom)) 24px}
 #intro #introPen,#intro .introCv{display:none}
 #intro .in{text-align:left;max-width:340px}#intro .tg{margin-top:0}
-@media (orientation:portrait){#intro{background:linear-gradient(rgba(0,0,0,0) 45%,rgba(0,0,0,.6) 72%,rgba(0,0,0,.85)),#000 url('@@DATAURI:image/jpeg:v175-intro-portrait.jpg@@') center top/100% auto no-repeat;place-items:end center;padding:0 24px max(28px,env(safe-area-inset-bottom))}}
+@media (orientation:portrait){#intro{place-items:end center;padding:0 24px max(28px,env(safe-area-inset-bottom))}}
 /* wet walls are switched off for now */
 #wetOpt,#wetBtn{display:none!important}
 
 .btn.busy{pointer-events:none;opacity:.9}.btn.busy::before{content:'';width:14px;height:14px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:btnspin .7s linear infinite}@keyframes btnspin{to{transform:rotate(360deg)}}.btn.ok{background:#1d6b3a!important;border-color:#33c26a!important;color:#fff!important;animation:btnpop .28s ease-out}@keyframes btnpop{0%{transform:scale(.94)}60%{transform:scale(1.05)}100%{transform:scale(1)}}
 
-/* start screen (30c-intro-night.js): the alley photo with drips, dust, a flickering lantern and floating words */
-#intro{overflow:hidden;background:radial-gradient(68% 90% at 100% 100%,rgba(0,0,0,.9),rgba(0,0,0,.65) 45%,rgba(0,0,0,0) 80%),#000 url('@@DATAURI:image/jpeg:v175-intro-landscape.jpg@@') left center/cover no-repeat}
-@media (orientation:portrait){#intro{background:linear-gradient(rgba(0,0,0,0) 40%,rgba(0,0,0,.6) 64%,rgba(0,0,0,.88)),#000 url('@@DATAURI:image/jpeg:v175-intro-portrait.jpg@@') left center/cover no-repeat}}
+/* start screen (30c-intro-night.js): the logo on the black metal wall. ::before is the still night light, used until the live
+   spotlight takes over (and if it never does) */
+#intro{overflow:hidden;background:#000 url('@@DATAURI:image/jpeg:black-metal-wide.jpg@@') left center/cover no-repeat}
+#intro::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:radial-gradient(48% 62% at 38% 42%,rgba(3,5,10,.05) 30%,rgba(3,5,10,.9))}
+#intro.live::before{display:none}
+#intro::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(50% 75% at 100% 100%,rgba(0,0,0,.75),rgba(0,0,0,0))}
+@media (orientation:portrait){#intro{background:#000 url('@@DATAURI:image/jpeg:black-metal-tall.jpg@@') center/cover no-repeat}#intro::before{background:radial-gradient(75% 36% at 50% 31%,rgba(3,5,10,.05) 30%,rgba(3,5,10,.9))}#intro::after{background:linear-gradient(rgba(0,0,0,0) 48%,rgba(0,0,0,.72) 68%)}}
 #intro #inFx{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;z-index:0}
 #intro .in{position:relative;z-index:2}
 #intro .flt{will-change:transform;transform-style:preserve-3d}#intro .flt .tg{transform:translateZ(9px)}#intro .flt .steps{transform:translateZ(6px)}#intro .flt #introGo{transform:translateZ(20px)}#intro .flt .cr{transform:translateZ(4px)}
