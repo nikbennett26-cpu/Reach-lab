@@ -19,7 +19,7 @@ function litGlow(q){const el=q.cv.parentElement,[gl,rf]=el.querySelectorAll('.bg
  rf.width=w;rf.height=Math.round(h*.09);const y=rf.getContext('2d');y.scale(1,-1);y.drawImage(q.full,0,-h);y.setTransform(1,0,0,1,0,0);y.globalCompositeOperation='destination-in';const f=y.createLinearGradient(0,0,0,rf.height);f.addColorStop(0,'rgba(0,0,0,.75)');f.addColorStop(1,'transparent');y.fillStyle=f;y.fillRect(0,0,w,rf.height)}
 /* follows the phone, eased, about 30 times a second and only while the light is really moving. True when the bottles need drawing again */
 function litStep(now){if(now-rackLit.at<30)return false;const dt=Math.min(.1,(now-rackLit.at)/1000);rackLit.at=now;const goal=Math.max(-1.4,Math.min(1.4,(tilt.tx||0)*1.15));rackLit.x+=(goal-rackLit.x)*Math.min(1,dt*5);
- if(Math.abs(rackLit.x-rackLit.drawn)<.012)return false;rackLit.drawn=rackLit.x;for(const b of $('#rack').children)litPen(b.firstElementChild);return true}
+ if(Math.abs(rackLit.x-rackLit.drawn)<.012)return false;rackLit.drawn=rackLit.x;{const R=$('#rack'),a=R.scrollLeft-60,z=a+R.clientWidth+120;for(const b of R.children)if(b.offsetLeft<z&&b.offsetLeft+b.offsetWidth>a)litPen(b.firstElementChild)}return true}
 /* opening the rack: the light runs across everything once, then settles */
 function litOpen(){rackLit.x=sloshStill.matches?0:-1.5;rackLit.drawn=9;rackLit.at=0}
 /* the pen you are looking at is sharp; the further along the shelf, the softer */
