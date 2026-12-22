@@ -1,10 +1,10 @@
 /* INK SHELF: refill bottles under the pens, after Nik's reference photos. Alcohol ink is a slim flask with an aluminium cap: the ink is so strong it looks black, and only shows its colour where it
-   is a thin film on the glass above. Oil paint is an old round-shouldered bottle, and it separates: oil on top, a dark band and settled paint at the bottom. Paint is a plain bottle with a big cap; the violet stainer is a narrow one.
+   is a thin film on the glass above. Oil paint is an old round-shouldered bottle, and it separates: oil on top, a dark band and settled paint at the bottom. Paint is a 200 ml round bottle with a short black cap; the violet stainer is a narrow one.
    src holds the glass (R how lit, G shine, B thick glass at the edge) and the finished cap; the ink is worked out here. lv is where the liquid sits (share of the height from the top), spring and drag how it moves: ink is quick, oil is heavy. film is how fast it slides back off the glass. */
 const BOTTLE={
  'Alcohol ink':{lv:.43,spring:95,drag:1.7,film:.95,cap:.1553,src:'@@DATAURI:image/webp:bot2-alcohol.webp@@'},
  'Oil-based paint':{lv:.345,spring:42,drag:3.4,film:.30,cap:.1553,src:'@@DATAURI:image/webp:bot2-oil.webp@@'},
- 'Paint':{lv:.385,spring:64,drag:2.5,film:.52,cap:.1994,src:'@@DATAURI:image/webp:bot2-paint.webp@@'},
+ 'Paint':{lv:.265,spring:64,drag:2.5,film:.52,cap:.0905,src:'@@DATAURI:image/webp:bot2-paint.webp@@'},
  'Violet':{lv:.42,spring:95,drag:1.7,film:.95,cap:.1505,src:'@@DATAURI:image/webp:bot2-violet.webp@@'}};
 const TABN={'Alcohol ink':'Alcohol ink','Oil-based paint':'Oil paint','Paint':'Paint','Mine':'My mixes'};
 let inkTab=null,inkKey='',sloshes=[],sloshRaf=0,sloshT=0;
