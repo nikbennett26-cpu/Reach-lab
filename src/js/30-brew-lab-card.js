@@ -752,9 +752,9 @@ function camera159b(source,target,w,h,angle,flash,grain,scene){
     // Protect high contrast lettering and lift small reflections on metal.
     detail=flash*4*lum*(1-lum)*delta/(1+42*delta*delta)*(.12+.16*ink);
    }
-   let glint=0,paneHere=false;
+   let glint=0,paneHere=false,wired225=false;
    if(flash)for(let pi=0;pi<panes.length;pi++){const pane=panes[pi];if(u0>pane[0]&&u0<pane[2]&&v0>pane[1]&&v0<pane[3]){
-    paneHere=true;
+    paneHere=true;wired225=!!pane[8];
     if(ink>=.98||pane[6]===0)continue;
     const dx=(u0-pane[4])*Math.max(1,sw/sh),dy=(v0-pane[5])*Math.max(1,sh/sw),r2=dx*dx+dy*dy;
     if(r2<.008){
@@ -777,7 +777,9 @@ function camera159b(source,target,w,h,angle,flash,grain,scene){
     if(near<.55){
      const wx=u0*sw*px225,wy=v0*sh*px225,xi=Math.floor(wx),yi=Math.floor(wy),fa=wx-xi,fb=wy-yi,x0=xi&127,x1=(xi+1)&127,y0=(yi&127)*128,y1=((yi+1)&127)*128,
       soft=c=>(peel[(y0+x0)*2+c]*(1-fa)+peel[(y0+x1)*2+c]*fa)*(1-fb)+(peel[(y1+x0)*2+c]*(1-fa)+peel[(y1+x1)*2+c]*fa)*fb;
-     const clear=paneHere||allGlass225,m=clear?pane225:mat225;
+     // Wired glass is cast, so it is lumpy: it gathers a broad, broken share of the
+     // burst from the wall beside it. Flat window glass only mirrors the lamp itself.
+     const clear=paneHere||allGlass225,m=wired225?[.050,.80,.036]:paneHere&&!allGlass225?[.034,1,.006]:clear?pane225:mat225;
      let nx=soft(0)*m[2],ny=soft(1)*m[2],smear=0;
      if(clear){
       // Clean glass gives a small hard burst. Old finger marks and wiping light up
@@ -788,11 +790,11 @@ function camera159b(source,target,w,h,angle,flash,grain,scene){
       const X=Math.max(1,Math.min(wm.w-2,(u0*wm.w)|0)),Y=Math.max(1,Math.min(wm.h-2,(v0*wm.h)|0)),z=Y*wm.w+X,F=wm.fine;
       nx+=(F[z+1]-F[z-1])*.0011;ny+=(F[z+wm.w]-F[z-wm.w])*.0011
      }
-     const bare=m[1]*flashLobe225(dx,dy,nx,ny,m[0]+(clear?0:.02*texture))+smear;
+     const bare=m[1]*flashLobe225(dx,dy,nx,ny,m[0]+(clear?0:.02*texture))*(wired225?Math.max(.22,Math.min(1.5,.80+delta*9)):1)+smear;/* the mesh inside still breaks it up */
      // Paint levels over the grain and shines as its own film.
      const coat=gloss?.72*gloss*flashLobe225(dx,dy,nx*.36+delta*.05,ny*.36+(fine-.5)*.010,.040+.07*(1-gloss)):0;
      // There is one flash, so a pane next to the hot spot doesn't show a second.
-     glint*=near<.12?0:.45;
+     glint*=near<.012?0:near<.12?.55:.70;
      const fade=near>.40?(.55-near)/.15:1;
      hot=1-Math.exp(-4.2*flash*fade*(bare*(1-ink)+coat*ink));
     }
