@@ -340,6 +340,13 @@ function fleckCanRun217(s,sz,k,rn,far){
  return sz>=.9&&far<.78&&k>.24&&s.absorb<.42&&s.rough<.44&&
   sz*(.72+.38*rn)*(1-s.absorb*.68-s.rough*.38)>.84
 }
+// Now and then a heavy fleck carries enough paint to let go and run down the wall.
+// Bigger drops go further and faster, thick paint less far; it slows as it empties.
+function fleckRun525(sz,rn,s,u){
+ const load=clamp((sz-.9)/1.7),far=5+(12+58*load)*(.30+.70*u*u)*(.62+.55*rn);
+ const length=Math.min(78,far*(1-s.absorb*.9)*(1-s.rough*.42));
+ return {length,duration:.55+length/(17+20*load+12*rn)}
+}
 function flickSpecks217(x,y,ux,uy,v,k,n0){
  if(k<=0)return;
  const n=Math.min(18,Math.round(n0*k*(.6+Math.random()*.8)));
@@ -360,15 +367,17 @@ function flickSpecks217(x,y,ux,uy,v,k,n0){
  }
  X.restore();
  // Only a few landed beads have enough liquid to run. The fine mist stays put.
- if(upright&&flowable()&&pen.ink!=='fluid'&&candidates.length&&(!stroke||(stroke.fleckRuns217||0)<2)){
+ const long525=!playOn||pen._fleckRun525===1,most=long525?3:2;
+ if(upright&&flowable()&&pen.ink!=='fluid'&&candidates.length&&(!stroke||(stroke.fleckRuns217||0)<most)){
   let rn=.5;try{rn=inkProfile().runny}catch(_){}
   candidates.sort((a,b)=>b.sz-a.sz||a.far-b.far);
   const G=gDir(),gm=Math.hypot(G.x,G.y)||1,gx=G.x/gm,gy=G.y/gm;
   let queued=0;
   for(const p of candidates){
-   if(G.m<.18||queued>0&&n<10||queued>=2||stroke&&(stroke.fleckRuns217||0)>=2)break;
+   if(G.m<.18||queued>0&&n<(long525?6:10)||queued>=(long525?3:2)||stroke&&(stroke.fleckRuns217||0)>=most)break;
    const sf=surfAt(p.px,p.py);
-   if(!fleckCanRun217(sf,p.sz,k,rn,p.far)||Math.random()>(queued?.25:.63))continue;
+   if(!fleckCanRun217(sf,p.sz,k,rn,p.far)||Math.random()>(long525?(queued?.22:.50):queued?.25:.63))continue;
+   if(long525&&(fh[Math.floor(p.py/C)*GW+Math.floor(p.px/C)]||0)>.25)continue;/* it landed in the letter: it is part of that paint now */
    if(drips.some(q=>q.fleck217&&!q.dead&&Math.hypot(q.ox-p.px,q.y0s-p.py)<5))continue;
    const c=gx*p.dx+gy*p.dy,r=p.sz/Math.sqrt(1-c*c+c*c/(p.el*p.el)),
     rx=p.px+gx*r*.62,ry=p.py+gy*r*.62,before=drips.length;
@@ -377,6 +386,7 @@ function flickSpecks217(x,y,ux,uy,v,k,n0){
    if(drips.length<=before)continue;
    const q=drips.at(-1),travel=Math.min(16,Math.max(3.4,(2.5+p.sz*(3.25+rn*1.55))*(1-sf.absorb*.78-sf.rough*.38)));
    q.fleck217={length:travel,duration:.32+travel*.026,age:0,walk:0,w:Math.min(1.28,Math.max(.62,p.sz*.73)),col};
+   if(long525)Object.assign(q.fleck217,fleckRun525(p.sz,rn,sf,Math.random()),{long:1,w:Math.min(2.2,Math.max(.8,p.sz*.80)),ph:Math.random()*6.3,y0:q.y});
    q.sx=q.ex=q.lx=q.x;q.sy=q.ey=q.ly=q.y;q.em=1;q.out=2;q.snap=1;q.v126Checked=1;q.settled=1;
    if(stroke)stroke.fleckRuns217=(stroke.fleckRuns217||0)+1;
    queued++;
@@ -391,20 +401,21 @@ function advanceFleck217(d,dt){
  const G=gDir(),gm=Math.hypot(G.x,G.y);
  if(G.m<.18||gm<.01){d.dead=1;return}
  p.age=Math.min(p.duration,p.age+dt);
- const t=p.age/p.duration,goal=p.length*t*t*(3-2*t);
+ const t=p.age/p.duration,goal=p.length*(p.long?1-Math.pow(1-t,1.9)*(1+.9*t):t*t*(3-2*t));/* a long run starts gently and slows as it empties */
  // Sub-pixel steps check the photo mask, then draw one continuous short tail.
  let rem=goal-p.walk;
  if(rem<=1e-5){if(t>=1)d.dead=1;return}
+ const L525=p.long&&ledgeLive()?LDG():null,shelf=L525?L525.y:0;
  const gx=G.x/gm,gy=G.y/gm,a=d.x,b=d.y;
  while(rem>1e-5){
-  const step=Math.min(rem,.65),x=d.x+gx*step,y=d.y+gy*step;
-  if(!v126Visible(x,y)){d.dead=1;break}
+  const step=Math.min(rem,.65),sway=p.long?.10*Math.sin(p.walk*.17+p.ph)*Math.sin(p.walk*.061+p.ph*2):0,x=d.x+(gx-gy*sway)*step,y=d.y+(gy+gx*sway)*step;
+  if(!v126Visible(x,y)||shelf&&d.y<shelf&&y>=shelf){d.dead=1;break}
   d.x=x;d.y=y;p.walk+=step;rem-=step
  }
  if(d.x!==a||d.y!==b){
   const g=baked.x;g.save();g.setTransform(dpr,0,0,dpr,0,0);
   g.globalCompositeOperation='source-over';g.strokeStyle=p.col;g.globalAlpha=.90;g.lineCap='round';
-  g.lineWidth=p.w*(.98-.43*t);g.beginPath();g.moveTo(a,b);g.lineTo(d.x,d.y);g.stroke();g.restore();
+  g.lineWidth=p.long?p.w*(.92-.34*Math.min(1,t*1.6)+.75*Math.max(0,1-p.walk/3.2)+.52*sm(clamp((p.walk/p.length-.86)/.12)))/* leaves the drop as a neck, thins as it goes, then rests in a small bead */:p.w*(.98-.43*t);g.beginPath();g.moveTo(a,b);g.lineTo(d.x,d.y);g.stroke();g.restore();
   dirty=true
  }
  if(t>=1)d.dead=1
