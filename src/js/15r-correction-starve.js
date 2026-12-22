@@ -12,16 +12,22 @@ function fluidLow531(p){
  const life=p.life??1,empty=Math.pow(clamp((.46-life)/.40),.8),slack=.42*clamp((.24-(p.sat??0))/.24),dry=.5*clamp((p.tipDry||0)-.2);
  return clamp(1-(1-empty)*(1-slack)*(1-dry))
 }
+// The gap comes in well before the line breaks up: from about four fifths full on quick
+// lines, a little wider and more often as it drops. Only the gap uses this, not the beads.
+function fluidGap531(p){
+ if(playOn&&p._gapEarly533!==1)return 0;
+ return Math.pow(clamp((.84-(p.life??1))/.50),.6)
+}
 // How starved the ball is right here. film: what is still riding on the ball, 0..1.
 function fluidStarve531(low,fast,film,wander){return Math.max(0,low*(.11+.92*fast)*(1.12-.30*film)+.46*low*(.25+.75*fast)*(wander-.5))}
 // Shape of the line at one point. half and channel are shares of the half width.
-function fluidShape531(S,t,wide){
- const ease=k=>{const v=clamp(k);return v*v*(3-2*v)},c=ease((S-.17)/.20),b=clamp((S-.46)/.34);
+function fluidShape531(S,t,wide,G=S){
+ const ease=k=>{const v=clamp(k);return v*v*(3-2*v)},c=ease((G-.17)/.20),b=clamp((S-.46)/.34);
  // A bead is a blunt little pad, fullest just behind its leading end, then bare wall.
  const P=q=>{q-=Math.floor(q);if(q>.74)return 0;const u=Math.pow(q/.74,.86)*2-1;return Math.pow(1-Math.pow(Math.abs(u),2.4),.72)};
  const neck=b*1.12,side=q=>Math.max(0,1+.22*b-neck*(1-P(q))-.10*b),l=side(t),r=side(t+.20*(1-b)*Math.min(1,b*4));
  // A thin line in a wet stroke, wider as the ball dries; in a bead only a small eye.
- const open=c*(.09+.12*wide+.08*clamp((S-.30)/.30))*(b>0?1-b*(1-.62*clamp((P(t)-.72)/.28)):1);
+ const open=c*(.09+.12*wide+.08*clamp((G-.30)/.30))*(b>0?1-b*(1-.62*clamp((P(t)-.72)/.28)):1);
  return {l,r,open}
 }
 function fluidLay531(x,y,spd){
@@ -35,9 +41,9 @@ function fluidLay531(x,y,spd){
  // The ball carries a little fluid with it. A long quick pull uses that up.
  F.film=clamp(F.film-d*.0042*fast+(1-F.film)*(1-Math.exp(-d*(1-fast)*.03)));
  F.run+=d;
- const S=fluidStarve531(low,fast,F.film,noise522(F.run/(hw*17),1,F.seed)),wide=noise522(F.run/(hw*9),5,F.seed);
+ const wander=noise522(F.run/(hw*17),1,F.seed),early=fluidGap531({life:(fluidReal531||pen).life,_gapEarly533:pen._gapEarly533}),S=fluidStarve531(low,fast,F.film,wander),wide=noise522(F.run/(hw*9),5,F.seed);
  F.t+=d/(hw*2*(1.9+1.1*fast)*F.k);if(F.t>=1){F.t-=Math.floor(F.t);F.k=.72+.75*noise522(F.run*.37,9,F.seed)}
- const m=fluidShape531(S,F.t,wide);
+ const m=fluidShape531(S,F.t,wide,Math.max(S,Math.min(.44,fluidStarve531(early,fast,F.film,wander))));
  // As the ball lifts off, the two rails run back together into one rounded point.
  if(tipScale<.98)m.open*=clamp((tipScale-.72)/.26);
  const ux=dx/d,uy=dy/d;

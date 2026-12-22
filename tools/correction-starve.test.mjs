@@ -20,3 +20,7 @@ test('both metal ball tips, no other nib, and old recordings keep their look',()
  const p={ink:'fluid',metal:1,tip:'needle'};assert.ok(ctx.fluidPen531(p));assert.ok(ctx.fluidPen531({...p,ink:'oil'}));assert.ok(!ctx.fluidPen531({...p,ink:'oil',metal:0}));assert.ok(!ctx.fluidPen531({...p,ink:'marker'}));
  ctx.playOn=true;assert.ok(!ctx.fluidPen531(p));assert.ok(ctx.fluidPen531({...p,_fluid531:1}));assert.ok(!ctx.fluidPen531({...p,ink:'oil',_fluid531:1}));assert.ok(ctx.fluidPen531({...p,ink:'oil',_ballTip532:1}));ctx.playOn=false;
  assert.match(src('33-replay-video.js'),/pen\._fluid531=s\.fluid531===1\?1:0/);assert.match(src('33d-backup.js'),/fluid531/);assert.match(src('33-replay-video.js'),/ballTip532/);assert.match(src('33d-backup.js'),/ballTip532/)});
+test('the gap comes in early on quick lines, long before any beads',()=>{
+ const gap=(life,fast)=>{const S=starve(life,fast);return Array.from({length:50},(_,i)=>ctx.fluidShape531(S,i/50,.5,Math.max(S,Math.min(.44,ctx.fluidStarve531(ctx.fluidGap531({life}),fast,.5,.5)))))};
+ assert.ok(gap(1,1).every(q=>q.open===0));assert.ok(gap(.65,.6).every(q=>q.open>.03&&q.l>.99&&q.r>.99));assert.ok(gap(.65,0).every(q=>q.open===0));
+ ctx.playOn=true;assert.equal(ctx.fluidGap531({life:.3}),0);ctx.playOn=false;assert.match(src('33d-backup.js'),/gapEarly533/)});
