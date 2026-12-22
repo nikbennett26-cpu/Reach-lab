@@ -152,8 +152,8 @@ function drawDrips(t,dt){for(const d of D){if(!reduce&&t>d.start&&d.len<d.max){i
 function scene(t,dt){fx.setTransform(dpr,0,0,dpr,0,0);fx.clearRect(0,0,vw,vh);const L=bulb(t,dt);carStep(t,dt);drawDrips(t,dt);if(!reduce)drawMoths(t,L,true);drawNight(L);drawBeam(L);if(!reduce){drawMoths(t,L,false);drawMotes(t,dt,L)}}
 /* scene:end */
 /* the words stay still: a tilting, drifting layer is always drawn slightly soft */
-function draw(now){const dt=tick(now-(draw.p||now-100));draw.p=now;if(photo)scene(clock,dt);if(!reduce)requestAnimationFrame(draw)}
-async function start(){set=pick();try{photo=await load(set===SETS.p?'img/metal-phone.jpg':'img/metal.jpg')}catch(_){photo=null}layout();if(photo){makeDrips();wall.classList.add('live')}}
+function draw(now){const dt=tick(now-(draw.p||now-100));draw.p=now;if(photo){scene(clock,dt);wall.classList.add('live')}if(!reduce)requestAnimationFrame(draw)}
+async function start(){set=pick();try{photo=await load(set===SETS.p?'img/metal-phone.jpg':'img/metal.jpg')}catch(_){photo=null}layout();if(photo){makeDrips()}}
 let rs=0;addEventListener('resize',()=>{clearTimeout(rs);rs=setTimeout(()=>{if(pick()!==set)start().then(()=>{if(reduce&&photo)scene(0,0)});else{layout();if(reduce&&photo)scene(0,0)}},150)});
 start().then(()=>requestAnimationFrame(draw));
 }
