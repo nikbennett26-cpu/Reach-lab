@@ -5,7 +5,7 @@ const rackLit={x:-1.5,to:0,at:0,drawn:9};
 function litEdges(cv){const w=cv.width,h=cv.height,n=72,d=cv.getContext('2d').getImageData(0,0,w,h).data,E=[];
  for(let i=0;i<=n;i++){const j=Math.min(h-1,Math.round(i/n*(h-1)));let a=0,b=w-1;while(a<w&&d[(j*w+a)*4+3]<128)a++;while(b>a&&d[(j*w+b)*4+3]<128)b--;E.push(b-a>2?[j,a,b]:null)}return E}
 function litStreak(x,E,w,h,k,from,to){const t=rackLit.x,u=.36+.40*Math.sin(Math.max(-1.5,Math.min(1.5,t)));x.fillStyle='#fff';
- for(const [half,a] of [[.19,.10],[.13,.10],[.08,.16],[.04,.26],[.018,.34]]){x.globalAlpha=a*k;x.beginPath();let run=[];const end=()=>{if(run.length>1){run.forEach((q,i)=>i?x.lineTo(q[0],q[2]):x.moveTo(q[0],q[2]));run.reverse().forEach(q=>x.lineTo(q[1],q[2]));x.closePath()}run=[]};
+ for(const [half,a] of [[.19,.05],[.13,.05],[.08,.08],[.04,.12],[.018,.14]]){x.globalAlpha=a*k;x.beginPath();let run=[];const end=()=>{if(run.length>1){run.forEach((q,i)=>i?x.lineTo(q[0],q[2]):x.moveTo(q[0],q[2]));run.reverse().forEach(q=>x.lineTo(q[1],q[2]));x.closePath()}run=[]};
   for(const e of E){if(!e||e[0]<from*h||e[0]>to*h){end();continue}const W=e[2]-e[1],c=e[1]+W*u,p=run.at(-1);if(p&&Math.abs(p[3]-W)>w*.07)end();run.push([c-W*half,c+W*half,e[0],W])}end();x.fill()}
  x.globalAlpha=1}
 /* how shiny each pen's body is: brushed metal and bare plastic catch it, a printed or papery barrel hardly does */
@@ -23,6 +23,6 @@ function litStep(now){if(now-rackLit.at<30)return false;const dt=Math.min(.1,(no
 /* opening the rack: the light runs across everything once, then settles */
 function litOpen(){rackLit.x=sloshStill.matches?0:-1.5;rackLit.drawn=9;rackLit.at=0}
 /* the pen you are looking at is sharp; the further along the shelf, the softer */
-function litFocus(){for(const box of [$('#rack'),$('#inkRack')]){const L=[...box.children],k=L.findIndex(e=>e.getAttribute('aria-pressed')==='true');L.forEach((e,i)=>e.style.setProperty('--df',k<0?'0px':i===k?'0px':Math.min(.7,.28+.08*Math.abs(i-k)).toFixed(2)+'px'))}}
+function litFocus(){for(const box of [$('#rack'),$('#inkRack')]){const L=[...box.children],k=L.findIndex(e=>e.getAttribute('aria-pressed')==='true');L.forEach((e,i)=>e.style.setProperty('--df',k<0?'0px':i===k?'0px':Math.min(.32,.12+.04*Math.abs(i-k)).toFixed(2)+'px'))}}
 /* the loop sleeps when nothing moves; the phone being tilted (or a finger or mouse where there is no sensor) wakes it */
 for(const ev of ['deviceorientation','devicemotion','pointermove'])addEventListener(ev,()=>{if(!sloshRaf&&$('#penSheet').classList.contains('open')&&Math.abs((tilt.tx||0)*1.15-rackLit.x)>.02)sloshOn()},{passive:true});
