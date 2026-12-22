@@ -14,7 +14,7 @@ function litKeep(cv,id,fill){const was=cv._lit?.fill,base=document.createElement
    The line stands as high as there is ink left, so it drops as the pen is used. Layers: bottle, ink, then the drips on the outside. */
 let barrel=null,barrelX=0;
 function barrelDraw(o){const f=o.fill,b=o.base,w=b.width,h=b.height,x=b.getContext('2d');x.globalCompositeOperation='source-over';x.globalAlpha=1;x.clearRect(0,0,w,h);x.drawImage(f.under,0,0);const life=f.used?Math.max(0,Math.min(1,f.p.life??1)):0;
- if(life>.01){const T=f.tmp,y=T.getContext('2d'),L=h*(1-(.035+.730*life)),t=Math.tan(f.a),at=u=>L+t*(u-.5)*w+f.w*7*Math.sin(u*7+f.ph)+f.w*3*Math.sin(u*15-f.ph*1.6)+4*Math.sqrt(Math.max(0,1-(2*u-1)**2)),far=u=>at(u)-13*Math.sqrt(Math.max(0,1-(2*u-1)**2));f.surf=at;coatDraw(x,f,at,w,f.ink,.30);
+ if(life>.01){const T=f.tmp,y=T.getContext('2d'),L=h*(1-(.035+.676*life)),t=Math.tan(f.a),at=u=>L+t*(u-.5)*w+f.w*7*Math.sin(u*7+f.ph)+f.w*3*Math.sin(u*15-f.ph*1.6)+4*Math.sqrt(Math.max(0,1-(2*u-1)**2)),far=u=>at(u)-13*Math.sqrt(Math.max(0,1-(2*u-1)**2));f.surf=at;coatDraw(x,f,at,w,f.ink,.30);
   y.globalCompositeOperation='source-over';y.clearRect(0,0,w,h);y.save();y.beginPath();for(let i=0;i<=24;i++)y.lineTo(i/24*w,far(i/24));y.lineTo(w,h);y.lineTo(0,h);y.closePath();y.clip();y.drawImage(f.ink,0,0);y.restore();
   y.globalCompositeOperation='source-atop';y.beginPath();for(let i=0;i<=24;i++)y.lineTo(i/24*w,at(i/24));for(let i=24;i>=0;i--)y.lineTo(i/24*w,far(i/24));y.closePath();y.fillStyle=`rgba(${f.c.map(v=>Math.round(v*.72+(255-v)*.26)).join()},.72)`;y.fill();
   y.beginPath();for(let i=0;i<=24;i++)y.lineTo(i/24*w,at(i/24));y.lineWidth=2.4;y.strokeStyle=`rgba(${f.c.map(v=>Math.round(v+(255-v)*.55)).join()},.75)`;y.stroke();x.drawImage(T,0,0)}
