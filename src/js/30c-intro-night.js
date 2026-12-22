@@ -90,8 +90,8 @@ function drawDrips(t,dt){for(const d of D){if(!reduce&&t>d.start&&d.len<d.max){i
 function scene(t,dt){fx.setTransform(dpr,0,0,dpr,0,0);fx.clearRect(0,0,vw,vh);const L=bulb(t,dt);carStep(t,dt);drawDrips(t,dt);if(!reduce)drawMoths(t,L,true);drawNight(L);drawBeam(L);if(!reduce){drawMoths(t,L,false);drawMotes(t,dt,L)}}
 /* scene:end */
 /* the words stay still: a tilting, drifting layer is always drawn slightly soft */
-function draw(now){if(it.hidden){stop();return}const dt=tick(now-(draw.p||now-100));draw.p=now;if(photo)scene(clock,dt);if(!reduce)requestAnimationFrame(draw)}
-async function start(){set=pick();try{photo=await load(bgUrl())}catch(_){photo=null}layout();if(photo){makeDrips();it.classList.add('live')}}
+function draw(now){if(it.hidden){stop();return}const dt=tick(now-(draw.p||now-100));draw.p=now;if(photo){scene(clock,dt);it.classList.add('live')}if(!reduce)requestAnimationFrame(draw)}
+async function start(){set=pick();try{photo=await load(bgUrl())}catch(_){photo=null}layout();if(photo){makeDrips()}}
 let rs=0;onResize=()=>{clearTimeout(rs);rs=setTimeout(()=>{if(it.hidden)return;if(pick()!==set)start();else{layout();if(reduce&&photo)scene(0,0)}},150)};addEventListener('resize',onResize);
 start().then(()=>requestAnimationFrame(draw));
 
