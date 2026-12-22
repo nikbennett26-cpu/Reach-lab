@@ -84,6 +84,7 @@ function sloshOn(){if(sloshRaf||sloshStill.matches)return;sloshT=0;sloshRaf=requ
 function sloshStep(now){sloshRaf=0;if(!$('#penSheet').classList.contains('open')||document.hidden)return;const dt=Math.min(.034,sloshT?(now-sloshT)/1000:.016);sloshT=now;/* the surface stays level while the bottle turns with the phone. tilt.tx is the raw reading: the eased one stops when the wall has no metal on it */const lean=gyro||tilt.live?Math.max(-.2,Math.min(.2,-tilt.tx*.16)):0,lit=litStep(now);let busy=Math.abs(rackLit.x-Math.max(-1.4,Math.min(1.4,(tilt.tx||0)*1.15)))>.012;
  for(const q of sloshes){const goal=lean+(q.on?.10*Math.sin(now*.0021)+.055*Math.sin(now*.0034+1):0);q.v+=((goal-q.a)*q.k.spring-q.v*q.k.drag)*dt;q.a=Math.max(-.34,Math.min(.34,q.a+q.v*dt));const e=Math.min(1,Math.abs(q.v)*.45);q.w+=(e-q.w)*Math.min(1,dt*(e>q.w?9:1.6));q.ph+=dt*(5+q.k.spring*.05);q.film=Math.max(q.film*(1-dt*.35),q.k.film*q.w);
   const mv=q.on||Math.abs(q.v)+q.w+q.film>.03||Math.abs(q.a-goal)>.004;if(mv||lit){busy=busy||mv;drawBottle(q);q.cv.style.rotate=q.on?(-q.a*9).toFixed(2)+'deg':''}else if(q.cv.style.rotate)q.cv.style.rotate=''}
+ if(barrelStep(now,dt,lean))busy=true;
  if(busy||lean)sloshRaf=requestAnimationFrame(sloshStep)}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&$('#penSheet').classList.contains('open'))sloshOn()});
 $('#inkTabs').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;inkTab=b.dataset.k;renderInks(rackPen||pen)});
