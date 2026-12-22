@@ -5,7 +5,8 @@
 // neck in and out like twisted rope, then snap into a string of small pointed beads,
 // each still hollow in the middle. A slow hand gives the fluid time to close up again,
 // so bends and stops stay solid. What does come out is always full strength white.
-function fluidPen531(p){return !!p&&!demo&&tool==='draw'&&p.ink==='fluid'&&!!p.metal&&p.tip==='needle'&&(!playOn||p._fluid531===1)}
+// The 2 mm metal tip squeezer has the same ball, so it runs out the same way whatever it is filled with.
+function fluidPen531(p){return !!p&&!demo&&tool==='draw'&&!!p.metal&&p.tip==='needle'&&(p.ink==='fluid'?!playOn||p._fluid531===1:!p.multi&&!!INK[p.ink]&&!INK[p.ink].solid&&!INK[p.ink].etch&&(!playOn||p._ballTip532===1))}
 // 0 with plenty in the barrel, 1 on its last drops. Letting go of the squeeze starves it too.
 function fluidLow531(p){
  const life=p.life??1,empty=Math.pow(clamp((.46-life)/.40),.8),slack=.42*clamp((.24-(p.sat??0))/.24),dry=.5*clamp((p.tipDry||0)-.2);
@@ -36,7 +37,10 @@ function fluidLay531(x,y,spd){
  F.run+=d;
  const S=fluidStarve531(low,fast,F.film,noise522(F.run/(hw*17),1,F.seed)),wide=noise522(F.run/(hw*9),5,F.seed);
  F.t+=d/(hw*2*(1.9+1.1*fast)*F.k);if(F.t>=1){F.t-=Math.floor(F.t);F.k=.72+.75*noise522(F.run*.37,9,F.seed)}
- const m=fluidShape531(S,F.t,wide),ux=dx/d,uy=dy/d;
+ const m=fluidShape531(S,F.t,wide);
+ // As the ball lifts off, the two rails run back together into one rounded point.
+ if(tipScale<.98)m.open*=clamp((tipScale-.72)/.26);
+ const ux=dx/d,uy=dy/d;
  // Settle the direction, so the two rails never jitter against each other.
  F.ux=F.ux===undefined?ux:F.ux+(ux-F.ux)*.35;F.uy=F.uy===undefined?uy:F.uy+(uy-F.uy)*.35;
  const q=Math.hypot(F.ux,F.uy)||1,nx=-F.uy/q,ny=F.ux/q,mid=(noise522(F.run/(hw*14),13,F.seed)-.5)*.30*Math.min(1,m.open/.2),
@@ -50,6 +54,12 @@ function fluidLay531(x,y,spd){
  }
  X.restore();
  F.rails=rails;F.nx=nx;F.ny=ny;F.x=x;F.y=y;return true
+}
+// Where the ball leaves the wall the rails meet round it, never two open prongs.
+function closeRails531(){
+ const F=stroke?.fluid531;if(!F||!F.run||F.rails?.length!==2)return;
+ const a=F.rails[0][0],b=F.rails[1][1],o=(a+b)/2,X=stk.x;
+ X.beginPath();X.arc(F.x+F.nx*o,F.y+F.ny*o,(b-a)/2,0,TAU);X.fill()
 }
 // The older squeezer effects see a pen that feeds properly: no grey film, no splats.
 function fedFluid531(run){
