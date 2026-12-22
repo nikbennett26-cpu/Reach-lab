@@ -5,7 +5,7 @@ const rackLit={x:-1.5,to:0,at:0,drawn:9};
 function litEdges(cv){const w=cv.width,h=cv.height,n=72,d=cv.getContext('2d').getImageData(0,0,w,h).data,E=[];
  for(let i=0;i<=n;i++){const j=Math.min(h-1,Math.round(i/n*(h-1)));let a=0,b=w-1;while(a<w&&d[(j*w+a)*4+3]<128)a++;while(b>a&&d[(j*w+b)*4+3]<128)b--;E.push(b-a>2?[j,a,b]:null)}return E}
 function litStreak(x,E,w,h,k,from,to){const t=rackLit.x,u=.36+.40*Math.sin(Math.max(-1.5,Math.min(1.5,t)));x.fillStyle='#fff';
- for(const [half,a] of [[.19,.05],[.13,.05],[.08,.08],[.04,.12],[.018,.14]]){x.globalAlpha=a*k;x.beginPath();let run=[];const end=()=>{if(run.length>1){run.forEach((q,i)=>i?x.lineTo(q[0],q[2]):x.moveTo(q[0],q[2]));run.reverse().forEach(q=>x.lineTo(q[1],q[2]));x.closePath()}run=[]};
+ for(const [half,a] of [[.19,.05],[.13,.05],[.08,.08],[.04,.12],[.018,.14]]){x.globalAlpha=a*k;x.beginPath();let run=[];const end=()=>{if(run.length>1){/* the shine thins to a point at each end instead of stopping square */const n=run.length,cap=Math.min(4,n/2);run.forEach((q,i)=>{const k=Math.min(1,(Math.min(i,n-1-i)+.05)/cap),m=(q[0]+q[1])/2,o=(q[1]-q[0])/2*Math.sqrt(k);q[0]=m-o;q[1]=m+o});run.forEach((q,i)=>i?x.lineTo(q[0],q[2]):x.moveTo(q[0],q[2]));run.reverse().forEach(q=>x.lineTo(q[1],q[2]));x.closePath()}run=[]};
   for(const e of E){if(!e||e[0]<from*h||e[0]>to*h){end();continue}const W=e[2]-e[1],c=e[1]+W*u,p=run.at(-1);if(p&&Math.abs(p[3]-W)>w*.07)end();run.push([c-W*half,c+W*half,e[0],W])}end();x.fill()}
  x.globalAlpha=1}
 /* how shiny each pen's body is: brushed metal and bare plastic catch it, a printed or papery barrel hardly does */
