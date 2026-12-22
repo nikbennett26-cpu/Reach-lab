@@ -6,8 +6,8 @@ android {
     applicationId 'com.rsm.reachlab'
     minSdk 24
     targetSdk 36
-    versionCode 671
-    versionName '7.99.550'
+    versionCode 672
+    versionName '7.99.551'
   }
   signingConfigs {
     release {

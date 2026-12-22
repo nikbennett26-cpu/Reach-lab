@@ -23,6 +23,6 @@ function litStep(now){if(now-rackLit.at<30)return false;const dt=Math.min(.1,(no
 /* opening the rack: the light runs across everything once, then settles */
 function litOpen(){rackLit.x=sloshStill.matches?0:-1.5;rackLit.drawn=9;rackLit.at=0}
 /* the pen you are looking at is sharp; the further along the shelf, the softer */
-function litFocus(){for(const box of [$('#rack'),$('#inkRack')]){const L=[...box.children],k=L.findIndex(e=>e.getAttribute('aria-pressed')==='true');L.forEach((e,i)=>e.style.setProperty('--df',k<0?'0px':i===k?'0px':Math.min(.32,.12+.04*Math.abs(i-k)).toFixed(2)+'px'))}}
+function litFocus(){for(const box of [$('#rack'),$('#inkRack')]){const L=[...box.children],k=L.findIndex(e=>e.getAttribute('aria-pressed')==='true');L.forEach((e,i)=>e.style.setProperty('--df',k<0?'0px':i===k?'0px':Math.min(.7,.28+.08*Math.abs(i-k)).toFixed(2)+'px'))}}
 /* the loop sleeps when nothing moves; the phone being tilted (or a finger or mouse where there is no sensor) wakes it */
 for(const ev of ['deviceorientation','devicemotion','pointermove'])addEventListener(ev,()=>{if(!sloshRaf&&$('#penSheet').classList.contains('open')&&Math.abs((tilt.tx||0)*1.15-rackLit.x)>.02)sloshOn()},{passive:true});
