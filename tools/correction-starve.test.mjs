@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 const src=n=>fs.readFileSync(new URL(`../src/js/${n}`,import.meta.url),'utf8');
-const ctx=vm.createContext({clamp:(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),demo:false,tool:'draw',playOn:false,TAU:Math.PI*2,stroke:null,toast(){},satCap:()=>1,pen:{}});
+const ctx=vm.createContext({clamp:(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),demo:false,tool:'draw',playOn:false,TAU:Math.PI*2,stroke:null,toast(){},satCap:()=>1,INK:{oil:{},marker:{solid:1}},pen:{}});
 vm.runInContext(src('15r-correction-starve.js'),ctx);
 const starve=(life,fast,film=.5)=>ctx.fluidStarve531(ctx.fluidLow531({life,sat:.6}),fast,film,.5);
 const shapes=S=>Array.from({length:100},(_,i)=>ctx.fluidShape531(S,i/100,.5));
@@ -16,7 +16,7 @@ test('nearly empty and fast breaks into beads with bare gaps; slow stays joined'
 test('effects see a fed pen, and only what was really used is taken',()=>{
  ctx.pen={life:.1,sat:.2,tipDry:.4};let saw;ctx.fedFluid531(()=>{saw={...ctx.pen};ctx.pen.life-=.01});
  assert.ok(saw.life>=.6);assert.ok(Math.abs(ctx.pen.life-.09)<1e-9);assert.ok(Math.abs(ctx.pen.sat-.2)<1e-9)});
-test('only the ball-tip correction pen, and old recordings keep their look',()=>{
- const p={ink:'fluid',metal:1,tip:'needle'};assert.ok(ctx.fluidPen531(p));assert.ok(!ctx.fluidPen531({...p,ink:'oil'}));
- ctx.playOn=true;assert.ok(!ctx.fluidPen531(p));assert.ok(ctx.fluidPen531({...p,_fluid531:1}));ctx.playOn=false;
- assert.match(src('33-replay-video.js'),/pen\._fluid531=s\.fluid531===1\?1:0/);assert.match(src('33d-backup.js'),/fluid531/)});
+test('both metal ball tips, no other nib, and old recordings keep their look',()=>{
+ const p={ink:'fluid',metal:1,tip:'needle'};assert.ok(ctx.fluidPen531(p));assert.ok(ctx.fluidPen531({...p,ink:'oil'}));assert.ok(!ctx.fluidPen531({...p,ink:'oil',metal:0}));assert.ok(!ctx.fluidPen531({...p,ink:'marker'}));
+ ctx.playOn=true;assert.ok(!ctx.fluidPen531(p));assert.ok(ctx.fluidPen531({...p,_fluid531:1}));assert.ok(!ctx.fluidPen531({...p,ink:'oil',_fluid531:1}));assert.ok(ctx.fluidPen531({...p,ink:'oil',_ballTip532:1}));ctx.playOn=false;
+ assert.match(src('33-replay-video.js'),/pen\._fluid531=s\.fluid531===1\?1:0/);assert.match(src('33d-backup.js'),/fluid531/);assert.match(src('33-replay-video.js'),/ballTip532/);assert.match(src('33d-backup.js'),/ballTip532/)});
