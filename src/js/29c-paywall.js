@@ -26,7 +26,7 @@ function ensureChrome(){}
 function ensureShiftInk(){/* the dark-to-neon colour-change ink is withdrawn: drop its bottle, and empty any pen still holding it back to plain black */try{for(let i=BOTTLES.length-1;i>=0;i--)if(BOTTLES[i].id==='std-alcohol-shift')BOTTLES.splice(i,1);const K=BOTTLES.find(b=>b.id==='std-black');for(const p of PENS)if(p.fill==='std-alcohol-shift'||p.dryCol){p.dryCol=null;p.shift=0;if(K&&p.fill==='std-alcohol-shift'){p.fill=K.id;p.ink=K.ink;p.colors=K.colors.slice();p.inkLabel=K.label}}}catch(_){}}
 /* a ready-made chrome paint for Pro: silver flake in a paint base, mixed like a Brew Lab batch (K-60 / mercury chrome style) */
 let _chr=false;
-function showPay(why){const w=$('#payWhy');if(w)w.textContent=why||'';let pr='';try{pr=window.RLBilling&&window.RLBilling.price?String(window.RLBilling.price()||''):''}catch(_){}$('#payBuy').textContent=pr?'Unlock for '+pr:(stripeReady()?'Unlock for £1.99':'Unlock');closeSheets();openSheet('paySheet')}
+function showPay(why){const w=$('#payWhy');if(w)w.textContent=why||'';const pr=payPrice();$('#payBuy').textContent=pr?'Unlock for '+pr:'Unlock';closeSheets();openSheet('paySheet')}
 function payBuy(){const B=window.RLBilling;if(!B||!(B.price&&B.price())){payStripe();return}try{B.buy()}catch(_){toast('Could not start the purchase.')}}
 function payRestore(){const B=window.RLBilling;if(!B){toast('Restoring is not available in this build.');return}try{B.restore()}catch(_){toast('Could not check for a purchase.')}}
 /* called by the Android app */

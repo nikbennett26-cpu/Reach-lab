@@ -178,16 +178,21 @@ body:has(#studio159:not([hidden])) :is(#emptyCta,#gRing,#guide,#toast,#modeChip)
   <div class="row" style="align-items:stretch"><input id="payCode" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Have an unlock code?" aria-label="Unlock code" style="flex:1;min-width:0;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:#0b0b0c;color:var(--ink);font:inherit"><button class="btn" id="payCodeGo">Use code</button></div>
   <p class="small" style="opacity:.7">Free for good: 8 mm marker, 3 mm squeezer, and black and white ink.</p>
  </section>
- <section class="sheet" id="penSheet" aria-label="Pens"><div class="grab"></div>
-  <h2>Pens</h2>
-  <div class="chips" id="ptypes" role="group" aria-label="Type" style="margin:0 -4px 6px;padding:2px 4px"></div><div class="chips" id="brands" role="group" aria-label="Brand" style="margin:0 -4px 10px;padding:2px 4px"></div>
-  <div class="rack" id="rack" role="group" aria-label="Markers"></div>
-  <p class="hint" id="hint"></p>
-  <div class="row"><div id="angleBox"><label class="lbl" for="angle">Chisel angle — or twist two fingers on the wall</label><span id="angleV" class="artbox"></span><br><input id="angle" type="range" min="0" max="180" value="40"></div></div>
-  <div class="row" id="leanBox"><div><label class="lbl" for="lean">Lean — a tilting stylus adds to this</label><span id="leanV" class="artbox"></span><br><input id="lean" type="range" min="0" max="60" step="5" value="0"></div></div>
-  <div class="row" id="fillBox" hidden><div style="width:100%"><div class="row" style="justify-content:space-between;align-items:center;margin:0 0 6px"><span class="lbl">Fill with ink</span><button class="btn pri" id="mixOpen" hidden style="display:none">Brew a batch</button></div><div class="bottles" id="bottles"></div></div></div>
-  <div class="row" id="vsBox" hidden><div><label class="lbl" for="vs">Flow valve: <span id="vsV"></span></label><br><input id="vs" type="range" min="1" max="5" step="1" value="3"></div></div>
-  <div class="row"><button class="btn" id="flip" hidden>Flip end</button><button class="btn pri" id="newnib">New nib</button><button class="btn" id="newpen">New pen</button></div>
+ <section class="sheet" id="penSheet" aria-label="Pens">
+  <div class="rackwall"><div class="grab"></div><h2>Pens</h2><button class="rackx" id="penX" type="button" aria-label="Close pens"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+   <div class="rack" id="rack" role="group" aria-label="Pens"></div></div>
+  <div class="pinfo">
+   <h3 class="pnname"><span id="pnName"></span> <small id="pnSize"></small></h3><p class="pnline" id="pnLine"></p>
+   <canvas id="pnMark" width="1032" height="330" role="img" aria-label="The line this pen draws"></canvas>
+   <button class="btn pri" id="penGo" type="button"></button>
+   <div id="penSet">
+    <div class="row pnbtns"><button class="btn" id="penInk" type="button">Change ink</button><button class="btn" id="penShake" type="button">Shake</button><button class="btn" id="flip" hidden>Flip end</button><button class="btn" id="newnib">New nib</button><button class="btn" id="newpen">New pen</button></div>
+    <p class="hint" id="hint"></p>
+    <div class="row" id="angleBox"><div><label class="lbl" for="angle">Chisel angle</label><span id="angleV" class="artbox"></span><br><input id="angle" type="range" min="0" max="180" value="40"></div></div>
+    <div class="row" id="vsBox" hidden><div><label class="lbl" for="vs">Flow valve: <span id="vsV"></span></label><br><input id="vs" type="range" min="1" max="5" step="1" value="3"></div></div>
+    <div class="row" id="leanBox"><div><label class="lbl" for="lean">Lean: a tilting stylus adds to this</label><span id="leanV" class="artbox"></span><br><input id="lean" type="range" min="0" max="60" step="5" value="0"></div></div>
+   </div>
+  </div>
  </section>
 
  <section class="sheet" id="surfSheet" aria-label="Surfaces"><div class="grab"></div>
