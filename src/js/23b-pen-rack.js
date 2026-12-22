@@ -10,6 +10,7 @@ const RACK=[
  {id:'otr8001',name:'Metal tip',mm:'2',line:'Wet, raised line',w:28.0,h:75.8,own:'#17181a',pic:['@@DATAURI:image/webp:pen-otr8001.webp@@','@@DATAURI:image/webp:pen-otr8001-ink.webp@@','@@DATAURI:image/webp:pen-otr8001-t.webp@@','@@DATAURI:image/webp:pen-otr8001-t-ink.webp@@'],mark:['@@DATAURI:image/webp:stage-otr8001.webp@@','@@DATAURI:image/webp:stage-otr8001-t.webp@@']},
  {id:'eptroller3',name:'Rollerball',mm:'3',line:'Fast and flooded',w:31.0,h:137.0,own:'#f0efe9',pic:['@@DATAURI:image/webp:pen-eptroller3.webp@@','@@DATAURI:image/webp:pen-eptroller3-ink.webp@@','@@DATAURI:image/webp:pen-eptroller3-t.webp@@','@@DATAURI:image/webp:pen-eptroller3-t-ink.webp@@'],mark:['@@DATAURI:image/webp:stage-eptroller3.webp@@']},
  {id:'eptm05',name:'Squeezer',mm:'5',line:'Loads of drips',w:25.7,h:132.0,own:'#17181a',pic:['@@DATAURI:image/webp:pen-eptm05.webp@@','@@DATAURI:image/webp:pen-eptm05-ink.webp@@','@@DATAURI:image/webp:pen-eptm05-t.webp@@','@@DATAURI:image/webp:pen-eptm05-t-ink.webp@@'],mark:['@@DATAURI:image/webp:stage-eptm05.webp@@','@@DATAURI:image/webp:stage-eptm05-t.webp@@']}];
+const RACK_PHOTO={eptneedle1:'@@DATAURI:image/webp:rack-photo-pen-eptneedle1.webp@@',eptbullet3:'@@DATAURI:image/webp:rack-photo-pen-eptbullet3.webp@@',otr4001e:'@@DATAURI:image/webp:rack-photo-pen-otr4001e.webp@@',eptchisel8:'@@DATAURI:image/webp:rack-photo-pen-eptchisel8.webp@@',bpm85:'@@DATAURI:image/webp:rack-photo-pen-bpm85.webp@@',tippex:'@@DATAURI:image/webp:rack-photo-pen-tippex.webp@@',otr8001:'@@DATAURI:image/webp:rack-photo-pen-otr8001.webp@@',eptroller3:'@@DATAURI:image/webp:rack-photo-pen-eptroller3.webp@@',eptm05:'@@DATAURI:image/webp:rack-photo-pen-eptm05.webp@@'};
 let rackPen=null;/* the pen being looked at: a locked one can be looked at without being picked up */
 const rackOf=p=>RACK.find(r=>r.id===p.id)||{name:penNm(p),mm:String(p.w),line:'',w:0,h:0};
 const needsInk=p=>!!((p.empty||p.fillReq)&&(!p.fill||p.life<=0));
@@ -28,11 +29,14 @@ async function drawMark(p,r){const cv=$('#pnMark');if(!cv)return;const seq=++mar
    A pen nobody has filled yet keeps its own old mess. */
 const DYES=/^(alcohol|stain|bleed|flow)$/;
 async function dressPen(p,r,cv){const used=!(p.empty||p.fillReq)||p.fill,c=used?inkIn(p):r.own,rgb=hex(c),dye=!!used&&DYES.test(p.ink)&&lum(rgb)<.8,shiny=used?p.ink==='chrome'||/silver|chrome/.test(p.fill||'')||r.id==='bpm85'&&c===p.colors[0]:false,key=[c,dye,shiny].join();
- if(cv.dataset.look===key)return;cv.dataset.look=key;const n=dye?2:0,[body,ink]=await Promise.all([markGet('pic'+n+r.id,r.pic[n]),markGet('pic'+(n+1)+r.id,r.pic[n+1])]);if(cv.dataset.look!==key)return;
+ if(cv.dataset.look===key)return;cv.dataset.look=key;const n=dye?2:0,[body,ink]=await Promise.all([markGet('photo'+r.id,RACK_PHOTO[r.id]),markGet('pic'+(n+1)+r.id,r.pic[n+1])]);if(cv.dataset.look!==key)return;
  const w=cv.width,h=cv.height,t=document.createElement('canvas');t.width=w;t.height=h;const x=t.getContext('2d'),y=cv.getContext('2d');
  x.drawImage(ink,0,0,w,h);x.globalCompositeOperation='multiply';x.fillStyle=c;x.fillRect(0,0,w,h);
  if(shiny){const g=x.createLinearGradient(0,0,w,0);[[0,'#333'],[.2,'#fff'],[.36,'#777'],[.52,'#444'],[.7,'#eee'],[1,'#333']].forEach(q=>g.addColorStop(...q));x.globalCompositeOperation='overlay';x.globalAlpha=.6;x.fillStyle=g;x.fillRect(0,0,w,h);x.globalAlpha=1}
- y.globalCompositeOperation='source-over';y.clearRect(0,0,w,h);y.drawImage(body,0,0,w,h);y.globalCompositeOperation='lighter';y.drawImage(t,0,0);y.globalCompositeOperation='destination-in';y.drawImage(body,0,0,w,h);y.globalCompositeOperation='source-over'}
+ y.globalCompositeOperation='source-over';y.clearRect(0,0,w,h);y.drawImage(body,0,0,w,h);/* retain each original dye vs paint tint map, but concentrate residue near the nib
+    instead of hiding the photographic body. The underlying drawing engine is untouched. */
+ const fall=x.createLinearGradient(0,0,0,h);[[0,1],[.18,1],[.3,.48],[.54,.14],[1,.10]].forEach(([at,a])=>fall.addColorStop(at,'rgba(255,255,255,'+a+')'));x.globalCompositeOperation='destination-in';x.fillStyle=fall;x.fillRect(0,0,w,h);
+ y.globalCompositeOperation='lighter';y.globalAlpha=.65;y.drawImage(t,0,0);y.globalAlpha=1;y.globalCompositeOperation='destination-in';y.drawImage(body,0,0,w,h);y.globalCompositeOperation='source-over'}
 function renderRack(){const el=$('#rack');if(!el||!el.childElementCount)return;/* nothing to draw until the pens are first opened */
  const p=rackPen||pen,r=rackOf(p),lock=penLocked(p),dry=needsInk(p);
  for(const b of el.children){const q=PENS.find(z=>z.id===b.dataset.id),k=rackOf(q);b.setAttribute('aria-pressed',q===p);dressPen(q,k,b.firstElementChild);b.setAttribute('aria-label',`${k.name}, ${k.mm} mm${penLocked(q)?', locked':''}`)}
