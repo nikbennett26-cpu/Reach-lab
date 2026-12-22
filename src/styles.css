@@ -461,7 +461,6 @@ body.inkbar .tools #wipeT{order:5}body.inkbar .tools #sName,body.inkbar .tools #
 @media (prefers-reduced-motion:reduce){#intro .blink{animation:none}}
 #intro #inFx{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;z-index:0}
 #intro .in{position:relative;z-index:2}
-#intro .flt{will-change:transform;transform-style:preserve-3d}#intro .flt .tg{transform:translateZ(9px)}#intro .flt .steps{transform:translateZ(6px)}#intro .flt #introGo{transform:translateZ(20px)}#intro .flt .cr{transform:translateZ(4px)}
 
 /* V30 landing preview: original artwork, subtle sequential tagline. */
 #intro.rdy .tg span{display:inline-block;animation:hsTagIn 1.05s ease both}
