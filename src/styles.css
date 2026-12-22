@@ -564,7 +564,7 @@ html[data-ipad] body.inkbar .tools #wipeT{order:5}html[data-ipad] body.inkbar .t
 @keyframes hotRadiate494{0%{box-shadow:0 0 0 0 rgba(255,150,60,.65),0 0 4px 0 rgba(255,150,60,.5)}70%{box-shadow:0 0 0 12px rgba(255,150,60,0),0 0 14px 4px rgba(255,150,60,.18)}100%{box-shadow:0 0 0 12px rgba(255,150,60,0),0 0 4px 0 rgba(255,150,60,0)}}
 @media(prefers-reduced-motion:reduce){.sbar:has(.meter i.hot) .meter,#sqEdge:has(.ef.hot),#sqEdge:has(.ef.hot){animation:none}}
 /* PEN RACK */
-#penSheet{--sum:203.1;--mm:calc((100vw - 44px)/var(--sum));padding:0;display:flex;flex-direction:column;background:#0f0f10;-webkit-backdrop-filter:none;backdrop-filter:none;height:100dvh;max-height:100dvh;border:0;border-radius:0;overflow:auto;overscroll-behavior:contain}
+#penSheet{--sum:201.9;--mm:calc((100vw - 44px)/var(--sum));padding:0;display:flex;flex-direction:column;background:#0f0f10;-webkit-backdrop-filter:none;backdrop-filter:none;height:100dvh;max-height:100dvh;border:0;border-radius:0;overflow:auto;overscroll-behavior:contain}
 .rackwall{flex:none;position:relative;padding:calc(12px + env(safe-area-inset-top)) 6px 0;background:radial-gradient(ellipse 75% 60% at 50% 30%,rgba(255,255,255,.07),rgba(0,0,0,.42)),url(@@DATAURI:image/jpeg:pen-wall.jpg@@) center/cover}
 .rackwall h2{margin:0 0 0 14px;line-height:44px}.rackx{position:absolute;z-index:3;right:14px;top:calc(24px + env(safe-area-inset-top));width:48px;height:48px;border:0;border-radius:50%;background:rgba(70,71,75,.8);color:var(--ink);display:grid;place-items:center;cursor:pointer}.rackx .ico{width:24px;height:24px}
 #penSheet .rack{margin-top:-16px;display:flex;align-items:flex-end;justify-content:space-between;gap:0;padding:0;height:calc(142*var(--mm) + 78px)}
