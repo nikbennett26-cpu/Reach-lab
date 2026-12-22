@@ -9,18 +9,19 @@ function litStreak(x,E,w,h,k,from,to){const t=rackLit.x,u=.36+.40*Math.sin(Math.
   for(const e of E){if(!e||e[0]<from*h||e[0]>to*h){end();continue}const W=e[2]-e[1],c=e[1]+W*u,p=run.at(-1);if(p&&Math.abs(p[3]-W)>w*.07)end();run.push([c-W*half,c+W*half,e[0],W])}end();x.fill()}
  x.globalAlpha=1}
 function litPen(cv){const o=cv._lit;if(!o)return;if(o.fill)barrelDraw(o);const x=cv.getContext('2d'),w=cv.width,h=cv.height;x.globalCompositeOperation='source-over';x.globalAlpha=1;x.clearRect(0,0,w,h);x.drawImage(o.base,0,0)}
-function litKeep(cv,id,fill){const was=cv._lit?.fill,base=document.createElement('canvas');base.width=cv.width;base.height=cv.height;base.getContext('2d').drawImage(cv,0,0);cv._lit={base,fill};if(fill){Object.assign(fill,{a:was?.a||0,v:(was?.v||0)+4,w:.6,ph:was?.ph||0});barrel=cv}litPen(cv)}
-/* INK IN THE SQUEEZER: its bottle is see-through, so the ink inside is cut at a waterline that swings with the phone, with a swipe of the shelf and when it is picked up.
+function litKeep(cv,id,fill){const was=cv._lit?.fill,base=document.createElement('canvas');base.width=cv.width;base.height=cv.height;base.getContext('2d').drawImage(cv,0,0);cv._lit={base,fill};if(fill){Object.assign(fill,{a:was?.a||0,v:(was?.v||0)+4,w:.6,ph:was?.ph||0});barrels.add(cv)}litPen(cv)}
+/* INK IN THE SEE-THROUGH PENS (squeezer, rollerball, bullet, metal tip): the ink inside is cut at a waterline that swings with the phone, with a swipe of the shelf and when it is picked up.
    The line stands as high as there is ink left, so it drops as the pen is used. Layers: bottle, ink, then the drips on the outside. */
-let barrel=null,barrelX=0;
+const barrels=new Set();let barrelX=0;
 function barrelDraw(o){const f=o.fill,b=o.base,w=b.width,h=b.height,x=b.getContext('2d');x.globalCompositeOperation='source-over';x.globalAlpha=1;x.clearRect(0,0,w,h);x.drawImage(f.under,0,0);const life=f.used?Math.max(0,Math.min(1,f.p.life??1)):0;
- if(life>.01){const T=f.tmp,y=T.getContext('2d'),L=h*(1-(.035+.676*life)),t=Math.tan(f.a),at=u=>L+t*(u-.5)*w+f.w*7*Math.sin(u*7+f.ph)+f.w*3*Math.sin(u*15-f.ph*1.6)+4*Math.sqrt(Math.max(0,1-(2*u-1)**2)),far=u=>at(u)-13*Math.sqrt(Math.max(0,1-(2*u-1)**2));f.surf=at;coatDraw(x,f,at,w,f.ink,.30);
+ if(life>.01){const T=f.tmp,y=T.getContext('2d'),L=h*(1-(f.lv[0]+f.lv[1]*life)),t=Math.tan(f.a),at=u=>L+t*(u-.5)*w+f.w*7*Math.sin(u*7+f.ph)+f.w*3*Math.sin(u*15-f.ph*1.6)+4*Math.sqrt(Math.max(0,1-(2*u-1)**2)),far=u=>at(u)-13*Math.sqrt(Math.max(0,1-(2*u-1)**2));f.surf=at;coatDraw(x,f,at,w,f.ink,.30);
   y.globalCompositeOperation='source-over';y.clearRect(0,0,w,h);y.save();y.beginPath();for(let i=0;i<=24;i++)y.lineTo(i/24*w,far(i/24));y.lineTo(w,h);y.lineTo(0,h);y.closePath();y.clip();y.drawImage(f.ink,0,0);y.restore();
   y.globalCompositeOperation='source-atop';y.beginPath();for(let i=0;i<=24;i++)y.lineTo(i/24*w,at(i/24));for(let i=24;i>=0;i--)y.lineTo(i/24*w,far(i/24));y.closePath();y.fillStyle=`rgba(${f.c.map(v=>Math.round(v*.72+(255-v)*.26)).join()},.72)`;y.fill();
   y.beginPath();for(let i=0;i<=24;i++)y.lineTo(i/24*w,at(i/24));y.lineWidth=2.4;y.strokeStyle=`rgba(${f.c.map(v=>Math.round(v+(255-v)*.55)).join()},.75)`;y.stroke();x.drawImage(T,0,0)}
  x.drawImage(f.over,0,0)}
 /* one step of the swing. True while it is still moving */
-function barrelStep(now,dt,lean){const cv=barrel,f=cv?._lit?.fill,R=$('#rack');if(!f||!cv.isConnected)return false;const sx=R.scrollLeft,push=dt?(sx-barrelX)/dt:0;barrelX=sx;const el=cv.parentElement;if(el.offsetLeft>sx+R.clientWidth+20||el.offsetLeft+el.offsetWidth<sx-20)return false;
+function barrelStep(now,dt,lean){const sx=$('#rack').scrollLeft,push=dt?(sx-barrelX)/dt:0;barrelX=sx;let mv=false;for(const cv of barrels)mv=barrelSwing(cv,now,dt,lean,sx,push)||mv;return mv}
+function barrelSwing(cv,now,dt,lean,sx,push){const f=cv._lit?.fill,R=$('#rack');if(!f||!cv.isConnected)return false;const el=cv.parentElement;if(el.offsetLeft>sx+R.clientWidth+20||el.offsetLeft+el.offsetWidth<sx-20)return false;
  const on=el.getAttribute('aria-pressed')==='true',goal=lean*1.25+(on?.07*Math.sin(now*.0019)+.04*Math.sin(now*.0031+1):0);f.v+=((goal-f.a)*f.k.spring-f.v*f.k.drag-Math.max(-2600,Math.min(2600,push))*.011)*dt;f.a=Math.max(-.32,Math.min(.32,f.a+f.v*dt));const e=Math.min(1,Math.abs(f.v)*.5);f.w+=(e-f.w)*Math.min(1,dt*(e>f.w?9:1.5));f.ph+=dt*(5+f.k.spring*.05);const wet=!!f.surf&&(f.p.life??1)>.01&&coatStep(f,f.surf,cv.height,dt,f.k.spring>90?.95:f.k.spring<50?.30:.52);
  const mv=on||wet||Math.abs(f.v)+f.w>.03||Math.abs(f.a-goal)>.004;if(mv)litPen(cv);return mv}
 /* light through the bottle: its own shape in its own colour, leaning away from the lamp, plus its mirror image in the shelf. Dye is clear and glows; paint is solid and only tints what is close to it */
