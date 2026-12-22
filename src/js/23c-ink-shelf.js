@@ -39,21 +39,24 @@ function inkList(p,tab){if(!(p.empty||p.fillReq))return p.colors.map(c=>({c,name
 function renderInks(p){const box=$('#inkRack'),K=inkKinds(p),now=inkNow(p);if(!K.includes(inkTab))inkTab=now&&K.includes(now.kind)?now.kind:K[0]||null;
  $('#inkTabs').innerHTML=K.length?K.map(k=>`<button type="button" data-k="${k}" aria-pressed="${k===inkTab}">${TABN[k]}</button>`).join(''):`<span>${esc(String(p.inkLabel||'Comes filled').replace(/ \(.*\)/,'').replace(/^./,c=>c.toUpperCase()))}</span>`;
  const L=inkList(p,inkTab),key=L.map(b=>[b.id,b.c,b.lock,b.kind,b.name].join()).join('|');
- if(key!==inkKey){inkKey=key;box.style.setProperty('--n',Math.max(4,Math.min(6.4,L.length)));box.innerHTML=L.map((b,i)=>`<button type="button" class="ibot" data-i="${i}"><canvas class="bglow" aria-hidden="true"></canvas><canvas class="brefl" aria-hidden="true"></canvas><canvas class="bbot" aria-hidden="true"></canvas><b>${b.lock?'<svg viewBox="0 0 12 14" aria-hidden="true"><path d="M3 6V4a3 3 0 0 1 6 0v2M1.5 6h9v7h-9z"/></svg>':''}${esc(b.name)}</b></button>`).join('');
+ const tabNamed=inkTab==='Mine';/* a colour needs no name: you can see it, and the button says it. Own mixes keep the name they were given, and the stainer is marked because it looks like the purple */
+ if(key!==inkKey){inkKey=key;box.style.setProperty('--n',Math.max(4,Math.min(6.4,L.length)));box.innerHTML=L.map((b,i)=>`<button type="button" class="ibot" data-i="${i}"><canvas class="bglow" aria-hidden="true"></canvas><canvas class="brefl" aria-hidden="true"></canvas><canvas class="bbot" aria-hidden="true"></canvas><b>${b.lock?'<svg viewBox="0 0 12 14" aria-hidden="true"><path d="M3 6V4a3 3 0 0 1 6 0v2M1.5 6h9v7h-9z"/></svg>':''}${tabNamed||b.kind==='Violet'?esc(tabNamed?b.name:'Stain'):''}</b></button>`).join('');
   sloshes=L.map((b,i)=>({b,cv:box.children[i].querySelector('.bbot'),k:BOTTLE[b.kind],n:i%BOTTLE[b.kind].pics.length,a:0,v:0,w:0,ph:i*1.7,film:0,lv:((i*37)%11-5)*.004}));for(const q of sloshes)fillBottle(q)}
  [...box.children].forEach((e,i)=>{const b=L[i];sloshes[i].on=b.on;e.setAttribute('aria-pressed',b.on);e.setAttribute('aria-label',b.name+(b.lock?', locked':''));if(b.on&&box.scrollWidth>box.clientWidth+4&&e.offsetLeft+e.offsetWidth>box.clientWidth)box.scrollLeft=e.offsetLeft-box.clientWidth/2});sloshOn()}
 /* tint the full and the empty drawing once, then only the waterline has to be redrawn */
 async function fillBottle(q){
- const n=q.b.kind+q.n+'-',photo=BOTTLE_PHOTO[q.b.kind],P=await Promise.all([markGet('photoBottle'+q.b.kind,photo.src),markGet('ink'+n+'3',q.k.pics[q.n][3])]),w=P[0].naturalWidth,h=P[0].naturalHeight;
+ const n=q.b.kind+q.n+'-',photo=BOTTLE_PHOTO[q.b.kind],P=await Promise.all([markGet('photoBottle'+q.b.kind,photo.src),markGet('ink'+n+'3',q.k.pics[q.n][3]),markGet('bottleWear','@@DATAURI:image/webp:bottle-wear.webp@@')]),w=P[0].naturalWidth,h=P[0].naturalHeight;
  const base=document.createElement('canvas');base.width=w;base.height=h;const cx=base.getContext('2d');cx.drawImage(P[0],0,0,w,h);const pix=cx.getImageData(0,0,w,h);
  const neck=document.createElement('canvas');neck.width=w;neck.height=h;const nc=neck.getContext('2d');nc.drawImage(P[1],0,0,w,h);const stains=nc.getImageData(0,0,w,h).data,c=hex(q.b.c),metal=/silver|chrome/i.test(q.b.name),isDye=q.b.kind==='Alcohol ink'||q.b.kind==='Violet';
  /* The photo gives the glass: its rim, shoulder and shine. The liquid gets its own body on top of that: rounded across, deeper toward the foot, lit along the left.
     Dye lets light through, so it glows at the edges and goes dense in the middle; paint is solid. The oil flask has a bare metal cap */
  const steel=q.b.kind==='Oil-based paint',violet=q.b.kind==='Violet',cl=v=>v<0?0:v>1?1:v,G=(x,m,s)=>Math.exp(-(((x-m)/s)**2));
+ /* wear: every bottle takes a different piece of the same scratched, smudged, inky tile */
+ const wc=document.createElement('canvas');wc.width=wc.height=384;const wx=wc.getContext('2d');wx.drawImage(P[2],0,0,384,384);const WR=wx.getImageData(0,0,384,384).data,ox=(q.n*137+q.b.kind.length*53)%384,oy=(q.n*211+q.b.kind.length*29)%384,messy=.35+.65*((q.n*7+3)%5)/4;
  const mk=full=>{const o=document.createElement('canvas');o.width=w;o.height=h;const z=o.getContext('2d'),d=z.createImageData(w,h),D=d.data,S=pix.data;
  for(let j=0;j<h;j++){const Y=j/h,deep=cl((Y-q.k.lv)/(1-q.k.lv));let x0=0,x1=w-1;while(x0<x1&&S[(j*w+x0)*4+3]<90)x0++;while(x1>x0&&S[(j*w+x1)*4+3]<90)x1--;const wide=Math.max(4,x1-x0);
  for(let i=0;i<w;i++){const k=(j*w+i)*4,a=S[k+3]/255;if(a<.01)continue;const l=(S[k]+S[k+1]+S[k+2])/3;
- if(Y<photo.cap){if(steel){const m=cl((l-14)/92),v=74+178*Math.pow(m,.72);D[k]=v*.985;D[k+1]=v;D[k+2]=v*1.02}else{D[k]=S[k];D[k+1]=S[k+1];D[k+2]=S[k+2]}D[k+3]=S[k+3];continue}
+ const wk=(((j+oy)%384)*384+(i+ox)%384)*4,scr=WR[wk]/255,smu=WR[wk+1]/255,flm=WR[wk+2]/255;if(Y<photo.cap){if(steel){const m=cl((l-14)/92),v=74+178*Math.pow(m,.72);D[k]=v*.985;D[k+1]=v;D[k+2]=v*1.02}else{D[k]=S[k];D[k+1]=S[k+1];D[k+2]=S[k+2]}{/* scuffed cap, with the ink that ran down when it was last closed */const m=cl((flm-.52+.34*messy*(Y/photo.cap)-.10)*5)*.9,z=.45+l/150;for(let p=0;p<3;p++){let v=D[k+p]+scr*(steel?-46:62)+smu*(steel?-18:14);D[k+p]=v*(1-m)+Math.min(255,c[p]*z)*m}}D[k+3]=S[k+3];continue}
  const u=(i-x0)/wide,e=Math.abs(u-.5)*2,shine=cl((l-176)/64),shade=cl((150-l)/90),spill=Y<q.k.lv-.012?cl(stains[k]/255*1.7-.08):0;let r,g,b,A;
  if(full){
   const round=.70+.34*G(u,.30,.24)+.10*G(u,.80,.12)-.26*Math.pow(e,5);
@@ -62,6 +65,8 @@ async function fillBottle(q){
   r=(c[0]*t+255*f*.25)*(1-hi)+255*hi;g=(c[1]*t+255*f*.25)*(1-hi)+255*hi;b=(c[2]*t+255*f*.25)*(1-hi)+255*hi;A=a*(isDye?.96:1)}
  else{const v=Math.min(255,l*.86+shine*60);r=v*.97;g=v;b=v*1.03;A=a*cl(.10+.80*shine+.42*Math.pow(e,6)+.45*shade)}
  if(spill){const t=.72+.45*G(u,.35,.3);r=r*(1-spill)+Math.min(255,c[0]*t+10)*spill;g=g*(1-spill)+Math.min(255,c[1]*t+10)*spill;b=b*(1-spill)+Math.min(255,c[2]*t+10)*spill;A=Math.max(A,a*spill)}
+ if(!full&&!spill){/* ink dried on the inside of the glass, thickest just above where it sits now */const up=(q.k.lv-Y)/(q.k.lv-photo.cap),m=cl(flm*1.5-.30-up*.75+.55*Math.exp(-up*9))*(isDye?.62:.86)*cl(up*20+1),z=.55+l/300;if(m>0){r=r*(1-m)+c[0]*z*m;g=g*(1-m)+c[1]*z*m;b=b*(1-m)+c[2]*z*m;A=Math.max(A,a*m*.92)}}
+ {const h=scr*.30+smu*.11;r+=(232-r)*h;g+=(230-g)*h;b+=(222-b)*h;if(!full)A=Math.max(A,a*h*.8)}
  D[k]=r;D[k+1]=g;D[k+2]=b;D[k+3]=A*255}}
  z.putImageData(d,0,0);return o};
  q.full=mk(true);q.air=mk(false);q.cv.width=w;q.cv.height=h;q.cv.style.aspectRatio=w+'/'+h;if(q.b.kind==='Violet'){q.cv.style.width='calc(min(84%,var(--bw,54px))*.66)';q.cv.previousElementSibling.style.width=q.cv.style.width};q.lip=`rgba(${c.map(v=>Math.round(v+(255-v)*.45)).join()},.8)`;q.top=`rgba(${c.map(v=>Math.round(v*.82+(255-v)*.20)).join()},.92)`;q.cap=photo.cap;q.E=litEdges(q.full);litGlow(q);drawBottle(q)}
