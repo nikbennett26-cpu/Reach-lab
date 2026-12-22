@@ -179,20 +179,22 @@ body:has(#studio159:not([hidden])) :is(#emptyCta,#gRing,#guide,#toast,#modeChip)
   <p class="small" style="opacity:.7">Free for good: 8 mm marker, 3 mm squeezer, and black and white ink.</p>
  </section>
  <section class="sheet" id="penSheet" aria-label="Pens">
-  <div class="rackwall"><div class="grab"></div><h2>Pens</h2><button class="rackx" id="penX" type="button" aria-label="Close pens"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <div class="rackwall"><div class="grab"></div><h2 class="pnname"><span id="pnName"></span> <small id="pnSize"></small></h2><button class="rackx" id="penX" type="button" aria-label="Close pens"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
    <div class="rack" id="rack" role="group" aria-label="Pens"></div></div>
   <div class="pinfo">
-   <h3 class="pnname"><span id="pnName"></span><small id="pnSize"></small></h3><p class="pnline" id="pnLine"></p>
-   <canvas id="pnMark" width="1120" height="370" role="img" aria-label="The line this pen draws"></canvas>
-   <button id="penGo" type="button"></button>
-   <div id="penSet">
-    <button class="pnink" id="penInk" type="button" aria-label="Change ink"><i id="pnDot"></i><span id="pnInkN"></span><em id="pnInkGo">Change</em></button>
+   <div class="inkwall" id="inkWall">
+    <div class="inktabs" id="inkTabs" role="group" aria-label="Kind of ink"></div>
+    <div class="stages"><div class="stlab" aria-hidden="true"><span>Fresh</span><span>Half full</span><span>Low</span><span>Nearly dry</span></div><canvas id="pnMark" width="960" height="313" role="img" aria-label="This pen's mark when fresh, half full, low and nearly dry"></canvas></div>
+    <div class="inkrack" id="inkRack" role="group" aria-label="Inks"></div>
+   </div>
+   <div class="pnbar"><button class="pntune" id="penTune" type="button" aria-label="Pen settings" aria-expanded="false" aria-controls="penSet"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button><button id="penGo" type="button"></button></div>
+   <div id="penSet" hidden>
     <div class="pntools"><button id="penShake" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5.5l6-1.6 3.4 12.6-6 1.6z"/><path d="M5.5 8.5l1.8 6.6M3 11l1 3.6M21 9.4l-1-3.6"/></svg><span>Shake</span></button><button id="flip" type="button" hidden><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4v15M4.5 7.5L8 4l3.5 3.5M16 20V5M12.5 16.5L16 20l3.5-3.5"/></svg><span></span></button><button id="newnib" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 20v-7l7-4.5V20z"/><path d="M6.5 20h11M8.5 13h7M18.5 3v4M16.5 5h4"/></svg><span>New nib</span></button><button id="newpen" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 21V10l1.2-4h2.6l1.2 4v11z"/><path d="M11 6V3h2v3M9.5 13h5M18.5 3v4M16.5 5h4"/></svg><span>New pen</span></button></div>
     <div class="pnset" id="angleBox"><label for="angle">Angle</label><span id="angleV" class="artbox"></span><input id="angle" type="range" min="0" max="180" value="40"></div>
     <div class="pnset" id="vsBox" hidden><label for="vs">Flow</label><span id="vsV" class="artbox"></span><input id="vs" type="range" min="1" max="5" step="1" value="3"></div>
     <div class="pnset" id="leanBox"><label for="lean">Lean</label><span id="leanV" class="artbox"></span><input id="lean" type="range" min="0" max="60" step="5" value="0"></div>
+    <p class="hint" id="hint"></p>
    </div>
-   <p class="hint" id="hint"></p>
   </div>
  </section>
 
@@ -202,13 +204,6 @@ body:has(#studio159:not([hidden])) :is(#emptyCta,#gRing,#guide,#toast,#modeChip)
   <div class="surf" id="surfs" role="group"></div>
  </section>
 
- <section class="sheet" id="inkSheet" aria-label="Inks and paints"><div class="grab"></div>
-  <h2>Inks &amp; paints</h2><p class="hint" id="inkHint"></p>
-  <div class="chips" id="inkKinds" role="group" aria-label="Kind" style="margin:0 -4px 10px;padding:2px 4px"></div>
-  <p class="hint" id="inkAbout" style="margin:-2px 0 10px"></p>
-  <div class="cgrid" id="inkGrid"></div>
-  <div id="inkAdd" hidden style="margin-top:12px"></div>
- </section>
  <section class="sheet" id="colorSheet" aria-label="Colours"><div class="grab"></div>
   <h2 id="colTitle">Colours</h2><p class="hint" id="colHint"></p>
   <div class="cgrid" id="cgrid"></div>

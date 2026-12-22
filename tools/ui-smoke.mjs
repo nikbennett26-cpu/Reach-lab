@@ -46,7 +46,7 @@ try {
       const ringBounds = await ring.boundingBox();
       assert(ringBounds && swatchBounds && Math.abs(ringBounds.x + 4 - swatchBounds.x) <= 1, 'guide ring must point to visible swatch');
       await swatch.evaluate(el => el.click());
-      await page.waitForFunction(() => !!document.querySelector('#colorSheet.open,#inkSheet.open'));
+      await page.waitForFunction(() => !!document.querySelector('#penSheet.open'));
       await page.locator('#scrim').evaluate(el => el.click());
       await page.locator('#gSkip').evaluate(el => el.click());
       const wrong = iPad ? portrait : landscape;
