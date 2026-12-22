@@ -11,14 +11,14 @@ const tall=matchMedia('(orientation:portrait)'),reduce=matchMedia('(prefers-redu
 /* The wall is a photo lit evenly. Everything you see of the night is laid over it here: the dark, one failing
    spotlight that opens a pool in it, dust hanging in the beam, a moth, a passing car, and paint still running. */
 const SETS={
- w:{W:1920,H:1080,pos:[0,.5],lamp:[640,-120],pool:[640,455,860,600],car:[-300,2300,640],drips:[[355, 829, 10.5], [544, 678, 10.5], [1016, 600, 10.5]]},
- p:{W:1080,H:1920,pos:[.5,.5],lamp:[540,-150],pool:[540,600,680,690],car:[-250,1350,900],drips:[[310, 831, 8.8], [466, 707, 8.8], [855, 643, 8.8]]}
+ w:{W:1920,H:1080,pos:[0,.5],lamp:[640,-120],pool:[640,455,860,600],car:[-300,2300,640],drips:[[278, 644, 6], [545, 773, 7], [348, 844, 6.5]]},
+ p:{W:1080,H:1920,pos:[.5,.5],lamp:[540,-150],pool:[540,600,680,690],car:[-250,1350,900],drips:[[247, 679, 5], [467, 785, 6], [305, 844, 5.5]]}
 };
 const fc=mkEl('canvas','inFx'),fx=fc.getContext('2d'),nc=document.createElement('canvas'),nx=nc.getContext('2d'),hc=document.createElement('canvas'),hx=hc.getContext('2d'),bc=document.createElement('canvas');
 let set=null,vw=0,vh=0,dpr=1,cov={s:1,ox:0,oy:0},photo=null,NS=.25;
 const pick=()=>tall.matches?SETS.p:SETS.w,load=src=>new Promise((r,j)=>{const i=new Image();i.onload=()=>r(i);i.onerror=j;i.src=src});
 const toX=x=>cov.ox+x*cov.s,toY=y=>cov.oy+y*cov.s;
-function layout(){dpr=Math.min(1.5,devicePixelRatio||1);vw=innerWidth;vh=innerHeight;fc.width=Math.round(vw*dpr);fc.height=Math.round(vh*dpr);nc.width=Math.ceil(vw*NS);nc.height=Math.ceil(vh*NS);hc.width=nc.width;hc.height=nc.height;
+function layout(){dpr=Math.min(2,devicePixelRatio||1);vw=innerWidth;vh=innerHeight;fc.width=Math.round(vw*dpr);fc.height=Math.round(vh*dpr);nc.width=Math.ceil(vw*NS);nc.height=Math.ceil(vh*NS);hc.width=nc.width;hc.height=nc.height;
  const s=Math.max(vw/set.W,vh/set.H);cov={s,ox:(vw-set.W*s)*set.pos[0],oy:(vh-set.H*s)*set.pos[1]};makeBeam();makeMotes()}
 
 /* THE BULB: bright white the moment the page shows, flickering straight away, then it hums. Every few seconds it stutters, now and then it nearly goes out.
@@ -89,13 +89,8 @@ function drawDrips(t,dt){for(const d of D){if(!reduce&&t>d.start&&d.len<d.max){i
   const bx=toX(d.x+sw(d.len)),by=toY(d.y+d.len);fx.fillStyle='rgb(255,255,254)';fx.beginPath();fx.ellipse(bx,by,w*.72,w*.95,0,0,7);fx.fill();fx.fillStyle='rgba(255,255,255,.8)';fx.beginPath();fx.arc(bx-w*.2,by-w*.2,w*.18,0,7);fx.fill()}}
 function scene(t,dt){fx.setTransform(dpr,0,0,dpr,0,0);fx.clearRect(0,0,vw,vh);const L=bulb(t,dt);carStep(t,dt);drawDrips(t,dt);if(!reduce)drawMoths(t,L,true);drawNight(L);drawBeam(L);if(!reduce){drawMoths(t,L,false);drawMotes(t,dt,L)}}
 /* scene:end */
-/* the words and buttons float just off the wall */
-const say=flt,aim={x:0,y:0},cur={x:0,y:0};
-onMove=e=>{aim.x=e.clientX/innerWidth-.5;aim.y=e.clientY/innerHeight-.5};addEventListener('pointermove',onMove);
-onTilt=e=>{if(e.gamma==null)return;aim.x=Math.max(-.5,Math.min(.5,e.gamma/60));aim.y=Math.max(-.5,Math.min(.5,(e.beta-45)/60))};addEventListener('deviceorientation',onTilt);
-function floaty(t){if(reduce)return;cur.x+=(aim.x-cur.x)*.04;cur.y+=(aim.y-cur.y)*.04;const by=Math.sin(t*.55)*3+Math.sin(t*1.1)*.7,bx=Math.sin(t*.34)*2;
- say.style.transform=`perspective(900px) translate3d(${(bx+cur.x*7).toFixed(2)}px,${(by+cur.y*5).toFixed(2)}px,0) rotateX(${(-cur.y*5.5+Math.sin(t*.55)*2.4).toFixed(2)}deg) rotateY(${(cur.x*6.5+Math.sin(t*.37)*3).toFixed(2)}deg)`}
-function draw(now){if(it.hidden){stop();return}const dt=tick(now-(draw.p||now-100));draw.p=now;floaty(clock);if(photo)scene(clock,dt);if(!reduce)requestAnimationFrame(draw)}
+/* the words stay still: a tilting, drifting layer is always drawn slightly soft */
+function draw(now){if(it.hidden){stop();return}const dt=tick(now-(draw.p||now-100));draw.p=now;if(photo)scene(clock,dt);if(!reduce)requestAnimationFrame(draw)}
 async function start(){set=pick();try{photo=await load(bgUrl())}catch(_){photo=null}layout();if(photo){makeDrips();it.classList.add('live')}}
 let rs=0;onResize=()=>{clearTimeout(rs);rs=setTimeout(()=>{if(it.hidden)return;if(pick()!==set)start();else{layout();if(reduce&&photo)scene(0,0)}},150)};addEventListener('resize',onResize);
 start().then(()=>requestAnimationFrame(draw));
