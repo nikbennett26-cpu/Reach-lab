@@ -36,7 +36,7 @@ async function dressPen(p,r,cv){const used=!(p.empty||p.fillReq)||p.fill,c=used?
  let body=photo;
  if(bullet&&legacy){
   const b=document.createElement('canvas'),o=document.createElement('canvas');b.width=o.width=w;b.height=o.height=h;
-  const bx=b.getContext('2d'),ox=o.getContext('2d'),lo=r.id==='otr4001e'?.22:.13,hi=r.id==='otr4001e'?.36:.23;
+  const bx=b.getContext('2d'),ox=o.getContext('2d'),lo=r.id==='otr4001e'?.22:.135,hi=r.id==='otr4001e'?.36:.165/* blend on the narrow neck, where both drawings are the same width */;
   const fade=(x,invert)=>{const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,invert?'white':'transparent');g.addColorStop(lo,invert?'white':'transparent');g.addColorStop(hi,invert?'transparent':'white');g.addColorStop(1,invert?'transparent':'white');x.globalCompositeOperation='destination-in';x.fillStyle=g;x.fillRect(0,0,w,h);x.globalCompositeOperation='source-over'};
   bx.drawImage(photo,0,0,w,h);fade(bx,false);ox.drawImage(legacy,0,0,w,h);fade(ox,true);bx.globalCompositeOperation='lighter';bx.drawImage(o,0,0);bx.globalCompositeOperation='source-over';body=b;
  }

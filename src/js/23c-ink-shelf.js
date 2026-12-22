@@ -2,32 +2,32 @@
    No two bottles on a shelf have the same drips. Each bottle is two drawings, one full and one empty, both tinted to the ink; the full one shows up to a waterline that moves.
    lv is where the liquid sits (share of the height from the top), spring and drag how it moves: ink is quick, oil is heavy and clings to the glass. */
 const BOTTLE={
- 'Alcohol ink':{lv:.47,spring:95,drag:1.7,film:0,pics:[
+ 'Alcohol ink':{lv:.40,spring:95,drag:1.7,film:0,pics:[
   ['@@DATAURI:image/webp:ink-alcohol0.webp@@','@@DATAURI:image/webp:ink-alcohol0-ink.webp@@','@@DATAURI:image/webp:ink-alcohol0-air.webp@@','@@DATAURI:image/webp:ink-alcohol0-air-ink.webp@@'],
   ['@@DATAURI:image/webp:ink-alcohol1.webp@@','@@DATAURI:image/webp:ink-alcohol1-ink.webp@@','@@DATAURI:image/webp:ink-alcohol1-air.webp@@','@@DATAURI:image/webp:ink-alcohol1-air-ink.webp@@'],
   ['@@DATAURI:image/webp:ink-alcohol2.webp@@','@@DATAURI:image/webp:ink-alcohol2-ink.webp@@','@@DATAURI:image/webp:ink-alcohol2-air.webp@@','@@DATAURI:image/webp:ink-alcohol2-air-ink.webp@@'],
   ['@@DATAURI:image/webp:ink-alcohol3.webp@@','@@DATAURI:image/webp:ink-alcohol3-ink.webp@@','@@DATAURI:image/webp:ink-alcohol3-air.webp@@','@@DATAURI:image/webp:ink-alcohol3-air-ink.webp@@']]},
- 'Oil-based paint':{lv:.43,spring:42,drag:3.4,film:0.55,pics:[
+ 'Oil-based paint':{lv:.425,spring:42,drag:3.4,film:0.55,pics:[
   ['@@DATAURI:image/webp:ink-oil0.webp@@','@@DATAURI:image/webp:ink-oil0-ink.webp@@','@@DATAURI:image/webp:ink-oil0-air.webp@@','@@DATAURI:image/webp:ink-oil0-air-ink.webp@@'],
   ['@@DATAURI:image/webp:ink-oil1.webp@@','@@DATAURI:image/webp:ink-oil1-ink.webp@@','@@DATAURI:image/webp:ink-oil1-air.webp@@','@@DATAURI:image/webp:ink-oil1-air-ink.webp@@'],
   ['@@DATAURI:image/webp:ink-oil2.webp@@','@@DATAURI:image/webp:ink-oil2-ink.webp@@','@@DATAURI:image/webp:ink-oil2-air.webp@@','@@DATAURI:image/webp:ink-oil2-air-ink.webp@@'],
   ['@@DATAURI:image/webp:ink-oil3.webp@@','@@DATAURI:image/webp:ink-oil3-ink.webp@@','@@DATAURI:image/webp:ink-oil3-air.webp@@','@@DATAURI:image/webp:ink-oil3-air-ink.webp@@'],
   ['@@DATAURI:image/webp:ink-oil4.webp@@','@@DATAURI:image/webp:ink-oil4-ink.webp@@','@@DATAURI:image/webp:ink-oil4-air.webp@@','@@DATAURI:image/webp:ink-oil4-air-ink.webp@@'],
   ['@@DATAURI:image/webp:ink-oil5.webp@@','@@DATAURI:image/webp:ink-oil5-ink.webp@@','@@DATAURI:image/webp:ink-oil5-air.webp@@','@@DATAURI:image/webp:ink-oil5-air-ink.webp@@']]},
- 'Paint':{lv:.43,spring:64,drag:2.5,film:0.3,pics:[
+ 'Paint':{lv:.425,spring:64,drag:2.5,film:0.3,pics:[
   ['@@DATAURI:image/webp:ink-paint0.webp@@','@@DATAURI:image/webp:ink-paint0-ink.webp@@','@@DATAURI:image/webp:ink-paint0-air.webp@@','@@DATAURI:image/webp:ink-paint0-air-ink.webp@@'],
   ['@@DATAURI:image/webp:ink-paint1.webp@@','@@DATAURI:image/webp:ink-paint1-ink.webp@@','@@DATAURI:image/webp:ink-paint1-air.webp@@','@@DATAURI:image/webp:ink-paint1-air-ink.webp@@'],
   ['@@DATAURI:image/webp:ink-paint2.webp@@','@@DATAURI:image/webp:ink-paint2-ink.webp@@','@@DATAURI:image/webp:ink-paint2-air.webp@@','@@DATAURI:image/webp:ink-paint2-air-ink.webp@@'],
   ['@@DATAURI:image/webp:ink-paint3.webp@@','@@DATAURI:image/webp:ink-paint3-ink.webp@@','@@DATAURI:image/webp:ink-paint3-air.webp@@','@@DATAURI:image/webp:ink-paint3-air-ink.webp@@'],
   ['@@DATAURI:image/webp:ink-paint4.webp@@','@@DATAURI:image/webp:ink-paint4-ink.webp@@','@@DATAURI:image/webp:ink-paint4-air.webp@@','@@DATAURI:image/webp:ink-paint4-air-ink.webp@@'],
   ['@@DATAURI:image/webp:ink-paint5.webp@@','@@DATAURI:image/webp:ink-paint5-ink.webp@@','@@DATAURI:image/webp:ink-paint5-air.webp@@','@@DATAURI:image/webp:ink-paint5-air-ink.webp@@']]},
- 'Violet':{lv:.41,spring:95,drag:1.7,film:0,pics:[
+ 'Violet':{lv:.375,spring:95,drag:1.7,film:0,pics:[
   ['@@DATAURI:image/webp:ink-violet0.webp@@','@@DATAURI:image/webp:ink-violet0-ink.webp@@','@@DATAURI:image/webp:ink-violet0-air.webp@@','@@DATAURI:image/webp:ink-violet0-air-ink.webp@@']]}};
 const BOTTLE_PHOTO={
- 'Alcohol ink':{src:'@@DATAURI:image/webp:rack-photo-bottle-alcohol.webp@@',cap:.255},
- 'Oil-based paint':{src:'@@DATAURI:image/webp:rack-photo-bottle-oil.webp@@',cap:.202},
- 'Paint':{src:'@@DATAURI:image/webp:rack-photo-bottle-paint.webp@@',cap:.183},
- 'Violet':{src:'@@DATAURI:image/webp:rack-photo-bottle-violet.webp@@',cap:.22}};
+ 'Alcohol ink':{src:'@@DATAURI:image/webp:rack-photo-bottle-alcohol.webp@@',cap:.126},
+ 'Oil-based paint':{src:'@@DATAURI:image/webp:rack-photo-bottle-oil.webp@@',cap:.114},
+ 'Paint':{src:'@@DATAURI:image/webp:rack-photo-bottle-paint.webp@@',cap:.178},
+ 'Violet':{src:'@@DATAURI:image/webp:rack-photo-bottle-violet.webp@@',cap:.18}};
 const TABN={'Alcohol ink':'Alcohol ink','Oil-based paint':'Oil paint','Paint':'Paint','Mine':'My mixes'};
 let inkTab=null,inkKey='',sloshes=[],sloshRaf=0,sloshT=0;
 const inkMine=()=>BOTTLES.filter(b=>b.brand==='Brew Lab'||b.brand==='Ink bench');
