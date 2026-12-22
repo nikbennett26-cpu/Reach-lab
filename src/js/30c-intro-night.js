@@ -21,9 +21,17 @@ const toX=x=>cov.ox+x*cov.s,toY=y=>cov.oy+y*cov.s;
 function layout(){dpr=Math.min(1.5,devicePixelRatio||1);vw=innerWidth;vh=innerHeight;fc.width=Math.round(vw*dpr);fc.height=Math.round(vh*dpr);nc.width=Math.ceil(vw*NS);nc.height=Math.ceil(vh*NS);hc.width=nc.width;hc.height=nc.height;
  const s=Math.max(vw/set.W,vh/set.H);cov={s,ox:(vw-set.W*s)*set.pos[0],oy:(vh-set.H*s)*set.pos[1]};makeBeam();makeMotes()}
 
-/* THE BULB: strikes up when the page opens, then hums. Every few seconds it stutters, now and then it nearly goes out.
+/* THE BULB: bright white the moment the page shows, flickering straight away, then it hums. Every few seconds it stutters, now and then it nearly goes out.
    Never more than three dips in a second, so it is safe to look at. */
-let lv=0,bz=0,lf=[[.10,0],[.05,1],[.16,.05],[.1,1]],lnext=2.6;lf.T=0;
+let lv=1,bz=1,lf=[],lnext=2.7;
+const HELLO=[[.14,1],[.04,.08],[.30,1],[.04,.12],[.30,1],[.12,.05],[.12,1]];
+function hello(){lf=HELLO.slice();lf.T=0;lv=1;bz=1;lnext=clock+2.7}
+/* The arrival flicker is the CSS .blink layer, which starts with the first paint. Time here only runs once frames come
+   smoothly; then .blink is let go in one of its bright rests and the bulb above carries on. Coming back starts it again. */
+let clock=0,begun=false,calm=0,waited=0;
+function letGo(){const b=document.querySelector('.blink'),a=b&&b.getAnimations?b.getAnimations()[0]:null,c=a?(+a.currentTime||0)%3200:3200;if(b)setTimeout(()=>b.remove(),Math.max(0,1100-c))}
+function tick(ms){if(!begun){waited+=ms;calm=ms<45?calm+1:0;if(calm>3||waited>1500){begun=true;letGo()}return 0}const dt=Math.min(.05,ms/1000);clock+=dt;return dt}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&begun)hello()});
 function bulb(t,dt){if(reduce)return 1;
  if(!lf.length&&t>lnext){const k=Math.random();lf=k<.5?[[.035,.25],[.30,1],[.04,.12],[.12,1]]:k<.82?[[.035,.1],[.30,1],[.03,.3],[.30,.95],[.045,.08],[.12,1]]:[[.03,.3],[.30,1],[.32,.06],[.03,.8],[.30,.12],[.12,1]];lf.T=0;lnext=t+1.75+Math.random()*1.5}
  let tg=1;if(lf.length){lf.T+=dt;let a=0;for(const [d,l] of lf){a+=d;tg=l;if(lf.T<a)break}if(lf.T>=a){lf.length=0;tg=1}}
@@ -87,8 +95,7 @@ onMove=e=>{aim.x=e.clientX/innerWidth-.5;aim.y=e.clientY/innerHeight-.5};addEven
 onTilt=e=>{if(e.gamma==null)return;aim.x=Math.max(-.5,Math.min(.5,e.gamma/60));aim.y=Math.max(-.5,Math.min(.5,(e.beta-45)/60))};addEventListener('deviceorientation',onTilt);
 function floaty(t){if(reduce)return;cur.x+=(aim.x-cur.x)*.04;cur.y+=(aim.y-cur.y)*.04;const by=Math.sin(t*.55)*3+Math.sin(t*1.1)*.7,bx=Math.sin(t*.34)*2;
  say.style.transform=`perspective(900px) translate3d(${(bx+cur.x*7).toFixed(2)}px,${(by+cur.y*5).toFixed(2)}px,0) rotateX(${(-cur.y*5.5+Math.sin(t*.55)*2.4).toFixed(2)}deg) rotateY(${(cur.x*6.5+Math.sin(t*.37)*3).toFixed(2)}deg)`}
-const t0=performance.now();
-function draw(now){if(it.hidden){stop();return}const t=(now-t0)/1000,dt=Math.min(.05,(now-(draw.p||now))/1000);draw.p=now;floaty(t);if(photo)scene(t,dt);if(!reduce)requestAnimationFrame(draw)}
+function draw(now){if(it.hidden){stop();return}const dt=tick(now-(draw.p||now-100));draw.p=now;floaty(clock);if(photo)scene(clock,dt);if(!reduce)requestAnimationFrame(draw)}
 async function start(){set=pick();try{photo=await load(bgUrl())}catch(_){photo=null}layout();if(photo){makeDrips();it.classList.add('live')}}
 let rs=0;onResize=()=>{clearTimeout(rs);rs=setTimeout(()=>{if(it.hidden)return;if(pick()!==set)start();else{layout();if(reduce&&photo)scene(0,0)}},150)};addEventListener('resize',onResize);
 start().then(()=>requestAnimationFrame(draw));
