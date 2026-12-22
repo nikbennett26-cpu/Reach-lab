@@ -23,6 +23,11 @@ const BOTTLE={
   ['@@DATAURI:image/webp:ink-paint5.webp@@','@@DATAURI:image/webp:ink-paint5-ink.webp@@','@@DATAURI:image/webp:ink-paint5-air.webp@@','@@DATAURI:image/webp:ink-paint5-air-ink.webp@@']]},
  'Violet':{lv:0.255,spring:95,drag:1.7,film:0,pics:[
   ['@@DATAURI:image/webp:ink-violet0.webp@@','@@DATAURI:image/webp:ink-violet0-ink.webp@@','@@DATAURI:image/webp:ink-violet0-air.webp@@','@@DATAURI:image/webp:ink-violet0-air-ink.webp@@']]}};
+const BOTTLE_PHOTO={
+ 'Alcohol ink':{src:'@@DATAURI:image/webp:rack-photo-bottle-alcohol.webp@@',cap:.255},
+ 'Oil-based paint':{src:'@@DATAURI:image/webp:rack-photo-bottle-oil.webp@@',cap:.202},
+ 'Paint':{src:'@@DATAURI:image/webp:rack-photo-bottle-paint.webp@@',cap:.183},
+ 'Violet':{src:'@@DATAURI:image/webp:rack-photo-bottle-violet.webp@@',cap:.22}};
 const TABN={'Alcohol ink':'Alcohol ink','Oil-based paint':'Oil paint','Paint':'Paint','Mine':'My mixes'};
 let inkTab=null,inkKey='',sloshes=[],sloshRaf=0,sloshT=0;
 const inkMine=()=>BOTTLES.filter(b=>b.brand==='Brew Lab'||b.brand==='Ink bench');
@@ -38,10 +43,23 @@ function renderInks(p){const box=$('#inkRack'),K=inkKinds(p),now=inkNow(p);if(!K
   sloshes=L.map((b,i)=>({b,cv:box.children[i].firstElementChild,k:BOTTLE[b.kind],n:i%BOTTLE[b.kind].pics.length,a:0,v:0,w:0,ph:i*1.7,film:0,lv:((i*37)%11-5)*.004}));for(const q of sloshes)fillBottle(q)}
  [...box.children].forEach((e,i)=>{const b=L[i];sloshes[i].on=b.on;e.setAttribute('aria-pressed',b.on);e.setAttribute('aria-label',b.name+(b.lock?', locked':''));if(b.on&&box.scrollWidth>box.clientWidth+4&&e.offsetLeft+e.offsetWidth>box.clientWidth)box.scrollLeft=e.offsetLeft-box.clientWidth/2});sloshOn()}
 /* tint the full and the empty drawing once, then only the waterline has to be redrawn */
-async function fillBottle(q){const n=q.b.kind+q.n+'-',P=await Promise.all(q.k.pics[q.n].map((s,i)=>markGet('ink'+n+i,s))),w=P[0].naturalWidth,h=P[0].naturalHeight,mk=(body,ink)=>{const t=document.createElement('canvas'),o=document.createElement('canvas');t.width=o.width=w;t.height=o.height=h;const x=t.getContext('2d'),y=o.getContext('2d');x.drawImage(ink,0,0);x.globalCompositeOperation='multiply';x.fillStyle=q.b.c;x.fillRect(0,0,w,h);
-  if(/silver|chrome/i.test(q.b.name)){const g=x.createLinearGradient(0,0,w,0);[[0,'#444'],[.22,'#fff'],[.4,'#777'],[.6,'#555'],[.78,'#ddd'],[1,'#444']].forEach(z=>g.addColorStop(...z));x.globalCompositeOperation='overlay';x.globalAlpha=.55;x.fillStyle=g;x.fillRect(0,0,w,h);x.globalAlpha=1}
-  /* lay the colour in without making the see-through part any more solid */x.globalCompositeOperation='destination-in';x.drawImage(body,0,0);y.drawImage(body,0,0);y.globalCompositeOperation='lighter';const m=document.createElement('canvas');m.width=w;m.height=h;const z=m.getContext('2d');z.drawImage(body,0,0);const A=z.getImageData(0,0,w,h),B=x.getImageData(0,0,w,h);for(let i=0;i<A.data.length;i+=4){A.data[i]=Math.min(255,A.data[i]+B.data[i]);A.data[i+1]=Math.min(255,A.data[i+1]+B.data[i+1]);A.data[i+2]=Math.min(255,A.data[i+2]+B.data[i+2])}y.globalCompositeOperation='copy';z.putImageData(A,0,0);y.drawImage(m,0,0);return o};
- q.full=mk(P[0],P[1]);q.air=mk(P[2],P[3]);q.cv.width=w;q.cv.height=h;q.cv.style.aspectRatio=w+'/'+h;if(q.b.kind==='Violet')q.cv.style.width='calc(min(84%,var(--bw,54px))*.66)';const c=hex(q.b.c);q.lip=`rgba(${c.map(v=>Math.round(v+(255-v)*.45)).join()},.8)`;drawBottle(q)}
+async function fillBottle(q){
+ const n=q.b.kind+q.n+'-',photo=BOTTLE_PHOTO[q.b.kind],P=await Promise.all([markGet('photoBottle'+q.b.kind,photo.src),markGet('ink'+n+'3',q.k.pics[q.n][3])]),w=P[0].naturalWidth,h=P[0].naturalHeight;
+ const base=document.createElement('canvas');base.width=w;base.height=h;const cx=base.getContext('2d');cx.drawImage(P[0],0,0,w,h);const pix=cx.getImageData(0,0,w,h);
+ const neck=document.createElement('canvas');neck.width=w;neck.height=h;const nc=neck.getContext('2d');nc.drawImage(P[1],0,0,w,h);const stains=nc.getImageData(0,0,w,h).data,c=hex(q.b.c),metal=/silver|chrome/i.test(q.b.name),isDye=q.b.kind==='Alcohol ink'||q.b.kind==='Violet';
+ const mk=full=>{const o=document.createElement('canvas');o.width=w;o.height=h;const z=o.getContext('2d'),d=z.createImageData(w,h);
+ for(let j=0;j<h;j++)for(let i=0;i<w;i++){const k=(j*w+i)*4,a=pix.data[k+3]/255;if(a<.01)continue;const l=(pix.data[k]+pix.data[k+1]+pix.data[k+2])/3, Y=j/h;
+ // The photo contains the real neck, rim and shoulder optics. Keep cap opaque, let the empty chamber transmit its backing.
+ if(Y<photo.cap){for(let v=0;v<4;v++)d.data[k+v]=pix.data[k+v];continue}
+ const left=i/w,edge=Math.min(1,Math.max(0,(Math.abs(left-.5)-.36)*8)),reflection=Math.max(0,(l-173)/82),glass=Math.max(.20,Math.min(.92,.23+reflection*.7+edge*.32));
+ const spill=Y<q.k.lv-.012?Math.min(.65,stains[k]/255*.85):0;
+ let rgb,alpha;
+ if(full){const light=Math.max(.58,Math.min(1.0,l/185)), spec=Math.pow(reflection,1.7)*.48;rgb=c.map(v=>v*light*(1-spec)+255*spec);if(metal){const tone=.62+.30*Math.cos((left-.25)*Math.PI*3)**2;rgb=rgb.map(v=>v*tone+255*spec*.15)}alpha=a*(isDye?.94:.985)}
+ else{rgb=[l,l,l];alpha=a*glass}
+ if(spill){rgb=rgb.map((v,k)=>v*(1-spill)+c[k]*spill);alpha=Math.max(alpha,a*spill)}
+ d.data[k]=rgb[0];d.data[k+1]=rgb[1];d.data[k+2]=rgb[2];d.data[k+3]=alpha*255}
+ z.putImageData(d,0,0);return o};
+ q.full=mk(true);q.air=mk(false);q.cv.width=w;q.cv.height=h;q.cv.style.aspectRatio=w+'/'+h;if(q.b.kind==='Violet')q.cv.style.width='calc(min(84%,var(--bw,54px))*.66)';q.lip=`rgba(${c.map(v=>Math.round(v+(255-v)*.45)).join()},.8)`;drawBottle(q)}
 function drawBottle(q){if(!q.full)return;const x=q.cv.getContext('2d'),w=q.cv.width,h=q.cv.height,L=h*(q.k.lv+q.lv),line=o=>{x.beginPath();for(let i=0;i<=16;i++){const u=i/16,y=L+o+Math.tan(q.a)*(u-.5)*w+q.w*h*.016*Math.sin(u*7.5+q.ph)+q.w*h*.006*Math.sin(u*15-q.ph*1.6);i?x.lineTo(u*w,y):x.moveTo(0,y)}};
  const part=(im,y)=>{x.save();line(0);x.lineTo(w,y);x.lineTo(0,y);x.closePath();x.clip();x.drawImage(im,0,0);x.restore()};
  x.globalCompositeOperation='source-over';x.clearRect(0,0,w,h);part(q.air,0);
