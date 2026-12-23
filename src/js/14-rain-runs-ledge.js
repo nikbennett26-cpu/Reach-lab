@@ -213,7 +213,7 @@ function crossFunnel521(d,xw,yw,px0,py0,neck){
   if(q.wet>.2){
    const edge=x=>{// lowest painted point of that line under x, near where the run left it
     let y=Math.round(py0)+7;const top=y-22;while(y>top&&lmAt(x|0,y|0)!==q.sid)y--;return y>top?y+.6:null};
-   const g=q.own?funnelShape521(edge,px0,Math.max(.7,neck),-.08,Math.max(4,neck*2.6)):DYEINK[d.ty]?/* thin dye has no body to gather into a funnel: only a small shoulder */funnelShape521(edge,px0,Math.max(.7,neck),-.08,Math.max(4,neck*2.4)):funnelShape521(edge,px0,Math.max(.7,neck),clamp(q.wet),Math.max(7,neck*7));
+   const g=q.own?funnelShape521(edge,px0,Math.max(.7,neck),-.08,Math.max(4,neck*2.6)):funnelShape521(edge,px0,Math.max(.7,neck),clamp(q.wet),Math.max(7,neck*7));
    if(g&&(g.left.length>1||g.right.length>1))d.fun521={g,grow:1,k:0}
   }
  }
@@ -226,6 +226,9 @@ function crossFunnel521(d,xw,yw,px0,py0,neck){
  p.moveTo(A[0],A[1]-1.4);for(let i=l.length-2;i>=0;i--)p.lineTo(l[i][0],l[i][1]-1.4);p.lineTo(g.x,g.y0-1.4);for(const q of rr)p.lineTo(q[0],q[1]-1.4);
  p.quadraticCurveTo(g.x+n+(B[0]-g.x-n)*.22,g.y0+(yN-g.y0)*.34,xw+n,yN);
  p.lineTo(xw-n,yN);p.quadraticCurveTo(g.x-n+(A[0]-g.x+n)*.22,g.y0+(yN-g.y0)*.34,A[0],A[1]-1.4);p.closePath();
+ // The line dragged down by the run is the same ink: remember it so it dries with the run (dripSettle).
+ const b=d.drag574||(d.drag574={p:new Path2D(),b:[1e9,1e9,-1e9,-1e9]});b.p.addPath(p);
+ b.b=[Math.min(b.b[0],A[0],xw-n),Math.min(b.b[1],A[1]-2,B[1]-2,g.y0-2),Math.max(b.b[2],B[0],xw+n),Math.max(b.b[3],yN)];
  return p
 }
 // Only count a line the run has reached from outside, never the letter it hangs from.

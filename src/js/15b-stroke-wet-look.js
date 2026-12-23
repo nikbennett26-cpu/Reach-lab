@@ -297,6 +297,7 @@ function dripSettle(d,s,ex,ey,rb,hd){runShift(d);const m129=v129Source(d);
  const P=dpr,pts=d.pts;
  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
  for(let i=0;i<pts.length;i+=3){const px=pts[i],py=pts[i+1],pr=pts[i+2]+2;if(px-pr<x0)x0=px-pr;if(py-pr<y0)y0=py-pr;if(px+pr>x1)x1=px+pr;if(py+pr>y1)y1=py+pr}
+ const drag=d.drag574;if(drag){x0=Math.min(x0,drag.b[0]-1);y0=Math.min(y0,drag.b[1]-1);x1=Math.max(x1,drag.b[2]+1);y1=Math.max(y1,drag.b[3]+1)}
  if(rb){const mr=rb*(hd||1.15)*1.6+3;x0=Math.min(x0,ex-mr);y0=Math.min(y0,ey-mr);x1=Math.max(x1,ex+mr);y1=Math.max(y1,ey+mr)}
  const X=Math.max(0,Math.floor(x0*P)),Y=Math.max(0,Math.floor(y0*P)),w=Math.min(baked.c.width-X,Math.ceil((x1-x0)*P)),h=Math.min(baked.c.height-Y,Math.ceil((y1-y0)*P));
  if(w<3||h<4)return;
@@ -307,6 +308,7 @@ function dripSettle(d,s,ex,ey,rb,hd){runShift(d);const m129=v129Source(d);
   x.lineWidth=Math.max(.7,(pts[i-1]+pts[i+2]))*1.02;
   x.beginPath();x.moveTo(pts[i-3],pts[i-2]);x.lineTo(pts[i],pts[i+1]);x.stroke();
  }
+ if(drag)x.fill(drag.p);
  if(rb){
   const [dgx,dgy]=runDir(d),an=Math.atan2(dgy,dgx),bxC=ex+dgx*rb*.28,byC=ey+dgy*rb*.28;
   x.beginPath();x.ellipse(bxC,byC,rb*(hd||1.15),rb*(hd||1.15)*1.38,an-Math.PI/2,0,TAU);x.fill();
