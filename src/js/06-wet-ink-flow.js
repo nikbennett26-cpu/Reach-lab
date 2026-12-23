@@ -142,7 +142,7 @@ function lapF(x,y){const k=y*GW+x,h0=fh[k];let L=0,n;
 /* V22: modest surface-specific mobility, contact-line retention and lateral levelling.
    [retained film, gravity mobility, lateral mobility, contact-angle hysteresis].
    These are empirical tuning factors, not measured material constants. */
-const hs22Surface=Object.freeze({glass:[.91,1.10,1.16,.88],plastic:[1.02,.98,.98,1.02],wplastic:[.96,1.04,1.06,.96],door:[1.07,.94,.93,1.07],gbox:[1.04,.97,.96,1.04],rbox:[1.06,.95,.94,1.06],unit:[1.08,.93,.92,1.08],alley:[1.12,.89,.88,1.12],tmap:[.94,1.06,1.08,.94],reddoor:[1.085,.93,.93,1.1],shop:[.94,1.04,1.06,.94],tube:[.95,1.03,1.02,.95],sticker:[1.18,.83,.89,1.18],tile:[1.05,.94,1.02,1.06],stairs:[1.15,.88,.88,1.13]});
+const hs22Surface=Object.freeze({glass:[.91,1.10,1.16,.88],plastic:[1.02,.98,.98,1.02],wplastic:[.96,1.04,1.06,.96],door:[1.07,.94,.93,1.07],gbox:[1.04,.97,.96,1.04],rbox:[1.06,.95,.94,1.06],unit:[1.08,.93,.92,1.08],van:[1,.99,.99,1],alley:[1.12,.89,.88,1.12],tmap:[.94,1.06,1.08,.94],reddoor:[1.085,.93,.93,1.1],shop:[.94,1.04,1.06,.94],tube:[.95,1.03,1.02,.95],sticker:[1.18,.83,.89,1.18],tile:[1.05,.94,1.02,1.06],stairs:[1.15,.88,.88,1.13]});
 const hs22Neutral=[1,1,1,1];
 function hs22Factors(s){return window.HSPhysicsV22&&!s.wet?(hs22Surface[s.id]||hs22Neutral):hs22Neutral}
 const hs25Neighbours=[[-1,0,1],[1,0,1],[0,-1,1],[0,1,1],[-1,-1,.7],[1,-1,.7],[-1,1,.7],[1,1,.7]];
@@ -216,6 +216,23 @@ function panelContactCut(g){if(!g||!stroke)return;const dp=dpr,X=stk.x,soft=pen.
    for(let p=Math.floor(a)-1;p<=b+1;p++){const k=seamOpen623(p,at);if(k<.03){lay();continue}/* each lip has its own ragged edge, where paint has gathered or drawn back */T.push([p,at-half*k*(.35+1.1*noise522(p/2.6,at,71))]);B.push([p,at+half*k*(.25+1.0*noise522(p/3.1,at,83))])}lay()};
   for(const y of g.ys)if(y+2>=y0&&y-2<=y1)cut(x0,x1,y,true);if(g.x+2>=x0&&g.x-2<=x1)cut(y0,y1,g.x,false)}
  else if(y1>y0&&x1>x0){for(const y of g.ys)if(y+half>=y0&&y-half<=y1)X.fillRect(x0,y-half,x1-x0,2*half);if(g.x+half>=x0&&g.x-half<=x1)X.fillRect(g.x-half,y0,2*half,y1-y0);}X.restore();}
+/* THE VAN'S SHUTTER: a nib rides over the joints between slats, so the paint bridges most of a joint and leaves a thin crack along the rest.
+   Every joint is where it really runs in the photo (WALLSHAPE hs), a little downhill on the lower ones. */
+function slatCut625(){
+ if(!stroke||demo||!vanWall604()||playOn&&pen._slatCut625!==1)return;const s=bands[0].s,im=phFor(s.id),S=wallShape(s);if(!im||!S||!S.hs)return;
+ const q=photoRect(s.id,im,bands[0].w,bands[0].h),k=q.w/im.width,ox=bands[0].x+q.x,oy=bands[0].y+q.y,X=stk.x,x0=Math.max(0,stroke.x0),x1=Math.min(W,stroke.x1);
+ X.save();X.setTransform(dpr,0,0,dpr,0,0);X.globalCompositeOperation='destination-out';X.fillStyle='#000';X.globalAlpha=DYEINK[pen.ink]?.40:.52;
+ S.hs.forEach(([a,b,c,d],n)=>{const Y=x=>oy+k*(b+(d-b)*((x-ox)/k-a)/(c-a));if(Math.max(Y(x0),Y(x1))<stroke.y0-1||Math.min(Y(x0),Y(x1))>stroke.y1+1)return;
+  let T=[],B=[];const lay=()=>{if(T.length>2){X.beginPath();T.concat(B.reverse()).forEach((p,i)=>X[i?'lineTo':'moveTo'](p[0],p[1]));X.fill()}T=[];B=[]};
+  for(let x=Math.floor(x0)-1;x<=x1+1;x++){const o=sm(clamp((.7*noise522(x/15,n*7.3,41)+.3*noise522(x/4,n*3.1,57)-.40)*3.2));if(o<.03){lay();continue}const y=Y(x)+.15;T.push([x,y-.62*o*(.4+noise522(x/2.7,n,61))]);B.push([x,y+.55*o*(.4+noise522(x/3.2,n,67))])}lay()});
+ X.restore()
+}
+/* a run that lands on the bar under the shutter, or on the trim under the side, spreads and sits there instead of ending in a clean cut */
+function vanPool625(d){
+ if(!bands[0]||bands[0].s.id!=='van'||d.pool625||d.soft||d.wash||d.et||!(d.gy>.6)||!(d.vol>.04)||typeof d.col!=='string')return;d.pool625=1;
+ const e=noise522(d.x*.37,d.y*.11,73),r=Math.max(.8,d.r||1),L=r*(1.15+1.1*e+Math.min(.9,d.vol)),Q=r*(1.15+1.1*(1-e)+Math.min(.9,d.vol)),h=r*(.8+.7*noise522(d.x*.21,4,79)),x=baked.x;x.save();x.setTransform(dpr,0,0,dpr,0,0);x.fillStyle=d.col;x.globalAlpha=DYEINK[d.ty]?.8:.97;
+ x.beginPath();x.moveTo(d.x-L,d.y+1.5);x.bezierCurveTo(d.x-L,d.y-h*.75,d.x-r*.8,d.y-h*.35,d.x-r*.74,d.y-h*1.5);x.lineTo(d.x+r*.74,d.y-h*1.5);x.bezierCurveTo(d.x+r*.8,d.y-h*.35,d.x+Q,d.y-h*.75,d.x+Q,d.y+1.5);x.closePath();x.fill();x.restore();dirty=true
+}
 // Keep the source tint available when a delayed cell has lost its colour.
 const strokeTints151=new Map();
 function filmTint151(cell,sid){return fcol[cell]||strokeTints151.get(sid)||curCol()}
@@ -223,7 +240,7 @@ function markLetters(){if(demo||!stroke)return;
  if(stroke.sid){
   strokeTints151.set(stroke.sid,curCol());
   if(strokeTints151.size>256)strokeTints151.delete(strokeTints151.keys().next().value)
- }panelContactCut(panelContactGeom());const P=dpr,x0=Math.max(0,Math.floor(stroke.x0)),y0=Math.max(0,Math.floor(stroke.y0)),x1=Math.min(W-1,Math.ceil(stroke.x1)),y1=Math.min(H-1,Math.ceil(stroke.y1));if(x1<=x0||y1<=y0)return;
+ }panelContactCut(panelContactGeom());try{slatCut625()}catch(_){}const P=dpr,x0=Math.max(0,Math.floor(stroke.x0)),y0=Math.max(0,Math.floor(stroke.y0)),x1=Math.min(W-1,Math.ceil(stroke.x1)),y1=Math.min(H-1,Math.ceil(stroke.y1));if(x1<=x0||y1<=y0)return;
  const X=Math.floor(x0*P),Y=Math.floor(y0*P),w=Math.max(1,Math.min(stk.c.width-X,Math.ceil((x1-x0)*P))),h=Math.max(1,Math.min(stk.c.height-Y,Math.ceil((y1-y0)*P)));let a;try{a=stk.x.getImageData(X,Y,w,h).data}catch(_){return}
  /* the letter's edge is where it visibly is: half the stroke's own strength, so a faint feathered fringe doesn't push the edge out (runs then start right at the paint) */let amx=0;for(let i=3;i<a.length;i+=16)if(a[i]>amx)amx=a[i];const thr=Math.max(22,amx*.45);
  for(let cy=y0>>1;cy<=y1>>1;cy++)for(let cx=x0>>1;cx<=x1>>1;cx++){const px=Math.floor((cx*2+1)*P)-X,py=Math.floor((cy*2+1)*P)-Y;if(px<0||py<0||px>=w||py>=h)continue;if(a[(py*w+px)*4+3]>thr){const i=cy*LMW+cx;LM[i]=stroke.sid||lmSeq;v126GapMask[i]=0}}/* low threshold: see-through dye inks are laid down faint in the stroke layer but still count as letter */

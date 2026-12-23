@@ -24,7 +24,7 @@ function feltWearFilm500(p){
    A small reservoir responds to simulated travel time, not event frequency. */
 const hs37Supply=new WeakMap();
 /* V101: bounded material-dependent contact supply. No input drag, no new texture pass. */
-function hs101Grip(s){if(!s)return 0;switch(s.id){case 'glass':case 'shop':case 'mirror':case 'tmap':return .03;case 'wplastic':return .12;case 'plastic':case 'tube':return .18;case 'door':case 'gbox':case 'rbox':return .32;case 'unit':return .42;case 'alley':return .78;default:return Math.max(.12,Math.min(.85,(s.rough||0)*5));}}
+function hs101Grip(s){if(!s)return 0;switch(s.id){case 'glass':case 'shop':case 'mirror':case 'tmap':return .03;case 'wplastic':return .12;case 'plastic':case 'tube':return .18;case 'door':case 'gbox':case 'rbox':return .32;case 'unit':return .42;case 'van':return .2;case 'alley':return .78;default:return Math.max(.12,Math.min(.85,(s.rough||0)*5));}}
 function hs37Step(a,ms,speed,feed,dry,visc,pressure,foam,grip=0){
  const c=(v)=>Math.max(0,Math.min(1,v));
  const available=c(feed)*(1-.65*c(dry));
@@ -320,7 +320,7 @@ function seg0(a,b,e,dt){const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);if(d<.01
   const L0=pen.life;pen.life=Math.max(0,pen.life-use/(7500*(pen.cap||10)));if(L0>.15&&pen.life<=.15)toast('Running low — the barrel is nearly empty');if(L0>0&&pen.life===0)toast('Empty. Time for a new pen');
   if(!pen.metal){const F0=pen.fray;pen.fray=Math.min(1,pen.fray+.7*broadWear500(pen,playOn)*(stroke.tip137?stroke.tip137.wear:1)*(d*s.rough*s.rough*Math.min(spd,3)/2000+d*(1+Math.min(spd,3)*.25)*(DYEINK[pen.ink]?6e-6:pen.dauber?2.5e-6:pen.squeeze?3e-6:4e-6)*(1+pressNow*.6))*(feltMk(pen)?.25:1)*v125WearFactor(s.rough,v120Relief(s,b.x,b.y),pressNow,spd)/* a chisel's felt takes many tags to chew up */);if(F0<.3&&pen.fray>=.3)toast('The tip is starting to fray');if(F0<.7&&pen.fray>=.7)toast('Tip badly frayed — lines go ragged')}}
  dirty=true}
-const chromes=[],CHQ={glass:1,plastic:.95,wplastic:.95,door:.85,gbox:.9,unit:.85,rbox:.9,tube:.95,shop:1,tmap:.95,alley:.8};
+const chromes=[],CHQ={glass:1,plastic:.95,wplastic:.95,door:.85,gbox:.9,unit:.85,van:.95,rbox:.9,tube:.95,shop:1,tmap:.95,alley:.8};
 function makeChrome(s){const pad=4,x0=Math.max(0,Math.floor((stroke.x0-pad)*dpr)),y0=Math.max(0,Math.floor((stroke.y0-pad)*dpr)),x1=Math.min(stk.c.width,Math.ceil((stroke.x1+pad)*dpr)),y1=Math.min(stk.c.height,Math.ceil((stroke.y1+pad)*dpr)),w=x1-x0,h=y1-y0;if(w<2||h<2)return;
  const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.drawImage(stk.c,x0,y0,w,h,0,0,w,h);
  x.globalCompositeOperation='source-in';const gw=baked.c.width,gh=baked.c.height,shX=(tilt&&tilt.x?clamp(tilt.x,-.6,.6):grav.live?clamp(grav.x,-.5,.5):0)*gw*.12,shY=(tilt&&tilt.y?clamp(tilt.y,-.6,.6):grav.live?clamp(grav.y-1,-.5,.5):0)*gh*.14,g=x.createLinearGradient(-x0+shX,-y0+shY,gw*.14-x0+shX,gh-y0+shY);
