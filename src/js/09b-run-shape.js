@@ -9,7 +9,7 @@ function runReach531(d){const V=Math.max(.5,(d.v0||.4)*VK);return MM*(DYEINK[d.t
    wide again): against its line a dye run is about a fifth to a quarter as wide, a paint run up to a third; it flares only at the root and
    then keeps nearly the same width all the way down. */
 function runHalf531(d,t){const V=Math.max(1,(d.v0||.4)*VK),dye=DYEINK[d.ty],w=d.w||12,end=Math.min((dye?.62:.8)*Math.pow(V/12,.22)*MM/2*1.15,Math.max(.8,w*(dye?.10:.135))),L=runReach531(d),f=Math.min(1,t/L);
- return Math.max(.6,end*(1+.22*Math.pow(1-f,1.3)+.7*Math.exp(-t/(.035*L+3))))}
+ return Math.max(.6,end*(d.wv623||1)*(1+.22*Math.pow(1-f,1.3)+.7*Math.exp(-t/(.035*L+3))))}
 /* WHERE THE DYE ENDS UP, against the letter it came from: it drains out of the top, runs down the middle, leaves a pale film at the
    sides and lower down, and what is left gathers in the tip. [share of the way down, dye down the middle] */
 const DYERUN531=[[0,1.15],[.08,2],[.2,3.1],[.32,3],[.45,2.3],[.6,1.75],[.75,1.25],[.88,1],[1,1]];

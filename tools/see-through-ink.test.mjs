@@ -22,3 +22,8 @@ test('alcohol colour opens up on long pulls only, never on short strokes or at c
  assert.ok(top([[0,0],[70,0]])<.02);const long=[...Array(40)].map((_,i)=>top([[i*9,0],[i*9+260+i,0]]));assert.ok(Math.min(...long)>.15);const bright=long.filter(v=>v>.7).length;assert.ok(bright>=3&&bright<=18,'only some long pulls go bright: '+bright);
  assert.ok(top([[0,0],[70,0],[10,40],[80,60],[20,100]])<.05);
  const [P,d]=line([[0,0],[250,0],[100,150]]),o=f(P,d,10),c=P.findIndex(p=>p[2]>=250);assert.ok(o[c]<.05)});
+const wet=read('js/06-wet-ink-flow.js');
+test('rollerball runs differ from their neighbours in size, reach and width',()=>{const i=wet.indexOf('const hash623'),f=new Function('const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));'+wet.slice(i,wet.indexOf('function dripPress616'))+';return {rollSplit623,rollVary623}')();
+ const v=[...Array(200)].map((_,i)=>f.rollVary623(i*9,300)),k=[...Array(200)].map((_,i)=>f.rollSplit623(.7,i));assert.ok(Math.max(...v.map(a=>a.reach))/Math.min(...v.map(a=>a.reach))>3);assert.ok(Math.max(...v.map(a=>a.wide))<1.3&&Math.min(...v.map(a=>a.wide))>.75);assert.ok(k.some(x=>x<.46)&&k.some(x=>x>.8));
+ for(const x of ['js/33-replay-video.js','js/33d-backup.js'])assert.ok(read(x).includes('rollRun623')&&read(x).includes('roughSeam623'))});
+test('a new user meets the wall first, and no test names show',()=>{assert.ok(!page.includes('pools test'));assert.ok(!read('js/31-get-app-guide.js').includes('setTimeout(maybeGetApp,2500)'));assert.ok(!read('js/30-brew-lab-card.js').includes('coach.hidden=false},500)'))});
