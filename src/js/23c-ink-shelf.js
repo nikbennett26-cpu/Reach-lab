@@ -80,4 +80,4 @@ $('#inkRack').addEventListener('click',e=>{const el=e.target.closest('.ibot');if
  if(penLocked(p)){showPay('Unlock to use every pen. The 8 mm marker, 3 mm rollerball squeezer and RZ30 are free.');return}
  if(b.lock){showPay(b.id?'All inks and paints come with Pro. Black and white are free.':'Metallic and shiny colours are part of Pro.');return}
  takePen(p);if(!b.id){color=b.c;renderColors();renderReact();save();return}
- const B=BOTTLES.find(z=>z.id===b.id);if(!B||p.fill===B.id&&p.life>.98)return;fillPen(p,B);color=p.colors[0];renderColors()});
+ const B=BOTTLES.find(z=>z.id===b.id);if(!B||p.fill===B.id&&p.life>.98)return;fillPen(p,B);color=p.colors[0];renderColors();nibPump(p.id,3)});
