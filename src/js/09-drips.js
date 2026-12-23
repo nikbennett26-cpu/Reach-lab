@@ -171,7 +171,7 @@ function wetReact(rc,gain=1){const FW=baked.c.width,FH=baked.c.height,keys=Objec
  if(rc)return wetQ.length>n0;
  for(let i=wetQ.length-1;i>0;i--){const k=Math.floor(Math.random()*(i+1));[wetQ[i],wetQ[k]]=[wetQ[k],wetQ[i]]}
  const wv=Object.keys(WET).some(k=>WET[k].active);
- toast(wetQ.length?(wv?'Water hits the wet ink — it thins and runs':'Dry water-based paint softens and runs'):'All the ink is dry and waterproof — nothing moves')}
+ toast(wetQ.length?(wv?'Water hits the wet ink, so it thins and runs':'Dry water-based paint softens and runs'):'All the ink is dry and waterproof. Nothing moves')}
 function wetStep(){if(!wetQ.length)return;const n=Math.max(4,Math.ceil(wetQ.length/90));
  for(const q of wetQ.splice(0,n)){const s=surfAt(q.x,q.y),ink=INK[q.ty],p={x:q.x,y:q.y};
   restoreBg(p,q.str*.06,9);smear(baked,p,{x:q.x+(Math.random()-.5)*2,y:q.y+2+q.str*3*(1-s.absorb*.6)},q.str*.25,8);
@@ -207,6 +207,6 @@ function queueBleed(){if(INK[pen.ink].comp==='multiply'||INK[pen.ink].etch)retur
  const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');
  try{x.filter=`blur(${7*dpr}px)`;x.globalAlpha=.5;x.drawImage(c0,0,0);x.filter=`blur(${1.1*dpr}px)`;x.globalAlpha=1;x.drawImage(c0,0,0);x.filter='none'}catch(_){x.drawImage(c0,0,0)}freeC(c0);
  const st=nh>nd?(nb>nh/2?(pen.ink==='oil'?.85:.7):.68):.38;bleedL.push({c,x:x0,y:y0,t0:performance.now()+2500,dur:26000,a:st,slow:1});/* bleed-through takes time: it creeps up over the next while, not in a flash */
- setTimeout(()=>toast(nh>nd?'The stain will creep back up through the paint — violet, it won’t stay hidden':'The dye underneath will slowly bleed up through the paint'),2200)}
+ setTimeout(()=>toast(nh>nd?'The violet stain will creep back up through the paint':'The dye underneath will slowly bleed up through the paint'),2200)}
 /* WET WALL: the fresh mark's ink slides down with the water film as a soft curtain — densest at the mark,
    fading into uneven vertical fringes (like ink on wet canvas). A little of the mark itself goes with it. */

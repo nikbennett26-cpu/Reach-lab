@@ -74,7 +74,7 @@
  edge.addEventListener('pointerdown',e=>{if(edge.classList.contains('off'))return;e.stopPropagation();e.preventDefault();drag=e.pointerId;try{edge.setPointerCapture(e.pointerId)}catch(_){}setT(e.clientX)});
  edge.addEventListener('pointermove',e=>{if(drag===e.pointerId){e.stopPropagation();setT(e.clientX)}});
  const end=e=>{if(drag!==null&&(e.pointerId===drag)){drag=null;save()}};edge.addEventListener('pointerup',end);edge.addEventListener('pointercancel',end);edge.addEventListener('lostpointercapture',end);
- edge.addEventListener('click',e=>{e.stopPropagation();if(edge.classList.contains('off'))toast('Felt nib — steady flow')});
+ edge.addEventListener('click',e=>{e.stopPropagation();if(edge.classList.contains('off'))toast('Felt nib. Steady flow')});
 })();
 
 /* INTRO WRITE-ON (7.99.307): the HANDSTYLE logo is painted on stroke by stroke, like it is written by hand, then STUDIO

@@ -19,7 +19,7 @@ function traceUI(){{const b=document.getElementById('traceWall'),w=document.getE
  if(t){t.disabled=!TRACE.c;t.textContent=TRACE.c?(TRACE.on?'Guide: on':'Guide: off'):'Guide: none';t.setAttribute('aria-pressed',TRACE.on?'true':'false')}
  if(r)r.disabled=!TRACE.c;if(v)v.textContent=Math.round(TRACE.a*100)+'%';const cl=document.getElementById('traceClear');if(cl)cl.disabled=!TRACE.c}
 (()=>{const q=id=>document.getElementById(id);
- q('traceWall')&&q('traceWall').addEventListener('click',()=>{/* one button: trace the tag, then the same button takes the guide away */if(TRACE.c){traceClear();toast('Guide removed');return}if(!traceFromWall()){toast('Write a tag first, then trace it');return}closeSheets();q('wipeT').click();toast('Your tag is the guide now — write it again over the top')});
+ q('traceWall')&&q('traceWall').addEventListener('click',()=>{/* one button: trace the tag, then the same button takes the guide away */if(TRACE.c){traceClear();toast('Guide removed');return}if(!traceFromWall()){toast('Write a tag first, then trace it');return}closeSheets();q('wipeT').click();toast('Your tag is the guide now. Write it again over the top')});
  q('traceToggle')&&q('traceToggle').addEventListener('click',()=>{if(!TRACE.c)return;TRACE.on=!TRACE.on;traceUI();dirty=true;try{compose()}catch(_){}});
  q('traceClear')&&q('traceClear').addEventListener('click',()=>traceClear());
  q('traceA')&&q('traceA').addEventListener('input',e=>{TRACE.a=clamp(+e.target.value/100,.05,.8);traceUI();dirty=true;try{compose()}catch(_){}});

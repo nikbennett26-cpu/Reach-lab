@@ -79,7 +79,7 @@ if(tool==='draw'&&pen.brand!=='REF'&&!pen.squeeze&&!stroke.ink.solid&&!pen.daube
    just stops updating while the buttons carry on). Watch for that, recover it, and after a rotation show a small readout
    of what the wall sees for the next couple of touches so a stuck state can be diagnosed from a screenshot. */
 let ctxLost=0,dgN=0,dgT=0;
-try{cv.addEventListener('contextlost',()=>{ctxLost++});cv.addEventListener('contextrestored',()=>{dirty=true;try{toast('Android reset the display (low memory) — redrawn')}catch(_){}})}catch(_){}
+try{cv.addEventListener('contextlost',()=>{ctxLost++});cv.addEventListener('contextrestored',()=>{dirty=true;try{toast('Your phone ran low on memory, so the wall was redrawn')}catch(_){}})}catch(_){}
 function lostList(){const L=[];try{for(const [n,o] of [['cv',{x:dctx}],['baked',baked],['idm',idm],['bg',bg],['stk',stk]])if(o.x&&o.x.isContextLost&&o.x.isContextLost())L.push(n)}catch(_){}return L}
 function dgArm(){dgN=2;dgT=performance.now();setTimeout(()=>{const L=lostList();if(L.length){try{toast('Display layers lost after rotating: '+L.join(', '))}catch(_){}}},900)}
 addEventListener('orientationchange',dgArm);try{screen.orientation&&screen.orientation.addEventListener('change',dgArm)}catch(_){}

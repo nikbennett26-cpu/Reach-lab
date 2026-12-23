@@ -45,7 +45,7 @@ function finishFastDry209(now){
  gRet=pad?.dampT?2.6:gRet;smWet=0;smB=null;
  fastDry=false;dryDeadline208=0;dryHold=0;dryLit=false;
  if(wetSet.delete(cur.id)){bands[0].s=V(cur);if(dampSurfaces210.has(cur.id))renderBg();renderSurfs();renderReact();save()}
- lForce=slForce=g3Dirty=dirty=true;prepSnap();toast('Ink set — fully dry');
+ lForce=slForce=g3Dirty=dirty=true;prepSnap();toast('Ink set. Fully dry');
 }
 function dryNow(){
  const now=performance.now();if(!fastDry||!dryDeadline208)dryDeadline208=now+FAST_DRY_MS208;

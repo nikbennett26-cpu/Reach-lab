@@ -18,7 +18,7 @@ const gaClose=()=>{$('#getApp').hidden=true;try{localStorage.setItem('rlGetApp',
 $('#gaLater').addEventListener('click',gaClose);$('#gaOk').addEventListener('click',gaClose);
 $('#gaGo').addEventListener('click',async()=>{if(!bip)return;bip.prompt();try{await bip.userChoice}catch(_){}bip=null;gaClose()});
 $('#gaDl').addEventListener('click',()=>{gaClose();$('#dlApp').click()});
-$('#gaCopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(liveURL());toast('Link copied — paste it into Safari or Chrome')}catch(_){const r=document.createRange();r.selectNodeContents($('#gaLink'));const sl=getSelection();sl.removeAllRanges();sl.addRange(r);toast('Press and hold the link to copy it')}});
+$('#gaCopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(liveURL());toast('Link copied. Paste it into Safari or Chrome')}catch(_){const r=document.createRange();r.selectNodeContents($('#gaLink'));const sl=getSelection();sl.removeAllRanges();sl.addRange(r);toast('Press and hold the link to copy it')}});
 $('#getApp').addEventListener('click',e=>{if(e.target.id==='getApp')gaClose()});
 $('#getAppBtn').addEventListener('click',()=>{closeSheets();openGetApp()});
 /* never before they have had a go: offered once, after a tag or two, when the hand has been still for a while */

@@ -53,7 +53,7 @@ let lastPT='pen',hs45PressureT=0;function readPress(e,sampleTime158){if(!e)retur
  else if(lastPT==='mouse')p=.35;
  if(p>=0){if(stroke&&!stroke.landDone){stroke.pPeak=Math.max(stroke.pPeak||0,p);if(stroke.tDown&&!stroke.landQueued158&&(e.timeStamp||performance.now())-stroke.tDown>=90){const S1=stroke;S1.landQueued158=true;setTimeout(()=>{if(stroke===S1)landPulse(S1)},0)}}
  if(fresh){pressNow=p;pressSlow=p}else{const a=1-Math.exp(-dt/(lastPT==='pen'?24:32)),b=1-Math.exp(-dt/(lastPT==='pen'&&PAD_PENCIL230?85:160));pressNow+=(p-pressNow)*a;pressSlow+=(p-pressSlow)*b;}
- if(!saidPress&&p>.65){saidPress=1;toast('Pressure picked up — press harder for fatter, wetter lines')}}}
+ if(!saidPress&&p>.65){saidPress=1;toast('Pressure picked up. Press harder for fatter, wetter lines')}}}
 function mixHex(a,b,t){const A=hex(a),B=hex(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('')}
 /* BLACK INK UNDERTONES (real formulation data): dye blacks are blends — a yellow-brown dye with black, violet and/or blue
    dyes. Fresh and thick they read black; where the film is thin (edges, runs, buff washes) or after the yellow-brown part
@@ -278,22 +278,22 @@ function friction(on,spd,s){/* off */}
 const tapS={x:0,y:0,t:0,n:0};let saidTap=0;
 function tapPrime(){if(tool!=='draw'||!stroke||!stroke.p0||!last)return;const now=performance.now(),mvd=Math.hypot(last.x-stroke.p0.x,last.y-stroke.p0.y);if(now-downT>650||mvd>26)return;
  const p={x:stroke.p0.x,y:stroke.p0.y};tapS.n=(now-tapS.t<1400&&Math.hypot(p.x-tapS.x,p.y-tapS.y)<64)?tapS.n+1:1;tapS.x=p.x;tapS.y=p.y;tapS.t=now;
- if((pen.empty||pen.fillReq)&&!pen.fill)return;if(pen.life<=0){toast('Empty — tapping can’t prime it. Refill it or grab a new pen');return}
+ if((pen.empty||pen.fillReq)&&!pen.fill)return;if(pen.life<=0){toast('This pen is empty. Refill it or grab a new one');return}
  pen.drain=Math.max(0,(pen.drain||0)-2200*tapS.n);pen.tipDry=Math.max(0,pen.tipDry-.35);if(pen.flow!==undefined&&!pen.valve)pen.flow=Math.min(1,(pen.flow||.8)+.25);
  if(pen.valve)pump(p);
- if(pen.squeeze){const s0=pen.sat??0,bump=(tapS.n>=2?.22:.14)*(fineSq()?.45:1);pen.sat=Math.min(satCap(),s0+bump);showFlow();if(s0<1.05&&pen.sat>=1.05)toast('Juiced over 100% — ready to drip');else if(s0<1.35&&pen.sat>=1.35)toast('Felt soaked — super juicy, it’ll drip');if(pen.sat>1.25&&upright)drip(p.x,p.y+R()*.5,.65+(pen.sat-1)*1.8)}
+ if(pen.squeeze){const s0=pen.sat??0,bump=(tapS.n>=2?.22:.14)*(fineSq()?.45:1);pen.sat=Math.min(satCap(),s0+bump);showFlow();if(s0<1.05&&pen.sat>=1.05)toast('Juiced over 100%. Ready to drip');else if(s0<1.35&&pen.sat>=1.35)toast('Felt soaked. It’ll drip');if(pen.sat>1.25&&upright)drip(p.x,p.y+R()*.5,.65+(pen.sat-1)*1.8)}
  if(!pen.metal&&!INK[pen.ink].solid&&tapS.n>=2){const s=surfAt(p.x,p.y);blob(p.x,p.y,R()*Math.min(1.6,.55+.16*tapS.n),s);if(tapS.n>=4&&upright)drip(p.x,p.y+R()*.5,.5+.25*tapS.n*(INK[pen.ink].drip||.6))}
- if(!saidTap++)toast('Priming — dab the tip to push ink in. The line runs solid again');uiDirty=true}
-function pump(p){if(!pen.valve)return;const lf=lifeF();if(lf<=0){toast('Empty — nothing left to prime. Grab a new pen');return}
+ if(!saidTap++)toast('Dab the tip to push ink in until the line runs solid');uiDirty=true}
+function pump(p){if(!pen.valve)return;const lf=lifeF();if(lf<=0){toast('This pen is empty. Grab a new one');return}
  const was=pen.flow;pen.flow=Math.min(1.5,pen.flow+.14*lf);clack();
- if(p&&stroke){if(pen.flow>1.15){blob(p.x,p.y,R()*(1+Math.min(.2,(pen.flow-1.1)*.6)),surfAt(p.x,p.y));drip(p.x,p.y+R()*.6,1.4*INK[pen.ink].drip);pen.flow=Math.max(1.05,pen.flow-(pen.tip==='bullet'&&pen.id==='otr4001e'?.025:.12));if(!stroke.flooded){stroke.flooded=1;toast('Flooding — lift the tip')}}
-  else{if(pen.flow>=.55)stamp(p.x,p.y,0,null);if(was<.55&&pen.flow>=.55)toast('Valve open — ink is flowing')}}
- else if(pen.flow>1.1)toast('Flooded — the next touch will blob');showFlow();dirty=true}
+ if(p&&stroke){if(pen.flow>1.15){blob(p.x,p.y,R()*(1+Math.min(.2,(pen.flow-1.1)*.6)),surfAt(p.x,p.y));drip(p.x,p.y+R()*.6,1.4*INK[pen.ink].drip);pen.flow=Math.max(1.05,pen.flow-(pen.tip==='bullet'&&pen.id==='otr4001e'?.025:.12));if(!stroke.flooded){stroke.flooded=1;toast('Flooding. Lift the tip')}}
+  else{if(pen.flow>=.55)stamp(p.x,p.y,0,null);if(was<.55&&pen.flow>=.55)toast('Valve open. Ink is flowing')}}
+ else if(pen.flow>1.1)toast('Flooded. The next touch will blob');showFlow();dirty=true}
 let motionAsked=0;
 function shake(){if(!pen.shake){toast('No mixing ball in this pen');return}audio();
  if(!motionAsked&&window.DeviceMotionEvent&&DeviceMotionEvent.requestPermission){motionAsked=1;DeviceMotionEvent.requestPermission().catch(()=>{})}
  const was=pen.mix;pen.mix=Math.min(1,pen.mix+.26);rattle();const c=document.querySelector('.pen[aria-pressed=true]');if(c){c.classList.remove('shaking');void c.offsetWidth;c.classList.add('shaking')}
- try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}if(was<1&&pen.mix>=1)toast('Fully mixed — ready to prime');showMix()}
+ try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}if(was<1&&pen.mix>=1)toast('Fully mixed. Ready to prime');showMix()}
 let lastShake=0;try{window.addEventListener('devicemotion',e=>{const a=e.acceleration||e.accelerationIncludingGravity;if(!a)return;const m=Math.hypot(a.x||0,a.y||0,a.z||0)-(e.acceleration?0:9.8);if(m>14&&performance.now()-lastShake>140){lastShake=performance.now();shake()}})}catch(e){}
 let upright=true;const drips=[];
 /* LEDGE: a sill/trim across the lower wall. Runs stop on it and gather into a thick bead of paint along the lip;
