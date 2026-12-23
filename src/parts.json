@@ -13,6 +13,7 @@
  "js/05d-carriage-rail.js",
  "js/05e-micro-surface.js",
  "js/05f-wall-shape.js",
+ "js/05g-van-runs.js",
  "js/06-wet-ink-flow.js",
  "js/07-ink-patterns.js",
  "js/08-drawing.js",

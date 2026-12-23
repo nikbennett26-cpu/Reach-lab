@@ -199,6 +199,7 @@ function compose(){const x=dctx;x.save();x.setTransform(1,0,0,1,0,0);x.globalCom
  if(doorDepth.length){x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.globalCompositeOperation='source-over';for(const p of doorDepth)x.drawImage(p.cv,p.l,p.top)}
  if(coverOn&&coverC&&coverC.width){x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.globalCompositeOperation='source-over';drawCoverFrame(x)}
  if(overOn&&overL.c.width){x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.globalCompositeOperation='source-over';x.drawImage(overL.c,0,0)}
+ if(falls.length&&bands[0]&&bands[0].s.id==='van'){drawFalls(x);x.setTransform(1,0,0,1,0,0)}/* drops fall in front of the van */
  if(cur.id==='reddoor'||cur.id==='rbox')drawFittingFront207(x);
  if(seamOn&&seamC&&seamC.width){x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.globalCompositeOperation='source-over';x.drawImage(seamC,seamX,seamY)}
  if(railC&&railC.width&&ledgeLive()&&LDG().sl){x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.globalCompositeOperation='source-over';if(railR){for(const r of railR)x.drawImage(railC,r.x,r.y,r.w,r.h,r.x,r.y,r.w,r.h)}else x.drawImage(railC,0,0)}
