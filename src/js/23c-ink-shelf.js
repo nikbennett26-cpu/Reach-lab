@@ -2,18 +2,29 @@
    is a thin film on the glass above. Oil paint is an old round-shouldered bottle, and it separates: oil on top, a dark band and settled paint at the bottom. Paint is a 200 ml round bottle with a short black cap; the violet stainer is a straight frosted plastic one: the ink is a dark haze behind it.
    src holds the glass (R how lit, G shine, B thick glass at the edge) and the finished cap; the ink is worked out here. lv is where the liquid sits (share of the height from the top), spring and drag how it moves: ink is quick, oil is heavy. film is how fast it slides back off the glass. */
 const BOTTLE={
- 'Alcohol ink':{label:[.575,.865],lv:.43,spring:95,drag:1.7,film:.95,cap:.1553,src:'@@DATAURI:image/webp:bot2-alcohol.webp@@'},
- 'Oil-based paint':{label:[.50,.79],lv:.345,spring:42,drag:3.4,film:.30,cap:.1553,src:'@@DATAURI:image/webp:bot2-oil.webp@@'},
- 'Paint':{label:[.43,.76],lv:.265,spring:64,drag:2.5,film:.52,cap:.0905,src:'@@DATAURI:image/webp:bot2-paint.webp@@'},
- 'Violet':{frost:1,label:[.335,.745],lv:.268,spring:95,drag:1.7,film:.95,cap:.1494,src:'@@DATAURI:image/webp:bot2-violet.webp@@'}};
+ 'Alcohol ink':{sz:.74,label:[.575,.865],lv:.43,spring:95,drag:1.7,film:.95,cap:.1553,src:'@@DATAURI:image/webp:bot2-alcohol.webp@@'},
+ 'Oil-based paint':{sz:.76,label:[.50,.79],lv:.345,spring:42,drag:3.4,film:.30,cap:.1553,src:'@@DATAURI:image/webp:bot2-oil.webp@@'},
+ 'Paint':{sz:.80,label:[.43,.76],lv:.265,spring:64,drag:2.5,film:.52,cap:.0905,src:'@@DATAURI:image/webp:bot2-paint.webp@@'},
+ 'Violet':{sz:.92,frost:1,label:[.335,.745],lv:.268,spring:95,drag:1.7,film:.95,cap:.1494,src:'@@DATAURI:image/webp:bot2-violet.webp@@'}};
 /* SHAPES, after the refills on a graffiti shop's shelf: a jug with a handle, a square dye bottle, a round paint tin with a screw neck and a squeezy bottle with a twist nozzle. Shapes only, no names.
-   They lay over the ink's own behaviour above. capR is where the cap stops across, cx the middle of the neck, labx a label stuck on a flat front instead of wrapped round. The first glass and paint bottles are kept for own mixes, so no two of those look the same */
+   They lay over the ink's own behaviour above. capR is where the cap stops across, cx the middle of the neck, labx a label stuck on a flat front instead of wrapped round. soft is a plastic bottle: cloudy round ink, milky round paint */
 const SHAPE={
- jug:{frost:1,label:[.50,.85],labx:[.14,.86],lv:.36,cap:.1974,capR:.414,cx:.234,src:'@@DATAURI:image/webp:bot3-jug.webp@@'},
- square:{frost:1,label:[.45,.83],labx:[.09,.91],lv:.335,cap:.1837,src:'@@DATAURI:image/webp:bot3-square.webp@@'},
- squeeze:{milk:1,tip:1,label:[.60,.87],lv:.475,cap:.3602,src:'@@DATAURI:image/webp:bot3-squeeze.webp@@'},
- tin:{tin:1,label:[.44,.82],lv:.30,cap:.2323,src:'@@DATAURI:image/webp:bot3-tin.webp@@'}};
-const shapeOf=(b,i,mine)=>mine?(b.kind==='Alcohol ink'?['','square','jug']:['','squeeze'])[i%(b.kind==='Alcohol ink'?3:2)]:b.id==='std-alcohol-navy'?'jug':b.id==='std-black'?'square':b.kind==='Paint'?'squeeze':b.kind==='Oil-based paint'?'tin':'';
+ jug:{frost:1,sz:1,label:[.50,.85],labx:[.14,.86],lv:.36,cap:.1974,capR:.414,cx:.234,src:'@@DATAURI:image/webp:bot3-jug.webp@@'},
+ square:{frost:1,sz:.86,label:[.45,.83],labx:[.09,.91],lv:.335,cap:.1837,src:'@@DATAURI:image/webp:bot3-square.webp@@'},
+ squeeze:{soft:1,tip:1,sz:.90,label:[.60,.87],lv:.475,cap:.3602,src:'@@DATAURI:image/webp:bot3-squeeze.webp@@'},
+ slim:{soft:1,tip:1,sz:.66,label:[.46,.82],lv:.375,cap:.3113,src:'@@DATAURI:image/webp:bot3-slim.webp@@'},
+ big:{soft:1,sz:1,label:[.48,.80],lv:.355,cap:.1857,src:'@@DATAURI:image/webp:bot3-big.webp@@'},
+ flip:{soft:1,sz:.86,label:[.42,.78],lv:.30,cap:.2276,src:'@@DATAURI:image/webp:bot3-flip.webp@@'},
+ wide:{soft:1,sz:.64,label:[.46,.84],labx:[.08,.92],lv:.345,cap:.2323,src:'@@DATAURI:image/webp:bot3-wide.webp@@'},
+ tin:{tin:1,sz:.82,label:[.44,.82],lv:.30,cap:.2323,src:'@@DATAURI:image/webp:bot3-tin.webp@@'},
+ alu:{tin:1,sz:1,label:[.46,.82],lv:.30,cap:.1834,src:'@@DATAURI:image/webp:bot3-alu.webp@@'},
+ lever:{tin:1,sz:.60,rs:2.7,label:[.375,.70],lv:.2,cap:.0904,src:'@@DATAURI:image/webp:bot3-lever.webp@@'},
+ fcan:{tin:1,sz:.94,label:[.42,.84],labx:[.11,.89],lv:.3,cap:.1741,capR:.469,cx:.264,src:'@@DATAURI:image/webp:bot3-fcan.webp@@'}};
+/* every bottle on a shelf is a different one, big and small together (sz: height against the tallest). Own mixes take turns */
+const STOCK={'std-alcohol-navy':'jug','std-black':'square','std-oil-white':'tin','std-oil-silver':'alu','std-oil-yellow':'lever','std-oil-red':'fcan','std-oil-blue':'','std-oil-black':'tin','std-paint-white':'big','std-paint-silver':'slim','std-paint-yellow':'squeeze','std-paint-red':'flip','std-paint-blue':'wide','std-paint-black':''};
+const MIXED=['','wide','jug','slim','square','big','flip','squeeze'],FILLED=['alu','lever','tin','','fcan','squeeze'];
+const shapeOf=(b,i,mine)=>mine?MIXED[i%8]:b.id?STOCK[b.id]||'':FILLED[i%6];
+const shapeUp=(b,i,mine)=>{const sh=shapeOf(b,i,mine),k=Object.assign({},BOTTLE[b.kind],SHAPE[sh]);if(k.soft)k[b.kind==='Alcohol ink'?'frost':'milk']=1;if(b.id==='std-oil-black')k.sz=.66;return{sh,k}};
 const TABN={'Alcohol ink':'Alcohol ink','Oil-based paint':'Oil paint','Paint':'Paint','Mine':'My mixes'};
 let inkTab=null,inkKey='',sloshes=[],sloshRaf=0,sloshT=0;
 const inkMine=()=>BOTTLES.filter(b=>b.brand==='Brew Lab'||b.brand==='Ink bench');
@@ -27,7 +38,7 @@ function renderInks(p){const box=$('#inkRack'),K=inkKinds(p),now=inkNow(p);if(!K
  const L=inkList(p,inkTab),key=L.map(b=>[b.id,b.c,b.lock,b.kind,b.name].join()).join('|');
  const tabNamed=inkTab==='Mine';/* a colour needs no name: you can see it, and the button says it. Own mixes keep the name they were given */
  if(key!==inkKey){inkKey=key;box.style.setProperty('--n',Math.max(4,Math.min(6.4,L.length)));box.innerHTML=L.map((b,i)=>`<button type="button" class="ibot" data-i="${i}"><canvas class="bglow" aria-hidden="true"></canvas><canvas class="brefl" aria-hidden="true"></canvas><canvas class="bbot" aria-hidden="true"></canvas><b>${b.lock?'<svg viewBox="0 0 12 14" aria-hidden="true"><path d="M3 6V4a3 3 0 0 1 6 0v2M1.5 6h9v7h-9z"/></svg>':''}${tabNamed?esc(b.name):''}</b></button>`).join('');
-  sloshes=L.map((b,i)=>({b,cv:box.children[i].querySelector('.bbot'),sh:shapeOf(b,i,tabNamed),k:Object.assign({},BOTTLE[b.kind],SHAPE[shapeOf(b,i,tabNamed)]),n:i,a:0,v:0,w:0,ph:i*1.7,lv:((i*37)%11-5)*.004}));for(const q of sloshes)fillBottle(q)}
+  sloshes=L.map((b,i)=>({b,cv:box.children[i].querySelector('.bbot'),...shapeUp(b,i,tabNamed),n:i,a:0,v:0,w:0,ph:i*1.7,lv:((i*37)%11-5)*.004}));for(const q of sloshes)fillBottle(q)}
  [...box.children].forEach((e,i)=>{const b=L[i];sloshes[i].on=b.on;e.setAttribute('aria-pressed',b.on);e.setAttribute('aria-label',b.name+(b.lock?', locked':''));if(b.on&&box.scrollWidth>box.clientWidth+4&&e.offsetLeft+e.offsetWidth>box.clientWidth)box.scrollLeft=e.offsetLeft-box.clientWidth/2});sloshOn()}
 /* the colour a strong dye shows as a thin film with light behind it */
 const dyeBright=c=>{const mx=Math.max(...c),mn=Math.min(...c);if(mx<60&&mx-mn<20)return[92,86,104];const k=255/mx;return c.map(v=>Math.max(0,Math.min(255,(v-mn*.5)*k*(mx/(mx-mn*.5)))))};
@@ -46,7 +57,7 @@ async function fillBottle(q){
  const [im,wr]=await Promise.all([markGet('bot'+(q.sh||q.b.kind),q.k.src),markGet('bottleWear','@@DATAURI:image/webp:bottle-wear.webp@@')]),w=im.naturalWidth,h=im.naturalHeight,get=(i,W,H)=>{const o=document.createElement('canvas');o.width=W;o.height=H;const x=o.getContext('2d');x.drawImage(i,0,0,W,H);return x.getImageData(0,0,W,H).data};
  const S=get(im,w,h),WR=get(wr,384,384),c=hex(q.b.c),kd=q.b.kind,dye=kd==='Alcohol ink'||kd==='Violet',oil=kd==='Oil-based paint',metal=/silver|chrome/i.test(q.b.name)||lum(c)>.5&&Math.max(...c)-Math.min(...c)<14&&lum(c)<.82,cb=dye?dyeBright(c):c,cl=v=>v<0?0:v>1?1:v,ox=(q.n*137+kd.length*53)%384,oy=(q.n*211+kd.length*29)%384,messy=.35+.65*((q.n*7+3)%5)/4,cap=q.k.cap,rnd=k=>{const v=Math.sin((q.n+1)*12.99+k*78.23+kd.length)*43758.5;return v-Math.floor(v)};
  /* what ran down the last time it was poured */
- const runs=[];for(let k=0;k<(rnd(1)<.3&&!q.k.tin?0:rnd(2)<.6?1:2);k++)runs.push({x:w*((q.k.cx||.5)+(-.10+.22*rnd(3+k))*(q.k.cx?.5:1)),l:h*((q.k.tin?.10:.05)+(q.k.tin?.10:.17)*rnd(6+k)),r:1.7+2.1*rnd(9+k),p:rnd(12+k)*6});
+ const runs=[];for(let k=0;k<(rnd(1)<.3&&!q.k.tin?0:rnd(2)<.6?1:2);k++)runs.push({x:w*((q.k.cx||.5)+(-.10+.22*rnd(3+k))*(q.k.rs||(q.k.cx?.5:1))),l:h*((q.k.tin?.10:.05)+(q.k.tin?.10:.17)*rnd(6+k)),r:1.7+2.1*rnd(9+k),p:rnd(12+k)*6});
  /* the ink through cloudy plastic: dull, and never quite black */const dull=kd==='Violet'?[43,37,80]:c.map((v,p)=>v*.62+[16,18,26][p]);
  const mk=full=>{const o=document.createElement('canvas');o.width=w;o.height=h;const z=o.getContext('2d'),d=z.createImageData(w,h),D=d.data;
  for(let j=0;j<h;j++){const Y=j/h;for(let i=0;i<w;i++){const k=(j*w+i)*4,a=S[k+3]/255;if(a<.01)continue;const wk=(((j+oy)%384)*384+(i+ox)%384)*4,scr=WR[wk]/255,smu=WR[wk+1]/255,flm=WR[wk+2]/255;
@@ -70,7 +81,7 @@ async function fillBottle(q){
  /* a white label round the bottle, with a dot of what is in it: lit like the body, a bit grubby, with ink dabbed on it. The dot bends round the bottle and is worn where the paper is */
  const lab=([y0,y1])=>{const T=labelDot(w,h,y0,y1,!dye?c:Math.max(...c)<60&&Math.max(...c)-Math.min(...c)<20?[22,21,24]:c.map((v,p)=>v*.45+cb[p]*.55)),dab=kd==='Violet'?[84,62,150]:cb.map(v=>v*(dye?.72:.95));const o=document.createElement('canvas');o.width=w;o.height=h;const z=o.getContext('2d'),d=z.createImageData(w,h),D=d.data;for(let j=0;j<h;j++){const Y=j/h,e0=cl((Y-y0)*h)*cl((y1-Y)*h),lx=q.k.labx;if(!e0)continue;for(let i=0;i<w;i++){const k=(j*w+i)*4,a=S[k+3]/255,e=lx?e0*cl(i-lx[0]*w)*cl(lx[1]*w-i):e0;if(!e)continue;if(a<.01)continue;const wk=(((j+oy)%384)*384+(i+ox)%384)*4,smu=WR[wk+1]/255,flm=WR[wk+2]/255,R=S[k]/255,B=S[k+2]/255,sh=q.k.tin?0:S[k+1]/255,ed=Math.max(cl(1-(Y-y0)*h/2.5),cl(1-(y1-Y)*h/2.5)),t=(.44+.56*R)*(1-.22*B)*(1-.10*smu)*(1-.10*ed),m=cl((flm-.76)*5-.2)*.42,tu=lx?i:Math.round((.5+Math.asin(Math.max(-1,Math.min(1,2*i/w-1)))/2)*w),tk=(j*w+tu)*4,ink=tu<0||tu>=w?0:T[tk+3]/255*(1-.45*cl((WR[wk]/255-.22)*3)),v=[238,237,231].map((q,p)=>ink?q*(1-ink)+T[tk+p]*ink:q);for(let p=0;p<3;p++){const u=v[p]*t+(255-v[p]*t)*sh*.22;D[k+p]=u*(1-m)+dab[p]*t*m}D[k+3]=a*e*255}}z.putImageData(d,0,0);return o};
  q.lab=q.k.label?lab(q.k.label):null;
- q.full=mk(true);q.air=mk(false);q.cv.width=w;q.cv.height=h;q.cv.style.aspectRatio=w+'/'+h;q.cv.style.setProperty('--as',(w/h).toFixed(3));q.dye=dye&&!q.k.frost;q.sep=oil?(metal?.62:.26):0;q.lip=dye?`rgba(${cb.map(v=>Math.round(v+(255-v)*.55)).join()},.75)`:`rgba(${c.map(v=>Math.round(v+(255-v)*.45)).join()},.8)`;q.top=dye?`rgba(${cb.map(v=>Math.round(v+(255-v)*.16)).join()},.96)`:`rgba(${c.map(v=>Math.round(v*.82+(255-v)*.20)).join()},.92)`;if(q.k.frost){const v=kd==='Violet';q.lip=v?'rgba(150,138,206,.06)':`rgba(${cb.map(n=>Math.round(n*.6+90)).join()},.06)`;q.top=v?'rgba(96,84,150,.40)':`rgba(${dull.map((n,p)=>Math.round(n*.55+cb[p]*.45)).join()},.40)`}q.cap=cap;q.E=litEdges(q.full);litGlow(q);drawBottle(q)}
+ q.full=mk(true);q.air=mk(false);q.cv.width=w;q.cv.height=h;q.cv.style.aspectRatio=w+'/'+h;{const e=q.cv.parentElement;e.style.setProperty('--as',(w/h).toFixed(3));e.style.setProperty('--sz',q.k.sz||1)}q.dye=dye&&!q.k.frost;q.sep=oil?(metal?.62:.26):0;q.lip=dye?`rgba(${cb.map(v=>Math.round(v+(255-v)*.55)).join()},.75)`:`rgba(${c.map(v=>Math.round(v+(255-v)*.45)).join()},.8)`;q.top=dye?`rgba(${cb.map(v=>Math.round(v+(255-v)*.16)).join()},.96)`:`rgba(${c.map(v=>Math.round(v*.82+(255-v)*.20)).join()},.92)`;if(q.k.frost){const v=kd==='Violet';q.lip=v?'rgba(150,138,206,.06)':`rgba(${cb.map(n=>Math.round(n*.6+90)).join()},.06)`;q.top=v?'rgba(96,84,150,.40)':`rgba(${dull.map((n,p)=>Math.round(n*.55+cb[p]*.45)).join()},.40)`}q.cap=cap;q.E=litEdges(q.full);litGlow(q);drawBottle(q)}
 function drawBottle(q){if(!q.full)return;if(q.k.tin){/* nothing to see moving in a tin */const x=q.cv.getContext('2d'),w=q.cv.width,h=q.cv.height;x.clearRect(0,0,w,h);x.drawImage(q.full,0,0);x.globalCompositeOperation='source-atop';if(q.E)litStreak(x,q.E,w,h,(.45+.55*Math.min(1,Math.abs(rackLit.x)*1.6))*.8,q.cap+.06,.965);x.globalCompositeOperation='source-over';if(q.lab)x.drawImage(q.lab,0,0);return}
  const x=q.cv.getContext('2d'),w=q.cv.width,h=q.cv.height,L=h*(q.k.lv+q.lv),line=o=>{x.beginPath();for(let i=0;i<=16;i++){const u=i/16,y=L+o+Math.tan(q.a)*(u-.5)*w+q.w*h*.016*Math.sin(u*7.5+q.ph)+q.w*h*.006*Math.sin(u*15-q.ph*1.6);i?x.lineTo(u*w,y):x.moveTo(0,y)}};
  const part=(im,y)=>{x.save();line(0);x.lineTo(w,y);x.lineTo(0,y);x.closePath();x.clip();x.drawImage(im,0,0);x.restore()};
