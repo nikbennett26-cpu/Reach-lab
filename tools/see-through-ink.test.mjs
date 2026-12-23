@@ -9,3 +9,16 @@ test('one coat of alcohol ink lets the wall through and recordings remember it',
 test('photo looks are colour or black and white only',()=>{assert.ok(!page.includes('look159')&&!page.includes('looksTab159'));assert.ok(page.includes('colour159')&&page.includes('mono159'));assert.ok(!card.includes('looks171'))});
 const j=card.indexOf('function flashPlace619'),place=new Function(card.slice(j,card.indexOf('\n',j))+';return flashPlace619')();
 test('the flash lands where it was dragged, straight on or at an angle',()=>{const [u,v]=place(.2,.7,0);assert.ok(Math.abs(u-.2)<1e-9&&Math.abs(v-.7)<1e-9);const c=place(.5,.5,.3);assert.ok(Math.abs(c[0]-.5)<1e-9&&Math.abs(c[1]-.5)<1e-9)});
+test('a crossing filters the ink below it: thin over thin stays coloured, over thick goes dark',()=>{
+ const m=ink.match(/clamp\(\(n\/Math\.max\(8,b\)-\.07\)\*2\.7\+\.05,\.05,1\)/);assert.ok(m);
+ const f=new Function('n','b','const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));return '+m[0]);
+ assert.equal(f(200,200),1);assert.ok(f(60,200)>.5);assert.ok(f(18,200)<.15);
+ for(const x of ['js/33-replay-video.js','js/33d-backup.js'])assert.ok(read(x).includes('underCoat620'))});
+test('alcohol colour opens up on long pulls only, never on short strokes or at corners',()=>{
+ const a=ink.indexOf('function longPull620'),b=ink.indexOf('// The colour is worked out point by point',a);
+ const f=new Function('const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),sm=t=>t*t*(3-2*t);'+ink.slice(a,b)+';return longPull620')();
+ const line=(pts,step=3)=>{const P=[];let d=0;for(let i=1;i<pts.length;i++){const [x,y]=pts[i-1],[u,v]=pts[i],L=Math.hypot(u-x,v-y);for(let t=0;t<L;t+=step){P.push([x+(u-x)*t/L,y+(v-y)*t/L,d+t])}d+=L}return [P,d]};
+ const top=p=>{const [P,d]=line(p);return Math.max(...f(P,d,10))};
+ assert.ok(top([[0,0],[70,0]])<.02);assert.ok(top([[0,0],[260,0]])>.9);
+ assert.ok(top([[0,0],[70,0],[10,40],[80,60],[20,100]])<.05);
+ const [P,d]=line([[0,0],[250,0],[100,150]]),o=f(P,d,10),c=P.findIndex(p=>p[2]>=250);assert.ok(o[c]<.05)});
