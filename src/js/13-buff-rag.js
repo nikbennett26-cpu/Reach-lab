@@ -93,6 +93,8 @@ function buffAt(a,b){
   if(bm.bite>=.4&&(s.id==='glass'||s.id==='plastic'||s.id==='wplastic'))buffSay('bite','Chemical bite — the ghost is etched into the surface');
  }
 
+ const st600=stains600();
+ if(st600&&L>2.5){const u=dx/L,v=dy/L,q=pad.way600;if(q&&q[0]*u+q[1]*v<-.2){pad.passId++;pad.way600=[u,v]}else pad.way600=q?[q[0]*.6+u*.4,q[1]*.6+v*.4]:[u,v]}
  /* Track local buff layer count (how many chemical passes have scrubbed this patch) */
  let passAvg=0,passCnt=0;
  if(buffPass&&GW>1){
@@ -148,19 +150,22 @@ function buffAt(a,b){
  {
   const [ax,ay]=toL(qa),[bx2,by2]=toL(qb),cx=(ax+bx2)/2,cy=(ay+by2)/2;
   const g=mk.createLinearGradient(cx-nx*RW*P*.55,cy-ny*RW*P*.55,cx+nx*RW*P*.55,cy+ny*RW*P*.55);
-  g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(.26,'rgba(255,255,255,.72)');
+  if(st600)for(const [o,a] of [[0,0],[.05,.35],[.12,.92],[.2,1],[.8,1],[.88,.92],[.95,.35],[1,0]])g.addColorStop(o,`rgba(255,255,255,${a})`);
+  else{g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(.26,'rgba(255,255,255,.72)');
   g.addColorStop(.5,'rgba(255,255,255,1)');g.addColorStop(.74,'rgba(255,255,255,.72)');
-  g.addColorStop(1,'rgba(255,255,255,0)');
-  try{mk.filter=`blur(${(4.5*P).toFixed(1)}px)`}catch(_){}
+  g.addColorStop(1,'rgba(255,255,255,0)')}
+  try{mk.filter=`blur(${((st600?1.3:4.5)*P).toFixed(1)}px)`}catch(_){}
   mk.strokeStyle=g;mk.lineCap='round';mk.lineJoin='round';mk.lineWidth=RW*P;
   mk.beginPath();mk.moveTo(ax,ay);mk.lineTo(bx2,by2);mk.stroke();mk.filter='none';
+  /* threads of cloth that reach a little past the edge */if(st600){mk.lineCap='butt';mk.strokeStyle='#fff';for(const f of pad.fib){const o=(f.o<0?-1:1)*(.475+.05*Math.abs(f.o))*RW*P;mk.globalAlpha=f.a*.9;mk.lineWidth=f.w*.7*P;mk.beginPath();mk.moveTo(ax+nx*o,ay+ny*o);mk.lineTo(bx2+nx*o,by2+ny*o);mk.stroke()}mk.globalAlpha=1}
   /* subtle cloth-fibre texture inside the soft centre */
   mk.globalCompositeOperation='destination-out';mk.lineCap='round';
   for(const f of pad.fib){const o=f.o*RW*P*.36;mk.globalAlpha=f.a*.42;mk.lineWidth=f.w*P;mk.beginPath();mk.moveTo(ax+nx*o,ay+ny*o);mk.lineTo(bx2+nx*o,by2+ny*o);mk.stroke()}
   /* the rag doesn't wipe evenly: fibre tracks and folds leave lines along the rub where it lifts less */
-  for(const f of pad.stk){if(!f.g)continue;const o=f.o*RW*P*.42,e=8*P;mk.globalAlpha=Math.min(.9,f.a*stK);mk.lineWidth=(f.w*1.2+.7)*P;mk.beginPath();mk.moveTo(ax-ux*e+nx*o,ay-uy*e+ny*o);mk.lineTo(bx2+ux*e+nx*o,by2+uy*e+ny*o);mk.stroke()}
+  for(const f of pad.stk){if(!f.g)continue;const o=f.o*RW*P*.42,e=st600?RW*P:8*P;mk.globalAlpha=Math.min(st600?.5:.9,f.a*stK*(st600?.5:1));mk.lineWidth=(f.w*1.2+.7)*P;mk.beginPath();mk.moveTo(ax-ux*e+nx*o,ay-uy*e+ny*o);mk.lineTo(bx2+ux*e+nx*o,by2+uy*e+ny*o);mk.stroke()}
   mk.globalAlpha=1;mk.globalCompositeOperation='source-over';
  }
+ if(st600){const [ax,ay]=toL(p0),[bx3,by3]=toL(b);wipeEven600(mk,ax,ay,bx3,by3,ux,uy,RW,sl,P,D)}
  rag138(mk,s,bm,dyeB,X0,Y0,D,pSq);
  const band=(ctx,comp,al,src)=>{ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalCompositeOperation=comp;ctx.globalAlpha=al;ctx.drawImage(src||M.c,X0,Y0);ctx.restore()};
  gvMark(mx-(sl+RW)/2-14,my-(sl+RW)/2-14,mx+(sl+RW)/2+14,my+(sl+RW)/2+14);
@@ -184,14 +189,16 @@ function buffAt(a,b){
  }
  // Small recesses retain a fraction of the stain during a wipe.
  if(lift>0&&bm)lift=Math.min(.94,lift*scrub136(s,bm,dyeB,layerN,wg[inkCell(b.x,b.y)]))*(1-.17*v128Tooth(v120Relief(s,b.x,b.y),s.rough)*clamp(bm.ghost+bm.hold));
+ if(st600&&dyeB&&baseLift>0)lift=wipeShare600(sl,RW,1-wipeLift600(layerN,bm,s));
  const materialBuff=(!playOn||pad.surfaceBuff215===1)&&(!bm||bm.lift>.01);
  const gain215=materialBuff?buffGain215(layerN,bm):null;
  const tile215=!!gain215&&lift>0&&(s.id==='passage'||s.id==='tile'||s.base==='tile');
- const glass215=gain215?.glass>.01?buffGlass215(s,X0,Y0,D,M):null;
+ const glass215=gain215?.glass>.01&&!(st600&&(dyeB||pad.dyeWash))?buffGlass215(s,X0,Y0,D,M):null;
  let idmSrc=null;
  if(lift>0){
   const T=tcan(D,'ragB'),tx=T.x;
   tx.globalCompositeOperation='copy';tx.drawImage(bg.c,X0,Y0,D,D,0,0,D,D);
+  if(st600&&dyeB&&pad.col)thinDye600(tx,M,X0,Y0,D,stainColour600(pad.col),.40+.22*clamp((bm?.ghost||0)+(bm?.hold||0)*.5));
   tx.globalCompositeOperation='destination-in';tx.drawImage(M.c,0,0);tx.globalCompositeOperation='source-over';
   if(tile215){
    const keep=s.id==='passage'?.27+.43*gain215.next:.54+.20*gain215.next;
@@ -215,7 +222,7 @@ function buffAt(a,b){
   band(baked.x,'source-over',lift,T.c);
   // Lift the existing film toward the photographed wall; don't paint a
   // light replacement silhouette on top, especially on repeated passes.
-  band(idm.x,'destination-out',Math.min(.72,lift*(firstK>.2?.78:1.12)),idmSrc);
+  band(idm.x,'destination-out',st600&&dyeB?lift*.30:Math.min(.72,lift*(firstK>.2?.78:1.12)),idmSrc);
   if(glass215){
    // Fade the film toward the background using just the pane subsection.
    const G=tcan(D,'ragGlassWall215'),gx=G.x;
@@ -232,7 +239,7 @@ function buffAt(a,b){
  const por=Math.max(surfPorosity(s),bm?(bm.bite||0):0);
  // Do not re-ink the ghost on each rub. Actual dye remains more stubborn
  // than ordinary pigment, but early cloth contact and later passes both lift it.
- const gErode=ghostLift202(layerN,bm,smooth,por);
+ const gErode=ghostLift202(layerN,bm,smooth,por)*(st600&&dyeB?clamp((sl+.6)/(RW*.5),.04,1):1);
  band(ghostC.x,'destination-out',gErode*(tile215?1+.40*gain215.next:1),idmSrc||undefined);
  if(glass215)band(ghostC.x,'destination-out',Math.min(.31,gErode*1.53*gain215.glass),glass215);
 
@@ -241,9 +248,20 @@ function buffAt(a,b){
     and blend smoothly into the darker base layers instead of wiping them out abruptly. */
  const stk2=pad.stick||0,dyeWash=dyeB||!!pad.dyeWash;
  const smErode=(layerN<1.6?.07:layerN<3.2?.16:.24)*(1-.52*stk2)*(1-.4*SB.drag)*(1-.3*SB.body);/* a heavy, tacky smear is harder to wipe back off */
- smearOn=true;smWet=1;{const r=[X0,Y0,X0+M.c.width,Y0+M.c.height];smB=smB?[Math.min(smB[0],r[0]),Math.min(smB[1],r[1]),Math.max(smB[2],r[2]),Math.max(smB[3],r[3])]:r}band(smearC.x,'destination-out',dyeWash?clamp((.012+.28*(1-dyeFirst))*clamp((sl+1.5)/Math.max(1,RW*.38),.055,1),0,.32):Math.min(.48,smErode*(1+.45*clamp((layerN-2)/3))));
- if(glass215)band(smearC.x,'destination-out',.16*gain215.glass,glass215);
- if((pad.load||0)>.025&&pad.col&&(samp||layerN<2.1)){
+ smearOn=true;smWet=1;{const r=[X0,Y0,X0+M.c.width,Y0+M.c.height];smB=smB?[Math.min(smB[0],r[0]),Math.min(smB[1],r[1]),Math.max(smB[2],r[2]),Math.max(smB[3],r[3])]:r}const wipe600=st600?Math.min(.9,wipeShare600(sl,RW,.06)):0;band(smearC.x,'destination-out',st600?wipe600:dyeWash?clamp((.012+.28*(1-dyeFirst))*clamp((sl+1.5)/Math.max(1,RW*.38),.055,1),0,.32):Math.min(.48,smErode*(1+.45*clamp((layerN-2)/3))));
+ if(glass215&&!st600)band(smearC.x,'destination-out',.16*gain215.glass,glass215);
+ if(st600){if((pad.load||0)>.012&&pad.col){
+  const T=tcan(D,'ragW'),tx=T.x,[sax,say]=toL(qa),[sbx,sby]=toL(qb);
+  tx.globalCompositeOperation='copy';tx.drawImage(M.c,0,0);tx.globalCompositeOperation='source-in';tx.fillStyle=dyeWash?stainColour600(pad.col):pad.col;tx.fillRect(0,0,D,D);
+  tx.globalCompositeOperation='source-over';grainLock(tx,X0,Y0,D,D);
+  /* the stain goes on the wall: laid over the letters as well, it made a thin or pale line darker instead of lighter */
+  if(idm.c.width===smearC.c.width){tx.globalCompositeOperation='destination-out';tx.globalAlpha=.85;tx.drawImage(idm.c,X0,Y0,D,D,0,0,D,D);tx.globalAlpha=1;tx.globalCompositeOperation='source-over'}
+  /* folds of the cloth wipe thinner lines through the stain, along the rub */
+  tx.save();tx.globalCompositeOperation='destination-out';tx.lineCap='round';for(const f of pad.stk){const o=f.o*RW*P*.44;tx.globalAlpha=Math.min(.42,f.a*(f.g?.42:.18)*stK);tx.lineWidth=(f.w*1.5+.6)*P;tx.beginPath();tx.moveTo(sax-ux*RW*P+nx*o,say-uy*RW*P+ny*o);tx.lineTo(sbx+ux*RW*P+nx*o,sby+uy*RW*P+ny*o);tx.stroke()}tx.restore();
+  /* what was wiped off a moment ago is replaced by what the rag leaves, so it settles at one strength */
+  band(smearC.x,'lighter',wipe600*stainTarget600(layerN,bm,dyeWash,pad.load)*stainPatch600(b.x,b.y,layerN),T.c);
+  if(!samp)pad.load=Math.max(0,pad.load*(1-.11*wipe600))
+ }}else if((pad.load||0)>.025&&pad.col&&(samp||layerN<2.1)){
   const wc=pad.col,deepSrc=smearLift(wc);
   const smK=bm?.35+.65*bm.smear:.85;
   const dep=(dyeWash?(.035+1.65*dyeFirst)*(1-.16*dyeFirst)*clamp((sl+2)/Math.max(1,RW*.24),.12,1):1)*clamp((.032+.088*pad.load*smK)*(.42+.45*layerDecay+.78*firstK)*(1+.28*stk2)*(1+.45*skate)*(.45+1.05*SB.body)*(1.18-.45*SB.spread)*(1+.85*firstK*clamp((bm?bm.ghost:.5)*1.4))*(bm?.45+.55*clamp(bm.ghost*1.2+.2):1),0,.58);/* pass 1 drags a dark ink-and-solvent smear out from the letter edges */
@@ -280,7 +298,7 @@ function buffAt(a,b){
  /* 4. PRESSURE-DRIVEN CHEMICAL BUFF RUN-OFF: balanced wash-off that ramps up cleanly when pressing harder or dwelling */
  /* solvent builds up in the wet patch while you work and only lets go from its LOWER EDGE, a few runs bunched where you dwelled or pressed:
     most are short and stall, a few go the distance; they're fat-headed and varied, and paler than the tag */
-{const dtP=pad.ptT?Math.min(.3,Math.max(0,(_nowB-pad.ptT)/1000)):0;pad.ptT=_nowB;const soak=clamp(.35+waterAt(b.x,b.y)*.9,.3,1);pad.pool=(pad.pool||0)+dtP*(.16+1.9*pSq)*soak*(.5+.5*clamp(pad.load,0,1))*(samp?1:.45)*(dyeB?2.4:1)}/* solvent soaks in with TIME on the spot: stay put and it builds fast, a quick wipe barely wets it enough to run */
+{const dtP=pad.ptT?Math.min(.3,Math.max(0,(_nowB-pad.ptT)/1000)):0;pad.ptT=_nowB;const soak=clamp(.35+waterAt(b.x,b.y)*.9,.3,1);pad.pool=(pad.pool||0)+dtP*(.16+1.9*pSq)*soak*(.5+.5*clamp(pad.load,0,1))*(samp?1:.45)*(dyeB?(st600?1.3:2.4):1)}/* solvent soaks in with TIME on the spot: stay put and it builds fast, a quick wipe barely wets it enough to run */
  if(upright&&pad.pool>(dyeB?.85:1.25)/.7/* 30% fewer buff runs */&&pad.col&&(!bm||bm.lift>.05)&&_nowB-(pad.dripT||0)>(dyeB?270:340)){/* alcohol dye in solvent is thin: the wet patch sheds a whole fringe of coloured runs from its bottom edge */
   const baseCol=pad.col;
   const dripCol=baseCol;/* solvent runs thin via alpha, not by adding white */
