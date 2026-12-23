@@ -166,7 +166,7 @@ function stampGhost(s,ink){
  stampBuffMap(bp,x0,y0,w,h);
  if(ink.etch)return;
  /* how much colourant soaks in: the ink's chemistry x the surface's porosity — a chemical bite gets into glass & plastic too */
- const por=Math.max(surfPorosity(s),bp.bite||0);
+ const por=Math.max(surfPorosity(s),bp.bite||0),seal601=pen.props?.stainer&&(s.absorb||0)<.35?0:por;/* the violet bites deep, but on a sealed wall it bites straight down: no haze round the line */
  const gDye=pen.props&&pen.props.ghostDye/* a stirred-in violet dye bites into smooth walls too: a strong purple ghost */,op=pen.props?.stainer?.82:gDye?clamp(.55*bp.ghost*Math.max(por,.6),0,.5):clamp(.25*bp.ghost*por*stain136(s,bp,!!DYEINK[pen.ink]),0,.31);if(op<.008)return;
  /* the faint stain is blurred and tinted a frame later (from a snapshot of the letter), so lifting the pen stays smooth */
  const snap=document.createElement('canvas');snap.width=w;snap.height=h;snap.getContext('2d').drawImage(stk.c,x0,y0,w,h,0,0,w,h);
@@ -181,7 +181,7 @@ function stampGhost(s,ink){
  }
  /* the stain soaks in UNDER the letter, not out round it: on a sealed or smooth wall it keeps the letter's own shape (only a porous wall
     wicks it out a little), so there's no grey/violet halo round every letter or round letters that sit on top of others */
- if(por<.5){tx.globalCompositeOperation='destination-in';tx.drawImage(snap0,0,0)}
+ if(seal601<.5){tx.globalCompositeOperation='destination-in';tx.drawImage(snap0,0,0)}
  grainLock(tx,x0,y0,w,h);
  const gx=ghostC.x;gx.save();gx.setTransform(1,0,0,1,0,0);
  gx.globalCompositeOperation='source-over';gx.globalAlpha=op;
