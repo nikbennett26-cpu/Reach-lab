@@ -771,11 +771,22 @@ const SPC_MIN=.35;
 function freshK(st,sq,fr){const k=clamp((sq-.85)/.45)*fr*fr;if(k<=.02)return st;const t=1-.8*k;return {mu:st.mu*t*t,ty:st.ty*t,L:st.L}}
 function freshThin(st,i){return freshK(st,fsq?fsq[i]||0:0,fw[i]||0)}
 function localFilmEligible(s,ty){const k=INK[ty];return !!(FLOWDRIPS&&s&&!s.wet&&k&&!k.solid&&!k.etch&&ty!=='fluid'&&ty!=='chrome'&&!k.chrome)}
+/* Ink that feeds a run let go at (gx,gy): the film above what the wall can hold, in a strip a finger wide, up through the letter from the
+   edge for as long as there is ink. A crossing counts for more, because two wet lines drain into one place. */
+const SUP575=[40,900];/* measured on tags drawn with the 5 mm squeezer: a lean edge to a flooded crossing */
+function runSupply575(gx,gy,ldx,ldy,pin){
+ const G=gDir(),gm=Math.hypot(G.x,G.y)||1,ux=-G.x/gm,uy=-G.y/gm,n=Math.ceil(11*MM/C);let f=0,lay=1;
+ for(let k=-3;k<=3;k++){let miss=0;for(let u=0;u<n;u++){const x=Math.round(gx+ldx*k+ux*u),y=Math.round(gy+ldy*k+uy*u);if(x<0||y<0||x>=GW||y>=GH_)break;const j=y*GW+x;
+  if(fh[j]<.02||!fid[j]){if(++miss>1)break;continue}
+  if(fh[j]>pin)f+=(fh[j]-pin)*Math.max(.3,fw[j]);if(lyG[j]>lay)lay=lyG[j]}}
+ f*=HK*(C/MM)*(C/MM)*(1+.35*Math.min(3,lay-1));
+ return clamp(Math.log(Math.max(.01,f)/SUP575[0])/Math.log(SUP575[1]/SUP575[0]))
+}
 function flowRelease(i,gx,gy,ldx,ldy,ty,s,gEff,pin){
  const rh=rhFor(ty),st=freshThin(rheoAt(rh,-Math.log(Math.max(.02,fw[i]))*rh.tev,s.wet),i),hMm=fh[i]*HK,lam=fingerGap(rh,hMm)*Math.exp(.6*Math.sqrt(-2*Math.log(Math.random()+1e-9))*Math.cos(6.2832*Math.random())),/* the film is never perfectly even, so runs bunch and leave gaps rather than hang like a comb (reference tags) */hMax=Math.max(0,Math.round(lam*MM/C/2)),sqP=fsq?fsq[i]:0,sqT=sqP>1.2?Math.pow(clamp((sqP-1.2)/.3),1.3):0,sqG=s.wet?1/(1+4*sqT):1/(1+1.8*sqT),sqF=1+3*sqT,/* a pencil squeezed past 120% hangs its runs closer: by 150% the narrowest strip is a fifth as wide */hMin=Math.min(hMax,Math.max(0,Math.round(lam*SPC_MIN*sqG*MM/C/2))),cA=(C/MM)*(C/MM);
  /* V124: a saturated strip first tries its own wet mass instead of sharing the whole wavelength. */
  if(localFilmEligible(s,ty)&&v124Dense(sqP)>.35){
-  const stage=v124Stage(gx,gy,lyS[i]||0),maxHalf=3,minHalf=stage.kind==='short'?1:2;
+  const stage=v124Stage(gx,gy,lyS[i]||0,runSupply575(gx,gy,ldx,ldy,pin)),maxHalf=3,minHalf=stage.kind==='short'?1:2;
   for(let half=minHalf;half<=maxHalf;half++){let total=0;const cells=[];
    for(let k=-half;k<=half;k++){const x=gx+ldx*k,y=gy+ldy*k;if(x<0||y<0||x>=GW||y>=GH_)continue;const j=y*GW+x,e=fh[j]-pin;if(e>0&&fw[j]>.08&&fid[j]===fid[i]&&(!lyS[i]||!lyS[j]||lyS[j]===lyS[i])){total+=e*HK*cA;cells.push(j)}}
    const V=v124Volume(total,stage,v=>slideSpeed(rh,st,v,beadGeo(rh,v,.3,s),gEff,s)>0);
