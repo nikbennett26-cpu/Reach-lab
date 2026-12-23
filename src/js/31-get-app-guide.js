@@ -21,7 +21,10 @@ $('#gaDl').addEventListener('click',()=>{gaClose();$('#dlApp').click()});
 $('#gaCopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(liveURL());toast('Link copied — paste it into Safari or Chrome')}catch(_){const r=document.createRange();r.selectNodeContents($('#gaLink'));const sl=getSelection();sl.removeAllRanges();sl.addRange(r);toast('Press and hold the link to copy it')}});
 $('#getApp').addEventListener('click',e=>{if(e.target.id==='getApp')gaClose()});
 $('#getAppBtn').addEventListener('click',()=>{closeSheets();openGetApp()});
-setTimeout(maybeGetApp,2500);
+/* never before they have had a go: offered once, after a tag or two, when the hand has been still for a while */
+let inkLines623=0,appAskT623=0;
+const appAsk623=()=>{if(down||playOn||tool!=='draw'||document.querySelector('.sheet.open,.coach:not([hidden])')||$('#shot159').offsetParent!==null||$('#guide').hidden===false){appAskT623=setTimeout(appAsk623,6000);return}maybeGetApp()};
+cv.addEventListener('pointerup',()=>{if(tool!=='draw')return;inkLines623++;clearTimeout(appAskT623);if(inkLines623>=8)appAskT623=setTimeout(appAsk623,9000)});
 
 /* FIRST-RUN GUIDE: one small callout at a time, pointing at a real button. A step finishes when that button is used (or Next);
    once every step is done or skipped it never shows again (Quick start in More replays it). */
@@ -57,7 +60,7 @@ function guideShow(i){
 function startGuide(){guideShow(0)}
 $('#gNext').addEventListener('click',()=>guideShow(gI+1));$('#gSkip').addEventListener('click',guideDone);
 addEventListener('resize',()=>{if(gI>=0)guideShow(gI)});
-/* rl-firstfill: first run only, start with a black-paint pen so people can write straight away */if(!seen)setTimeout(()=>{try{if(pen&&pen.empty&&!pen.fill){ensureStd();const bt=BOTTLES.find(q=>q.id==='std-paint-black');if(bt){fillPen(pen,bt);pen.mix=1;pen.shake=0}}}catch(_){}},900);let guideAsk=!seen;$('#coachBtn').addEventListener('click',()=>{closeSheets();guideAsk=true;coach.hidden=false});
+/* rl-firstfill: first run only, start with a black-paint pen so people can write straight away */if(!seen)setTimeout(()=>{try{if(pen&&pen.empty&&!pen.fill){ensureStd();const bt=BOTTLES.find(q=>q.id==='std-paint-black');if(bt){fillPen(pen,bt);pen.mix=1;pen.shake=0}}}catch(_){}},900);let guideAsk=false;$('#coachBtn').addEventListener('click',()=>{closeSheets();guideAsk=true;coach.hidden=false});
 $('#dryBtn').addEventListener('click',()=>dryNow());
 $('#scrim').addEventListener('click',closeSheets);
 document.addEventListener('keydown',e=>{if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1);if(e.key==='Escape')closeSheets();if(e.key==='p'||e.key==='P'){audio();pump(null)}if(e.key==='s'||e.key==='S')shake();if((e.ctrlKey||e.metaKey)&&e.key==='z'){e.preventDefault()}});

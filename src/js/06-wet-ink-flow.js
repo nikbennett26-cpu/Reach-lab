@@ -58,6 +58,12 @@ function padLean622(x,y){let h=(Math.imul(Math.round(x/17)+5,83492791)^Math.imul
 const padSplit622=v=>clamp((v-.745)*3.2+.46);
 /* what is left beside a run that has gone lets go as a short stub, as it does on the phone: about half the spots, once each */
 function padStub622(x,y,sid){let h=(Math.imul(Math.round(x/9)+31,73856093)^Math.imul(Math.round(y/40)+7,83492791)^Math.imul((sid|0)+13,19349663))>>>0;h=Math.imul(h^(h>>>15),0x45d9f3b)>>>0;return((h>>>8)%1000)<560&&!padTaken621(x,y,sid,7.5)}
+/* ROLLERBALL RUNS: a small ball at full squeeze floods every spot alike, so most runs went the same long way and hung like a comb. Same number of
+   runs, but the flood is judged harder and neighbours differ, and each run has its own reach and width (rollVary623). */
+function rollRun623(){return !!pen&&pen.tip==='roller'&&!!pen.squeeze&&(!playOn||pen._rollRun623===1)}
+const hash623=(a,b)=>{let h=(Math.imul(a+101,73856093)^Math.imul(b+57,83492791))>>>0;h=Math.imul(h^(h>>>15),0x45d9f3b)>>>0;return((h>>>7)%1009)/1009};
+const rollSplit623=(v,gx)=>clamp((v-.62)*1.7+.46+(hash623(gx,3)-.5)*.75);
+function rollVary623(x,y){const a=hash623(Math.round(x/3),Math.round(y/9)),b=hash623(Math.round(x/3),Math.round(y/9)+400);return{reach:.38+1.5*a*a,wide:.78+.5*b}}
 function dripPress616(probe){return !probe&&lastPT==='pen'&&pen&&pen.squeeze&&padDrip616()?Math.max(pressNow,.50+.22*pressNow):pressNow}
 const DRYFULL=1.55,FULLK=1.65;function flowDeposit(x,y,spd,f,s,dwell,probe,kS){const pressNow=dripPress616(probe);if(!probe&&padDrip616()){spd/=screenPace610()*1.45;if(lastPT==='pen'&&pen?.squeeze)f*=Math.max(1,.94/(.62+.5*pressSlow))}if(!probe&&(!fh||demo||!upright||!flowable()))return;/* a pen that is running low or dry lays no pooled landing dot, lift-off bead or drip: those were the solid flat-edged blobs on its streaky lines */if(!probe&&pen&&!pen.squeeze){const _lw=Math.max(((.3-(pen.life??1))/.25),(((pen.tipDry||0)-.25)*1.4));if(_lw>.12)return;if(_lw>0)f*=1-_lw*4}if(!probe&&stroke&&stroke.gap577>0)f*=1-(calm612()?.25:.75)*stroke.gap577;/* a line stretched thin by speed has little left to drip */if(!probe&&DRY524>.004){if(DRY524>.16)return;f*=1-DRY524*5}/* unmixed squeezer ink: the wet film carries less pigment, so its pools and end dots come out as thin as the line */if(pen)f*=1-.75*unmixK(pen);/* Bernoulli nozzle discharge + speed/dwell local wetness: fast light dry strokes stay clean; slow, pressed, or paused spots pool and drip */const ink=INK[pen.ink],fl=fluidOf(pen.ink),_hw=chiselHW(),r=_hw*curScale*.9,
   dw=Math.max(0,dwell||(stroke&&stroke.dwell)||0),
@@ -202,7 +208,14 @@ const lmAt=(x,y)=>{const i=(y>>1)*LMW+(x>>1);return x>=0&&y>=0&&x<W&&y<H?LM[i]:0
 /* remember where this stroke's ink is (read once from the stroke layer when it's finished) */
 /* V44: shared panel contact geometry, aligned with the existing seam overlay. */
 function panelContactGeom(){if(!SEAMS||!(bands&&bands[0]&&bands[0].s)||bands[0].s.noGrid)return null;const w=baked.c.width,h=baked.c.height,dp=dpr;let end=h/dp;if(ledgeLive()){const sp=ledgeSpan();if(sp&&Number.isFinite(sp.y0))end=Math.min(end,Math.round(sp.y0*dp)/dp)}return {x:Math.round(w*.56)/dp,ys:[Math.round(h*.36)/dp,Math.round(h*.70)/dp].filter(y=>y<end-2/dp),end};}
-function panelContactCut(g){if(!g||!stroke)return;const dp=dpr,X=stk.x,soft=pen.squeeze&&!pen.metal,half=soft?.65:1.05,alpha=soft?.55:.88;X.save();X.setTransform(dp,0,0,dp,0,0);X.globalCompositeOperation='destination-out';X.globalAlpha=alpha;X.fillStyle='#000';const x0=Math.max(0,stroke.x0),x1=Math.min(W,stroke.x1),y0=Math.max(0,stroke.y0),y1=Math.min(g.end,stroke.y1);if(y1>y0&&x1>x0){for(const y of g.ys)if(y+half>=y0&&y-half<=y1)X.fillRect(x0,y-half,x1-x0,2*half);if(g.x+half>=x0&&g.x-half<=x1)X.fillRect(g.x-half,y0,2*half,y1-y0);}X.restore();}
+/* how open the joint is at this point under paint: 0 bridged, 1 clear */
+const seamOpen623=(p,at)=>sm(clamp((.74*noise522(p/17,at,29)+.26*noise522(p/4.6,at,53)-.47)*3.4));
+function panelContactCut(g){if(!g||!stroke)return;const dp=dpr,X=stk.x,soft=pen.squeeze&&!pen.metal,half=soft?.65:1.05,alpha=soft?.55:.88;X.save();X.setTransform(dp,0,0,dp,0,0);X.globalCompositeOperation='destination-out';X.globalAlpha=alpha;X.fillStyle='#000';const x0=Math.max(0,stroke.x0),x1=Math.min(W,stroke.x1),y0=Math.max(0,stroke.y0),y1=Math.min(g.end,stroke.y1);
+ /* paint does not break along a ruler: here it bridges the joint, there it draws back from it, and the gap wanders */
+ if(y1>y0&&x1>x0&&(!playOn||pen._roughSeam623===1)){const cut=(a,b,at,hz)=>{let T=[],B=[];const lay=()=>{if(T.length>2){X.globalAlpha=alpha;X.beginPath();T.concat(B.reverse()).forEach((q,i)=>hz?X[i?'lineTo':'moveTo'](q[0],q[1]):X[i?'lineTo':'moveTo'](q[1],q[0]));X.fill()}T=[];B=[]};
+   for(let p=Math.floor(a)-1;p<=b+1;p++){const k=seamOpen623(p,at);if(k<.03){lay();continue}/* each lip has its own ragged edge, where paint has gathered or drawn back */T.push([p,at-half*k*(.35+1.1*noise522(p/2.6,at,71))]);B.push([p,at+half*k*(.25+1.0*noise522(p/3.1,at,83))])}lay()};
+  for(const y of g.ys)if(y+2>=y0&&y-2<=y1)cut(x0,x1,y,true);if(g.x+2>=x0&&g.x-2<=x1)cut(y0,y1,g.x,false)}
+ else if(y1>y0&&x1>x0){for(const y of g.ys)if(y+half>=y0&&y-half<=y1)X.fillRect(x0,y-half,x1-x0,2*half);if(g.x+half>=x0&&g.x-half<=x1)X.fillRect(g.x-half,y0,2*half,y1-y0);}X.restore();}
 // Keep the source tint available when a delayed cell has lost its colour.
 const strokeTints151=new Map();
 function filmTint151(cell,sid){return fcol[cell]||strokeTints151.get(sid)||curCol()}

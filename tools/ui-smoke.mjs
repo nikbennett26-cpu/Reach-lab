@@ -34,6 +34,9 @@ try {
       await page.locator('#introGo').waitFor({ state: 'visible' });
       assert.equal(await page.locator('#rotNote').isVisible(), false, 'the supported orientation must allow drawing');
       await page.locator('#introGo').evaluate(el => el.click());
+      await page.waitForTimeout(3500);
+      for (const id of ['#coach', '#getApp', '#guide']) assert.equal(await page.locator(id).evaluate(e => e.hidden), true, id + ' must not stand between a new user and the wall');
+      await page.locator('#coachBtn').evaluate(el => el.click());
       await page.locator('#coachOk').waitFor({ state: 'visible', timeout: 8000 });
       await page.locator('#coachOk').evaluate(el => el.click());
       await page.waitForFunction(() => document.querySelector('#gT').textContent.includes('Pick a pen'));
