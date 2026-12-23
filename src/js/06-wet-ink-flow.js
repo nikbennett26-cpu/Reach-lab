@@ -19,7 +19,9 @@ function loadDeposit(x,y,spd,f,kS){if(demo)return;const c=ldCtx(),r=pen.w*MM/2*c
  c.globalAlpha=Math.min(.6,(.003+.2*Math.pow(pe,2.4))*Math.min(1.4,f)*st/(1+Math.min(3,spd)*1.7))*(kS||1);c.fillStyle='#fff';c.beginPath();c.arc(x,y,r*(st>1.4?(pen.squeeze?.78:1.08):1)/* a squeezer's landing dot sits inside the line */,0,TAU);c.fill();c.globalAlpha=1}
 /* steel-tip paint pens lay a thick self-levelling line of enamel-like paint: glossy, with a raised edge */
 function metalPaint(){return !!pen.metal&&!DYEINK[pen.ink]&&!INK[pen.ink].chrome&&!INK[pen.ink].solid}
-function flowable(){const k=INK[pen.ink];return !!k&&!k.solid&&!k.etch&&!pen.dauber&&(!pen.metal||metalPrimed())}
+/* a fine tip lays far too little ink to run: it never drips, whatever is in it */
+const neverRuns=p=>!!p&&p.tip==='needle'&&!p.metal&&!p.squeeze;
+function flowable(){const k=INK[pen.ink];return !!k&&!neverRuns(pen)&&!k.solid&&!k.etch&&!pen.dauber&&(!pen.metal||metalPrimed())}
 /* a steel rollerball only feeds a run once it's fully primed — then the ball floods and it drips like any other pen, just a bit less */
 function metalPrimed(){return pen.squeeze?(pen.sat??0)>=.9:flowNow(null)>=.95}
 /* where the painted edge of the current nib is, below a point: walks across the tip at the given offset and returns the
