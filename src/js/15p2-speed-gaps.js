@@ -21,6 +21,9 @@ function starve577(v,p,press,rough,dye){
   from=.80*fed*(dye?1.08:.92)*Math.pow(10/Math.max(4,Math.min(26,p.w||10)),.22)*(1-.35*clamp(rough));
  return Math.pow(clamp((v-from)/(1.25*fed)),1.15)
 }
+// The same hand covers more of an iPad's bigger screen in the same time. Judged like a phone, ordinary writing there counted as fast and
+// nearly every line split into dry strips. (Older recordings keep the pace they were made with.)
+function screenPace610(){return playOn&&pen._evenPencil607!==1?1:Math.max(1,Math.sqrt(Math.min(W,H)/390))}
 // Run after each bit of line: the starving builds and fades over a few nib widths, like ink in a foam does.
 function trackGap577(a,b){
  if(!stroke)return 0;const d=Math.hypot(b.x-a.x,b.y-a.y);if(d<.05)return stroke.gap577||0;
@@ -29,7 +32,7 @@ function trackGap577(a,b){
  if(stroke.gapU577){const [qx,qy]=stroke.gapU577,turn=Math.atan2(qx*uy-qy*ux,qx*ux+qy*uy),e=1-Math.exp(-d/(rw*2.2));stroke.gapBend577=(stroke.gapBend577||0)+(clamp(turn/d*rw,-1,1)-(stroke.gapBend577||0))*e}
  stroke.gapU577=[ux,uy];
  // The first few nib widths are laid by a full foam.
- const full=sm(clamp((stroke.gapRun577-rw)/(rw*3))),want=starve577((stroke.v||0)*4/MM,pen,pressNow,(stroke.s&&stroke.s.rough)||0,!!DYEINK[pen.ink])*full*luck577(),
+ const full=sm(clamp((stroke.gapRun577-rw)/(rw*3))),want=starve577((stroke.v||0)*4/MM/screenPace610(),pen,pressNow,(stroke.s&&stroke.s.rough)||0,!!DYEINK[pen.ink])*full*luck577(),
   was=stroke.gap577||0,now=was+(want-was)*(1-Math.exp(-d/(rw*(want>was?2.6:1.8))));
  return stroke.gap577=now<.004?0:now
 }
