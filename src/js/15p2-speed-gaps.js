@@ -2,12 +2,12 @@
 // A FAST HAND OUTRUNS THE INK (owner's photo: black on white). Above a certain speed the feed can't keep up, and one to three long
 // clean gaps open along the line. They follow the nib, sit where it moves furthest (the outside of a curve) and close as the hand
 // slows. Speed, pressure, squeeze, ink, nib width, curve and wall decide how much and where. Whether a fast line streaks at all is
-// down to luck (the owner's wish): about a third of tags never do, and in the others roughly six fast lines in ten.
+// down to luck (the owner's wish): about one tag in four never does, and in the others roughly two fast lines in three.
 // 0 = this line stays solid, otherwise how strongly it streaks. Drawn once per line, before it starts, and kept in its recording.
 let gapLuck577=null,gapTag577=null,gapEnd577=0;
 function luck577(){
  if(playOn)return pen&&pen._gapLuck577!=null?pen._gapLuck577:1;
- if(gapLuck577===null){if(gapTag577===null||performance.now()-gapEnd577>7000)gapTag577=Math.random()<.66;gapLuck577=gapTag577&&Math.random()<.6?+(.65+.5*Math.random()).toFixed(2):0}
+ if(gapLuck577===null){if(gapTag577===null||performance.now()-gapEnd577>7000)gapTag577=Math.random()<.75;gapLuck577=gapTag577&&Math.random()<.65?+(.65+.5*Math.random()).toFixed(2):0}
  return gapLuck577
 }
 function lineDone577(){if(!playOn){gapLuck577=null;gapEnd577=performance.now()}}
@@ -17,9 +17,9 @@ function gapPen577(p){
 }
 // How starved the nib is, 0 to 1, at this speed in screen points a millisecond.
 function starve577(v,p,press,rough,dye){
- const fed=.80+.42*clamp(press)+(p.squeeze?.55*clamp((p.sat??0)-.7,0,.8):p.valve?.35*clamp((p.flow??1)-.4):.12),
-  from=1.55*fed*(dye?1.08:.92)*Math.pow(10/Math.max(4,Math.min(26,p.w||10)),.22)*(1-.35*clamp(rough));
- return Math.pow(clamp((v-from)/(1.75*fed)),1.15)
+ const fed=.80+.42*clamp(press)+(p.squeeze?.25*clamp((p.sat??0)-.7,0,.8):p.valve?.35*clamp((p.flow??1)-.4):.12),
+  from=.80*fed*(dye?1.08:.92)*Math.pow(10/Math.max(4,Math.min(26,p.w||10)),.22)*(1-.35*clamp(rough));
+ return Math.pow(clamp((v-from)/(1.25*fed)),1.15)
 }
 // Run after each bit of line: the starving builds and fades over a few nib widths, like ink in a foam does.
 function trackGap577(a,b){
@@ -29,7 +29,7 @@ function trackGap577(a,b){
  if(stroke.gapU577){const [qx,qy]=stroke.gapU577,turn=Math.atan2(qx*uy-qy*ux,qx*ux+qy*uy),e=1-Math.exp(-d/(rw*2.2));stroke.gapBend577=(stroke.gapBend577||0)+(clamp(turn/d*rw,-1,1)-(stroke.gapBend577||0))*e}
  stroke.gapU577=[ux,uy];
  // The first few nib widths are laid by a full foam.
- const full=sm(clamp((stroke.gapRun577-rw*1.5)/(rw*5))),want=starve577((stroke.v||0)*4/MM,pen,pressNow,(stroke.s&&stroke.s.rough)||0,!!DYEINK[pen.ink])*full*luck577(),
+ const full=sm(clamp((stroke.gapRun577-rw)/(rw*3))),want=starve577((stroke.v||0)*4/MM,pen,pressNow,(stroke.s&&stroke.s.rough)||0,!!DYEINK[pen.ink])*full*luck577(),
   was=stroke.gap577||0,now=was+(want-was)*(1-Math.exp(-d/(rw*(want>was?2.6:1.8))));
  return stroke.gap577=now<.004?0:now
 }

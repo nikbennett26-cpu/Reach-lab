@@ -25,13 +25,14 @@ function runTone531(d,s,ex,ey,rb){
   x0=Math.min(x0,p[i-3]-r,p[i]-r);x1=Math.max(x1,p[i-3]+r,p[i]+r);y0=Math.min(y0,p[i-2]-r,p[i+1]-r);y1=Math.max(y1,p[i-2]+r,p[i+1]+r)}
  if(L<10||!seg.length)return;const tr=Math.max(1,rb)*1.5;x0=Math.min(x0,ex-tr);x1=Math.max(x1,ex+tr);y1=Math.max(y1,ey+tr*1.6);
  const X=Math.max(0,Math.floor(x0*D)),Y=Math.max(0,Math.floor(y0*D)),w=Math.min(bg.c.width-X,Math.ceil((x1-x0)*D)),h=Math.min(bg.c.height-Y,Math.ceil((y1-y0)*D));if(w<3||h<6||w*h>900000)return;
- let ink;try{ink=RUNL.x.getImageData(X,Y,w,h).data}catch(_){return}
+ /* never read the run back off the canvas: a read makes a phone wait for its graphics chip, and drips finish while the next letter is
+    being drawn. The shape is worked out from the run's own path and then cut to the run by the canvas itself. */
  const N=w*h,best=new Float32Array(N).fill(9),F=new Float32Array(N);
  for(const [ax,ay,bx,by,r0,r1,at,l] of seg){const ux=(bx-ax)/l,uy=(by-ay)/l,rm=Math.max(r0,r1)+1.5,a=Math.max(0,Math.floor((Math.min(ax,bx)-rm)*D)-X),b=Math.min(w-1,Math.ceil((Math.max(ax,bx)+rm)*D)-X),c=Math.max(0,Math.floor((Math.min(ay,by)-1)*D)-Y),e=Math.min(h-1,Math.ceil((Math.max(ay,by)+1)*D)-Y);
   for(let y=c;y<=e;y++)for(let x=a;x<=b;x++){const px=(x+X+.5)/D-ax,py=(y+Y+.5)/D-ay,t=clamp((px*ux+py*uy)/l),q=Math.hypot(px-ux*l*t,py-uy*l*t)/(r0+(r1-r0)*t),i=y*w+x;if(q<best[i]){best[i]=q;F[i]=(at+l*t)/L}}}
  const A=document.createElement('canvas');A.width=w;A.height=h;const ax=A.getContext('2d'),I=ax.createImageData(w,h),o=I.data,deep=hex(dyeDeep(col,1.7)),g=runDir(d),cy=ey+g[1]*rb*.2,cx=ex+g[0]*rb*.2;let any=0;
- for(let i=0,z=0;i<N;i++,z+=4){const m=ink[z+3]/255;if(m<.05)continue;const px=(i%w+X+.5)/D,py=((i/w|0)+Y+.5)/D;if(lmAt(px|0,py|0))continue;
+ for(let i=0,z=0;i<N;i++,z+=4){const px=(i%w+X+.5)/D,py=((i/w|0)+Y+.5)/D;if(lmAt(px|0,py|0))continue;
   const X1=px-cx,Y1=py-cy,al=X1*g[0]+Y1*g[1],ac=X1*g[1]-Y1*g[0],tp=1-sm(clamp(Math.hypot(ac*.55,al*(al<0?.26:.5))/(rb*1.15)));let k=0;
   if(best[i]<3){const u=Math.min(1,best[i]),j=sm(clamp(F[i]*L/14));k=.24*(1-u*u)*j*clamp((dyeAt531(F[i])-1)/2.1)}
-  k=Math.max(k,.34*tp);if(k<.01)continue;any=1;o[z]=deep[0];o[z+1]=deep[1];o[z+2]=deep[2];o[z+3]=255*m*k}
- if(!any)return;ax.putImageData(I,0,0);bleedL.push({sid:d.sid,c:A,x:X,y:Y,t0:performance.now()+250,dur:3200,a:1})}
+  k=Math.max(k,.34*tp);if(k<.01)continue;any=1;o[z]=deep[0];o[z+1]=deep[1];o[z+2]=deep[2];o[z+3]=255*k}
+ if(!any)return;ax.putImageData(I,0,0);ax.globalCompositeOperation='destination-in';ax.drawImage(RUNL.c,X,Y,w,h,0,0,w,h);bleedL.push({sid:d.sid,c:A,x:X,y:Y,t0:performance.now()+250,dur:3200,a:1})}
