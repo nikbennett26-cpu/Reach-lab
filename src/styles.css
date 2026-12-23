@@ -466,23 +466,23 @@ body.inkbar .tools #wipeT{order:5}body.inkbar .tools #sName,body.inkbar .tools #
 /* .rdy comes once the app has loaded, so the fade is never missed or jerky */
 #intro.rdy .tg span{animation:hsTagFade 2.4s ease .3s forwards}
 #intro #introGo,#intro #introGo:active{position:relative;width:244px;margin:0 auto;padding:21px 18px;font-size:19px;color:#fff;border:0;border-radius:999px;overflow:visible;background:none;box-shadow:none}
-#intro #introGo i{position:absolute;inset:calc(var(--d)*1.5px);border:2px solid #fff;border-radius:999px;opacity:calc(1/(1 + var(--d)*1.15));pointer-events:none;will-change:transform}
-#intro #introGo b{position:relative;display:block;font:inherit;letter-spacing:inherit;color:#fff;will-change:transform}
-#intro.rdy #introGo i{animation:hsDepth 5.6s ease-in-out infinite}
-#intro.rdy #introGo b{animation:hsNear 5.6s ease-in-out infinite}
-#intro.rdy #introGo:active i,#intro.rdy #introGo:active b{animation:none;transform:none}
-#intro.rdy #introGo{animation:hsHop .8s cubic-bezier(.3,.7,.3,1) .5s both,hsFloat 2.8s ease-in-out 1.3s infinite alternate}
-#intro.rdy #introGo:active{animation:none;transform:translateY(5px) scale(.98)}
+#intro #introGo{will-change:transform;transform:translate3d(0,4px,0)}
+#intro #introGo i{position:absolute;inset:calc(var(--d)*1.5px);border:2px solid #fff;border-radius:999px;opacity:calc(1/(1 + var(--d)*1.15));pointer-events:none;will-change:transform;transform:translate3d(calc(var(--d)*-2.4px),calc(var(--d)*1.2px),0)}
+#intro #introGo b{position:relative;display:block;font:inherit;letter-spacing:inherit;color:#fff;will-change:transform;transform:translate3d(2px,0,0)}
+#intro.go #introGo{animation:hsFloat 2.9s cubic-bezier(.37,0,.63,1) infinite alternate}
+#intro.go #introGo i{animation:hsDepth 3.7s cubic-bezier(.37,0,.63,1) infinite alternate}
+#intro.go #introGo b{animation:hsNear 3.7s cubic-bezier(.37,0,.63,1) infinite alternate}
+#intro #introGo:active b,#intro #introGo:active i{opacity:.7}
 #intro .cr{margin-top:46px}
 @keyframes hsTagFade{to{opacity:1}}
-/* PARALLAX DEPTH: a hollow outline with fainter copies of itself behind (--d: how far back). As the button drifts, each copy slides
-   further the deeper it is and the words slide the other way, so it reads as a hollow box seen from a slowly moving eye.
-   Only sideways and up-down moves: any tilt made the long edges jagged on phones. */
-@keyframes hsDepth{0%,100%{transform:translate(calc(var(--d)*-2.3px),calc(var(--d)*1.2px))}25%{transform:translate(0,calc(var(--d)*1.8px))}50%{transform:translate(calc(var(--d)*2.3px),calc(var(--d)*1.2px))}75%{transform:translate(0,calc(var(--d)*.6px))}}
-@keyframes hsNear{0%,100%{transform:translate(1.8px,-1px)}25%{transform:translate(0,-1.8px)}50%{transform:translate(-1.8px,-1px)}75%{transform:none}}
-@keyframes hsHop{0%{transform:translateY(8px) scale(.95)}55%{transform:translateY(-10px) scale(1.03)}100%{transform:translateY(-4px)}}
-@keyframes hsFloat{from{transform:translateY(-4px)}to{transform:translateY(4px)}}
-@media(prefers-reduced-motion:reduce){#intro.rdy .tg span{animation:none;opacity:1}#intro.rdy #introGo,#intro.rdy #introGo b{animation:none}#intro.rdy #introGo i{animation:none;transform:translateY(calc(var(--d)*1.4px))}}
+/* PARALLAX DEPTH: a hollow outline with fainter copies of itself behind (--d: how far back). The copies swing sideways, the deeper the
+   further, and the words swing the other way, so it reads as a hollow box seen from a slowly moving eye. Each part has ONE long swing
+   between two ends on a sine curve: more stops along the way made it speed up and slow down, which looked like dropped frames.
+   Everything rests in its first pose, so nothing jumps when it starts. No tilt: that made the long edges jagged on phones. */
+@keyframes hsDepth{from{transform:translate3d(calc(var(--d)*-2.4px),calc(var(--d)*1.2px),0)}to{transform:translate3d(calc(var(--d)*2.4px),calc(var(--d)*1.2px),0)}}
+@keyframes hsNear{from{transform:translate3d(2px,0,0)}to{transform:translate3d(-2px,0,0)}}
+@keyframes hsFloat{from{transform:translate3d(0,4px,0)}to{transform:translate3d(0,-5px,0)}}
+@media(prefers-reduced-motion:reduce){#intro.rdy .tg span{animation:none;opacity:1}#intro.go #introGo,#intro.go #introGo i,#intro.go #introGo b{animation:none}}
 
 /* PHONE BARS: drawing is the default (no Marker button: Buff is an on/off mode), the pen card opens pens and inks (no separate Ink
    button), pen info lives in More (or press and hold the pen card), full screen sits in the bottom bar */

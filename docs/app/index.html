@@ -477,23 +477,23 @@ body.inkbar .tools #wipeT{order:5}body.inkbar .tools #sName,body.inkbar .tools #
 /* .rdy comes once the app has loaded, so the fade is never missed or jerky */
 #intro.rdy .tg span{animation:hsTagFade 2.4s ease .3s forwards}
 #intro #introGo,#intro #introGo:active{position:relative;width:244px;margin:0 auto;padding:21px 18px;font-size:19px;color:#fff;border:0;border-radius:999px;overflow:visible;background:none;box-shadow:none}
-#intro #introGo i{position:absolute;inset:calc(var(--d)*1.5px);border:2px solid #fff;border-radius:999px;opacity:calc(1/(1 + var(--d)*1.15));pointer-events:none;will-change:transform}
-#intro #introGo b{position:relative;display:block;font:inherit;letter-spacing:inherit;color:#fff;will-change:transform}
-#intro.rdy #introGo i{animation:hsDepth 5.6s ease-in-out infinite}
-#intro.rdy #introGo b{animation:hsNear 5.6s ease-in-out infinite}
-#intro.rdy #introGo:active i,#intro.rdy #introGo:active b{animation:none;transform:none}
-#intro.rdy #introGo{animation:hsHop .8s cubic-bezier(.3,.7,.3,1) .5s both,hsFloat 2.8s ease-in-out 1.3s infinite alternate}
-#intro.rdy #introGo:active{animation:none;transform:translateY(5px) scale(.98)}
+#intro #introGo{will-change:transform;transform:translate3d(0,4px,0)}
+#intro #introGo i{position:absolute;inset:calc(var(--d)*1.5px);border:2px solid #fff;border-radius:999px;opacity:calc(1/(1 + var(--d)*1.15));pointer-events:none;will-change:transform;transform:translate3d(calc(var(--d)*-2.4px),calc(var(--d)*1.2px),0)}
+#intro #introGo b{position:relative;display:block;font:inherit;letter-spacing:inherit;color:#fff;will-change:transform;transform:translate3d(2px,0,0)}
+#intro.go #introGo{animation:hsFloat 2.9s cubic-bezier(.37,0,.63,1) infinite alternate}
+#intro.go #introGo i{animation:hsDepth 3.7s cubic-bezier(.37,0,.63,1) infinite alternate}
+#intro.go #introGo b{animation:hsNear 3.7s cubic-bezier(.37,0,.63,1) infinite alternate}
+#intro #introGo:active b,#intro #introGo:active i{opacity:.7}
 #intro .cr{margin-top:46px}
 @keyframes hsTagFade{to{opacity:1}}
-/* PARALLAX DEPTH: a hollow outline with fainter copies of itself behind (--d: how far back). As the button drifts, each copy slides
-   further the deeper it is and the words slide the other way, so it reads as a hollow box seen from a slowly moving eye.
-   Only sideways and up-down moves: any tilt made the long edges jagged on phones. */
-@keyframes hsDepth{0%,100%{transform:translate(calc(var(--d)*-2.3px),calc(var(--d)*1.2px))}25%{transform:translate(0,calc(var(--d)*1.8px))}50%{transform:translate(calc(var(--d)*2.3px),calc(var(--d)*1.2px))}75%{transform:translate(0,calc(var(--d)*.6px))}}
-@keyframes hsNear{0%,100%{transform:translate(1.8px,-1px)}25%{transform:translate(0,-1.8px)}50%{transform:translate(-1.8px,-1px)}75%{transform:none}}
-@keyframes hsHop{0%{transform:translateY(8px) scale(.95)}55%{transform:translateY(-10px) scale(1.03)}100%{transform:translateY(-4px)}}
-@keyframes hsFloat{from{transform:translateY(-4px)}to{transform:translateY(4px)}}
-@media(prefers-reduced-motion:reduce){#intro.rdy .tg span{animation:none;opacity:1}#intro.rdy #introGo,#intro.rdy #introGo b{animation:none}#intro.rdy #introGo i{animation:none;transform:translateY(calc(var(--d)*1.4px))}}
+/* PARALLAX DEPTH: a hollow outline with fainter copies of itself behind (--d: how far back). The copies swing sideways, the deeper the
+   further, and the words swing the other way, so it reads as a hollow box seen from a slowly moving eye. Each part has ONE long swing
+   between two ends on a sine curve: more stops along the way made it speed up and slow down, which looked like dropped frames.
+   Everything rests in its first pose, so nothing jumps when it starts. No tilt: that made the long edges jagged on phones. */
+@keyframes hsDepth{from{transform:translate3d(calc(var(--d)*-2.4px),calc(var(--d)*1.2px),0)}to{transform:translate3d(calc(var(--d)*2.4px),calc(var(--d)*1.2px),0)}}
+@keyframes hsNear{from{transform:translate3d(2px,0,0)}to{transform:translate3d(-2px,0,0)}}
+@keyframes hsFloat{from{transform:translate3d(0,4px,0)}to{transform:translate3d(0,-5px,0)}}
+@media(prefers-reduced-motion:reduce){#intro.rdy .tg span{animation:none;opacity:1}#intro.go #introGo,#intro.go #introGo i,#intro.go #introGo b{animation:none}}
 
 /* PHONE BARS: drawing is the default (no Marker button: Buff is an on/off mode), the pen card opens pens and inks (no separate Ink
    button), pen info lives in More (or press and hold the pen card), full screen sits in the bottom bar */
@@ -860,7 +860,7 @@ body:has(#studio159:not([hidden])) :is(#emptyCta,#gRing,#guide,#toast,#modeChip)
   <details class="mgrp"><summary>App &amp; help</summary><div class="row"><button class="btn" id="coachBtn">Quick start</button><button class="btn" id="infoMore">How this pen reacts</button><button class="btn" id="fsBtn">Full screen</button><button class="btn" id="getAppBtn">Get the app</button><button class="btn" id="dlApp" hidden>Download app (HTML)</button><button class="btn" id="lagBtn" aria-pressed="false">Lag check: off</button></div></details>
   <details class="mgrp"><summary>Tips</summary><div id="tipsBox"><div class="row" style="justify-content:space-between;align-items:center"><span class="lbl">Tips <span style="opacity:.6;text-transform:none">· red dot = new</span></span><button class="btn" id="tipsClear">Clear</button></div><ol id="tipsList" class="small" style="margin:0 0 12px;padding-left:20px;max-height:180px;overflow:auto;line-height:1.45"><li style="opacity:.6">Tips from your drawing show up here.</li></ol></div></details>
   <div class="small" style="width:100%;text-align:center;opacity:.5;margin-top:4px">Fonts: Barlow, Barlow Condensed, Archivo Black and Poppins, used under the SIL Open Font License 1.1.</div>
-  <div class="small" id="buildTag" style="width:100%;text-align:center;opacity:.6;margin-top:6px">Handstyle Studio · version 7.99.608 · Flat ledge pools test</div>
+  <div class="small" id="buildTag" style="width:100%;text-align:center;opacity:.6;margin-top:6px">Handstyle Studio · version 7.99.609 · Flat ledge pools test</div>
   <p class="small">Built on published fluid physics (thin-film flow, contact-line pinning, capillary and gravity spreading, drying), worked in real units and checked against real drip footage. Pens are modelled on real ones. Dry times are sped up, and surface values are estimates, not lab measurements.</p>
  <div hidden style="display:none!important"><button class="btn pri" id="dryNow">Dry the wall now</button><button class="btn pri" id="ff159">Fast forward</button><button class="btn pri" id="playRecShareBtn">Record video</button><button class="btn pri" id="playBtn">Replay tag</button><button class="btn" id="v125Photo">Import photo</button><input id="v125PhotoFile" type="file" accept="image/*" hidden><button class="btn" id="tagSave">Save tag recording</button><button class="btn" id="tagLoad">Play a tag recording</button></div></section>
 
@@ -13244,7 +13244,7 @@ const coach=$('#coach'),seen=(()=>{try{return localStorage.getItem('mtbCoach')}c
    show and the quick-start card follows. */
 {const it=$('#intro');let gone=false;
  const go=()=>{if(gone)return;gone=true;it.classList.add('out');try{musInside()}catch(_){}setTimeout(()=>{it.hidden=true},480);if(!seen)setTimeout(()=>{coach.hidden=false},500)};/* the quick-start card waits until the title card has gone, so the two never overlap */
- {const im=it.querySelector('img'),rdy=()=>it.classList.add('rdy');try{im&&im.decode?im.decode().then(rdy,rdy):rdy()}catch(_){rdy()}setTimeout(rdy,700)}$('#introGo').addEventListener('click',go);if(seen)it.querySelector('.steps').hidden=true;/* the app starts when you press Start writing — every time */}
+ {const im=it.querySelector('img'),rdy=()=>it.classList.add('rdy');try{im&&im.decode?im.decode().then(rdy,rdy):rdy()}catch(_){rdy()}setTimeout(rdy,700)}/* the button only starts to float once the phone has finished loading the app: 45 even frames in a row (4 s at most) */{let n=0,p=0,t0=performance.now();const calm=t=>{if(gone)return;n=p&&t-p<26?n+1:0;p=t;if(n>=45||t-t0>4000)it.classList.add('go');else requestAnimationFrame(calm)};requestAnimationFrame(calm)}$('#introGo').addEventListener('click',go);if(seen)it.querySelector('.steps').hidden=true;/* the app starts when you press Start writing — every time */}
 /* safety net: if Safari drops a layer (memory pressure / back from background), repaint the wall under whatever ink survived */
 function healWall(){try{if(!W||!baked.c.width)return;const x=baked.x,w=baked.c.width,h=baked.c.height;let blank=0;
  for(const [u,v] of [[.1,.1],[.5,.5],[.9,.9],[.2,.8],[.8,.2]]){const d=x.getImageData(Math.floor(w*u),Math.floor(h*v),1,1).data;if(d[3]===0)blank++}

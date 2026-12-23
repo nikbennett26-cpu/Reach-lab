@@ -59,24 +59,24 @@ html[data-calm] .say::before{content:"";display:block;width:300px;aspect-ratio:9
 html[data-calm] .tagline{margin:0 0 48px;font:400 21px/1.3 Barlow,sans-serif;letter-spacing:.04em;opacity:0;animation:tagFade 2.2s ease .7s forwards}
 @keyframes tagFade{to{opacity:1}}
 html[data-calm] .say::before{width:min(300px,76vw)}
-html[data-calm] .b1{position:relative;margin-bottom:34px;padding:21px 18px;background:none;color:#fff;font-size:18px;animation:hsHop .8s cubic-bezier(.3,.7,.3,1) .5s both,hsFloat 2.8s ease-in-out 1.3s infinite alternate}
-html[data-calm] .b1 i{position:absolute;inset:calc(var(--d)*1.5px);border:2px solid #fff;border-radius:999px;opacity:calc(1/(1 + var(--d)*1.15));pointer-events:none;will-change:transform}
-html[data-calm] .b1 b{position:relative;display:block;font:inherit;letter-spacing:inherit;color:#fff;will-change:transform}
-html[data-calm] .b1 i{animation:hsDepth 5.6s ease-in-out infinite}
-html[data-calm] .b1 b{animation:hsNear 5.6s ease-in-out infinite}
-html[data-calm] .b1:active i,html[data-calm] .b1:active b{animation:none;transform:none}
-html[data-calm] .b1:active{animation:none;transform:translateY(5px) scale(.98)}
+html[data-calm] .b1{position:relative;margin-bottom:34px;padding:21px 18px;background:none;color:#fff;font-size:18px;will-change:transform;transform:translate3d(0,4px,0)}
+html[data-calm] .b1 i{position:absolute;inset:calc(var(--d)*1.5px);border:2px solid #fff;border-radius:999px;opacity:calc(1/(1 + var(--d)*1.15));pointer-events:none;will-change:transform;transform:translate3d(calc(var(--d)*-2.4px),calc(var(--d)*1.2px),0)}
+html[data-calm] .b1 b{position:relative;display:block;font:inherit;letter-spacing:inherit;color:#fff;will-change:transform;transform:translate3d(2px,0,0)}
+html[data-calm] .b1{animation:hsFloat 2.9s cubic-bezier(.37,0,.63,1) infinite alternate}
+html[data-calm] .b1 i{animation:hsDepth 3.7s cubic-bezier(.37,0,.63,1) infinite alternate}
+html[data-calm] .b1 b{animation:hsNear 3.7s cubic-bezier(.37,0,.63,1) infinite alternate}
+html[data-calm] .b1:active b,html[data-calm] .b1:active i{opacity:.7}
 html[data-calm] .b2{box-shadow:none;color:#c9c7bf;padding:10px 18px;text-decoration:underline;text-underline-offset:5px;text-decoration-color:rgba(236,235,230,.35)}
 html:not([data-calm]) .b1 i{display:none}
 .b1 b{font:inherit}
-/* PARALLAX DEPTH: a hollow outline with fainter copies of itself behind (--d: how far back). As the button drifts, each copy slides
-   further the deeper it is and the words slide the other way, so it reads as a hollow box seen from a slowly moving eye.
-   Only sideways and up-down moves: any tilt made the long edges jagged on phones. */
-@keyframes hsDepth{0%,100%{transform:translate(calc(var(--d)*-2.3px),calc(var(--d)*1.2px))}25%{transform:translate(0,calc(var(--d)*1.8px))}50%{transform:translate(calc(var(--d)*2.3px),calc(var(--d)*1.2px))}75%{transform:translate(0,calc(var(--d)*.6px))}}
-@keyframes hsNear{0%,100%{transform:translate(1.8px,-1px)}25%{transform:translate(0,-1.8px)}50%{transform:translate(-1.8px,-1px)}75%{transform:none}}
-@keyframes hsHop{0%{transform:translateY(8px) scale(.95)}55%{transform:translateY(-10px) scale(1.03)}100%{transform:translateY(-4px)}}
-@keyframes hsFloat{from{transform:translateY(-4px)}to{transform:translateY(4px)}}
-@media (prefers-reduced-motion:reduce){html[data-calm] .tagline{animation:none;opacity:1}html[data-calm] .b1,html[data-calm] .b1 b{animation:none}html[data-calm] .b1 i{animation:none;transform:translateY(calc(var(--d)*1.4px))}}
+/* PARALLAX DEPTH: a hollow outline with fainter copies of itself behind (--d: how far back). The copies swing sideways, the deeper the
+   further, and the words swing the other way, so it reads as a hollow box seen from a slowly moving eye. Each part has ONE long swing
+   between two ends on a sine curve: more stops along the way made it speed up and slow down, which looked like dropped frames.
+   Everything rests in its first pose, so nothing jumps when it starts. No tilt: that made the long edges jagged on phones. */
+@keyframes hsDepth{from{transform:translate3d(calc(var(--d)*-2.4px),calc(var(--d)*1.2px),0)}to{transform:translate3d(calc(var(--d)*2.4px),calc(var(--d)*1.2px),0)}}
+@keyframes hsNear{from{transform:translate3d(2px,0,0)}to{transform:translate3d(-2px,0,0)}}
+@keyframes hsFloat{from{transform:translate3d(0,4px,0)}to{transform:translate3d(0,-5px,0)}}
+@media (prefers-reduced-motion:reduce){html[data-calm] .tagline{animation:none;opacity:1}html[data-calm] .b1,html[data-calm] .b1 i,html[data-calm] .b1 b{animation:none}}
 </style>
 </head>
 <body>
