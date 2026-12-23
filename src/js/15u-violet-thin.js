@@ -1,7 +1,16 @@
-// VIOLET INK (owner's photo: violet tags on a train's inner panel). The dye is so strong that a normal line looks black. The violet only
-// shows where a quick hand has pulled the ink out thin: a glow along the line, brightest at its fastest, combed into a few long streaks.
-// Slow writing, stamps, ends, tight turns and anywhere two lines cross are thick, so they stay black. Speed decides it, never chance.
-function violetInk601(){return !!pen&&(pen.fill==='std-black-vio'||!!pen.props?.stainer)&&!pen.multi&&!demo&&(!playOn||pen._violetThin601===1)}
+// STRONG DYES (owner's photo: violet tags on a train's inner panel; red and blue are the same kind of ink). The dye is so strong that
+// a normal line looks nearly black. The colour only shows where a quick hand has pulled the ink out thin: a glow along the line,
+// brightest at its fastest, combed into a few long streaks. Slow writing, stamps, ends, tight turns and anywhere two lines cross are
+// thick, so they stay dark. Speed decides it, never chance.
+// dark: the ink on the wall. show: its colour in a bottle, a nib or a swatch. thin: from the edge of the glow to its brightest thread, then the dark threads.
+const STRONG601={
+ 'std-black-vio':{dark:'#160b20',show:'#4a1fb4',thin:['#46267a','#7a40c4','#b970ea','#dcaaf6','#1d1029']},
+ 'std-alcohol-red':{dark:'#2a0408',show:'#aa0606',thin:['#780b12','#c4161c','#f2473c','#ffa090','#240305']},
+ 'std-alcohol-navy':{dark:'#0b0a28',show:'#1c0ab8',thin:['#211d92','#352fda','#6670fa','#b0baff','#0b0924']}};
+const strongPal601=(p,c)=>{const q=p&&STRONG601[p.fill];return q&&q.dark===c?q:null};
+// the colour to show people for the ink in a pen
+const showCol601=(p,c)=>strongPal601(p,c)?.show||c;
+function violetInk601(){return !!strongPal601(pen,color)&&!pen.multi&&!demo&&(!playOn||pen._violetThin601===1)}
 // how thin the ink is pulled at this speed (screen points a millisecond): a fuller squeeze keeps up with a faster hand
 function thinAt601(v){const full=pen.squeeze?clamp(((pen.sat??0)-1)/.6):0,low=clamp((.35-(pen.life??1))/.3);return sm(clamp((v-.36-.42*full+.25*low)/(.72+.25*full)))}
 function thinTrack601(a,b){
@@ -12,7 +21,7 @@ function thinTrack601(a,b){
  const l=T.p[T.p.length-1];if(T.at-l[2]>=r*.45)T.p.push([b.x,b.y,T.at,T.k])
 }
 function violetThin601(ink,s){
- const T=stroke&&stroke.thin601;if(!T||!s||s.wet||(s.absorb||0)>.35||s.id==='tmap')return;
+ const T=stroke&&stroke.thin601,K=strongPal601(pen,color)?.thin;if(!T||!K||!s||s.wet||(s.absorb||0)>.35||s.id==='tmap')return;
  const P=T.p,at=T.at,r=R();if(P.length<4||r<1.4||!P.some(q=>q[3]>.05))return;
  const D=dpr,q=Math.min(1,1.6/D),pad=4,X=Math.max(0,Math.floor((stroke.x0-pad)*D)),Y=Math.max(0,Math.floor((stroke.y0-pad)*D)),fw=Math.min(stk.c.width-X,Math.ceil((stroke.x1-stroke.x0+pad*2)*D)),fh=Math.min(stk.c.height-Y,Math.ceil((stroke.y1-stroke.y0+pad*2)*D));
  if(fw<6||fh<6||fw*fh>6e6)return;
@@ -29,11 +38,11 @@ function violetThin601(ink,s){
   for(let i=1;i<N;i++){const g=own(i);if(g<.02)continue;const o0=off(P[i-1][2])*r,o1=off(P[i][2])*r;x.globalAlpha=clamp(al*g);x.beginPath();x.moveTo(P[i-1][0]+nx[i-1]*o0,P[i-1][1]+ny[i-1]*o0);x.lineTo(P[i][0]+nx[i]*o1,P[i][1]+ny[i]*o1);x.stroke()}
   x.filter='none'};
  x.lineCap='butt';
- pull(t=>side(t)*.18,1.62,'#46267a',.74,.26,i=>G[i]);
- pull(t=>side(t)*.34,1.02,'#7a40c4',.82,.24,i=>G[i]*G[i]*.4+G[i]*.6);
- pull(t=>side(t)*.5,.50,'#b970ea',.95,.15,i=>clamp((G[i]-.35)/.6));
+ pull(t=>side(t)*.18,1.62,K[0],.74,.26,i=>G[i]);
+ pull(t=>side(t)*.34,1.02,K[1],.82,.24,i=>G[i]*G[i]*.4+G[i]*.6);
+ pull(t=>side(t)*.5,.50,K[2],.95,.15,i=>clamp((G[i]-.35)/.6));
  for(let j=0;j<6;j++){const u=(j+.5)/6*1.5-.75+(noise522(j*7.3,1,seed+3)-.5)*.2;
-  pull(t=>u+side(t)*.22,.07+.09*noise522(j*3.1,9,seed),j%3?'#dcaaf6':'#1d1029',j%3?.55:.5,.035,i=>{const near=clamp(1.15-Math.abs(u-side(P[i][2])*.5)*1.7);return clamp((G[i]-.3)/.6)*near*clamp((noise522(P[i][2]/(r*5),j*5.7,seed+17)-.34)/.22)})}
+  pull(t=>u+side(t)*.22,.07+.09*noise522(j*3.1,9,seed),j%3?K[3]:K[4],j%3?.55:.5,.035,i=>{const near=clamp(1.15-Math.abs(u-side(P[i][2])*.5)*1.7);return clamp((G[i]-.3)/.6)*near*clamp((noise522(P[i][2]/(r*5),j*5.7,seed+17)-.34)/.22)})}
  x.globalAlpha=1;x.setTransform(1,0,0,1,0,0);
  x.globalCompositeOperation='destination-in';x.drawImage(stk.c,X,Y,fw,fh,0,0,c.width,c.height);
  // two coats are too thick to let the light through
