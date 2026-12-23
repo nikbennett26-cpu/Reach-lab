@@ -179,6 +179,7 @@ body:has(#studio159:not([hidden])) :is(#emptyCta,#gRing,#guide,#toast,#modeChip)
   <p class="small" style="opacity:.7">Free for good: 8 mm marker, 3 mm squeezer, and black and white ink.</p>
  </section>
  <section class="sheet" id="penSheet" aria-label="Pens">
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="paintPen" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".09" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.7" result="d"/><feTurbulence type="fractalNoise" baseFrequency=".55" numOctaves="1" seed="9"/><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -3.2 2.75"/><feComposite in="d" operator="in"/></filter></svg>
   <div class="rackwall"><div class="grab"></div><h2 class="pnname"><span id="pnName"></span> <small id="pnSize"></small></h2><button class="rackx" id="penX" type="button" aria-label="Close pens"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
    <div class="rack" id="rack" role="group" aria-label="Pens"></div></div>
   <div class="pinfo">

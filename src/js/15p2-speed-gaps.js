@@ -44,7 +44,7 @@ function trackGap577(a,b){
 // u runs across the nib from -1 to 1, r along the line in nib widths.
 function lane577(u,r,seed){if(calm612())return .84*noise522(u*1.7+9,r*.06,seed)+.16*noise522(u*4+31,r*.11,seed+5);return .70*noise522(u*2.1+9,r*.085,seed)+.22*noise522(u*5.2+31,r*.20,seed+5)+.08*noise522(u*15+7,r*1.3,seed+11)}
 // Where the nib runs dry first: its weakest lanes, the rim, and above all the outside of a turn.
-function weak577(u,r,bend,seed){return lane577(u,r,seed)+(calm612()?.12*clamp(bend*7,-1,1)*u+.5*Math.max(0,Math.abs(u)-.55):.30*clamp(bend*7,-1,1)*u-.05*u*u)}
+function weak577(u,r,bend,seed){return lane577(u,r,seed)+(calm612()?.12*clamp(bend*7,-1,1)*u+.9*Math.max(0,Math.abs(u)-.55):.30*clamp(bend*7,-1,1)*u-.05*u*u)}
 // The level that leaves a set share of the nib bare right here, so gaps open and close but a line never vanishes.
 const GAPU577=33;
 function gapLevel577(g,r,bend,seed){

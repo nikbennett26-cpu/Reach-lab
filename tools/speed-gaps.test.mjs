@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 const read=f=>fs.readFileSync(new URL('../src/js/'+f,import.meta.url),'utf8');
 const cut=(s,a,b)=>s.slice(s.indexOf(a),s.indexOf(b));
-const box=new Function('clamp','sm','setTimeout','playOn','pen','performance',cut(read('15j-dye-concentration.js'),'function noise522(','// How thin the coat is')+read('15p2-speed-gaps.js')+';return {starve577,gapLevel577,weak577,luck577,lineDone577,tag:()=>{gapTag577=null}}')((v,a=0,b=1)=>Math.max(a,Math.min(b,v)),t=>t*t*(3-2*t),()=>0,false,{},{now:()=>0});
+const box=new Function('clamp','sm','setTimeout','playOn','pen','performance','let W=390,H=844;const size612=(w,h)=>{W=w;H=h};'+cut(read('15j-dye-concentration.js'),'function noise522(','// How thin the coat is')+read('15p2-speed-gaps.js')+';return {size612,starve577,gapLevel577,weak577,luck577,lineDone577,tag:()=>{gapTag577=null}}')((v,a=0,b=1)=>Math.max(a,Math.min(b,v)),t=>t*t*(3-2*t),()=>0,false,{},{now:()=>0});
 const sq={squeeze:1,sat:1,w:10};
 test('writing at an ordinary speed stays solid',()=>{for(const v of [0,.3,.5,.7])for(const dye of [true,false])assert.equal(box.starve577(v,sq,.45,0,dye),0)});
 test('a faster hand always starves the nib more',()=>{let was=0;for(let v=1;v<6;v+=.1){const g=box.starve577(v,sq,.45,0,true);assert.ok(g>=was);was=g}assert.ok(was>.8)});
@@ -20,3 +20,10 @@ test('some tags never streak and in the rest only some lines do',()=>{
 test('a replay repeats what each line did',()=>{for(const f of ['33-replay-video.js','33d-backup.js'])assert.ok(read(f).includes('gapLuck577'))});
 test('a quick hand on a phone reaches streaks, even on a squeezed pen',()=>{for(const sat of [.8,1,1.35])assert.ok(box.starve577(1.5,{...sq,sat},.45,0,true)>.15,String(sat))});
 test('finishing a drip never reads the canvas back',()=>assert.doesNotMatch(read('09b-run-shape.js'),/getImageData/));
+
+test('an iPad splits far less often, and never at the rim of the line',()=>{
+ box.size612(1180,820);try{
+  let on=0,lines=0;for(let t=0;t<4000;t++){box.tag();for(let i=0;i<6;i++){if(box.luck577())on++;lines++;box.lineDone577()}}
+  assert.ok(on/lines>.07&&on/lines<.17,on/lines);
+  for(let r=0;r<400;r+=3){const lim=box.gapLevel577(.6,r,.1,77);let rim=0;for(const u of [-.97,-.9,.9,.97])if(box.weak577(u,r,.1,77)<lim)rim++;assert.ok(rim<=1,`${r} ${rim}`)}
+ }finally{box.size612(390,844)}});
