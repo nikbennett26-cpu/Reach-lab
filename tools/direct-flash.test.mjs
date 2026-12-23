@@ -51,9 +51,9 @@ test('existing pale nib lanes are distinguished from specks and exposed backgrou
  assert.equal(out[7*w+22],0);
 });
 const flash=vm.runInNewContext(s.slice(s.indexOf('function flashFilm617'),s.indexOf('let peel225=null;'))+';({film:flashFilm617,glint:wetGlint617})');
-test('a flash photo warms the bright parts and leaves a green black',()=>{
+test('a flash photo warms the bright parts and leaves a warm charcoal, never green',()=>{
  const hi=flash.film([.9,.9,.9],1),lo=flash.film([.02,.02,.02],1);
- assert(hi[0]>hi[2]+.04);assert(lo[1]>lo[0]&&lo[0]>lo[2]);assert(lo[1]<.12);
+ assert(hi[0]>hi[2]+.04);assert(lo[0]>=lo[1]&&lo[1]>lo[2]);assert(lo[1]>.08&&lo[1]<.17);
  const none=flash.film([.4,.5,.6],0);assert(Math.abs(none[0]-.4)+Math.abs(none[1]-.5)+Math.abs(none[2]-.6)<1e-9);
 });
 test('wet paint glints on the side facing the flash, never on flat paint',()=>{
