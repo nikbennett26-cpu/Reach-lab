@@ -22,12 +22,12 @@ function payPrice(){let pr='';try{pr=window.RLBilling&&window.RLBilling.price?St
 function buildRack(){const el=$('#rack');if(el.childElementCount)return;
  el.innerHTML=RACK.filter(r=>PENS.some(p=>p.id===r.id)).map(r=>`<button class="rpen" type="button" data-id="${r.id}" style="--w:${r.w};--h:${r.h}"><canvas width="${Math.round(r.w*6)}" height="${Math.round(r.h*6)}" aria-hidden="true"></canvas></button>`).join('')}
 const markIm={};let markSeq=0;const markGet=(k,src)=>{let im=markIm[k];if(!im){im=markIm[k]=new Image();im.src=src}return im.complete&&im.naturalWidth?Promise.resolve(im):new Promise(r=>im.addEventListener('load',()=>r(im),{once:true}))};
-const inkIn=p=>p===pen?color:p.colors[0];
+const inkRaw=p=>p===pen?color:p.colors[0],inkIn=p=>showCol601(p,inkRaw(p));
 /* four marks, fresh to nearly dry, in white paint lifted from the app's own wall, then tinted to the ink. Dark ink would vanish on the black wall, so the whole wall goes pale for it */
 async function drawMark(p,r){const cv=$('#pnMark');if(!cv)return;const seq=++markSeq,x=cv.getContext('2d'),W0=cv.width,H0=cv.height;if(!r.mark){x.clearRect(0,0,W0,H0);return}
- const c=needsInk(p)?null:inkIn(p),own=!c||r.id==='tippex'||r.id==='bpm85'&&c===PENS.find(q=>q.id===r.id).colors[0],dye=!!c&&r.mark[1]&&DYES.test(p.ink)?1:0,im=await markGet('mark'+dye+r.id,r.mark[dye]);if(seq!==markSeq)return;
+ const c=needsInk(p)?null:inkRaw(p),own=!c||r.id==='tippex'||r.id==='bpm85'&&c===PENS.find(q=>q.id===r.id).colors[0],dye=!!c&&r.mark[1]&&DYES.test(p.ink)?1:0,im=await markGet('mark'+dye+r.id,r.mark[dye]);if(seq!==markSeq)return;
  {const dark=!own&&lum(hex(c))<.3;$('#inkWall').classList.toggle('pale',dark);$('#penSheet').classList.toggle('palewall',dark&&!WIDE.matches)}x.globalCompositeOperation='source-over';x.clearRect(0,0,W0,H0);x.drawImage(im,0,0,W0,H0);
- if(!own){x.globalCompositeOperation='multiply';/* the violet looks black from a full pen and shows its colour as it thins, left to right */let f=c;if(p.props&&p.props.stainer){f=x.createLinearGradient(0,0,W0,0);for(const [t,k] of [[0,c],[.40,c],[.62,'#46218a'],[.80,'#6a34b8'],[1,'#7f45cf']])f.addColorStop(t,k)}x.fillStyle=f;x.fillRect(0,0,W0,H0);x.globalCompositeOperation='destination-in';x.drawImage(im,0,0,W0,H0)}x.globalCompositeOperation='source-over'}
+ if(!own){x.globalCompositeOperation='multiply';/* a strong dye looks black from a full pen and shows its colour as it thins, left to right */let f=c;const sp=strongPal601(p,c);if(sp){f=x.createLinearGradient(0,0,W0,0);for(const [t,k] of [[0,c],[.40,c],[.62,sp.thin[0]],[.80,mixHex(sp.thin[0],sp.thin[1],.7)],[1,sp.thin[1]]])f.addColorStop(t,k)}x.fillStyle=f;x.fillRect(0,0,W0,H0);x.globalCompositeOperation='destination-in';x.drawImage(im,0,0,W0,H0)}x.globalCompositeOperation='source-over'}
 /* THE MESS FOLLOWS THE INK. Each pen is two pictures: the pen as it looks caked in black, and how much ink colour to add on top.
    pic[0,1] are thick paint (runs, ridges, shine); pic[2,3] are dye ink, which has no body: it soaks in and tints what is under it.
    A pen nobody has filled yet keeps its own old mess. */

@@ -845,7 +845,7 @@ body:has(#studio159:not([hidden])) :is(#emptyCta,#gRing,#guide,#toast,#modeChip)
   <details class="mgrp"><summary>App &amp; help</summary><div class="row"><button class="btn" id="coachBtn">Quick start</button><button class="btn" id="infoMore">How this pen reacts</button><button class="btn" id="fsBtn">Full screen</button><button class="btn" id="getAppBtn">Get the app</button><button class="btn" id="dlApp" hidden>Download app (HTML)</button><button class="btn" id="lagBtn" aria-pressed="false">Lag check: off</button></div></details>
   <details class="mgrp"><summary>Tips</summary><div id="tipsBox"><div class="row" style="justify-content:space-between;align-items:center"><span class="lbl">Tips <span style="opacity:.6;text-transform:none">· red dot = new</span></span><button class="btn" id="tipsClear">Clear</button></div><ol id="tipsList" class="small" style="margin:0 0 12px;padding-left:20px;max-height:180px;overflow:auto;line-height:1.45"><li style="opacity:.6">Tips from your drawing show up here.</li></ol></div></details>
   <div class="small" style="width:100%;text-align:center;opacity:.5;margin-top:4px">Fonts: Barlow, Barlow Condensed, Archivo Black and Poppins, used under the SIL Open Font License 1.1.</div>
-  <div class="small" id="buildTag" style="width:100%;text-align:center;opacity:.6;margin-top:6px">Handstyle Studio · version 7.99.602 · Flat ledge pools test</div>
+  <div class="small" id="buildTag" style="width:100%;text-align:center;opacity:.6;margin-top:6px">Handstyle Studio · version 7.99.603 · Flat ledge pools test</div>
   <p class="small">Built on published fluid physics (thin-film flow, contact-line pinning, capillary and gravity spreading, drying), worked in real units and checked against real drip footage. Pens are modelled on real ones. Dry times are sped up, and surface values are estimates, not lab measurements.</p>
  <div hidden style="display:none!important"><button class="btn pri" id="dryNow">Dry the wall now</button><button class="btn pri" id="ff159">Fast forward</button><button class="btn pri" id="playRecShareBtn">Record video</button><button class="btn pri" id="playBtn">Replay tag</button><button class="btn" id="v125Photo">Import photo</button><input id="v125PhotoFile" type="file" accept="image/*" hidden><button class="btn" id="tagSave">Save tag recording</button><button class="btn" id="tagLoad">Play a tag recording</button></div></section>
 
@@ -4542,7 +4542,7 @@ function stampGhost(s,ink){
  stampBuffMap(bp,x0,y0,w,h);
  if(ink.etch)return;
  /* how much colourant soaks in: the ink's chemistry x the surface's porosity — a chemical bite gets into glass & plastic too */
- const por=Math.max(surfPorosity(s),bp.bite||0),seal601=pen.props?.stainer&&(s.absorb||0)<.35?0:por;/* the violet bites deep, but on a sealed wall it bites straight down: no haze round the line */
+ const por=Math.max(surfPorosity(s),bp.bite||0),seal601=strongPal601(pen,color)&&(s.absorb||0)<.35?0:por;/* the violet bites deep, but on a sealed wall it bites straight down: no haze round the line */
  const gDye=pen.props&&pen.props.ghostDye/* a stirred-in violet dye bites into smooth walls too: a strong purple ghost */,op=pen.props?.stainer?.82:gDye?clamp(.55*bp.ghost*Math.max(por,.6),0,.5):clamp(.25*bp.ghost*por*stain136(s,bp,!!DYEINK[pen.ink]),0,.31);if(op<.008)return;
  /* the faint stain is blurred and tinted a frame later (from a snapshot of the letter), so lifting the pen stays smooth */
  const snap=document.createElement('canvas');snap.width=w;snap.height=h;snap.getContext('2d').drawImage(stk.c,x0,y0,w,h,0,0,w,h);
@@ -4620,19 +4620,20 @@ function thinDye600(tx,mask,X0,Y0,D,col,amt){
 }
 function stainTarget600(pass,bm,dye,load){
  const n=Math.max(0,pass-1),g=bm?bm.ghost:.5,h=bm?bm.hold:.4,bite=clamp((h-.95)/.03),carry=1-Math.exp(-3.4*Math.max(0,load));
- return carry*(dye?.07+.12*clamp(g+h*.4)+.20*bite+(.72-.10*bite)*Math.exp(-n*.62):.05+(.13+.16*(bm?bm.smear:.6))*Math.exp(-n*.75))
+ return carry*(dye?.15+.13*clamp(g+h*.4)+.16*bite+(.59-.10*bite)*Math.exp(-n*.44):.05+(.13+.16*(bm?bm.smear:.6))*Math.exp(-n*.75))
 }
 // share of the letters one wipe takes: the loose top comes away with the first, then each one gets a little less
 function wipeLift600(pass,bm,s){
  const h=bm?bm.hold:.4,first=clamp(2-pass);return (.38*first+(.31-.17*h)*(1-first))*(1-.75*clamp((h-.95)/.03))*(1-.5*clamp(s.absorb||0))
 }
 // Cloth pulls some places cleaner than others, more so the longer it goes on.
-function stainPatch600(x,y,pass){return 1-(.10+.42*(1-Math.exp(-Math.max(0,pass-1)*.5)))*sm(clamp((noise522(x/74,y/52,911)-.30)/.40))}
+function stainPatch600(x,y,pass){return 1-(.10+.34*(1-Math.exp(-Math.max(0,pass-1)*.5)))*sm(clamp((noise522(x/74,y/52,911)-.30)/.40))}
 // Thinned dye is brighter than the line it came from. A black dye is mostly violet once it is thin.
 const rich600=v=>{const m=(v[0]+v[1]+v[2])/3,k=Math.max(...v)-Math.min(...v)<110?1.7:1.15;return '#'+v.map(q=>Math.round(clamp(m+(q-m)*k,0,255)).toString(16).padStart(2,'0')).join('')};
 function stainColour600(c){
  if(typeof c!=='string'||c[0]!=='#')return c;const v=hex(c),hi=Math.max(...v),lo=Math.min(...v);
- return hi<75&&hi-lo<22?mixHex(c,'#4b329c',.42):mixHex(rich600(v),smearLift(rich600(v)),.45)
+ /* a strong dye is nearly black on the wall, but still wipes out in its own colour */if(hi<75&&hi-lo>=22)return rich600(v.map(q=>q*186/hi));
+ return hi<75?mixHex(c,'#4b329c',.42):mixHex(rich600(v),smearLift(rich600(v)),.45)
 }
 // The violet looks black on the wall, but it is a violet dye and wipes out as one.
 function wetDye600(bm,pad){if(bm){pad.vio600=bm.hold>.965&&bm.tint?bm.tint:null}return pad.vio600||stainColour600(pad.col)}
@@ -6676,7 +6677,7 @@ function wetBlend(s,ink){if(wetBlendModern208())return wetBlend208(s,ink);if(dem
  const b=baked.x;b.save();b.setTransform(1,0,0,1,0,0);b.drawImage(c,X,Y);b.restore();freeC(c)}
 /* COLOUR SEPARATION at the letter's edge: the quickest dye in the mix travels out ahead of the rest as the ink soaks and spreads,
    leaving a thin fringe of that colour just outside the line (wider on a wall that drinks ink, narrow on a sealed one) */
-function sepFringe(s,ink){if(demo||!stroke||!ink||ink.etch||ink.chrome||ink.solid||pen.multi)return;let t=inkTr();if(!t||!t.sepC||t.sep<.04){if(!DYEINK[pen.ink]||pen.dryCol)return;const col=curCol();if(typeof col!=='string'||!/^#[0-9a-f]{6}$/i.test(col))return;const rgb=hex(col);if(Math.max(...rgb)-Math.min(...rgb)<32)return;const sepC='#'+v123DyeSeparation(rgb).map(v=>Math.round(v).toString(16).padStart(2,'0')).join('');/* it wicks out into a porous wall; plastic, glass and gloss paint give it nothing to soak into, so the edge stays crisp */t={sepC,sep:.045*clamp(.12+6*(s.absorb||0))+.07*clamp(s.absorb||0),natural:1}}
+function sepFringe(s,ink){if(demo||!stroke||!ink||ink.etch||ink.chrome||ink.solid||pen.multi)return;if(strongPal601(pen,color)&&!s.wet&&(s.absorb||0)<.35)return;/* a strong dye keeps a crisp edge on a smooth wall */let t=inkTr();if(!t||!t.sepC||t.sep<.04){if(!DYEINK[pen.ink]||pen.dryCol)return;const col=curCol();if(typeof col!=='string'||!/^#[0-9a-f]{6}$/i.test(col))return;const rgb=hex(col);if(Math.max(...rgb)-Math.min(...rgb)<32)return;const sepC='#'+v123DyeSeparation(rgb).map(v=>Math.round(v).toString(16).padStart(2,'0')).join('');/* it wicks out into a porous wall; plastic, glass and gloss paint give it nothing to soak into, so the edge stays crisp */t={sepC,sep:.045*clamp(.12+6*(s.absorb||0))+.07*clamp(s.absorb||0),natural:1}}
  const D=dpr,X=Math.max(0,Math.floor(stroke.x0*D)-16),Y=Math.max(0,Math.floor(stroke.y0*D)-16),W2=Math.min(stk.c.width-X,Math.ceil((stroke.x1-stroke.x0)*D)+32),H2=Math.min(stk.c.height-Y,Math.ceil((stroke.y1-stroke.y0)*D)+32);if(W2<4||H2<4)return;
  const ab=clamp(s.absorb||0),bl=(t.natural?.65+1.8*ab+(s.wet?1:0):1.8+3.2*ab+(s.wet?2:0))*D,c=document.createElement('canvas');c.width=W2;c.height=H2;const x=c.getContext('2d');try{x.filter=`blur(${bl}px)`}catch(_){}x.drawImage(stk.c,X,Y,W2,H2,0,0,W2,H2);x.filter='none';
  /* keep the ring outside the line, plus a hair of overlap so it reads as the line's own edge */x.globalCompositeOperation='destination-out';x.drawImage(stk.c,X,Y,W2,H2,0,0,W2,H2);x.globalCompositeOperation='source-in';x.fillStyle=t.sepC;x.fillRect(0,0,W2,H2);
@@ -9823,10 +9824,19 @@ function perspexDrain576(ink,s){
 }
 /* a line drawn over a draining one covers it */
 function coverDrain576(){for(const L of bleedL)if(L.drain576&&L.sid!==stroke){const x=L.c.getContext('2d');x.save();x.globalCompositeOperation='destination-out';x.drawImage(stk.c,-L.x,-L.y);x.restore()}}
-// VIOLET INK (owner's photo: violet tags on a train's inner panel). The dye is so strong that a normal line looks black. The violet only
-// shows where a quick hand has pulled the ink out thin: a glow along the line, brightest at its fastest, combed into a few long streaks.
-// Slow writing, stamps, ends, tight turns and anywhere two lines cross are thick, so they stay black. Speed decides it, never chance.
-function violetInk601(){return !!pen&&(pen.fill==='std-black-vio'||!!pen.props?.stainer)&&!pen.multi&&!demo&&(!playOn||pen._violetThin601===1)}
+// STRONG DYES (owner's photo: violet tags on a train's inner panel; red and blue are the same kind of ink). The dye is so strong that
+// a normal line looks nearly black. The colour only shows where a quick hand has pulled the ink out thin: a glow along the line,
+// brightest at its fastest, combed into a few long streaks. Slow writing, stamps, ends, tight turns and anywhere two lines cross are
+// thick, so they stay dark. Speed decides it, never chance.
+// dark: the ink on the wall. show: its colour in a bottle, a nib or a swatch. thin: from the edge of the glow to its brightest thread, then the dark threads.
+const STRONG601={
+ 'std-black-vio':{dark:'#160b20',show:'#4a1fb4',thin:['#46267a','#7a40c4','#b970ea','#dcaaf6','#1d1029']},
+ 'std-alcohol-red':{dark:'#2a0408',show:'#aa0606',thin:['#780b12','#c4161c','#f2473c','#ffa090','#240305']},
+ 'std-alcohol-navy':{dark:'#0b0a28',show:'#1c0ab8',thin:['#211d92','#352fda','#6670fa','#b0baff','#0b0924']}};
+const strongPal601=(p,c)=>{const q=p&&STRONG601[p.fill];return q&&q.dark===c?q:null};
+// the colour to show people for the ink in a pen
+const showCol601=(p,c)=>strongPal601(p,c)?.show||c;
+function violetInk601(){return !!strongPal601(pen,color)&&!pen.multi&&!demo&&(!playOn||pen._violetThin601===1)}
 // how thin the ink is pulled at this speed (screen points a millisecond): a fuller squeeze keeps up with a faster hand
 function thinAt601(v){const full=pen.squeeze?clamp(((pen.sat??0)-1)/.6):0,low=clamp((.35-(pen.life??1))/.3);return sm(clamp((v-.36-.42*full+.25*low)/(.72+.25*full)))}
 function thinTrack601(a,b){
@@ -9837,7 +9847,7 @@ function thinTrack601(a,b){
  const l=T.p[T.p.length-1];if(T.at-l[2]>=r*.45)T.p.push([b.x,b.y,T.at,T.k])
 }
 function violetThin601(ink,s){
- const T=stroke&&stroke.thin601;if(!T||!s||s.wet||(s.absorb||0)>.35||s.id==='tmap')return;
+ const T=stroke&&stroke.thin601,K=strongPal601(pen,color)?.thin;if(!T||!K||!s||s.wet||(s.absorb||0)>.35||s.id==='tmap')return;
  const P=T.p,at=T.at,r=R();if(P.length<4||r<1.4||!P.some(q=>q[3]>.05))return;
  const D=dpr,q=Math.min(1,1.6/D),pad=4,X=Math.max(0,Math.floor((stroke.x0-pad)*D)),Y=Math.max(0,Math.floor((stroke.y0-pad)*D)),fw=Math.min(stk.c.width-X,Math.ceil((stroke.x1-stroke.x0+pad*2)*D)),fh=Math.min(stk.c.height-Y,Math.ceil((stroke.y1-stroke.y0+pad*2)*D));
  if(fw<6||fh<6||fw*fh>6e6)return;
@@ -9854,11 +9864,11 @@ function violetThin601(ink,s){
   for(let i=1;i<N;i++){const g=own(i);if(g<.02)continue;const o0=off(P[i-1][2])*r,o1=off(P[i][2])*r;x.globalAlpha=clamp(al*g);x.beginPath();x.moveTo(P[i-1][0]+nx[i-1]*o0,P[i-1][1]+ny[i-1]*o0);x.lineTo(P[i][0]+nx[i]*o1,P[i][1]+ny[i]*o1);x.stroke()}
   x.filter='none'};
  x.lineCap='butt';
- pull(t=>side(t)*.18,1.62,'#46267a',.74,.26,i=>G[i]);
- pull(t=>side(t)*.34,1.02,'#7a40c4',.82,.24,i=>G[i]*G[i]*.4+G[i]*.6);
- pull(t=>side(t)*.5,.50,'#b970ea',.95,.15,i=>clamp((G[i]-.35)/.6));
+ pull(t=>side(t)*.18,1.62,K[0],.74,.26,i=>G[i]);
+ pull(t=>side(t)*.34,1.02,K[1],.82,.24,i=>G[i]*G[i]*.4+G[i]*.6);
+ pull(t=>side(t)*.5,.50,K[2],.95,.15,i=>clamp((G[i]-.35)/.6));
  for(let j=0;j<6;j++){const u=(j+.5)/6*1.5-.75+(noise522(j*7.3,1,seed+3)-.5)*.2;
-  pull(t=>u+side(t)*.22,.07+.09*noise522(j*3.1,9,seed),j%3?'#dcaaf6':'#1d1029',j%3?.55:.5,.035,i=>{const near=clamp(1.15-Math.abs(u-side(P[i][2])*.5)*1.7);return clamp((G[i]-.3)/.6)*near*clamp((noise522(P[i][2]/(r*5),j*5.7,seed+17)-.34)/.22)})}
+  pull(t=>u+side(t)*.22,.07+.09*noise522(j*3.1,9,seed),j%3?K[3]:K[4],j%3?.55:.5,.035,i=>{const near=clamp(1.15-Math.abs(u-side(P[i][2])*.5)*1.7);return clamp((G[i]-.3)/.6)*near*clamp((noise522(P[i][2]/(r*5),j*5.7,seed+17)-.34)/.22)})}
  x.globalAlpha=1;x.setTransform(1,0,0,1,0,0);
  x.globalCompositeOperation='destination-in';x.drawImage(stk.c,X,Y,fw,fh,0,0,c.width,c.height);
  // two coats are too thick to let the light through
@@ -11087,12 +11097,12 @@ function payPrice(){let pr='';try{pr=window.RLBilling&&window.RLBilling.price?St
 function buildRack(){const el=$('#rack');if(el.childElementCount)return;
  el.innerHTML=RACK.filter(r=>PENS.some(p=>p.id===r.id)).map(r=>`<button class="rpen" type="button" data-id="${r.id}" style="--w:${r.w};--h:${r.h}"><canvas width="${Math.round(r.w*6)}" height="${Math.round(r.h*6)}" aria-hidden="true"></canvas></button>`).join('')}
 const markIm={};let markSeq=0;const markGet=(k,src)=>{let im=markIm[k];if(!im){im=markIm[k]=new Image();im.src=src}return im.complete&&im.naturalWidth?Promise.resolve(im):new Promise(r=>im.addEventListener('load',()=>r(im),{once:true}))};
-const inkIn=p=>p===pen?color:p.colors[0];
+const inkRaw=p=>p===pen?color:p.colors[0],inkIn=p=>showCol601(p,inkRaw(p));
 /* four marks, fresh to nearly dry, in white paint lifted from the app's own wall, then tinted to the ink. Dark ink would vanish on the black wall, so the whole wall goes pale for it */
 async function drawMark(p,r){const cv=$('#pnMark');if(!cv)return;const seq=++markSeq,x=cv.getContext('2d'),W0=cv.width,H0=cv.height;if(!r.mark){x.clearRect(0,0,W0,H0);return}
- const c=needsInk(p)?null:inkIn(p),own=!c||r.id==='tippex'||r.id==='bpm85'&&c===PENS.find(q=>q.id===r.id).colors[0],dye=!!c&&r.mark[1]&&DYES.test(p.ink)?1:0,im=await markGet('mark'+dye+r.id,r.mark[dye]);if(seq!==markSeq)return;
+ const c=needsInk(p)?null:inkRaw(p),own=!c||r.id==='tippex'||r.id==='bpm85'&&c===PENS.find(q=>q.id===r.id).colors[0],dye=!!c&&r.mark[1]&&DYES.test(p.ink)?1:0,im=await markGet('mark'+dye+r.id,r.mark[dye]);if(seq!==markSeq)return;
  {const dark=!own&&lum(hex(c))<.3;$('#inkWall').classList.toggle('pale',dark);$('#penSheet').classList.toggle('palewall',dark&&!WIDE.matches)}x.globalCompositeOperation='source-over';x.clearRect(0,0,W0,H0);x.drawImage(im,0,0,W0,H0);
- if(!own){x.globalCompositeOperation='multiply';/* the violet looks black from a full pen and shows its colour as it thins, left to right */let f=c;if(p.props&&p.props.stainer){f=x.createLinearGradient(0,0,W0,0);for(const [t,k] of [[0,c],[.40,c],[.62,'#46218a'],[.80,'#6a34b8'],[1,'#7f45cf']])f.addColorStop(t,k)}x.fillStyle=f;x.fillRect(0,0,W0,H0);x.globalCompositeOperation='destination-in';x.drawImage(im,0,0,W0,H0)}x.globalCompositeOperation='source-over'}
+ if(!own){x.globalCompositeOperation='multiply';/* a strong dye looks black from a full pen and shows its colour as it thins, left to right */let f=c;const sp=strongPal601(p,c);if(sp){f=x.createLinearGradient(0,0,W0,0);for(const [t,k] of [[0,c],[.40,c],[.62,sp.thin[0]],[.80,mixHex(sp.thin[0],sp.thin[1],.7)],[1,sp.thin[1]]])f.addColorStop(t,k)}x.fillStyle=f;x.fillRect(0,0,W0,H0);x.globalCompositeOperation='destination-in';x.drawImage(im,0,0,W0,H0)}x.globalCompositeOperation='source-over'}
 /* THE MESS FOLLOWS THE INK. Each pen is two pictures: the pen as it looks caked in black, and how much ink colour to add on top.
    pic[0,1] are thick paint (runs, ridges, shine); pic[2,3] are dye ink, which has no body: it soaks in and tints what is under it.
    A pen nobody has filled yet keeps its own old mess. */
@@ -11160,7 +11170,7 @@ const inkMine=()=>BOTTLES.filter(b=>b.brand==='Brew Lab'||b.brand==='Ink bench')
 function inkKinds(p){if(!(p.empty||p.fillReq))return[];const L=BOTTLES.filter(b=>b.brand==='Standard'),K=[...new Set(L.map(b=>b.kind))].filter(k=>BOTTLE[k]&&(!p.kinds||p.kinds.includes(k)));if(inkMine().length)K.push('Mine');return K}
 const inkNow=p=>{const b=(p.empty||p.fillReq)&&p.fill&&BOTTLES.find(q=>q.id===p.fill);return b?{name:b.addOf?'violet stain':b.name.split(' · ')[0],kind:b.brand==='Standard'?b.kind:'Mine'}:null};
 function inkList(p,tab){if(!(p.empty||p.fillReq))return p.colors.map(c=>({c,name:p===pen?cname(c):'',kind:'Oil-based paint',lock:!!(p.cInk&&p.cInk[c])&&!proOn(),on:c===inkIn(p)}));
- return(tab==='Mine'?inkMine():BOTTLES.filter(b=>b.brand==='Standard'&&!b.off&&b.kind===tab)).map(b=>({id:b.id,c:b.addOf?'#4a1fb4':b.colors[0],name:b.addOf?'Violet stain':b.name.split(' · ')[0],kind:b.addOf?'Violet':BOTTLE[b.kind]?b.kind:/oil/i.test(b.ink)?'Oil-based paint':DYES.test(b.ink)?'Alcohol ink':'Paint',lock:!proOn()&&!b.free,on:p.fill===b.id}))}
+ return(tab==='Mine'?inkMine():BOTTLES.filter(b=>b.brand==='Standard'&&!b.off&&b.kind===tab)).map(b=>({id:b.id,c:STRONG601[b.id]?.show||b.colors[0],name:b.addOf?'Violet stain':b.name.split(' · ')[0],kind:b.addOf?'Violet':BOTTLE[b.kind]?b.kind:/oil/i.test(b.ink)?'Oil-based paint':DYES.test(b.ink)?'Alcohol ink':'Paint',lock:!proOn()&&!b.free,on:p.fill===b.id}))}
 function renderInks(p){const box=$('#inkRack'),K=inkKinds(p),now=inkNow(p);if(!K.includes(inkTab))inkTab=now&&K.includes(now.kind)?now.kind:K[0]||null;
  $('#inkTabs').innerHTML=K.length?K.map(k=>`<button type="button" data-k="${k}" aria-pressed="${k===inkTab}">${TABN[k]}</button>`).join(''):`<span>${esc(String(p.inkLabel||'Comes filled').replace(/ \(.*\)/,'').replace(/^./,c=>c.toUpperCase()))}</span>`;
  const L=inkList(p,inkTab),key=L.map(b=>[b.id,b.c,b.lock,b.kind,b.name].join()).join('|');
@@ -11791,10 +11801,10 @@ function ensureStd(){if(_std)return;_std=true;/* THE INK SHELF (Brew Lab is off 
  const KINDS=[['alcohol','alcohol','Alcohol ink',{red:'sred',navy:'indg',violet:'gv',black:'nig'}],['oil','oil','Oil-based paint',{black:'cblk',white:'tio2',red:'cadred',blue:'ultrab',yellow:'hansa',silver:'alu'}],['paint','paint','Paint',{black:'cblk',white:'tio2',red:'cadred',blue:'ultrab',yellow:'hansa',silver:'alu'}]];
  const NAMES={silver:'Silver',white:'White',black:'Black',red:'Red',blue:'Blue',yellow:'Yellow',navy:'Royal blue',violet:'Purple'};/* alcohol ink: deep run colours (On The Run style): red, blue, dark blue, violet, black. Paints: light to dark */const ORDER={alcohol:['red','violet','navy','black'],oil:['white','silver','yellow','red','blue','black'],paint:['white','silver','yellow','red','blue','black']};
  for(const[k,base,kn,pg]of KINDS)for(const c of ORDER[k]){const pig=pg[c],id=k==='alcohol'&&c==='black'?'std-black':k==='alcohol'&&c==='white'?'std-white':'std-'+k+'-'+c;try{const pot=base==='alcohol'?78:75,bind=base==='alcohol'?25:28,thin=base==='alcohol'?35:30,m={base,pot,bind,thin,pigs:new Set([pig]),add:new Set(),amt:{[pig]:1}},r=mixRead(m);
-  const DEEP={red:'#aa0606',violet:'#4f0478',navy:'#1c0ab8'}/* colours measured from loaded tags (white-balanced against the wall; set a little deeper so the see-through dye lands on those colours): HOTZ bright red, OTR Flowpen purple, Flowpen blue-violet *//* real run inks are deeper than the mixer made them */;if(k==='alcohol'&&DEEP[c]){r.mc=DEEP[c];if(c!=='red'){/* every alcohol colour is the same ink with a different dye: the blue's pigment made a different ink type that beaded into bobbly lines */const rr=mixRead({base,pot,bind,thin,pigs:new Set([pg.red]),add:new Set(),amt:{[pg.red]:1}});r.t=rr.t;r.pr=rr.pr;r.kd=rr.kd;r.juice=rr.juice}}const VIV={white:'#f8f8f5',yellow:'#ffcc00',red:'#e01b1b',blue:'#1446d6',black:'#121212'}/* paint: bright, saturated, glossy */;if(k==='paint'&&VIV[c])r.mc=VIV[c];if(k==='oil'&&c==='red')r.mc='#bf1710';/* oil red is a deep enamel red: the mixer made it orange */if(k==='alcohol'&&c==='black'&&r.pr&&r.pr.tex)r.pr.tex=Object.assign({},r.pr.tex,{bronze:1.3});/* black dries with an olive sheen where it sits thick: the owner asked for it here and not on the violet */if(k==='alcohol'&&c==='red'&&r.pr&&r.pr.tex)r.pr.tex=Object.assign({},r.pr.tex,{bronze:.10});/* the olive bronze sheen of the blues turns a red muddy brown *//* SILVER is a silver paint marker (PX-30 style): the same paint as the white with silver flake - a flat metallic film. Mixed from flake alone it came out as thick mercury chrome, all tubes and rims */if(c==='silver'&&k!=='alcohol'){const rw=mixRead({base,pot,bind,thin,pigs:new Set([pg.white]),add:new Set(),amt:{[pg.white]:1}});r.t=rw.t;r.pr=rw.pr;r.kd=rw.kd;r.juice=rw.juice;r.mc='#b9bdc2'}BOTTLES.push({id,brand:'Standard',kind:kn,free:c==='black'||(c==='white'&&k!=='alcohol')||(k==='alcohol'&&c==='black'),name:NAMES[c]+' · '+kn,ink:r.t,colors:[r.mc],props:r.pr,humect:0,gloss:k==='paint'?1:0,shift:0,shake:r.kd!=='dye'?1:0,juice:+r.juice.toFixed(2),label:NAMES[c]+' '+kn.toLowerCase(),note:kn,recipe:{base,pot,bind,thin,pigs:[pig],amt:{[pig]:1},add:[]}})}catch(e){}}ensureShiftInk()
+  const DEEP={red:'#aa0606',violet:'#4f0478',navy:'#1c0ab8'}/* colours measured from loaded tags (white-balanced against the wall; set a little deeper so the see-through dye lands on those colours): HOTZ bright red, OTR Flowpen purple, Flowpen blue-violet *//* real run inks are deeper than the mixer made them */;if(k==='alcohol'&&DEEP[c]){r.mc=DEEP[c];if(c!=='red'){/* every alcohol colour is the same ink with a different dye: the blue's pigment made a different ink type that beaded into bobbly lines */const rr=mixRead({base,pot,bind,thin,pigs:new Set([pg.red]),add:new Set(),amt:{[pg.red]:1}});r.t=rr.t;r.pr=rr.pr;r.kd=rr.kd;r.juice=rr.juice}}const VIV={white:'#f8f8f5',yellow:'#ffcc00',red:'#e01b1b',blue:'#1446d6',black:'#121212'}/* paint: bright, saturated, glossy */;if(k==='paint'&&VIV[c])r.mc=VIV[c];if(k==='oil'&&c==='red')r.mc='#bf1710';/* oil red is a deep enamel red: the mixer made it orange */if(k==='alcohol'&&c==='black'&&r.pr&&r.pr.tex)r.pr.tex=Object.assign({},r.pr.tex,{bronze:1.3});/* black dries with an olive sheen where it sits thick: the owner asked for it here and not on the violet */if(STRONG601[id]&&r.pr&&r.pr.tex)r.pr.tex=Object.assign({},r.pr.tex,{bronze:0});/* the olive bronze sheen of the blues turns a red muddy brown *//* SILVER is a silver paint marker (PX-30 style): the same paint as the white with silver flake - a flat metallic film. Mixed from flake alone it came out as thick mercury chrome, all tubes and rims */if(c==='silver'&&k!=='alcohol'){const rw=mixRead({base,pot,bind,thin,pigs:new Set([pg.white]),add:new Set(),amt:{[pg.white]:1}});r.t=rw.t;r.pr=rw.pr;r.kd=rw.kd;r.juice=rw.juice;r.mc='#b9bdc2'}BOTTLES.push({id,brand:'Standard',kind:kn,free:c==='black'||(c==='white'&&k!=='alcohol')||(k==='alcohol'&&c==='black'),name:NAMES[c]+' · '+kn,ink:r.t,colors:[STRONG601[id]?.dark||r.mc],props:r.pr,humect:0,gloss:k==='paint'?1:0,shift:0,shake:r.kd!=='dye'?1:0,juice:+r.juice.toFixed(2),label:NAMES[c]+' '+kn.toLowerCase(),note:kn,recipe:{base,pot,bind,thin,pigs:[pig],amt:{[pig]:1},add:[]}})}catch(e){}}ensureShiftInk()
  /* VIOLET STAINER (price-marking violet, methyl-violet type): the same alcohol ink as the purple with a bluer, heavier dye. It goes on deep violet, dries with a
     dirty gold bronze where it sits thick, and the dye soaks right in: a buff takes the ink off the top and leaves a strong purple ghost that hardly fades */
- try{const V=BOTTLES.find(b=>b.id==='std-alcohol-violet'),pr=JSON.parse(JSON.stringify(V.props));pr.stainer=1;pr.ghostDye='#4d10b8';pr.ghostCol='#4d10b8';pr.tex=Object.assign({},pr.tex,{bronze:0});/* it stands where the purple stood. The purple is off the shelf but kept, so old tags still replay in it */V.off=1;BOTTLES.splice(BOTTLES.indexOf(V)+1,0,Object.assign({},V,{off:0,id:'std-black-vio',addOf:'std-black',free:false,name:'Violet stain · Alcohol ink',colors:['#160b20']/* so strong it looks black; 15u-violet-thin.js brings the violet up where it is pulled thin */,props:pr,label:'violet stain ink'}))}catch(e){}
+ try{const V=BOTTLES.find(b=>b.id==='std-alcohol-violet'),pr=JSON.parse(JSON.stringify(V.props));pr.stainer=1;pr.ghostDye='#4d10b8';pr.ghostCol='#4d10b8';pr.tex=Object.assign({},pr.tex,{bronze:0});/* it stands where the purple stood. The purple is off the shelf but kept, so old tags still replay in it */V.off=1;BOTTLES.splice(BOTTLES.indexOf(V)+1,0,Object.assign({},V,{off:0,id:'std-black-vio',addOf:'std-black',free:false,name:'Violet stain · Alcohol ink',colors:[STRONG601['std-black-vio'].dark]/* so strong it looks black; 15u-violet-thin.js brings the violet up where it is pulled thin */,props:pr,label:'violet stain ink'}))}catch(e){}
 }
 function ensureChrome(){}
 /* COLOUR-CHANGE INK (reference: FAT / Jetshit clips): goes on almost black, and as the solvent flashes off it develops into neon yellow over a few seconds. Its runs stay dark and the letters keep a dark edge. Same ink as the other alcohol colours, only the colour differs. */
@@ -11895,7 +11905,7 @@ const CNHLS=CNAMES.map(([n,h])=>{const v=hex(h);return[n,...rgb2hls(v[0],v[1],v[
 /* a pen whose colours carry different paints (RZ30): pick the paint that goes with the chosen colour; metallic and shiny are Pro */
 function colInkLocked(c){return !!(pen.cInk&&pen.cInk[c])&&!proOn()}
 function applyColInk(){const p=pen;if(!p||!p.cInk||!p._var)return;if(colInkLocked(color)||!p.colors.includes(color))color=p.colors[0];const v=p._var[p.cInk[color]||'oil'];if(v&&(p.ink!==v.ink||p.props!==v.props)){p.ink=v.ink;p.props=v.props}}
-function cname(c){if(pen.cNames&&pen.cNames[c])return pen.cNames[c];if(pen.fb2&&FB2[c])return FB2[c][1];if(pen.ink==='chrome')return'Chrome';if(pen.ink==='etch')return'Frost etch';if(pen.ink==='future')return'Colour shift';
+function cname(c){if(strongPal601(pen,c))return pen.fill==='std-black-vio'?'Violet':pen.fill==='std-alcohol-red'?'Red':'Royal blue';if(pen.cNames&&pen.cNames[c])return pen.cNames[c];if(pen.fb2&&FB2[c])return FB2[c][1];if(pen.ink==='chrome')return'Chrome';if(pen.ink==='etch')return'Frost etch';if(pen.ink==='future')return'Colour shift';
  const v=hex(c),[h,l,sat]=rgb2hls(v[0],v[1],v[2]);let best='',bd=1e9;
  for(const[n,h2,l2,s2]of CNHLS){const dh=Math.min(Math.abs(h-h2),1-Math.abs(h-h2)),satW=Math.max(sat,s2)>0?Math.sqrt(Math.min(sat,s2)):0,d=(dh*2.2)**2*satW*3+(l-l2)**2+(sat-s2)**2*1.2;if(d<bd){bd=d;best=n}}
  return best}
@@ -11903,7 +11913,7 @@ function renderCSheet(){const html=pen.colors.map(c=>`<button class="cs" data-c=
  $('#cgrid').innerHTML=html;$('#colTitle').textContent='Colours';$('#colHint').textContent=`${pen.brand} ${penNm(pen)} — ${pen.colors.length} colour${pen.colors.length>1?'s':''}`+((pen.empty||pen.fillReq)&&!pen.fill?'. Fill it with an ink first.':'');const _cd=$('#colDot');if(_cd)_cd.style.background=color}
 /* FIRST TIME: an empty pen can't draw, so say so plainly and put the one action that fixes it under the thumb */
 function emptyCta(on){let e=document.getElementById('emptyCta');if(!e){e=document.createElement('div');e.id='emptyCta';e.innerHTML='<b>This pen is empty</b><span id="emptyTx"></span><button class="btn pri" id="emptyGo"></button>';document.body.appendChild(e);e.querySelector('#emptyGo').addEventListener('click',()=>{e.hidden=true;openInk()})}{const tx=e.querySelector('#emptyTx'),go=e.querySelector('#emptyGo');if(tx)tx.textContent=proOn()?'Pick an ink or paint to fill it.':'Pick black or white to fill it.';if(go)go.textContent='Choose ink'}const intro=document.getElementById('intro');const up=intro&&intro.offsetParent!==null;e.hidden=!on||up||(typeof down!=='undefined'&&down)}
-function renderColors(){try{renderPenTip()}catch(_){}try{applyColInk()}catch(_){}renderFill();renderCSheet();/* a pen with nothing brewed into it has no colour yet, so no swatch until the Brew Lab has made one */const _noCol=(pen.empty||pen.fillReq)&&!pen.fill;try{emptyCta(_noCol)}catch(_){}$('#colors').innerHTML=_noCol?'<button class="sw" style="background:#333;color:white" aria-label="Choose ink" aria-pressed="true">+</button>':`<button class="sw" style="background:${esc(color)}" data-c="${esc(color)}" aria-label="${(pen.empty||pen.fillReq)?'Choose ink type and colour':'Change colour'}: ${cname(color)}" aria-pressed="true"></button>${pen.colors.length>1?`<span class="ccount">${pen.colors.length}</span>`:''}`;
+function renderColors(){try{renderPenTip()}catch(_){}try{applyColInk()}catch(_){}renderFill();renderCSheet();/* a pen with nothing brewed into it has no colour yet, so no swatch until the Brew Lab has made one */const _noCol=(pen.empty||pen.fillReq)&&!pen.fill;try{emptyCta(_noCol)}catch(_){}$('#colors').innerHTML=_noCol?'<button class="sw" style="background:#333;color:white" aria-label="Choose ink" aria-pressed="true">+</button>':`<button class="sw" style="background:${esc(showCol601(pen,color))}" data-c="${esc(color)}" aria-label="${(pen.empty||pen.fillReq)?'Choose ink type and colour':'Change colour'}: ${cname(color)}" aria-pressed="true"></button>${pen.colors.length>1?`<span class="ccount">${pen.colors.length}</span>`:''}`;
  $('#angleBox').style.display=pen.tip==='chisel'?'':'none';$('#angleV').innerHTML=angleArt(angle);const fb=$('#flip');fb.hidden=!pen.ends;$('#newnib').hidden=!!(pen.metal||INK[pen.ink].solid||pen.ink==='etch'&&pen.tip==='needle');$('#vsBox').hidden=!pen.adjust;if(pen.adjust){$('#vs').value=pen.vs;$('#vsV').textContent=['Trickle','Low','Medium','High','Flood'][pen.vs-1]}if(pen.ends)fb.querySelector('span').textContent='Flip to '+pen.ends[1-(pen.end||0)].tip;showFlow();showMix();showHint()}
 function meter(id,lbl,txt,w,cls){if(!window.HSPhysicsV25){$(id).style.width=clamp(w)*100+'%';$(id).className=cls||'';$(lbl).textContent=txt;return}const el=$(id),label=$(lbl),width=clamp(w)*100+'%',c=cls||'';el.style.width=width;if(el.className!==c)el.className=c;if(label.textContent!==txt)label.textContent=txt}
 function showMix(){try{paintFsMix()}catch(_){}const sb=document.querySelector('.sbar[data-bar=mix]');if(sb)sb.classList.toggle('no',!pen.shake);if(pen.shake)meter('#mixI','#mixLbl',`Mixed ${Math.round(pen.mix*100)}%`,pen.mix,pen.mix<.5?'low':'');else meter('#mixI','#mixLbl','No mixing ball',0)}
@@ -11943,7 +11953,7 @@ function renderCap(){const b=$('#capBtn');if(!b)return;b.setAttribute('aria-pres
 function renderTop(){statusVis();renderCap();$('#penMini').innerHTML=penSVG(pen);$('#penName').textContent=`${pen.brand?pen.brand+' ':''}${penNm(pen)}`;renderPenTip()}
 /* the pen card: line 1 the pen, line 2 a dot of the colour, the ink's short name and the nib (the long recipe text lives in the info sheet) */
 function renderPenTip(){const el=$('#penTip');if(!el)return;const nib=`${pen.w}mm ${pen.tip==='chisel'?'chisel':pen.tip==='needle'?'needle':pen.tip==='roller'?'roller':'round'}`;
- const lab=pen.inkLabel||INK[pen.ink].label,empty=/^empty/i.test(lab)||(pen.empty&&!pen.fill),cn=(()=>{try{return cname(color)}catch(_){return ''}})(),ink=empty?'Empty':pen.fill?lab.split(/\s+[—–-]\s+|\s*\(/)[0].trim():(cn||lab.split(/\s+[—–-]\s+|\s*\(/)[0].trim()),col=typeof color==='string'?color:'#888';/* your own brew shows its name, a shop pen shows its colour */
+ const lab=pen.inkLabel||INK[pen.ink].label,empty=/^empty/i.test(lab)||(pen.empty&&!pen.fill),cn=(()=>{try{return cname(color)}catch(_){return ''}})(),ink=empty?'Empty':pen.fill?lab.split(/\s+[—–-]\s+|\s*\(/)[0].trim():(cn||lab.split(/\s+[—–-]\s+|\s*\(/)[0].trim()),col=typeof color==='string'?showCol601(pen,color):'#888';/* your own brew shows its name, a shop pen shows its colour */
  el.innerHTML=`<i class="pdot" style="background:${empty?'transparent':col.replace(/[^#a-zA-Z0-9(),.% ]/g,'')}"></i><span></span>`;el.lastChild.textContent=ink/* line 2 is the ink only: the pen and its nib are on line 1 */}
 const boards={},recent=[];
 function freeBoard(b){if(b){b.gone=1;for(const k of [0,1,4,5,6,8,'overPaint180'])if(b[k]&&b[k].getContext)freeC(b[k])}}
@@ -13353,7 +13363,7 @@ start().then(()=>requestAnimationFrame(draw));
  function tankState230(empty,life,shakes,mix){return empty?'':shakes&&mix<.5?'shake':life>=.9?'full':''}
  let last='';
  function sync(){try{
-  const empty=(pen.empty||pen.fillReq)&&!pen.fill,life=empty?0:clamp(pen.life??1),col=hx(typeof color==='string'?color:(pen.colors&&pen.colors[0])),
+  const empty=(pen.empty||pen.fillReq)&&!pen.fill,life=empty?0:clamp(pen.life??1),col=hx(typeof color==='string'?showCol601(pen,color):(pen.colors&&pen.colors[0])),
    mix=pen.shake?clamp(pen.mix??1):1,can=!!(pen.squeeze||pen.valve)&&!empty,
    fw=(document.getElementById('flowI')||{}).style?.width||'0%',fc=(document.getElementById('flowI')||{}).className||'',
    wear=pen.metal?0:clamp(Math.max(pen.fray||0,pen.round||0,pen.mush||0,pen.sw||0)),dry=clamp(pen.tipDry||0);

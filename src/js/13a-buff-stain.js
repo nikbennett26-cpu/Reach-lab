@@ -19,19 +19,20 @@ function thinDye600(tx,mask,X0,Y0,D,col,amt){
 }
 function stainTarget600(pass,bm,dye,load){
  const n=Math.max(0,pass-1),g=bm?bm.ghost:.5,h=bm?bm.hold:.4,bite=clamp((h-.95)/.03),carry=1-Math.exp(-3.4*Math.max(0,load));
- return carry*(dye?.07+.12*clamp(g+h*.4)+.20*bite+(.72-.10*bite)*Math.exp(-n*.62):.05+(.13+.16*(bm?bm.smear:.6))*Math.exp(-n*.75))
+ return carry*(dye?.15+.13*clamp(g+h*.4)+.16*bite+(.59-.10*bite)*Math.exp(-n*.44):.05+(.13+.16*(bm?bm.smear:.6))*Math.exp(-n*.75))
 }
 // share of the letters one wipe takes: the loose top comes away with the first, then each one gets a little less
 function wipeLift600(pass,bm,s){
  const h=bm?bm.hold:.4,first=clamp(2-pass);return (.38*first+(.31-.17*h)*(1-first))*(1-.75*clamp((h-.95)/.03))*(1-.5*clamp(s.absorb||0))
 }
 // Cloth pulls some places cleaner than others, more so the longer it goes on.
-function stainPatch600(x,y,pass){return 1-(.10+.42*(1-Math.exp(-Math.max(0,pass-1)*.5)))*sm(clamp((noise522(x/74,y/52,911)-.30)/.40))}
+function stainPatch600(x,y,pass){return 1-(.10+.34*(1-Math.exp(-Math.max(0,pass-1)*.5)))*sm(clamp((noise522(x/74,y/52,911)-.30)/.40))}
 // Thinned dye is brighter than the line it came from. A black dye is mostly violet once it is thin.
 const rich600=v=>{const m=(v[0]+v[1]+v[2])/3,k=Math.max(...v)-Math.min(...v)<110?1.7:1.15;return '#'+v.map(q=>Math.round(clamp(m+(q-m)*k,0,255)).toString(16).padStart(2,'0')).join('')};
 function stainColour600(c){
  if(typeof c!=='string'||c[0]!=='#')return c;const v=hex(c),hi=Math.max(...v),lo=Math.min(...v);
- return hi<75&&hi-lo<22?mixHex(c,'#4b329c',.42):mixHex(rich600(v),smearLift(rich600(v)),.45)
+ /* a strong dye is nearly black on the wall, but still wipes out in its own colour */if(hi<75&&hi-lo>=22)return rich600(v.map(q=>q*186/hi));
+ return hi<75?mixHex(c,'#4b329c',.42):mixHex(rich600(v),smearLift(rich600(v)),.45)
 }
 // The violet looks black on the wall, but it is a violet dye and wipes out as one.
 function wetDye600(bm,pad){if(bm){pad.vio600=bm.hold>.965&&bm.tint?bm.tint:null}return pad.vio600||stainColour600(pad.col)}
