@@ -16,9 +16,9 @@ test('a crossing filters the ink below it: thin over thin stays coloured, over t
  for(const x of ['js/33-replay-video.js','js/33d-backup.js'])assert.ok(read(x).includes('underCoat620'))});
 test('alcohol colour opens up on long pulls only, never on short strokes or at corners',()=>{
  const a=ink.indexOf('function longPull620'),b=ink.indexOf('// The colour is worked out point by point',a);
- const f=new Function('const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),sm=t=>t*t*(3-2*t);'+ink.slice(a,b)+';return longPull620')();
+ const f=new Function('const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),sm=t=>t*t*(3-2*t),screenPace610=()=>1;'+ink.slice(a,b)+';return longPull620')();
  const line=(pts,step=3)=>{const P=[];let d=0;for(let i=1;i<pts.length;i++){const [x,y]=pts[i-1],[u,v]=pts[i],L=Math.hypot(u-x,v-y);for(let t=0;t<L;t+=step){P.push([x+(u-x)*t/L,y+(v-y)*t/L,d+t])}d+=L}return [P,d]};
  const top=p=>{const [P,d]=line(p);return Math.max(...f(P,d,10))};
- assert.ok(top([[0,0],[70,0]])<.02);assert.ok(top([[0,0],[260,0]])>.9);
+ assert.ok(top([[0,0],[70,0]])<.02);const long=[...Array(40)].map((_,i)=>top([[i*9,0],[i*9+260+i,0]]));assert.ok(Math.min(...long)>.15);const bright=long.filter(v=>v>.7).length;assert.ok(bright>=3&&bright<=18,'only some long pulls go bright: '+bright);
  assert.ok(top([[0,0],[70,0],[10,40],[80,60],[20,100]])<.05);
  const [P,d]=line([[0,0],[250,0],[100,150]]),o=f(P,d,10),c=P.findIndex(p=>p[2]>=250);assert.ok(o[c]<.05)});

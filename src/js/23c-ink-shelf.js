@@ -24,7 +24,7 @@ const SHAPE={
 const STOCK={'std-alcohol-navy':'','std-black':'jug','std-oil-white':'tin','std-oil-silver':'','std-oil-yellow':'tall','std-oil-red':'fcan','std-oil-blue':'alu','std-oil-black':'tin','std-paint-white':'big','std-paint-silver':'slim','std-paint-yellow':'squeeze','std-paint-red':'flip','std-paint-blue':'wide','std-paint-black':''};
 const MIXED=['','wide','jug','slim','square','big','flip','squeeze'],FILLED=['alu','wide','tin','','fcan','squeeze'];
 const shapeOf=(b,i,mine)=>mine?MIXED[i%8]:b.id?STOCK[b.id]||'':FILLED[i%6];
-const shapeUp=(b,i,mine)=>{const sh=shapeOf(b,i,mine),k=Object.assign({},BOTTLE[b.kind],SHAPE[sh]);if(k.soft)k[b.kind==='Alcohol ink'?'frost':'milk']=1;if(b.id==='std-oil-black')k.sz=.66;if(b.id==='std-oil-silver')k.sz=.88;if(b.id==='std-alcohol-navy')k.sz=.86;return{sh,k}};
+const shapeUp=(b,i,mine)=>{const sh=shapeOf(b,i,mine),k=Object.assign({},BOTTLE[b.kind],SHAPE[sh]);if(k.soft)k[b.kind==='Alcohol ink'?'frost':'milk']=1;if(b.id==='std-oil-black')k.sz=.66;if(b.id==='std-oil-silver')k.sz=.88;if(b.id==='std-alcohol-navy')k.sz=.86;if(sh==='jug'&&WIDE.matches)k.sz=.84;/* big on a wide shelf already */return{sh,k}};
 const TABN={'Alcohol ink':'Alcohol ink','Oil-based paint':'Oil paint','Paint':'Paint','Mine':'My mixes'};
 let inkTab=null,inkKey='',sloshes=[],sloshRaf=0,sloshT=0;
 const inkMine=()=>BOTTLES.filter(b=>b.brand==='Brew Lab'||b.brand==='Ink bench');

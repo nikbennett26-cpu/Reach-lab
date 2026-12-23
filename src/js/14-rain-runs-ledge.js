@@ -795,7 +795,7 @@ function flowRelease(i,gx,gy,ldx,ldy,ty,s,gEff,pin){
  const rh=rhFor(ty),st=freshThin(rheoAt(rh,-Math.log(Math.max(.02,fw[i]))*rh.tev,s.wet),i),hMm=fh[i]*HK,lam=fingerGap(rh,hMm)*Math.exp(.6*Math.sqrt(-2*Math.log(Math.random()+1e-9))*Math.cos(6.2832*Math.random())),/* the film is never perfectly even, so runs bunch and leave gaps rather than hang like a comb (reference tags) */hMax=Math.max(0,Math.round(lam*MM/C/2)),sqP=fsq?fsq[i]:0,sqT=sqP>1.2?Math.pow(clamp((sqP-1.2)/.3),1.3):0,sqG=s.wet?1/(1+4*sqT):1/(1+1.8*sqT),sqF=1+3*sqT,/* a pencil squeezed past 120% hangs its runs closer: by 150% the narrowest strip is a fifth as wide */hMin=Math.min(hMax,Math.max(0,Math.round(lam*SPC_MIN*sqG*MM/C/2))),cA=(C/MM)*(C/MM);
  /* V124: a saturated strip first tries its own wet mass instead of sharing the whole wavelength. */
  if(localFilmEligible(s,ty)&&v124Dense(sqP)>.35){
-  const stage=v124Stage(gx,gy,lyS[i]||0,runSupply575(gx,gy,ldx,ldy,pin)),maxHalf=3,minHalf=stage.kind==='short'?1:2;
+  const sup=runSupply575(gx,gy,ldx,ldy,pin),stage=v124Stage(gx,gy,lyS[i]||0,padRun621()?padSupply621(sup,gx,gy,lyS[i]):sup)/* long lines hold more ink: without this nearly every run there is a long one */,maxHalf=3,minHalf=stage.kind==='short'?1:2;
   for(let half=minHalf;half<=maxHalf;half++){let total=0;const cells=[];
    for(let k=-half;k<=half;k++){const x=gx+ldx*k,y=gy+ldy*k;if(x<0||y<0||x>=GW||y>=GH_)continue;const j=y*GW+x,e=fh[j]-pin;if(e>0&&fw[j]>.08&&fid[j]===fid[i]&&(!lyS[i]||!lyS[j]||lyS[j]===lyS[i])){total+=e*HK*cA;cells.push(j)}}
    const V=v124Volume(total,stage,v=>slideSpeed(rh,st,v,beadGeo(rh,v,.3,s),gEff,s)>0);
@@ -852,7 +852,7 @@ function runDrips(frame147){const dt=frame147;exRead=0;runFalls(dt);runLedFeed()
 /* REACHLAB CONCURRENCY BUDGET: on drippy dye at full squeeze a letter can hang hundreds of runs; letting them all travel at once
    is what dropped the frame rate. The same runs still all happen and the finished tag is identical - but only DRIP_BUDGET move at a
    time, and each waiting run starts the moment an earlier one finishes, so they cascade in instead of flooding out together. */
- const dense=drips.some(d=>d.v124Stage&&!d.dead),DRIP_BUDGET=fastDry&&!down?1e4/* quick dry: nothing waits its turn */:v125Budget(LOWGPU?(dense?14:10):(dense?22:16),QA.lvl,down);let _dripActive=0;const _hs11Lip=lipYs(),_v105SG=seamSegs(),_v105LS=lipSegs(),_v105Now=performance.now();const night147=cur&&cur.id==='night'&&!fastDry;
+ const dense=drips.some(d=>d.v124Stage&&!d.dead),DRIP_BUDGET=fastDry&&!down?1e4/* quick dry: nothing waits its turn */:v125Budget(padRun621()?48:LOWGPU?(dense?14:10):(dense?22:16),QA.lvl,down);let _dripActive=0;const _hs11Lip=lipYs(),_v105SG=seamSegs(),_v105LS=lipSegs(),_v105Now=performance.now();const night147=cur&&cur.id==='night'&&!fastDry;
  const smooth228=night147&&liveRunCadence228(_v105Now);
  if(night147)admit147(_v105Now,down?DRIP_BUDGET:Math.ceil(DRIP_BUDGET*(QA.lvl>=2?1.15:1.55)));
  else{for(const _d of drips)if(_d._run&&!_d.dead)_dripActive++;/* V105: activate eligible queued runs oldest first, without advancing waiting heads. */for(const _d of drips){if(_dripActive>=DRIP_BUDGET)break;if(!_d.dead&&!_d._run&&!(_d.t0&&_v105Now<_d.t0)){_d._run=1;_dripActive++}}
