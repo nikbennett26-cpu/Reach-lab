@@ -12,7 +12,7 @@ const SHAPE={
  jug:{frost:1,sz:1,label:[.50,.85],labx:[.14,.86],lv:.36,cap:.1974,capR:.414,cx:.234,src:'@@DATAURI:image/webp:bot3-jug.webp@@'},
  square:{frost:1,sz:.86,label:[.45,.83],labx:[.09,.91],lv:.335,cap:.1837,src:'@@DATAURI:image/webp:bot3-square.webp@@'},
  squeeze:{soft:1,tip:1,sz:.90,label:[.60,.87],lv:.475,cap:.3602,src:'@@DATAURI:image/webp:bot3-squeeze.webp@@'},
- slim:{soft:1,tip:1,sz:.66,label:[.46,.82],lv:.375,cap:.3113,src:'@@DATAURI:image/webp:bot3-slim.webp@@'},
+ slim:{soft:1,tip:1,sz:.86,label:[.46,.82],lv:.375,cap:.3113,src:'@@DATAURI:image/webp:bot3-slim.webp@@'},
  big:{soft:1,sz:1,label:[.48,.80],lv:.355,cap:.1857,src:'@@DATAURI:image/webp:bot3-big.webp@@'},
  flip:{soft:1,sz:.86,label:[.42,.78],lv:.30,cap:.2276,src:'@@DATAURI:image/webp:bot3-flip.webp@@'},
  wide:{soft:1,sz:.64,label:[.46,.84],labx:[.08,.92],lv:.345,cap:.2323,src:'@@DATAURI:image/webp:bot3-wide.webp@@'},
@@ -21,10 +21,10 @@ const SHAPE={
  lever:{tin:1,sz:.60,rs:2.7,label:[.375,.70],lv:.2,cap:.0904,src:'@@DATAURI:image/webp:bot3-lever.webp@@'},
  fcan:{tin:1,sz:.94,label:[.42,.84],labx:[.11,.89],lv:.3,cap:.1741,capR:.469,cx:.264,src:'@@DATAURI:image/webp:bot3-fcan.webp@@'}};
 /* every bottle on a shelf is a different one, big and small together (sz: height against the tallest). Own mixes take turns */
-const STOCK={'std-alcohol-navy':'jug','std-black':'square','std-oil-white':'tin','std-oil-silver':'alu','std-oil-yellow':'lever','std-oil-red':'fcan','std-oil-blue':'','std-oil-black':'tin','std-paint-white':'big','std-paint-silver':'slim','std-paint-yellow':'squeeze','std-paint-red':'flip','std-paint-blue':'wide','std-paint-black':''};
+const STOCK={'std-alcohol-navy':'jug','std-black':'square','std-oil-white':'tin','std-oil-silver':'','std-oil-yellow':'lever','std-oil-red':'fcan','std-oil-blue':'alu','std-oil-black':'tin','std-paint-white':'big','std-paint-silver':'slim','std-paint-yellow':'squeeze','std-paint-red':'flip','std-paint-blue':'wide','std-paint-black':''};
 const MIXED=['','wide','jug','slim','square','big','flip','squeeze'],FILLED=['alu','lever','tin','','fcan','squeeze'];
 const shapeOf=(b,i,mine)=>mine?MIXED[i%8]:b.id?STOCK[b.id]||'':FILLED[i%6];
-const shapeUp=(b,i,mine)=>{const sh=shapeOf(b,i,mine),k=Object.assign({},BOTTLE[b.kind],SHAPE[sh]);if(k.soft)k[b.kind==='Alcohol ink'?'frost':'milk']=1;if(b.id==='std-oil-black')k.sz=.66;return{sh,k}};
+const shapeUp=(b,i,mine)=>{const sh=shapeOf(b,i,mine),k=Object.assign({},BOTTLE[b.kind],SHAPE[sh]);if(k.soft)k[b.kind==='Alcohol ink'?'frost':'milk']=1;if(b.id==='std-oil-black')k.sz=.66;if(b.id==='std-oil-silver')k.sz=.88;return{sh,k}};
 const TABN={'Alcohol ink':'Alcohol ink','Oil-based paint':'Oil paint','Paint':'Paint','Mine':'My mixes'};
 let inkTab=null,inkKey='',sloshes=[],sloshRaf=0,sloshT=0;
 const inkMine=()=>BOTTLES.filter(b=>b.brand==='Brew Lab'||b.brand==='Ink bench');
