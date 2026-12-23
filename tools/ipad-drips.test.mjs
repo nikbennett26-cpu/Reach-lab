@@ -1,0 +1,13 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+const read=f=>fs.readFileSync(new URL('../src/js/'+f,import.meta.url),'utf8');
+const flow=read('06-wet-ink-flow.js'),i=flow.indexOf('function padDrip616'),src=flow.slice(i,flow.indexOf('const DRYFULL',i));
+const press=(p,calm=true,pt='pen')=>new Function('calm612','playOn','pen','lastPT','pressNow',src+';return dripPress616(false)')(()=>calm,false,{squeeze:1},pt,p);
+test('a light Pencil on an iPad feeds drips like a finger, and pressing harder feeds more',()=>{assert.ok(press(.2)>=.5);assert.ok(press(.9)>press(.5));assert.equal(press(.2,false),.2);assert.equal(press(.2,true,'touch'),.2)});
+test('a squeezed nib does not empty faster under a Pencil',()=>assert.match(read('15a-stroke-start.js'),/lastPT==='pen'&&!pd616\?\.001:\.00025/));
+test('recordings keep the iPad drip rule',()=>{for(const f of ['33-replay-video.js','33d-backup.js'])assert.ok(read(f).includes('padDrip616'))});
+const card=read('30-brew-lab-card.js'),j=card.indexOf('function glassRoom616'),{room,shade}=new Function(card.slice(j,card.indexOf('let peel225=null;',j))+';return {room:glassRoom616,shade:paintShade616}')();
+test('only glass throws the tag on the room behind, and the map right behind its pane only just',()=>{assert.equal(room('plastic'),null);assert.ok(room('shop')[0]>room('tmap')[0]*8)});
+test('the shadow is the shape of the paint, soft at the edge',()=>{const w=600,h=300,m=new Uint8ClampedArray(w*h*4);for(let y=0;y<h;y++)for(let x=200;x<300;x++)m[(y*w+x)*4+3]=255;const s=shade(m,w,h,.004),at=x=>s.m[(s.h>>1)*s.w+Math.round(x/w*s.w)];assert.ok(at(250)>.98);assert.ok(at(100)<.01);assert.ok(at(200)>.2&&at(200)<.8)});
+test('the HD video worker carries the shadow',()=>assert.match(card,/glassRoom616,paintShade616,flashDiffuse221/));
