@@ -113,7 +113,7 @@ function fadeLook(){const F=pen.fb2&&FB2[curCol()];if(!F||demo||!stroke)return;c
  stk.x.putImageData(S,X,Y)}
 function repelSkips(){const q=stroke&&stroke.rp;if(!q||!q.length)return;const x=stk.x;x.save();x.globalCompositeOperation='destination-out';
  for(const p of q){const n=1+Math.round(p.r*5);for(let i=0;i<n;i++){if(Math.random()>p.r*.85)continue;const a=Math.random()*TAU,d=Math.random()*p.rr*.85;x.globalAlpha=.75+Math.random()*.25;x.beginPath();x.arc(p.x+Math.cos(a)*d,p.y+Math.sin(a)*d,p.rr*(.1+Math.random()*.24),0,TAU);x.fill()}}x.restore();
- if(!saidRepel++)toast('It won’t take over that — the ink is beading off the layer underneath')}
+ if(!saidRepel++)toast('It won’t take over that. The ink is beading off the layer underneath')}
 let saidRepel=0;
 /* RUNS GO UNDER LETTERS: a run that crossed bare wall where a new letter now sits is wiped back to wall first, fully —
    even under a see-through dye — and forgotten from the ink map, so it never shows or bleeds up through the letter.

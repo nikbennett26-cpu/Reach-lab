@@ -29,13 +29,13 @@ var buffMode='rag',rollCol=null,rollG=null;
 var buffQ=null,_bfCost=8;
 function toolMove(a,b){toolAcc+=Math.hypot(b.x-a.x,b.y-a.y);const fing=tool==='smudge';if(toolAcc<(tool==='buff'&&!fing?14:3))return;toolAcc=0;if(tool==='buff')liveRunHit(a,b,buffMode);if(tool==='buff'&&!fing){const _bt=performance.now();buffQ={a,b};dirty=true;return}if(silverWet213.length)clearSilverWet213();if(chromes.length)ruinChrome(b);
   const wet=wetAt(b.x,b.y),s=surfAt(b.x,b.y);
-  if(fing){const tyF=inkAt(b.x,b.y),isSkin=tyF==='oil'||tyF==='alcpaint'||tyF==='fluid'||!!(pen&&pen.props&&pen.props.skinOver);if(wet<.05){if(!saidDry++)toast('Dry — nothing moves under your finger');return}
+  if(fing){const tyF=inkAt(b.x,b.y),isSkin=tyF==='oil'||tyF==='alcpaint'||tyF==='fluid'||!!(pen&&pen.props&&pen.props.skinOver);if(wet<.05){if(!saidDry++)toast('It’s dry. Nothing moves under your finger');return}
   if(isSkin&&wet<.62&&wet>.16){/* Skinned-over mid-cure phase: outer crust tears & wrinkles under a finger instead of gliding smoothly */
-   if(!toolMove._skinT++){toast('Skinned over — rubbing tears the half-cured film')}
+   if(!toolMove._skinT++){toast('It has skinned over. Rubbing tears the half-dry paint')}
    smearDir(baked,a,b,wet*.55,10,true);restoreBg(b,(.62-wet)*.28,7);for(const k in WET)if(WET[k].active)smearDir(WET[k],a,b,.35,9,true);smearDir(idm,a,b,wet*.45,10,true)  }else{   smearDir(baked,a,b,wet*.85,12,false);for(const k in WET)if(WET[k].active)smearDir(WET[k],a,b,.6,12,false);smearDir(idm,a,b,wet*.8,12,false)  }}
  else{const ty=inkAt(b.x,b.y),ink=ty&&INK[ty],wa=waterAt(b.x,b.y)*(s.wet?1:0),ww=Math.max(wet,ty==='water'?wa*.9:wa*.2),dry=ink?ink.rem[s.absorb>.3?1:0]*(1+wa):0,rem=ink?Math.max(dry,ww*.6*(1-s.absorb*.7)):0;
   if(ww>.05){smearDir(baked,a,b,ww*.7,16,true);restoreBg(a,ww*.12,13);for(const k in WET)if(WET[k].active)smearDir(WET[k],a,b,.6,16,false);smearDir(idm,a,b,ww*.6,16,false)}
   if(rem>0){restoreBg(b,rem*.35,16);erase(idm,b,rem*.35,16);for(const k in WET)if(WET[k].active)erase(WET[k],b,.3,16)}
-  else if(ink&&ww<.05&&!saidDry++)toast('Cured paint — the cloth does nothing')}
+  else if(ink&&ww<.05&&!saidDry++)toast('The paint is fully dry. The cloth does nothing')}
  gvMark(b.x-40,b.y-40,b.x+40,b.y+40);dirty=true}
 stamp._clogT=0;toolMove._skinT=0;/* 'once' toasts: an unset counter made them fire on every stamp / move */

@@ -75,7 +75,7 @@ function fedFluid531(run){
  try{return run()}finally{
   fluidReal531=outer;
   const used=L-p.life;p.life=used>0?Math.max(0,(l??1)-used):l;p.sat=Math.max(0,Math.min(Math.max(s??0,satCap()),(s??0)+(p.sat-S)));p.tipDry=Math.max(0,t-.002);
-  if((l??1)>.15&&p.life<=.15)toast('Running low — the ball is starting to drag');if(l>0&&p.life===0)toast('Empty. Time for a new pen')
+  if((l??1)>.15&&p.life<=.15)toast('Running low. The ball is starting to drag');if(l>0&&p.life===0)toast('Empty. Time for a new pen')
  }
 }
 let fluidReal531=null;

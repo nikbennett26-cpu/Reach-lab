@@ -27,7 +27,7 @@ function fed524(run,d=0){
  try{return run()}finally{
   const used=L-p.life;p.life=used>0?Math.max(0,l-used):l;
   if(typeof f==='number')p.flow=Math.max(0,f+(p.flow-F));if(typeof s==='number')p.sat=Math.max(0,s+(p.sat-S));p.tipDry=Math.max(0,t-d*.0035);
-  if(l>.15&&p.life<=.15)toast('Running low — the barrel is nearly empty');if(l>0&&p.life===0)toast('Empty. Time for a new pen')
+  if(l>.15&&p.life<=.15)toast('Running low. The barrel is nearly empty');if(l>0&&p.life===0)toast('Empty. Time for a new pen')
  }
 }
 // Three sizes of thread: bundles, single fibres, and the tooth of the wall.
