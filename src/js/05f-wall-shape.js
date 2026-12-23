@@ -61,8 +61,25 @@ function buildForm(){const s=bands&&bands[0]&&bands[0].s,S=s&&wallShape(s),key=S
   const r=Math.max(2,Math.round(13*dpr/4)),bl=texCov(L,u,v,r),bk=texCov(K,u,v,r);
   for(let i=0;i<n;i++){const z=i*4,a=D[z+3]/255;if(a<.02)continue;const l=lum4(z),g=(((i/w|0)>>2)*u)+((i%w)>>2),base=bk[g]>.02?bl[g]/bk[g]:l,q=(l+7)/(base+7);
    if(q<1){D[z]=D[z+1]=D[z+2]=8;D[z+3]=255*a*clamp((1-q-.03)*1.05,0,.78)}else{D[z]=D[z+1]=D[z+2]=255;D[z+3]=255*a*clamp((q-1.03)*.42,0,.42)}}
-  mx.putImageData(M,0,0);formC=mk}catch(_){formC=null}return formC}
-function drawWallForm(x){const f=formC;if(!f||!bands[0]||!formKey.startsWith(bands[0].s.id+','))return;const BW=baked.c.width,BH=baked.c.height,now=performance.now();if(!BW)return;
+  mx.putImageData(M,0,0);formTiles=findFormTiles(D,w,h);formC=mk}catch(_){formC=null}return formC}
+/* The shapes cover a sliver of the wall, so only the patches that hold one are ever touched, and only where there is ink: laying the
+   whole screen twice a frame for a few bolts was over half the cost of drawing. Patches are in the wall canvas's own pixels. */
+let formTiles=[];
+function findFormTiles(D,w,h){
+ const n=64,out=[];for(let ty=0;ty<h;ty+=n)for(let tx=0;tx<w;tx+=n){let x0=w,y0=h,x1=-1,y1=-1;const yb=Math.min(h,ty+n),xb=Math.min(w,tx+n);
+  for(let y=ty;y<yb;y++)for(let x=tx,z=(y*w+tx)*4+3;x<xb;x++,z+=4)if(D[z]>5){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+  if(x1>=0)out.push([x0,y0,x1-x0+1,y1-y0+1])}
+ return out
+}
+function inkOnTile(t){
+ const D=dpr;if(stroke&&!demo&&tool==='draw'&&t[0]<=(stroke.x1+4)*D&&t[0]+t[2]>=(stroke.x0-4)*D&&t[1]<=(stroke.y1+4)*D&&t[1]+t[3]>=(stroke.y0-4)*D)return true;
+ const a=Math.max(0,Math.floor(t[0]/D/C)-1),b=Math.min(GW-1,Math.floor((t[0]+t[2])/D/C)+1),c=Math.max(0,Math.floor(t[1]/D/C)-1),d=Math.min(GH_-1,Math.floor((t[1]+t[3])/D/C)+1);
+ for(let y=c;y<=d;y++)for(let x=a;x<=b;x++)if(inkG[y*GW+x])return true;return false
+}
+function drawWallForm(x){const f=formC;if(!f||!bands[0]||!formKey.startsWith(bands[0].s.id+','))return;const BW=baked.c.width,BH=baked.c.height,now=performance.now();if(!BW||f.width!==BW||f.height!==BH)return;
  const due=!formOut||formOut.width!==BW||formOut.height!==BH||formOut._k!==formKey||now-formAt>=(down?140:90);if(!due&&!formTO)formTO=setTimeout(()=>{formTO=0;dirty=true},150);
- if(due){formAt=now;if(!formOut)formOut=document.createElement('canvas');if(formOut.width!==BW||formOut.height!==BH){formOut.width=BW;formOut.height=BH}formOut._k=formKey;const g=formOut.getContext('2d');g.globalCompositeOperation='copy';g.drawImage(idm.c,0,0);if(stroke&&!demo&&tool==='draw'){g.globalCompositeOperation='source-over';g.drawImage(stk.c,0,0)}g.globalCompositeOperation='source-in';g.drawImage(f,0,0,BW,BH)}
- x.save();x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.globalAlpha=1;x.drawImage(formOut,0,0);x.restore()}
+ if(due){formAt=now;if(!formOut)formOut=document.createElement('canvas');if(formOut.width!==BW||formOut.height!==BH){formOut.width=BW;formOut.height=BH}formOut._k=formKey;
+  const g=formOut.getContext('2d'),live=stroke&&!demo&&tool==='draw';formOut._on=formTiles.filter(inkOnTile);
+  for(const [a,b,w,h] of formOut._on){g.save();g.beginPath();g.rect(a,b,w,h);g.clip();g.globalCompositeOperation='copy';g.drawImage(idm.c,a,b,w,h,a,b,w,h);if(live){g.globalCompositeOperation='source-over';g.drawImage(stk.c,a,b,w,h,a,b,w,h)}g.globalCompositeOperation='source-in';g.drawImage(f,a,b,w,h,a,b,w,h);g.restore()}}
+ if(!formOut._on||!formOut._on.length)return;
+ x.save();x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.globalAlpha=1;for(const [a,b,w,h] of formOut._on)x.drawImage(formOut,a,b,w,h,a,b,w,h);x.restore()}
