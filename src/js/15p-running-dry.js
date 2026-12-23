@@ -102,7 +102,7 @@ function dryFlush524(now,all){
    const v=py*p.ux-px*p.uy;if(v>p.rw||v<-p.rw)continue;
    const z=y*W2+x,mark=Math.min(65535,Math.max(1,(p.at+p.cap+t)*4+1))|0,was=dryRun524[z];
    if(was&&mark-was<again)continue;
-   const u=Math.abs(v/p.rw)*16,ui=Math.min(15,u|0),lim=T[ui]+(T[ui+1]-T[ui])*(u-ui),n=threads524(v*p.nom*1.1+400,p.at+t+shift+200,seed,kind);
+   const u=Math.abs(v/p.rw)*16,ui=Math.min(15,u|0),lim=T[ui]+(T[ui+1]-T[ui])*(u-ui),n=p.b>.002?threads524(v*p.nom*1.1+400,p.at+t+shift+200,seed,kind):9;
    const k=Math.max(0,Math.min(1,(n-lim+sharp)/(2*sharp))),ink=k*k*(3-2*k);
    let cut=1-ink*(1-tone);
    if(gap>-9){const f=clamp(1+t/Math.max(.5,p.L)),rwf=rw0+(p.rw-rw0)*f,gk=clamp((gap0+(gap-gap0)*f-weak577(clamp(v/rwf*1.1,-1,1),(p.at+t+shift577)/base,turn0+(p.turn-turn0)*f,seed)+.012)/.024);cut=1-(1-cut)*(1-gk*gk*(3-2*gk))}
