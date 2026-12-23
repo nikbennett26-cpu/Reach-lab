@@ -24,6 +24,6 @@ test('finishing a drip never reads the canvas back',()=>assert.doesNotMatch(read
 test('an iPad splits far less often, and never at the rim of the line',()=>{
  box.size612(1180,820);try{
   let on=0,lines=0;for(let t=0;t<4000;t++){box.tag();for(let i=0;i<6;i++){if(box.luck577())on++;lines++;box.lineDone577()}}
-  assert.ok(on/lines>.07&&on/lines<.17,on/lines);
+  assert.ok(on/lines>.12&&on/lines<.27,on/lines);
   for(let r=0;r<400;r+=3){const lim=box.gapLevel577(.6,r,.1,77);let rim=0;for(const u of [-.97,-.9,.9,.97])if(box.weak577(u,r,.1,77)<lim)rim++;assert.ok(rim<=1,`${r} ${rim}`)}
  }finally{box.size612(390,844)}});

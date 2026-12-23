@@ -27,11 +27,23 @@ function flushPen(){if(!penQ.length)return;const q=penQ;penQ=[];if(!down||!strok
  for(let i=0;i<n;i++){const o=q[i];o.p.t=tA+iv*(i+1);penSmooth(o.p);procEv(o.ev,o.p)}livePt=last;
  // The line's tip is drawn where the Pencil is about to be, not where the smoothed path has got to: it was trailing by a frame or two.
  // Only the live tip: what stays on the wall is the real path.
- predPt=null;const F=pF&&pF.s===stroke?pF:null;if(F&&F.raw&&last){const k=.018,x=F.raw.x+F.dx*k,y=F.raw.y+F.dy*k,ex=x-last.x,ey=y-last.y,m=Math.hypot(ex,ey);if(m>.6){const c=Math.min(1,30/m);predPt=Object.assign({},last,{x:last.x+ex*c,y:last.y+ey*c})}}}
+ predPt=null;const F=pF&&pF.s===stroke?pF:null;if(F&&F.raw&&last){const to=tipAhead614(F.hist,30);tipAt614=performance.now();predPt=Object.assign({},last,to,{via:[{x:last.x,y:last.y},...to.via]})}}
+// Where the Pencil will be in a moment, judged from its last few real positions: same speed, same turn, so the tip follows the curve
+// instead of shooting off it. A hand that is braking or turning hard gets a shorter guess. via = the points on the way there.
+let tipAt614=0;function tipAhead614(h,ms){
+ const n=h.length,b=h[n-1],stay={x:b.x,y:b.y,via:[]};if(n<4)return stay;
+ let i=n-1;while(i>0&&b.t-h[i-1].t<=34)i--;const a=h[i],T=b.t-a.t;if(T<8)return stay;
+ let m=i;while(m<n-2&&h[m].t-a.t<T/2)m++;const c=h[m],t1=c.t-a.t,t2=b.t-c.t;if(t1<2||t2<2)return stay;
+ const x1=(c.x-a.x)/t1,y1=(c.y-a.y)/t1,x2=(b.x-c.x)/t2,y2=(b.y-c.y)/t2,v1=Math.hypot(x1,y1),v2=Math.hypot(x2,y2);if(v2<.08||v1<.02)return stay;
+ const turn=Math.atan2(x1*y2-y1*x2,x1*x2+y1*y2),w=clamp(turn/(T/2),-.02,.02),brake=clamp(v2/v1,0,1),k=ms*brake*brake*clamp(1.6-Math.abs(turn)*1.1)*clamp((v2-.08)/.25),v=Math.min(v2,44/Math.max(1,k));
+ let g=Math.atan2(y2,x2)+w*t2/2,x=b.x,y=b.y;const via=[{x,y}];for(let q=0;q<4;q++){g+=w*k/8;x+=Math.cos(g)*v*k/4;y+=Math.sin(g)*v*k/4;g+=w*k/8;if(q<3)via.push({x,y})}return {x,y,via}
+}
+// The Pencil has stopped sending: the guess settles back onto the real point.
+function tipRest614(now){if(!predPt||!predPt.via||penQ.length||now-tipAt614<40||!pF||!pF.raw||!last)return;tipAt614=1e12;predPt=Object.assign({},last,{x:pF.raw.x,y:pF.raw.y,via:[{x:last.x,y:last.y}]});dirty=true}
 /* PEN PATH SMOOTHING (one-euro filter): Safari hands over Pencil positions rounded to the screen grid with a little sensor
    jitter, which put small kinks into smooth curves. Slow movement is smoothed hard (that's where jitter shows); fast movement
    barely at all, so the line keeps up with the hand. Reset at every pen-down. */
-let pF=null;function penSmooth(p){const t=p.t;const raw={x:p.x,y:p.y,t};if(pF&&pF.s===stroke)pF.raw=raw;if(!pF||!down||!stroke||pF.s!==stroke){pF={s:stroke,x:p.x,y:p.y,dx:0,dy:0,t,raw};return}
+let pF=null;function penSmooth(p){const t=p.t;const raw={x:p.x,y:p.y,t};if(pF&&pF.s===stroke){pF.raw=raw;pF.hist.push(raw);if(pF.hist.length>16)pF.hist.shift()}if(!pF||!down||!stroke||pF.s!==stroke){pF={s:stroke,x:p.x,y:p.y,dx:0,dy:0,t,raw,hist:[raw]};return}
  const dt=Math.max(1,t-pF.t)/1000,al=c=>{const r=2*Math.PI*c*dt;return r/(r+1)},ad=al(1);
  const dx=(p.x-pF.x)/dt,dy=(p.y-pF.y)/dt;pF.dx+=(dx-pF.dx)*ad;pF.dy+=(dy-pF.dy)*ad;const sp=Math.hypot(pF.dx,pF.dy),err=Math.hypot(p.x-pF.x,p.y-pF.y),a=al(3+.02*sp+Math.min(18,Math.max(0,err-3)*.65));
  pF.x+=(p.x-pF.x)*a;pF.y+=(p.y-pF.y)*a;pF.t=t;p.x=pF.x;p.y=pF.y}
