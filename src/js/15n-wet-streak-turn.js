@@ -537,6 +537,12 @@ function nibLanes518(p){
  for(let k=0;k<(wear>.35?3:2);k++)lanes.push([deep[k],.55+.5*wear,-(k?7:12)*(.62+.75*wear)*soft,260+rnd()*420,rnd()*TAU]);
  return lanes
 }
+// WET PAINT IS PUSHED ALONG (the owner: "wet lines should move previous wet lines like it does on the phone"). Above, only hair-fine detail is
+// carried. That fills a phone's thin line; on the iPad's wide one the crossing looked like a flat coat laid on top. There the nib also
+// picks up the old film's thin patches, pulls them out along its own path as broad soft lanes, and lets go slowly past the crossing.
+function wetDrag615(){return calm612()&&(!playOn||pen._wetDrag615===1)}
+// How readily each fibre across the nib carries: long quiet lanes, never hairs. u -1..1 across, r along in nib widths.
+function dragLane615(u,r,seed){const n=.7*noise522(u*4.2+7,r*.16,seed)+.3*noise522(u*9+3,r*.3,seed+3);return sm(clamp((n-.30)/.38))}
 function wetMove518(s,ink){
  if(demo||!wetMoveMode518()||!s||!ink||ink.solid||ink.etch||ink.future||pen.multi||pen.w<2)return;
  const Q=stroke.pts||[],m=Q.length,rule=WETMOVE518[pen.ink]||[.7,.7];if(m<8)return;
@@ -563,6 +569,9 @@ function wetMove518(s,ink){
   thin=lm<.2||(.3*wp[0]+.59*wp[1]+.11*wp[2])/255-lm>.25?-1:1;
  // Picked-up detail is already at its real strength, so it is carried, never boosted.
  const g=Math.max(.05,gain*(thin<0?(DYEINK[pen.ink]?3.4:1.9):1.25+.95*lm)*(METAL[color]?1.55:1));
+ const drag=wetDrag615()&&has&&!METAL[color]&&overlapPaint506(ink),wl=.3*wp[0]+.59*wp[1]+.11*wp[2],lit=lm*255>wl?1:-1,span=Math.max(40,Math.abs(lm*255-wl)),mine=curCol(),B=new Float32Array(N),F=new Float32Array(N),TH=new Float32Array(N),under=drag?bg.x.getImageData(X,Y,w,h).data:null,HB=drag?new Float32Array(w*h):null,dseed=Math.imul((stroke.pts[0]*7|0)+1,2654435761)&0x7fffffff,
+  pick=1-Math.exp(-.72/(R()*.5*D)),keep=Math.exp(-.72/(R()*2.4*D));let full=-999;
+ const same=(ix,iy)=>colG[inkCell((ix+X)/D,(iy+Y)/D)]===mine;
  let ang=null,run=0,tick=1;const back=Math.max(6,R()*1.6*D);
  for(let k=0;k+1<P.length;k++){
   const [x0,y0]=P[k],dx=P[k+1][0]-x0,dy=P[k+1][1]-y0,L=Math.hypot(dx,dy);if(L<.15)continue;
@@ -586,6 +595,17 @@ function wetMove518(s,ink){
     if(seen[c]){if(tick-seen[c]>back){V[j]=H[c];ok[j]=2}}
     else if(has&&cov[c*4+3]>120){const wv=wetHere(ix,iy);if(wv>.08){const z=c*4;V[j]=.3*old[z]+.59*old[z+1]+.11*old[z+2];ok[j]=.35+.65*wv}}
    }
+   if(drag){
+    // full = what this paint looks like where it covers; anything duller is thin film, and that is what shows as it is pulled
+    for(let j=0;j<N;j++)if(ok[j]>0&&ok[j]<2)full=Math.max(full-.004,V[j]*lit);
+    // Thin only counts when its neighbours are thin too: a panel seam is a hair wide and must not be dragged.
+    for(let j=0;j<N;j++){let q=999;for(let k=Math.max(0,j-2);k<=Math.min(N-1,j+2);k++)q=Math.min(q,ok[k]>0&&ok[k]<2?full-V[k]*lit:0);TH[j]=q}
+    for(let j=0;j<N;j++){
+     const t=(j/(N-1)*2-1)*hw*D,on=ok[j]>0&&ok[j]<2&&same(Math.floor(x+ux*t),Math.floor(y+uy*t));
+     if(on){const e=1-sm(clamp((Math.abs(j/(N-1)*2-1)-.72)/.24));B[j]+=(clamp(TH[j]*1.6/span,0,.68)*ok[j]*e-B[j])*pick;F[j]+=(ok[j]*e-F[j])*pick}
+     else{B[j]*=keep;F[j]*=keep}
+    }
+   }
    for(let j=0;j<N;j++){
     let v=0,wv=ok[j];
     if(wv===2){v=V[j];wv=1}
@@ -595,13 +615,15 @@ function wetMove518(s,ink){
    }
    for(let j=0;j<N;j++){
     const t=(j/(N-1)*2-1)*hw*D,ix=Math.floor(x+ux*t),iy=Math.floor(y+uy*t);
-    if(ix<0||iy<0||ix>=w||iy>=h)continue;const c=iy*w+ix;H[c]=G[j]*thin+C[j];seen[c]=tick
+    if(ix<0||iy<0||ix>=w||iy>=h)continue;const c=iy*w+ix;H[c]=G[j]*thin+C[j];seen[c]=tick;
+    if(drag&&F[j]>.02){const l=dragLane615(j/(N-1)*2-1,(run+L*f)/(2*R()),dseed);HB[c]=Math.min(.6,B[j]*(.25+.75*l)+.2*F[j]*l)}
    }
   }
   run+=L
  }
  for(let c=0,z=0;c<H.length;c++,z+=4){
-  if(px[z+3]<24||!seen[c])continue;const v=H[c]*g;
+  if(px[z+3]<24||!seen[c])continue;const v=H[c]*g,q=HB?HB[c]:0;
+  if(q>.004){px[z]+=(under[z]-px[z])*q;px[z+1]+=(under[z+1]-px[z+1])*q;px[z+2]+=(under[z+2]-px[z+2])*q}/* thin paint lets the wall behind it through */
   px[z]+=v;px[z+1]+=v;px[z+2]+=v
  }
  stk.x.putImageData(top,X,Y)

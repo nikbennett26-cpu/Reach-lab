@@ -95,6 +95,15 @@ function findWetCover187(){
  }
  if(hits.length){stroke.cover187=hits;stroke.wetOrder194=modern}
 }
+// The crossing as soft round patches along the line. It used to be square boxes, whose corners showed as a staircase on a wide iPad line.
+function coverMask615(X,Y,w,h){
+ const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d'),d=dpr;
+ for(const [px,py,r] of stroke.cover187){
+  const a=px*d-X,b=py*d-Y,q=r*1.12*d,g=x.createRadialGradient(a,b,q*.62,a,b,q);
+  g.addColorStop(0,'rgba(0,0,0,1)');g.addColorStop(.5,'rgba(0,0,0,.45)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(a-q,b-q,q*2,q*2)
+ }
+ return c
+}
 function prepareWetCover187(ctx){
  const hits=stroke.cover187;
  if(!hits?.length)return;
@@ -108,13 +117,11 @@ function prepareWetCover187(ctx){
  const tile=()=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
  const film=tile(),feather=tile(),f=film.getContext('2d'),e=feather.getContext('2d');
  const pull=(c,src)=>c.drawImage(src,X,Y,w,h,0,0,w,h);
- f.save();f.beginPath();for(const [l,t,r,b] of boxes)f.rect(l-X,t-Y,r-l,b-t);f.clip();
- pull(f,stk.c);
+ f.save();pull(f,stk.c);{const m=coverMask615(X,Y,w,h);f.globalCompositeOperation='destination-in';f.drawImage(m,0,0);freeC(m);f.globalCompositeOperation='source-over'}
  // The feather supplies a gradual transfer at the nib edge rather than a
  // pencil-like outline. Multiplying by the true stroke and old mask keeps
  // it on the shared wet paint, not on the panel or in starved nib gaps.
- if('filter' in e)e.filter=`blur(${(Math.max(.8,Math.min(2.6,R()*.072))*d).toFixed(2)}px)`;
- pull(e,stk.c);
+ softDraw615(e,stk.c,Math.max(.8,Math.min(2.6,R()*.072))*d,X,Y,w,h,0,0,w,h);
  f.globalCompositeOperation='destination-in';f.drawImage(feather,0,0);pull(f,idm.c);f.restore();freeC(feather);
  const modern=stroke.wetOrder194;
  if(modern&&!playOn){
@@ -140,8 +147,6 @@ function prepareWetCover187(ctx){
 function excludeWetCover187(x,X,Y){
  const hits=stroke.cover187;
  if(!hits?.length)return;
- const d=dpr;
- x.save();x.globalCompositeOperation='destination-out';x.globalAlpha=1;
- for(const [px,py,r] of hits)x.fillRect((px-r)*d-X,(py-r)*d-Y,r*2*d,r*2*d);
- x.restore();
+ const m=coverMask615(X,Y,x.canvas.width,x.canvas.height);
+ x.save();x.globalCompositeOperation='destination-out';x.globalAlpha=1;x.drawImage(m,0,0);x.restore();freeC(m);
 }
