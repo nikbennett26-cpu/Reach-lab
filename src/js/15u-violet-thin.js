@@ -23,6 +23,27 @@ function thinTrack601(a,b){
 // Thin ink has no light of its own: it only colours what the wall behind it sends back. On a dark wall (the night hoarding) there is little to
 // send, so the bright violet, red and blue of a pale wall looked like neon there. l: how light the wall is right there, 0 to 1.
 function filmLight619(l){return clamp(.23+1.35*l,.23,1)}
+// WHAT IS UNDER THIS LINE: the wall with everything already on it, copied before the new line is laid. A new coat filters that, so thin over thin
+// is a deeper violet, thin over thick stays dark, and only thick over thick is near black (the owner: "would the overlaps be that black?").
+function coats620(){return !playOn||pen._underCoat620===1}
+function under620(){
+ if(!coats620()||!stroke||!violetInk601()||stroke.under620)return;const D=dpr,X=Math.max(0,Math.floor((stroke.x0-4)*D)),Y=Math.max(0,Math.floor((stroke.y0-4)*D)),w=Math.min(stk.c.width-X,Math.ceil((stroke.x1-stroke.x0+8)*D)),h=Math.min(stk.c.height-Y,Math.ceil((stroke.y1-stroke.y0+8)*D));
+ if(w<4||h<4||w*h>6e6)return;const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d'),now=performance.now();x.drawImage(baked.c,X,Y,w,h,0,0,w,h);
+ for(const L of bleedL){if(L.live||!L.c?.width||L.sid===stroke)continue;const a=L.a*(L.stain?1:L.t0>now?0:sm(clamp((now-L.t0)/L.dur)));if(!(a>.02))continue;x.globalAlpha=a;x.globalCompositeOperation=L.comp||'source-over';x.drawImage(L.c,L.x-X,L.y-Y)}
+ stroke.under620={c,X,Y,w,h}
+}
+// Draw it (or the bare wall, if there is no copy) into a box of device pixels.
+function drawUnder620(x,X,Y,w,h,dw=w,dh=h){const u=stroke.under620;if(!u){x.drawImage(bg.c,X,Y,w,h,0,0,dw,dh);return}const kx=dw/w,ky=dh/h;x.drawImage(u.c,(u.X-X)*kx,(u.Y-Y)*ky,u.w*kx,u.h*ky)}
+// COLOUR ONLY ON LONG PULLS (the owner: "just on longer lines, it's a bit mad"). A nib lays thick for the first part of every pull and only runs thin
+// once it has gone some way, so each stretch between corners is measured against the nib: short ones stay near black, long ones open up partway along.
+// P: points [x,y,distance,...], at: full length, r: nib radius. Returns 0..1 for each point; tight curves get a hint.
+function longPull620(P,at,r){const N=P.length,q=Math.max(r,7),out=new Float32Array(N),A=new Float32Array(N),W=q*1.6;let i0=0;
+ for(let i=0,a=0,b=0;i<N;i++){while(a<i&&P[i][2]-P[a][2]>W)a++;while(b<N-1&&P[b][2]-P[i][2]<W)b++;
+  const x=Math.hypot(P[i][0]-P[a][0],P[i][1]-P[a][1]),y=Math.hypot(P[b][0]-P[i][0],P[b][1]-P[i][1]);if(x<q*.3||y<q*.3)continue;
+  const t=Math.atan2(P[b][1]-P[i][1],P[b][0]-P[i][0])-Math.atan2(P[i][1]-P[a][1],P[i][0]-P[a][0]);A[i]=Math.abs(Math.atan2(Math.sin(t),Math.cos(t)))}
+ const run=(a,b)=>{const s=P[a][2],e=b>=N-1?at:P[b][2],long=sm(clamp(((e-s)-q*8)/(q*11)));for(let i=a;i<=b;i++)out[i]=long*sm(clamp((P[i][2]-s-q*2.5)/(q*5)))*sm(clamp((e-P[i][2]-q)/(q*3)))*(1-.7*sm(clamp((A[i]-.22)/.4)))};
+ for(let i=1;i<N;i++)if(A[i]>.8&&A[i]>=A[i-1]&&(i===N-1||A[i]>A[i+1])){run(i0,i);i0=i}
+ run(i0,N-1);return out}
 // The colour is worked out point by point as a film of ink: thickness across and along the line, then the shade for that thickness.
 // It is not a lit strip down the middle (the owner: "it feels back lit"): the thin places are uneven patches that lean to one side,
 // combed along the stroke, mostly deep in colour and only here and there bright. No canvas blur anywhere: Safari has none, and the
@@ -32,51 +53,52 @@ function violetThin601(ink,s){
  const P=T.p,at=T.at,r=R();if(P.length<4||r<1.4||!P.some(q=>q[3]>.05))return;
  const D=dpr,q=Math.min(D,1.6,Math.max(.55,17/r)),pad=4,X=Math.max(0,Math.floor((stroke.x0-pad)*D)),Y=Math.max(0,Math.floor((stroke.y0-pad)*D)),fw=Math.min(stk.c.width-X,Math.ceil((stroke.x1-stroke.x0+pad*2)*D)),fh=Math.min(stk.c.height-Y,Math.ceil((stroke.y1-stroke.y0+pad*2)*D));
  if(fw<6||fh<6||fw*fh>6e6)return;
- const w=Math.ceil(fw*q/D),h=Math.ceil(fh*q/D),kx=w/(fw/D),ky=h/(fh/D),X0=X/D,Y0=Y/D,V=new Float32Array(w*h),At=new Float32Array(w*h).fill(-1),seed=Math.imul(stroke.sid||1,2654435761)&0x7fffffff,N=P.length,G=new Float32Array(N),nx=new Float32Array(N),ny=new Float32Array(N);
+ const w=Math.ceil(fw*q/D),h=Math.ceil(fh*q/D),kx=w/(fw/D),ky=h/(fh/D),X0=X/D,Y0=Y/D,V=new Float32Array(w*h),At=new Float32Array(w*h).fill(-1),coat=new Float32Array(w*h).fill(-1),seed=Math.imul(stroke.sid||1,2654435761)&0x7fffffff,N=P.length,G=new Float32Array(N),nx=new Float32Array(N),ny=new Float32Array(N);
  for(let i=0;i<N;i++){const a=P[Math.max(0,i-1)],b=P[Math.min(N-1,i+1)],m=P[Math.max(0,i-3)],n=P[Math.min(N-1,i+3)],L=Math.hypot(b[0]-a[0],b[1]-a[1])||1;nx[i]=-(b[1]-a[1])/L;ny[i]=(b[0]-a[0])/L;
   const a1=Math.atan2(P[i][1]-m[1],P[i][0]-m[0]),a2=Math.atan2(n[1]-P[i][1],n[0]-P[i][0]),bend=i&&i<N-1?Math.abs(Math.atan2(Math.sin(a2-a1),Math.cos(a2-a1))):0;
   G[i]=P[i][3]*sm(clamp((Math.min(P[i][2],at-P[i][2])-r*.4)/(r*2.6)))*(1-sm(clamp((bend-.75)/.9)))}
+ const far=coats620()?longPull620(P,at,r):null;if(far){let any=0;for(let i=0;i<N;i++){G[i]*=far[i];if(G[i]>.02)any=1}if(!any)return}
  const lanes=Math.max(7,Math.ceil(r*2.1*q/.55)),sp=.5/q;
  for(let i=1;i<N;i++){const p0=P[i-1],p1=P[i],d=p1[2]-p0[2];if(G[i]<.02&&G[i-1]<.02||!(d>0))continue;
   for(let e=0,n=Math.max(1,Math.ceil(d*1.35/sp));e<n;e++){const f=e/n,t=p0[2]+d*f,x=p0[0]+(p1[0]-p0[0])*f,y=p0[1]+(p1[1]-p0[1])*f,ax=nx[i-1]+(nx[i]-nx[i-1])*f,ay=ny[i-1]+(ny[i]-ny[i-1])*f,
     // patches: long stretches of the same quick line are thin, others hold more ink
-    patch=noise522(t/(r*6.5),11,seed),g=(G[i-1]+(G[i]-G[i-1])*f)*clamp(.3+1.05*patch,0,1.02),lean=(noise522(t/(r*9),3,seed)-.5)*1.5,wd=.62+.5*noise522(t/(r*8),23,seed),hw=r*(p0[4]+(p1[4]-p0[4])*f);
+    patch=noise522(t/(r*6.5),11,seed),g=(G[i-1]+(G[i]-G[i-1])*f)*(far?clamp(-.12+1.5*patch,0,1.02):clamp(.3+1.05*patch,0,1.02)),lean=(noise522(t/(r*9),3,seed)-.5)*1.5,wd=.62+.5*noise522(t/(r*8),23,seed),hw=r*(p0[4]+(p1[4]-p0[4])*f);
    if(g<.02)continue;
    for(let j=0;j<lanes;j++){const u=(j+.5)/lanes*2-1,U=u*1.08*hw,ix=((x+ax*U-X0)*kx)|0,iy=((y+ay*U-Y0)*ky)|0;if(ix<0||iy<0||ix>=w||iy>=h)continue;
-    const z=iy*w+ix,o=At[z];if(o>=0&&t-o>r*3.2){V[z]=-1;continue}if(V[z]<0)continue;/* the line crosses itself: two coats, thick */
+    const z=iy*w+ix,o=At[z];if(o>=0&&t-o>r*3.2){if(!coats620()){V[z]=-1;continue}coat[z]=coat[z]<0?V[z]:coat[z]*V[z]}/* the line crosses itself: two coats, each as thin as it was laid */if(!coats620()&&V[z]<0)continue;
     const comb=.62*noise522(u*4.6+31,t/(r*7),seed+5)+.38*noise522(u*11+7,t/(r*13),seed+9);
     V[z]=g*(1-sm(clamp((Math.abs(u-lean)-wd*.45)/(wd*.95))))*(1-.85*sm(clamp((Math.abs(u)-.62)/.36)))*clamp(.45+1.05*comb,0,1.2);At[z]=t}}}
+ for(let z=0;z<w*h;z++)if(coat[z]>=0)V[z]*=coat[z];
  // even out the grain of the sampling
  for(let pass=0;pass<2;pass++){const o=V.slice();for(let y=1;y<h-1;y++)for(let x=1,z=y*w+1;x<w-1;x++,z++){const a=o[z],b=o[z-1],c=o[z+1],d=o[z-w],e=o[z+w];if(a||b||c||d||e)V[z]=(Math.max(0,a)*2+Math.max(0,b)+Math.max(0,c)+Math.max(0,d)+Math.max(0,e))/6}}
- const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');let wall=null;try{x.drawImage(bg.c,X,Y,fw,fh,0,0,w,h);wall=x.getImageData(0,0,w,h).data;x.clearRect(0,0,w,h)}catch(_){}
+ const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');let wall=null,bare=null;try{x.drawImage(bg.c,X,Y,fw,fh,0,0,w,h);bare=x.getImageData(0,0,w,h).data;x.clearRect(0,0,w,h);drawUnder620(x,X,Y,fw,fh,w,h);wall=x.getImageData(0,0,w,h).data;x.clearRect(0,0,w,h)}catch(_){wall=null}
  const im=x.createImageData(w,h),d=im.data,C=K.map(hex);
- for(let z=0,o=0;z<w*h;z++,o+=4){const v=V[z];if(!(v>.02))continue;const k=clamp(v)*3.999,b=k|0,f=k-b,A=C[b],B=C[b+1];d[o]=A[0]+(B[0]-A[0])*f;d[o+1]=A[1]+(B[1]-A[1])*f;d[o+2]=A[2]+(B[2]-A[2])*f;if(wall){const l=filmLight619((.3*wall[o]+.59*wall[o+1]+.11*wall[o+2])/255);d[o]*=l;d[o+1]*=l;d[o+2]*=l}d[o+3]=255*sm(clamp(v/.3))}
+ for(let z=0,o=0;z<w*h;z++,o+=4){const v=V[z];if(!(v>.02))continue;const k=clamp(v)*3.999,b=k|0,f=k-b,A=C[b],B=C[b+1];d[o]=A[0]+(B[0]-A[0])*f;d[o+1]=A[1]+(B[1]-A[1])*f;d[o+2]=A[2]+(B[2]-A[2])*f;if(wall){const n=.3*wall[o]+.59*wall[o+1]+.11*wall[o+2],b=.3*bare[o]+.59*bare[o+1]+.11*bare[o+2],l=filmLight619(b/255)*clamp((n/Math.max(8,b)-.07)*2.7+.05,.05,1);d[o]*=l;d[o+1]*=l;d[o+2]*=l}d[o+3]=255*sm(clamp(v/.3))}
  x.putImageData(im,0,0);
  // enlarging the small picture smooths it
  const f=document.createElement('canvas');f.width=fw;f.height=fh;const g=f.getContext('2d');g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(c,0,0,fw,fh);freeC(c);
  // See-through (the owner: "that ink isn't opaque"): a good part of what you see is the wall itself, sharp, filtered by the dye.
  {const m=document.createElement('canvas');m.width=fw;m.height=fh;const q=m.getContext('2d');q.drawImage(f,0,0);q.globalCompositeOperation='source-atop';q.globalAlpha=.10;q.fillStyle='#fff';q.fillRect(0,0,fw,fh);q.globalAlpha=1;
-  q.globalCompositeOperation='multiply';q.drawImage(bg.c,X,Y,fw,fh,0,0,fw,fh);g.globalCompositeOperation='source-atop';g.globalAlpha=.42;g.drawImage(m,0,0);g.globalAlpha=1;freeC(m)}
+  q.globalCompositeOperation='multiply';drawUnder620(q,X,Y,fw,fh);g.globalCompositeOperation='source-atop';g.globalAlpha=.42;g.drawImage(m,0,0);g.globalAlpha=1;freeC(m)}
+ if(!coats620()&&idm.c.width===stk.c.width){g.globalCompositeOperation='destination-out';g.drawImage(idm.c,X,Y,fw,fh,0,0,fw,fh)}// older recordings
  g.globalCompositeOperation='destination-in';g.drawImage(stk.c,X,Y,fw,fh,0,0,fw,fh);
- // two coats are too thick to let the light through
- if(idm.c.width===stk.c.width){g.globalCompositeOperation='destination-out';g.drawImage(idm.c,X,Y,fw,fh,0,0,fw,fh)}
  // dye darkens as it sets, but there is not enough of it here to do that
  keepThin604(f,X,Y);const old=stroke.thinKeep604;
  for(const L of bleedL)if((L.sid||L.tk||L.own604)===stroke&&!L.stain)cutThin604(L,old);
  bleedL.push({sid:stroke,c:f,x:X,y:Y,t0:performance.now(),dur:320,a:1,comp:'source-over',stain:1,slowFD:1/* shows at once, not when the writing stops */})
 }
 
-// THE THICK PARTS ARE STILL A STAIN. Even a slow line of alcohol dye lets some of the wall through: its seams, rust and lettering. One coat only;
-// where lines cross there are two, and they go properly dark. base: what share of the wall's red, green and blue gets through.
+// THE THICK PARTS ARE STILL A STAIN. Even a slow line of alcohol dye lets some of the wall through: its seams, rust and lettering. Where
+// lines cross it filters the ink below as well, so two thick coats go properly dark. base: what share of the wall's red, green and blue gets through.
 const BASE619={'std-black-vio':[.17,.10,.26],'std-alcohol-red':[.38,.09,.09],'std-alcohol-navy':[.09,.10,.32]};
 function seeThrough619(s){
  const K=strongPal601(pen,color)&&BASE619[pen.fill];if(!K||!stroke||!violetInk601()||!s||s.wet||(s.absorb||0)>.35||s.id==='tmap'||playOn&&pen._seeThrough619!==1)return;
  const D=dpr,X=Math.max(0,Math.floor((stroke.x0-4)*D)),Y=Math.max(0,Math.floor((stroke.y0-4)*D)),w=Math.min(stk.c.width-X,Math.ceil((stroke.x1-stroke.x0+8)*D)),h=Math.min(stk.c.height-Y,Math.ceil((stroke.y1-stroke.y0+8)*D));
  if(w<4||h<4||w*h>6e6)return;
- const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.drawImage(bg.c,X,Y,w,h,0,0,w,h);
+ const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');drawUnder620(x,X,Y,w,h);
  x.globalCompositeOperation='multiply';x.fillStyle=`rgb(${K.map(v=>Math.round(v*255)).join()})`;x.fillRect(0,0,w,h);
  x.globalCompositeOperation='destination-in';x.drawImage(stk.c,X,Y,w,h,0,0,w,h);
- if(idm.c.width===stk.c.width){x.globalCompositeOperation='destination-out';x.drawImage(idm.c,X,Y,w,h,0,0,w,h)}
+ if(!coats620()&&idm.c.width===stk.c.width){x.globalCompositeOperation='destination-out';x.drawImage(idm.c,X,Y,w,h,0,0,w,h)}
  bleedL.push({sid:stroke,c,x:X,y:Y,t0:performance.now(),dur:320,a:1,comp:'lighter',stain:1,slowFD:1})
 }
 // The drying looks (deeper dried tone, dark rim, pooled edges) come in seconds later and used to paint near-black over the thin colour too.
