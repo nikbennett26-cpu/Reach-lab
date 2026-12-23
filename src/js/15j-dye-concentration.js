@@ -16,7 +16,9 @@ function concentrationTints197(col){
  const rgb=hex(col),hi=Math.max(...rgb,20);
  const css=v=>'#'+v.map(x=>Math.round(clamp(x,0,255)).toString(16).padStart(2,'0')).join('');
  // Transmit the dominant hue preferentially; do not stamp neutral black.
- return {filter:css(rgb.map(v=>7+58*Math.pow(v/hi,.88))),ghost:css(rgb.map(v=>v*.68))};
+ // A red dye stays red however deep it lies: it goes crimson, where blue and violet go nearly black.
+ const warm=clamp((rgb[0]-Math.max(rgb[1],rgb[2]))/hi);
+ return {filter:css(rgb.map(v=>7+22*warm+(58+88*warm)*Math.pow(v/hi,.88))),ghost:css(rgb.map(v=>v*.68))};
 }
 function concentrationSites197(s,R0){
  const a=[],p=s.pts||[];
@@ -125,6 +127,18 @@ function drainTone520(d,L,w,front){
  const long=S((L/w-1.5)/1.6);
  return near*(1-long)+long*(.34*near+.62*S((d-L+2.1*w)/(1.9*w)))
 }
+// The hanging edge, one column at a time, eased along the line so it is a smooth curve and not a flight of
+// stairs. A steep side has nowhere for ink to hang from.
+function hangDrops520(L,u,p,row,w,h,D,al){
+ const n=L.length,m=Math.max(2,Math.round(2.5*D));
+ for(let c=0;c<n;c++){
+  const [i,e]=L[c];let se=0,sw=0,k=0,ex=0,xx=0;
+  // columns are in order, but one column can hold several edges: keep to the one that joins on
+  for(const dir of [-1,1]){let at=e,x=i;for(let q=c+(dir>0?0:-1);q>=0&&q<n;q+=dir){const [j,f,g]=L[q];if(Math.abs(j-i)>m)break;if(Math.abs(j-x)>1||Math.abs(f-at)>2.2*D)continue;at=f;x=j;const v=m+1-Math.abs(j-i);se+=f*v;sw+=g*v;k+=v;ex+=(j-i)*(f-e)*v;xx+=(j-i)*(j-i)*v}}
+  const slope=xx?Math.abs(ex/xx):0,hang=sw/Math.max(k,1)*clamp(1.9-slope*1.5)*clamp((k/((m+1)*(m+1))-.4)*1.9),bot=se/Math.max(k,1)+hang;if(hang<.35)continue;
+  for(let y=Math.floor(e)-Math.ceil(D);y<bot+1&&y<h;y++){if(y<0)continue;const z=(row(y)*w+i)*4+3;if(y>=e&&p[z]>=200)break;u[z]=Math.max(u[z],al*clamp(bot-y+.5)*clamp((hang-.35)/1.1))}
+ }
+}
 function drainLoad520(p,s){
  const feed=p.squeeze?((p.sat??0)-.45)/.55:p.valve?((p.flow??1)-.45)/.5:.62;
  return clamp(feed)*clamp((p.life??1)/.3)*(1-.85*clamp(s.absorb||0))*(1-unmixK(p))*(1-clamp(DRY524*6))/* a nib running dry has nothing to pool */
@@ -139,7 +153,7 @@ function dyeDrain520(s,col){
  if(w<4||h<4||w*h>2300000)return false;
  const top=stk.x.getImageData(X,Y,w,h),p=top.data,c=document.createElement('canvas');c.width=w;c.height=h;
  const x=c.getContext('2d'),im=x.createImageData(w,h),o=im.data,hang=x.createImageData(w,h),u=hang.data,seed=(Math.imul(stroke.sid||1,2654435761)>>>0)&0x7fffffff,row=y=>up?h-1-y:y;
- const T=new Float32Array(w*h),gap=Math.ceil(5*D),ink=(i,y)=>p[(row(y)*w+i)*4+3]>=70;let any=false;
+ const drops=[],T=new Float32Array(w*h),gap=Math.ceil(5*D),ink=(i,y)=>p[(row(y)*w+i)*4+3]>=70;let any=false;
  for(let i=0;i<w;i++){
   const vx=(X+i)/wd,front=.60-.17*k+.20*(drainWave520(vx*1.15,seed)-.5)+.05*(drainWave520(vx*4,seed+9)-.5),
    wave=(.80*drainWave520(vx*1.5,seed+31)+.20*drainWave520(vx*3.6,seed+57))*(.35+.65*drainWave520(vx*.42,seed+71));
@@ -152,9 +166,10 @@ function dyeDrain520(s,col){
    // Surface tension holds the gathered ink in small swags below a flat line.
    if(e-last<wd*.45)continue;
    const swag=wd*.26*k*k*clamp(2.3-L/wd)*Math.max(0,wave-.27)*1.5;
-   if(swag>.6)for(let q=-Math.ceil(D);q<swag+1&&e+q<h;q++){const z=(row(e+q)*w+i)*4;if(q>=0&&p[z+3]>=70)break;u[z+3]=Math.max(u[z+3],255*clamp(.55+.6*k)*clamp(swag+.5-q))}
+   if(swag>.6)drops.push([i,e+(e<h?p[(row(e)*w+i)*4+3]/255:0),swag])
   }
  }
+ hangDrops520(drops,u,p,row,w,h,D,255*clamp(.55+.6*k));
  // Neighbouring columns share the film: ease the change where a flat stretch
  // meets an upright one, without pulling tone in from bare wall.
  const rr=Math.max(1,Math.round(wd*.24)),B=new Float32Array(w);

@@ -21,7 +21,9 @@ test('dark and retained pool pigments keep the source hue',()=>{
   const dom=c=>hex(c).indexOf(Math.max(...hex(c)));
   const q=tints(col);
   assert(dom(q.filter)===dom(col)&&dom(q.ghost)===dom(col));
-  assert(Math.max(...hex(q.filter))<=90);
+  // blue and violet pools go nearly black; a red pool goes crimson, never black or pink
+  const top=Math.max(...hex(q.filter));
+  if(col==='#aa0606')assert(top>=140&&top<=180);else assert(top<=90);
  }
 });
 test('ordinary steady marks are not filled with dark patches',()=>{
