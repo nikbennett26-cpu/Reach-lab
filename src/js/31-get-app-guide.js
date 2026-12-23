@@ -29,7 +29,7 @@ const GSTEPS=[
  ['#penBtn','Step 1: Pick a pen','Tap here to choose a pen and its nib.'],
  ['#colors .sw','Step 2: Pick an ink','Tap the colour circle beside your pen to choose its ink or colour.'],
  ['#inkTank','Step 3: Ink and squeeze','The tank shows ink left. Tap it to shake paint. Drag the bar\u2019s bottom edge to squeeze harder. Red means it will drip.'],
- ['#cv','Step 4: Write','Draw with a finger or stylus. Tilt your device to steer drips.'],
+ ['#cv','Step 4: Write','Draw with a finger or stylus.'+(gMode==='auto'?' Tilt your phone to steer drips.':' Drips always drop straight down.')],
  ['[data-tool="buff"]','Step 5: Buff','Rub over a tag to buff it. The ink smears in its own colour, and a ghost comes back as it dries.'],
  ['#sName','Step 6: Surface','Change the wall: tiles, metal boxes, a tube carriage, a shop window and more.'],
  ['#wipeT','Step 7: Wipe','Clears the wall to start again.'],
