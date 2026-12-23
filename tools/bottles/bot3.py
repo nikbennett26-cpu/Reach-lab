@@ -1,10 +1,10 @@
-import sys;sys.path.insert(0,'/home/claude/blender')
+import sys;sys.path.insert(0,'/home/claude/blender/hi')
 import bot;from bot import *
 # Generic refill shapes seen on the owner's shop photos: jug with a handle, square dye bottle, round paint tin, squeezy bottle with a twist nozzle. No names or logos.
 def rcap(y,h,r,n,m,g=.030):
     lathe('cap',[(y,r*.98),(y+.25,r*1.04),(y+1.6,r*1.045),(y+1.95,r),(y+2.2,r*.985)]+[(z,r*.985) for z in np.linspace(y+2.6,y+h-1.5,6)]+[(y+h-1.0,r*.975),(y+h-.45,r*.94),(y+h-.12,r*.89),(y+h,r*.82),(y+h,.1)],m,n*10,ox=OX,fn=lambda z,t:1+(g*max(-.4,math.sin(t*n)) if y+2.4<z<y+h-1.2 else 0))
 OX=None;MET=('tin','alu','lever','fcan')
-W={'tin':214,'squeeze':160,'square':186,'jug':308,'alu':184,'lever':394,'fcan':244,'big':182,'slim':124,'flip':150,'wide':208}
+W={'tin':214,'squeeze':160,'square':186,'jug':308,'alu':184,'lever':394,'fcan':244,'big':182,'slim':124,'flip':150,'wide':208};W={k:int(v*1.5) for k,v in W.items()}
 TIN=[(0,18.6),(.15,19.4),(.7,19.9),(1.3,19.7),(1.7,19.2),(2.2,19.15),(59.0,19.15),(59.5,19.2),(59.9,19.8),(60.6,20.0),(61.1,19.6),(61.2,18.6),(60.7,18.2),(60.9,16),(61.6,12.0),(62.4,10.4),(64.0,9.6),(70.0,9.6)]
 SQZ=[(0,11.2),(.3,12.6),(.9,13.7),(2.0,14.5),(3.6,14.8),(40,14.8)]+arc(7.4,40.4,7.4,13.0,0,hp*.95)+[(54.0,7.2),(55.5,7.2)]
 SQR=[(0,14.6),(.3,15.6),(.9,16.5),(2.0,17.2),(3.6,17.5),(55,17.5)]+arc(9.6,55.4,7.9,11.0,0,hp*.94)+[(67.2,8.6),(70.4,8.6)]
@@ -47,7 +47,7 @@ def jug(m):
 def go(k):
     global OX
     def base(sm):
-        s=reset(W[k]/S,H/S,S,-3/S,sm);studio(80,.62);o=bpy.data.objects['soft'].data;o.shape='ELLIPSE';o.energy*=.6;return s
+        s=reset(W[k]/S,H/S,S,-.6,sm);studio(80,.62);o=bpy.data.objects['soft'].data;o.shape='ELLIPSE';o.energy*=.6;return s
     def body(m):
         if k=='tin':lathe('b',fine(TIN)+[(70.01,.1)],m,256,fn=dents)
         elif k=='squeeze':lathe('b',SQZ+[(55.51,.1)],m,256)
