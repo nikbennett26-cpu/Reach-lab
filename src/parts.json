@@ -17,6 +17,7 @@
  "js/07-ink-patterns.js",
  "js/08-drawing.js",
  "js/09-drips.js",
+ "js/09b-run-shape.js",
  "js/10-wet-wall.js",
  "js/11-dye-bleed-ghost.js",
  "js/12-buff-model.js",

@@ -154,7 +154,7 @@ function v129Finish(m,mask,X,Y){
  }
  dirty=true
 }
-function dcolNow(d,trav,done){const base=(d.pg?(done?d.pg.deep:d.col):d.col);if(!DYEINK[d.ty]||d.soft||d.et||d.wash||typeof base!=='string'||base[0]!=='#')return base;
+function dcolNow(d,trav,done){const base=(d.pg?(done&&!(DYEINK[d.ty]&&cleanRun531(d))/* the dark tip of a dye run is shaded in as it dries, not stamped on as a square */?d.pg.deep:d.col):d.col);if(!DYEINK[d.ty]||d.soft||d.et||d.wash||typeof base!=='string'||base[0]!=='#')return base;
  /* on a wet wall the dye has already sunk to the bottom of the letter when the run leaves it: the run carries that settled colour */if(d.wet){const dk0=lum(hex(base))<.3,dc=d._wdc||(d._wdc=mixHex(base,dyeDeep(base,1.6+(dk0?.72:.55)*.9+.7),.62));if(d.cL===undefined)return dc;if(window.HSPhysicsV24){/* Keep the original hue while the retained pigment enriches the bead. Quantised cache avoids colour conversion every frame. */
  const q=Math.round(clamp((d.cH??1)-1,0,3)*6)/6, l=Math.round(clamp(d.cL,0,1)*8)/8;
  if(d._v24q!==q||d._v24l!==l||d._v24base!==base){d._v24q=q;d._v24l=l;d._v24base=base;d._v24c=mixHex(dc,dyeDeep(base,1.25+.30*q),.18+.28*Math.min(1,q/2)+.10*(1-l));}return d._v24c;
