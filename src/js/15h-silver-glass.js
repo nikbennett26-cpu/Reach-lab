@@ -10,6 +10,12 @@ function silverGlassPen190(s,ink){
  const k=silverGlassKind190(s,ink,color);
  return k&&pen.fill==='std-oil-silver'?2:k
 }
+// Silver flake covers whatever it goes over, shaken or not: settled paint is weaker in colour and drips less, but the wall
+// and older lines never show through it. Tags saved before this replay as they were drawn.
+function silverCovers599(){
+ if(!pen||pen.multi||demo||playOn&&pen._silverCovers599!==1)return false;
+ const c=color;return (pen.ink==='oil'||pen.ink==='alcpaint'||pen.ink==='water')&&typeof c==='string'&&METAL[c.toLowerCase()]==='silver'
+}
 function silverDense192(s,ink){return !!(pen._silverDense192!==0&&silverGlassPen190(s,ink))}
 function silverGlassAlpha190(kind,feed){
  if(pen._silverDense192!==0)return kind===2?.971+.024*feed:.937+.052*feed;
