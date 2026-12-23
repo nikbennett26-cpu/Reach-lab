@@ -213,7 +213,7 @@ function crossFunnel521(d,xw,yw,px0,py0,neck){
   if(q.wet>.2){
    const edge=x=>{// lowest painted point of that line under x, near where the run left it
     let y=Math.round(py0)+7;const top=y-22;while(y>top&&lmAt(x|0,y|0)!==q.sid)y--;return y>top?y+.6:null};
-   const g=q.own?funnelShape521(edge,px0,Math.max(.7,neck),-.08,Math.max(4,neck*2.6)):funnelShape521(edge,px0,Math.max(.7,neck),clamp(q.wet),Math.max(7,neck*7));
+   const g=q.own?funnelShape521(edge,px0,Math.max(.7,neck),-.08,Math.max(4,neck*2.6)):DYEINK[d.ty]?/* thin dye has no body to gather into a funnel: only a small shoulder */funnelShape521(edge,px0,Math.max(.7,neck),-.08,Math.max(4,neck*2.4)):funnelShape521(edge,px0,Math.max(.7,neck),clamp(q.wet),Math.max(7,neck*7));
    if(g&&(g.left.length>1||g.right.length>1))d.fun521={g,grow:1,k:0}
   }
  }
