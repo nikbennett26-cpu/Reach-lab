@@ -50,7 +50,7 @@ function renderRack(){const el=$('#rack');if(!el||!el.childElementCount)return;/
  for(const b of el.children){const q=PENS.find(z=>z.id===b.dataset.id),k=rackOf(q);b.setAttribute('aria-pressed',q===p);dressPen(q,k,b.firstElementChild);b.setAttribute('aria-label',`${k.name}, ${k.mm} mm${penLocked(q)?', locked':''}`)}
  $('#pnName').textContent=r.name;$('#pnSize').textContent=r.mm+' mm';
  const pr=payPrice(),b=inkNow(p);$('#penGo').textContent=lock?'Unlock all pens'+(pr?' for '+pr:''):dry?'Tap a bottle to fill it':'Draw with '+(b?b.name:cname(inkIn(p))).toLowerCase();$('#penGo').classList.toggle('wait',!lock&&dry);
- $('#penTune').hidden=lock||p!==pen||dry;if($('#penTune').hidden)tunePen(false);$('#penShake').hidden=!p.shake;drawMark(p,r);renderInks(p);litFocus()}
+ $('#penTune').hidden=lock||p!==pen||dry;if($('#penTune').hidden)tunePen(false);const off=$('#penTune').hidden;$('#penShake').hidden=off||!p.shake;$('#newnib').hidden=off||!!p.metal;$('#newpen').hidden=off;drawMark(p,r);renderInks(p);litFocus()}
 function tunePen(on){$('#penSet').hidden=!on;$('#penTune').setAttribute('aria-expanded',on)}
 function takePen(p){if(p===pen)return;pen=p;color=pen.colors[0];renderColors();renderReact();renderTop();save()}
 function openPens(){ensureStd();buildRack();placeMarks();rackPen=pen;inkTab=null;tunePen(false);renderRack();openSheet('penSheet');rackShow();litOpen();sloshOn()}
