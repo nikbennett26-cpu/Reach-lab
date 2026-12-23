@@ -845,7 +845,7 @@ body:has(#studio159:not([hidden])) :is(#emptyCta,#gRing,#guide,#toast,#modeChip)
   <details class="mgrp"><summary>App &amp; help</summary><div class="row"><button class="btn" id="coachBtn">Quick start</button><button class="btn" id="infoMore">How this pen reacts</button><button class="btn" id="fsBtn">Full screen</button><button class="btn" id="getAppBtn">Get the app</button><button class="btn" id="dlApp" hidden>Download app (HTML)</button><button class="btn" id="lagBtn" aria-pressed="false">Lag check: off</button></div></details>
   <details class="mgrp"><summary>Tips</summary><div id="tipsBox"><div class="row" style="justify-content:space-between;align-items:center"><span class="lbl">Tips <span style="opacity:.6;text-transform:none">· red dot = new</span></span><button class="btn" id="tipsClear">Clear</button></div><ol id="tipsList" class="small" style="margin:0 0 12px;padding-left:20px;max-height:180px;overflow:auto;line-height:1.45"><li style="opacity:.6">Tips from your drawing show up here.</li></ol></div></details>
   <div class="small" style="width:100%;text-align:center;opacity:.5;margin-top:4px">Fonts: Barlow, Barlow Condensed, Archivo Black and Poppins, used under the SIL Open Font License 1.1.</div>
-  <div class="small" id="buildTag" style="width:100%;text-align:center;opacity:.6;margin-top:6px">Handstyle Studio · version 7.99.600 · Flat ledge pools test</div>
+  <div class="small" id="buildTag" style="width:100%;text-align:center;opacity:.6;margin-top:6px">Handstyle Studio · version 7.99.601 · Flat ledge pools test</div>
   <p class="small">Built on published fluid physics (thin-film flow, contact-line pinning, capillary and gravity spreading, drying), worked in real units and checked against real drip footage. Pens are modelled on real ones. Dry times are sped up, and surface values are estimates, not lab measurements.</p>
  <div hidden style="display:none!important"><button class="btn pri" id="dryNow">Dry the wall now</button><button class="btn pri" id="ff159">Fast forward</button><button class="btn pri" id="playRecShareBtn">Record video</button><button class="btn pri" id="playBtn">Replay tag</button><button class="btn" id="v125Photo">Import photo</button><input id="v125PhotoFile" type="file" accept="image/*" hidden><button class="btn" id="tagSave">Save tag recording</button><button class="btn" id="tagLoad">Play a tag recording</button></div></section>
 
@@ -4542,7 +4542,7 @@ function stampGhost(s,ink){
  stampBuffMap(bp,x0,y0,w,h);
  if(ink.etch)return;
  /* how much colourant soaks in: the ink's chemistry x the surface's porosity — a chemical bite gets into glass & plastic too */
- const por=Math.max(surfPorosity(s),bp.bite||0);
+ const por=Math.max(surfPorosity(s),bp.bite||0),seal601=pen.props?.stainer&&(s.absorb||0)<.35?0:por;/* the violet bites deep, but on a sealed wall it bites straight down: no haze round the line */
  const gDye=pen.props&&pen.props.ghostDye/* a stirred-in violet dye bites into smooth walls too: a strong purple ghost */,op=pen.props?.stainer?.82:gDye?clamp(.55*bp.ghost*Math.max(por,.6),0,.5):clamp(.25*bp.ghost*por*stain136(s,bp,!!DYEINK[pen.ink]),0,.31);if(op<.008)return;
  /* the faint stain is blurred and tinted a frame later (from a snapshot of the letter), so lifting the pen stays smooth */
  const snap=document.createElement('canvas');snap.width=w;snap.height=h;snap.getContext('2d').drawImage(stk.c,x0,y0,w,h,0,0,w,h);
@@ -4557,7 +4557,7 @@ function stampGhost(s,ink){
  }
  /* the stain soaks in UNDER the letter, not out round it: on a sealed or smooth wall it keeps the letter's own shape (only a porous wall
     wicks it out a little), so there's no grey/violet halo round every letter or round letters that sit on top of others */
- if(por<.5){tx.globalCompositeOperation='destination-in';tx.drawImage(snap0,0,0)}
+ if(seal601<.5){tx.globalCompositeOperation='destination-in';tx.drawImage(snap0,0,0)}
  grainLock(tx,x0,y0,w,h);
  const gx=ghostC.x;gx.save();gx.setTransform(1,0,0,1,0,0);
  gx.globalCompositeOperation='source-over';gx.globalAlpha=op;
@@ -4634,6 +4634,8 @@ function stainColour600(c){
  if(typeof c!=='string'||c[0]!=='#')return c;const v=hex(c),hi=Math.max(...v),lo=Math.min(...v);
  return hi<75&&hi-lo<22?mixHex(c,'#4b329c',.42):mixHex(rich600(v),smearLift(rich600(v)),.45)
 }
+// The violet looks black on the wall, but it is a violet dye and wipes out as one.
+function wetDye600(bm,pad){if(bm){pad.vio600=bm.hold>.965&&bm.tint?bm.tint:null}return pad.vio600||stainColour600(pad.col)}
 /* the buff's smear colour: same hue as the ink, lifted towards a clean mid shade (a thin film of dissolved dye over a light wall) */
 function smearLift(c){try{const [r,g,b]=hex(c).map(v=>v/255),mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2,d=mx-mn;if(d<.04||l>.5)return c;
  let h=0;const sa=d/(1-Math.abs(2*l-1));if(mx===r)h=((g-b)/d)%6;else if(mx===g)h=(b-r)/d+2;else h=(r-g)/d+4;h*=60;if(h<0)h+=360;
@@ -4834,7 +4836,7 @@ function buffAt(a,b){
  if(lift>0){
   const T=tcan(D,'ragB'),tx=T.x;
   tx.globalCompositeOperation='copy';tx.drawImage(bg.c,X0,Y0,D,D,0,0,D,D);
-  if(st600&&dyeB&&pad.col)thinDye600(tx,M,X0,Y0,D,stainColour600(pad.col),.40+.22*clamp((bm?.ghost||0)+(bm?.hold||0)*.5));
+  if(st600&&dyeB&&pad.col)thinDye600(tx,M,X0,Y0,D,wetDye600(bm,pad),.40+.22*clamp((bm?.ghost||0)+(bm?.hold||0)*.5));
   tx.globalCompositeOperation='destination-in';tx.drawImage(M.c,0,0);tx.globalCompositeOperation='source-over';
   if(tile215){
    const keep=s.id==='passage'?.27+.43*gain215.next:.54+.20*gain215.next;
@@ -4888,7 +4890,7 @@ function buffAt(a,b){
  if(glass215&&!st600)band(smearC.x,'destination-out',.16*gain215.glass,glass215);
  if(st600){if((pad.load||0)>.012&&pad.col){
   const T=tcan(D,'ragW'),tx=T.x,[sax,say]=toL(qa),[sbx,sby]=toL(qb);
-  tx.globalCompositeOperation='copy';tx.drawImage(M.c,0,0);tx.globalCompositeOperation='source-in';tx.fillStyle=dyeWash?stainColour600(pad.col):pad.col;tx.fillRect(0,0,D,D);
+  tx.globalCompositeOperation='copy';tx.drawImage(M.c,0,0);tx.globalCompositeOperation='source-in';tx.fillStyle=dyeWash?wetDye600(bm,pad):pad.col;tx.fillRect(0,0,D,D);
   tx.globalCompositeOperation='source-over';grainLock(tx,X0,Y0,D,D);
   /* the stain goes on the wall: laid over the letters as well, it made a thin or pale line darker instead of lighter */
   if(idm.c.width===smearC.c.width){tx.globalCompositeOperation='destination-out';tx.globalAlpha=.85;tx.drawImage(idm.c,X0,Y0,D,D,0,0,D,D);tx.globalAlpha=1;tx.globalCompositeOperation='source-over'}
@@ -6445,7 +6447,8 @@ function hs102ContactSpit(b,d,spd){
  X.restore();dirty=true;
 }
 
-function seg(a,b,e,dt){if(fluidPen531(pen)){DRY524=0;return fedFluid531(()=>seg0(a,b,e,dt))}DRY524=dryPen524(pen)?dryLevel524(pen):0;if(!(DRY524>.004)&&!(stroke&&stroke.dry524)){seg0(a,b,e,dt);if(trackGap577(a,b)>.004)drySeg524(a,b,dt);return}fed524(()=>seg0(a,b,e,dt),Math.hypot(b.x-a.x,b.y-a.y));trackGap577(a,b);drySeg524(a,b,dt)}
+function seg(a,b,e,dt){segBody601(a,b,e,dt);thinTrack601(a,b)}
+function segBody601(a,b,e,dt){if(fluidPen531(pen)){DRY524=0;return fedFluid531(()=>seg0(a,b,e,dt))}DRY524=dryPen524(pen)?dryLevel524(pen):0;if(!(DRY524>.004)&&!(stroke&&stroke.dry524)){seg0(a,b,e,dt);if(trackGap577(a,b)>.004)drySeg524(a,b,dt);return}fed524(()=>seg0(a,b,e,dt),Math.hypot(b.x-a.x,b.y-a.y));trackGap577(a,b);drySeg524(a,b,dt)}
 function seg0(a,b,e,dt){const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);if(d<.01)return;g3Mark(a.x,a.y,b.x,b.y,R()*1.8+8);if(!demo&&INK[pen.ink].solid)pen.sw=Math.min(1,(pen.sw||0)+d*.00009*(.35+pressNow)*(1+surfAt(b.x,b.y).rough*2));
  const step=pen.tip==='chisel'?Math.max(.9,pen.th*MM*.11):Math.max(.6,INK[pen.ink].solid?pen.w*MM*.1*(.42+.58*Math.sqrt(pen.sw||0)):pen.w*MM*(pen.dauber?.18:pen.w>12?.12:.15)),spd=d/Math.max(dt,1);
  const ivx=dx/Math.max(dt,1),ivy=dy/Math.max(dt,1);const va=1-Math.exp(-Math.max(1,Math.min(dt,50))/14);stroke.vx+=(ivx-stroke.vx)*va;stroke.vy+=(ivy-stroke.vy)*va;stroke.v=Math.hypot(stroke.vx,stroke.vy);if(!demo&&pen.tip==='chisel'&&!pen.metal){const roll=v125NibRoll(angle,ivx,ivy,leanNow);stroke.v125Roll=(stroke.v125Roll||0)*.8+(roll+3*(pen.v128Bias||0))*.2}cornerFling(b,ivx,ivy);hs102ContactSpit(b,d,spd);stroke.vl=stroke.vl===undefined?stroke.v:stroke.vl*.93+stroke.v*.07;
@@ -7693,7 +7696,7 @@ try{if(pen&&pen.brand==='REF'&&pen.tex&&_TEX[pen.tex]&&stroke.pts&&!_tap&&stroke
     milky and dries a shade darker and richer as the water leaves. Fades in over the ink's own drying time. */
  if(!demo&&!ink.chrome&&!ink.solid&&!ink.etch&&!ink.future&&!pen.metal&&!(pen.props&&pen.props.photoDark)){const cr=carrier(),dye=!!DYEINK[pen.ink],wp=!dye&&(pen.ink==='water'||cr==='water');if(dye||wp){const P=dpr,pad=3,x0=Math.max(0,Math.floor((stroke.x0-pad)*P)),y0=Math.max(0,Math.floor((stroke.y0-pad)*P)),w=Math.min(stk.c.width-x0,Math.ceil((stroke.x1-stroke.x0+pad*2)*P)),h=Math.min(stk.c.height-y0,Math.ceil((stroke.y1-stroke.y0+pad*2)*P));if(w>=4&&h>=4){const pc=document.createElement('canvas');pc.width=w;pc.height=h;const px=pc.getContext('2d');px.drawImage(stk.c,x0,y0,w,h,0,0,w,h);px.globalCompositeOperation='source-in';const col=curCol(),wall='#'+s.mean.map(v=>Math.round(v).toString(16).padStart(2,'0')).join('');px.fillStyle=dye?mixHex(col,wall,.55):mixHex(col,'#000000',.25);px.fillRect(0,0,w,h);const dur=TAUS[pen.ink]*dryMul()*1800*(s.wet?2.5:1)*(CARRY_WET[cr]||1)+900;const shift129={sid:stroke,c:pc,x:x0,y:y0,t0:performance.now()+250,dur,a:dye?clamp(.17+.2*s.absorb):.32,comp:dye?null:'multiply',slow:1,v129Colour:px.fillStyle};
  bleedL.push(shift129);v129Record(stroke,ink,s,stroke.v129Alpha,col,shift129)}}}
- try{coverDrain576();perspexDrain576(ink,s)}catch(_){}try{blackDry600(ink,s)}catch(_){}
+ try{coverDrain576();perspexDrain576(ink,s)}catch(_){}try{violetThin601(ink,s)}catch(_){}
  const id=Object.keys(INK).indexOf(pen.ink)+1,sx=stk.x;sx.save();sx.setTransform(1,0,0,1,0,0);sClip(sx);sx.globalCompositeOperation='source-in';sx.fillStyle=`rgb(${id*20},0,0)`;sx.fillRect(0,0,stk.c.width,stk.c.height);sx.restore();
  idm.x.save();idm.x.setTransform(1,0,0,1,0,0);sClip(idm.x);idm.x.drawImage(stk.c,0,0);idm.x.restore();/* a new line covers any buff smear under it (7.99.312); smearing it later lays a fresh smear on top */if(smearOn&&smearC.c.width===stk.c.width&&smearC.c.height===stk.c.height){const q=smearC.x;q.save();q.setTransform(1,0,0,1,0,0);sClip(q);q.globalCompositeOperation='destination-out';q.drawImage(stk.c,0,0);q.restore()}try{if(!demo&&DYEINK[pen.ink]){const W_=widC(),nw=performance.now();if(nw-(W_.t||0)>12000)W_.x.clearRect(0,0,W_.c.width,W_.c.height);W_.t=nw;W_.x.save();W_.x.setTransform(1,0,0,1,0,0);W_.x.drawImage(stk.c,0,0);W_.x.restore()}}catch(_w){}
  {const o=ovl.x;o.save();o.setTransform(1,0,0,1,0,0);o.clearRect(0,0,ovl.c.width,ovl.c.height);o.restore()}
@@ -9820,38 +9823,50 @@ function perspexDrain576(ink,s){
 }
 /* a line drawn over a draining one covers it */
 function coverDrain576(){for(const L of bleedL)if(L.drain576&&L.sid!==stroke){const x=L.c.getContext('2d');x.save();x.globalCompositeOperation='destination-out';x.drawImage(stk.c,-L.x,-L.y);x.restore()}}
-// BLACK INK DRYING ON A SMOOTH WALL (owner's photo: tags on a train's inner panel). Black marker dye is mostly deep violet. Where the
-// line went on thin it dries see-through, so a soft violet glow comes up along the middle; the ends, the bends, the edges and every
-// place a second line crossed stay black. It comes up as the ink dries, not while writing.
-function blackDry600(ink,s){
- if(demo||!stroke||!s||s.wet||playOn&&pen._blackDry600!==1||!isDyeInk(ink)||pen.multi||pen.metal)return;
- if((s.absorb||0)>.35||s.id==='glass'||s.id==='shop'||s.id==='tmap'||lum(s.mean)<.2)return;
- const col=color;if(typeof col!=='string'||col[0]!=='#')return;const v=hex(col);if(Math.max(...v)>64||Math.max(...v)-Math.min(...v)>26)return;
- const Q=stroke.pts||[],r=R();if(Q.length<8||r<2.2)return;
- // even steps along the line, with how far along each one is
- const P=[[Q[0],Q[1],0]];let at=0;for(let i=2;i+1<Q.length;i+=2){const l=P[P.length-1],d=Math.hypot(Q[i]-l[0],Q[i+1]-l[1]);if(d>=r*.55){at+=d;P.push([Q[i],Q[i+1],at,i>>1])}}
- if(P.length<5||at<r*5)return;
- const D=dpr,q=Math.min(1,1.4/D),pad=4,X=Math.max(0,Math.floor((stroke.x0-pad)*D)),Y=Math.max(0,Math.floor((stroke.y0-pad)*D)),fw=Math.min(stk.c.width-X,Math.ceil((stroke.x1-stroke.x0+pad*2)*D)),fh=Math.min(stk.c.height-Y,Math.ceil((stroke.y1-stroke.y0+pad*2)*D));
- if(fw<6||fh<6||fw*fh>5e6)return;
- const c=document.createElement('canvas');c.width=Math.ceil(fw*q);c.height=Math.ceil(fh*q);const x=c.getContext('2d'),seed=Math.imul(stroke.sid||1,2654435761)&0x7fffffff,fed=pen.squeeze?clamp(((pen.sat??0)-.7)/.8):.35;
- x.setTransform(D*q,0,0,D*q,-X*q,-Y*q);x.lineCap='round';let any=0;
- for(const [wide,tone,al,soft] of [[1.2,'#53309f',.80,.33],[.66,'#8350de',.74,.23]]){
-  try{x.filter=`blur(${(r*soft*D*q).toFixed(1)}px)`}catch(_){}x.strokeStyle=tone;x.lineWidth=r*wide;
-  for(let i=1;i<P.length;i++){
-   const [ax,ay]=P[i-1],[bx,by,t,k]=P[i],n=P[Math.min(P.length-1,i+2)],m=P[Math.max(0,i-3)],a1=Math.atan2(by-m[1],bx-m[0]),a2=Math.atan2(n[1]-by,n[0]-bx),bend=Math.abs(Math.atan2(Math.sin(a2-a1),Math.cos(a2-a1)));
-   const ends=clamp(Math.min(t,at-t)/(r*2.6)-.5),thin=clamp((noise522(t/(r*9),1,seed)-.35-.10*fed)/.19),pool=clamp((stroke.pw?.[k]??0)*1.5);
-   const g=sm(ends)*sm(thin)*(1-clamp(bend/1.1))*(1-pool);if(g<.03)continue;any=1;
-   const L=Math.hypot(bx-ax,by-ay)||1,o=(noise522(t/(r*6),7,seed+5)-.5)*r*1.1,nx=-(by-ay)/L*o,ny=(bx-ax)/L*o;
-   x.globalAlpha=al*g;x.beginPath();x.moveTo(ax+nx,ay+ny);x.lineTo(bx+nx,by+ny);x.stroke()
-  }}
- x.filter='none';x.globalAlpha=1;x.setTransform(1,0,0,1,0,0);
- if(!any){freeC(c);return}
+// VIOLET INK (owner's photo: violet tags on a train's inner panel). The dye is so strong that a normal line looks black. The violet only
+// shows where a quick hand has pulled the ink out thin: a glow along the line, brightest at its fastest, combed into a few long streaks.
+// Slow writing, stamps, ends, tight turns and anywhere two lines cross are thick, so they stay black. Speed decides it, never chance.
+function violetInk601(){return !!pen&&(pen.fill==='std-black-vio'||!!pen.props?.stainer)&&!pen.multi&&!demo&&(!playOn||pen._violetThin601===1)}
+// how thin the ink is pulled at this speed (screen points a millisecond): a fuller squeeze keeps up with a faster hand
+function thinAt601(v){const full=pen.squeeze?clamp(((pen.sat??0)-1)/.6):0,low=clamp((.35-(pen.life??1))/.3);return sm(clamp((v-.36-.42*full+.25*low)/(.72+.25*full)))}
+function thinTrack601(a,b){
+ if(!stroke||!violetInk601())return;const d=Math.hypot(b.x-a.x,b.y-a.y);if(!(d>.05))return;
+ const T=stroke.thin601||(stroke.thin601={p:[[a.x,a.y,0,0]],at:0,k:0}),r=Math.max(2,R());T.at+=d;
+ // the film takes about a nib width to thin out, and a little less to fill up again
+ const w=thinAt601(stroke.v||0);T.k+=(w-T.k)*(1-Math.exp(-d/(r*(w>T.k?1.5:.9))));
+ const l=T.p[T.p.length-1];if(T.at-l[2]>=r*.45)T.p.push([b.x,b.y,T.at,T.k])
+}
+function violetThin601(ink,s){
+ const T=stroke&&stroke.thin601;if(!T||!s||s.wet||(s.absorb||0)>.35||s.id==='tmap')return;
+ const P=T.p,at=T.at,r=R();if(P.length<4||r<1.4||!P.some(q=>q[3]>.05))return;
+ const D=dpr,q=Math.min(1,1.6/D),pad=4,X=Math.max(0,Math.floor((stroke.x0-pad)*D)),Y=Math.max(0,Math.floor((stroke.y0-pad)*D)),fw=Math.min(stk.c.width-X,Math.ceil((stroke.x1-stroke.x0+pad*2)*D)),fh=Math.min(stk.c.height-Y,Math.ceil((stroke.y1-stroke.y0+pad*2)*D));
+ if(fw<6||fh<6||fw*fh>6e6)return;
+ const c=document.createElement('canvas');c.width=Math.ceil(fw*q);c.height=Math.ceil(fh*q);const x=c.getContext('2d'),seed=Math.imul(stroke.sid||1,2654435761)&0x7fffffff;
+ x.setTransform(D*q,0,0,D*q,-X*q,-Y*q);x.lineCap='round';x.lineJoin='round';
+ // the strongest side of the glow wanders slowly from one side of the line to the other
+ const side=t=>(noise522(t/(r*11),3,seed)-.5)*1.25,N=P.length,G=new Float32Array(N),nx=new Float32Array(N),ny=new Float32Array(N);
+ for(let i=0;i<N;i++){const a=P[Math.max(0,i-1)],b=P[Math.min(N-1,i+1)],m=P[Math.max(0,i-3)],n=P[Math.min(N-1,i+3)],L=Math.hypot(b[0]-a[0],b[1]-a[1])||1;nx[i]=-(b[1]-a[1])/L;ny[i]=(b[0]-a[0])/L;
+  const a1=Math.atan2(P[i][1]-m[1],P[i][0]-m[0]),a2=Math.atan2(n[1]-P[i][1],n[0]-P[i][0]),bend=i&&i<N-1?Math.abs(Math.atan2(Math.sin(a2-a1),Math.cos(a2-a1))):0;
+  G[i]=P[i][3]*sm(clamp((Math.min(P[i][2],at-P[i][2])-r*.55)/(r*1.5)))*(1-sm(clamp((bend-.75)/.9)))}
+ const pull=(off,wide,tone,al,soft,own)=>{
+  try{x.filter=`blur(${Math.max(.3,r*soft*D*q).toFixed(1)}px)`}catch(_){}x.strokeStyle=tone;x.lineWidth=Math.max(.5,r*wide);
+  // a run of steps with nearly the same strength is drawn as one line, so there are no beads where steps meet
+  for(let i=1;i<N;i++){const g=own(i);if(g<.02)continue;const o0=off(P[i-1][2])*r,o1=off(P[i][2])*r;x.globalAlpha=clamp(al*g);x.beginPath();x.moveTo(P[i-1][0]+nx[i-1]*o0,P[i-1][1]+ny[i-1]*o0);x.lineTo(P[i][0]+nx[i]*o1,P[i][1]+ny[i]*o1);x.stroke()}
+  x.filter='none'};
+ x.lineCap='butt';
+ pull(t=>side(t)*.18,1.62,'#46267a',.74,.26,i=>G[i]);
+ pull(t=>side(t)*.34,1.02,'#7a40c4',.82,.24,i=>G[i]*G[i]*.4+G[i]*.6);
+ pull(t=>side(t)*.5,.50,'#b970ea',.95,.15,i=>clamp((G[i]-.35)/.6));
+ for(let j=0;j<6;j++){const u=(j+.5)/6*1.5-.75+(noise522(j*7.3,1,seed+3)-.5)*.2;
+  pull(t=>u+side(t)*.22,.07+.09*noise522(j*3.1,9,seed),j%3?'#dcaaf6':'#1d1029',j%3?.55:.5,.035,i=>{const near=clamp(1.15-Math.abs(u-side(P[i][2])*.5)*1.7);return clamp((G[i]-.3)/.6)*near*clamp((noise522(P[i][2]/(r*5),j*5.7,seed+17)-.34)/.22)})}
+ x.globalAlpha=1;x.setTransform(1,0,0,1,0,0);
  x.globalCompositeOperation='destination-in';x.drawImage(stk.c,X,Y,fw,fh,0,0,c.width,c.height);
  // two coats are too thick to let the light through
- if(idm.c.width===stk.c.width){x.globalCompositeOperation='destination-out';x.drawImage(idm.c,X,Y,fw,fh,0,0,c.width,c.height)}x.globalCompositeOperation='source-over';
- // the drying film is kept at full size, like every other one
+ if(idm.c.width===stk.c.width){x.globalCompositeOperation='destination-out';x.drawImage(idm.c,X,Y,fw,fh,0,0,c.width,c.height)}
  const f=document.createElement('canvas');f.width=fw;f.height=fh;f.getContext('2d').drawImage(c,0,0,fw,fh);freeC(c);
- bleedL.push({sid:stroke,c:f,x:X,y:Y,t0:performance.now()+900,dur:5200,a:.92,comp:'source-over',stain:1})
+ // dye darkens as it sets, but there is not enough of it here to do that
+ for(const L of bleedL)if(L.sid===stroke&&L.c&&L.c.getContext){const g=L.c.getContext('2d');g.save();g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='destination-out';g.globalAlpha=.9;g.drawImage(f,X-L.x,Y-L.y);g.restore()}
+ bleedL.push({sid:stroke,c:f,x:X,y:Y,t0:performance.now(),dur:650,a:1,comp:'source-over',stain:1})
 }
 /* ---------- finger & cloth ---------- */
 function px(c,x,y){return c.x.getImageData(Math.round(x*dpr),Math.round(y*dpr),1,1).data}
@@ -11077,7 +11092,7 @@ const inkIn=p=>p===pen?color:p.colors[0];
 async function drawMark(p,r){const cv=$('#pnMark');if(!cv)return;const seq=++markSeq,x=cv.getContext('2d'),W0=cv.width,H0=cv.height;if(!r.mark){x.clearRect(0,0,W0,H0);return}
  const c=needsInk(p)?null:inkIn(p),own=!c||r.id==='tippex'||r.id==='bpm85'&&c===PENS.find(q=>q.id===r.id).colors[0],dye=!!c&&r.mark[1]&&DYES.test(p.ink)?1:0,im=await markGet('mark'+dye+r.id,r.mark[dye]);if(seq!==markSeq)return;
  {const dark=!own&&lum(hex(c))<.3;$('#inkWall').classList.toggle('pale',dark);$('#penSheet').classList.toggle('palewall',dark&&!WIDE.matches)}x.globalCompositeOperation='source-over';x.clearRect(0,0,W0,H0);x.drawImage(im,0,0,W0,H0);
- if(!own){x.globalCompositeOperation='multiply';x.fillStyle=c;x.fillRect(0,0,W0,H0);x.globalCompositeOperation='destination-in';x.drawImage(im,0,0,W0,H0)}x.globalCompositeOperation='source-over'}
+ if(!own){x.globalCompositeOperation='multiply';/* the violet looks black from a full pen and shows its colour as it thins, left to right */let f=c;if(p.props&&p.props.stainer){f=x.createLinearGradient(0,0,W0,0);for(const [t,k] of [[0,c],[.40,c],[.62,'#46218a'],[.80,'#6a34b8'],[1,'#7f45cf']])f.addColorStop(t,k)}x.fillStyle=f;x.fillRect(0,0,W0,H0);x.globalCompositeOperation='destination-in';x.drawImage(im,0,0,W0,H0)}x.globalCompositeOperation='source-over'}
 /* THE MESS FOLLOWS THE INK. Each pen is two pictures: the pen as it looks caked in black, and how much ink colour to add on top.
    pic[0,1] are thick paint (runs, ridges, shine); pic[2,3] are dye ink, which has no body: it soaks in and tints what is under it.
    A pen nobody has filled yet keeps its own old mess. */
@@ -11779,7 +11794,7 @@ function ensureStd(){if(_std)return;_std=true;/* THE INK SHELF (Brew Lab is off 
   const DEEP={red:'#aa0606',violet:'#4f0478',navy:'#1c0ab8'}/* colours measured from loaded tags (white-balanced against the wall; set a little deeper so the see-through dye lands on those colours): HOTZ bright red, OTR Flowpen purple, Flowpen blue-violet *//* real run inks are deeper than the mixer made them */;if(k==='alcohol'&&DEEP[c]){r.mc=DEEP[c];if(c!=='red'){/* every alcohol colour is the same ink with a different dye: the blue's pigment made a different ink type that beaded into bobbly lines */const rr=mixRead({base,pot,bind,thin,pigs:new Set([pg.red]),add:new Set(),amt:{[pg.red]:1}});r.t=rr.t;r.pr=rr.pr;r.kd=rr.kd;r.juice=rr.juice}}const VIV={white:'#f8f8f5',yellow:'#ffcc00',red:'#e01b1b',blue:'#1446d6',black:'#121212'}/* paint: bright, saturated, glossy */;if(k==='paint'&&VIV[c])r.mc=VIV[c];if(k==='oil'&&c==='red')r.mc='#bf1710';/* oil red is a deep enamel red: the mixer made it orange */if(k==='alcohol'&&c==='red'&&r.pr&&r.pr.tex)r.pr.tex=Object.assign({},r.pr.tex,{bronze:.10});/* the olive bronze sheen of the blues turns a red muddy brown *//* SILVER is a silver paint marker (PX-30 style): the same paint as the white with silver flake - a flat metallic film. Mixed from flake alone it came out as thick mercury chrome, all tubes and rims */if(c==='silver'&&k!=='alcohol'){const rw=mixRead({base,pot,bind,thin,pigs:new Set([pg.white]),add:new Set(),amt:{[pg.white]:1}});r.t=rw.t;r.pr=rw.pr;r.kd=rw.kd;r.juice=rw.juice;r.mc='#b9bdc2'}BOTTLES.push({id,brand:'Standard',kind:kn,free:c==='black'||(c==='white'&&k!=='alcohol')||(k==='alcohol'&&c==='black'),name:NAMES[c]+' · '+kn,ink:r.t,colors:[r.mc],props:r.pr,humect:0,gloss:k==='paint'?1:0,shift:0,shake:r.kd!=='dye'?1:0,juice:+r.juice.toFixed(2),label:NAMES[c]+' '+kn.toLowerCase(),note:kn,recipe:{base,pot,bind,thin,pigs:[pig],amt:{[pig]:1},add:[]}})}catch(e){}}ensureShiftInk()
  /* VIOLET STAINER (price-marking violet, methyl-violet type): the same alcohol ink as the purple with a bluer, heavier dye. It goes on deep violet, dries with a
     dirty gold bronze where it sits thick, and the dye soaks right in: a buff takes the ink off the top and leaves a strong purple ghost that hardly fades */
- try{const V=BOTTLES.find(b=>b.id==='std-alcohol-violet'),pr=JSON.parse(JSON.stringify(V.props));pr.stainer=1;pr.ghostDye='#4d10b8';pr.ghostCol='#4d10b8';pr.tex=Object.assign({},pr.tex,{bronze:1});/* it stands where the purple stood. The purple is off the shelf but kept, so old tags still replay in it */V.off=1;BOTTLES.splice(BOTTLES.indexOf(V)+1,0,Object.assign({},V,{off:0,id:'std-black-vio',addOf:'std-black',free:false,name:'Violet stain · Alcohol ink',colors:['#2d0a86'],props:pr,label:'violet stain ink'}))}catch(e){}
+ try{const V=BOTTLES.find(b=>b.id==='std-alcohol-violet'),pr=JSON.parse(JSON.stringify(V.props));pr.stainer=1;pr.ghostDye='#4d10b8';pr.ghostCol='#4d10b8';pr.tex=Object.assign({},pr.tex,{bronze:0});/* it stands where the purple stood. The purple is off the shelf but kept, so old tags still replay in it */V.off=1;BOTTLES.splice(BOTTLES.indexOf(V)+1,0,Object.assign({},V,{off:0,id:'std-black-vio',addOf:'std-black',free:false,name:'Violet stain · Alcohol ink',colors:['#160b20']/* so strong it looks black; 15u-violet-thin.js brings the violet up where it is pulled thin */,props:pr,label:'violet stain ink'}))}catch(e){}
 }
 function ensureChrome(){}
 /* COLOUR-CHANGE INK (reference: FAT / Jetshit clips): goes on almost black, and as the solvent flashes off it develops into neon yellow over a few seconds. Its runs stay dark and the letters keep a dark edge. Same ink as the other alcohol colours, only the colour differs. */
@@ -13543,7 +13558,7 @@ function recStart(p){
   airSplat218:tool==='draw'&&pen.squeeze?1:0,
   impactSplat219:tool==='draw'&&pen.squeeze?1:0,
   wetRetrace220:tool==='draw'?1:0,
-  markerContact500:tool==='draw'?1:0,penFilm507:tool==='draw'?1:0,wallGrain508:tool==='draw'?1:0,oilFinish509:tool==='draw'?1:0,seamGuard510:tool==='draw'?1:0,evenFilm513:tool==='draw'?1:0,nibBody515:tool==='draw'?1:0,hardPress516:tool==='draw'?1:0,combPaint518:tool==='draw'?1:0,fuzzEdge519:tool==='draw'?1:0,drain520:tool==='draw'?1:0,lightDrain522:tool==='draw'?1:0,dryLanes524:tool==='draw'?1:0,fleckRun525:tool==='draw'?1:0,rzPaint530:tool==='draw'?1:0,fluid531:tool==='draw'?1:0,ballTip532:tool==='draw'?1:0,gapEarly533:tool==='draw'?1:0,speedGap577:tool==='draw'?1:0,gapLuck577:tool==='draw'?luck577():0,drySeed524:_drySeed524,wetOpen514:tool==='draw'?1:0,silverEven516:tool==='draw'?1:0,silverCovers599:tool==='draw'?1:0,blackDry600:tool==='draw'?1:0,paintMerge517:tool==='draw'?1:0,
+  markerContact500:tool==='draw'?1:0,penFilm507:tool==='draw'?1:0,wallGrain508:tool==='draw'?1:0,oilFinish509:tool==='draw'?1:0,seamGuard510:tool==='draw'?1:0,evenFilm513:tool==='draw'?1:0,nibBody515:tool==='draw'?1:0,hardPress516:tool==='draw'?1:0,combPaint518:tool==='draw'?1:0,fuzzEdge519:tool==='draw'?1:0,drain520:tool==='draw'?1:0,lightDrain522:tool==='draw'?1:0,dryLanes524:tool==='draw'?1:0,fleckRun525:tool==='draw'?1:0,rzPaint530:tool==='draw'?1:0,fluid531:tool==='draw'?1:0,ballTip532:tool==='draw'?1:0,gapEarly533:tool==='draw'?1:0,speedGap577:tool==='draw'?1:0,gapLuck577:tool==='draw'?luck577():0,drySeed524:_drySeed524,wetOpen514:tool==='draw'?1:0,silverEven516:tool==='draw'?1:0,silverCovers599:tool==='draw'?1:0,violetThin601:tool==='draw'?1:0,paintMerge517:tool==='draw'?1:0,
   roughSkip215:0, // New strokes use surface contact alone; preserve tagged legacy replays.
   tool,penId:pen.id,fill:pen.fill||null,col:color,angle,leanSet,
   surfaceBuff215:tool==='buff'?1:0,buffStain600:tool==='buff'?1:0,
@@ -13750,7 +13765,7 @@ function runPlaybackSeq(seq,extraBrews,record=false,capture=null){
  pen._wetRetrace220=s.wetRetrace220===1?1:0;pen._retraceSpans220=s.retraceSpans220;
  pen._roughSkip215=s.roughSkip215===1?1:0;
  pen._markerContact500=s.markerContact500===1?1:0;
- pen._paintMerge517=s.paintMerge517===1?1:0;pen._silverEven516=s.silverEven516===1?1:0;pen._silverCovers599=s.silverCovers599===1?1:0;pen._blackDry600=s.blackDry600===1?1:0;pen._nibBody515=s.nibBody515===1?1:0;pen._hardPress516=s.hardPress516===1?1:0;pen._combPaint518=s.combPaint518===1?1:0;pen._fuzzEdge519=s.fuzzEdge519===1?1:0;pen._drain520=s.drain520===1?1:0;pen._lightDrain522=s.lightDrain522===1?1:0;pen._dryLanes524=s.dryLanes524===1?1:0;pen._fleckRun525=s.fleckRun525===1?1:0;pen._rzPaint530=s.rzPaint530===1?1:0;pen._fluid531=s.fluid531===1?1:0;pen._ballTip532=s.ballTip532===1?1:0;pen._gapEarly533=s.gapEarly533===1?1:0;pen._speedGap577=s.speedGap577===1?1:0;pen._gapLuck577=s.gapLuck577==null?1:clamp(+s.gapLuck577||0,0,1.2);if(s.dryLanes524===1)_drySeed524=(+s.drySeed524||0)|0;pen._wetOpen514=s.wetOpen514===1?1:0;pen._evenFilm513=s.evenFilm513===1?1:0;pen._seamGuard510=s.seamGuard510===1?1:0;pen._oilFinish509=s.oilFinish509===1?1:0;pen._wallGrain508=s.wallGrain508===1?1:0;pen._penFilm507=s.penFilm507===1?1:0;pen._overlap506=s.overlap506;pen._wetTurn501=s.wetTurn501;pen._wetTurnMode503=s.wetTurnMode503;
+ pen._paintMerge517=s.paintMerge517===1?1:0;pen._silverEven516=s.silverEven516===1?1:0;pen._silverCovers599=s.silverCovers599===1?1:0;pen._violetThin601=s.violetThin601===1?1:0;pen._nibBody515=s.nibBody515===1?1:0;pen._hardPress516=s.hardPress516===1?1:0;pen._combPaint518=s.combPaint518===1?1:0;pen._fuzzEdge519=s.fuzzEdge519===1?1:0;pen._drain520=s.drain520===1?1:0;pen._lightDrain522=s.lightDrain522===1?1:0;pen._dryLanes524=s.dryLanes524===1?1:0;pen._fleckRun525=s.fleckRun525===1?1:0;pen._rzPaint530=s.rzPaint530===1?1:0;pen._fluid531=s.fluid531===1?1:0;pen._ballTip532=s.ballTip532===1?1:0;pen._gapEarly533=s.gapEarly533===1?1:0;pen._speedGap577=s.speedGap577===1?1:0;pen._gapLuck577=s.gapLuck577==null?1:clamp(+s.gapLuck577||0,0,1.2);if(s.dryLanes524===1)_drySeed524=(+s.drySeed524||0)|0;pen._wetOpen514=s.wetOpen514===1?1:0;pen._evenFilm513=s.evenFilm513===1?1:0;pen._seamGuard510=s.seamGuard510===1?1:0;pen._oilFinish509=s.oilFinish509===1?1:0;pen._wallGrain508=s.wallGrain508===1?1:0;pen._penFilm507=s.penFilm507===1?1:0;pen._overlap506=s.overlap506;pen._wetTurn501=s.wetTurn501;pen._wetTurnMode503=s.wetTurnMode503;
  pen._wetBlend208=s.wetBlend208===1?1:0;pen._wetBlendSites208=s.wetBlendSites208;pen._material206=s.material206===1?1:0;pen._cloudDye201=s.cloudDye201===1?1:0;pen._featherDye199=s.featherDye199===1?1:0;pen._streakAccent199=s.streakAccent199===1?1:0;pen._strongStreak198=s.strongStreak198===1?1:0;pen._dyePool197=s.dyePool197===1?1:0;pen._glassGlide196=s.glassGlide196===1?1:0;pen._compactStreak195=s.compactStreak195===1;pen._wetOrder194=s.wetOrder194===1?1:0;pen._panelStreak193=s.panelStreak193===1?1:0;pen._alcoholGlass192=s.alcoholGlass192===1?1:0;pen._silverDense192=s.silverDense192===1?1:0;pen._nibStreak191=s.nibStreak191===1?1:0;pen._silverGlass190=s.silverGlass190===1?1:0;pen._chromeDrag189=s.chromeDrag189===1?1:0;pen._wetCover187=s.wetCover187===1?1:0;pen._wetSites187=s.wetSites187;pen._cross186=s.cross186===1?1:0;pen._rollPulse179=s.roll179===1?1:0;
   if(s.fill&&pen.fill!==s.fill){const b=findBottle(s.fill);if(b)fillPen(pen,b,true)}
   if(Array.isArray(s.wear158))['drain','_wn','_wt'].forEach((k,i)=>{if(Number.isFinite(s.wear158[i]))pen[k]=clamp(s.wear158[i],0,1e8)});
@@ -13901,7 +13916,7 @@ function cleanSeq(seq){const out=[];let tot=0;for(const s of seq.slice(0,3000)){
   .filter(q=>Array.isArray(q)&&q.length>=5&&q.length<=45&&q.length%2===1&&q.every(v=>Number.isFinite(v)&&v>=0&&v<=1));
  else delete o.retraceSpans220;
  o.roughSkip215=s.tool==='draw'&&s.roughSkip215===1?1:0;
- o.markerContact500=s.tool==='draw'&&s.markerContact500===1?1:0;o.penFilm507=s.tool==='draw'&&s.penFilm507===1?1:0;o.wallGrain508=s.tool==='draw'&&s.wallGrain508===1?1:0;o.oilFinish509=s.tool==='draw'&&s.oilFinish509===1?1:0;o.paintMerge517=s.tool==='draw'&&s.paintMerge517===1?1:0;o.silverEven516=s.tool==='draw'&&s.silverEven516===1?1:0;o.silverCovers599=s.tool==='draw'&&s.silverCovers599===1?1:0;o.blackDry600=s.tool==='draw'&&s.blackDry600===1?1:0;o.nibBody515=s.tool==='draw'&&s.nibBody515===1?1:0;o.hardPress516=s.tool==='draw'&&s.hardPress516===1?1:0;o.combPaint518=s.tool==='draw'&&s.combPaint518===1?1:0;o.fuzzEdge519=s.tool==='draw'&&s.fuzzEdge519===1?1:0;o.drain520=s.tool==='draw'&&s.drain520===1?1:0;o.lightDrain522=s.tool==='draw'&&s.lightDrain522===1?1:0;o.dryLanes524=s.tool==='draw'&&s.dryLanes524===1?1:0;o.fleckRun525=s.tool==='draw'&&s.fleckRun525===1?1:0;o.rzPaint530=s.tool==='draw'&&s.rzPaint530===1?1:0;o.fluid531=s.tool==='draw'&&s.fluid531===1?1:0;o.ballTip532=s.tool==='draw'&&s.ballTip532===1?1:0;o.gapEarly533=s.tool==='draw'&&s.gapEarly533===1?1:0;o.speedGap577=s.tool==='draw'&&s.speedGap577===1?1:0;if(s.gapLuck577!=null)o.gapLuck577=Math.max(0,Math.min(1.2,+s.gapLuck577||0));o.drySeed524=Math.max(0,Math.min(1e9,+s.drySeed524||0))|0;o.wetOpen514=s.tool==='draw'&&s.wetOpen514===1?1:0;o.evenFilm513=s.tool==='draw'&&s.evenFilm513===1?1:0;o.seamGuard510=s.tool==='draw'&&s.seamGuard510===1?1:0;
+ o.markerContact500=s.tool==='draw'&&s.markerContact500===1?1:0;o.penFilm507=s.tool==='draw'&&s.penFilm507===1?1:0;o.wallGrain508=s.tool==='draw'&&s.wallGrain508===1?1:0;o.oilFinish509=s.tool==='draw'&&s.oilFinish509===1?1:0;o.paintMerge517=s.tool==='draw'&&s.paintMerge517===1?1:0;o.silverEven516=s.tool==='draw'&&s.silverEven516===1?1:0;o.silverCovers599=s.tool==='draw'&&s.silverCovers599===1?1:0;o.violetThin601=s.tool==='draw'&&s.violetThin601===1?1:0;o.nibBody515=s.tool==='draw'&&s.nibBody515===1?1:0;o.hardPress516=s.tool==='draw'&&s.hardPress516===1?1:0;o.combPaint518=s.tool==='draw'&&s.combPaint518===1?1:0;o.fuzzEdge519=s.tool==='draw'&&s.fuzzEdge519===1?1:0;o.drain520=s.tool==='draw'&&s.drain520===1?1:0;o.lightDrain522=s.tool==='draw'&&s.lightDrain522===1?1:0;o.dryLanes524=s.tool==='draw'&&s.dryLanes524===1?1:0;o.fleckRun525=s.tool==='draw'&&s.fleckRun525===1?1:0;o.rzPaint530=s.tool==='draw'&&s.rzPaint530===1?1:0;o.fluid531=s.tool==='draw'&&s.fluid531===1?1:0;o.ballTip532=s.tool==='draw'&&s.ballTip532===1?1:0;o.gapEarly533=s.tool==='draw'&&s.gapEarly533===1?1:0;o.speedGap577=s.tool==='draw'&&s.speedGap577===1?1:0;if(s.gapLuck577!=null)o.gapLuck577=Math.max(0,Math.min(1.2,+s.gapLuck577||0));o.drySeed524=Math.max(0,Math.min(1e9,+s.drySeed524||0))|0;o.wetOpen514=s.tool==='draw'&&s.wetOpen514===1?1:0;o.evenFilm513=s.tool==='draw'&&s.evenFilm513===1?1:0;o.seamGuard510=s.tool==='draw'&&s.seamGuard510===1?1:0;
  if(s.tool==='draw'&&Array.isArray(s.wetTurn501))o.wetTurn501=s.wetTurn501.slice(0,8).filter(q=>Array.isArray(q)&&q.length===6&&q.every(Number.isFinite)&&q[0]>=0&&q[0]<=1&&q[1]>=0&&q[1]<=1&&Math.abs(Math.hypot(q[2],q[3])-1)<.03&&q[4]>=.57&&q[4]<=2.01&&q[5]>=.24&&q[5]<=1);
  else delete o.wetTurn501;
  o.wetTurnMode503=o.wetTurn501?.length&&[1,2,3,4,5].includes(s.wetTurnMode503)?s.wetTurnMode503:0;

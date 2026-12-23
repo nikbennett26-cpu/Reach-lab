@@ -271,7 +271,8 @@ function hs102ContactSpit(b,d,spd){
  X.restore();dirty=true;
 }
 
-function seg(a,b,e,dt){if(fluidPen531(pen)){DRY524=0;return fedFluid531(()=>seg0(a,b,e,dt))}DRY524=dryPen524(pen)?dryLevel524(pen):0;if(!(DRY524>.004)&&!(stroke&&stroke.dry524)){seg0(a,b,e,dt);if(trackGap577(a,b)>.004)drySeg524(a,b,dt);return}fed524(()=>seg0(a,b,e,dt),Math.hypot(b.x-a.x,b.y-a.y));trackGap577(a,b);drySeg524(a,b,dt)}
+function seg(a,b,e,dt){segBody601(a,b,e,dt);thinTrack601(a,b)}
+function segBody601(a,b,e,dt){if(fluidPen531(pen)){DRY524=0;return fedFluid531(()=>seg0(a,b,e,dt))}DRY524=dryPen524(pen)?dryLevel524(pen):0;if(!(DRY524>.004)&&!(stroke&&stroke.dry524)){seg0(a,b,e,dt);if(trackGap577(a,b)>.004)drySeg524(a,b,dt);return}fed524(()=>seg0(a,b,e,dt),Math.hypot(b.x-a.x,b.y-a.y));trackGap577(a,b);drySeg524(a,b,dt)}
 function seg0(a,b,e,dt){const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);if(d<.01)return;g3Mark(a.x,a.y,b.x,b.y,R()*1.8+8);if(!demo&&INK[pen.ink].solid)pen.sw=Math.min(1,(pen.sw||0)+d*.00009*(.35+pressNow)*(1+surfAt(b.x,b.y).rough*2));
  const step=pen.tip==='chisel'?Math.max(.9,pen.th*MM*.11):Math.max(.6,INK[pen.ink].solid?pen.w*MM*.1*(.42+.58*Math.sqrt(pen.sw||0)):pen.w*MM*(pen.dauber?.18:pen.w>12?.12:.15)),spd=d/Math.max(dt,1);
  const ivx=dx/Math.max(dt,1),ivy=dy/Math.max(dt,1);const va=1-Math.exp(-Math.max(1,Math.min(dt,50))/14);stroke.vx+=(ivx-stroke.vx)*va;stroke.vy+=(ivy-stroke.vy)*va;stroke.v=Math.hypot(stroke.vx,stroke.vy);if(!demo&&pen.tip==='chisel'&&!pen.metal){const roll=v125NibRoll(angle,ivx,ivy,leanNow);stroke.v125Roll=(stroke.v125Roll||0)*.8+(roll+3*(pen.v128Bias||0))*.2}cornerFling(b,ivx,ivy);hs102ContactSpit(b,d,spd);stroke.vl=stroke.vl===undefined?stroke.v:stroke.vl*.93+stroke.v*.07;

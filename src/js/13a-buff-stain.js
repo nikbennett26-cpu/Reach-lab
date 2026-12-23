@@ -33,3 +33,5 @@ function stainColour600(c){
  if(typeof c!=='string'||c[0]!=='#')return c;const v=hex(c),hi=Math.max(...v),lo=Math.min(...v);
  return hi<75&&hi-lo<22?mixHex(c,'#4b329c',.42):mixHex(rich600(v),smearLift(rich600(v)),.45)
 }
+// The violet looks black on the wall, but it is a violet dye and wipes out as one.
+function wetDye600(bm,pad){if(bm){pad.vio600=bm.hold>.965&&bm.tint?bm.tint:null}return pad.vio600||stainColour600(pad.col)}

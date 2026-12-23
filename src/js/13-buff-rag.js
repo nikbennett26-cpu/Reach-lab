@@ -198,7 +198,7 @@ function buffAt(a,b){
  if(lift>0){
   const T=tcan(D,'ragB'),tx=T.x;
   tx.globalCompositeOperation='copy';tx.drawImage(bg.c,X0,Y0,D,D,0,0,D,D);
-  if(st600&&dyeB&&pad.col)thinDye600(tx,M,X0,Y0,D,stainColour600(pad.col),.40+.22*clamp((bm?.ghost||0)+(bm?.hold||0)*.5));
+  if(st600&&dyeB&&pad.col)thinDye600(tx,M,X0,Y0,D,wetDye600(bm,pad),.40+.22*clamp((bm?.ghost||0)+(bm?.hold||0)*.5));
   tx.globalCompositeOperation='destination-in';tx.drawImage(M.c,0,0);tx.globalCompositeOperation='source-over';
   if(tile215){
    const keep=s.id==='passage'?.27+.43*gain215.next:.54+.20*gain215.next;
@@ -252,7 +252,7 @@ function buffAt(a,b){
  if(glass215&&!st600)band(smearC.x,'destination-out',.16*gain215.glass,glass215);
  if(st600){if((pad.load||0)>.012&&pad.col){
   const T=tcan(D,'ragW'),tx=T.x,[sax,say]=toL(qa),[sbx,sby]=toL(qb);
-  tx.globalCompositeOperation='copy';tx.drawImage(M.c,0,0);tx.globalCompositeOperation='source-in';tx.fillStyle=dyeWash?stainColour600(pad.col):pad.col;tx.fillRect(0,0,D,D);
+  tx.globalCompositeOperation='copy';tx.drawImage(M.c,0,0);tx.globalCompositeOperation='source-in';tx.fillStyle=dyeWash?wetDye600(bm,pad):pad.col;tx.fillRect(0,0,D,D);
   tx.globalCompositeOperation='source-over';grainLock(tx,X0,Y0,D,D);
   /* the stain goes on the wall: laid over the letters as well, it made a thin or pale line darker instead of lighter */
   if(idm.c.width===smearC.c.width){tx.globalCompositeOperation='destination-out';tx.globalAlpha=.85;tx.drawImage(idm.c,X0,Y0,D,D,0,0,D,D);tx.globalAlpha=1;tx.globalCompositeOperation='source-over'}
