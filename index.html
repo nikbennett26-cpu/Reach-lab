@@ -845,7 +845,7 @@ body:has(#studio159:not([hidden])) :is(#emptyCta,#gRing,#guide,#toast,#modeChip)
   <details class="mgrp"><summary>App &amp; help</summary><div class="row"><button class="btn" id="coachBtn">Quick start</button><button class="btn" id="infoMore">How this pen reacts</button><button class="btn" id="fsBtn">Full screen</button><button class="btn" id="getAppBtn">Get the app</button><button class="btn" id="dlApp" hidden>Download app (HTML)</button><button class="btn" id="lagBtn" aria-pressed="false">Lag check: off</button></div></details>
   <details class="mgrp"><summary>Tips</summary><div id="tipsBox"><div class="row" style="justify-content:space-between;align-items:center"><span class="lbl">Tips <span style="opacity:.6;text-transform:none">· red dot = new</span></span><button class="btn" id="tipsClear">Clear</button></div><ol id="tipsList" class="small" style="margin:0 0 12px;padding-left:20px;max-height:180px;overflow:auto;line-height:1.45"><li style="opacity:.6">Tips from your drawing show up here.</li></ol></div></details>
   <div class="small" style="width:100%;text-align:center;opacity:.5;margin-top:4px">Fonts: Barlow, Barlow Condensed, Archivo Black and Poppins, used under the SIL Open Font License 1.1.</div>
-  <div class="small" id="buildTag" style="width:100%;text-align:center;opacity:.6;margin-top:6px">Handstyle Studio · version 7.99.599 · Flat ledge pools test</div>
+  <div class="small" id="buildTag" style="width:100%;text-align:center;opacity:.6;margin-top:6px">Handstyle Studio · version 7.99.600 · Flat ledge pools test</div>
   <p class="small">Built on published fluid physics (thin-film flow, contact-line pinning, capillary and gravity spreading, drying), worked in real units and checked against real drip footage. Pens are modelled on real ones. Dry times are sped up, and surface values are estimates, not lab measurements.</p>
  <div hidden style="display:none!important"><button class="btn pri" id="dryNow">Dry the wall now</button><button class="btn pri" id="ff159">Fast forward</button><button class="btn pri" id="playRecShareBtn">Record video</button><button class="btn pri" id="playBtn">Replay tag</button><button class="btn" id="v125Photo">Import photo</button><input id="v125PhotoFile" type="file" accept="image/*" hidden><button class="btn" id="tagSave">Save tag recording</button><button class="btn" id="tagLoad">Play a tag recording</button></div></section>
 
@@ -4599,6 +4599,41 @@ function sampleInkRGB(bx,by,r){
  let t=0;for(let i=1;i<weights.length;i++)if(weights[i]>weights[t])t=i;
  return [Math.round(sr/wt),Math.round(sg/wt),Math.round(sb/wt),cnt,types[t-1]||null];
 }
+// WHAT A WIPE LEAVES (after the owner's photos of dye inks being scrubbed off station walls). The first scrub makes a lighter tag
+// inside an even, see-through stain with a brushed edge. Every scrub after that takes the stain down and leaves it patchy, and the
+// letters thin but stay readable. The rag moves ink about, it never makes more: the stain heads for a strength set by how many times
+// the spot has been wiped, how much ink the rag is carrying and how hard the ink bites, instead of piling up with every touch.
+function stains600(){return !playOn||pad.stain600===1}
+// how far one frame of rubbing counts towards a whole wipe across the spot
+function wipeShare600(sl,RW,left){return 1-Math.pow(left,Math.min(1,(sl+.6)/RW))}
+// One frame covers a long or a short bit of the wipe, depending on the hand and the phone. Fading each piece in and out along the
+// rub makes the pieces add up to one even pull, with no rings or steps where they meet.
+function wipeEven600(mk,ax,ay,bx,by,ux,uy,RW,sl,P,D){
+ const h=RW*P/2,L=sl*P,top=Math.min(1,(sl+.6)/RW),val=p=>(1-Math.pow(.25,p))/(1-Math.pow(.25,top)),len=L+2*h+4,g=mk.createLinearGradient(ax-ux*(h+2),ay-uy*(h+2),bx+ux*(h+2),by+uy*(h+2));
+ if(!(len>4))return;for(let i=0;i<=10;i++){const t=i/10*len-h-2,p=Math.max(0,Math.min(t+h,L)-Math.max(t-h,0))/(2*h);g.addColorStop(i/10,`rgba(0,0,0,${clamp(val(Math.min(top,p+(L<2?top:0))),0,1).toFixed(3)})`)}
+ mk.save();mk.globalCompositeOperation='destination-in';mk.globalAlpha=1;mk.fillStyle=g;mk.fillRect(0,0,D,D);mk.restore()
+}
+// Under the rag a dye line does not fade to grey: what is left of it is thin, bright dye in the shape of the letters.
+function thinDye600(tx,mask,X0,Y0,D,col,amt){
+ const t=tcan(D,'ragThin600'),x=t.x;x.globalCompositeOperation='copy';x.drawImage(idm.c,X0,Y0,D,D,0,0,D,D);x.globalCompositeOperation='source-in';x.fillStyle=col;x.fillRect(0,0,D,D);
+ x.globalCompositeOperation='source-over';tx.globalCompositeOperation='source-atop';tx.globalAlpha=amt;tx.drawImage(t.c,0,0);tx.globalAlpha=1;tx.globalCompositeOperation='source-over'
+}
+function stainTarget600(pass,bm,dye,load){
+ const n=Math.max(0,pass-1),g=bm?bm.ghost:.5,h=bm?bm.hold:.4,bite=clamp((h-.95)/.03),carry=1-Math.exp(-3.4*Math.max(0,load));
+ return carry*(dye?.07+.12*clamp(g+h*.4)+.20*bite+(.72-.10*bite)*Math.exp(-n*.62):.05+(.13+.16*(bm?bm.smear:.6))*Math.exp(-n*.75))
+}
+// share of the letters one wipe takes: the loose top comes away with the first, then each one gets a little less
+function wipeLift600(pass,bm,s){
+ const h=bm?bm.hold:.4,first=clamp(2-pass);return (.38*first+(.31-.17*h)*(1-first))*(1-.75*clamp((h-.95)/.03))*(1-.5*clamp(s.absorb||0))
+}
+// Cloth pulls some places cleaner than others, more so the longer it goes on.
+function stainPatch600(x,y,pass){return 1-(.10+.42*(1-Math.exp(-Math.max(0,pass-1)*.5)))*sm(clamp((noise522(x/74,y/52,911)-.30)/.40))}
+// Thinned dye is brighter than the line it came from. A black dye is mostly violet once it is thin.
+const rich600=v=>{const m=(v[0]+v[1]+v[2])/3,k=Math.max(...v)-Math.min(...v)<110?1.7:1.15;return '#'+v.map(q=>Math.round(clamp(m+(q-m)*k,0,255)).toString(16).padStart(2,'0')).join('')};
+function stainColour600(c){
+ if(typeof c!=='string'||c[0]!=='#')return c;const v=hex(c),hi=Math.max(...v),lo=Math.min(...v);
+ return hi<75&&hi-lo<22?mixHex(c,'#4b329c',.42):mixHex(rich600(v),smearLift(rich600(v)),.45)
+}
 /* the buff's smear colour: same hue as the ink, lifted towards a clean mid shade (a thin film of dissolved dye over a light wall) */
 function smearLift(c){try{const [r,g,b]=hex(c).map(v=>v/255),mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2,d=mx-mn;if(d<.04||l>.5)return c;
  let h=0;const sa=d/(1-Math.abs(2*l-1));if(mx===r)h=((g-b)/d)%6;else if(mx===g)h=(b-r)/d+2;else h=(r-g)/d+4;h*=60;if(h<0)h+=360;
@@ -4694,6 +4729,8 @@ function buffAt(a,b){
   if(bm.bite>=.4&&(s.id==='glass'||s.id==='plastic'||s.id==='wplastic'))buffSay('bite','Chemical bite — the ghost is etched into the surface');
  }
 
+ const st600=stains600();
+ if(st600&&L>2.5){const u=dx/L,v=dy/L,q=pad.way600;if(q&&q[0]*u+q[1]*v<-.2){pad.passId++;pad.way600=[u,v]}else pad.way600=q?[q[0]*.6+u*.4,q[1]*.6+v*.4]:[u,v]}
  /* Track local buff layer count (how many chemical passes have scrubbed this patch) */
  let passAvg=0,passCnt=0;
  if(buffPass&&GW>1){
@@ -4749,19 +4786,22 @@ function buffAt(a,b){
  {
   const [ax,ay]=toL(qa),[bx2,by2]=toL(qb),cx=(ax+bx2)/2,cy=(ay+by2)/2;
   const g=mk.createLinearGradient(cx-nx*RW*P*.55,cy-ny*RW*P*.55,cx+nx*RW*P*.55,cy+ny*RW*P*.55);
-  g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(.26,'rgba(255,255,255,.72)');
+  if(st600)for(const [o,a] of [[0,0],[.05,.35],[.12,.92],[.2,1],[.8,1],[.88,.92],[.95,.35],[1,0]])g.addColorStop(o,`rgba(255,255,255,${a})`);
+  else{g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(.26,'rgba(255,255,255,.72)');
   g.addColorStop(.5,'rgba(255,255,255,1)');g.addColorStop(.74,'rgba(255,255,255,.72)');
-  g.addColorStop(1,'rgba(255,255,255,0)');
-  try{mk.filter=`blur(${(4.5*P).toFixed(1)}px)`}catch(_){}
+  g.addColorStop(1,'rgba(255,255,255,0)')}
+  try{mk.filter=`blur(${((st600?1.3:4.5)*P).toFixed(1)}px)`}catch(_){}
   mk.strokeStyle=g;mk.lineCap='round';mk.lineJoin='round';mk.lineWidth=RW*P;
   mk.beginPath();mk.moveTo(ax,ay);mk.lineTo(bx2,by2);mk.stroke();mk.filter='none';
+  /* threads of cloth that reach a little past the edge */if(st600){mk.lineCap='butt';mk.strokeStyle='#fff';for(const f of pad.fib){const o=(f.o<0?-1:1)*(.475+.05*Math.abs(f.o))*RW*P;mk.globalAlpha=f.a*.9;mk.lineWidth=f.w*.7*P;mk.beginPath();mk.moveTo(ax+nx*o,ay+ny*o);mk.lineTo(bx2+nx*o,by2+ny*o);mk.stroke()}mk.globalAlpha=1}
   /* subtle cloth-fibre texture inside the soft centre */
   mk.globalCompositeOperation='destination-out';mk.lineCap='round';
   for(const f of pad.fib){const o=f.o*RW*P*.36;mk.globalAlpha=f.a*.42;mk.lineWidth=f.w*P;mk.beginPath();mk.moveTo(ax+nx*o,ay+ny*o);mk.lineTo(bx2+nx*o,by2+ny*o);mk.stroke()}
   /* the rag doesn't wipe evenly: fibre tracks and folds leave lines along the rub where it lifts less */
-  for(const f of pad.stk){if(!f.g)continue;const o=f.o*RW*P*.42,e=8*P;mk.globalAlpha=Math.min(.9,f.a*stK);mk.lineWidth=(f.w*1.2+.7)*P;mk.beginPath();mk.moveTo(ax-ux*e+nx*o,ay-uy*e+ny*o);mk.lineTo(bx2+ux*e+nx*o,by2+uy*e+ny*o);mk.stroke()}
+  for(const f of pad.stk){if(!f.g)continue;const o=f.o*RW*P*.42,e=st600?RW*P:8*P;mk.globalAlpha=Math.min(st600?.5:.9,f.a*stK*(st600?.5:1));mk.lineWidth=(f.w*1.2+.7)*P;mk.beginPath();mk.moveTo(ax-ux*e+nx*o,ay-uy*e+ny*o);mk.lineTo(bx2+ux*e+nx*o,by2+uy*e+ny*o);mk.stroke()}
   mk.globalAlpha=1;mk.globalCompositeOperation='source-over';
  }
+ if(st600){const [ax,ay]=toL(p0),[bx3,by3]=toL(b);wipeEven600(mk,ax,ay,bx3,by3,ux,uy,RW,sl,P,D)}
  rag138(mk,s,bm,dyeB,X0,Y0,D,pSq);
  const band=(ctx,comp,al,src)=>{ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalCompositeOperation=comp;ctx.globalAlpha=al;ctx.drawImage(src||M.c,X0,Y0);ctx.restore()};
  gvMark(mx-(sl+RW)/2-14,my-(sl+RW)/2-14,mx+(sl+RW)/2+14,my+(sl+RW)/2+14);
@@ -4785,14 +4825,16 @@ function buffAt(a,b){
  }
  // Small recesses retain a fraction of the stain during a wipe.
  if(lift>0&&bm)lift=Math.min(.94,lift*scrub136(s,bm,dyeB,layerN,wg[inkCell(b.x,b.y)]))*(1-.17*v128Tooth(v120Relief(s,b.x,b.y),s.rough)*clamp(bm.ghost+bm.hold));
+ if(st600&&dyeB&&baseLift>0)lift=wipeShare600(sl,RW,1-wipeLift600(layerN,bm,s));
  const materialBuff=(!playOn||pad.surfaceBuff215===1)&&(!bm||bm.lift>.01);
  const gain215=materialBuff?buffGain215(layerN,bm):null;
  const tile215=!!gain215&&lift>0&&(s.id==='passage'||s.id==='tile'||s.base==='tile');
- const glass215=gain215?.glass>.01?buffGlass215(s,X0,Y0,D,M):null;
+ const glass215=gain215?.glass>.01&&!(st600&&(dyeB||pad.dyeWash))?buffGlass215(s,X0,Y0,D,M):null;
  let idmSrc=null;
  if(lift>0){
   const T=tcan(D,'ragB'),tx=T.x;
   tx.globalCompositeOperation='copy';tx.drawImage(bg.c,X0,Y0,D,D,0,0,D,D);
+  if(st600&&dyeB&&pad.col)thinDye600(tx,M,X0,Y0,D,stainColour600(pad.col),.40+.22*clamp((bm?.ghost||0)+(bm?.hold||0)*.5));
   tx.globalCompositeOperation='destination-in';tx.drawImage(M.c,0,0);tx.globalCompositeOperation='source-over';
   if(tile215){
    const keep=s.id==='passage'?.27+.43*gain215.next:.54+.20*gain215.next;
@@ -4816,7 +4858,7 @@ function buffAt(a,b){
   band(baked.x,'source-over',lift,T.c);
   // Lift the existing film toward the photographed wall; don't paint a
   // light replacement silhouette on top, especially on repeated passes.
-  band(idm.x,'destination-out',Math.min(.72,lift*(firstK>.2?.78:1.12)),idmSrc);
+  band(idm.x,'destination-out',st600&&dyeB?lift*.30:Math.min(.72,lift*(firstK>.2?.78:1.12)),idmSrc);
   if(glass215){
    // Fade the film toward the background using just the pane subsection.
    const G=tcan(D,'ragGlassWall215'),gx=G.x;
@@ -4833,7 +4875,7 @@ function buffAt(a,b){
  const por=Math.max(surfPorosity(s),bm?(bm.bite||0):0);
  // Do not re-ink the ghost on each rub. Actual dye remains more stubborn
  // than ordinary pigment, but early cloth contact and later passes both lift it.
- const gErode=ghostLift202(layerN,bm,smooth,por);
+ const gErode=ghostLift202(layerN,bm,smooth,por)*(st600&&dyeB?clamp((sl+.6)/(RW*.5),.04,1):1);
  band(ghostC.x,'destination-out',gErode*(tile215?1+.40*gain215.next:1),idmSrc||undefined);
  if(glass215)band(ghostC.x,'destination-out',Math.min(.31,gErode*1.53*gain215.glass),glass215);
 
@@ -4842,9 +4884,20 @@ function buffAt(a,b){
     and blend smoothly into the darker base layers instead of wiping them out abruptly. */
  const stk2=pad.stick||0,dyeWash=dyeB||!!pad.dyeWash;
  const smErode=(layerN<1.6?.07:layerN<3.2?.16:.24)*(1-.52*stk2)*(1-.4*SB.drag)*(1-.3*SB.body);/* a heavy, tacky smear is harder to wipe back off */
- smearOn=true;smWet=1;{const r=[X0,Y0,X0+M.c.width,Y0+M.c.height];smB=smB?[Math.min(smB[0],r[0]),Math.min(smB[1],r[1]),Math.max(smB[2],r[2]),Math.max(smB[3],r[3])]:r}band(smearC.x,'destination-out',dyeWash?clamp((.012+.28*(1-dyeFirst))*clamp((sl+1.5)/Math.max(1,RW*.38),.055,1),0,.32):Math.min(.48,smErode*(1+.45*clamp((layerN-2)/3))));
- if(glass215)band(smearC.x,'destination-out',.16*gain215.glass,glass215);
- if((pad.load||0)>.025&&pad.col&&(samp||layerN<2.1)){
+ smearOn=true;smWet=1;{const r=[X0,Y0,X0+M.c.width,Y0+M.c.height];smB=smB?[Math.min(smB[0],r[0]),Math.min(smB[1],r[1]),Math.max(smB[2],r[2]),Math.max(smB[3],r[3])]:r}const wipe600=st600?Math.min(.9,wipeShare600(sl,RW,.06)):0;band(smearC.x,'destination-out',st600?wipe600:dyeWash?clamp((.012+.28*(1-dyeFirst))*clamp((sl+1.5)/Math.max(1,RW*.38),.055,1),0,.32):Math.min(.48,smErode*(1+.45*clamp((layerN-2)/3))));
+ if(glass215&&!st600)band(smearC.x,'destination-out',.16*gain215.glass,glass215);
+ if(st600){if((pad.load||0)>.012&&pad.col){
+  const T=tcan(D,'ragW'),tx=T.x,[sax,say]=toL(qa),[sbx,sby]=toL(qb);
+  tx.globalCompositeOperation='copy';tx.drawImage(M.c,0,0);tx.globalCompositeOperation='source-in';tx.fillStyle=dyeWash?stainColour600(pad.col):pad.col;tx.fillRect(0,0,D,D);
+  tx.globalCompositeOperation='source-over';grainLock(tx,X0,Y0,D,D);
+  /* the stain goes on the wall: laid over the letters as well, it made a thin or pale line darker instead of lighter */
+  if(idm.c.width===smearC.c.width){tx.globalCompositeOperation='destination-out';tx.globalAlpha=.85;tx.drawImage(idm.c,X0,Y0,D,D,0,0,D,D);tx.globalAlpha=1;tx.globalCompositeOperation='source-over'}
+  /* folds of the cloth wipe thinner lines through the stain, along the rub */
+  tx.save();tx.globalCompositeOperation='destination-out';tx.lineCap='round';for(const f of pad.stk){const o=f.o*RW*P*.44;tx.globalAlpha=Math.min(.42,f.a*(f.g?.42:.18)*stK);tx.lineWidth=(f.w*1.5+.6)*P;tx.beginPath();tx.moveTo(sax-ux*RW*P+nx*o,say-uy*RW*P+ny*o);tx.lineTo(sbx+ux*RW*P+nx*o,sby+uy*RW*P+ny*o);tx.stroke()}tx.restore();
+  /* what was wiped off a moment ago is replaced by what the rag leaves, so it settles at one strength */
+  band(smearC.x,'lighter',wipe600*stainTarget600(layerN,bm,dyeWash,pad.load)*stainPatch600(b.x,b.y,layerN),T.c);
+  if(!samp)pad.load=Math.max(0,pad.load*(1-.11*wipe600))
+ }}else if((pad.load||0)>.025&&pad.col&&(samp||layerN<2.1)){
   const wc=pad.col,deepSrc=smearLift(wc);
   const smK=bm?.35+.65*bm.smear:.85;
   const dep=(dyeWash?(.035+1.65*dyeFirst)*(1-.16*dyeFirst)*clamp((sl+2)/Math.max(1,RW*.24),.12,1):1)*clamp((.032+.088*pad.load*smK)*(.42+.45*layerDecay+.78*firstK)*(1+.28*stk2)*(1+.45*skate)*(.45+1.05*SB.body)*(1.18-.45*SB.spread)*(1+.85*firstK*clamp((bm?bm.ghost:.5)*1.4))*(bm?.45+.55*clamp(bm.ghost*1.2+.2):1),0,.58);/* pass 1 drags a dark ink-and-solvent smear out from the letter edges */
@@ -4881,7 +4934,7 @@ function buffAt(a,b){
  /* 4. PRESSURE-DRIVEN CHEMICAL BUFF RUN-OFF: balanced wash-off that ramps up cleanly when pressing harder or dwelling */
  /* solvent builds up in the wet patch while you work and only lets go from its LOWER EDGE, a few runs bunched where you dwelled or pressed:
     most are short and stall, a few go the distance; they're fat-headed and varied, and paler than the tag */
-{const dtP=pad.ptT?Math.min(.3,Math.max(0,(_nowB-pad.ptT)/1000)):0;pad.ptT=_nowB;const soak=clamp(.35+waterAt(b.x,b.y)*.9,.3,1);pad.pool=(pad.pool||0)+dtP*(.16+1.9*pSq)*soak*(.5+.5*clamp(pad.load,0,1))*(samp?1:.45)*(dyeB?2.4:1)}/* solvent soaks in with TIME on the spot: stay put and it builds fast, a quick wipe barely wets it enough to run */
+{const dtP=pad.ptT?Math.min(.3,Math.max(0,(_nowB-pad.ptT)/1000)):0;pad.ptT=_nowB;const soak=clamp(.35+waterAt(b.x,b.y)*.9,.3,1);pad.pool=(pad.pool||0)+dtP*(.16+1.9*pSq)*soak*(.5+.5*clamp(pad.load,0,1))*(samp?1:.45)*(dyeB?(st600?1.3:2.4):1)}/* solvent soaks in with TIME on the spot: stay put and it builds fast, a quick wipe barely wets it enough to run */
  if(upright&&pad.pool>(dyeB?.85:1.25)/.7/* 30% fewer buff runs */&&pad.col&&(!bm||bm.lift>.05)&&_nowB-(pad.dripT||0)>(dyeB?270:340)){/* alcohol dye in solvent is thin: the wet patch sheds a whole fringe of coloured runs from its bottom edge */
   const baseCol=pad.col;
   const dripCol=baseCol;/* solvent runs thin via alpha, not by adding white */
@@ -7640,7 +7693,7 @@ try{if(pen&&pen.brand==='REF'&&pen.tex&&_TEX[pen.tex]&&stroke.pts&&!_tap&&stroke
     milky and dries a shade darker and richer as the water leaves. Fades in over the ink's own drying time. */
  if(!demo&&!ink.chrome&&!ink.solid&&!ink.etch&&!ink.future&&!pen.metal&&!(pen.props&&pen.props.photoDark)){const cr=carrier(),dye=!!DYEINK[pen.ink],wp=!dye&&(pen.ink==='water'||cr==='water');if(dye||wp){const P=dpr,pad=3,x0=Math.max(0,Math.floor((stroke.x0-pad)*P)),y0=Math.max(0,Math.floor((stroke.y0-pad)*P)),w=Math.min(stk.c.width-x0,Math.ceil((stroke.x1-stroke.x0+pad*2)*P)),h=Math.min(stk.c.height-y0,Math.ceil((stroke.y1-stroke.y0+pad*2)*P));if(w>=4&&h>=4){const pc=document.createElement('canvas');pc.width=w;pc.height=h;const px=pc.getContext('2d');px.drawImage(stk.c,x0,y0,w,h,0,0,w,h);px.globalCompositeOperation='source-in';const col=curCol(),wall='#'+s.mean.map(v=>Math.round(v).toString(16).padStart(2,'0')).join('');px.fillStyle=dye?mixHex(col,wall,.55):mixHex(col,'#000000',.25);px.fillRect(0,0,w,h);const dur=TAUS[pen.ink]*dryMul()*1800*(s.wet?2.5:1)*(CARRY_WET[cr]||1)+900;const shift129={sid:stroke,c:pc,x:x0,y:y0,t0:performance.now()+250,dur,a:dye?clamp(.17+.2*s.absorb):.32,comp:dye?null:'multiply',slow:1,v129Colour:px.fillStyle};
  bleedL.push(shift129);v129Record(stroke,ink,s,stroke.v129Alpha,col,shift129)}}}
- try{coverDrain576();perspexDrain576(ink,s)}catch(_){}
+ try{coverDrain576();perspexDrain576(ink,s)}catch(_){}try{blackDry600(ink,s)}catch(_){}
  const id=Object.keys(INK).indexOf(pen.ink)+1,sx=stk.x;sx.save();sx.setTransform(1,0,0,1,0,0);sClip(sx);sx.globalCompositeOperation='source-in';sx.fillStyle=`rgb(${id*20},0,0)`;sx.fillRect(0,0,stk.c.width,stk.c.height);sx.restore();
  idm.x.save();idm.x.setTransform(1,0,0,1,0,0);sClip(idm.x);idm.x.drawImage(stk.c,0,0);idm.x.restore();/* a new line covers any buff smear under it (7.99.312); smearing it later lays a fresh smear on top */if(smearOn&&smearC.c.width===stk.c.width&&smearC.c.height===stk.c.height){const q=smearC.x;q.save();q.setTransform(1,0,0,1,0,0);sClip(q);q.globalCompositeOperation='destination-out';q.drawImage(stk.c,0,0);q.restore()}try{if(!demo&&DYEINK[pen.ink]){const W_=widC(),nw=performance.now();if(nw-(W_.t||0)>12000)W_.x.clearRect(0,0,W_.c.width,W_.c.height);W_.t=nw;W_.x.save();W_.x.setTransform(1,0,0,1,0,0);W_.x.drawImage(stk.c,0,0);W_.x.restore()}}catch(_w){}
  {const o=ovl.x;o.save();o.setTransform(1,0,0,1,0,0);o.clearRect(0,0,ovl.c.width,ovl.c.height);o.restore()}
@@ -9767,6 +9820,39 @@ function perspexDrain576(ink,s){
 }
 /* a line drawn over a draining one covers it */
 function coverDrain576(){for(const L of bleedL)if(L.drain576&&L.sid!==stroke){const x=L.c.getContext('2d');x.save();x.globalCompositeOperation='destination-out';x.drawImage(stk.c,-L.x,-L.y);x.restore()}}
+// BLACK INK DRYING ON A SMOOTH WALL (owner's photo: tags on a train's inner panel). Black marker dye is mostly deep violet. Where the
+// line went on thin it dries see-through, so a soft violet glow comes up along the middle; the ends, the bends, the edges and every
+// place a second line crossed stay black. It comes up as the ink dries, not while writing.
+function blackDry600(ink,s){
+ if(demo||!stroke||!s||s.wet||playOn&&pen._blackDry600!==1||!isDyeInk(ink)||pen.multi||pen.metal)return;
+ if((s.absorb||0)>.35||s.id==='glass'||s.id==='shop'||s.id==='tmap'||lum(s.mean)<.2)return;
+ const col=color;if(typeof col!=='string'||col[0]!=='#')return;const v=hex(col);if(Math.max(...v)>64||Math.max(...v)-Math.min(...v)>26)return;
+ const Q=stroke.pts||[],r=R();if(Q.length<8||r<2.2)return;
+ // even steps along the line, with how far along each one is
+ const P=[[Q[0],Q[1],0]];let at=0;for(let i=2;i+1<Q.length;i+=2){const l=P[P.length-1],d=Math.hypot(Q[i]-l[0],Q[i+1]-l[1]);if(d>=r*.55){at+=d;P.push([Q[i],Q[i+1],at,i>>1])}}
+ if(P.length<5||at<r*5)return;
+ const D=dpr,q=Math.min(1,1.4/D),pad=4,X=Math.max(0,Math.floor((stroke.x0-pad)*D)),Y=Math.max(0,Math.floor((stroke.y0-pad)*D)),fw=Math.min(stk.c.width-X,Math.ceil((stroke.x1-stroke.x0+pad*2)*D)),fh=Math.min(stk.c.height-Y,Math.ceil((stroke.y1-stroke.y0+pad*2)*D));
+ if(fw<6||fh<6||fw*fh>5e6)return;
+ const c=document.createElement('canvas');c.width=Math.ceil(fw*q);c.height=Math.ceil(fh*q);const x=c.getContext('2d'),seed=Math.imul(stroke.sid||1,2654435761)&0x7fffffff,fed=pen.squeeze?clamp(((pen.sat??0)-.7)/.8):.35;
+ x.setTransform(D*q,0,0,D*q,-X*q,-Y*q);x.lineCap='round';let any=0;
+ for(const [wide,tone,al,soft] of [[1.2,'#53309f',.80,.33],[.66,'#8350de',.74,.23]]){
+  try{x.filter=`blur(${(r*soft*D*q).toFixed(1)}px)`}catch(_){}x.strokeStyle=tone;x.lineWidth=r*wide;
+  for(let i=1;i<P.length;i++){
+   const [ax,ay]=P[i-1],[bx,by,t,k]=P[i],n=P[Math.min(P.length-1,i+2)],m=P[Math.max(0,i-3)],a1=Math.atan2(by-m[1],bx-m[0]),a2=Math.atan2(n[1]-by,n[0]-bx),bend=Math.abs(Math.atan2(Math.sin(a2-a1),Math.cos(a2-a1)));
+   const ends=clamp(Math.min(t,at-t)/(r*2.6)-.5),thin=clamp((noise522(t/(r*9),1,seed)-.35-.10*fed)/.19),pool=clamp((stroke.pw?.[k]??0)*1.5);
+   const g=sm(ends)*sm(thin)*(1-clamp(bend/1.1))*(1-pool);if(g<.03)continue;any=1;
+   const L=Math.hypot(bx-ax,by-ay)||1,o=(noise522(t/(r*6),7,seed+5)-.5)*r*1.1,nx=-(by-ay)/L*o,ny=(bx-ax)/L*o;
+   x.globalAlpha=al*g;x.beginPath();x.moveTo(ax+nx,ay+ny);x.lineTo(bx+nx,by+ny);x.stroke()
+  }}
+ x.filter='none';x.globalAlpha=1;x.setTransform(1,0,0,1,0,0);
+ if(!any){freeC(c);return}
+ x.globalCompositeOperation='destination-in';x.drawImage(stk.c,X,Y,fw,fh,0,0,c.width,c.height);
+ // two coats are too thick to let the light through
+ if(idm.c.width===stk.c.width){x.globalCompositeOperation='destination-out';x.drawImage(idm.c,X,Y,fw,fh,0,0,c.width,c.height)}x.globalCompositeOperation='source-over';
+ // the drying film is kept at full size, like every other one
+ const f=document.createElement('canvas');f.width=fw;f.height=fh;f.getContext('2d').drawImage(c,0,0,fw,fh);freeC(c);
+ bleedL.push({sid:stroke,c:f,x:X,y:Y,t0:performance.now()+900,dur:5200,a:.92,comp:'source-over',stain:1})
+}
 /* ---------- finger & cloth ---------- */
 function px(c,x,y){return c.x.getImageData(Math.round(x*dpr),Math.round(y*dpr),1,1).data}
 /* ONE ANSWER TO 'IS THE INK WET HERE?': the stroke's wet mark (set as each stroke ends) and the ink film the pen laid
@@ -9871,7 +9957,7 @@ cv.addEventListener('pointerdown',e=>{try{e.preventDefault();if(document.getElem
   if(pen.tip==='chisel'){const [p,q]=[...ptrs.values()];twist={base:angle,a0:Math.atan2(q.y-p.y,q.x-p.x),mid:{x:(p.x+q.x)/2,y:(p.y+q.y)/2}};dirty=true}
   else toast('Two-finger twist turns chisel tips');return}
  if(ptrs.size>2){ptrs.clear();twist=null;down=false;if(stroke)abortStroke();uDrop();ptrs.set(e.pointerId,pt(e))}/* stale touches left by a rotation must never block a new tag */
- if(tool==='draw'&&(pen.empty||pen.fillReq)&&(!pen.fill||pen.life<=0)){showRefills(pen.fill?'Out of ink — refill it':'This marker is empty — pick an ink to fill it');return}if(window.HSPhysicsV27){penQ.length=0;penIv=0;pF=null;rawSeen=false;rawLast=null;cvR=null}hudFade(true);down=true;downId=e.pointerId;saidDry=0;saidSpray=0;push();last=pt(e);recStart(last);if(tool==='draw'){begin(last,e);feed(last,e);last=point134(last);if(stroke&&!(pen.valve&&pen.flow<.35)){stamp(last.x,last.y,0,e);compose();dirty=false}}else if(tool==='buff'){ageDrop();pad.load=0;pad.col=null;pad.dyeWash=false;pad.stk=null;pad.sb=null;pad.passId=(pad.passId||0)+1;pad.pool=0;pad.ptT=0;pad.runX=null;pad.holdT=0;pad.holdSq=0;pad.sqAcc=0;buffAt(last,last)}}catch(err){try{resetPointerState()}catch(_){}toast('Touch problem: '+(err&&err.message||err))}});
+ if(tool==='draw'&&(pen.empty||pen.fillReq)&&(!pen.fill||pen.life<=0)){showRefills(pen.fill?'Out of ink — refill it':'This marker is empty — pick an ink to fill it');return}if(window.HSPhysicsV27){penQ.length=0;penIv=0;pF=null;rawSeen=false;rawLast=null;cvR=null}hudFade(true);down=true;downId=e.pointerId;saidDry=0;saidSpray=0;push();last=pt(e);recStart(last);if(tool==='draw'){begin(last,e);feed(last,e);last=point134(last);if(stroke&&!(pen.valve&&pen.flow<.35)){stamp(last.x,last.y,0,e);compose();dirty=false}}else if(tool==='buff'){ageDrop();pad.load=0;pad.col=null;pad.dyeWash=false;pad.stk=null;pad.sb=null;pad.passId=(pad.passId||0)+1;pad.way600=null;pad.pool=0;pad.ptT=0;pad.runX=null;pad.holdT=0;pad.holdSq=0;pad.sqAcc=0;buffAt(last,last)}}catch(err){try{resetPointerState()}catch(_){}toast('Touch problem: '+(err&&err.message||err))}});
 const RAW='onpointerrawupdate' in window;let livePt=null,predPt=null,lastC=0;
 let penQ=[],penIv=0,rawSeen=false,rawLast=null;function procEv(ev,p){readPress(ev,p.t);recPt(p);if(tool==='draw'&&stroke){feed(p,ev);if(!stroke.anc||Math.hypot(p.x-stroke.anc.x,p.y-stroke.anc.y)>5){stroke.anc={x:p.x,y:p.y};lastMove=performance.now();stroke.dwell=0;stroke.primeAcc=0;stroke.priming=0}}else if(tool!=='draw')toolMove(last,p);last=point134(p)}
 function flushPen(){if(!penQ.length)return;const q=penQ;penQ=[];if(!down||!stroke||tool!=='draw')return;const tA=last&&last.t||q[0].ts-16,tB=Math.max(q[q.length-1].ts,tA+q.length),n=q.length;/* the samples come at a steady rate (240 a second on a Pencil), but a frame hands over 3 one time and 5 the next: spreading each batch over its own frame made the speed - and so the width - pulse once a frame on fast lines. Use the running average spacing, pulled gently back to real time */const iv0=(tB-tA)/n;penIv=penIv?penIv*.9+clamp(iv0,1,40)*.1:clamp(iv0,1,40);const lag=tB-(tA+penIv*n),iv=Math.max(1,penIv+lag*.15/n);
@@ -13457,10 +13543,10 @@ function recStart(p){
   airSplat218:tool==='draw'&&pen.squeeze?1:0,
   impactSplat219:tool==='draw'&&pen.squeeze?1:0,
   wetRetrace220:tool==='draw'?1:0,
-  markerContact500:tool==='draw'?1:0,penFilm507:tool==='draw'?1:0,wallGrain508:tool==='draw'?1:0,oilFinish509:tool==='draw'?1:0,seamGuard510:tool==='draw'?1:0,evenFilm513:tool==='draw'?1:0,nibBody515:tool==='draw'?1:0,hardPress516:tool==='draw'?1:0,combPaint518:tool==='draw'?1:0,fuzzEdge519:tool==='draw'?1:0,drain520:tool==='draw'?1:0,lightDrain522:tool==='draw'?1:0,dryLanes524:tool==='draw'?1:0,fleckRun525:tool==='draw'?1:0,rzPaint530:tool==='draw'?1:0,fluid531:tool==='draw'?1:0,ballTip532:tool==='draw'?1:0,gapEarly533:tool==='draw'?1:0,speedGap577:tool==='draw'?1:0,gapLuck577:tool==='draw'?luck577():0,drySeed524:_drySeed524,wetOpen514:tool==='draw'?1:0,silverEven516:tool==='draw'?1:0,silverCovers599:tool==='draw'?1:0,paintMerge517:tool==='draw'?1:0,
+  markerContact500:tool==='draw'?1:0,penFilm507:tool==='draw'?1:0,wallGrain508:tool==='draw'?1:0,oilFinish509:tool==='draw'?1:0,seamGuard510:tool==='draw'?1:0,evenFilm513:tool==='draw'?1:0,nibBody515:tool==='draw'?1:0,hardPress516:tool==='draw'?1:0,combPaint518:tool==='draw'?1:0,fuzzEdge519:tool==='draw'?1:0,drain520:tool==='draw'?1:0,lightDrain522:tool==='draw'?1:0,dryLanes524:tool==='draw'?1:0,fleckRun525:tool==='draw'?1:0,rzPaint530:tool==='draw'?1:0,fluid531:tool==='draw'?1:0,ballTip532:tool==='draw'?1:0,gapEarly533:tool==='draw'?1:0,speedGap577:tool==='draw'?1:0,gapLuck577:tool==='draw'?luck577():0,drySeed524:_drySeed524,wetOpen514:tool==='draw'?1:0,silverEven516:tool==='draw'?1:0,silverCovers599:tool==='draw'?1:0,blackDry600:tool==='draw'?1:0,paintMerge517:tool==='draw'?1:0,
   roughSkip215:0, // New strokes use surface contact alone; preserve tagged legacy replays.
   tool,penId:pen.id,fill:pen.fill||null,col:color,angle,leanSet,
-  surfaceBuff215:tool==='buff'?1:0,
+  surfaceBuff215:tool==='buff'?1:0,buffStain600:tool==='buff'?1:0,
   chiselCorner206:tool==='draw'&&pen.tip==='chisel'&&!pen.metal?1:0,
   sat:pen.sat??0,flow:pen.flow??1,mix:pen.mix??1,vs:pen.vs??3,life:pen.life??1,
   gap,t0:now,
@@ -13664,7 +13750,7 @@ function runPlaybackSeq(seq,extraBrews,record=false,capture=null){
  pen._wetRetrace220=s.wetRetrace220===1?1:0;pen._retraceSpans220=s.retraceSpans220;
  pen._roughSkip215=s.roughSkip215===1?1:0;
  pen._markerContact500=s.markerContact500===1?1:0;
- pen._paintMerge517=s.paintMerge517===1?1:0;pen._silverEven516=s.silverEven516===1?1:0;pen._silverCovers599=s.silverCovers599===1?1:0;pen._nibBody515=s.nibBody515===1?1:0;pen._hardPress516=s.hardPress516===1?1:0;pen._combPaint518=s.combPaint518===1?1:0;pen._fuzzEdge519=s.fuzzEdge519===1?1:0;pen._drain520=s.drain520===1?1:0;pen._lightDrain522=s.lightDrain522===1?1:0;pen._dryLanes524=s.dryLanes524===1?1:0;pen._fleckRun525=s.fleckRun525===1?1:0;pen._rzPaint530=s.rzPaint530===1?1:0;pen._fluid531=s.fluid531===1?1:0;pen._ballTip532=s.ballTip532===1?1:0;pen._gapEarly533=s.gapEarly533===1?1:0;pen._speedGap577=s.speedGap577===1?1:0;pen._gapLuck577=s.gapLuck577==null?1:clamp(+s.gapLuck577||0,0,1.2);if(s.dryLanes524===1)_drySeed524=(+s.drySeed524||0)|0;pen._wetOpen514=s.wetOpen514===1?1:0;pen._evenFilm513=s.evenFilm513===1?1:0;pen._seamGuard510=s.seamGuard510===1?1:0;pen._oilFinish509=s.oilFinish509===1?1:0;pen._wallGrain508=s.wallGrain508===1?1:0;pen._penFilm507=s.penFilm507===1?1:0;pen._overlap506=s.overlap506;pen._wetTurn501=s.wetTurn501;pen._wetTurnMode503=s.wetTurnMode503;
+ pen._paintMerge517=s.paintMerge517===1?1:0;pen._silverEven516=s.silverEven516===1?1:0;pen._silverCovers599=s.silverCovers599===1?1:0;pen._blackDry600=s.blackDry600===1?1:0;pen._nibBody515=s.nibBody515===1?1:0;pen._hardPress516=s.hardPress516===1?1:0;pen._combPaint518=s.combPaint518===1?1:0;pen._fuzzEdge519=s.fuzzEdge519===1?1:0;pen._drain520=s.drain520===1?1:0;pen._lightDrain522=s.lightDrain522===1?1:0;pen._dryLanes524=s.dryLanes524===1?1:0;pen._fleckRun525=s.fleckRun525===1?1:0;pen._rzPaint530=s.rzPaint530===1?1:0;pen._fluid531=s.fluid531===1?1:0;pen._ballTip532=s.ballTip532===1?1:0;pen._gapEarly533=s.gapEarly533===1?1:0;pen._speedGap577=s.speedGap577===1?1:0;pen._gapLuck577=s.gapLuck577==null?1:clamp(+s.gapLuck577||0,0,1.2);if(s.dryLanes524===1)_drySeed524=(+s.drySeed524||0)|0;pen._wetOpen514=s.wetOpen514===1?1:0;pen._evenFilm513=s.evenFilm513===1?1:0;pen._seamGuard510=s.seamGuard510===1?1:0;pen._oilFinish509=s.oilFinish509===1?1:0;pen._wallGrain508=s.wallGrain508===1?1:0;pen._penFilm507=s.penFilm507===1?1:0;pen._overlap506=s.overlap506;pen._wetTurn501=s.wetTurn501;pen._wetTurnMode503=s.wetTurnMode503;
  pen._wetBlend208=s.wetBlend208===1?1:0;pen._wetBlendSites208=s.wetBlendSites208;pen._material206=s.material206===1?1:0;pen._cloudDye201=s.cloudDye201===1?1:0;pen._featherDye199=s.featherDye199===1?1:0;pen._streakAccent199=s.streakAccent199===1?1:0;pen._strongStreak198=s.strongStreak198===1?1:0;pen._dyePool197=s.dyePool197===1?1:0;pen._glassGlide196=s.glassGlide196===1?1:0;pen._compactStreak195=s.compactStreak195===1;pen._wetOrder194=s.wetOrder194===1?1:0;pen._panelStreak193=s.panelStreak193===1?1:0;pen._alcoholGlass192=s.alcoholGlass192===1?1:0;pen._silverDense192=s.silverDense192===1?1:0;pen._nibStreak191=s.nibStreak191===1?1:0;pen._silverGlass190=s.silverGlass190===1?1:0;pen._chromeDrag189=s.chromeDrag189===1?1:0;pen._wetCover187=s.wetCover187===1?1:0;pen._wetSites187=s.wetSites187;pen._cross186=s.cross186===1?1:0;pen._rollPulse179=s.roll179===1?1:0;
   if(s.fill&&pen.fill!==s.fill){const b=findBottle(s.fill);if(b)fillPen(pen,b,true)}
   if(Array.isArray(s.wear158))['drain','_wn','_wt'].forEach((k,i)=>{if(Number.isFinite(s.wear158[i]))pen[k]=clamp(s.wear158[i],0,1e8)});
@@ -13713,7 +13799,7 @@ function runPlaybackSeq(seq,extraBrews,record=false,capture=null){
      const ev=event143(p,pt0);begin(p,ev,curS.chiselCorner206===1);feed(p,ev);last=point134(p);
      if(stroke&&!(pen.valve&&pen.flow<.35))stamp(last.x,last.y,0,ev);
     }else if(curS.tool==='buff'){
-     pad.surfaceBuff215=curS.surfaceBuff215===1?1:0;
+     pad.surfaceBuff215=curS.surfaceBuff215===1?1:0;pad.stain600=curS.buffStain600===1?1:0;pad.way600=null;
      ageDrop();pad.load=0;pad.col=null;pad.dyeWash=false;pad.stk=null;pad.sb=null;pad.passId=(pad.passId||0)+1;pad.pool=0;pad.ptT=0;pad.runX=null;pad.holdT=0;pad.holdSq=0;pad.sqAcc=0;buffAt(p,p);
     }
     strokeEnd=replayStrokeEnd143(curS);pi=1;phase='draw';tPhase=now;dirty=true;
@@ -13815,14 +13901,14 @@ function cleanSeq(seq){const out=[];let tot=0;for(const s of seq.slice(0,3000)){
   .filter(q=>Array.isArray(q)&&q.length>=5&&q.length<=45&&q.length%2===1&&q.every(v=>Number.isFinite(v)&&v>=0&&v<=1));
  else delete o.retraceSpans220;
  o.roughSkip215=s.tool==='draw'&&s.roughSkip215===1?1:0;
- o.markerContact500=s.tool==='draw'&&s.markerContact500===1?1:0;o.penFilm507=s.tool==='draw'&&s.penFilm507===1?1:0;o.wallGrain508=s.tool==='draw'&&s.wallGrain508===1?1:0;o.oilFinish509=s.tool==='draw'&&s.oilFinish509===1?1:0;o.paintMerge517=s.tool==='draw'&&s.paintMerge517===1?1:0;o.silverEven516=s.tool==='draw'&&s.silverEven516===1?1:0;o.silverCovers599=s.tool==='draw'&&s.silverCovers599===1?1:0;o.nibBody515=s.tool==='draw'&&s.nibBody515===1?1:0;o.hardPress516=s.tool==='draw'&&s.hardPress516===1?1:0;o.combPaint518=s.tool==='draw'&&s.combPaint518===1?1:0;o.fuzzEdge519=s.tool==='draw'&&s.fuzzEdge519===1?1:0;o.drain520=s.tool==='draw'&&s.drain520===1?1:0;o.lightDrain522=s.tool==='draw'&&s.lightDrain522===1?1:0;o.dryLanes524=s.tool==='draw'&&s.dryLanes524===1?1:0;o.fleckRun525=s.tool==='draw'&&s.fleckRun525===1?1:0;o.rzPaint530=s.tool==='draw'&&s.rzPaint530===1?1:0;o.fluid531=s.tool==='draw'&&s.fluid531===1?1:0;o.ballTip532=s.tool==='draw'&&s.ballTip532===1?1:0;o.gapEarly533=s.tool==='draw'&&s.gapEarly533===1?1:0;o.speedGap577=s.tool==='draw'&&s.speedGap577===1?1:0;if(s.gapLuck577!=null)o.gapLuck577=Math.max(0,Math.min(1.2,+s.gapLuck577||0));o.drySeed524=Math.max(0,Math.min(1e9,+s.drySeed524||0))|0;o.wetOpen514=s.tool==='draw'&&s.wetOpen514===1?1:0;o.evenFilm513=s.tool==='draw'&&s.evenFilm513===1?1:0;o.seamGuard510=s.tool==='draw'&&s.seamGuard510===1?1:0;
+ o.markerContact500=s.tool==='draw'&&s.markerContact500===1?1:0;o.penFilm507=s.tool==='draw'&&s.penFilm507===1?1:0;o.wallGrain508=s.tool==='draw'&&s.wallGrain508===1?1:0;o.oilFinish509=s.tool==='draw'&&s.oilFinish509===1?1:0;o.paintMerge517=s.tool==='draw'&&s.paintMerge517===1?1:0;o.silverEven516=s.tool==='draw'&&s.silverEven516===1?1:0;o.silverCovers599=s.tool==='draw'&&s.silverCovers599===1?1:0;o.blackDry600=s.tool==='draw'&&s.blackDry600===1?1:0;o.nibBody515=s.tool==='draw'&&s.nibBody515===1?1:0;o.hardPress516=s.tool==='draw'&&s.hardPress516===1?1:0;o.combPaint518=s.tool==='draw'&&s.combPaint518===1?1:0;o.fuzzEdge519=s.tool==='draw'&&s.fuzzEdge519===1?1:0;o.drain520=s.tool==='draw'&&s.drain520===1?1:0;o.lightDrain522=s.tool==='draw'&&s.lightDrain522===1?1:0;o.dryLanes524=s.tool==='draw'&&s.dryLanes524===1?1:0;o.fleckRun525=s.tool==='draw'&&s.fleckRun525===1?1:0;o.rzPaint530=s.tool==='draw'&&s.rzPaint530===1?1:0;o.fluid531=s.tool==='draw'&&s.fluid531===1?1:0;o.ballTip532=s.tool==='draw'&&s.ballTip532===1?1:0;o.gapEarly533=s.tool==='draw'&&s.gapEarly533===1?1:0;o.speedGap577=s.tool==='draw'&&s.speedGap577===1?1:0;if(s.gapLuck577!=null)o.gapLuck577=Math.max(0,Math.min(1.2,+s.gapLuck577||0));o.drySeed524=Math.max(0,Math.min(1e9,+s.drySeed524||0))|0;o.wetOpen514=s.tool==='draw'&&s.wetOpen514===1?1:0;o.evenFilm513=s.tool==='draw'&&s.evenFilm513===1?1:0;o.seamGuard510=s.tool==='draw'&&s.seamGuard510===1?1:0;
  if(s.tool==='draw'&&Array.isArray(s.wetTurn501))o.wetTurn501=s.wetTurn501.slice(0,8).filter(q=>Array.isArray(q)&&q.length===6&&q.every(Number.isFinite)&&q[0]>=0&&q[0]<=1&&q[1]>=0&&q[1]<=1&&Math.abs(Math.hypot(q[2],q[3])-1)<.03&&q[4]>=.57&&q[4]<=2.01&&q[5]>=.24&&q[5]<=1);
  else delete o.wetTurn501;
  o.wetTurnMode503=o.wetTurn501?.length&&[1,2,3,4,5].includes(s.wetTurnMode503)?s.wetTurnMode503:0;
  if(s.tool==='draw'&&Array.isArray(s.overlap506))o.overlap506=s.overlap506.slice(0,8).filter(q=>Array.isArray(q)&&q.length===6&&q.every(Number.isFinite)&&q[0]>=0&&q[0]<=1&&q[1]>=0&&q[1]<=1&&Math.abs(Math.hypot(q[2],q[3])-1)<.03&&q[4]>=.57&&q[4]<=2.01&&q[5]>=.24&&q[5]<=1);
  else delete o.overlap506;
  o.wetBlend208=s.tool==='draw'&&s.wetBlend208===1?1:0;
- o.surfaceBuff215=s.tool==='buff'&&s.surfaceBuff215===1?1:0;
+ o.surfaceBuff215=s.tool==='buff'&&s.surfaceBuff215===1?1:0;o.buffStain600=s.tool==='buff'&&s.buffStain600===1?1:0;
  if(o.wetBlend208&&Array.isArray(s.wetBlendSites208))o.wetBlendSites208=s.wetBlendSites208.slice(0,48).filter(q=>Array.isArray(q)&&q.length===6&&q.slice(0,5).every(Number.isFinite)&&q[0]>=0&&q[0]<=1&&q[1]>=0&&q[1]<=1&&Math.abs(q[2])<=1&&Math.abs(q[3])<=1&&q[4]>=0&&q[4]<=1&&/^#[0-9a-f]{6}$/i.test(q[5]));else delete o.wetBlendSites208;
 
  o.cross186=s.cross186===1?1:0;o.roll179=s.roll179===1?1:0;o.end143=Math.min(600000,Math.max(pts[pts.length-1][2],numOr(s.end143,0)));o.col=HEXC.test(String(s.col))?String(s.col):'#111111';if(s.rc!=null)o.rc=HEXC.test(String(s.rc))?String(s.rc):null;o.penId=IDRE.test(String(s.penId))?String(s.penId):null;o.fill=s.fill!=null&&IDRE.test(String(s.fill))?String(s.fill):null;
