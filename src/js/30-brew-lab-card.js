@@ -637,10 +637,10 @@ function flashSpec221(u,v,aspect,ink,gloss,lum,delta,fine,angle){
 // One flash lights paint and wall alike. The street light drops away as the shutter
 // shortens; what the flash adds depends on how pale the surface is and how far it
 // is from the lamp. Nothing stays bright just because it is paint.
-function flashDiffuse221(tone,power,beam,glass,ink,shade,gain,night){
+function flashDiffuse221(tone,power,beam,glass,ink,shade,gain,night,room=0,shadow=0){
  const L=light230(),q=tone<=0?0:tone>=1?1024:tone*1024,qi=q|0,t=L.fine[qi]+(L.fine[qi+1]-L.fine[qi])*(q-qi),amb=t*(1-power*(night?.97:.86));
- // Behind a window there is only the dark shop, too far away for the flash.
- const back=glass?.05+.95*ink:1;
+ // Behind a window there is only the dark shop, further from the flash; the tag's own shadow falls on it.
+ const clear=glass?.05+room:1,back=ink+(1-ink)*clear*(1-shadow);
  const v=amb+power*gain*beam*back*t/Math.max(.4,shade);
  const o=Math.sqrt(v<=.70?v:.70+.30*(1-Math.exp(-(v-.70)/.30)))*2048,oi=o|0;
  return L.back[oi]+(L.back[oi+1]-L.back[oi])*(o-oi)
@@ -701,6 +701,21 @@ function flashWall225(id){
 // to the near side, then leaves the picture: that is how you dodge the glare.
 function flashSpot225(theta,wide=1){return [.535+1.22*Math.tan(theta)/wide,.415]}
 function flashLobe225(dx,dy,nx,ny,a){const x=.40*dx-nx,y=.40*dy-ny,q=1+(x*x+y*y)/(a*a);return 1/(q*q)}
+// THE TAG'S SHADOW BEHIND THE GLASS (the owner's flash photo of a shop window). The flash goes through the pane and lights the room, but not
+// where the paint stops it: so the tag throws a dark copy of itself on whatever stands behind, pushed away from the flash.
+// [how far it lands to the side, how far down, how much of the room the flash reaches, softness], in picture widths.
+function glassRoom616(id){return {shop:[.062,.012,1.75,.0030],glass:[.050,.010,1.45,.0030],reddoor:[.034,.008,.75,.0028],tmap:[.0055,.0022,0,.0011]}[id]||null}
+// How much paint stands between the flash and each spot of the room: the ink mask, small and slightly soft.
+function paintShade616(mask,sw,sh,soft){
+ const w=Math.max(2,Math.min(sw,Math.round(Math.max(420,sw*.5)))),h=Math.max(2,Math.round(w*sh/sw)),m=new Float32Array(w*h),t=new Float32Array(w*h),kx=sw/w,ky=sh/h;
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++)m[y*w+x]=mask[(((y+.5)*ky|0)*sw+((x+.5)*kx|0))*4+3]/255;
+ const q=Math.max(1,Math.round(soft*w));
+ for(let pass=0;pass<2;pass++){
+  for(let y=0;y<h;y++){let v=0;for(let k=-q;k<=q;k++)v+=m[y*w+Math.max(0,Math.min(w-1,k))];for(let x=0;x<w;x++){t[y*w+x]=v/(2*q+1);v+=m[y*w+Math.min(w-1,x+q+1)]-m[y*w+Math.max(0,x-q)]}}
+  for(let x=0;x<w;x++){let v=0;for(let k=-q;k<=q;k++)v+=t[Math.max(0,Math.min(h-1,k))*w+x];for(let y=0;y<h;y++){m[y*w+x]=v/(2*q+1);v+=t[Math.min(h-1,y+q+1)*w+x]-t[Math.max(0,y-q)*w+x]}}
+ }
+ return {m,w,h}
+}
 let peel225=null;
 function flashPeel225(){
  if(peel225)return peel225;
@@ -755,6 +770,7 @@ function camera159b(source,target,w,h,angle,flash,grain,scene){
  const wm=flash?wall188(scene||{}):null,mat225=flash?flashWall225(scene?.surf225):null,pane225=flash?flashWall225('glass'):null,allGlass225=mat225&&mat225[0]<.02,paper225=scene?.surf225==='tmap',/* a printed map sits right behind that glass and takes the light */peel=flash?flashPeel225():null,wide225=Math.max(1,w/h),[hx,hy]=flash?flashSpot225(theta,wide225):[0,0],tall=wide225*sh/sw,/* a wide picture is measured by its height, so an iPad gets the same burst as a phone */px225=1/Math.max(.5,(scene?.p||1)*.46);
  // The camera meters the flash: a pale wall needs less of it than a dark one.
  let gain230=1.3;if(meter){let t=0;for(const v of meter)t+=v;gain230=Math.max(.95,1.55-.75*t/meter.length)}
+ const room616=flash&&mask?glassRoom616(scene?.surf225):null,cast616=room616?paintShade616(mask,sw,sh,room616[3]):null,offX=room616?(room616[0]-.10*Math.sin(theta)*room616[0]/.06)*Math.min(1,sh/sw*.75):0,offY=room616?room616[1]*sw/sh:0;
  let seed=384915;
  for(let x=0;x<w;x++){
   const u=x/cx-1,scale=fit/(1+k*fit*u),sx=cx*(1+u*scale),ix=Math.max(0,Math.min(w-2,Math.floor(sx))),fx=sx-ix;
@@ -815,6 +831,14 @@ function camera159b(source,target,w,h,angle,flash,grain,scene){
     }
    }}
    const beam=flash?flashBeam221(x/(w-1),y/(h-1)):0;
+   let shade616=0,lit616=0;
+   if(cast616&&(paneHere||paper225)&&ink<.99){
+    const X=(u0-offX)*(cast616.w-1),Y=(v0-offY)*(cast616.h-1);
+    if(X>=0&&Y>=0&&X<cast616.w-1&&Y<cast616.h-1){const xi=X|0,yi=Y|0,a=X-xi,b=Y-yi,z=yi*cast616.w+xi,m=cast616.m;shade616=(1-b)*((1-a)*m[z]+a*m[z+1])+b*((1-a)*m[z+cast616.w]+a*m[z+cast616.w+1])}
+    // Lamps and neon in the room make their own light: no shadow falls on those.
+    const top=Math.max(rgb[0],rgb[1],rgb[2])/255,own=Math.max(0,Math.min(1,(top-.62)/.25));
+    shade616=Math.min(1,shade616*1.15)*(1-own)*.97;lit616=room616[2]
+   }
    if(wm&&!(y&3))shade230v=grid230(wm,wm.E,0,1,u0*(wm.w-1),v0*(wm.h-1));// changes too slowly to need every pixel
    const fine=flash&&ink>.05?((Math.imul((u0*sw)|0,1597334677)^Math.imul((v0*sh)|0,3812015801))>>>20)/4095:0;
    const texture=relief&&flash&&ink>.05?Math.min(1,Math.abs(relief.m[Math.round(v0*(relief.h-1))*relief.w+Math.round(u0*(relief.w-1))])):0;
@@ -866,7 +890,7 @@ function camera159b(source,target,w,h,angle,flash,grain,scene){
    if(mono){
     // Panchromatic channel mix with a gentle yellow-filter bias.
     const base=(.325*rgb[0]+.585*rgb[1]+.09*rgb[2])/255;
-    const lit=flash?flashDiffuse221(base,flash,beam,paneHere&&!paper225,ink,shade230v,gain230,night)+detail*.4:base;
+    const lit=flash?flashDiffuse221(base,flash,beam,paneHere&&!paper225,ink,shade230v,gain230,night,lit616,shade616*flash)+detail*.4:base;
     const exp=Math.max(0,Math.min(1,lit+(1-lit)*Math.min(.985,1-(1-Math.min(.96,glint+spec))*(1-hot))-groove));
     const mid=4*exp*(1-exp);
     const tone=exp+(.105+.105*flash)*mid*(exp-.5);
@@ -876,7 +900,7 @@ function camera159b(source,target,w,h,angle,flash,grain,scene){
    }
    for(let c=0;c<3;c++){
     const tone=rgb[c]/255;
-    const lit=flash?flashDiffuse221(tone,flash,beam,paneHere&&!paper225,ink,shade230v,gain230,night)+detail*.4:tone;
+    const lit=flash?flashDiffuse221(tone,flash,beam,paneHere&&!paper225,ink,shade230v,gain230,night,lit616,shade616*flash)+detail*.4:tone;
     const specTint=c===0?.97:c===1?.99:1;
     p[i+c]=255*(lit+(1-lit)*Math.min(.99,1-(1-Math.min(.96,(glint+spec)*specTint))*(1-hot*(c===0?.985:1)))-groove)+noise*(1-.35*flash*white*ink);
    }
@@ -1049,7 +1073,7 @@ function camera159b(source,target,w,h,angle,flash,grain,scene){
  function hdCamera227(v){
   if(typeof Worker==='undefined'||typeof OffscreenCanvas==='undefined'||typeof createImageBitmap!=='function')return;
   const source=[clarity174,box188,light230,toLin230,toPic230,shade230,grid230,wall188,depth188,post188,camera159,flashBeam221,flashSpec221,
-   flashDiffuse221,flashBlack224,flashReturn224,flashTracks222,flashWall225,flashSpot225,flashLobe225,flashPeel225,camera159b].map(f=>f.toString()).join('\n')+'\nlet peel225=null,lut230=null;';
+   glassRoom616,paintShade616,flashDiffuse221,flashBlack224,flashReturn224,flashTracks222,flashWall225,flashSpot225,flashLobe225,flashPeel225,camera159b].map(f=>f.toString()).join('\n')+'\nlet peel225=null,lut230=null;';
   const inks=Object.fromEntries(Object.keys(INK).map(k=>[k,{chrome:!!INK[k].chrome,gloss:!!INK[k].gloss}]));
   const js=`
    const INK=${JSON.stringify(inks)},DYEINK=${JSON.stringify(DYEINK)};

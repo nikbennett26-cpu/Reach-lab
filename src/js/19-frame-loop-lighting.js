@@ -9,7 +9,7 @@ var gRet=0,gRetT=0;
    paint; a felt marker's flow follows the pressure. The bar shows it live. Easing off lets it settle back as before. */
 let _spT=0,_spF=0;function stylusPress(now){const dt=Math.min(.05,Math.max(0,(now-(_spT||now))/1000));_spT=now;
  if(!down||!stroke||tool!=='draw'||lastPT!=='pen'||demo||!pen||pen.life<=0)return;let shown=false;
- if(pen.squeeze){const pr=clamp((pressNow-.72)/.28)/* only a deliberate hard press squeezes: normal Pencil writing pressure left it climbing to drip level and beading the line */,cap=Math.min(satCap(),.6+.75*pr),s0=pen.sat??0;if(pr>0&&s0<cap){pen.sat=Math.min(cap,s0+dt*(.3+1.1*pr)*(.25+.75*Math.pow(clamp(pen.life),.7)));shown=true}}
+ if(pen.squeeze){const pd=padDrip616(),pr=clamp(pd?(pressNow-.66)/.34:(pressNow-.72)/.28)/* only a deliberate hard press squeezes: normal Pencil writing pressure left it climbing to drip level and beading the line */,cap=Math.min(satCap(),pd?.75+.7*pr:.6+.75*pr),s0=pen.sat??0;if(pr>0&&s0<cap){pen.sat=Math.min(cap,s0+dt*(.3+1.1*pr)*(.25+.75*Math.pow(clamp(pen.life),.7)));shown=true}}
  else if(pen.valve){shown=true}/* (paint markers: pumping from pressure flooded them into grey blots; their normal flow already follows pressure) */
  else shown=true;
  if(shown&&now-_spF>60){_spF=now;try{showFlow()}catch(_){}}}
