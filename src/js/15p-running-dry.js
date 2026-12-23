@@ -59,7 +59,7 @@ function drySeg524(a,b,dt){
   const rest=.42+.58*Math.min(1,at/(5.2*reach));
   // The feed can't change in an instant, so neither does the line.
   const want=(.80+.48*speed)*(1.10-.28*clamp(pressNow));Q.k=Q.k===undefined?want:Q.k+(want-Q.k)*ease;
-  Q.q.push({x:a.x+dx*k,y:a.y+dy*k,ux,uy,at,b:Math.min(.97,lv*Q.k*rest),rw:reach,cap,kind,L:d/n,nom:pen.w*MM*.5/reach})
+  Q.q.push({g:stroke.gap577||0,turn:stroke.gapBend577||0,x:a.x+dx*k,y:a.y+dy*k,ux,uy,at,b:Math.min(.97,lv*Q.k*rest),rw:reach,cap,kind,L:d/n,nom:pen.w*MM*.5/reach})
  }
  Q.run+=d;dryFlush524(b,false)
 }
@@ -75,15 +75,15 @@ function dryMaps524(Q){
 function dryFlush524(now,all){
  const Q=stroke&&stroke.dry524;if(!Q||!Q.q.length&&!all)return;
  const q=Q.q,jobs=[];
- while(q.length&&(all||Math.hypot(q[0].x-now.x,q[0].y-now.y)>Math.max(q[0].rw,q[0].cap*.8)+2)){
-  const p=q.shift(),o=Q.prev;
+ while(q.length&&(all||Math.hypot(q[0].x-now.x,q[0].y-now.y)>(q[0].g>.004&&!(q[0].b>.004)?Math.max(q[0].rw*1.3,q[0].cap*1.7)+4/* a speed gap opens once the whole blade is past, or its trailing corner fills it in again */:Math.max(q[0].rw,q[0].cap*.8)+2))){
+  const p=q.shift(),o=Q.prev;p.from577=o?{gap:o.gap??-9,rw:o.rw,turn:o.turn}:null;
   // Reach back far enough to close the wedge on the outside of a turn.
   const bend=o?Math.abs(Math.atan2(o.ux*p.uy-o.uy*p.ux,o.ux*p.ux+o.uy*p.uy)):0;
   jobs.push([p,p.L+(o?Math.min(p.rw*1.1,p.rw*bend*1.2)+.8:p.cap),0]);Q.prev=p
  }
  if(all&&Q.prev)jobs.push([Q.prev,0,Q.prev.cap]);
  if(!jobs.length)return;
- const D=dpr,W2=dryMaps524(Q),H2=stk.c.height,dye=!!DYEINK[pen.ink],seed=(Array.from(String(pen.id)).reduce((h,c)=>Math.imul(h^c.charCodeAt(0),16777619),2166136261)>>>0)&0xfffff,shift=(_drySeed524%9973)*3.1;
+ const D=dpr,W2=dryMaps524(Q),H2=stk.c.height,dye=!!DYEINK[pen.ink],seed=(Array.from(String(pen.id)).reduce((h,c)=>Math.imul(h^c.charCodeAt(0),16777619),2166136261)>>>0)&0xfffff,shift=(_drySeed524%9973)*3.1,shift577=((stroke.p0?stroke.p0.x*7.3+stroke.p0.y*3.1:0)%997+997)%997;
  let X0=1e9,Y0=1e9,X1=0,Y1=0;
  for(const j of jobs){const [p,back,on]=j;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const t of [-back,on])for(const v of [-p.rw,p.rw]){const x=(p.x+p.ux*t-p.uy*v)*D,y=(p.y+p.uy*t+p.ux*v)*D;x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)}
   j.push(Math.max(0,Math.floor(x0)),Math.max(0,Math.floor(y0)),Math.min(W2,Math.ceil(x1)+1),Math.min(H2,Math.ceil(y1)+1));X0=Math.min(X0,j[3]);Y0=Math.min(Y0,j[4]);X1=Math.max(X1,j[5]);Y1=Math.max(Y1,j[6])}
@@ -95,6 +95,8 @@ function dryFlush524(now,all){
   const kind=p.kind==='foam'?1:p.kind==='felt'?0:2,again=p.rw*4.4*4,sharp=dye?.095:.070,tone=(dye?.40:.08)*p.b,T=[];
   // A ball runs dry in the middle and leaves two rails; a felt frays at its rim.
   for(let i=0;i<=16;i++){const u=i/16,b=p.kind==='ball'?p.b*(1.40-.90*u*u):p.kind==='tube'?p.b*(1.14-.32*u*u):p.b*(.93+.24*Math.pow(u,4));T.push(thread524(clamp(b,0,.99),kind))}
+  // Everything about a gap is carried smoothly from the bit of line before, or its edges come out in steps where the nib turns.
+  const base=Math.max(3,pen.w*MM*.5),gap=p.gap=p.g>.004?gapLevel577(p.g,(p.at+shift577)/base,p.turn,seed):-9,o7=p.from577,gap0=o7&&o7.gap>-9?o7.gap:gap,rw0=o7?o7.rw:p.rw,turn0=o7?o7.turn:p.turn;
   for(let y=y0;y<y1;y++){const py=(y+.5)/D-p.y;for(let x=x0;x<x1;x++){
    const px=(x+.5)/D-p.x,t=px*p.ux+py*p.uy;if(t<-back||t>on)continue;
    const v=py*p.ux-px*p.uy;if(v>p.rw||v<-p.rw)continue;
@@ -103,6 +105,7 @@ function dryFlush524(now,all){
    const u=Math.abs(v/p.rw)*16,ui=Math.min(15,u|0),lim=T[ui]+(T[ui+1]-T[ui])*(u-ui),n=threads524(v*p.nom*1.1+400,p.at+t+shift+200,seed,kind);
    const k=Math.max(0,Math.min(1,(n-lim+sharp)/(2*sharp))),ink=k*k*(3-2*k);
    let cut=1-ink*(1-tone);
+   if(gap>-9){const f=clamp(1+t/Math.max(.5,p.L)),rwf=rw0+(p.rw-rw0)*f,gk=clamp((gap0+(gap-gap0)*f-weak577(clamp(v/rwf*1.1,-1,1),(p.at+t+shift577)/base,turn0+(p.turn-turn0)*f,seed)+.012)/.024);cut=1-(1-cut)*(1-gk*gk*(3-2*gk))}
    // Going back over your own line adds ink; only what both passes missed stays bare.
    if(was)cut*=dryCut524[z]/255;
    dryRun524[z]=mark;dryCut524[z]=cut*255;o[((y-Y0)*w+x-X0)*4+3]=cut*255
