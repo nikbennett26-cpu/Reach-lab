@@ -1,8 +1,21 @@
+// Safari (every iPad) ignores ctx.filter, so a soft edge asked for that way came out as raw blocks. softDraw615 blurs either way: with the
+// filter where there is one, otherwise by shrinking the picture in halves and letting it grow back smoothly.
+const BLUR615=typeof CanvasRenderingContext2D!=='undefined'&&'filter' in CanvasRenderingContext2D.prototype;
+function softDraw615(x,src,px,...at){
+ if(!at.length)at=[0,0];
+ if(BLUR615||px<.7){if(BLUR615)x.filter=`blur(${px.toFixed(2)}px)`;x.drawImage(src,...at);if(BLUR615)x.filter='none';return}
+ const cut=at.length===8,[sx,sy,w,h]=cut?at:[0,0,src.width,src.height],[dx,dy,dw,dh]=cut?at.slice(4):[at[0],at[1],w,h];
+ let a=src,ax=sx,ay=sy,aw=w,ah=h;const n=Math.max(1,Math.round(Math.log2(px*1.7)));
+ for(let i=0;i<n;i++){const c=document.createElement('canvas'),q=c.getContext('2d');c.width=Math.max(1,Math.ceil(aw/2));c.height=Math.max(1,Math.ceil(ah/2));q.imageSmoothingEnabled=true;q.drawImage(a,ax,ay,aw,ah,0,0,aw/2,ah/2);if(a!==src)freeC(a);a=c;ax=ay=0;aw/=2;ah/=2}
+ // back up in two goes: one big stretch would show the small picture's pixels as diamonds
+ if(n>1){const c=document.createElement('canvas'),q=c.getContext('2d');c.width=Math.ceil(aw*2);c.height=Math.ceil(ah*2);q.imageSmoothingEnabled=true;q.drawImage(a,0,0,aw,ah,0,0,aw*2,ah*2);freeC(a);a=c;aw*=2;ah*=2}
+ x.imageSmoothingEnabled=true;x.drawImage(a,0,0,aw,ah,dx,dy,dw,dh);freeC(a)
+}
 /* how wet the ink already on the wall is, as a soft mask over a box (device px): from the wet grid, only where there is ink */
 function wetMaskC(X,Y,w,h,k){const P=dpr,m=document.createElement('canvas');m.width=w;m.height=h;const mx=m.getContext('2d');let any=false;
  const gx0=Math.max(0,Math.floor(X/P/C)),gy0=Math.max(0,Math.floor(Y/P/C)),gx1=Math.min(GW-1,Math.ceil((X+w)/P/C)),gy1=Math.min(GH_-1,Math.ceil((Y+h)/P/C));
  for(let gy=gy0;gy<=gy1;gy++)for(let gx=gx0;gx<=gx1;gx++){const i=gy*GW+gx,wv=wg[i]||0;if(!inkG[i]||wv<.03)continue;any=true;mx.fillStyle=`rgba(0,0,0,${(k*clamp(wv/.16)).toFixed(3)})`;mx.fillRect(gx*C*P-X,gy*C*P-Y,C*P+1,C*P+1)}
- if(!any){freeC(m);return null}const o=document.createElement('canvas');o.width=w;o.height=h;const ox=o.getContext('2d');try{ox.filter=`blur(${(C*P*.6).toFixed(1)}px)`}catch(_){}ox.drawImage(m,0,0);freeC(m);return o}
+ if(!any){freeC(m);return null}const o=document.createElement('canvas');o.width=w;o.height=h;const ox=o.getContext('2d');softDraw615(ox,m,C*P*(BLUR615?.6:1));freeC(m);return o}
 function wetSoak(){if(demo||!stroke||!DYEINK[pen.ink]||carrier()==='alcohol')return null;/* alcohol dye stacks even wet: the crossing shows both dyes */const b=sBox(),X=b[0],Y=b[1],w=Math.min(b[2],stk.c.width-X),h=Math.min(b[3],stk.c.height-Y);if(w<4||h<4)return null;
  const m=wetMaskC(X,Y,w,h,.62);if(!m)return null;
  const o=document.createElement('canvas');o.width=w;o.height=h;const ox=o.getContext('2d');ox.drawImage(stk.c,X,Y,w,h,0,0,w,h);ox.globalCompositeOperation='destination-out';ox.drawImage(m,0,0);freeC(m);
@@ -41,9 +54,9 @@ function wetMerge(s){if(demo||!stroke)return;const ink=INK[pen.ink];if(!ink||ink
     x.beginPath();x.moveTo(h.x+px-h.ux*r*.4,h.y+py-h.uy*r*.4);x.lineTo(h.x+px+h.ux*l,h.y+py+h.uy*l);x.stroke()}}
   x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;
   /* soften, then keep it inside the new stroke */
-  const o=document.createElement('canvas');o.width=W;o.height=H;const ox=o.getContext('2d');try{ox.filter=`blur(${((drag?.5:1.1)*P).toFixed(1)}px)`}catch(_){}ox.drawImage(c,0,0);ox.filter='none';ox.globalCompositeOperation='destination-in';ox.drawImage(snap,0,0);
+  const o=document.createElement('canvas');o.width=W;o.height=H;const ox=o.getContext('2d');softDraw615(ox,c,(drag?.5:1.1)*P);ox.globalCompositeOperation='destination-in';ox.drawImage(snap,0,0);
   freeC(c);freeC(snap);bleedL.push({sid:st,c:o,x:X,y:Y,t0:performance.now(),dur:drag?260:700,a:1});
-  if(idS){/* the lifted fringe: a ring just outside the new stroke, only on the old wet line */const f=document.createElement('canvas');f.width=W;f.height=H;const fx=f.getContext('2d');fx.setTransform(P,0,0,P,-X,-Y);fx.strokeStyle=wall;for(const h of hits){if(h.dry)continue;fx.globalAlpha=.3*h.w;fx.lineWidth=r*.45;fx.beginPath();for(let a=0;a<=TAU+.01;a+=TAU/14){const rr=r*(1.18+Math.random()*.18),px=h.x+Math.cos(a)*rr,py=h.y+Math.sin(a)*rr;a?fx.lineTo(px,py):fx.moveTo(px,py)}fx.stroke()}fx.setTransform(1,0,0,1,0,0);fx.globalAlpha=1;try{fx.filter=`blur(${(.8*P).toFixed(1)}px)`}catch(_){}fx.globalCompositeOperation='destination-in';fx.drawImage(idS,0,0);fx.filter='none';fx.globalCompositeOperation='destination-out';fx.drawImage(snapRaw,0,0);freeC(idS);freeC(snapRaw);bleedL.push({sid:st,c:f,x:X,y:Y,t0:performance.now(),dur:500,a:1})}else freeC(snapRaw)});
+  if(idS){/* the lifted fringe: a ring just outside the new stroke, only on the old wet line */const f=document.createElement('canvas');f.width=W;f.height=H;const fx=f.getContext('2d');fx.setTransform(P,0,0,P,-X,-Y);fx.strokeStyle=wall;for(const h of hits){if(h.dry)continue;fx.globalAlpha=.3*h.w;fx.lineWidth=r*.45;fx.beginPath();for(let a=0;a<=TAU+.01;a+=TAU/14){const rr=r*(1.18+Math.random()*.18),px=h.x+Math.cos(a)*rr,py=h.y+Math.sin(a)*rr;a?fx.lineTo(px,py):fx.moveTo(px,py)}fx.stroke()}fx.setTransform(1,0,0,1,0,0);fx.globalAlpha=1;fx.globalCompositeOperation='destination-in';softDraw615(fx,idS,.8*P);fx.globalCompositeOperation='destination-out';fx.drawImage(snapRaw,0,0);freeC(idS);freeC(snapRaw);bleedL.push({sid:st,c:f,x:X,y:Y,t0:performance.now(),dur:500,a:1})}else freeC(snapRaw)});
 }
 function rimEdge(ink,s){/* an etch tag is one even frost — and opaque paint merges seamlessly with no overlap rim */if(INK[pen.ink]&&INK[pen.ink].etch&&ETCHABLE[s.id])return;if(ink.chrome||isOpaqueInk(ink))return;if(DYEINK[pen.ink]&&stroke&&stroke.sagF)return;if(pen.ink==='solid'||pen.multi)return;if(s.absorb>.3)return;const d=Math.max(1,Math.round(1.4*dpr));
  for(const o of [rimA,rimB]){o.x.save();o.x.setTransform(1,0,0,1,0,0);sClip(o.x);o.x.globalCompositeOperation='copy';o.x.drawImage(stk.c,0,0);o.x.restore()}
@@ -187,7 +200,7 @@ function thickLook(col){if(!THICK()||demo)return;if(pen.ink==='solid'||pen.multi
  /* these layers used to be built before the stroke-end pass that clears fresh paint out of older layers, so they lost the part
     over the letter itself; that look is kept (only the edges, sag and shadow outside the letter show) */
  const bleedL={push:L=>{if(Number.isFinite(L.a)){if(thinLight>0)L.a*=1-.77*thinLight;if(penInk!=='fluid'&&(INK[penInk]===INK.oil||INK[penInk]===INK.alcpaint||INK[penInk]===INK.water)&&!INK[penInk].chrome)L.a*=.38;}if(paintNow&&!L.slow&&!L.stain){const lx=L.c.getContext('2d');lx.save();lx.globalCompositeOperation='destination-out';lx.drawImage(stS,x0-L.x,y0-L.y);lx.restore()}_bleedL.push(L)}};
- const src=(x,dx,dy)=>x.drawImage(stS,dx,dy),now=performance.now(),k=Math.max(1.5,R()*.16)*P,bl=(c,b,oy=0)=>{const o=mk(),x=o.getContext('2d');try{x.filter=`blur(${b}px)`}catch(_){}x.drawImage(c,0,0);freeC(c);/* wet ink flows into wet/old ink underneath: no rim, sag, shadow or catch-light over an existing line */x.filter='none';x.globalCompositeOperation='destination-out';x.drawImage(idS,0,oy,w,h,0,0,w,h);return o};
+ const src=(x,dx,dy)=>x.drawImage(stS,dx,dy),now=performance.now(),k=Math.max(1.5,R()*.16)*P,bl=(c,b,oy=0)=>{const o=mk(),x=o.getContext('2d');softDraw615(x,c,b);freeC(c);/* wet ink flows into wet/old ink underneath: no rim, sag, shadow or catch-light over an existing line */x.filter='none';x.globalCompositeOperation='destination-out';x.drawImage(idS,0,oy,w,h,0,0,w,h);return o};
  /* 1 rim skipped for opaque paints so overlapping strokes fuse seamlessly without dark seams */
  if(raised&&!isOpaqueInk(INK[penInk])){const e=mk(),ex=e.getContext('2d');src(ex,0,0);ex.globalCompositeOperation='destination-in';for(const [dx,dy] of [[k,0],[-k,0],[0,k],[0,-k]])src(ex,dx,dy);const r=mk(),rx=r.getContext('2d');src(rx,0,0);rx.globalCompositeOperation='destination-out';rx.drawImage(e,0,0);freeC(e);rx.globalCompositeOperation='source-in';rx.fillStyle=mixHex(col,'#000000',lum(hex(col))>.7?.16:.28);rx.fillRect(0,0,w,h);bleedL.push({tk:stroke,c:bl(r,.7*P),x:x0,y:y0,t0:now+150,dur:1400,a:.75})}
  /* 2 sag: the bottom edge slumps down a little on an upright wall — scaled by how drippy the ink actually is, so a thick low-drip fluid (correction pens) barely sags instead of growing little hanging legs */
