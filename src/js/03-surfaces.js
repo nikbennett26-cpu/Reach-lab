@@ -126,7 +126,7 @@ const SURF=[
  {id:'night',name:'Night hoarding',noLedge:1,noGrid:1,absorb:.11,rough:.16,repel:.42,flex:0,gx:1,scan:1,gen(u,v){const k=n(96,96,u,v);return[.35+.045*k,18+k,52+k,48+k]}},
  {id:'passage',name:'Underground tiles',noLedge:1,noGrid:1,absorb:.015,rough:.035,repel:.76,flex:0,gx:1,scan:1,gen(u,v){
    const k=n(96,96,u,v);return[.35+.025*k,222+k,202+k,177+k]}},
- {id:'tmap',name:'Tube map',runOver:1,absorb:0,rough:.01,repel:.78,flex:.05,gx:1,scan:1,noLedge:1,noGrid:1,gen(u,v){
+ {id:'tmap',name:'Tube map',absorb:0,rough:.01,repel:.78,flex:.05,gx:1,scan:1,noLedge:1,noGrid:1,gen(u,v){
    /* a tube map behind a perspex sheet in a steel station frame (Nik's photos: portrait for phones, landscape for iPad and desktop, tmapL,
       straightened): ink sits on the perspex like glass; the frame is masked, so it stands in front of the ink */
    const k=n(128,128,u,v),op=n(40,40,u,v),l=1+.02*op+.015*k;return[.3+.05*op,226*l,226*l,222*l]}},

@@ -195,7 +195,7 @@ function funnelShape521(edge,x,neck,wet,len){
  const yL=edge(x-near),yR=edge(x+near),y0=edge(x);if(y0==null)return null;
  const slope=clamp(((yR??y0)-(yL??y0))/(2*near),-1,1);// screen y grows downwards
  const a={l:span*(1+1.3*Math.max(0,slope)),r:span*(1+1.3*Math.max(0,-slope))};
- const side=(dir,w)=>{const p=[];for(let k=1;k<=5;k++){const y=edge(x+dir*w*k/5);if(y==null||Math.abs(y-y0)>w*1.5+3)break;p.push([x+dir*w*k/5,y])}return p};
+ const side=(dir,w)=>{const p=[];let was=y0;for(let k=1;k<=5;k++){const y=edge(x+dir*w*k/5);if(y==null||Math.abs(y-y0)>w*1.5+3||Math.abs(y-was)>w*.22+1.4/* a step in the edge is another mark, not this line: following it left a spur */)break;was=y;p.push([x+dir*w*k/5,y])}return p};
  return {x,y0,neck,len:len*(.8+.5*wet)+span*.25,left:side(-1,a.l),right:side(1,a.r)}
 }
 function crossFunnel521(d,xw,yw,px0,py0,neck){
@@ -203,7 +203,7 @@ function crossFunnel521(d,xw,yw,px0,py0,neck){
  const sid=lmAt(xw|0,yw|0),other=sid&&sid!==d.sid&&trackOut521(d);
  if(other){
   const wet=wetContactAt504(sid,wetContactNow504());
-  d.in521={sid,wet:Math.max(wet,d.in521?.sid===sid?d.in521.wet:0)};d.fun521=null;return null
+  d.in521={sid,wet:Math.max(wet,d.in521?.sid===sid?d.in521.wet:0),y0:d.in521?.sid===sid?d.in521.y0:py0};d.fun521=null;return null
  }
  // A run swells out of its own line the same way, with shoulders, not as a bead
  // stuck to the edge.
@@ -214,7 +214,9 @@ function crossFunnel521(d,xw,yw,px0,py0,neck){
    const edge=x=>{// lowest painted point of that line under x, near where the run left it
     let y=Math.round(py0)+7;const top=y-22;while(y>top&&lmAt(x|0,y|0)!==q.sid)y--;return y>top?y+.6:null};
    const g=q.own?funnelShape521(edge,px0,Math.max(.7,neck),-.08,Math.max(4,neck*2.6)):funnelShape521(edge,px0,Math.max(.7,neck),clamp(q.wet),Math.max(7,neck*7));
-   if(g&&(g.left.length>1||g.right.length>1))d.fun521={g,grow:1,k:0}
+   // Only a line it really went through is dragged down. One it just brushed past has no edge above the run,
+   // and the drag hung in the air beside it like a torn scrap.
+   if(g&&(q.own?g.left.length>1||g.right.length>1:yw-q.y0>Math.max(5,R()*.55)&&g.left.length>2&&g.right.length>2))d.fun521={g,grow:1,k:0}
   }
  }
  const f=d.fun521;if(!f?.grow)return null;

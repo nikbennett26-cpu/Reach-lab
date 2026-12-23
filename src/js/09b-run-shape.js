@@ -14,7 +14,7 @@ function runHalf531(d,t){const V=Math.max(1,(d.v0||.4)*VK),dye=DYEINK[d.ty],w=d.
    sides and lower down, and what is left gathers in the tip. [share of the way down, dye down the middle] */
 const DYERUN531=[[0,1.15],[.08,2],[.2,3.1],[.32,3],[.45,2.3],[.6,1.75],[.75,1.25],[.88,1],[1,1]];
 /* the full tip fades up into the run above it: a flat fill there left a straight cut across the run */
-function neckFade531(x,d,col,x0,y0,x1,y1){if(!cleanRun531(d)||typeof col!=='string'||col[0]!=='#')return col;const g=x.createLinearGradient(x0,y0,x1,y1);g.addColorStop(0,rgbaOf(col,0));g.addColorStop(.45,rgbaOf(col,.35));g.addColorStop(1,col);return g}
+function neckFade531(x,d,col,x0,y0,x1,y1){if(!cleanRun531(d)||typeof col!=='string'||col[0]!=='#')return col;const g=x.createLinearGradient(x0,y0,x1,y1);g.addColorStop(0,rgbaOf(col,0));g.addColorStop(.28,rgbaOf(col,.36));g.addColorStop(.62,rgbaOf(col,.86));g.addColorStop(1,col);/* full well before the bead: a run that ends on a line has no trail under its neck, and a longer fade left a see-through gap there */return g}
 function dyeAt531(f){for(let i=1;i<DYERUN531.length;i++){const a=DYERUN531[i-1],b=DYERUN531[i];if(f<=b[0]){const t=(f-a[0])/(b[0]-a[0]);return a[1]+(b[1]-a[1])*t}}return 1}
 /* Only ever adds a little of the run's own colour, and only on bare wall: painting wall colour back in at the sides left pale strips and
    boxes wherever a run crossed a letter or another run. */
