@@ -37,11 +37,13 @@ function drawUnder620(x,X,Y,w,h,dw=w,dh=h){const u=stroke.under620;if(!u){x.draw
 // COLOUR ONLY ON LONG PULLS (the owner: "just on longer lines, it's a bit mad"). A nib lays thick for the first part of every pull and only runs thin
 // once it has gone some way, so each stretch between corners is measured against the nib: short ones stay near black, long ones open up partway along.
 // P: points [x,y,distance,...], at: full length, r: nib radius. Returns 0..1 for each point; tight curves get a hint.
-function longPull620(P,at,r){const N=P.length,q=Math.max(r,7),out=new Float32Array(N),A=new Float32Array(N),W=q*1.6;let i0=0;
+function longPull620(P,at,r){const N=P.length,q=Math.max(r,7),big=screenPace610(),out=new Float32Array(N),A=new Float32Array(N),W=q*1.6;let i0=0;
  for(let i=0,a=0,b=0;i<N;i++){while(a<i&&P[i][2]-P[a][2]>W)a++;while(b<N-1&&P[b][2]-P[i][2]<W)b++;
   const x=Math.hypot(P[i][0]-P[a][0],P[i][1]-P[a][1]),y=Math.hypot(P[b][0]-P[i][0],P[b][1]-P[i][1]);if(x<q*.3||y<q*.3)continue;
   const t=Math.atan2(P[b][1]-P[i][1],P[b][0]-P[i][0])-Math.atan2(P[i][1]-P[a][1],P[i][0]-P[a][0]);A[i]=Math.abs(Math.atan2(Math.sin(t),Math.cos(t)))}
- const run=(a,b)=>{const s=P[a][2],e=b>=N-1?at:P[b][2],long=sm(clamp(((e-s)-q*8)/(q*11)));for(let i=a;i<=b;i++)out[i]=long*sm(clamp((P[i][2]-s-q*2.5)/(q*5)))*sm(clamp((e-P[i][2]-q)/(q*3)))*(1-.7*sm(clamp((A[i]-.22)/.4)))};
+ // Mostly deep colour, as on his reference wall: about one pull in four goes bright, the rest only glow. It builds slowly along the pull and is strongest late on.
+ const run=(a,b)=>{const s=P[a][2],e=b>=N-1?at:P[b][2],len=e-s,long=sm(clamp((len/big-q*8)/(q*12)));let h=(Math.imul(Math.round(P[a][0]*7+P[a][1]*13)+a+1,73856093)^Math.imul(N+3,83492791))>>>0;h=Math.imul(h^(h>>>15),0x45d9f3b)>>>0;const c=((h>>>6)%1009)/1009,top=c>.70?.82+.18*(c-.70)/.30:big>1.05?.26+.34*c/.70:.46+.28*c/.70;/* a phone's shorter lines need a little more to show it at all */
+  for(let i=a;i<=b;i++)out[i]=long*top*sm(clamp((P[i][2]-s-q*3)/Math.max(q*(big>1.05?7:5),len*(big>1.05?.62:.42))))*sm(clamp((e-P[i][2]-q)/(q*3)))*(1-.7*sm(clamp((A[i]-.22)/.4)))};
  for(let i=1;i<N;i++)if(A[i]>.8&&A[i]>=A[i-1]&&(i===N-1||A[i]>A[i+1])){run(i0,i);i0=i}
  run(i0,N-1);return out}
 // The colour is worked out point by point as a film of ink: thickness across and along the line, then the shade for that thickness.
@@ -62,7 +64,7 @@ function violetThin601(ink,s){
  for(let i=1;i<N;i++){const p0=P[i-1],p1=P[i],d=p1[2]-p0[2];if(G[i]<.02&&G[i-1]<.02||!(d>0))continue;
   for(let e=0,n=Math.max(1,Math.ceil(d*1.35/sp));e<n;e++){const f=e/n,t=p0[2]+d*f,x=p0[0]+(p1[0]-p0[0])*f,y=p0[1]+(p1[1]-p0[1])*f,ax=nx[i-1]+(nx[i]-nx[i-1])*f,ay=ny[i-1]+(ny[i]-ny[i-1])*f,
     // patches: long stretches of the same quick line are thin, others hold more ink
-    patch=noise522(t/(r*6.5),11,seed),g=(G[i-1]+(G[i]-G[i-1])*f)*(far?clamp(-.12+1.5*patch,0,1.02):clamp(.3+1.05*patch,0,1.02)),lean=(noise522(t/(r*9),3,seed)-.5)*1.5,wd=.62+.5*noise522(t/(r*8),23,seed),hw=r*(p0[4]+(p1[4]-p0[4])*f);
+    patch=noise522(t/(r*6.5),11,seed),g=(G[i-1]+(G[i]-G[i-1])*f)*(far?clamp(-.22+1.45*patch,0,1.02):clamp(.3+1.05*patch,0,1.02)),lean=far?(2*sm(clamp((noise522(t/(r*22),3,seed)-.30)/.40))-1)/* drifts across, never jumps */*(.18+.5*noise522(t/(r*9),31,seed)):(noise522(t/(r*9),3,seed)-.5)*1.5,wd=(.62+.5*noise522(t/(r*8),23,seed))*(far?.86:1),hw=r*(p0[4]+(p1[4]-p0[4])*f);
    if(g<.02)continue;
    for(let j=0;j<lanes;j++){const u=(j+.5)/lanes*2-1,U=u*1.08*hw,ix=((x+ax*U-X0)*kx)|0,iy=((y+ay*U-Y0)*ky)|0;if(ix<0||iy<0||ix>=w||iy>=h)continue;
     const z=iy*w+ix,o=At[z];if(o>=0&&t-o>r*3.2){if(!coats620()){V[z]=-1;continue}coat[z]=coat[z]<0?V[z]:coat[z]*V[z]}/* the line crosses itself: two coats, each as thin as it was laid */if(!coats620()&&V[z]<0)continue;

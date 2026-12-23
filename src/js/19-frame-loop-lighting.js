@@ -113,15 +113,15 @@ function qaTick(now){if(window.HSPhysicsV28){
 // A tablet wall holds several times the runs of a phone, so each step costs more.
 // Rather than doing fewer steps there (and barely speeding up at all), take longer
 // ones, up to the same 0.05 s the ordinary run clock already uses.
-const FAST_DRY_RATE230=8;let dryStepMs230=1.5;
-function fastDryPlan230(dt,ms){
- const goal=Math.min(.32,Math.max(0,dt)*FAST_DRY_RATE230),most=Math.max(1,Math.ceil(goal/.016)),least=Math.max(1,Math.ceil(goal/.05));
- const steps=Math.max(least,Math.min(most,Math.floor(11/Math.max(.2,ms))));
+const FAST_DRY_RATE230=8,FAST_DRY_PAD621=30;let dryStepMs230=1.5;
+function fastDryPlan230(dt,ms,big){
+ const goal=Math.min(big?.9:.32,Math.max(0,dt)*(big?FAST_DRY_PAD621:FAST_DRY_RATE230)),most=Math.max(1,Math.ceil(goal/.016)),least=Math.max(1,Math.ceil(goal/.05));
+ const steps=Math.max(least,Math.min(most,Math.floor((big?20:11)/Math.max(.2,ms))));
  return {steps,step:goal/steps}
 }
 function advanceFastRuns209(dt){
  if(!(dt>0)||!fastDryRunWork209())return;
- const {steps,step}=fastDryPlan230(dt,dryStepMs230),extra=step*1000*.875,beg=performance.now();let done=0;
+ const {steps,step}=fastDryPlan230(dt,dryStepMs230,padRun621()),extra=step*1000*.875,beg=performance.now();let done=0;
  window.__hs9Extra=extra;
  try{
   for(let i=0;i<steps;i++){
@@ -133,7 +133,7 @@ function advanceFastRuns209(dt){
   }
  }finally{window.__hs9Extra=0;if(done)dryStepMs230+=((performance.now()-beg)/done-dryStepMs230)*.35}
 }
-let runAcc=0;function stepRuns(){let t=Math.min(runAcc,.15);runAcc=0;while(t>1e-4){const h=Math.min(t,.05);runDrips(h);wetStep();t-=h}}
+let runAcc=0;function stepRuns(){let t=Math.min(runAcc,.15);runAcc=0;const big=padRun621(),b=performance.now();if(big)t*=PADSPEED621;while(t>1e-4){const h=Math.min(t,.05);runDrips(h);wetStep();t-=h;if(big&&performance.now()-b>12)break/* the Pencil comes first */}}
 let frErr=0,frSaid=0;function frame(now){const _qaStart=window.HSPhysicsV28?performance.now():0;try{qaTick(now)}catch(_){}try{frameBody(now);frErr=0}catch(e){frErr++;try{prev=now;console.error('FRAME',e&&e.stack)}catch(_){}
  if(frErr===4){try{drips.length=0;falls.length=0;bleedL.length=0;resetPointerState()}catch(_){}dirty=true}
  if(frErr>12){frErr=0;/* still failing after clearing the runs: rebuild the wall layers at the current size (what's drawn is kept where possible) */try{const w0=W;W=0;H=0;W=w0;H=1;doLayout()}catch(_){}dirty=true}
