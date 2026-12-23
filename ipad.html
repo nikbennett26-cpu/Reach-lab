@@ -845,7 +845,7 @@ body:has(#studio159:not([hidden])) :is(#emptyCta,#gRing,#guide,#toast,#modeChip)
   <details class="mgrp"><summary>App &amp; help</summary><div class="row"><button class="btn" id="coachBtn">Quick start</button><button class="btn" id="infoMore">How this pen reacts</button><button class="btn" id="fsBtn">Full screen</button><button class="btn" id="getAppBtn">Get the app</button><button class="btn" id="dlApp" hidden>Download app (HTML)</button><button class="btn" id="lagBtn" aria-pressed="false">Lag check: off</button></div></details>
   <details class="mgrp"><summary>Tips</summary><div id="tipsBox"><div class="row" style="justify-content:space-between;align-items:center"><span class="lbl">Tips <span style="opacity:.6;text-transform:none">· red dot = new</span></span><button class="btn" id="tipsClear">Clear</button></div><ol id="tipsList" class="small" style="margin:0 0 12px;padding-left:20px;max-height:180px;overflow:auto;line-height:1.45"><li style="opacity:.6">Tips from your drawing show up here.</li></ol></div></details>
   <div class="small" style="width:100%;text-align:center;opacity:.5;margin-top:4px">Fonts: Barlow, Barlow Condensed, Archivo Black and Poppins, used under the SIL Open Font License 1.1.</div>
-  <div class="small" id="buildTag" style="width:100%;text-align:center;opacity:.6;margin-top:6px">Handstyle Studio · version 7.99.581 · Flat ledge pools test</div>
+  <div class="small" id="buildTag" style="width:100%;text-align:center;opacity:.6;margin-top:6px">Handstyle Studio · version 7.99.582 · Flat ledge pools test</div>
   <p class="small">Built on published fluid physics (thin-film flow, contact-line pinning, capillary and gravity spreading, drying), worked in real units and checked against real drip footage. Pens are modelled on real ones. Dry times are sped up, and surface values are estimates, not lab measurements.</p>
  <div hidden style="display:none!important"><button class="btn pri" id="dryNow">Dry the wall now</button><button class="btn pri" id="ff159">Fast forward</button><button class="btn pri" id="playRecShareBtn">Record video</button><button class="btn pri" id="playBtn">Replay tag</button><button class="btn" id="v125Photo">Import photo</button><input id="v125PhotoFile" type="file" accept="image/*" hidden><button class="btn" id="tagSave">Save tag recording</button><button class="btn" id="tagLoad">Play a tag recording</button></div></section>
 
@@ -9753,7 +9753,7 @@ function oilEnamel531(s,ink){
 
 /* PERSPEX LETS GO (owner's photo: black squeezer ink on a perspex window). Nothing soaks in, so a wet line drains inside itself: the ink
    slides down through the stroke, thinning it into fine upright streaks that show the map, and gathers dark again at the foot. An upright
-   stroke drains most because it has the furthest to fall; a flat bar stays solid and hangs a close comb of tiny drips instead.
+   stroke drains most because it has the furthest to fall; a flat bar stays solid and hangs a few tiny drips instead (a close row of them read as spikes: the owner had it toned down).
    One layer per stroke. It only ever thins THIS stroke: ink already there, and any line drawn later, is cut out of it. */
 function perspexDrain576(ink,s){
  if(demo||!upright||!stroke||!s||s.id!=='tmap'||s.wet||ink.chrome||ink.solid||ink.etch||ink.future||pen.multi)return;
@@ -9777,10 +9777,10 @@ function perspexDrain576(ink,s){
  dx.putImageData(I,0,0);dx.globalCompositeOperation='source-in';dx.drawImage(bg.c,-X,-Y);
  /* the comb along the lower edge: how far each one hangs comes from the ink standing above it */
  const F=mk(),fx=F.getContext('2d');let nF=0;fx.fillStyle='#000';
- if(wet>.35&&fh){feet.sort((a,b)=>a[0]-b[0]);const last=new Map();
-  for(const [x,y] of feet){const lane=Math.round(y/(2.5*r)),px=last.get(lane),gap=(.95+1.2*hs(X+x>>2,lane+31))*mm;if(px!=null&&x-px<gap)continue;
-   const cx=(X+x)/P,cy=(Y+y)/P,sup=runSupply575(Math.floor(cx/C),Math.floor(cy/C),1,0,FPIN);last.set(lane,x);if(sup<.12)continue;
-   const len=Math.min(hang*.95,(.5+3.6*sup*(.35+.9*hs(X+x,lane+77)))*mm*(.5+.5*wet)),hw=(.13+.11*hs(X+x,lane+5))*mm;
+ if(wet>.35&&fh){feet.sort((a,b)=>a[0]-b[0]);const at=(x,y)=>x>=0&&y>=0&&x<w&&y<h&&A[(y*w+x)*4+3]>=90,side=Math.round(r*.45),up=Math.round(r*.32),flat=(x,y)=>at(x-side,y-up)&&at(x+side,y-up)&&!at(x-side,y+up)&&!at(x+side,y+up);const last=new Map();
+  for(const [x,y] of feet){const lane=Math.round(y/(2.5*r)),px=last.get(lane),gap=(2.6+5.4*hs(X+(px??x)>>2,lane+31))*mm;if(px!=null&&x-px<gap||!flat(x,y))continue;
+   const cx=(X+x)/P,cy=(Y+y)/P,sup=runSupply575(Math.floor(cx/C),Math.floor(cy/C),1,0,FPIN);last.set(lane,x);if(sup<.3)continue;
+   const len=Math.min(hang*.95,(.35+2.1*sup*(.25+.9*hs(X+x,lane+77)))*mm*(.5+.5*wet)),hw=(.13+.11*hs(X+x,lane+5))*mm;
    fx.beginPath();fx.moveTo(x-hw*2.3,y-1.5*P);fx.quadraticCurveTo(x-hw,y+hw,x-hw*.9,y+len*.5);fx.lineTo(x-hw*.8,y+len-hw);fx.arc(x,y+len-hw,hw*.85,Math.PI,0,true);fx.lineTo(x+hw*.9,y+len*.5);fx.quadraticCurveTo(x+hw,y+hw,x+hw*2.3,y-1.5*P);fx.closePath();fx.fill();nF++}}
  if(nF){fx.globalCompositeOperation='source-in';fx.drawImage(bg.c,-X,-Y);fx.globalCompositeOperation='source-atop';fx.globalAlpha=stroke.v129Alpha??1;
   const c2=mk(),q=c2.getContext('2d');q.drawImage(bg.c,-X,-Y);q.globalAlpha=stroke.v129Alpha??1;q.globalCompositeOperation=ink.comp||'source-over';q.fillStyle=curCol();q.fillRect(0,0,w,h);fx.globalAlpha=1;fx.drawImage(c2,0,0);freeC(c2);

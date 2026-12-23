@@ -1,7 +1,7 @@
 
 /* PERSPEX LETS GO (owner's photo: black squeezer ink on a perspex window). Nothing soaks in, so a wet line drains inside itself: the ink
    slides down through the stroke, thinning it into fine upright streaks that show the map, and gathers dark again at the foot. An upright
-   stroke drains most because it has the furthest to fall; a flat bar stays solid and hangs a close comb of tiny drips instead.
+   stroke drains most because it has the furthest to fall; a flat bar stays solid and hangs a few tiny drips instead (a close row of them read as spikes: the owner had it toned down).
    One layer per stroke. It only ever thins THIS stroke: ink already there, and any line drawn later, is cut out of it. */
 function perspexDrain576(ink,s){
  if(demo||!upright||!stroke||!s||s.id!=='tmap'||s.wet||ink.chrome||ink.solid||ink.etch||ink.future||pen.multi)return;
@@ -25,10 +25,10 @@ function perspexDrain576(ink,s){
  dx.putImageData(I,0,0);dx.globalCompositeOperation='source-in';dx.drawImage(bg.c,-X,-Y);
  /* the comb along the lower edge: how far each one hangs comes from the ink standing above it */
  const F=mk(),fx=F.getContext('2d');let nF=0;fx.fillStyle='#000';
- if(wet>.35&&fh){feet.sort((a,b)=>a[0]-b[0]);const last=new Map();
-  for(const [x,y] of feet){const lane=Math.round(y/(2.5*r)),px=last.get(lane),gap=(.95+1.2*hs(X+x>>2,lane+31))*mm;if(px!=null&&x-px<gap)continue;
-   const cx=(X+x)/P,cy=(Y+y)/P,sup=runSupply575(Math.floor(cx/C),Math.floor(cy/C),1,0,FPIN);last.set(lane,x);if(sup<.12)continue;
-   const len=Math.min(hang*.95,(.5+3.6*sup*(.35+.9*hs(X+x,lane+77)))*mm*(.5+.5*wet)),hw=(.13+.11*hs(X+x,lane+5))*mm;
+ if(wet>.35&&fh){feet.sort((a,b)=>a[0]-b[0]);const at=(x,y)=>x>=0&&y>=0&&x<w&&y<h&&A[(y*w+x)*4+3]>=90,side=Math.round(r*.45),up=Math.round(r*.32),flat=(x,y)=>at(x-side,y-up)&&at(x+side,y-up)&&!at(x-side,y+up)&&!at(x+side,y+up);const last=new Map();
+  for(const [x,y] of feet){const lane=Math.round(y/(2.5*r)),px=last.get(lane),gap=(2.6+5.4*hs(X+(px??x)>>2,lane+31))*mm;if(px!=null&&x-px<gap||!flat(x,y))continue;
+   const cx=(X+x)/P,cy=(Y+y)/P,sup=runSupply575(Math.floor(cx/C),Math.floor(cy/C),1,0,FPIN);last.set(lane,x);if(sup<.3)continue;
+   const len=Math.min(hang*.95,(.35+2.1*sup*(.25+.9*hs(X+x,lane+77)))*mm*(.5+.5*wet)),hw=(.13+.11*hs(X+x,lane+5))*mm;
    fx.beginPath();fx.moveTo(x-hw*2.3,y-1.5*P);fx.quadraticCurveTo(x-hw,y+hw,x-hw*.9,y+len*.5);fx.lineTo(x-hw*.8,y+len-hw);fx.arc(x,y+len-hw,hw*.85,Math.PI,0,true);fx.lineTo(x+hw*.9,y+len*.5);fx.quadraticCurveTo(x+hw,y+hw,x+hw*2.3,y-1.5*P);fx.closePath();fx.fill();nF++}}
  if(nF){fx.globalCompositeOperation='source-in';fx.drawImage(bg.c,-X,-Y);fx.globalCompositeOperation='source-atop';fx.globalAlpha=stroke.v129Alpha??1;
   const c2=mk(),q=c2.getContext('2d');q.drawImage(bg.c,-X,-Y);q.globalAlpha=stroke.v129Alpha??1;q.globalCompositeOperation=ink.comp||'source-over';q.fillStyle=curCol();q.fillRect(0,0,w,h);fx.globalAlpha=1;fx.drawImage(c2,0,0);freeC(c2);
