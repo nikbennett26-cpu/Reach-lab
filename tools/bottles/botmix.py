@@ -8,6 +8,7 @@ lin=lambda v:np.where(v<=.04045,v/12.92,((v+.055)/1.055)**2.4);srgb=lambda v:np.
 hp=np.pi/2;arc=lambda cx,cy,rx,ry,a0,a1,n=18:[(cy+ry*np.sin(t),cx+rx*np.cos(t)) for t in np.linspace(a0,a1,n)]
 src=open('/home/claude/blender/bot.py').read();i=src.index('SH={');ns={'arc':arc,'hp':hp};exec(src[i:src.index('def cap')],ns);SH=ns['SH']
 for k,(W,P,_,_) in SH.items():
+    if len(sys.argv)>1 and k not in sys.argv[1:]:continue
     q=np.array(P);yy=(H-3-np.arange(H)-.5)/S;r=np.interp(yy,q[:,0],q[:,1],left=0,right=0);X=(np.arange(W)+.5-W/2)/S;m=np.clip((r[:,None]-np.abs(X[None]))*S+.5,0,1)*(r[:,None]>.2)
     p,kk,t,c=(rd(f'out/{k}-{z}.png') for z in ('PKPC' if k=='violet' else 'PKTC'));lp,lk=lin(p[...,:3]).mean(2),lin(kk[...,:3]).mean(2);d=srgb(np.clip(lp-lk,0,None));g=srgb(lk)
     top=int((H-3)-70.5*S);d[:top+8]=d[top+8];R=np.clip(d/np.percentile(d[m>.9],97)*.98,0,1);g=np.clip((g-.03)*1.06,0,1);g[:top]=g[top+2]
