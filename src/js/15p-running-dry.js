@@ -92,7 +92,7 @@ function dryFlush524(now,all){
  const cx=c.getContext('2d'),im=cx.createImageData(w,h),o=im.data,mb=dryMaps524.box;
  dryMaps524.box=mb?[Math.min(mb[0],X0),Math.min(mb[1],Y0),Math.max(mb[2],X1),Math.max(mb[3],Y1)]:[X0,Y0,X1,Y1];
  for(const [p,back,on,x0,y0,x1,y1] of jobs){
-  const kind=p.kind==='foam'?1:p.kind==='felt'?0:2,again=p.rw*4.4*4,sharp=dye?.095:.070,tone=(dye?.40:.08)*p.b,T=[];
+  const kind=p.kind==='foam'?1:p.kind==='felt'?0:2,again=p.rw*4.4*4,sharp=dye?.095:.070,tone=(dye?.40:.08)*p.b,T=[],soft612=calm612()?.035:.012;
   // A ball runs dry in the middle and leaves two rails; a felt frays at its rim.
   for(let i=0;i<=16;i++){const u=i/16,b=p.kind==='ball'?p.b*(1.40-.90*u*u):p.kind==='tube'?p.b*(1.14-.32*u*u):p.b*(.93+.24*Math.pow(u,4));T.push(thread524(clamp(b,0,.99),kind))}
   // Everything about a gap is carried smoothly from the bit of line before, or its edges come out in steps where the nib turns.
@@ -105,7 +105,7 @@ function dryFlush524(now,all){
    const u=Math.abs(v/p.rw)*16,ui=Math.min(15,u|0),lim=T[ui]+(T[ui+1]-T[ui])*(u-ui),n=p.b>.002?threads524(v*p.nom*1.1+400,p.at+t+shift+200,seed,kind):9;
    const k=Math.max(0,Math.min(1,(n-lim+sharp)/(2*sharp))),ink=k*k*(3-2*k);
    let cut=1-ink*(1-tone);
-   if(gap>-9){const f=clamp(1+t/Math.max(.5,p.L)),rwf=rw0+(p.rw-rw0)*f,gk=clamp((gap0+(gap-gap0)*f-weak577(clamp(v/rwf*1.1,-1,1),(p.at+t+shift577)/base,turn0+(p.turn-turn0)*f,seed)+.012)/.024);cut=1-(1-cut)*(1-gk*gk*(3-2*gk))}
+   if(gap>-9){const f=clamp(1+t/Math.max(.5,p.L)),rwf=rw0+(p.rw-rw0)*f,gk=clamp((gap0+(gap-gap0)*f-weak577(clamp(v/rwf*1.1,-1,1),(p.at+t+shift577)/base,turn0+(p.turn-turn0)*f,seed)+soft612)/(soft612*2));cut=1-(1-cut)*(1-gk*gk*(3-2*gk))}
    // Going back over your own line adds ink; only what both passes missed stays bare.
    if(was)cut*=dryCut524[z]/255;
    dryRun524[z]=mark;dryCut524[z]=cut*255;o[((y-Y0)*w+x-X0)*4+3]=cut*255

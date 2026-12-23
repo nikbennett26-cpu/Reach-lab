@@ -190,6 +190,7 @@ function buffAt(a,b){
  // Small recesses retain a fraction of the stain during a wipe.
  if(lift>0&&bm)lift=Math.min(.94,lift*scrub136(s,bm,dyeB,layerN,wg[inkCell(b.x,b.y)]))*(1-.17*v128Tooth(v120Relief(s,b.x,b.y),s.rough)*clamp(bm.ghost+bm.hold));
  if(st600&&dyeB&&baseLift>0)lift=wipeShare600(sl,RW,1-wipeLift600(layerN,bm,s));
+ else if(st600&&!dyeB)lift*=layerN<2?.55:.8;/* paint: the first scrub smears it and leaves the letters standing in the smudge */
  const materialBuff=(!playOn||pad.surfaceBuff215===1)&&(!bm||bm.lift>.01);
  const gain215=materialBuff?buffGain215(layerN,bm):null;
  const tile215=!!gain215&&lift>0&&(s.id==='passage'||s.id==='tile'||s.base==='tile');

@@ -7,7 +7,7 @@
 let gapLuck577=null,gapTag577=null,gapEnd577=0;
 function luck577(){
  if(playOn)return pen&&pen._gapLuck577!=null?pen._gapLuck577:1;
- if(gapLuck577===null){if(gapTag577===null||performance.now()-gapEnd577>7000)gapTag577=Math.random()<.75;gapLuck577=gapTag577&&Math.random()<.65?+(.65+.5*Math.random()).toFixed(2):0}
+ if(gapLuck577===null){if(gapTag577===null||performance.now()-gapEnd577>7000)gapTag577=Math.random()<(calm612()?.3:.75);gapLuck577=gapTag577&&Math.random()<(calm612()?.4:.65)?+(.65+.5*Math.random()).toFixed(2):0}
  return gapLuck577
 }
 function lineDone577(){if(!playOn){gapLuck577=null;gapEnd577=performance.now()}}
@@ -24,6 +24,10 @@ function starve577(v,p,press,rough,dye){
 // The same hand covers more of an iPad's bigger screen in the same time. Judged like a phone, ordinary writing there counted as fast and
 // nearly every line split into dry strips. (Older recordings keep the pace they were made with.)
 function screenPace610(){return playOn&&pen._evenPencil607!==1?1:Math.max(1,Math.sqrt(Math.min(W,H)/390))}
+// THE IPAD DRAWS CALMER (the owner, on white paint: "scratchy and too often"). A line there is wide enough to see every mark, and Safari has
+// no canvas blur to soften them. So on a big screen: splits are rare, wide-edged and never at the rim, a worn nib barely frays,
+// light paint gets no comb marks, and a quick line keeps nearly all its paint for drips.
+function calm612(){return screenPace610()>1.2}
 // Run after each bit of line: the starving builds and fades over a few nib widths, like ink in a foam does.
 function trackGap577(a,b){
  if(!stroke)return 0;const d=Math.hypot(b.x-a.x,b.y-a.y);if(d<.05)return stroke.gap577||0;
@@ -32,15 +36,15 @@ function trackGap577(a,b){
  if(stroke.gapU577){const [qx,qy]=stroke.gapU577,turn=Math.atan2(qx*uy-qy*ux,qx*ux+qy*uy),e=1-Math.exp(-d/(rw*2.2));stroke.gapBend577=(stroke.gapBend577||0)+(clamp(turn/d*rw,-1,1)-(stroke.gapBend577||0))*e}
  stroke.gapU577=[ux,uy];
  // The first few nib widths are laid by a full foam.
- const full=sm(clamp((stroke.gapRun577-rw)/(rw*3))),want=starve577((stroke.v||0)*4/MM/screenPace610(),pen,pressNow,(stroke.s&&stroke.s.rough)||0,!!DYEINK[pen.ink])*full*luck577(),
+ const full=sm(clamp((stroke.gapRun577-rw)/(rw*3))),want=starve577((stroke.v||0)*4/MM/(calm612()?screenPace610()*1.45:screenPace610()),pen,pressNow,(stroke.s&&stroke.s.rough)||0,!!DYEINK[pen.ink])*full*luck577(),
   was=stroke.gap577||0,now=was+(want-was)*(1-Math.exp(-d/(rw*(want>was?2.6:1.8))));
  return stroke.gap577=now<.004?0:now
 }
 // The weak threads of this nib: broad lanes that wander slowly, with a little tooth on their edges.
 // u runs across the nib from -1 to 1, r along the line in nib widths.
-function lane577(u,r,seed){return .70*noise522(u*2.1+9,r*.085,seed)+.22*noise522(u*5.2+31,r*.20,seed+5)+.08*noise522(u*15+7,r*1.3,seed+11)}
+function lane577(u,r,seed){if(calm612())return .84*noise522(u*1.7+9,r*.06,seed)+.16*noise522(u*4+31,r*.11,seed+5);return .70*noise522(u*2.1+9,r*.085,seed)+.22*noise522(u*5.2+31,r*.20,seed+5)+.08*noise522(u*15+7,r*1.3,seed+11)}
 // Where the nib runs dry first: its weakest lanes, the rim, and above all the outside of a turn.
-function weak577(u,r,bend,seed){return lane577(u,r,seed)+.30*clamp(bend*7,-1,1)*u-.05*u*u}
+function weak577(u,r,bend,seed){return lane577(u,r,seed)+(calm612()?.12*clamp(bend*7,-1,1)*u+.5*Math.max(0,Math.abs(u)-.55):.30*clamp(bend*7,-1,1)*u-.05*u*u)}
 // The level that leaves a set share of the nib bare right here, so gaps open and close but a line never vanishes.
 const GAPU577=33;
 function gapLevel577(g,r,bend,seed){
