@@ -7254,7 +7254,7 @@ function passDrips(rh,st,r,G,L){if(!lyG||!stroke||!stroke.pts)return;const P=str
    edge is the part that changes most, so the outline loses its even, computer-drawn look. */
 function toothEdge(){const ink=stroke&&stroke.ink,s=stroke&&stroke.s;if(s&&s.id==='sticker')return;if(demo||!stroke||!ink||!s||ink.chrome||ink.etch||ink.solid||pen.multi||pen.fb2||pen.dauber)return;
  const P=dpr,pad=4,X=Math.max(0,Math.floor((stroke.x0-pad)*P)),Y=Math.max(0,Math.floor((stroke.y0-pad)*P)),w=Math.min(stk.c.width-X,Math.ceil((stroke.x1-stroke.x0+2*pad)*P)),h=Math.min(stk.c.height-Y,Math.ceil((stroke.y1-stroke.y0+2*pad)*P));if(w<4||h<4||w*h>6e6)return;
- let S,B;try{S=stk.x.getImageData(X,Y,w,h);const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');try{x.filter=`blur(${(1.1*P).toFixed(2)}px)`}catch(_){}x.drawImage(stk.c,X,Y,w,h,0,0,w,h);B=x.getImageData(0,0,w,h).data;freeC(c)}catch(_){return}
+ let S,B;try{/* the line and its softened copy are read back together: every read-back makes a phone stop and wait */const c=document.createElement('canvas');c.width=w;c.height=h*2+8;const x=c.getContext('2d');x.drawImage(stk.c,X,Y,w,h,0,0,w,h);x.save();x.beginPath();x.rect(0,h+8,w,h);x.clip();try{x.filter=`blur(${(1.1*P).toFixed(2)}px)`}catch(_){}x.drawImage(stk.c,X,Y,w,h,0,h+8,w,h);x.restore();const all=x.getImageData(0,0,w,h*2+8).data,z=(h+8)*w*4;S=new ImageData(all.slice(0,w*h*4),w,h);B=all.subarray(z,z+w*h*4);freeC(c)}catch(_){return}
  const d=S.data,rg=clamp(s.rough||0),liq=clamp(inkTr().edge*(pen.squeeze?.7+.3*clamp(pen.sat??1):.8+.2*clamp(flowNow(null))))/* edge: one ink system */,lk=1-liq*(1-rg)/* a wet paint film levels out and meets a smooth wall with a clean, rounded meniscus (squeezer reels): on glass and plastic it keeps none of the felt-marker tooth; on a rough wall the wall still breaks it up */,tooth=(.05+.22*rg)*lk,wick=(.35+.5*rg)*lk,col=hex(curCol()),g=Math.max(1,Math.round(P)),g2=Math.max(3,Math.round(3.2*P));
  /* V67: real substrate microcontrast, not synthetic scratches. Reuse the cached plain-wall pixels and the existing bounded tooth pass. */
  /* V113: material-specific transfer and limited edge absorption; no change to fluid solver. */
@@ -7280,7 +7280,7 @@ function overlapMask(){const ink=INK[pen.ink];if(demo||!stroke||!DYEINK[pen.ink]
  for(const [ox,oy] of [[0,0],[g,0],[-g,0],[0,g],[0,-g],[g,g],[-g,-g],[g,-g],[-g,g]])x.drawImage(idm.c,X,Y,W,H,ox,oy,W,H);
  x.globalCompositeOperation='destination-in';x.drawImage(stk.c,X,Y,W,H,0,0,W,H);
  /* nothing under the new line? then there is nothing to do */let d,step132=16;
- if(stroke.s.id==='sticker'&&W*H>4096){
+ if(W*H>4096){/* a quarter-size look is enough to tell */
   const small=document.createElement('canvas'),w=Math.ceil(W/4),h=Math.ceil(H/4);
   small.width=w;small.height=h;const g=small.getContext('2d',{willReadFrequently:true});
   g.drawImage(c,0,0,w,h);d=g.getImageData(0,0,w,h).data;step132=4;freeC(small)
@@ -9858,26 +9858,42 @@ function violetThin601(ink,s){
  for(let i=0;i<N;i++){const a=P[Math.max(0,i-1)],b=P[Math.min(N-1,i+1)],m=P[Math.max(0,i-3)],n=P[Math.min(N-1,i+3)],L=Math.hypot(b[0]-a[0],b[1]-a[1])||1;nx[i]=-(b[1]-a[1])/L;ny[i]=(b[0]-a[0])/L;
   const a1=Math.atan2(P[i][1]-m[1],P[i][0]-m[0]),a2=Math.atan2(n[1]-P[i][1],n[0]-P[i][0]),bend=i&&i<N-1?Math.abs(Math.atan2(Math.sin(a2-a1),Math.cos(a2-a1))):0;
   G[i]=P[i][3]*sm(clamp((Math.min(P[i][2],at-P[i][2])-r*.55)/(r*1.5)))*(1-sm(clamp((bend-.75)/.9)))}
+ // Each pass is drawn sharp on a scrap sheet and softened once as a whole. Softening every little step by itself cost a phone a visible pause at the end of each line.
+ const S=document.createElement('canvas');S.width=c.width;S.height=c.height;const z=S.getContext('2d');z.lineCap='butt';z.lineJoin='round';
+ const lay=soft=>{x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;try{x.filter=`blur(${Math.max(.3,r*soft*D*q).toFixed(1)}px)`}catch(_){}x.drawImage(S,0,0);x.filter='none';z.setTransform(1,0,0,1,0,0);z.clearRect(0,0,S.width,S.height)};
  const pull=(off,wide,tone,al,soft,own)=>{
-  try{x.filter=`blur(${Math.max(.3,r*soft*D*q).toFixed(1)}px)`}catch(_){}x.strokeStyle=tone;x.lineWidth=Math.max(.5,r*wide);
-  // a run of steps with nearly the same strength is drawn as one line, so there are no beads where steps meet
-  for(let i=1;i<N;i++){const g=own(i);if(g<.02)continue;const o0=off(P[i-1][2])*r,o1=off(P[i][2])*r;x.globalAlpha=clamp(al*g);x.beginPath();x.moveTo(P[i-1][0]+nx[i-1]*o0,P[i-1][1]+ny[i-1]*o0);x.lineTo(P[i][0]+nx[i]*o1,P[i][1]+ny[i]*o1);x.stroke()}
-  x.filter='none'};
- x.lineCap='butt';
+  z.setTransform(D*q,0,0,D*q,-X*q,-Y*q);z.strokeStyle=tone;z.lineWidth=Math.max(.5,r*wide);
+  // a small overlap between steps hides the joins
+  for(let i=1;i<N;i++){const g=own(i);if(g<.02)continue;const o0=off(P[i-1][2])*r,o1=off(P[i][2])*r;z.globalAlpha=clamp(al*g);z.beginPath();z.moveTo(P[i-1][0]+nx[i-1]*o0,P[i-1][1]+ny[i-1]*o0);z.lineTo(P[i][0]+nx[i]*o1,P[i][1]+ny[i]*o1);z.stroke()}
+  if(soft)lay(soft)};
  pull(t=>side(t)*.18,1.62,K[0],.74,.26,i=>G[i]);
  pull(t=>side(t)*.34,1.02,K[1],.82,.24,i=>G[i]*G[i]*.4+G[i]*.6);
  pull(t=>side(t)*.5,.50,K[2],.95,.15,i=>clamp((G[i]-.35)/.6));
  for(let j=0;j<6;j++){const u=(j+.5)/6*1.5-.75+(noise522(j*7.3,1,seed+3)-.5)*.2;
-  pull(t=>u+side(t)*.22,.07+.09*noise522(j*3.1,9,seed),j%3?K[3]:K[4],j%3?.55:.5,.035,i=>{const near=clamp(1.15-Math.abs(u-side(P[i][2])*.5)*1.7);return clamp((G[i]-.3)/.6)*near*clamp((noise522(P[i][2]/(r*5),j*5.7,seed+17)-.34)/.22)})}
+  pull(t=>u+side(t)*.22,.07+.09*noise522(j*3.1,9,seed),j%3?K[3]:K[4],j%3?.55:.5,0,i=>{const near=clamp(1.15-Math.abs(u-side(P[i][2])*.5)*1.7);return clamp((G[i]-.3)/.6)*near*clamp((noise522(P[i][2]/(r*5),j*5.7,seed+17)-.34)/.22)})}
+ lay(.035);freeC(S);
  x.globalAlpha=1;x.setTransform(1,0,0,1,0,0);
  x.globalCompositeOperation='destination-in';x.drawImage(stk.c,X,Y,fw,fh,0,0,c.width,c.height);
  // two coats are too thick to let the light through
  if(idm.c.width===stk.c.width){x.globalCompositeOperation='destination-out';x.drawImage(idm.c,X,Y,fw,fh,0,0,c.width,c.height)}
  const f=document.createElement('canvas');f.width=fw;f.height=fh;f.getContext('2d').drawImage(c,0,0,fw,fh);freeC(c);
  // dye darkens as it sets, but there is not enough of it here to do that
- for(const L of bleedL)if(L.sid===stroke&&L.c&&L.c.getContext){const g=L.c.getContext('2d');g.save();g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='destination-out';g.globalAlpha=.9;g.drawImage(f,X-L.x,Y-L.y);g.restore()}
- bleedL.push({sid:stroke,c:f,x:X,y:Y,t0:performance.now(),dur:650,a:1,comp:'source-over',stain:1})
+ keepThin604(f,X,Y);const old=stroke.thinKeep604;
+ for(const L of bleedL)if((L.sid||L.tk||L.own604)===stroke&&!L.stain)cutThin604(L,old);
+ bleedL.push({sid:stroke,c:f,x:X,y:Y,t0:performance.now(),dur:320,a:1,comp:'source-over',stain:1,slowFD:1/* shows at once, not when the writing stops */})
 }
+
+// The drying looks (deeper dried tone, dark rim, pooled edges) come in seconds later and used to paint near-black over the thin colour too.
+// The owner likes the bright shade he sees while it is wet, with the thick parts drying black: so what comes later is kept off the thin parts.
+function keepThin604(f,X,Y){
+ const st=stroke,c=document.createElement('canvas');c.width=Math.max(1,f.width>>1);c.height=Math.max(1,f.height>>1);
+ const x=c.getContext('2d');for(let i=0;i<4;i++)x.drawImage(f,0,0,c.width,c.height);/* even a faint glow is kept */
+ st.thinKeep604={c,x:X,y:Y,w:f.width,h:f.height};setTimeout(()=>{const k=st.thinKeep604;st.thinKeep604=null;if(k)freeC(k.c)},20000)
+}
+function cutThin604(L,k){
+ if(!k||!L.c?.getContext)return;const g=L.c.getContext('2d');g.save();g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='destination-out';g.globalAlpha=.95;g.drawImage(k.c,k.x-L.x,k.y-L.y,k.w,k.h);g.restore()
+}
+{const push=bleedL.push.bind(bleedL);bleedL.push=function(...a){for(const L of a)if(!L.stain){if(!L.sid&&!L.tk&&stroke)L.own604=stroke/* some layers do not say whose they are */;cutThin604(L,(L.sid||L.tk||L.own604)?.thinKeep604)}return push(...a)}}
 /* ---------- finger & cloth ---------- */
 function px(c,x,y){return c.x.getImageData(Math.round(x*dpr),Math.round(y*dpr),1,1).data}
 /* ONE ANSWER TO 'IS THE INK WET HERE?': the stroke's wet mark (set as each stroke ends) and the ink film the pen laid

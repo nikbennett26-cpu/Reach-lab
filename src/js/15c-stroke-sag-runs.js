@@ -50,7 +50,7 @@ function passDrips(rh,st,r,G,L){if(!lyG||!stroke||!stroke.pts)return;const P=str
    edge is the part that changes most, so the outline loses its even, computer-drawn look. */
 function toothEdge(){const ink=stroke&&stroke.ink,s=stroke&&stroke.s;if(s&&s.id==='sticker')return;if(demo||!stroke||!ink||!s||ink.chrome||ink.etch||ink.solid||pen.multi||pen.fb2||pen.dauber)return;
  const P=dpr,pad=4,X=Math.max(0,Math.floor((stroke.x0-pad)*P)),Y=Math.max(0,Math.floor((stroke.y0-pad)*P)),w=Math.min(stk.c.width-X,Math.ceil((stroke.x1-stroke.x0+2*pad)*P)),h=Math.min(stk.c.height-Y,Math.ceil((stroke.y1-stroke.y0+2*pad)*P));if(w<4||h<4||w*h>6e6)return;
- let S,B;try{S=stk.x.getImageData(X,Y,w,h);const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');try{x.filter=`blur(${(1.1*P).toFixed(2)}px)`}catch(_){}x.drawImage(stk.c,X,Y,w,h,0,0,w,h);B=x.getImageData(0,0,w,h).data;freeC(c)}catch(_){return}
+ let S,B;try{/* the line and its softened copy are read back together: every read-back makes a phone stop and wait */const c=document.createElement('canvas');c.width=w;c.height=h*2+8;const x=c.getContext('2d');x.drawImage(stk.c,X,Y,w,h,0,0,w,h);x.save();x.beginPath();x.rect(0,h+8,w,h);x.clip();try{x.filter=`blur(${(1.1*P).toFixed(2)}px)`}catch(_){}x.drawImage(stk.c,X,Y,w,h,0,h+8,w,h);x.restore();const all=x.getImageData(0,0,w,h*2+8).data,z=(h+8)*w*4;S=new ImageData(all.slice(0,w*h*4),w,h);B=all.subarray(z,z+w*h*4);freeC(c)}catch(_){return}
  const d=S.data,rg=clamp(s.rough||0),liq=clamp(inkTr().edge*(pen.squeeze?.7+.3*clamp(pen.sat??1):.8+.2*clamp(flowNow(null))))/* edge: one ink system */,lk=1-liq*(1-rg)/* a wet paint film levels out and meets a smooth wall with a clean, rounded meniscus (squeezer reels): on glass and plastic it keeps none of the felt-marker tooth; on a rough wall the wall still breaks it up */,tooth=(.05+.22*rg)*lk,wick=(.35+.5*rg)*lk,col=hex(curCol()),g=Math.max(1,Math.round(P)),g2=Math.max(3,Math.round(3.2*P));
  /* V67: real substrate microcontrast, not synthetic scratches. Reuse the cached plain-wall pixels and the existing bounded tooth pass. */
  /* V113: material-specific transfer and limited edge absorption; no change to fluid solver. */
@@ -76,7 +76,7 @@ function overlapMask(){const ink=INK[pen.ink];if(demo||!stroke||!DYEINK[pen.ink]
  for(const [ox,oy] of [[0,0],[g,0],[-g,0],[0,g],[0,-g],[g,g],[-g,-g],[g,-g],[-g,g]])x.drawImage(idm.c,X,Y,W,H,ox,oy,W,H);
  x.globalCompositeOperation='destination-in';x.drawImage(stk.c,X,Y,W,H,0,0,W,H);
  /* nothing under the new line? then there is nothing to do */let d,step132=16;
- if(stroke.s.id==='sticker'&&W*H>4096){
+ if(W*H>4096){/* a quarter-size look is enough to tell */
   const small=document.createElement('canvas'),w=Math.ceil(W/4),h=Math.ceil(H/4);
   small.width=w;small.height=h;const g=small.getContext('2d',{willReadFrequently:true});
   g.drawImage(c,0,0,w,h);d=g.getImageData(0,0,w,h).data;step132=4;freeC(small)
