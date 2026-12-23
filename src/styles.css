@@ -465,18 +465,24 @@ body.inkbar .tools #wipeT{order:5}body.inkbar .tools #sName,body.inkbar .tools #
 #intro .tg span{display:inline-block;opacity:0}
 /* .rdy comes once the app has loaded, so the fade is never missed or jerky */
 #intro.rdy .tg span{animation:hsTagFade 2.4s ease .3s forwards}
-#intro #introGo,#intro #introGo:active{position:relative;width:236px;margin:0 auto;padding:16px 18px;font-size:18px;color:#0c0c0d;border:0;overflow:visible;background:linear-gradient(#fbfaf5,#e6e4dc 62%,#d3d1c8);box-shadow:inset 0 1px 0 #fff,0 4px 0 #8b8981,0 5px 1px rgba(0,0,0,.9)}
-#intro #introGo::after{content:"";position:absolute;left:9%;right:9%;top:calc(100% + 15px);height:18px;pointer-events:none;background:radial-gradient(closest-side,rgba(246,242,228,.34),rgba(246,242,228,.10) 55%,rgba(246,242,228,0))}
-#intro.rdy #introGo{animation:hsHop .8s cubic-bezier(.3,.7,.3,1) .5s both,hsFloat 2.3s ease-in-out 1.3s infinite alternate}
-#intro.rdy #introGo::after{animation:hsPool 2.3s ease-in-out 1.3s infinite alternate both}
-#intro.rdy #introGo:active{animation:none;transform:translateY(7px) scale(.985);box-shadow:inset 0 1px 0 #fff,0 1px 0 #8b8981}
+#intro #introGo,#intro #introGo:active{position:relative;width:244px;margin:0 auto;padding:21px 18px;font-size:19px;color:#fff;border:0;border-radius:999px;overflow:visible;background:none;box-shadow:none}
+#intro #introGo i{position:absolute;inset:calc(var(--d)*1.5px);border:2px solid #fff;border-radius:999px;opacity:calc(1/(1 + var(--d)*1.15));pointer-events:none;will-change:transform}
+#intro #introGo b{position:relative;display:block;font:inherit;letter-spacing:inherit;color:#fff;will-change:transform}
+#intro.rdy #introGo i{animation:hsDepth 5.6s ease-in-out infinite}
+#intro.rdy #introGo b{animation:hsNear 5.6s ease-in-out infinite}
+#intro.rdy #introGo:active i,#intro.rdy #introGo:active b{animation:none;transform:none}
+#intro.rdy #introGo{animation:hsHop .8s cubic-bezier(.3,.7,.3,1) .5s both,hsFloat 2.8s ease-in-out 1.3s infinite alternate}
+#intro.rdy #introGo:active{animation:none;transform:translateY(5px) scale(.98)}
 #intro .cr{margin-top:46px}
 @keyframes hsTagFade{to{opacity:1}}
-@keyframes hsHop{0%{transform:translateY(7px) scale(.95)}55%{transform:translateY(-11px) scale(1.035)}100%{transform:translateY(-4px) scale(1.01)}}
-@keyframes hsFloat{from{transform:translateY(-4px) scale(1.01) rotate(-.25deg)}to{transform:translateY(5px) scale(1) rotate(.25deg)}}
-/* the pool of light under it stays on the "floor": it moves against the button, and is small and faint when the button is high */
-@keyframes hsPool{from{transform:translateY(4px) scale(.84,.8);opacity:.55}to{transform:translateY(-5px) scale(1);opacity:1}}
-@media(prefers-reduced-motion:reduce){#intro.rdy .tg span{animation:none;opacity:1}#intro.rdy #introGo,#intro.rdy #introGo::after{animation:none}}
+/* PARALLAX DEPTH: a hollow outline with fainter copies of itself behind (--d: how far back). As the button drifts, each copy slides
+   further the deeper it is and the words slide the other way, so it reads as a hollow box seen from a slowly moving eye.
+   Only sideways and up-down moves: any tilt made the long edges jagged on phones. */
+@keyframes hsDepth{0%,100%{transform:translate(calc(var(--d)*-2.3px),calc(var(--d)*1.2px))}25%{transform:translate(0,calc(var(--d)*1.8px))}50%{transform:translate(calc(var(--d)*2.3px),calc(var(--d)*1.2px))}75%{transform:translate(0,calc(var(--d)*.6px))}}
+@keyframes hsNear{0%,100%{transform:translate(1.8px,-1px)}25%{transform:translate(0,-1.8px)}50%{transform:translate(-1.8px,-1px)}75%{transform:none}}
+@keyframes hsHop{0%{transform:translateY(8px) scale(.95)}55%{transform:translateY(-10px) scale(1.03)}100%{transform:translateY(-4px)}}
+@keyframes hsFloat{from{transform:translateY(-4px)}to{transform:translateY(4px)}}
+@media(prefers-reduced-motion:reduce){#intro.rdy .tg span{animation:none;opacity:1}#intro.rdy #introGo,#intro.rdy #introGo b{animation:none}#intro.rdy #introGo i{animation:none;transform:translateY(calc(var(--d)*1.4px))}}
 
 /* PHONE BARS: drawing is the default (no Marker button: Buff is an on/off mode), the pen card opens pens and inks (no separate Ink
    button), pen info lives in More (or press and hold the pen card), full screen sits in the bottom bar */
