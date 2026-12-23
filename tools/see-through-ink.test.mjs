@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+const read=f=>fs.readFileSync(new URL('../src/'+f,import.meta.url),'utf8');
+const ink=read('js/15u-violet-thin.js'),card=read('js/30-brew-lab-card.js'),page=read('body.html');
+const i=ink.indexOf('function filmLight619'),light=new Function('const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));'+ink.slice(i,ink.indexOf('\n',i))+';return filmLight619')();
+test('thin ink is only as bright as the wall behind it',()=>{assert.equal(light(.9),1);assert.ok(light(.12)<.45);assert.ok(light(.3)>light(.12))});
+test('one coat of alcohol ink lets the wall through and recordings remember it',()=>{assert.match(ink,/function seeThrough619/);for(const f of ['js/33-replay-video.js','js/33d-backup.js'])assert.ok(read(f).includes('seeThrough619'))});
+test('photo looks are colour or black and white only',()=>{assert.ok(!page.includes('look159')&&!page.includes('looksTab159'));assert.ok(page.includes('colour159')&&page.includes('mono159'));assert.ok(!card.includes('looks171'))});
+const j=card.indexOf('function flashPlace619'),place=new Function(card.slice(j,card.indexOf('\n',j))+';return flashPlace619')();
+test('the flash lands where it was dragged, straight on or at an angle',()=>{const [u,v]=place(.2,.7,0);assert.ok(Math.abs(u-.2)<1e-9&&Math.abs(v-.7)<1e-9);const c=place(.5,.5,.3);assert.ok(Math.abs(c[0]-.5)<1e-9&&Math.abs(c[1]-.5)<1e-9)});

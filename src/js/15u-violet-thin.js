@@ -20,6 +20,9 @@ function thinTrack601(a,b){
  const w=thinAt601(stroke.v||0);T.k+=(w-T.k)*(1-Math.exp(-d/(r*(w>T.k?1.5:.9))));
  const l=T.p[T.p.length-1];if(T.at-l[2]>=r*.45)T.p.push([b.x,b.y,T.at,T.k,clamp(curScale,.3,1.3)/* the line's real width here */])
 }
+// Thin ink has no light of its own: it only colours what the wall behind it sends back. On a dark wall (the night hoarding) there is little to
+// send, so the bright violet, red and blue of a pale wall looked like neon there. l: how light the wall is right there, 0 to 1.
+function filmLight619(l){return clamp(.23+1.35*l,.23,1)}
 // The colour is worked out point by point as a film of ink: thickness across and along the line, then the shade for that thickness.
 // It is not a lit strip down the middle (the owner: "it feels back lit"): the thin places are uneven patches that lean to one side,
 // combed along the stroke, mostly deep in colour and only here and there bright. No canvas blur anywhere: Safari has none, and the
@@ -45,11 +48,15 @@ function violetThin601(ink,s){
     V[z]=g*(1-sm(clamp((Math.abs(u-lean)-wd*.45)/(wd*.95))))*(1-.85*sm(clamp((Math.abs(u)-.62)/.36)))*clamp(.45+1.05*comb,0,1.2);At[z]=t}}}
  // even out the grain of the sampling
  for(let pass=0;pass<2;pass++){const o=V.slice();for(let y=1;y<h-1;y++)for(let x=1,z=y*w+1;x<w-1;x++,z++){const a=o[z],b=o[z-1],c=o[z+1],d=o[z-w],e=o[z+w];if(a||b||c||d||e)V[z]=(Math.max(0,a)*2+Math.max(0,b)+Math.max(0,c)+Math.max(0,d)+Math.max(0,e))/6}}
- const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d'),im=x.createImageData(w,h),d=im.data,C=K.map(hex);
- for(let z=0,o=0;z<w*h;z++,o+=4){const v=V[z];if(!(v>.02))continue;const k=clamp(v)*3.999,b=k|0,f=k-b,A=C[b],B=C[b+1];d[o]=A[0]+(B[0]-A[0])*f;d[o+1]=A[1]+(B[1]-A[1])*f;d[o+2]=A[2]+(B[2]-A[2])*f;d[o+3]=255*sm(clamp(v/.3))}
+ const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');let wall=null;try{x.drawImage(bg.c,X,Y,fw,fh,0,0,w,h);wall=x.getImageData(0,0,w,h).data;x.clearRect(0,0,w,h)}catch(_){}
+ const im=x.createImageData(w,h),d=im.data,C=K.map(hex);
+ for(let z=0,o=0;z<w*h;z++,o+=4){const v=V[z];if(!(v>.02))continue;const k=clamp(v)*3.999,b=k|0,f=k-b,A=C[b],B=C[b+1];d[o]=A[0]+(B[0]-A[0])*f;d[o+1]=A[1]+(B[1]-A[1])*f;d[o+2]=A[2]+(B[2]-A[2])*f;if(wall){const l=filmLight619((.3*wall[o]+.59*wall[o+1]+.11*wall[o+2])/255);d[o]*=l;d[o+1]*=l;d[o+2]*=l}d[o+3]=255*sm(clamp(v/.3))}
  x.putImageData(im,0,0);
  // enlarging the small picture smooths it
  const f=document.createElement('canvas');f.width=fw;f.height=fh;const g=f.getContext('2d');g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(c,0,0,fw,fh);freeC(c);
+ // See-through (the owner: "that ink isn't opaque"): a good part of what you see is the wall itself, sharp, filtered by the dye.
+ {const m=document.createElement('canvas');m.width=fw;m.height=fh;const q=m.getContext('2d');q.drawImage(f,0,0);q.globalCompositeOperation='source-atop';q.globalAlpha=.10;q.fillStyle='#fff';q.fillRect(0,0,fw,fh);q.globalAlpha=1;
+  q.globalCompositeOperation='multiply';q.drawImage(bg.c,X,Y,fw,fh,0,0,fw,fh);g.globalCompositeOperation='source-atop';g.globalAlpha=.42;g.drawImage(m,0,0);g.globalAlpha=1;freeC(m)}
  g.globalCompositeOperation='destination-in';g.drawImage(stk.c,X,Y,fw,fh,0,0,fw,fh);
  // two coats are too thick to let the light through
  if(idm.c.width===stk.c.width){g.globalCompositeOperation='destination-out';g.drawImage(idm.c,X,Y,fw,fh,0,0,fw,fh)}
@@ -59,6 +66,19 @@ function violetThin601(ink,s){
  bleedL.push({sid:stroke,c:f,x:X,y:Y,t0:performance.now(),dur:320,a:1,comp:'source-over',stain:1,slowFD:1/* shows at once, not when the writing stops */})
 }
 
+// THE THICK PARTS ARE STILL A STAIN. Even a slow line of alcohol dye lets some of the wall through: its seams, rust and lettering. One coat only;
+// where lines cross there are two, and they go properly dark. base: what share of the wall's red, green and blue gets through.
+const BASE619={'std-black-vio':[.17,.10,.26],'std-alcohol-red':[.38,.09,.09],'std-alcohol-navy':[.09,.10,.32]};
+function seeThrough619(s){
+ const K=strongPal601(pen,color)&&BASE619[pen.fill];if(!K||!stroke||!violetInk601()||!s||s.wet||(s.absorb||0)>.35||s.id==='tmap'||playOn&&pen._seeThrough619!==1)return;
+ const D=dpr,X=Math.max(0,Math.floor((stroke.x0-4)*D)),Y=Math.max(0,Math.floor((stroke.y0-4)*D)),w=Math.min(stk.c.width-X,Math.ceil((stroke.x1-stroke.x0+8)*D)),h=Math.min(stk.c.height-Y,Math.ceil((stroke.y1-stroke.y0+8)*D));
+ if(w<4||h<4||w*h>6e6)return;
+ const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.drawImage(bg.c,X,Y,w,h,0,0,w,h);
+ x.globalCompositeOperation='multiply';x.fillStyle=`rgb(${K.map(v=>Math.round(v*255)).join()})`;x.fillRect(0,0,w,h);
+ x.globalCompositeOperation='destination-in';x.drawImage(stk.c,X,Y,w,h,0,0,w,h);
+ if(idm.c.width===stk.c.width){x.globalCompositeOperation='destination-out';x.drawImage(idm.c,X,Y,w,h,0,0,w,h)}
+ bleedL.push({sid:stroke,c,x:X,y:Y,t0:performance.now(),dur:320,a:1,comp:'lighter',stain:1,slowFD:1})
+}
 // The drying looks (deeper dried tone, dark rim, pooled edges) come in seconds later and used to paint near-black over the thin colour too.
 // The owner likes the bright shade he sees while it is wet, with the thick parts drying black: so what comes later is kept off the thin parts.
 function keepThin604(f,X,Y){

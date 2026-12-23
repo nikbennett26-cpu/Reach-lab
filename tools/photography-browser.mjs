@@ -45,13 +45,12 @@ try{
    return {w:v.width,h:v.height,stage:r.height,image:c.height*Math.min(r.height/c.height,r.width/c.width),save:b.y+b.height,tap:at?.id,head:document.querySelector('#head159').getBoundingClientRect().height};
   });
   const a=await box();assert(a.tap==='save159'&&a.save<=a.h&&a.stage>a.h*(name==='short'?.45:.54)&&a.head<=64,JSON.stringify({name,a}));
-  await p.locator('#look159').selectOption('hp');
+  await p.locator('#mono159').tap();
   assert.equal(await p.locator('#mono159').getAttribute('aria-pressed'),'true');
   await p.locator('#colour159').tap();
   assert.equal(await p.locator('#mono159').getAttribute('aria-pressed'),'false');
   if(process.env.PHOTO_QA&&name!=='short')await p.screenshot({path:'/tmp/photography-'+name+'-looks.png'});
-  await p.locator('#adjustTab159').tap();
-  assert.equal(await p.locator('#looksPanel159').isHidden(),true);
+  assert.equal(await p.locator('#look159').count(),0);
   assert.equal(await p.locator('#adjustPanel159').isVisible(),true);
   for(const [selector,value] of [['#angle159',-23],['#flash159',62],['#sharp159',62],['#real159',60],['#grain159',0]])
    await p.locator(selector).evaluate((el,n)=>{el.value=n;el.dispatchEvent(new Event('input',{bubbles:true}))},value);

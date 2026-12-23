@@ -62,13 +62,9 @@ body:has(#studio159:not([hidden])) :is(#emptyCta,#gRing,#guide,#toast,#modeChip)
 #stage159{grid-area:stage;min-width:0;min-height:0;position:relative;background:radial-gradient(ellipse at 42% 42%,#232426 0%,#141516 72%);padding:6px;isolation:isolate}
 #shot159{display:block;width:100%;height:100%;min-height:0;object-fit:contain;cursor:pointer;touch-action:manipulation}
 #desk159{grid-area:desk;display:flex;flex-direction:column;min-width:0;max-height:clamp(116px,32dvh,310px);background:#191a1c;border-top:1px solid #303233}
-#photoGroups159{flex:none;padding:4px 12px 0;display:grid;grid-template-columns:1fr 1fr;gap:4px;border-bottom:1px solid #303233}
-#photoGroups159 button{background:transparent;color:#c7c9c9}
 #deskScroll159{overflow:auto;min-height:0;overscroll-behavior:contain;touch-action:pan-y;padding:4px max(14px,env(safe-area-inset-right)) 8px max(14px,env(safe-area-inset-left))}
 #desk159 section{margin:0}
 #desk159 label{display:grid;grid-template-columns:77px minmax(0,1fr) 40px;gap:8px;align-items:center;min-height:40px;font-size:13px;font-weight:600}
-#desk159 label[for="look159"]{grid-template-columns:77px minmax(0,1fr);margin:4px 0}
-#look159{width:100%;min-height:44px;border:1px solid #484a4c;border-radius:8px;background:#242628;color:inherit;padding:0 8px;font:inherit;font-size:16px}
 #desk159 input{width:100%;margin:0;min-height:38px;touch-action:pan-y;accent-color:#f2f0ea}
 #desk159 output{text-align:right;font-size:12px;color:#c0c1c2;font-variant-numeric:tabular-nums}
 #colourRow159,#ageRow159{display:flex;gap:4px;align-items:center}
@@ -113,24 +109,18 @@ body:has(#studio159:not([hidden])) :is(#emptyCta,#gRing,#guide,#toast,#modeChip)
  </header>
  <div id="stage159"><canvas id="shot159" tabindex="0" role="button" aria-controls="desk159" aria-expanded="true" aria-label="Hide editing controls"></canvas></div>
  <div id="desk159">
-  <div id="photoGroups159" hidden role="group" aria-label="Photography tools">
-   <button type="button" id="looksTab159" aria-pressed="true" aria-controls="looksPanel159">Looks</button>
-   <button type="button" id="adjustTab159" aria-pressed="false" aria-controls="adjustPanel159">Adjust</button>
-  </div>
   <div id="deskScroll159">
    <section id="years159"><small>Preview only · Your original stays on the wall</small>
     <div id="ageRow159"><button type="button" id="age0a">Now</button><button type="button" id="age1a">24 hrs</button><button type="button" id="age2a">1 month</button><button type="button" id="age3a">6 months</button><button type="button" id="age4a">1 year</button></div>
    </section>
    <section id="camera159" hidden aria-label="Photography settings">
-    <div id="looksPanel159" role="group" aria-label="Film and colour">
+    <div id="looksPanel159" role="group" aria-label="Colour or black and white">
      <div id="colourRow159" role="group" aria-label="Photo colour">
       <button type="button" id="colour159" aria-pressed="true">Colour</button>
       <button type="button" id="mono159" aria-pressed="false">Black &amp; white</button>
      </div>
-     <label for="look159">Film look<select id="look159">
-      <option value="">Custom</option><option value="film">35mm</option><option value="snap">Disposable</option><option value="hp">HP5</option><option value="night">Night flash</option><option value="digital">Digital</option></select></label>
     </div>
-    <div id="adjustPanel159" hidden role="group" aria-label="Fine adjustments">
+    <div id="adjustPanel159" role="group" aria-label="Fine adjustments">
      <label class="on">Perspective<input id="angle159" type="range" min="-30" max="30" value="0"><output id="degree159" aria-hidden="true"></output></label>
      <label>Flash<input id="flash159" type="range" min="0" max="100" value="0"><output id="power159" aria-hidden="true"></output></label>
      <label>Sharpness<input id="sharp159" type="range" min="0" max="100" value="62"><output id="detail159" aria-hidden="true"></output></label>

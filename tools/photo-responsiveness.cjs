@@ -61,7 +61,7 @@ try {
  await capture('draw before video',async()=>{await draw(.31);await draw(.47);await draw(.61);await page.waitForTimeout(300)});
  await capture('open Photo studio',goStudio);
  async function photoAdjust(label){
-  await press('lens159');await ready();await press('adjustTab159');
+  await press('lens159');await ready();
   await set('angle159',0);await set('flash159',0);const times=[];
   await capture(label,async()=>{for(const v of [10,-14,23])times.push(await set('angle159',v));for(const v of [30,100,71])times.push(await set('flash159',v))});
   log(name,label+' control-to-preview ms',{times,median:times.slice().sort((a,b)=>a-b)[Math.floor(times.length/2)]});

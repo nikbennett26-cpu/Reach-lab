@@ -95,7 +95,6 @@ try{
   await p.locator('#photo159').tap();
   const ready=()=>p.waitForFunction(()=>!document.querySelector('#save159').disabled);
   await ready();
-  await p.locator('#adjustTab159').tap();
   const set=async(id,n)=>{await p.locator('#'+id+'159').evaluate((el,n)=>{el.value=n;el.dispatchEvent(new Event('input',{bubbles:true}))},n);await ready()};
   const shot=async label=>{
    await ready();
