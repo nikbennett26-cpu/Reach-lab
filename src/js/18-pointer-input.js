@@ -24,7 +24,10 @@ cv.addEventListener('pointerdown',e=>{try{e.preventDefault();if(document.getElem
 const RAW='onpointerrawupdate' in window;let livePt=null,predPt=null,lastC=0;
 let penQ=[],penIv=0,rawSeen=false,rawLast=null;function procEv(ev,p){readPress(ev,p.t);recPt(p);if(tool==='draw'&&stroke){feed(p,ev);if(!stroke.anc||Math.hypot(p.x-stroke.anc.x,p.y-stroke.anc.y)>5){stroke.anc={x:p.x,y:p.y};lastMove=performance.now();stroke.dwell=0;stroke.primeAcc=0;stroke.priming=0}}else if(tool!=='draw')toolMove(last,p);last=point134(p)}
 function flushPen(){if(!penQ.length)return;const q=penQ;penQ=[];if(!down||!stroke||tool!=='draw')return;const tA=last&&last.t||q[0].ts-16,tB=Math.max(q[q.length-1].ts,tA+q.length),n=q.length;/* the samples come at a steady rate (240 a second on a Pencil), but a frame hands over 3 one time and 5 the next: spreading each batch over its own frame made the speed - and so the width - pulse once a frame on fast lines. Use the running average spacing, pulled gently back to real time */const iv0=(tB-tA)/n;penIv=penIv?penIv*.9+clamp(iv0,1,40)*.1:clamp(iv0,1,40);const lag=tB-(tA+penIv*n),iv=Math.max(1,penIv+lag*.15/n);
- for(let i=0;i<n;i++){const o=q[i];o.p.t=tA+iv*(i+1);penSmooth(o.p);procEv(o.ev,o.p)}livePt=last;predPt=null}
+ for(let i=0;i<n;i++){const o=q[i];o.p.t=tA+iv*(i+1);penSmooth(o.p);procEv(o.ev,o.p)}livePt=last;
+ // The line's tip is drawn where the Pencil is about to be, not where the smoothed path has got to: it was trailing by a frame or two.
+ // Only the live tip: what stays on the wall is the real path.
+ predPt=null;const F=pF&&pF.s===stroke?pF:null;if(F&&F.raw&&last){const k=.018,x=F.raw.x+F.dx*k,y=F.raw.y+F.dy*k,ex=x-last.x,ey=y-last.y,m=Math.hypot(ex,ey);if(m>.6){const c=Math.min(1,30/m);predPt=Object.assign({},last,{x:last.x+ex*c,y:last.y+ey*c})}}}
 /* PEN PATH SMOOTHING (one-euro filter): Safari hands over Pencil positions rounded to the screen grid with a little sensor
    jitter, which put small kinks into smooth curves. Slow movement is smoothed hard (that's where jitter shows); fast movement
    barely at all, so the line keeps up with the hand. Reset at every pen-down. */

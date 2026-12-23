@@ -19,7 +19,7 @@ function thinDye600(tx,mask,X0,Y0,D,col,amt){
 }
 function stainTarget600(pass,bm,dye,load){
  const n=Math.max(0,pass-1),g=bm?bm.ghost:.5,h=bm?bm.hold:.4,bite=clamp((h-.95)/.03),carry=1-Math.exp(-3.4*Math.max(0,load));
- return carry*(dye?.15+.13*clamp(g+h*.4)+.16*bite+(.59-.10*bite)*Math.exp(-n*.44):.05+(.13+.16*(bm?bm.smear:.6))*Math.exp(-n*.75))
+ return carry*(dye?.15+.13*clamp(g+h*.4)+.16*bite+(.59-.10*bite)*Math.exp(-n*.44):.10+(.25+.16*(bm?bm.smear:.6))*Math.exp(-n*.38)/* paint smudges across the wall too: at under half this the owner saw it just disappear */)
 }
 // share of the letters one wipe takes: the loose top comes away with the first, then each one gets a little less
 function wipeLift600(pass,bm,s){
