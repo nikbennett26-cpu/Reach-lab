@@ -688,7 +688,7 @@ function skip172(s){
 }
 
 function v120Invalidate(){fasteners172=null;if(v120Field?.chips)freeC(v120Field.chips);if(v120Field?.micro230)for(const k of ["cut","fiber","pits","gloss"])freeC(v120Field.micro230[k]);light139=null;if(v120Field&&v120Field.mask)freeC(v120Field.mask);field134=null;v120Field=null;clearTimeout(v120Timer);v120Lips=[];for(const z of v120Occlusion)freeC(z.cv);v120Occlusion=[];v120Timer=setTimeout(v120BuildField,100)}
-function v120BuildField(){v120Timer=0;if(typeof down!=='undefined'&&down){v120Timer=setTimeout(v120BuildField,160);return}
+function v120BuildField(){v120Timer=0;if(typeof down!=='undefined'&&down){v120Timer=setTimeout(v120BuildField,160);return}buildForm();dirty=true;
  const s=bands[0]&&bands[0].s;if(!s||!bg.c.width||s.id==='sticker'||s.id==='tmap')return;
  const w=Math.max(8,Math.round(W*Math.min(1,720/Math.max(W,H)))),h=Math.max(8,Math.round(H*Math.min(1,720/Math.max(W,H))));
  let c;try{c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(bg.c,0,0,w,h);const a=g.getImageData(0,0,w,h).data,auto134=build134(s,a,w,h);field134=auto134;light139=scene139(s,a,w,h);lForce=true;if(!v120Material(s)[0])return;
