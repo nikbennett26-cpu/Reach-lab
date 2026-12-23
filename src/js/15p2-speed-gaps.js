@@ -1,7 +1,16 @@
 
 // A FAST HAND OUTRUNS THE INK (owner's photo: black on white). Above a certain speed the feed can't keep up, and one to three long
 // clean gaps open along the line. They follow the nib, sit where it moves furthest (the outside of a curve) and close as the hand
-// slows. Speed, pressure, squeeze, ink, nib width, curve and wall decide it, never chance: the same move gives the same line.
+// slows. Speed, pressure, squeeze, ink, nib width, curve and wall decide how much and where. Whether a fast line streaks at all is
+// down to luck (the owner's wish): about a third of tags never do, and in the others roughly six fast lines in ten.
+// 0 = this line stays solid, otherwise how strongly it streaks. Drawn once per line, before it starts, and kept in its recording.
+let gapLuck577=null,gapTag577=null,gapEnd577=0;
+function luck577(){
+ if(playOn)return pen&&pen._gapLuck577!=null?pen._gapLuck577:1;
+ if(gapLuck577===null){if(gapTag577===null||performance.now()-gapEnd577>7000)gapTag577=Math.random()<.66;gapLuck577=gapTag577&&Math.random()<.6?+(.65+.5*Math.random()).toFixed(2):0}
+ return gapLuck577
+}
+function lineDone577(){if(!playOn){gapLuck577=null;gapEnd577=performance.now()}}
 function gapPen577(p){
  if(!dryPen524(p)||playOn&&p._speedGap577!==1||p.metal||p.tip==='needle'||p.tip==='roller'||fluidPen531(p))return false;
  const k=INK[p.ink];return !(k.chrome||k.future)
@@ -20,7 +29,7 @@ function trackGap577(a,b){
  if(stroke.gapU577){const [qx,qy]=stroke.gapU577,turn=Math.atan2(qx*uy-qy*ux,qx*ux+qy*uy),e=1-Math.exp(-d/(rw*2.2));stroke.gapBend577=(stroke.gapBend577||0)+(clamp(turn/d*rw,-1,1)-(stroke.gapBend577||0))*e}
  stroke.gapU577=[ux,uy];
  // The first few nib widths are laid by a full foam.
- const full=sm(clamp((stroke.gapRun577-rw*1.5)/(rw*5))),want=starve577((stroke.v||0)*4/MM,pen,pressNow,(stroke.s&&stroke.s.rough)||0,!!DYEINK[pen.ink])*full,
+ const full=sm(clamp((stroke.gapRun577-rw*1.5)/(rw*5))),want=starve577((stroke.v||0)*4/MM,pen,pressNow,(stroke.s&&stroke.s.rough)||0,!!DYEINK[pen.ink])*full*luck577(),
   was=stroke.gap577||0,now=was+(want-was)*(1-Math.exp(-d/(rw*(want>was?2.6:1.8))));
  return stroke.gap577=now<.004?0:now
 }

@@ -83,7 +83,7 @@ function dryFlush524(now,all){
  }
  if(all&&Q.prev)jobs.push([Q.prev,0,Q.prev.cap]);
  if(!jobs.length)return;
- const D=dpr,W2=dryMaps524(Q),H2=stk.c.height,dye=!!DYEINK[pen.ink],seed=(Array.from(String(pen.id)).reduce((h,c)=>Math.imul(h^c.charCodeAt(0),16777619),2166136261)>>>0)&0xfffff,shift=(_drySeed524%9973)*3.1,shift577=((stroke.p0?stroke.p0.x*7.3+stroke.p0.y*3.1:0)%997+997)%997;
+ const D=dpr,W2=dryMaps524(Q),H2=stk.c.height,dye=!!DYEINK[pen.ink],seed=(Array.from(String(pen.id)).reduce((h,c)=>Math.imul(h^c.charCodeAt(0),16777619),2166136261)>>>0)&0xfffff,shift=(_drySeed524%9973)*3.1,shift577=((stroke.p0?stroke.p0.x*7.3+stroke.p0.y*3.1:0)%997+997+_drySeed524%991)%997;
  let X0=1e9,Y0=1e9,X1=0,Y1=0;
  for(const j of jobs){const [p,back,on]=j;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const t of [-back,on])for(const v of [-p.rw,p.rw]){const x=(p.x+p.ux*t-p.uy*v)*D,y=(p.y+p.uy*t+p.ux*v)*D;x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)}
   j.push(Math.max(0,Math.floor(x0)),Math.max(0,Math.floor(y0)),Math.min(W2,Math.ceil(x1)+1),Math.min(H2,Math.ceil(y1)+1));X0=Math.min(X0,j[3]);Y0=Math.min(Y0,j[4]);X1=Math.max(X1,j[5]);Y1=Math.max(Y1,j[6])}
