@@ -845,7 +845,7 @@ body:has(#studio159:not([hidden])) :is(#emptyCta,#gRing,#guide,#toast,#modeChip)
   <details class="mgrp"><summary>App &amp; help</summary><div class="row"><button class="btn" id="coachBtn">Quick start</button><button class="btn" id="infoMore">How this pen reacts</button><button class="btn" id="fsBtn">Full screen</button><button class="btn" id="getAppBtn">Get the app</button><button class="btn" id="dlApp" hidden>Download app (HTML)</button><button class="btn" id="lagBtn" aria-pressed="false">Lag check: off</button></div></details>
   <details class="mgrp"><summary>Tips</summary><div id="tipsBox"><div class="row" style="justify-content:space-between;align-items:center"><span class="lbl">Tips <span style="opacity:.6;text-transform:none">· red dot = new</span></span><button class="btn" id="tipsClear">Clear</button></div><ol id="tipsList" class="small" style="margin:0 0 12px;padding-left:20px;max-height:180px;overflow:auto;line-height:1.45"><li style="opacity:.6">Tips from your drawing show up here.</li></ol></div></details>
   <div class="small" style="width:100%;text-align:center;opacity:.5;margin-top:4px">Fonts: Barlow, Barlow Condensed, Archivo Black and Poppins, used under the SIL Open Font License 1.1.</div>
-  <div class="small" id="buildTag" style="width:100%;text-align:center;opacity:.6;margin-top:6px">Handstyle Studio · version 7.99.586 · Flat ledge pools test</div>
+  <div class="small" id="buildTag" style="width:100%;text-align:center;opacity:.6;margin-top:6px">Handstyle Studio · version 7.99.587 · Flat ledge pools test</div>
   <p class="small">Built on published fluid physics (thin-film flow, contact-line pinning, capillary and gravity spreading, drying), worked in real units and checked against real drip footage. Pens are modelled on real ones. Dry times are sped up, and surface values are estimates, not lab measurements.</p>
  <div hidden style="display:none!important"><button class="btn pri" id="dryNow">Dry the wall now</button><button class="btn pri" id="ff159">Fast forward</button><button class="btn pri" id="playRecShareBtn">Record video</button><button class="btn pri" id="playBtn">Replay tag</button><button class="btn" id="v125Photo">Import photo</button><input id="v125PhotoFile" type="file" accept="image/*" hidden><button class="btn" id="tagSave">Save tag recording</button><button class="btn" id="tagLoad">Play a tag recording</button></div></section>
 
@@ -5111,6 +5111,12 @@ function funnelShape521(edge,x,neck,wet,len){
  const side=(dir,w)=>{const p=[];let was=y0;for(let k=1;k<=5;k++){const y=edge(x+dir*w*k/5);if(y==null||Math.abs(y-y0)>w*1.5+3||Math.abs(y-was)>w*.22+1.4/* a step in the edge is another mark, not this line: following it left a spur */)break;was=y;p.push([x+dir*w*k/5,y])}return p};
  return {x,y0,neck,len:len*(.8+.5*wet)+span*.25,left:side(-1,a.l),right:side(1,a.r)}
 }
+/* What a run drags down from a line on glass is that line's own thin film: it starts see-through at the line and is solid by the time it
+   has drawn into the run. Laid as finished colour, not as see-through paint, because the web is painted again at every step. */
+function dragWeb587(ctx,d,s,fs){
+ const g=d.fun521&&d.fun521.g;if(!g||g.own||!isOpaqueInk(d.ink)||!(s.glassZone||s.id==='glass'||s.id==='shop')||typeof fs!=='string'||fs[0]!=='#'||!d.wallHex)return null;
+ const w=ctx.createLinearGradient(0,g.y0,0,g.y0+g.len);w.addColorStop(0,mixHex(fs,d.wallHex,.30));w.addColorStop(.3,mixHex(fs,d.wallHex,.16));w.addColorStop(.8,fs);w.addColorStop(1,fs);return w
+}
 function crossFunnel521(d,xw,yw,px0,py0,neck){
  if(!d.em||d.soft||d.wash||d.et||d.led||d.ink?.chrome||(d.gy??1)<.75||d.r<.5)return null;
  const sid=lmAt(xw|0,yw|0),other=sid&&sid!==d.sid&&trackOut521(d);
@@ -5129,6 +5135,7 @@ function crossFunnel521(d,xw,yw,px0,py0,neck){
    const g=q.own?funnelShape521(edge,px0,Math.max(.7,neck),-.08,Math.max(4,neck*2.6)):funnelShape521(edge,px0,Math.max(.7,neck),clamp(q.wet),Math.max(7,neck*7));
    // Only a line it really went through is dragged down. One it just brushed past has no edge above the run,
    // and the drag hung in the air beside it like a torn scrap.
+   if(g)g.own=!!q.own;
    if(g&&(q.own?g.left.length>1||g.right.length>1:yw-q.y0>Math.max(5,R()*.55)&&g.left.length>2&&g.right.length>2))d.fun521={g,grow:1,k:0}
   }
  }
@@ -5136,11 +5143,11 @@ function crossFunnel521(d,xw,yw,px0,py0,neck){
  const g=f.g,k=clamp((yw-g.y0)/g.len);
  if(k<=f.k+.04&&k<1)return null;
  f.k=k;if(k>=1)f.grow=0;
- const p=new Path2D(),reach=.45+.55*k,yN=g.y0+g.len*k,cut=a=>a.slice(0,Math.max(1,Math.round(a.length*reach))),l=cut(g.left),rr=cut(g.right),
+ const lap=g.own?1.4:.5;const p=new Path2D(),reach=.45+.55*k,yN=g.y0+g.len*k,cut=a=>a.slice(0,Math.max(1,Math.round(a.length*reach))),l=cut(g.left),rr=cut(g.right),
   A=l.at(-1)||[g.x-neck,g.y0],B=rr.at(-1)||[g.x+neck,g.y0],n=g.neck*(1.25-.2*k);
- p.moveTo(A[0],A[1]-1.4);for(let i=l.length-2;i>=0;i--)p.lineTo(l[i][0],l[i][1]-1.4);p.lineTo(g.x,g.y0-1.4);for(const q of rr)p.lineTo(q[0],q[1]-1.4);
+ p.moveTo(A[0],A[1]-lap);for(let i=l.length-2;i>=0;i--)p.lineTo(l[i][0],l[i][1]-lap);p.lineTo(g.x,g.y0-lap);for(const q of rr)p.lineTo(q[0],q[1]-lap);
  p.quadraticCurveTo(g.x+n+(B[0]-g.x-n)*.22,g.y0+(yN-g.y0)*.34,xw+n,yN);
- p.lineTo(xw-n,yN);p.quadraticCurveTo(g.x-n+(A[0]-g.x+n)*.22,g.y0+(yN-g.y0)*.34,A[0],A[1]-1.4);p.closePath();
+ p.lineTo(xw-n,yN);p.quadraticCurveTo(g.x-n+(A[0]-g.x+n)*.22,g.y0+(yN-g.y0)*.34,A[0],A[1]-lap);p.closePath();
  // The line dragged down by the run is the same ink: remember it so it dries with the run (dripSettle).
  const b=d.drag574||(d.drag574={p:new Path2D(),b:[1e9,1e9,-1e9,-1e9]});b.p.addPath(p);
  b.b=[Math.min(b.b[0],A[0],xw-n),Math.min(b.b[1],A[1]-2,B[1]-2,g.y0-2),Math.max(b.b[2],B[0],xw+n),Math.max(b.b[3],yN)];
@@ -5929,7 +5936,10 @@ function runDrips(frame147){const dt=frame147;exRead=0;runFalls(dt);runLedFeed()
    /* PICK-UP: a run sliding over another colour dissolves a little of it (a lot if that ink is still wet) and carries it on down, fading as it goes */
    if(!d.et&&!d.soft&&!d.wash&&colG&&typeof d.col==='string'&&d.col[0]==='#'){if(d.pkK)d.pkK*=.985;const ci=Math.floor(yw/C)*GW+Math.floor(xw/C),oc=colG[ci];if(typeof oc==='string'&&oc[0]==='#'&&oc!==d.col&&oc!==d.pk){const A=hex(oc),B=hex(d.col);if(Math.abs(A[0]-B[0])+Math.abs(A[1]-B[1])+Math.abs(A[2]-B[2])>70){const w=(wg&&wg[ci])||0,g=w>.25?.05+.12*w:DYEINK[d.ty]?.025:0;if(g>0){d.pk=d.pk&&d.pkK>.04?mixHex(d.pk,oc,.35):oc;d.pkK=Math.min(.5,(d.pkK||0)+g)}}}}
    const skipOther=!d.et&&!d.soft&&trav<reD*5+4/* only where the run leaves its own letter (no dark cap on a neighbouring line); further down it is paint running over paint and stays visible, instead of a trail that vanishes and reappears across every other letter */&&(onOther(xw,yw+reD*.7)||onOther(xw,yw-reD*.7));
-   const funnel=crossFunnel521(d,xw,yw,px0,py0,reD);skipOther129=skipOther;const wetCx=!d.wk?null:wetC(d.wk).x;for(const [ctx,st,comp,al,sx0,sy0,rst] of targets){const wide=rst===1||ctx===wetCx;/* the light layers are read at half size: a thin run needs a little extra width there or its sheen vanishes and it looks like different ink from its letter */if(ctx===fjL.x)fjOn=true;if(skipOther&&ctx===baked.x)continue;
+   const funnel=crossFunnel521(d,xw,yw,px0,py0,reD);skipOther129=skipOther;
+   /* a run coming out of a line starts at that line's edge: its first piece used to begin inside it and showed as a stub on a thin line */
+   if(d.fun521&&!d.fun521.g.own&&!d.fun521.cut587){d.fun521.cut587=1;const top=Math.min(yw,d.fun521.g.y0+Math.max(.4,reD*.5));for(const T of targets)if(T[5]<top)T[5]=top}
+   const wetCx=!d.wk?null:wetC(d.wk).x;for(const [ctx,st,comp,al,sx0,sy0,rst] of targets){const wide=rst===1||ctx===wetCx;/* the light layers are read at half size: a thin run needs a little extra width there or its sheen vanishes and it looks like different ink from its letter */if(ctx===fjL.x)fjOn=true;if(skipOther&&ctx===baked.x)continue;
     let ea=al*(ctx===baked.x&&d.al?d.al:1)*((d.ink&&isOpaqueInk(d.ink)&&!d.wet&&(d.mf||1)>.82)?1:(d.mf||1)),fs=st;/* same rule the letter's own ink follows (applyInk): an opaque paint that is mixed and primed well enough lays solid, so its runs match the letter instead of reading grey */if(d.ink.chrome&&ctx===baked.x&&typeof fs==='string'&&fs[0]==='#')fs=mixHex(fs,'#7f8fa3',.42);/* a chrome run is finished the same cool, slightly dark way as the letter it hangs from */let tint=false;
     const mat129=ctx===baked.x&&v129Source(d);
     const pat129=mat129&&DYEINK[d.ty]&&!d._onL&&!(d.pkK>.02)&&v129Pattern(mat129,xw,yw,sx0,sy0,Math.max(reD,rePD)*5);
@@ -5948,7 +5958,7 @@ function runDrips(frame147){const dt=frame147;exRead=0;runFalls(dt);runLedFeed()
     if(!compX&&DYEINK[d.ty]&&lmAt(xw|0,yw|0)&&!lmOwn(xw|0,yw|0,d.sid)){/* a dye run crossing older ink darkens it by one layer of dye. Laid with 'darken' as the finished colour: a slow run is stamped every frame, and multiplying each time built it up to solid black */const lc=ctx===baked.x?colG[inkCell(xw,yw)]:null;if(lc&&lc[0]==='#'&&typeof fs==='string'&&fs[0]==='#'){const A=hex(lc),B=hex(fs);fs='#'+A.map((v,q)=>Math.round(clamp(v*(.30+.70*B[q]/255),0,255)).toString(16).padStart(2,'0')).join('');ea=1;compX='darken'}else compX='multiply'}
     if(ctx===baked.x&&!compX&&d.exC&&!DYEINK[d.ty]/* a dye run keeps its own drying colour: copying a pale patch or a not-yet-dried letter left pale or odd-coloured runs */&&!d.wash&&!d.soft&&!d.et&&typeof fs==='string'&&fs[0]==='#')fs=mixHex(fs,d.exC,.9);/* paints that lay solid (not dye) take the letter's look as well */
          if(ctx===baked.x&&v120DripEligible(d)&&typeof fs==='string'&&fs[0]==='#'){const k=v120Relief(s,xw,yw);if(Math.abs(k)>.08)fs=mixHex(fs,k>0?'#f4eee0':'#242321',Math.min(.18,Math.abs(k)*.2))}
-     ctx.save();ctx.globalCompositeOperation=compX||(tint?'multiply':comp);ctx.globalAlpha=ea;ctx.fillStyle=s.id==='night'&&ctx===baked.x&&v120DripEligible(d)?nightFilm157(d,fs,xw,yw):fs;if(funnel&&ctx!==overL.x)ctx.fill(funnel);
+     ctx.save();ctx.globalCompositeOperation=compX||(tint?'multiply':comp);ctx.globalAlpha=ea;ctx.fillStyle=s.id==='night'&&ctx===baked.x&&v120DripEligible(d)?nightFilm157(d,fs,xw,yw):fs;if(funnel&&ctx!==overL.x){const web=ctx===baked.x&&!compX&&dragWeb587(ctx,d,s,fs);if(web){const was=ctx.fillStyle;ctx.fillStyle=web;ctx.fill(funnel);ctx.fillStyle=was}else ctx.fill(funnel)}
     if(ctx===baked.x&&edgeSafeRun&&!dot){
      curtain161(d,xw,yw,reD,ctx,wetCx);
      if(hardware173.length&&d.em&&!d.over&&!d.ink.chrome&&!(d.pkK>.02)){

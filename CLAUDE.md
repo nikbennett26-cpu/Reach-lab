@@ -33,3 +33,4 @@ For the consolidated Rollerball Mechanics source archive, start with [CLAUDE-HAN
 - No read-backs mid-line (7.99.581): never call `getImageData` on a screen canvas from anything that can run while the pen is down (drips finishing count): phones stall and the line appears late. Cut shapes with `destination-in` instead. Streaks start near 1.2 css px/ms on the 5 mm squeezer; the owner could not reach them when it was higher.
 - Picked pen (7.99.584): no white glow. It lifts and stays sharp; the other pens blur lightly (`litFocus`), clear enough for the owner to share pictures of the page.
 - Tidy edges (7.99.586): runs on the tube map stop at the metal frame. A line is only dragged down by a run that went right through it, never one that brushed its side.
+- Drag on glass (7.99.587): paint dragged down from a line on glass starts thin at the line and turns solid into the run (`dragWeb587`), laid as finished colour because the web is repainted at every step.
