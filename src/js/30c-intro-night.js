@@ -1,6 +1,6 @@
 /* START SCREEN: the logo painted on the black metal wall at night, under one failing spotlight. Self-contained; it stops for
    good when the start screen closes. The website (docs/index.html) carries a copy of the scene part: change both together. */
-(()=>{const it=document.getElementById('intro');if(!it||it.hidden)return;const inn=it.querySelector('.in');if(!inn)return;
+(()=>{const it=document.getElementById('intro');if(!it||it.hidden||document.documentElement.hasAttribute('data-ipad')/* the iPad has a still start screen: just the logo and the tagline fading in */)return;const inn=it.querySelector('.in');if(!inn)return;
 const mkEl=(t,id)=>{const e=document.createElement(t);e.id=id;e.setAttribute('aria-hidden','true');it.insertBefore(e,it.firstChild);return e};
 /* the wall photo and the night over it live in one box, so the shading can never stop short of the wall (on an iPad it left a bare grey strip along the bottom). Outside the box is plain black */
 const scn=document.createElement('div');scn.className='scn';scn.setAttribute('aria-hidden','true');it.insertBefore(scn,it.firstChild);

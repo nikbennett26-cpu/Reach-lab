@@ -25,6 +25,16 @@
     "replace": "function photoRect(id,im,W2,H2){\n /* The iPad shows the whole original wall photograph in either orientation.\n    Keep its aspect ratio so boards, sign and tile grout stay aligned with the paint physics.\n    Continue the photo's edge tones into spare canvas space, without repeating the signs. */\n if(id==='night'||id==='passage'){\n  const r=Math.min(W2/im.width,H2/im.height),w=im.width*r,h=im.height*r;\n  if(id==='passage'&&W2>H2){\n   const modules=Math.min(10,Math.max(2,Math.round(2*W2/(286*r))/2));\n   const sx=W2/(modules*286),viewCenter=525+(modules%1?71.5:0);\n   return{x:W2/2-viewCenter*sx,y:(H2-h)/2,w:im.width*sx,h,ipadFullWall:true,tileModules:modules};\n  }\n  return{x:(W2-w)/2,y:(H2-h)/2,w,h,ipadFullWall:true};\n }\n"
   },
   {
+    "name": "still start screen: no wide wall picture",
+    "find": "url('@@DATAURI:image/jpeg:black-metal-wide.jpg@@')",
+    "replace": "none"
+  },
+  {
+    "name": "still start screen: no tall wall picture",
+    "find": "url('@@DATAURI:image/jpeg:black-metal-tall.jpg@@')",
+    "replace": "none"
+  },
+  {
     "name": "shutter cover layout",
     "find": " /* the industrial unit on a screen wider than its photo: the full width shows, the top and bottom ledges stay on the screen edges and the panels between them are cropped — a real photo, nothing repeated */if(id==='unit'&&W2>H2&&W2/H2>im.width/im.height)return{x:0,y:0,w:W2,h:H2,split:{t:64/1752,b:64/1752}};\n",
     "replace": " /* the industrial unit on a screen wider than its photo: the full width shows, the top and bottom ledges stay on the screen edges and the panels between them are cropped — a real photo, nothing repeated */\n"

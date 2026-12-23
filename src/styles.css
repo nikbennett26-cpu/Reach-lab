@@ -468,6 +468,18 @@ body.inkbar .tools #wipeT{order:5}body.inkbar .tools #sName,body.inkbar .tools #
 #intro.rdy .tg span:nth-child(3){animation-delay:.7s}
 @keyframes hsTagIn{from{opacity:0;translate:0 4px}to{opacity:1;translate:0 0}}
 @media(prefers-reduced-motion:reduce){#intro.rdy .tg span{animation:none}}
+/* iPad start screen (the owner's choice): no scene, no flicker. A small logo on black, then the tagline fades in under it */
+html[data-ipad] #intro{background:#0a0a0b;place-items:center;padding:24px}
+html[data-ipad] #intro::before,html[data-ipad] #intro::after,html[data-ipad] #intro .blink,html[data-ipad] #intro .steps{display:none}
+html[data-ipad] #intro .in,html[data-ipad] #intro:not(.rdy) .in{max-width:320px;text-align:center;opacity:1;animation:none}
+html[data-ipad] #intro .in::before{content:"";display:block;width:300px;aspect-ratio:900/699;margin:0 auto 6px;background:url('@@DATAURI:image/webp:logo-tag.webp@@') center/contain no-repeat}
+html[data-ipad] #intro .tg{margin:0 0 54px;font:400 19px/1.3 Barlow,sans-serif;letter-spacing:.04em;color:#dddcd6}
+html[data-ipad] #intro .tg span{display:inline-block;opacity:0}
+/* .rdy comes once the app has loaded, so the fade is never missed or jerky */
+html[data-ipad] #intro.rdy .tg span{animation:hsTagFade 2.4s ease .3s forwards}
+html[data-ipad] #intro #introGo{width:230px;margin:0 auto;padding:13px 18px;font-size:17px}
+@keyframes hsTagFade{to{opacity:1}}
+@media(prefers-reduced-motion:reduce){html[data-ipad] #intro .tg span,html[data-ipad] #intro.rdy .tg span{animation:none;opacity:1}}
 
 /* PHONE BARS: drawing is the default (no Marker button: Buff is an on/off mode), the pen card opens pens and inks (no separate Ink
    button), pen info lives in More (or press and hold the pen card), full screen sits in the bottom bar */

@@ -12,6 +12,7 @@
 <meta name="theme-color" content="#000000">
 <link rel="icon" type="image/png" href="img/icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<script>if(/iPad/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1))document.documentElement.setAttribute('data-ipad','')</script>
 <link rel="preload" as="image" href="img/metal.jpg" media="(min-width:701px) and (orientation:landscape)">
 <link rel="preload" as="image" href="img/metal-phone.jpg" media="(max-width:700px),(orientation:portrait)">
 <style>
@@ -49,6 +50,15 @@ h1{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 @media (prefers-reduced-motion:reduce){.blink{animation:none}}
 #fx{position:fixed;inset:0;width:100%;height:100%;display:block;pointer-events:none}
 main{z-index:2}
+/* iPad (the owner's choice): no scene. A small logo on black, then the tagline fades in under it */
+html[data-ipad] .wall{background:#0a0a0b}
+html[data-ipad] .wall::after,html[data-ipad] main::before,html[data-ipad] .blink,html[data-ipad] #fx,html[data-ipad] .lead{display:none}
+html[data-ipad] main{display:grid;place-items:center;padding:24px}
+html[data-ipad] .say{position:static;width:320px;max-width:100%;margin:0;text-align:center}
+html[data-ipad] .say::before{content:"";display:block;width:300px;aspect-ratio:900/699;margin:0 auto 8px;background:url(img/logo-tag.webp) center/contain no-repeat}
+html[data-ipad] .tagline{margin:0 0 48px;font:400 21px/1.3 Barlow,sans-serif;letter-spacing:.04em;opacity:0;animation:tagFade 2.2s ease .7s forwards}
+@keyframes tagFade{to{opacity:1}}
+@media (prefers-reduced-motion:reduce){html[data-ipad] .tagline{animation:none;opacity:1}}
 </style>
 </head>
 <body>
@@ -154,8 +164,10 @@ function scene(t,dt){fx.setTransform(dpr,0,0,dpr,0,0);fx.clearRect(0,0,vw,vh);co
 /* the words stay still: a tilting, drifting layer is always drawn slightly soft */
 function draw(now){const dt=tick(now-(draw.p||now-100));draw.p=now;if(photo){scene(clock,dt);wall.classList.add('live')}if(!reduce)requestAnimationFrame(draw)}
 async function start(){set=pick();try{photo=await load(set===SETS.p?'img/metal-phone.jpg':'img/metal.jpg')}catch(_){photo=null}layout();if(photo){makeDrips()}}
+if(!document.documentElement.hasAttribute('data-ipad')){/* the iPad page is still */
 let rs=0;addEventListener('resize',()=>{clearTimeout(rs);rs=setTimeout(()=>{if(pick()!==set)start().then(()=>{if(reduce&&photo)scene(0,0)});else{layout();if(reduce&&photo)scene(0,0)}},150)});
 start().then(()=>requestAnimationFrame(draw));
+}
 }
 </script>
 </body>
