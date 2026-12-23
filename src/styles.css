@@ -580,7 +580,7 @@ html[data-ipad] body.inkbar .tools #wipeT{order:5}html[data-ipad] body.inkbar .t
 @media(prefers-reduced-motion:reduce){.sbar:has(.meter i.hot) .meter,#sqEdge:has(.ef.hot),#sqEdge:has(.ef.hot){animation:none}}
 /* PEN RACK */
 #penSheet{--sum:209.2;--mm:calc((100vw - 44px)/var(--sum));padding:0;display:flex;flex-direction:column;background:#0f0f10;-webkit-backdrop-filter:none;backdrop-filter:none;height:100dvh;max-height:100dvh;border:0;border-radius:0;overflow:auto;overscroll-behavior:contain}
-.rackwall{flex:none;position:relative;padding:calc(12px + env(safe-area-inset-top)) 6px 0;background:radial-gradient(ellipse 75% 60% at 50% 30%,rgba(255,255,255,.07),rgba(0,0,0,.42)),url(@@DATAURI:image/jpeg:pen-wall.jpg@@) center/cover}
+.rackwall{flex:none;position:relative;padding:calc(12px + env(safe-area-inset-top)) 6px 0;background:radial-gradient(ellipse 62% 34% at 50% 27%,rgba(255,238,210,.13),rgba(255,238,210,.05) 55%,transparent)/* the lamp over the cabinet */,linear-gradient(transparent,rgba(0,0,0,.16) 45%,rgba(0,0,0,.5)) 0 calc(100% - 38px)/100% 82px no-repeat,radial-gradient(ellipse 75% 60% at 50% 30%,rgba(255,255,255,.07),rgba(0,0,0,.42)),url(@@DATAURI:image/jpeg:pen-wall.jpg@@) center/cover}
 .rackx{position:absolute;z-index:3;right:14px;top:calc(24px + env(safe-area-inset-top));width:48px;height:48px;border:0;border-radius:50%;background:rgba(70,71,75,.8);color:var(--ink);display:grid;place-items:center;cursor:pointer}.rackx .ico{width:24px;height:24px}
 #penSheet .rack{margin-top:0;display:flex;align-items:flex-end;justify-content:space-between;gap:0;padding:0;height:calc(142*var(--mm) + 80px)}
 #penSheet .rack::after{content:"";position:absolute;left:0;right:0;bottom:0;height:44px;background:url(@@DATAURI:image/jpeg:rack-shelf.jpg@@) 0 0/auto 100% repeat-x;z-index:0}
@@ -619,7 +619,7 @@ html[data-ipad] body.inkbar .tools #wipeT{order:5}html[data-ipad] body.inkbar .t
  #penSheet .rackwall{box-sizing:border-box;height:100%;padding:12px 10px 0;display:flex;flex-direction:column}#penSheet .rack{margin-top:auto;height:calc(142*var(--mm) + 80px)}.rackx{top:16px}.pnname{top:22px;left:24px;font-size:42px!important}.pinfo{display:contents}.pnbar{grid-column:1/-1;position:relative}#penSet{left:16px;right:auto;width:min(440px,calc(100% - 32px))}.pnbar{padding:18px 22px calc(16px + env(safe-area-inset-bottom))}.pnside{gap:14px}.pnside button{width:78px;height:66px;font-size:15px}.pnside .ico{width:32px;height:32px}#penGo{min-width:190px;min-height:54px;border-radius:27px;font-size:22px}/* one ledge runs right across: the pens and the refills stand level on it, and the wall carries on under both */#penSheet .rack::after{height:44px}.inkwall{--led:44px;min-height:0;overflow:hidden;padding-top:16px;box-shadow:inset 12px 0 18px -10px rgba(0,0,0,.6)}/* the refills are as big as the pens beside them (the owner: "tiny on iPad"): each takes the width it needs and a long shelf is swiped */.inkrack{justify-content:safe space-between;padding-left:10px;padding-right:8px;background:url(@@DATAURI:image/jpeg:rack-shelf.jpg@@) -190px 100%/auto 48px repeat-x local}.inkrack::after{content:none}.ibot:last-child .bglow{width:108%}.ibot:last-child::before{right:0}.ibot{--bw:70px;--bh:clamp(190px,calc(var(--sh) - 356px),284px);flex:0 0 auto;width:calc(var(--bwid) + 8px);min-width:72px}.ibot .bbot{height:calc(var(--bh)*var(--sz,1));width:auto;max-width:none}.ibot .brefl{width:var(--bwid)}.ibot .bglow{height:270px;width:150%}}
 @media not all and (orientation:landscape) and (min-width:760px){
  #penSheet{--mm:clamp(1.25px,calc((100dvh - 484px - env(safe-area-inset-top) - env(safe-area-inset-bottom))/142),3.2px)}
- .rackwall{padding-left:0;padding-right:0;isolation:isolate}.rackwall::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(rgba(0,0,0,.30),rgba(0,0,0,0) 90px),url(@@DATAURI:image/jpeg:pen-wall-pale.jpg@@) 50% 0/cover;opacity:0;transition:opacity .35s}.palewall .rackwall::before{opacity:1}
+ .rackwall{padding-left:0;padding-right:0;isolation:isolate}.rackwall::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(transparent,rgba(0,0,0,.16) 45%,rgba(0,0,0,.5)) 0 calc(100% - 38px)/100% 82px no-repeat,linear-gradient(rgba(0,0,0,.30),rgba(0,0,0,0) 90px),url(@@DATAURI:image/jpeg:pen-wall-pale.jpg@@) 50% 0/cover;opacity:0;transition:opacity .35s}.palewall .rackwall::before{opacity:1}
  .pnname,.rackwall .stages{transition:color .35s}.palewall .pnname,.palewall .rackwall .stages{color:#141416}.palewall .pnname small{color:#3a3a3c}
  .rackwall .stages{padding:60px 26px 0;color:#f3f2ee;pointer-events:none}.rackwall #pnMark{margin:0 0 -52px}
  #penSheet .rack{position:relative;z-index:1;display:flex;justify-content:flex-start;gap:12px;padding:0 14px;height:calc(142*var(--mm) + 60px);overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain;background:url(@@DATAURI:image/jpeg:rack-shelf.jpg@@) 0 100%/auto 40px repeat-x local}#penSheet .rack::-webkit-scrollbar{display:none}#penSheet .rack::before,#penSheet .rack::after{content:none}
@@ -651,3 +651,25 @@ body.inkbar .tools #sName .snm,html[data-ipad] body.inkbar .tools #sName .snm{fo
 .sc .sn{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:34px;padding:2px 6px 0;line-height:1.05}
 .sc .lk{flex:none;width:11px;height:13px;fill:none;stroke:currentColor;stroke-width:1.5;opacity:.75}
 .sc.locked{opacity:1}
+/* THE CABINET (7.99.630): slotted steel racking. The shelf is a real folded one with a deep top, modelled in Blender (tools/bottles/shelf2.py, upright.py), and the posts run in front of it.
+   A lamp hangs over the front: the wall is bright high up and dark in the corner above the shelf, and pens and bottles are mirrored in the steel they stand on. */
+#penSheet{--post:14px}
+/* thin strips, each on a layer of its own: laid as one sheet over the whole screen they cost a quarter of the frame rate */
+.post{position:absolute;z-index:5;top:0;bottom:0;width:calc(var(--post) + 12px);pointer-events:none;will-change:transform}
+.post.l{left:0;background:url(@@DATAURI:image/webp:rack-post-l.webp@@) 0 0/var(--post) auto repeat-y,linear-gradient(90deg,rgba(0,0,0,.50),transparent) 100% 0/12px 100% no-repeat}
+.post.r{right:0;background:url(@@DATAURI:image/webp:rack-post-r.webp@@) 100% 0/var(--post) auto repeat-y,linear-gradient(270deg,rgba(0,0,0,.34),transparent) 0 0/12px 100% no-repeat}.post.m{display:none}
+.rackx{right:calc(var(--post) + 10px)}.pnname{left:calc(var(--post) + 12px)}.inktabs{padding:0 calc(var(--post) + 4px)}
+.rpen canvas,.ibot .bbot{-webkit-box-reflect:below -1px linear-gradient(transparent calc(100% - 9px),rgba(255,255,255,.6))}
+.rpen[aria-pressed=true] canvas,.ibot[aria-pressed=true] .bbot{-webkit-box-reflect:none}
+.ibot .brefl{display:none}
+@media not all and (orientation:landscape) and (min-width:760px){
+ #penSheet .rack{padding:0 calc(var(--post) + 6px);background:url(@@DATAURI:image/jpeg:rack-shelf.jpg@@) 0 100%/auto 40px repeat-x local}
+ .rpen{padding-bottom:30px}.rpen::before{bottom:25px;height:10px}
+ .inkrack{padding-left:var(--post);padding-right:var(--post)}.ibot{padding-bottom:26px}.ibot::before{bottom:21px}
+}
+@media (orientation:landscape) and (min-width:760px){
+ #penSheet{--post:20px}.post.m{display:block;left:calc(57% - var(--post));width:var(--post);bottom:var(--barh,100px);background:url(@@DATAURI:image/webp:rack-post-r.webp@@) 0 0/var(--post) auto repeat-y}
+ #penSheet .rack::after{height:48px}#penSheet .rack{padding:0 calc(var(--post) - 4px)}
+ .rpen{padding-bottom:36px}.rpen::before{bottom:31px}.inkwall .ibot{padding-bottom:36px}.inkwall .ibot::before{bottom:31px}.inkrack{padding-right:calc(var(--post) + 6px)}
+}
+@media not all and (orientation:landscape) and (min-width:760px){.pnbar{padding-left:calc(var(--post) + 3px);padding-right:calc(var(--post) + 3px);gap:2px}.pnside{gap:0}.pnside button{width:52px;font-size:12.5px}}
