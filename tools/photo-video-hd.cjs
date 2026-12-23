@@ -63,7 +63,6 @@ function firstInk(file){
   await L('moreBtn').tap();const sect=p.locator('summary').filter({hasText:'Save & export'});
   if(await sect.locator('..').getAttribute('open')===null)await sect.tap();
   await L('photo159').tap();await ready();await L('video159').tap();await ready();
-  await L('adjustTab159').tap();
   for(const [key,value] of [['real159',31],['flash159',0],['angle159',0]]){
    await L(key).evaluate((q,n)=>{q.value=n;q.dispatchEvent(new Event('input',{bubbles:true}))},value);await ready()
   }
