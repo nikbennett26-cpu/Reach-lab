@@ -3,8 +3,8 @@
    src holds the glass (R how lit, G shine, B thick glass at the edge) and the finished cap; the ink is worked out here. lv is where the liquid sits (share of the height from the top), spring and drag how it moves: ink is quick, oil is heavy. film is how fast it slides back off the glass. */
 const BOTTLE={
  'Alcohol ink':{label:[.575,.865],lv:.43,spring:95,drag:1.7,film:.95,cap:.1553,src:'@@DATAURI:image/webp:bot2-alcohol.webp@@'},
- 'Oil-based paint':{lv:.345,spring:42,drag:3.4,film:.30,cap:.1553,src:'@@DATAURI:image/webp:bot2-oil.webp@@'},
- 'Paint':{lv:.265,spring:64,drag:2.5,film:.52,cap:.0905,src:'@@DATAURI:image/webp:bot2-paint.webp@@'},
+ 'Oil-based paint':{label:[.50,.79],lv:.345,spring:42,drag:3.4,film:.30,cap:.1553,src:'@@DATAURI:image/webp:bot2-oil.webp@@'},
+ 'Paint':{label:[.43,.76],lv:.265,spring:64,drag:2.5,film:.52,cap:.0905,src:'@@DATAURI:image/webp:bot2-paint.webp@@'},
  'Violet':{frost:1,label:[.335,.745],lv:.268,spring:95,drag:1.7,film:.95,cap:.1494,src:'@@DATAURI:image/webp:bot2-violet.webp@@'}};
 const TABN={'Alcohol ink':'Alcohol ink','Oil-based paint':'Oil paint','Paint':'Paint','Mine':'My mixes'};
 let inkTab=null,inkKey='',sloshes=[],sloshRaf=0,sloshT=0;
@@ -30,10 +30,9 @@ function coatStep(o,surf,h,dt,rate){const n=COATN;if(!o.wet){o.wet=new Float32Ar
  let left=false;for(let i=0;i<=n;i++){const s=surf(i/n),d=s-o.wet[i];if(d<=0)o.wet[i]=s;else{o.wet[i]=Math.min(s,o.wet[i]+(d*rate+h*.010)*o.run[i]*dt);if(d>h*.003)left=true}}return left}
 /* the coat in thinning layers: all of it reaches the lowest part, only the thinnest reaches the top */
 function coatDraw(x,o,surf,w,im,a){const n=COATN;if(!o.wet)return;for(const k of [1,.84,.68,.52,.35,.18]){x.save();x.beginPath();for(let i=0;i<=n;i++){const u=i/n,s=surf(u);x.lineTo(u*w,s-(s-o.wet[i])*k)}for(let i=n;i>=0;i--)x.lineTo(i/n*w,surf(i/n)+1.5);x.closePath();x.clip();x.globalAlpha=a;x.drawImage(im,0,0);x.restore()}}
-/* the words on the ink label, two lines, as big as the label allows */
-function labelPrint(w,h,y0,y1){const o=document.createElement('canvas');o.width=w;o.height=h;const x=o.getContext('2d'),H=(y1-y0)*h;x.textAlign='center';x.textBaseline='alphabetic';x.fillStyle='#000';
- const F=n=>`700 ${n}px "Barlow Condensed",sans-serif`;x.font=F(100);const cap=.70,z=Math.min(w*.66/x.measureText('BREW').width*100,H*.36/cap);x.font=F(z);const c=z*cap,gap=H*.09,top=y0*h+(H-c*2-gap)/2;
- x.fillText('BREW',w/2,top+c);x.fillText('INK',w/2,top+c*2+gap);return x.getImageData(0,0,w,h).data}
+/* the dot on the label, in the bottle's own colour. A pale colour gets a fine grey ring or it would vanish on the paper */
+function labelDot(w,h,y0,y1,c){const o=document.createElement('canvas');o.width=w;o.height=h;const x=o.getContext('2d'),r=Math.min(w*.20,(y1-y0)*h*.30),X=w/2,Y=(y0+y1)/2*h;x.beginPath();x.arc(X,Y,r,0,7);x.fillStyle=`rgb(${c.map(Math.round).join()})`;x.fill();
+ if(lum(c)>.55&&Math.max(...c)-Math.min(...c)<60){x.lineWidth=2.4;x.strokeStyle='rgb(128,126,122)';x.stroke()}return x.getImageData(0,0,w,h).data}
 /* paint the full and the empty bottle once, then only the waterline has to be redrawn */
 async function fillBottle(q){
  const [im,wr]=await Promise.all([markGet('bot'+q.b.kind,q.k.src),markGet('bottleWear','@@DATAURI:image/webp:bottle-wear.webp@@')]),w=im.naturalWidth,h=im.naturalHeight,get=(i,W,H)=>{const o=document.createElement('canvas');o.width=W;o.height=H;const x=o.getContext('2d');x.drawImage(i,0,0,W,H);return x.getImageData(0,0,W,H).data};
@@ -57,9 +56,8 @@ async function fillBottle(q){
  const wear=scr*(dye&&!full?.12:.22)+smu*(full?.07:.03),h1=cl(sh*(q.k.frost?.62:dye?1.02:.82));r+=(236-r)*wear;g+=(234-g)*wear;b+=(228-b)*wear;if(dr){const t=(.50+.62*R)*(dye?.62:1),v=dye?cb:c;r=r*(1-dr)+v[0]*t*dr;g=g*(1-dr)+v[1]*t*dr;b=b*(1-dr)+v[2]*t*dr;A=Math.max(A,a*dr)}
  r+=(255-r)*h1;g+=(255-g)*h1;b+=(255-b)*h1;A=Math.max(A,a*cl(h1+wear));D[k]=r;D[k+1]=g;D[k+2]=b;D[k+3]=A*255}}
  z.putImageData(d,0,0);return o};
- /* a white label round the bottle, printed BREW INK: lit like the body, a bit grubby, with ink dabbed on it. The print bends round the bottle and is worn where the paper is */
- const lab=([y0,y1])=>{const T=labelPrint(w,h,y0,y1),dab=kd==='Violet'?[84,62,150]:cb.map(v=>v*.72);const o=document.createElement('canvas');o.width=w;o.height=h;const z=o.getContext('2d'),d=z.createImageData(w,h),D=d.data;for(let j=0;j<h;j++){const Y=j/h,e=cl((Y-y0)*h)*cl((y1-Y)*h);if(!e)continue;for(let i=0;i<w;i++){const k=(j*w+i)*4,a=S[k+3]/255;if(a<.01)continue;const wk=(((j+oy)%384)*384+(i+ox)%384)*4,smu=WR[wk+1]/255,flm=WR[wk+2]/255,R=S[k]/255,B=S[k+2]/255,sh=S[k+1]/255,ed=Math.max(cl(1-(Y-y0)*h/2.5),cl(1-(y1-Y)*h/2.5)),t=(.44+.56*R)*(1-.22*B)*(1-.10*smu)*(1-.10*ed),m=cl((flm-.76)*5-.2)*.42,tu=Math.round((.5+Math.asin(Math.max(-1,Math.min(1,2*i/w-1)))/2)*w),ink=tu<0||tu>=w?0:T[(j*w+tu)*4+3]/255*(1-.55*cl((WR[wk]/255-.22)*3)),v=[238,237,231].map((q,p)=>q*(1-ink)+[24,23,26][p]*ink);for(let p=0;p<3;p++){const u=v[p]*t+(255-v[p]*t)*sh*.22;D[k+p]=u*(1-m)+dab[p]*t*m}D[k+3]=a*e*255}}z.putImageData(d,0,0);return o};
- if(q.k.label){try{await document.fonts.load('700 40px "Barlow Condensed"','BREW INK')}catch(_){}}
+ /* a white label round the bottle, with a dot of what is in it: lit like the body, a bit grubby, with ink dabbed on it. The dot bends round the bottle and is worn where the paper is */
+ const lab=([y0,y1])=>{const T=labelDot(w,h,y0,y1,!dye?c:Math.max(...c)<60&&Math.max(...c)-Math.min(...c)<20?[22,21,24]:c.map((v,p)=>v*.45+cb[p]*.55)),dab=kd==='Violet'?[84,62,150]:cb.map(v=>v*(dye?.72:.95));const o=document.createElement('canvas');o.width=w;o.height=h;const z=o.getContext('2d'),d=z.createImageData(w,h),D=d.data;for(let j=0;j<h;j++){const Y=j/h,e=cl((Y-y0)*h)*cl((y1-Y)*h);if(!e)continue;for(let i=0;i<w;i++){const k=(j*w+i)*4,a=S[k+3]/255;if(a<.01)continue;const wk=(((j+oy)%384)*384+(i+ox)%384)*4,smu=WR[wk+1]/255,flm=WR[wk+2]/255,R=S[k]/255,B=S[k+2]/255,sh=S[k+1]/255,ed=Math.max(cl(1-(Y-y0)*h/2.5),cl(1-(y1-Y)*h/2.5)),t=(.44+.56*R)*(1-.22*B)*(1-.10*smu)*(1-.10*ed),m=cl((flm-.76)*5-.2)*.42,tu=Math.round((.5+Math.asin(Math.max(-1,Math.min(1,2*i/w-1)))/2)*w),tk=(j*w+tu)*4,ink=tu<0||tu>=w?0:T[tk+3]/255*(1-.45*cl((WR[wk]/255-.22)*3)),v=[238,237,231].map((q,p)=>ink?q*(1-ink)+T[tk+p]*ink:q);for(let p=0;p<3;p++){const u=v[p]*t+(255-v[p]*t)*sh*.22;D[k+p]=u*(1-m)+dab[p]*t*m}D[k+3]=a*e*255}}z.putImageData(d,0,0);return o};
  q.lab=q.k.label?lab(q.k.label):null;
  q.full=mk(true);q.air=mk(false);q.cv.width=w;q.cv.height=h;q.cv.style.aspectRatio=w+'/'+h;q.cv.style.setProperty('--as',(w/h).toFixed(3));q.dye=dye&&!q.k.frost;q.sep=oil?(metal?.62:.26):0;q.lip=dye?`rgba(${cb.map(v=>Math.round(v+(255-v)*.55)).join()},.75)`:`rgba(${c.map(v=>Math.round(v+(255-v)*.45)).join()},.8)`;q.top=dye?`rgba(${cb.map(v=>Math.round(v+(255-v)*.16)).join()},.96)`:`rgba(${c.map(v=>Math.round(v*.82+(255-v)*.20)).join()},.92)`;if(q.k.frost){q.lip='rgba(150,138,206,.06)';q.top='rgba(96,84,150,.40)'}q.cap=cap;q.E=litEdges(q.full);litGlow(q);drawBottle(q)}
 function drawBottle(q){if(!q.full)return;const x=q.cv.getContext('2d'),w=q.cv.width,h=q.cv.height,L=h*(q.k.lv+q.lv),line=o=>{x.beginPath();for(let i=0;i<=16;i++){const u=i/16,y=L+o+Math.tan(q.a)*(u-.5)*w+q.w*h*.016*Math.sin(u*7.5+q.ph)+q.w*h*.006*Math.sin(u*15-q.ph*1.6);i?x.lineTo(u*w,y):x.moveTo(0,y)}};
