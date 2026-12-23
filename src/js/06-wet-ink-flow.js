@@ -230,7 +230,7 @@ function slatCut625(){
 /* a run that lands on the bar under the shutter, or on the trim under the side, spreads and sits there instead of ending in a clean cut */
 function vanPool625(d){
  if(!bands[0]||bands[0].s.id!=='van'||d.pool625||d.soft||d.wash||d.et||!(d.gy>.6)||!(d.vol>.04)||typeof d.col!=='string')return;d.pool625=1;
- const e=noise522(d.x*.37,d.y*.11,73),r=Math.max(.8,d.r||1),L=r*(1.15+1.1*e+Math.min(.9,d.vol)),Q=r*(1.15+1.1*(1-e)+Math.min(.9,d.vol)),h=r*(.8+.7*noise522(d.x*.21,4,79)),x=baked.x;x.save();x.setTransform(dpr,0,0,dpr,0,0);x.fillStyle=d.col;x.globalAlpha=DYEINK[d.ty]?.8:.97;
+ const e=noise522(d.x*.37,d.y*.11,73),r=Math.max(.8,d.r||1),L=r*(1.05+.6*e+Math.min(.4,d.vol*.5)),Q=r*(1.05+.6*(1-e)+Math.min(.4,d.vol*.5)),h=r*(1+.7*noise522(d.x*.21,4,79)),x=baked.x;x.save();x.setTransform(dpr,0,0,dpr,0,0);x.fillStyle=d.col;x.globalAlpha=DYEINK[d.ty]?.8:.97;
  x.beginPath();x.moveTo(d.x-L,d.y+1.5);x.bezierCurveTo(d.x-L,d.y-h*.75,d.x-r*.8,d.y-h*.35,d.x-r*.74,d.y-h*1.5);x.lineTo(d.x+r*.74,d.y-h*1.5);x.bezierCurveTo(d.x+r*.8,d.y-h*.35,d.x+Q,d.y-h*.75,d.x+Q,d.y+1.5);x.closePath();x.fill();x.restore();dirty=true
 }
 // Keep the source tint available when a delayed cell has lost its colour.
