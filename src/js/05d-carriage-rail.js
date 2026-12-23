@@ -66,15 +66,15 @@ function advanceCarriageRail182(d,dt){
 
 // Roller shutter: called by the iPad variant only. A slat retains a little
 // paint on its upper edge and sends the rest on without a sideways jump.
-function shutterSlat175(d,slats,dt){
+function shutterSlat175(d,slats,dt,all=0/* every slat runs the full width */){
  const y=d.y,x=d.x,py=d.lipY,px=d.slatX175??x;d.lipY=y;d.slatX175=x;
  if(d.dead||d.soft||d.wash||d.et||d.led||d.wet)return;
  const q=d.slatHold175;
  if(q){q.left-=dt;if(q.left>0){d.spd=(d.spd||0)*Math.exp(-24*dt);return}d.r=Math.min(d.r,q.radius);if(d.rBk>d.r)d.rBk=0;d.slatHold175=null}
  if(!d.em||d.gy<.45||py==null||y<=py||d.vol<=.035)return;
  for(let i=0;i<slats.length;i++){
-  const ly=slats[i],bit=1<<i;if(py>=ly||y<ly||((d.slatSeen175||0)&bit))continue;
-  const sx=px+(x-px)*(ly-py)/(y-py);if(!runOverHere({x:sx,y:ly},'gapZone'))continue;
+  const ly=slats[i],bit=i<31?1<<i:0/* the van's shutter has more slats than bits */;if(py>=ly||y<ly||((d.slatSeen175||0)&bit))continue;
+  const sx=px+(x-px)*(ly-py)/(y-py);if(!all&&!runOverHere({x:sx,y:ly},'gapZone'))continue;
   d.slatSeen175=(d.slatSeen175||0)|bit;
   const r=d.r,first=d.slatR175??(d.slatR175=r),held=Math.min(.075,d.vol*.085,.018+r*.012);d.vol-=held;
   if(!d.wq)d.wq={x:sx,y:ly-2.4,hz:true,L:Math.min(2.8,1+held*26),w:Math.min(.62,.28+held*5)};

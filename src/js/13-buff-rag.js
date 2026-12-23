@@ -236,7 +236,7 @@ function buffAt(a,b){
 
  if(overOn&&overL.c.width)band(overL.x,'destination-out',Math.min(.84,.28+lift*.60));
  /* 2. LAYERED GHOST EVOLUTION: early buff passes drive/soften dissolved dye into the ghost; later passes gradually erode & shift it */
- const smooth=s.id==='glass'||s.id==='plastic'||s.id==='wplastic'||s.id==='door'||s.id==='gbox'||s.id==='rbox'||s.id==='unit'||s.id==='tube'||s.id==='tmap'||s.id==='shop'||s.id==='alley';
+ const smooth=s.id==='glass'||s.id==='plastic'||s.id==='wplastic'||s.id==='door'||s.id==='gbox'||s.id==='rbox'||s.id==='unit'||s.id==='van'||s.id==='tube'||s.id==='tmap'||s.id==='shop'||s.id==='alley';
  const por=Math.max(surfPorosity(s),bm?(bm.bite||0):0);
  // Do not re-ink the ghost on each rub. Actual dye remains more stubborn
  // than ordinary pigment, but early cloth contact and later passes both lift it.

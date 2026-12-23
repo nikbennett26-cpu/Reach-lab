@@ -695,7 +695,7 @@ function flashTracks222(p,w,h,r){
 // Each wall: [roughness, strength, orange peel].
 function flashWall225(id){
  return {plastic:[.054,1,.030],wplastic:[.060,.9,.022],reddoor:[.068,.62,.024],night:[.080,.46,.024],gbox:[.066,.75,.024],rbox:[.066,.75,.024],
-  tile:[.036,.95,.012],stairs:[.130,.26,.030],passage:[.050,.80,.014],tmap:[.017,1,.002],tube:[.058,.75,.018],unit:[.085,.55,.024],sticker:[.062,.70,.016],
+  tile:[.036,.95,.012],stairs:[.130,.26,.030],passage:[.050,.80,.014],tmap:[.017,1,.002],tube:[.058,.75,.018],unit:[.085,.55,.024],van:[.058,.85,.020],sticker:[.062,.70,.016],
   glass:[.017,1,.002],shop:[.017,1,.002],mirror:[.015,1,.001]}[id]||[.10,.35,.03]
 }
 // Where the camera sees its own flash. Turn away from the wall and the spot slides

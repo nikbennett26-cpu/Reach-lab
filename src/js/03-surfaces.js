@@ -123,6 +123,9 @@ const SURF=[
    /* blue painted steel cladding on an industrial unit (Nik's photos): a portrait shot for phones and a landscape one for iPad and
       desktop (unitL). The ledge along the top and the rail along the bottom are masked, so they stand in front of the ink */
    const k=n(128,128,u,v),op=n(48,48,u,v),l=1+.035*op+.025*k;return[.4+.1*op,100*l,142*l,160*l]}},
+ {id:'van',name:'Box van',absorb:.004,rough:.028,repel:.68,flex:0,gx:1,scan:1,noLedge:1,noGrid:1,gen(u,v){
+   /* the owner's photos of a white box van: the back shutter on phones, the long side on iPad and wide screens (vanL). It took the night hoarding's place */
+   const k=n(128,128,u,v);return[.4+.04*k,212+2*k,210+2*k,208+2*k]}},
  {id:'night',name:'Night hoarding',noLedge:1,noGrid:1,absorb:.11,rough:.16,repel:.42,flex:0,gx:1,scan:1,gen(u,v){const k=n(96,96,u,v);return[.35+.045*k,18+k,52+k,48+k]}},
  {id:'passage',name:'Underground tiles',noLedge:1,noGrid:1,absorb:.015,rough:.035,repel:.76,flex:0,gx:1,scan:1,gen(u,v){
    const k=n(96,96,u,v);return[.35+.025*k,222+k,202+k,177+k]}},
@@ -291,5 +294,5 @@ function drawTileWallFX(x){if(!bands||!bands.length)return;
  x.setTransform(1,0,0,1,0,0)}
 
 /* Glass window is held back for now (sold later as an extra): hidden from the wall picker, nothing else about it changes. Remove 'glass' here to bring it back. */
-const HIDE_SURF=new Set(['glass','tile','stairs']);/* tile & subway stairwell pulled from the wall picker for now — plain black/white plastic only */
+const HIDE_SURF=new Set(['glass','tile','stairs','night'/* the owner took the hoarding off; kept so saved walls and recordings on it still open */]);/* tile & subway stairwell pulled from the wall picker for now — plain black/white plastic only */
 const SURF_UI=SURF.filter(s=>!HIDE_SURF.has(s.id));

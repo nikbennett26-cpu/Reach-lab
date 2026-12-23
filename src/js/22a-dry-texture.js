@@ -28,7 +28,7 @@ function doorPrint230(map,x,y){
    (the nib skips them). Built from the bare wall (bg) and what has been painted (baked differs from bg), gated by ink type (paints
    and oil; dyes already stain into the wall). Rebuilt only when you stop - about 2 s after the pen lifts, the way it dries - never
    while writing, so it costs nothing mid-stroke. */
-const DTXK={reddoor:1.6,sticker:.2,glass:0,tmap:0,shop:0,tube:.15,tile:.15,plastic:.5,wplastic:.5,door:1.02,gbox:1.35,rbox:1.05,unit:1.35,alley:1.35,stairs:1.2};const DTX={c:document.createElement('canvas'),p:document.createElement('canvas'),key:'',rel:null,bgD:null,relKey:'',upT:0,dirty:false,prev:null};
+const DTXK={reddoor:1.6,sticker:.2,glass:0,tmap:0,shop:0,tube:.15,tile:.15,plastic:.5,wplastic:.5,door:1.02,gbox:1.35,rbox:1.05,unit:1.35,van:.5,alley:1.35,stairs:1.2};const DTX={c:document.createElement('canvas'),p:document.createElement('canvas'),key:'',rel:null,bgD:null,relKey:'',upT:0,dirty:false,prev:null};
 addEventListener('pointerup',()=>{DTX.upT=performance.now();DTX.dirty=true},true);
 /* GROOVES: the wall's own dark lines - the gaps and frame edges, panel joints, the cracks of old peeling paint and scratches - traced from
    the photo. When the paint dries it settles into them, so they read through the tag and it looks painted onto THIS door, not pasted on */

@@ -1,5 +1,5 @@
 // Surface condition, separate from the whole-wall water and buffing modes.
-const dampSurfaces210=new Set(['shop','glass','night','gbox','rbox','unit','reddoor','plastic','alley']);
+const dampSurfaces210=new Set(['shop','glass','night','gbox','rbox','unit','van','reddoor','plastic','alley']);
 const dampSet210=new Set();
 try{const a=JSON.parse(localStorage.getItem('hsDamp210')||'[]');if(Array.isArray(a))for(const id of a)if(dampSurfaces210.has(id))dampSet210.add(id)}catch(_){}
 let dampReplay210=null,dampCache210=null,dampReplayWash211=true,dampReplayLong212=true;
@@ -34,6 +34,7 @@ const dampBeds211={
  night:[[.48,.46,.336,.319],[.57,.62,.22,.28],[.72,.34,.15,.13]],
  gbox:[[.46,.46,.336,.34],[.59,.66,.23,.24]],
  rbox:[[.50,.46,.338,.33],[.62,.61,.23,.28]],
+ van:[[.56,.42,.33,.33],[.60,.62,.22,.20]],
  unit:[[.56,.44,.347,.345],[.52,.68,.25,.24],[.31,.38,.16,.17]],
  reddoor:[[.48,.45,.344,.34],[.57,.64,.20,.25]]
 };
