@@ -55,7 +55,7 @@ function drawLiveDrips(x){
    const [gx,gy]=runDir(d),an=Math.atan2(gy,gx),bx=d.lx+gx*rb*.34,by=d.ly+gy*rb*.34,nx=-gy,ny=gx;
    const pa=_grp(col,d.ink?Math.min(1,d.ink.opacity+.04):1,!!(d.ink&&d.ink.comp==='multiply'));
    const tw=Math.max(.45,Math.min(rb*.92,d.lre)),bx0=d.lx-gx*rb*2.4,by0=d.ly-gy*rb*2.4;
-   pa.moveTo(bx0+nx*tw,by0+ny*tw);pa.quadraticCurveTo(d.lx-gx*rb*.9+nx*tw*1.02,d.ly-gy*rb*.9+ny*tw*1.02,bx+nx*rb*.96,by+ny*rb*.96);pa.lineTo(bx-nx*rb*.96,by-ny*rb*.96);pa.quadraticCurveTo(d.lx-gx*rb*.9-nx*tw*1.02,d.ly-gy*rb*.9-ny*tw*1.02,bx0-nx*tw,by0-ny*tw);pa.closePath();
+   if(!cleanRun531(d)){pa.moveTo(bx0+nx*tw,by0+ny*tw);pa.quadraticCurveTo(d.lx-gx*rb*.9+nx*tw*1.02,d.ly-gy*rb*.9+ny*tw*1.02,bx+nx*rb*.96,by+ny*rb*.96);pa.lineTo(bx-nx*rb*.96,by-ny*rb*.96);pa.quadraticCurveTo(d.lx-gx*rb*.9-nx*tw*1.02,d.ly-gy*rb*.9-ny*tw*1.02,bx0-nx*tw,by0-ny*tw);pa.closePath()}
    pa.moveTo(bx+rb,by);pa.ellipse(bx,by,rb,rb*1.2,an-Math.PI/2,0,TAU);
    if(_silverGlints.length<9&&silverGlassBead213(d))_silverGlints.push([bx,by,rb]);
   }
@@ -93,11 +93,11 @@ function drawLiveDrips(x){
   const liveMul=d.ink&&d.ink.comp==='multiply';  x.globalCompositeOperation=liveMul?'multiply':'source-over';  x.globalAlpha=d.ink?Math.min(1,d.ink.opacity+.04):1;x.fillStyle=col;
   x.beginPath();
   {const tw=Math.max(.45,Math.min(rb*.92,d.lre)),bx0=d.lx-gx*rb*2.4,by0=d.ly-gy*rb*2.4;/* the neck is as wide as the run behind it and flares into the bead, like a real meniscus: no pointed tail */
-  x.moveTo(bx0+nx*tw,by0+ny*tw);
+  x.fillStyle=neckFade531(x,d,col,bx0,by0,bx,by);x.moveTo(bx0+nx*tw,by0+ny*tw);
   x.quadraticCurveTo(d.lx-gx*rb*.9+nx*tw*1.02,d.ly-gy*rb*.9+ny*tw*1.02,bx+nx*rb*.96,by+ny*rb*.96);
   x.lineTo(bx-nx*rb*.96,by-ny*rb*.96);
   x.quadraticCurveTo(d.lx-gx*rb*.9-nx*tw*1.02,d.ly-gy*rb*.9-ny*tw*1.02,bx0-nx*tw,by0-ny*tw);
-  x.closePath();x.fill();}
+  x.closePath();x.fill();x.fillStyle=col}
   x.beginPath();x.ellipse(bx,by,rb,rb*1.2,an-Math.PI/2,0,TAU);x.fill();
   /* 3. Cool lower-right rim shading so light/white beads read as glossy 3D drops */
   if(lv>.45){
