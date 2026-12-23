@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+const read=f=>fs.readFileSync(new URL('../src/js/'+f,import.meta.url),'utf8'),src=read('15w-paint-body.js');
+const at=n=>src.indexOf(n),f=new Function('const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),sm=t=>t*t*(3-2*t);'+src.slice(at('function bodyMap624'),at('let grain624'))+';return{bodyMap624,wetGlow624,wetEdge624}')();
+test('the wet edge is the same on both sides and only on thick paint',()=>{for(const u of [.5,.8,.88,1])assert.equal(f.wetEdge624(u,1),f.wetEdge624(-u,1));assert.ok(f.wetEdge624(.88,1)>.8);assert.equal(f.wetEdge624(.88,.4),0);assert.equal(f.wetEdge624(.3,1),0)});
+test('the reflection is a broken streak inside the line, never its rim',()=>{for(const face of [-1,-.4,.4,1])assert.ok(f.wetGlow624(.98,face,1,1)<.15);assert.ok(f.wetGlow624(-.5,-1,1,1)>.6);assert.equal(f.wetGlow624(-.5,-1,1,.2),0)});
+test('the map knows how far across and along the line each spot is',()=>{const P=[];for(let i=0;i<=30;i++)P.push([20+i*4,40,i*4,.8,1]);const m=f.bodyMap624(P,120,10,0,0,160,80,1,1,1),z=(x,y)=>y*160+x;
+ assert.ok(Math.abs(m.U[z(80,40)])<.12);assert.ok(Math.abs(m.U[z(80,48)])>.6);assert.equal(m.U[z(80,60)],9);assert.ok(Math.abs(m.A[z(80,40)]-60)<4);assert.ok(m.U[z(14,40)]<5,'round start is covered')});
+test('recordings remember it',()=>{for(const x of ['33-replay-video.js','33d-backup.js'])assert.ok(read(x).includes('paintBody624'))});
