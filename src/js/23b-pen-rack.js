@@ -57,7 +57,7 @@ function openPens(){ensureStd();buildRack();placeMarks();rackPen=pen;inkTab=null
 /* the Ink button, the colour ring and an empty pen all land on the same shelf */function openInk(){openPens()}
 $('#rack').addEventListener('scroll',()=>sloshOn(),{passive:true});/* a swipe sets the ink swinging */
 $('#rack').addEventListener('click',e=>{const b=e.target.closest('.rpen');if(!b)return;const p=PENS.find(q=>q.id===b.dataset.id);if(!p)return;const again=p===(rackPen||pen);rackPen=p;
- if(again){$('#penGo').click();return}/* a second tap picks it up */inkTab=null;tunePen(false);if(!penLocked(p))takePen(p);renderRack();if(!needsInk(p))nibPump(p.id,1);rackShow(true);for(const cv of barrels)if(cv.parentElement.dataset.id===p.id&&cv._lit?.fill)cv._lit.fill.v+=5;sloshOn()});
+ if(again){$('#penGo').click();return}/* a second tap picks it up */inkTab=null;tunePen(false);if(!penLocked(p))takePen(p);renderRack();if(!needsInk(p))nibPump(p.id,2);rackShow(true);for(const cv of barrels)if(cv.parentElement.dataset.id===p.id&&cv._lit?.fill)cv._lit.fill.v+=5;sloshOn()});
 $('#penGo').addEventListener('click',()=>{const p=rackPen||pen;if(penLocked(p)){showPay('Unlock to use every pen. The 8 mm marker, 3 mm rollerball squeezer and RZ30 are free.');return}
  takePen(p);if(needsInk(p)){for(const q of sloshes)q.v+=3+Math.random()*3;sloshOn();return}goMarker();closeSheets();if(p.shake&&p.mix<.6)toast(rackOf(p).name+': shake it first')});
 $('#penTune').addEventListener('click',()=>tunePen($('#penSet').hidden));$('#penShake').addEventListener('click',()=>shake());$('#penX').addEventListener('click',()=>closeSheets());
