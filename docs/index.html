@@ -12,7 +12,7 @@
 <meta name="theme-color" content="#000000">
 <link rel="icon" type="image/png" href="img/icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<script>if(/iPad/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1))document.documentElement.setAttribute('data-ipad','')</script>
+<script>/* phones and tablets get the still page */if(/iPad|iPhone|Android/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)||matchMedia('(max-width:700px)').matches)document.documentElement.setAttribute('data-calm','')</script>
 <link rel="preload" as="image" href="img/metal.jpg" media="(min-width:701px) and (orientation:landscape)">
 <link rel="preload" as="image" href="img/metal-phone.jpg" media="(max-width:700px),(orientation:portrait)">
 <style>
@@ -50,15 +50,23 @@ h1{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 @media (prefers-reduced-motion:reduce){.blink{animation:none}}
 #fx{position:fixed;inset:0;width:100%;height:100%;display:block;pointer-events:none}
 main{z-index:2}
-/* iPad (the owner's choice): no scene. A small logo on black, then the tagline fades in under it */
-html[data-ipad] .wall{background:#0a0a0b}
-html[data-ipad] .wall::after,html[data-ipad] main::before,html[data-ipad] .blink,html[data-ipad] #fx,html[data-ipad] .lead{display:none}
-html[data-ipad] main{display:grid;place-items:center;padding:24px}
-html[data-ipad] .say{position:static;width:320px;max-width:100%;margin:0;text-align:center}
-html[data-ipad] .say::before{content:"";display:block;width:300px;aspect-ratio:900/699;margin:0 auto 8px;background:url(img/logo-tag.webp) center/contain no-repeat}
-html[data-ipad] .tagline{margin:0 0 48px;font:400 21px/1.3 Barlow,sans-serif;letter-spacing:.04em;opacity:0;animation:tagFade 2.2s ease .7s forwards}
+/* phones and tablets (the owner's choice): no scene. A small logo on black, then the tagline fades in under it */
+html[data-calm] .wall{background:#0a0a0b}
+html[data-calm] .wall::after,html[data-calm] main::before,html[data-calm] .blink,html[data-calm] #fx,html[data-calm] .lead{display:none}
+html[data-calm] main{display:grid;place-items:center;padding:24px}
+html[data-calm] .say{position:static;width:320px;max-width:100%;margin:0;text-align:center}
+html[data-calm] .say::before{content:"";display:block;width:300px;aspect-ratio:900/699;margin:0 auto 8px;background:url(img/logo-tag.webp) center/contain no-repeat}
+html[data-calm] .tagline{margin:0 0 48px;font:400 21px/1.3 Barlow,sans-serif;letter-spacing:.04em;opacity:0;animation:tagFade 2.2s ease .7s forwards}
 @keyframes tagFade{to{opacity:1}}
-@media (prefers-reduced-motion:reduce){html[data-ipad] .tagline{animation:none;opacity:1}}
+html[data-calm] .say::before{width:min(300px,76vw)}
+html[data-calm] .b1{position:relative;margin-bottom:46px;padding:18px;background:linear-gradient(#fbfaf5,#e6e4dc 62%,#d3d1c8);box-shadow:inset 0 1px 0 #fff,0 4px 0 #8b8981,0 5px 1px rgba(0,0,0,.9);animation:hsHop .8s cubic-bezier(.3,.7,.3,1) .5s both,hsFloat 2.3s ease-in-out 1.3s infinite alternate}
+html[data-calm] .b1::after{content:"";position:absolute;left:9%;right:9%;top:calc(100% + 13px);height:18px;pointer-events:none;background:radial-gradient(closest-side,rgba(246,242,228,.34),rgba(246,242,228,.10) 55%,rgba(246,242,228,0));animation:hsPool 2.3s ease-in-out 1.3s infinite alternate both}
+html[data-calm] .b1:active{animation:none;transform:translateY(7px) scale(.985);box-shadow:inset 0 1px 0 #fff,0 1px 0 #8b8981}
+@keyframes hsHop{0%{transform:translateY(7px) scale(.95)}55%{transform:translateY(-11px) scale(1.035)}100%{transform:translateY(-4px) scale(1.01)}}
+@keyframes hsFloat{from{transform:translateY(-4px) scale(1.01) rotate(-.25deg)}to{transform:translateY(5px) scale(1) rotate(.25deg)}}
+/* the pool of light under it stays on the "floor": it moves against the button, and is small and faint when the button is high */
+@keyframes hsPool{from{transform:translateY(4px) scale(.84,.8);opacity:.55}to{transform:translateY(-5px) scale(1);opacity:1}}
+@media (prefers-reduced-motion:reduce){html[data-calm] .tagline{animation:none;opacity:1}html[data-calm] .b1,html[data-calm] .b1::after{animation:none}}
 </style>
 </head>
 <body>
@@ -78,7 +86,7 @@ html[data-ipad] .tagline{margin:0 0 48px;font:400 21px/1.3 Barlow,sans-serif;let
 <script>
 {
 const mkEl=()=>document.getElementById('fx'),tall=matchMedia('(max-width:700px),(orientation:portrait)'),reduce=matchMedia('(prefers-reduced-motion:reduce)').matches,wall=document.querySelector('.wall');
-/* this part is a copy of the scene in src/js/30c-intro-night.js: change both together */
+/* the night scene, now only for wide desktop screens (the app no longer has it) */
 /* scene:start */
 /* The wall is a photo lit evenly. Everything you see of the night is laid over it here: the dark, one failing
    spotlight that opens a pool in it, dust hanging in the beam, a moth, a passing car, and paint still running. */
@@ -164,7 +172,7 @@ function scene(t,dt){fx.setTransform(dpr,0,0,dpr,0,0);fx.clearRect(0,0,vw,vh);co
 /* the words stay still: a tilting, drifting layer is always drawn slightly soft */
 function draw(now){const dt=tick(now-(draw.p||now-100));draw.p=now;if(photo){scene(clock,dt);wall.classList.add('live')}if(!reduce)requestAnimationFrame(draw)}
 async function start(){set=pick();try{photo=await load(set===SETS.p?'img/metal-phone.jpg':'img/metal.jpg')}catch(_){photo=null}layout();if(photo){makeDrips()}}
-if(!document.documentElement.hasAttribute('data-ipad')){/* the iPad page is still */
+if(!document.documentElement.hasAttribute('data-calm')){/* the phone and tablet page is still */
 let rs=0;addEventListener('resize',()=>{clearTimeout(rs);rs=setTimeout(()=>{if(pick()!==set)start().then(()=>{if(reduce&&photo)scene(0,0)});else{layout();if(reduce&&photo)scene(0,0)}},150)});
 start().then(()=>requestAnimationFrame(draw));
 }
