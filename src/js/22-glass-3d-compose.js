@@ -168,6 +168,7 @@ function compose(){const x=dctx;x.save();x.setTransform(1,0,0,1,0,0);x.globalCom
  if(stroke){x.save();applyInk(x,stroke.ink,stroke.s);x.drawImage(stk.c,0,0);dyeLift(x,stroke.ink,stroke.s);x.globalCompositeOperation=alcoholGlassActive192(stroke.s,stroke.ink,curCol())?'multiply':stroke.ink.comp;
   if(down&&stroke.cp&&livePt){const a=stroke.cp,b=(!alleyLivePriority()&&predPt)?point134(predPt):livePt===last?last:point134(livePt),d=Math.hypot(b.x-a.x,b.y-a.y);if(d>.5&&d<120){x.setTransform(dpr,0,0,dpr,0,0);x.fillStyle=inkPat(stroke.s,curCol(),0);tipCtx=x;const n=Math.ceil(d/Math.max(.8,R()*.5)),preview152=ipad152&&lastPT==='pen'&&!pen.metal&&!pen.multi&&!INK[pen.ink].solid&&pen.tip!=='needle'&&pen.tip!=='roller'?{}:null;for(let i=1;i<=n;i++){const t=i/n;tipPath(0,a.x+(b.x-a.x)*t,a.y+(b.y-a.y)*t,preview152);x.fill()}tipCtx=null;x.setTransform(1,0,0,1,0,0)}}
   x.restore()}
+ drawWallForm(x);
  drawGlints(x);flkTx=tilt.x;flkTy=tilt.y;
  drawGlass3D(x);
  drawStairsLight(x);
