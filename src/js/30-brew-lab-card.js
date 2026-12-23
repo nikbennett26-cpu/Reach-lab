@@ -91,10 +91,15 @@ function paintFsStrip(dm,sat){try{const el=document.getElementById('fsStrip');if
  const lb=el.querySelector('.p');lb.style.top=(100-w).toFixed(1)+'%';lb.textContent=Math.round(sat*100)+'%'}catch(_){}}
 function showHint(){const h=[];if(pen.shake)h.push('<b>Shake</b> it before you start');if(pen.valve)h.push('<b>hold the tip still</b> on the board to prime');if(pen.squeeze)h.push('<b>hold still</b> to squeeze out more'+(upright&&INK[pen.ink].drip>.5?' (it drips)':''));if(pen.ends)h.push('<b>Flip</b> switches ends');if(pen.adjust)h.push('<b>Flow valve</b>: high flow and slow strokes drip, quick strokes stay clean');if(pen.tip==='chisel')h.push('<b>twist two fingers</b> to turn the chisel');$('#hint').innerHTML=h.join(' · ')}
 const thumbs140=new WeakMap();
-function swatch(s){const im=PHI[s.id],cache=thumbs140.get(s);if(cache&&cache.im===im&&cache.tile===s.tile)return cache.c;
- ensure(s);const c=document.createElement('canvas');c.width=c.height=68;const x=c.getContext('2d');x.drawImage(s.tile,0,0,TS*.3,TS*.3,0,0,68,68);if(im)drawPhoto(x,im,0,0,68,68,s.id);else if(s.scene)s.scene(x,0,0,68,68);thumbs140.set(s,{im,tile:s.tile,c});return c}
+/* A wall's picture on its card: a wide crop of the real photo, at the height that shows best what the wall is. */
+const THUMBY629={van:.8,tmap:.4,shop:.45,tube:.42,alley:.5};
+function swatch(s){const im=phFor(s.id)||PHI[s.id],cache=thumbs140.get(s);if(cache&&cache.im===im&&cache.tile===s.tile)return cache.c;
+ ensure(s);const c=document.createElement('canvas'),w=c.width=336,h=c.height=176,x=c.getContext('2d');x.imageSmoothingQuality='high';
+ if(im){const k=Math.max(w/im.width,h/im.height),sw=w/k,sh=h/k;x.drawImage(im,(im.width-sw)/2,(im.height-sh)*(im.height>im.width?THUMBY629[s.id]??.5:.5),sw,sh,0,0,w,h)}
+ else{x.drawImage(s.tile,0,0,TS*.6,TS*.6*h/w,0,0,w,h);if(s.scene)s.scene(x,0,0,w,h)}thumbs140.set(s,{im,tile:s.tile,c});return c}
+const LOCK629='<svg class="lk" viewBox="0 0 12 14" aria-hidden="true"><path d="M3 6V4a3 3 0 0 1 6 0v2M1.5 6h9v7h-9z"/></svg>';
 function renderSurfs(){const box=$('#surfs');box.innerHTML='';for(const s of SURF_UI){const b=document.createElement('button');b.className='sc';b.dataset.id=s.id;
- b.setAttribute('aria-pressed',s===cur);if(surfLocked(s)){b.classList.add('locked');b.insertAdjacentHTML('beforeend','<em class="lockb" aria-label="Locked">🔒</em>')}b.append(swatch(s),s.name);box.append(b)}
+ b.setAttribute('aria-pressed',s===cur);const n=document.createElement('span'),lk=surfLocked(s);n.className='sn';n.textContent=s.name;if(lk){b.classList.add('locked');b.setAttribute('aria-label',s.name+', locked');n.insertAdjacentHTML('beforeend',LOCK629)}b.append(swatch(s),n);box.append(b)}
  syncDamp210();const wt=wetSet.has(cur.id),wb=$('#wetBtn');$('#wetTxt').textContent=wt?'Wet':'Dry';wb.setAttribute('aria-pressed',wt);{const wo=$('#wetOpt');if(wo){wo.textContent='Wet surface: '+(wt?'on':'off');wo.setAttribute('aria-pressed',wt)}}
  $('#sName').innerHTML=`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg><span class="snm">Surface</span>`;$('#sName').title=`Surface: ${cur.name}`;$('#sName').setAttribute('aria-label',`Choose surface (now ${cur.name})`);const sh=$('#surfHint');if(sh)sh.textContent=`Now on ${cur.name}. Each surface keeps its own work while you switch.`}
 function renderCap(){const b=$('#capBtn');if(!b)return;b.setAttribute('aria-pressed',pen.capped);b.title=pen.capped?'Capped':'Cap off — the tip dries if left'}
@@ -995,7 +1000,7 @@ function camera159b(source,target,w,h,angle,flash,grain,scene){
   const lens=m!==false;mode159=m;
   $s('years').hidden=lens;$s('camera').hidden=!lens;
   press($s('time'),!lens);press($s('lens'),m===true);press($s('video'),m==='video');
-  save.textContent=m==='video'?'Record video':'Save PNG';reveal159(true);$s('deskScroll').scrollTop=0
+  save.textContent=m==='video'?'Record video':'Save photo';reveal159(true);$s('deskScroll').scrollTop=0
  }
  function dims(s,preview){
   const {width:w,height:h}=s.base,scale=preview?Math.min(1,(preview==='draft'?540:1320)/Math.max(w,h)):s.large?Math.max(1,Math.min(2,4096/Math.max(w,h),Math.sqrt(10000000/(w*h)))):1;
@@ -1005,9 +1010,9 @@ function camera159b(source,target,w,h,angle,flash,grain,scene){
  function info(s){
   const [w,h]=dims(s,false);
   press($s('mono'),s.mono166);press($s('colour'),!s.mono166);
-  msg.textContent=flashReady619()&&!s.spot619?'Drag on the photo to move the flash':(s.mono166?'B&W · ':'')+ages[s.age]+' · '+w+' × '+h;shot.style.touchAction=flashReady619()?'none':'';
-  $s('size').textContent=s.large?'Enlarged':'Native';press($s('size'),s.large);
-  $s('size').setAttribute('aria-label',s.large?'Use native PNG size':'Enlarge PNG output');
+  msg.textContent=flashReady619()&&!s.spot619?'Drag on the photo to move the flash':(s.mono166?'Black & white. ':'')+(s.age?'After '+ages[s.age]+'. ':'')+'Saves at '+w+' × '+h;shot.style.touchAction=flashReady619()?'none':'';
+  $s('size').textContent='Size: '+(s.large?'large':'normal');press($s('size'),s.large);
+  $s('size').setAttribute('aria-label',s.large?'Picture size: large. Tap for normal':'Picture size: normal. Tap for large');
   buttons.forEach((b,i)=>press(b,i===s.age));
   ['degree','power','noise','detail'].forEach((id,i)=>$s(id).textContent=inputs[i].value+(i?'%':'°'));$s('realn').textContent=$s('real').value+'%'
  }
@@ -1384,7 +1389,7 @@ $('#snd').addEventListener('click',e=>{muted=!muted;e.currentTarget.textContent=
  mb.addEventListener('click',()=>{MUS.on=!MUS.on;try{localStorage.setItem('rlMusic',MUS.on?'1':'0')}catch(_){}if(MUS.on)musKick();else musStop();showM()});
  mr.addEventListener('input',()=>{musVol(mr.value/100);mv.textContent=mr.value+'%'})}
 $('#wipeT').addEventListener('click',()=>{stopPlayback(false);recClear();push();ledP={};cillReset();if(LD){const c=LD.getContext('2d');c.save();c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,LD.width,LD.height);c.restore()}if(fh){fh.fill(0);flowOn=false}fastDry=false;resetBoard();/* V77: discard residual simulation/cache state after a full wipe, not a partial buff. */if(fsq)fsq.fill(0);runAcc=0;smWet=0;smB=null;_smT=0;smearOn=false;pad.dampT=0;gRet=0;gRetT=0;dryHold=0;ghkOk=false;ghkKey='';gvRect=null;gvAll();/* scratch canvases too, so nothing from the old wall can ever be drawn back */for(const o of [tmp,tmp2])try{o.x.setTransform(1,0,0,1,0,0);o.x.clearRect(0,0,o.c.width,o.c.height)}catch(_){}try{for(const k in TC){freeC(TC[k].c);delete TC[k]}}catch(_){}compose();dirty=false;toast('Wall wiped clean')});
-$('#surfs').addEventListener('click',e=>{const b=e.target.closest('.sc');if(!b)return;const _s=SURF_UI.find(s=>s.id===b.dataset.id);if(_s&&surfLocked(_s)){showPay('Unlock to use every surface. Black and white plastic are free.');return}goSurface(_s);closeSheets()});
+$('#surfs').addEventListener('click',e=>{const b=e.target.closest('.sc');if(!b)return;const _s=SURF_UI.find(s=>s.id===b.dataset.id);if(_s&&surfLocked(_s)){showPay('Unlock to use every surface. Black metal and white plastic are free.');return}goSurface(_s);closeSheets()});
 const step=d=>{goSurface(SURF_UI[(SURF_UI.indexOf(cur)+d+SURF_UI.length)%SURF_UI.length]);toast(cur.name)};
 $('#damp210').addEventListener('click',toggleDamp210);
 $('#wetOpt').addEventListener('click',()=>$('#wetBtn').click());
