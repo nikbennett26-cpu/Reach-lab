@@ -719,10 +719,12 @@ function v125LightX(x){return clamp((x||0)+v125Lamp*.65,-1,1)}
 function v124Floor(level){return Math.pow(clamp((level-1.02)/.48),1.18)}
 function v124Dense(level){return clamp((level-1.12)/.38)}
 function v124Carry(i,j,moved,existing){if(!fsq||moved<=0)return;const wet=Math.max(0,existing)*(fw[j]||0);fsq[j]=((fsq[i]||0)*moved+(fsq[j]||0)*wet)/Math.max(.00001,moved+wet)}
-function v124Stage(gx,gy,sid){let h=(Math.imul(gx+1,73856093)^Math.imul(gy+1,19349663)^Math.imul(sid+1,83492791))>>>0;h=Math.imul(h^(h>>>16),0x45d9f3b)>>>0;const k=(h%1000)/1000,t=((h>>>10)%1000)/1000;
- if(k<.37)return {kind:'short',fraction:.28+.18*t,delay:180+950*t,loss:1.85+.55*t,tau:.68+.18*t,r:.42+.20*t};
+/* HOW BIG A RUN IS comes from the ink that is there, never from chance: `supply` (0-1, runSupply575) is how much wet ink stands above the
+   spot and drains to it. Hard pressure, a stamp-down, a slow turn, a crossing and a stem that leads down to it all raise it. */
+function v124Stage(gx,gy,sid,supply){let h=(Math.imul(gx+1,73856093)^Math.imul(gy+1,19349663)^Math.imul(sid+1,83492791))>>>0;h=Math.imul(h^(h>>>16),0x45d9f3b)>>>0;const k=supply==null?(h%1000)/1000:clamp(supply+((h%1000)/1000-.5)*.12)/* no two edges are quite the same */,t=((h>>>10)%1000)/1000;
+ /* the owner's reference photos: a close fringe of short runs, some in between, and a few that go right down the wall */if(k<.46)return {kind:'short',fraction:.20+.16*t,delay:180+950*t,loss:1.85+.55*t,tau:.68+.18*t,r:.42+.20*t};
  if(k<.80)return {kind:'medium',fraction:.52+.22*t,delay:100+650*t,loss:.95+.35*t,tau:.91+.18*t,r:.55+.22*t};
- return {kind:'long',fraction:.85+.15*t,delay:60+320*t,loss:.48+.24*t,tau:1.15+.25*t,r:.62+.30*t}}
+ return {kind:'long',fraction:.85+.15*t,delay:60+320*t,loss:.22+.30*t,tau:1.35+.45*t,r:.62+.30*t}}
 function v124Volume(total,stage,canSlide){const max=Math.min(40,total),min=.1*VK;if(max<min)return 0;const aim=Math.min(max,Math.max(min,max*stage.fraction));for(let n=0;n<=4;n++){const v=aim+(max-aim)*n/4;if(canSlide(v))return v}return 0}
 function v124Root(x,y,ddx,ddy,w){let sid=0;for(let k=0;k<=12&&!sid;k+=2){for(const side of [0,-2,2]){const xx=x-ddx*k-ddy*side,yy=y-ddy*k+ddx*side;sid=v126Visible(xx,yy)?v126InkAt(xx,yy):0;if(sid){x=xx;y=yy;break}}}if(!sid)return null;const hit=(a,b)=>v126Own(a,b,sid),G=gDir(),pos=localDripExit(x,y,sid,w||R(),G,hit);if(!pos)return null;const gm=Math.hypot(G.x,G.y)||1,ix=pos[0]-G.x/gm*1.5,iy=pos[1]-G.y/gm*1.5;return {sid,x:hit(ix,iy)?ix:pos[0],y:hit(ix,iy)?iy:pos[1]}}
 // Along a flooded edge a few runs win and draw in the paint on either side of
