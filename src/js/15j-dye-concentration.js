@@ -251,24 +251,25 @@ function noise522(x,y,seed){
 }
 // How thin the coat is. v: -1 on the side the film hangs from, 1 on the far side.
 // run: distance travelled in line widths, u: which fibre of the nib.
-function lightThin522(v,run,u,load,seed){
+function lightThin522(v,run,u,load,seed,calm=0){
  const S=x=>{const k=Math.max(0,Math.min(1,x));return k*k*(3-2*k)};
  const slow=noise522(run*.42,0,seed),front=-.42+.62*load+1.15*(slow-.42)+.42*(noise522(run*1.9,3,seed)-.5)+.20*(noise522(run*6,7,seed)-.5),
   soft=.05+.42*S(noise522(run*.33,11,seed)*1.6-.45);
- const fibre=.62*noise522(u*10,run*.5,seed+5)+.38*noise522(u*27,run*1.1,seed+6);
+ const fibre=calm?.68*noise522(u*6.5,run*.22,seed+5)+.32*noise522(u*14,run*.4,seed+6):.62*noise522(u*10,run*.5,seed+5)+.38*noise522(u*27,run*1.1,seed+6);/* a big screen gets broad, long fibres: fine ones looked scratchy there */
  // Fibres poke through the front first, so it ends in fingers, not in a line.
  const t=S((v-front+(fibre-.5)*.55+soft)/(2*soft));
  return t*Math.max(.10,Math.min(1.15,.62+2.3*(fibre-.47)))
 }
 function lightPaintDrain522(s,ink){
- if(demo||!stroke||!upright||solid530(pen)||calm612()/* dark comb marks through white paint, and slow */||(playOn&&pen._lightDrain522!==1))return false;
+ if(demo||!stroke||!upright||solid530(pen)||(playOn&&pen._lightDrain522!==1))return false;
+ const calm=calm612(),film=calm?film614():1;/* on the iPad only some lines, and softer (see film614) */if(!film)return false;
  const col=curCol();if(typeof col!=='string'||METAL[col.toLowerCase()])return false;
  const K=lightFilmK(ink,s),G=gDir(),width=2*R()*curScale,Q=stroke.pts||[],m=Q.length;
  if(K<.08||m<8||G.flat||Math.abs(G.y)<Math.abs(G.x)*1.6)return false;
- const load=drainLoad520(pen,s),size=clamp((width-4)/9)*(pen.metal||pen.tip==='roller'?.4:1),most=K*size*(.80-.16*load)*(1-clamp(DRY524*3));
+ const load=drainLoad520(pen,s),size=clamp((width-4)/9)*(pen.metal||pen.tip==='roller'?.4:1),most=K*size*(.80-.16*load)*(1-clamp(DRY524*3))*film;
  if(most<.06)return false;
  // Worked out below full size: it has to be quick on a phone.
- const q=Math.min(1,1.5/dpr),D=dpr*q,wd=width*D,X=Math.max(0,Math.floor(stroke.x0*dpr)-2),Y=Math.max(0,Math.floor(stroke.y0*dpr)-2),
+ const q=Math.min(1,(calm?1:1.5)/dpr),D=dpr*q,wd=width*D,X=Math.max(0,Math.floor(stroke.x0*dpr)-2),Y=Math.max(0,Math.floor(stroke.y0*dpr)-2),
   fw=Math.min(stk.c.width,Math.ceil(stroke.x1*dpr)+2)-X,fh=Math.min(stk.c.height,Math.ceil(stroke.y1*dpr)+2)-Y,w=Math.ceil(fw*q),h=Math.ceil(fh*q);
  if(w<4||h<4||w*h>1700000)return false;
  const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});
@@ -304,7 +305,7 @@ function lightPaintDrain522(s,ink){
     // Two passes of one line make a full coat.
     if(A[o]>=0&&r-A[o]>1.3){T[o]=0;A[o]=r;continue}
     if(A[o]>=0&&T[o]===0&&r-A[o]<.05)continue;
-    A[o]=r;T[o]=fill>0?fill*lightThin522(u*dir,r,u,load,seed):0
+    A[o]=r;T[o]=fill>0?fill*lightThin522(u*dir,r,u,load,seed,calm):0
    }
   }
   run+=L

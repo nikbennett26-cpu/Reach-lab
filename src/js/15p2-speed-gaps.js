@@ -7,10 +7,18 @@
 let gapLuck577=null,gapTag577=null,gapEnd577=0;
 function luck577(){
  if(playOn)return pen&&pen._gapLuck577!=null?pen._gapLuck577:1;
- if(gapLuck577===null){if(gapTag577===null||performance.now()-gapEnd577>7000)gapTag577=Math.random()<(calm612()?.3:.75);gapLuck577=gapTag577&&Math.random()<(calm612()?.4:.65)?+(.65+.5*Math.random()).toFixed(2):0}
+ if(gapLuck577===null){if(gapTag577===null||performance.now()-gapEnd577>7000)gapTag577=Math.random()<(calm612()?.5:.75);gapLuck577=gapTag577&&Math.random()<(calm612()?.4:.65)?+(.65+.5*Math.random()).toFixed(2):0}
  return gapLuck577
 }
-function lineDone577(){if(!playOn){gapLuck577=null;gapEnd577=performance.now()}}
+// White and yellow paint thinning to long fibres under its thick top edge. The owner loves it but not on every line: on the iPad about half
+// the lines show it, some faintly, some clearly (0 = solid). Kept in the recording.
+let filmLuck614=null;
+function film614(){
+ if(playOn)return pen&&pen._lightFilm614||0;
+ if(filmLuck614===null)filmLuck614=Math.random()<.55?+(.4+.45*Math.random()).toFixed(2):0;
+ return filmLuck614
+}
+function lineDone577(){if(!playOn){gapLuck577=filmLuck614=null;gapEnd577=performance.now()}}
 function gapPen577(p){
  if(!dryPen524(p)||playOn&&p._speedGap577!==1||p.metal||p.tip==='needle'||p.tip==='roller'||fluidPen531(p))return false;
  const k=INK[p.ink];return !(k.chrome||k.future)
@@ -36,7 +44,7 @@ function trackGap577(a,b){
  if(stroke.gapU577){const [qx,qy]=stroke.gapU577,turn=Math.atan2(qx*uy-qy*ux,qx*ux+qy*uy),e=1-Math.exp(-d/(rw*2.2));stroke.gapBend577=(stroke.gapBend577||0)+(clamp(turn/d*rw,-1,1)-(stroke.gapBend577||0))*e}
  stroke.gapU577=[ux,uy];
  // The first few nib widths are laid by a full foam.
- const full=sm(clamp((stroke.gapRun577-rw)/(rw*3))),want=starve577((stroke.v||0)*4/MM/(calm612()?screenPace610()*1.45:screenPace610()),pen,pressNow,(stroke.s&&stroke.s.rough)||0,!!DYEINK[pen.ink])*full*luck577(),
+ const full=sm(clamp((stroke.gapRun577-rw)/(rw*3))),want=starve577((stroke.v||0)*4/MM/(calm612()?screenPace610()*1.3:screenPace610()),pen,pressNow,(stroke.s&&stroke.s.rough)||0,!!DYEINK[pen.ink])*full*luck577(),
   was=stroke.gap577||0,now=was+(want-was)*(1-Math.exp(-d/(rw*(want>was?2.6:1.8))));
  return stroke.gap577=now<.004?0:now
 }
