@@ -84,6 +84,7 @@ function rzFinish530(s){
 // The felt holds this paint back: it runs when you pump it up or let it sit, and only
 // now and then on its own.
 function rzHolds530(){
+ if(pen&&pen.id==='white56'&&!demo)return (pen.flow??1)<=1.08&&!(stroke&&down&&performance.now()-(lastMove||0)>650);/* the white marker's felt holds on: pump it or hold it still and it runs */
  if(!solid530(pen)||(pen.flow??1)>1.03||stroke&&down&&performance.now()-(lastMove||0)>320)return false;
  return noise522(((stroke?stroke.sid:_rzLast530)||1)*7.31,3,4177)<.66
 }
