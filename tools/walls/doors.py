@@ -17,7 +17,8 @@ c=lambda a:np.clip(a+.5,0,1)
 glass=c(-d-11);rub=c(-d)*(1-c(-d-7));lip=c(-d-7)*(1-c(-d-11));seam=c(7.5-np.abs(xx-half))
 col=side(im).copy()
 a0,a1=348-Y0,424-Y0;t=np.linspace(0,1,a1-a0)[:,None,None];col[a0:a1]=col[a0-3:a0].mean((0,1))*(1-t)+col[a1:a1+3].mean((0,1))*t   # one lamp glint there would show four times over
-col*=(1-.30*np.exp(-lx/5))[...,None]*(1-.42*np.exp(-yy/7))[...,None]          # set back in the frame: shade at the sides and top
+side_sh=(1-.50*np.exp(-lx/4))*(1-.30*np.exp(-xx/20))*(1-.16*np.exp(-(W-xx)/12));top_sh=(1-.45*np.exp(-yy/7))*(1-.30*np.exp(-yy/26))   # the light comes from up and to the left, so the frame's shadow is widest there
+col*=(side_sh*top_sh)[...,None]*.95          # set back in the frame: shade at the sides and top
 kick=c(yy-(H-34));col=col*(1-kick[...,None])+kick[...,None]*(np.array([92,96,99.])*(1+.10*np.sin(yy/34*3.1)[...,None])*(.92+.10*np.random.default_rng(3).random((H,1)))[...,None])
 edge=c(1.2-np.abs(yy-(H-34)));col*=1-.5*edge[...,None]
 out_shadow=np.exp(-np.maximum(d,0)/3.2)*(d>0);col*=1-.35*out_shadow[...,None]
@@ -32,9 +33,13 @@ def put(k,v):m[k*PH+Y0:k*PH+Y1,X0:X1]=np.clip(v,0,255)[...,None] if v.ndim==2 el
 body=1-c(-d)-seam;body=np.clip(body*(1-kick),0,1)
 S=lambda k:side(m[k*PH:(k+1)*PH].astype(np.float32)).mean(2)
 put(0,np.full((H,W),255.))
-sh=S(1)*body+128*(1-body);sh=sh*(1-.55*rub+.0)+0;sh=np.where(lip>.5,150,sh);sh*=1-.60*np.exp(-(s/1.3)**2)*seam;sh*=(1-.26*np.exp(-lx/5))*(1-.36*np.exp(-yy/7));put(1,sh)
-rc=S(2)*body+255*(1-body);rc*=1-.45*rub*np.exp(-((d+.5)/1.6)**2);rc*=1-.8*np.exp(-(s/1.4)**2)*seam;rc*=1-.5*np.exp(-lx/1.5);put(2,np.maximum(rc,14))
+sh=S(1)*body+128*(1-body);sh=sh*(1-.55*rub+.0)+0;sh=np.where(lip>.5,150,sh);sh*=1-.60*np.exp(-(s/1.3)**2)*seam;sh*=side_sh*top_sh*.95;put(1,sh)
+rc=S(2)*body+255*(1-body);rc*=1-.45*rub*np.exp(-((d+.5)/1.6)**2);rc*=1-.8*np.exp(-(s/1.4)**2)*seam;rc*=1-.62*np.exp(-lx/4);put(2,np.maximum(rc,14))
 ht=S(3)*body+128*(1-body);ht=ht*(1-c(-d))+c(-d)*(255*(1-c(-d-11))+30*glass);ht=ht*(1-seam)+seam*190;put(3,ht)
+# the black frame takes paint too: it is the side wall of the opening, dark, and a pass only half reaches it
+for a,b in ((1104,X0),(X1,1391)):
+    n=b-a;u=(np.arange(n)+.5)/n;u=u if a<X0 else 1-u
+    for k,v in ((0,np.full(n,255.)),(1,64-26*u),(2,150-60*u),(3,np.full(n,128.))):m[k*PH+Y0:k*PH+Y1,a:b]=np.broadcast_to(v[None,:,None],(H,n,3))
 cv2.imwrite(out+'/train-map.webp',m,[cv2.IMWRITE_WEBP_QUALITY,86])
 # the light inside, seen through the door glass
 q=g.shape[0]//2;top,bot=g[:q].astype(np.float32),g[q:].astype(np.float32);k=q/PH
