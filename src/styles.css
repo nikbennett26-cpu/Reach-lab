@@ -465,14 +465,15 @@ body.inkbar .tools #wipeT{order:5}body.inkbar .tools #sName,body.inkbar .tools #
 #intro .tg span{display:inline-block;opacity:0}
 /* .rdy comes once the app has loaded, so the fade is never missed or jerky */
 #intro.rdy .tg span{animation:hsTagFade 2.4s ease .3s forwards}
-#intro #introGo,#intro #introGo:active{position:relative;width:244px;margin:0 auto;padding:21px 18px;font-size:19px;color:#fff;border:0;border-radius:999px;overflow:visible;background:none;box-shadow:none}
-#intro #introGo{will-change:transform;transform:translate3d(0,4px,0)}
-#intro #introGo i{position:absolute;inset:calc(var(--d)*1.5px);border:2px solid #fff;border-radius:999px;opacity:calc(1/(1 + var(--d)*1.15));pointer-events:none;will-change:transform;transform:translate3d(calc(var(--d)*-2.4px),calc(var(--d)*1.2px),0)}
-#intro #introGo b{position:relative;display:block;font:inherit;letter-spacing:inherit;color:#fff;will-change:transform;transform:translate3d(2px,0,0)}
-#intro.go #introGo{animation:hsFloat 2.9s cubic-bezier(.37,0,.63,1) infinite alternate}
-#intro.go #introGo i{animation:hsDepth 3.7s cubic-bezier(.37,0,.63,1) infinite alternate}
-#intro.go #introGo b{animation:hsNear 3.7s cubic-bezier(.37,0,.63,1) infinite alternate}
-#intro #introGo:active b,#intro #introGo:active i{opacity:.7}
+#intro #introGo,#intro #introGo:active,#intro #introPaint,#intro #introPaint:active{position:relative;width:244px;margin:0 auto;padding:21px 18px;font-size:19px;color:#fff;border:0;border-radius:999px;overflow:visible;background:none;box-shadow:none}
+#intro #introGo,#intro #introPaint{will-change:transform;transform:translate3d(0,4px,0)}
+#intro #introGo i,#intro #introPaint i{position:absolute;inset:calc(var(--d)*1.5px);border:2px solid #fff;border-radius:999px;opacity:calc(1/(1 + var(--d)*1.15));pointer-events:none;will-change:transform;transform:translate3d(calc(var(--d)*-2.4px),calc(var(--d)*1.2px),0)}
+#intro #introGo b,#intro #introPaint b{position:relative;display:block;font:inherit;letter-spacing:inherit;color:#fff;will-change:transform;transform:translate3d(2px,0,0)}
+#intro.go #introGo,#intro.go #introPaint{animation:hsFloat 2.9s cubic-bezier(.37,0,.63,1) infinite alternate}
+#intro.go #introGo i,#intro.go #introPaint i{animation:hsDepth 3.7s cubic-bezier(.37,0,.63,1) infinite alternate}
+#intro.go #introGo b,#intro.go #introPaint b{animation:hsNear 3.7s cubic-bezier(.37,0,.63,1) infinite alternate}
+#intro #introGo:active b,#intro #introGo:active i,#intro #introPaint:active b,#intro #introPaint:active i{opacity:.7}
+#intro #introPaint{display:block;margin-top:30px;font:700 19px/1 'Barlow Condensed',sans-serif;letter-spacing:.08em;text-transform:uppercase}#intro #introPaint[hidden]{display:none}#intro.two .tg{margin-bottom:44px}#goPaint{width:100%;margin:0 0 10px}#goPaint[hidden]{display:none}
 #intro .cr{margin-top:46px}
 @keyframes hsTagFade{to{opacity:1}}
 /* PARALLAX DEPTH: a hollow outline with fainter copies of itself behind (--d: how far back). The copies swing sideways, the deeper the
@@ -482,7 +483,7 @@ body.inkbar .tools #wipeT{order:5}body.inkbar .tools #sName,body.inkbar .tools #
 @keyframes hsDepth{from{transform:translate3d(calc(var(--d)*-2.4px),calc(var(--d)*1.2px),0)}to{transform:translate3d(calc(var(--d)*2.4px),calc(var(--d)*1.2px),0)}}
 @keyframes hsNear{from{transform:translate3d(2px,0,0)}to{transform:translate3d(-2px,0,0)}}
 @keyframes hsFloat{from{transform:translate3d(0,4px,0)}to{transform:translate3d(0,-5px,0)}}
-@media(prefers-reduced-motion:reduce){#intro.rdy .tg span{animation:none;opacity:1}#intro.go #introGo,#intro.go #introGo i,#intro.go #introGo b{animation:none}}
+@media(prefers-reduced-motion:reduce){#intro.rdy .tg span{animation:none;opacity:1}#intro.go #introGo,#intro.go #introGo i,#intro.go #introGo b,#intro.go #introPaint,#intro.go #introPaint i,#intro.go #introPaint b{animation:none}}
 
 /* PHONE BARS: drawing is the default (no Marker button: Buff is an on/off mode), the pen card opens pens and inks (no separate Ink
    button), pen info lives in More (or press and hold the pen card), full screen sits in the bottom bar */
