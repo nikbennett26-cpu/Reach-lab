@@ -1,0 +1,48 @@
+/* The studio's own screen in the painting app: the same photo controls as the tagging app. It takes a finished picture of the piece, never the piece itself.
+   open({base, wall, mask, surf, rough, p}): base a canvas, wall {w,h,data}, mask the paint alone (RGBA, same size as base). */
+const host=document.createElement('div');host.innerHTML=STUDIO_HTML;while(host.firstChild)document.body.append(host.firstChild);
+const $s=id=>document.getElementById(id+'159'),panel=$s('studio'),desk=$s('desk'),shot=$s('shot'),msg=$s('message'),save=$s('save'),inputs=['angle','flash','grain','sharp'].map($s);
+let session=null,raf=0,settle=0,held=null,from=null;
+const press=(b,v)=>b.setAttribute('aria-pressed',String(v));
+function reveal(show){desk.hidden=!show;shot.setAttribute('aria-expanded',String(show));shot.setAttribute('aria-label',(show?'Hide':'Show')+' editing controls')}
+function dims(s,preview){const {width:w,height:h}=s.base,k=preview?Math.min(1,(preview==='draft'?540:1320)/Math.max(w,h)):s.large?Math.max(1,Math.min(2,4096/Math.max(w,h),Math.sqrt(10000000/(w*h)))):1;return[Math.round(w*k),Math.round(h*k)]}
+const flashReady=()=>!!session&&+inputs[1].value>4;
+function info(s){const [w,h]=dims(s,false);press($s('mono'),s.mono166);press($s('colour'),!s.mono166);
+ msg.textContent=flashReady()&&!s.spot619?'Drag on the photo to move the flash':(s.mono166?'Black & white. ':'')+'Saves at '+w+' × '+h;shot.style.touchAction=flashReady()?'none':'';
+ $s('size').textContent='Size: '+(s.large?'large':'normal');press($s('size'),s.large);$s('size').setAttribute('aria-label',s.large?'Picture size: large. Tap for normal':'Picture size: normal. Tap for large');
+ ['degree','power','noise','detail'].forEach((id,i)=>$s(id).textContent=inputs[i].value+(i?'%':'°'));$s('realn').textContent=$s('real').value+'%'}
+function process(s,target,preview){s.sharp174=+inputs[3].value/100;s.real188=+$s('real').value/100;camera159(s.base,target,...dims(s,preview),+inputs[0].value,+inputs[1].value/100,+inputs[2].value/100,s)}
+function stop(){if(raf)cancelAnimationFrame(raf);raf=0;if(settle)clearTimeout(settle);settle=0}
+function later(s){if(settle)clearTimeout(settle);settle=setTimeout(()=>{settle=0;if(session===s&&held===null&&!s.busy)queue()},235)}
+function queue(draft=false){const s=session;if(!s)return;info(s);stop();save.disabled=true;
+ raf=requestAnimationFrame(()=>{raf=0;if(session!==s)return;try{process(s,shot,draft?'draft':true);s.draft=draft;info(s);save.disabled=!!s.busy;if(draft&&held===null)later(s)}catch(_){msg.textContent='Preview unavailable. Close and reopen to try again.'}})}
+function reset(){session.spot619=null;inputs.forEach(i=>i.value='0');inputs[3].value='62';$s('real').value='60';session.mono166=false;session.large=false;queue(true)}
+function open(o){if(session)return;from=document.activeElement;const b=o.base;
+ session={surf225:o.surf,wallSrc188:o.wall,base:b,panes165:[],relief164:null,flashRough221:o.rough,p:o.p,mask:o.mask,inks:[1],seed:((b.width*65537)^b.height^91827)>>>0};
+ panel.hidden=false;reveal(true);reset();$s('exit').focus()}
+function close(){stop();held=null;const s=session;if(!s)return;session=null;freeC(s.base);if(s.d188&&s.d188.c)freeC(s.d188.c);shot.width=shot.height=1;panel.hidden=true;from?.focus?.();from=null}
+async function keep(){const s=session;if(!s||s.busy||save.disabled)return;stop();s.busy=true;save.disabled=true;msg.textContent='Preparing your photo…';await new Promise(r=>setTimeout(r,40));
+ const c=document.createElement('canvas'),name='Handstyle-'+(s.mono166?'BW-':'')+'piece-'+Date.now()+'.png';let url='';
+ try{process(s,c,false);const blob=await new Promise(r=>c.toBlob(r,'image/png'));if(session!==s)return;if(!blob)throw Error();
+  const f=new File([blob],name,{type:'image/png'});let sent=false;
+  if(!window.AndroidBridge&&navigator.canShare?.({files:[f]}))try{await navigator.share({files:[f]});sent=true}catch(e){if(e.name==='AbortError')sent=true}
+  if(!sent){url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),60000)}
+  if(session===s)msg.textContent='Saved at '+c.width+' × '+c.height}
+ catch(_){if(session===s)msg.textContent='Could not save. Try the normal size.'}
+ finally{freeC(c);s.busy=false;if(session===s){save.disabled=false;if(s.draft)raf=requestAnimationFrame(()=>{raf=0;if(session!==s)return;try{process(s,shot,true);s.draft=false}catch(_){}})}}}
+$s('tools').addEventListener('click',e=>{const b=e.target.closest('button[data-t]');if(!b)return;for(const x of $s('tools').children)press(x,x===b);for(const l of $s('adjustPanel').querySelectorAll('label'))l.classList.toggle('on',!!l.querySelector('#'+b.dataset.t+'159'))});
+$s('exit').addEventListener('click',close);$s('reset').addEventListener('click',reset);$s('size').addEventListener('click',()=>{session.large=!session.large;info(session)});save.addEventListener('click',keep);
+for(const m of ['mono','colour'])$s(m).addEventListener('click',()=>{if(!session||session.mono166===(m==='mono'))return;session.mono166=m==='mono';queue()});
+for(const i of [...inputs,$s('real')]){i.addEventListener('pointerdown',e=>{held=e.pointerId;if(settle){clearTimeout(settle);settle=0}});i.addEventListener('input',()=>queue(true))}
+for(const t of ['pointerup','pointercancel'])document.addEventListener(t,e=>{if(held!==e.pointerId)return;held=null;if(session?.draft&&!raf)later(session)},true);
+/* with the flash on, a finger or Pencil on the photo carries the burst with it; a plain tap hides the controls */
+let drag=null,moved=false;
+const at=e=>{const b=shot.getBoundingClientRect(),k=Math.min(b.width/shot.width,b.height/shot.height),w=shot.width*k,h=shot.height*k;return[clamp((e.clientX-b.left-(b.width-w)/2)/w,.02,.98),clamp((e.clientY-b.top-(b.height-h)/2)/h,.02,.98)]};
+shot.addEventListener('pointerdown',e=>{moved=false;if(!flashReady()||e.isPrimary===false)return;drag={id:e.pointerId,x:e.clientX,y:e.clientY};try{shot.setPointerCapture(e.pointerId)}catch(_){}});
+shot.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;if(!moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<8)return;moved=true;session.spot619=at(e);held=e.pointerId;queue(true)});
+const drop=e=>{if(!drag||e.pointerId!==drag.id)return;drag=null;if(held===e.pointerId)held=null;if(moved)queue()};
+shot.addEventListener('pointerup',drop);shot.addEventListener('pointercancel',drop);
+shot.addEventListener('click',()=>{if(moved){moved=false;return}reveal(desk.hidden);shot.focus()});
+document.addEventListener('keydown',e=>{if(!session)return;e.stopImmediatePropagation();if(e.key==='Escape'){e.preventDefault();close()}else if(e.target===shot&&[' ','Enter'].includes(e.key)){e.preventDefault();shot.click()}
+ else if(e.key==='Tab'){const l=[...panel.querySelectorAll('button,input,canvas[tabindex]')].filter(n=>!n.disabled&&n.getClientRects().length),i=l.indexOf(document.activeElement);e.preventDefault();l[(i<0?0:i+(e.shiftKey?-1:1)+l.length)%l.length]?.focus()}},true);
+window.HSStudio={open,close,get on(){return!!session}};

@@ -280,7 +280,7 @@ input[type=range]::-moz-range-thumb{width:9px;height:26px;border:0;border-radius
 <section class="panel" id="pMore" hidden><h2>Settings</h2>
 <div id="away"><button class="btn" id="bMenu">Main menu</button><button class="btn" id="goTagging">Go Tagging</button></div><button class="go" id="bPay">Unlock everything</button>
 <p id="tapTip">Tap with two fingers to undo, three to redo.</p>
-<details open><summary>Trace and tools</summary><div><button class="go" id="bPhoto"><svg class="i"><use href="#s-photo"/></svg>Trace a sketch or photo</button><button class="go" id="bCard"><svg class="i"><use href="#s-card"/></svg>Cardboard for straight edges</button><button class="go" id="bHide"><svg class="i"><use href="#s-hide"/></svg>Hide the tools</button></div></details>
+<details open><summary>Trace and tools</summary><div><button class="go" id="bStudio"><svg class="i"><use href="#s-cam"/></svg>Photo studio</button><button class="go" id="bPhoto"><svg class="i"><use href="#s-photo"/></svg>Trace a sketch or photo</button><button class="go" id="bCard"><svg class="i"><use href="#s-card"/></svg>Cardboard for straight edges</button><button class="go" id="bHide"><svg class="i"><use href="#s-hide"/></svg>Hide the tools</button></div></details>
 <details><summary>How it paints</summary><div><label class="sl"><span>Steady hand</span><input type="range" id="steady" min="0" max="100"><output></output></label><label class="sl"><span>Flare size</span><input type="range" id="flz" min="0" max="100"><output></output></label><button class="sw" id="bPen"><span>Pencil only<small>Fingers and palms can’t paint</small></span></button><button class="sw" id="bDrip">Drips</button><button class="sw" id="bWet"><span>Wet paint<small>Bleeds if you go over it too soon</small></span></button><button class="sw" id="bClog"><span>Clogging<small>Caps that sit start to spit</small></span></button><button class="sw" id="bFlare"><span>End flicks<small>Fan out when you flick off the wall</small></span></button></div></details>
 <details><summary>Sound</summary><div><button class="sw" id="bSnd">Can sound</button></div></details>
 </section>
@@ -295,7 +295,7 @@ input[type=range]::-moz-range-thumb{width:9px;height:26px;border:0;border-radius
 <button class="sw" id="lLock"><span>Stay inside<small>Only paint where there’s paint</small></span></button><button class="sw" id="lClip"><span>Clip to below<small>Show only over the layer below</small></span></button><div class="acts" id="la"></div></section>
 <section class="panel" id="pNew" hidden><h2>New piece</h2><div id="fmts"></div><h3>Real walls</h3><div id="rw" class="walls"></div></section>
 <section id="gal" hidden><div class="row sp"><div><h1>Your pieces</h1><p>Saved on this device as you paint.</p></div><div class="row"><button class="btn q" id="gX">Back</button><button class="btn on" id="gNew">New</button></div></div><div id="gl"></div></section>
-<section id="ex" hidden><div class="im"><img alt="Your piece"></div><div class="row"><p>Press and hold the picture to save it, or use the button.</p><button class="btn q" id="exX">Close</button><button class="btn on" id="exS">Save</button></div></section>
+<section id="ex" hidden><div class="im"><img alt="Your piece"></div><div class="row"><p>Press and hold the picture to save it, or use the button.</p><button class="btn q" id="exX">Close</button><button class="btn" id="exP">Photo studio</button><button class="btn on" id="exS">Save</button></div></section>
 <section id="shop" hidden><header><div><h1>Pick your paint</h1><p id="shp">Each box is one colour. Your bag holds 24.</p></div><button class="btn" id="same">Same as last time</button></header><div id="hues" role="slider" aria-valuemin="0" aria-valuemax="100" tabindex="0" aria-label="Jump along the shelves"><i></i></div><div id="rk"><div><div id="mb"><img src="bay3.jpg" alt="" draggable="false"><div id="cellsM"></div></div><div id="wb"><img src="bay0.jpg" alt="" draggable="false"><img src="bay1.jpg" alt="" draggable="false"><img src="bay2.jpg" alt="" draggable="false"><div id="cells"></div></div></div></div><div id="tray"><div id="bag"></div><button id="go">Start painting</button></div></section>
 <div id="dim" hidden></div>
 <section id="intro"><div><img src="ui/logo-tag.webp" alt="Handstyle Studio"><p>Throw-ups and pieces</p><button class="lay mov" id="introGo"><i style="--d:4"></i><i style="--d:3"></i><i style="--d:2"></i><i style="--d:1"></i><i style="--d:0"></i><b>Start painting</b></button><a href="https://handstylestudio.com/app/" target="_blank" rel="noopener">Tagging instead? Open Handstyle Studio</a></div></section>
@@ -306,6 +306,7 @@ input[type=range]::-moz-range-thumb{width:9px;height:26px;border:0;border-radius
 <svg width="0" height="0" style="position:absolute"><defs>
 <symbol id="s-grid" viewBox="0 0 24 24"><rect x="4" y="5" width="7" height="6" rx="1"/><rect x="13" y="5" width="7" height="6" rx="1"/><rect x="4" y="13" width="7" height="6" rx="1"/><rect x="13" y="13" width="7" height="6" rx="1"/></symbol>
 <symbol id="s-wall" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="1.5"/><path d="M3.500 9.700h17M3.500 14.300h17M9 5v4.700M15.500 9.700v4.600M9 14.300V19"/></symbol>
+<symbol id="s-cam" viewBox="0 0 24 24"><path d="M4 8h3.500l1.500-2.500h6L16.500 8H20v11H4z"/><circle cx="12" cy="13" r="3.500"/></symbol>
 <symbol id="s-photo" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.500" cy="10" r="1.600"/><path d="M4 17l5-4 3.500 2.500L16.500 11l4.500 4.500"/></symbol>
 <symbol id="s-save" viewBox="0 0 24 24"><path d="M12 4v11M8 11.500l4 4 4-4M5 16v3.500h14V16"/></symbol>
 <symbol id="s-undo" viewBox="0 0 24 24"><path d="M8 5L4 9l4 4M4 9h10a5 5 0 010 10H9"/></symbol>
@@ -748,7 +749,7 @@ addEventListener('pointerup',e=>{const q=p;p=null;if(!q||e.pointerId!==q.id||q.f
 addEventListener('pointercancel',()=>p=null,true);
 /* if Safari sends its own tap as well, only one of them counts */
 addEventListener('click',e=>{if(e.isTrusted&&did&&performance.now()-at<600&&did.contains(e.target)){e.stopImmediatePropagation();e.preventDefault()}},true)}
-for(const n of['gesturestart','touchmove','dblclick'])document.addEventListener(n,e=>{const pen=e.touches&&[...e.touches].some(t=>t.touchType==='stylus')&&!e.target.closest?.('input');if(pen||!e.target.closest?.('.panel,#gal,#ex,#rack,#lids,#shop'))e.preventDefault()},{passive:false});
+for(const n of['gesturestart','touchmove','dblclick'])document.addEventListener(n,e=>{const pen=e.touches&&[...e.touches].some(t=>t.touchType==='stylus')&&!e.target.closest?.('input');if(pen||!e.target.closest?.('.panel,#gal,#ex,#rack,#lids,#shop,#studio159'))e.preventDefault()},{passive:false});
 cv.addEventListener('wheel',e=>{e.preventDefault();if(e.ctrlKey||!e.shiftKey)zoom(e.clientX,e.clientY,Math.exp(-e.deltaY*(e.ctrlKey?.01:.0015)));else{view.x-=e.deltaX||e.deltaY;clampView();dirtyView=true}},{passive:false});
 const zoom=(x,y,k)=>{const s=cl(view.s*k,fit*.6,Math.max(6,fit*12));k=s/view.s;view.x=x-(x-view.x)*k;view.y=y-(y-view.y)*k;view.s=s;clampView();dirtyView=true};
 const two=()=>{const a=[...pts.values()].slice(0,2);if(a.length<2)return{x:a[0].x,y:a[0].y,d:0,r:0};return{x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2,d:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y),r:Math.atan2(a[1].y-a[0].y,a[1].x-a[0].x)}};
@@ -994,6 +995,16 @@ $('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)r
 /* ---------- picture out ---------- */
 let exB,exU;const picImg=u=>new Promise((r,j)=>{const m=new Image;m.onload=()=>r(m);m.onerror=j;m.src=u});
 async function shot(){settle();close();toast('Making your picture');await new Promise(r=>setTimeout(r,30));const c=toCanvas(render(doc.W,doc.H,{wall:true}));exB=await new Promise(r=>c.toBlob(r,'image/png'));if(exU)URL.revokeObjectURL(exU);exU=URL.createObjectURL(exB);$('ex').querySelector('img').src=exU;$('ex').hidden=false;$('toast').style.opacity=0}
+/* PHOTO STUDIO: the tagging app's camera (studio.js, made by tools/build-studio.mjs), loaded the first time it is asked for. It gets a finished picture of the piece, the bare wall, and the paint on its own */
+const SHINE={tunnel:'tunnel',shutter:'unit',lorry:'van',train:'tube',panel:'plastic',gate:'gbox'};let studioJs=null;
+async function studio(){panel(null);settle();close();toast('Setting up the camera');await new Promise(r=>setTimeout(r,60));
+ try{await(studioJs??=new Promise((y,n)=>{const s=document.createElement('script');s.src='studio.js';s.onload=y;s.onerror=()=>{studioJs=null;s.remove();n()};document.head.append(s)}));
+  const k=Math.min(1,Math.sqrt(4.2e6/(doc.W*doc.H))),w=Math.round(doc.W*k),h=Math.round(doc.H*k),ls=layers.map(l=>l.vis);let wall;
+  try{layers.forEach(l=>l.vis=false);wall=render(w,h,{wall:true})}finally{layers.forEach((l,i)=>l.vis=ls[i])}
+  const base=toCanvas(render(w,h,{wall:true})),mask=render(w,h,{wall:false});dirtyView=true;
+  HSStudio.open({base,wall:{w,h,data:wall.data},mask:mask.data,surf:doc.surf?SHINE[doc.surf]||'concrete':doc.dark?'concrete':'wplastic',rough:cl(.30+mat().por,0,1),p:Math.min(w,h)/400});$('ex').hidden=true;$('toast').style.opacity=0
+ }catch{toast('The photo studio wouldn’t open. Try again.')}}
+$('bStudio').onclick=$('exP').onclick=studio;
 $('bSave').onclick=()=>{panel(null);shot()};$('exX').onclick=()=>$('ex').hidden=true;
 $('exS').onclick=async()=>{const f=new File([exB],'piece.png',{type:'image/png'});try{if(navigator.canShare?.({files:[f]})){await navigator.share({files:[f]});return}}catch(e){if(e.name==='AbortError')return}const a=document.createElement('a');a.href=exU;a.download='piece.png';a.click()};
 
