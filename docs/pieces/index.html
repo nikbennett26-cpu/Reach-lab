@@ -84,7 +84,7 @@ background:linear-gradient(#131314,#131314) 0 100%/100% 28px no-repeat,url(ui/sh
 #rack{flex:1;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(78px,1fr);overflow-x:auto;overflow-y:hidden;overscroll-behavior:contain;touch-action:pan-x;scrollbar-width:none;position:relative}
 #rack::-webkit-scrollbar{display:none}#rack{-webkit-mask:linear-gradient(90deg,#0000,#000 10px calc(100% - 22px),#0000);mask:linear-gradient(90deg,#0000,#000 10px calc(100% - 22px),#0000)}
 #rack button{touch-action:pan-x;position:relative;display:grid;grid-template-rows:1fr 34px;justify-items:center;align-items:end}
-#rack .cp{width:74px;margin:0 -6px -1px;position:relative;z-index:1;transition:transform .2s var(--ease)}
+#rack .cp{width:74px;margin:0 -6px -6px;position:relative;z-index:1;transition:transform .2s var(--ease)}
 #rack button:active .cp{transform:translateY(2px)}
 #rack .on .cp{transform:scale(1.13);transform-origin:50% 96%}
 #rack span{padding-bottom:8px;position:relative;z-index:1}
@@ -226,7 +226,7 @@ input[type=range]::-moz-range-thumb{width:9px;height:26px;border:0;border-radius
 .vs i{top:4px;bottom:4px;left:auto;right:auto;width:8px;height:auto;margin:0 0 0 -4px}
 #ledge{height:130px;padding:0 6px;gap:6px;overflow:visible;box-shadow:none;border-radius:0 0 19px 19px;background-color:#0000}
 #can{width:54px}#cw{width:39px;height:72px;left:7px;bottom:33px}
-#rack{grid-auto-columns:70px}#rack .cp{width:66px;margin:0 -4px -1px}
+#rack{grid-auto-columns:70px}#rack{padding-left:7px}#rack .cp{width:66px;margin:0 -4px -5px}
 #tools{position:absolute;right:8px;bottom:135px;padding:0;gap:4px;z-index:3}#tools .t{width:49px}#tools .t::after{font-size:12.5px;letter-spacing:.01em}
 .walls{grid-template-columns:repeat(2,minmax(0,1fr))}#rw{grid-template-columns:repeat(2,minmax(0,1fr))}#rw button:last-child:nth-child(odd){grid-column:auto}
 #bagp{grid-template-columns:repeat(6,minmax(0,1fr))}#bagp canvas{height:78px;width:30.6px}
@@ -323,27 +323,25 @@ const PHONE=Math.min(screen.width,screen.height)<600;
 /* ---------- caps ----------
  lo/hi: published line width in cm, can close to the wall and stood back. low: how narrow a light press goes (fat caps have a low and a high output).
  solid: paint laid at normal hand speed. edge: how hard the edge is. grain: droplets against smooth. halo: overspray.
- ring: strong centre dot with a circle round it. sq: 1 sprays a square, -1 a ragged circle. hold: seconds still before it runs. */
+ ring: strong centre dot with a circle round it. sq: 1 sprays a square, -1 a ragged circle. hold: seconds still before it runs.
+ mist: how much of the usual dust it keeps (1 if left out, 0 none). core: a solid middle this wide inside a skirt of mist. hol: 1 is hollow, heavy at the edges. spat: throws fat drops. */
 const CAPS=[
-{id:'needle',n:'Needle',lo:.2,hi:1.2,low:.8,solid:3.4,edge:3.4,grain:0.315,halo:0.128,hold:.3,spit:.4,k:'needle',t:'A hose on the front. Very thin detail with a bit of splatter.'},
-{id:'super',n:'Hairline',lo:.4,hi:1.5,low:.8,solid:5,edge:4.2,grain:0.042,halo:0.011,hold:.4,k:'dot',t:'Crisp and clean. Cuts, highlights and small detail.'},
-{id:'skinny',n:'Skinny',lo:.8,hi:1.7,low:.75,solid:4.8,edge:4,grain:0.0504,halo:0.015,hold:.42,k:'dot',t:'Crisp, clean outlines with great control.'},
-{id:'opaque',n:'Opaque',lo:1.6,hi:2.7,low:.75,solid:8,edge:4.6,grain:0.0294,halo:0.015,hold:.38,k:'dot',t:'Deep, solid line that covers in one pass. Made for outlines.'},
-{id:'stock',n:'Stock',lo:1.6,hi:5.5,low:.6,solid:6.2,edge:3.500,grain:.05,halo:.02,hold:.5,k:'dot',t:'What comes on the can. Clean, solid line with a slightly soft edge. Good for outlines and fills.'},
-{id:'soft',n:'Soft',lo:1.5,hi:4.5,low:.65,solid:1.4,edge:1.55,grain:0.29,halo:0.065,hold:.9,k:'dot',t:'No hard edge. Soft fades and shadows.'},
-{id:'outline',n:'Outline',lo:1.3,hi:4.5,low:.5,solid:4.6,edge:4.2,grain:0.0504,halo:0.02,hold:.45,ring:.2,k:'dot',stem:1,t:'Between skinny and fat. Clean throw-up outlines in one go.'},
-{id:'slot',n:'Chisel',lo:1.5,hi:7.6,low:.6,solid:3.8,edge:4.4,grain:0.0756,halo:0.015,hold:.6,asp:.14,k:'slot',t:'Flat spray with a nozzle that turns. Thick one way, thin the other.'},
-{id:'slimfat',n:'Slim fat',lo:1.8,hi:3.8,low:.55,solid:3.8,edge:3.9,grain:0.063,halo:0.0225,hold:.5,ring:.35,k:'dot',t:'Clean and easy to control. Flares nicely.'},
-{id:'fat',n:'Fat',lo:2.5,hi:5.2,low:.4,solid:3.4,edge:3.8,grain:0.0672,halo:0.0275,hold:.55,ring:.4,k:'dot',stem:1,t:'The classic. Clean fat lines and the best flares.'},
-{id:'round',n:'Big fat',lo:1.6,hi:6.4,low:.35,solid:3.2,edge:3.6,grain:0.0756,halo:0.03,hold:.55,ring:.45,k:'dot',t:'Goes from thin to fat with your finger. Outlines and fills.'},
-{id:'softfat',n:'Soft fat',lo:3,hi:10,low:.5,solid:1.7,edge:1.7,grain:0.23,halo:0.05,hold:.85,k:'dot',t:'Fat with no hard edge. Big fades and soft fills.'},
-{id:'hybrid',n:'Hybrid',lo:9,hi:15,low:.17,solid:2.7,edge:3.6,grain:0.084,halo:0.025,hold:.6,ring:.45,k:'dot',t:'Two caps in one. Press light for a thin line, press hard for a huge clean fill.'},
-{id:'blaze',n:'Street fat',lo:5,hi:7.7,low:.5,solid:2.9,edge:3.7,grain:0.0756,halo:0.03,hold:.5,ring:.5,k:'dot',t:'Loud and clean. Fast bombing fills and big flares.'},
-{id:'square',n:'Square fat',lo:6,hi:8,low:.88,solid:2.7,edge:4.2,grain:0.151,halo:0.05,hold:.5,ring:.3,sq:.92,k:'sq',t:'Sprays a square, so lines start and stop flat. Dusty edge, full blast.'},
-{id:'wide',n:'Wide fat',lo:3.8,hi:14,low:.4,solid:2.6,edge:3.4,grain:0.084,halo:0.03,hold:.65,ring:.55,k:'dot',t:'Clean, wide fills and flares.'},
-{id:'astro',n:'Cloud fat',lo:9,hi:12.7,low:.45,solid:1.8,edge:2.1,grain:0.2,halo:0.045,hold:1,ring:.6,k:'dot',t:'Soft and massive, with the biggest flares.'},
-{id:'ultra',n:'Ultra fat',lo:5,hi:25,low:.35,solid:2.2,edge:3,grain:0.118,halo:0.035,hold:1,ring:.65,k:'dot',t:'The fattest there is. Fills a letter in a few passes and empties a can.'},
-{id:'fatslot',n:'Fat chisel',lo:7,hi:17.8,low:.6,solid:2.6,edge:4.2,grain:0.0756,halo:0.015,hold:.6,asp:.13,k:'slot',t:'A huge turning flat nozzle. Blocky letters with thick and thin.'},
+{id:'super',n:'Super skinny',w:1.5,lo:0.83,hi:2.6,low:.8,solid:5,edge:4.4,grain:.01,halo:.012,hold:.38,mist:.45,k:'dot',t:'The thinnest clean line. Cuts, highlights and small letters.'},
+{id:'skinny',n:'Skinny',w:1.7,lo:0.94,hi:2.9,low:.7,solid:4.6,edge:3.2,grain:.06,halo:.035,hold:.42,k:'dot',t:'A thin line with a little dust on the edge. Easy to control.'},
+{id:'banana',n:'Banana',w:1.8,lo:0.99,hi:3.1,low:.7,solid:6,edge:5.4,grain:.015,halo:.012,hold:.34,mist:.35,k:'dot',t:'Smooth and solid. A steady outline that covers in one go.'},
+{id:'pro',n:'Pro',w:1.8,lo:0.99,hi:3.1,low:.85,solid:6.5,edge:10,grain:0,halo:.002,hold:.3,mist:.06,k:'dot',t:'The sharpest edge there is, with no dust at all. Tight outlines.'},
+{id:'stock',n:'Universal',w:2,lo:1.1,hi:3.4,low:.6,solid:6,edge:2.6,grain:.02,halo:.03,hold:.45,mist:.5,k:'dot',t:'The everyday cap. A solid line with a smooth, soft edge.'},
+{id:'pocket',n:'Pocket',w:2,lo:1.1,hi:3.4,low:.7,solid:7,edge:3.2,grain:.17,halo:.06,hold:.22,spat:2,k:'dot',t:'Thin but powerful. Throws rough dust and drops round the line.'},
+{id:'needle',n:'Needle',w:1.5,lo:1.1,hi:2.0,low:.85,solid:3.2,edge:2.4,grain:.34,halo:.11,hold:.35,spit:.35,k:'needle',t:'A tube on the front. Keeps a thin speckled line even from far back.'},
+{id:'soft',n:'Soft',w:3.5,lo:1.93,hi:6.0,low:.6,solid:3.2,edge:1.9,grain:.36,halo:.05,hold:.8,k:'dot',t:'A fuzzy, dusty edge all round. Fades, shadows and shading.'},
+{id:'pocketfat',n:'Pocket fat',w:4.2,lo:2.31,hi:7.2,low:.6,solid:6,edge:3.6,grain:.11,halo:.045,hold:.3,spat:2.4,ring:0.4,k:'dot',t:'The rough one, bigger. A solid line with drops and dust thrown wide.'},
+{id:'orange',n:'Orange fat',w:5,lo:2.75,hi:8.6,low:.55,solid:6,edge:7.5,grain:.015,halo:.008,hold:.3,mist:.3,ring:0.45,k:'dot',stem:1,t:'A heavy, wet fat line with a crisp edge. Watch for drips.'},
+{id:'slot',n:'Chisel',w:5.5,lo:3.03,hi:9.5,low:.65,solid:9,edge:4.6,grain:.10,halo:.02,hold:.5,asp:.27,k:'slot',t:'A flat nozzle that turns. Wide one way and thin the other, like a chisel marker.'},
+{id:'fat',n:'Pink fat',w:6,lo:3.3,hi:10.3,low:.45,solid:3.9,edge:3,grain:.10,halo:.025,hold:.6,ring:0.95,k:'dot',t:'The classic fat. Stand back and a dot opens into a bright middle with a dusty ring. Big flares.'},
+{id:'ny',n:'NY fat',w:6,lo:3.3,hi:10.3,low:.13,solid:6.4,edge:3.4,grain:.01,halo:.012,hold:.55,mist:.4,ring:0.8,k:'dot',stem:1,t:'Thin or fat from the same cap. Press light for a thin line, hard for a fat one.'},
+{id:'superfat',n:'Super fat',w:7.5,lo:4.12,hi:12.9,low:.5,solid:7,edge:6,grain:.03,halo:.015,hold:.55,mist:.5,ring:0.7,k:'dot',t:'Very fat, clean and solid. Fills a letter in a few passes.'},
+{id:'astro',n:'Astro fat',w:9,lo:4.95,hi:15.5,low:.5,solid:4.6,edge:2.1,grain:.46,halo:.06,hold:.9,ring:1,k:'dot',t:'Huge and dusty. A solid middle that breaks up into rough speckle all round.'},
+{id:'mega',n:'Mega fat',w:11.5,lo:6.33,hi:19.8,low:.5,solid:7,edge:4.4,grain:.10,halo:.045,hold:.7,ring:0.9,k:'dot',t:'The fattest there is. Solid right across with a speckled rim. Whole letters in a few passes.'},
 {id:'rollm',n:'Mini roller',lo:10,hi:10,roll:1,far:420,round:13,k:'roll',t:'A flat, solid block with square ends. Good for quick fills and big plain letters.'},
 {id:'roll',n:'Big roller',lo:23,hi:23,roll:1,far:760,round:18,k:'roll',t:'Covers a wall fast. For backgrounds, buffing and huge block letters.'}];
 /* rollers sit at the end of the shelf and have pictures of their own, so they don't count in caps.webp */
@@ -366,7 +364,9 @@ const capBG=(e,c)=>{if(c.roll){e.style.backgroundImage=`url(cap-${c.id}.webp)`;e
 /* ---------- settings ---------- */
 const S=Object.assign({cap:'skinny',col:'#1277c8',dist:12,press:.85,steady:50,ang:35,fillm:'streak',fl:false,flz:60,drips:true,wet:true,clog:true,flare:true,snd:true},(()=>{try{return JSON.parse(localStorage.pieces_set3||'{}')}catch{return{}}})());
 const keep=()=>{try{localStorage.pieces_set3=JSON.stringify(S)}catch{}};
-const cap=()=>CAPS.find(c=>c.id===S.cap)||CAPS[2];
+/* the caps were swapped for the owner's chart: anyone who had an old one picked gets the nearest */
+const OLDCAP={super:'super',opaque:'banana',outline:'pro',slimfat:'orange',round:'ny',softfat:'soft',hybrid:'ny',blaze:'fat',square:'superfat',wide:'superfat',ultra:'mega',fatslot:'slot'};
+const cap=()=>CAPS.find(c=>c.id===S.cap)||CAPS.find(c=>c.id===OLDCAP[S.cap])||CAPS[1];S.cap=cap().id;
 let erase=false,pick=false;
 
 /* ---------- GL ---------- */
@@ -380,15 +380,15 @@ const HASH=`vec3 h3(vec3 p){uvec3 v=uvec3(ivec3(p))*uvec3(1664525u,1013904223u,2
 /* one puff of spray: smooth core plus round droplets scattered with the right probability */
 const P_ST=prog(`in vec2 q;in vec4 A;in vec4 B;uniform vec2 D;out vec2 l;out vec2 w;flat out vec4 a;flat out vec4 b;
 void main(){l=(q*2.-1.)*2.6;float c=cos(B.y),s=sin(B.y);vec2 e=l*A.z*vec2(1.,max(B.x,.13));w=A.xy+vec2(c*e.x-s*e.y,s*e.x+c*e.y);a=A;b=B;gl_Position=vec4(w/D*2.-1.,0,1);}`,
-HASH+`in vec2 l;in vec2 w;flat in vec4 a;flat in vec4 b;uniform vec4 C;uniform float R;uniform float Z;uniform float Ro;out vec4 o;
+HASH+`in vec2 l;in vec2 w;flat in vec4 a;flat in vec4 b;uniform vec4 C;uniform float R;uniform float Z;uniform float Ro;uniform vec2 Pf;out vec4 o;
 float rn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h3(vec3(i,1.)).x,h3(vec3(i+vec2(1,0),1.)).x,f.x),mix(h3(vec3(i+vec2(0,1),1.)).x,h3(vec3(i+vec2(1,1),1.)).x,f.x),f.y);}
 float dots(float s,float p,float sd){vec2 of=h3(vec3(sd,sd+3.,7.)).xy*s;vec2 g=(w+of)/s,i=floor(g);vec3 h=h3(vec3(i,sd));if(h.z>p)return 0.;vec3 k=h3(vec3(i,sd+91.));float r=mix(.18,.46,k.x*k.x);vec2 c=mix(vec2(r),vec2(1.-r),h.xy);return clamp((r-length(g-i-c))*s+.5,0.,1.);}
 void main(){
 /* roller: solid while it is full, then paint only where the fleece still touches. The pattern belongs to the wall, so strips that overlap agree */
 if(Ro>0.){vec2 p=abs(l);if(max(p.x,p.y)>1.2)discard;float n=.45*rn(w/(Ro*.62))+.33*rn(w/(Ro*.27)+31.)+.22*rn(w/(Ro*.13)+77.),dr=b.w;float ex=p.x+(rn(w/(Ro*.8)+13.)-.5)*.34*Ro/a.z,px1=1.3/a.z;
 float k=(1.-smoothstep(1.-px1-.10*Ro/a.z,1.+px1,ex))*(1.-smoothstep(.72,1.12,p.y)),th=mix(.12,.70,dr);k*=mix(.86+.28*n,.03+.97*smoothstep(th-.11,th+.13,n),smoothstep(0.,.35,dr));o=vec4(a.w*k);return;}
-float d=length(l);if(d>2.6)discard;if(C.w>0.){vec2 q5=l*l*l*l*l;d=mix(d,pow(abs(q5.x)+abs(q5.y),.2)*1.06,C.w);}else if(C.w<0.){float t=atan(l.y,l.x);d*=1.+.05*sin(t*4.+.7)+.055*sin(t*9.+2.1)+.06*sin(t*15.+4.);}float g=exp(-pow(d,C.x)*1.35);g*=mix(1.,.3+.7*max(exp(-d*d*11.),smoothstep(.4,.78,d)),R);g=mix(g,exp(-pow(d*.86,1.9)*1.9),clamp(C.z*4.2-.03,.03,.42));float hal=C.z*(exp(-d*1.9)+.30*exp(-d*.95))*(1.-smoothstep(1.7,2.6,d));
-float m=a.w*g*(1.-C.y),e=a.w*(g*C.y+hal);float x=dots(Z,min(e*1.3,.9),b.z)*2.2+dots(Z*1.7,min(e*.035,.4),b.z+17.)*2.4;o=vec4(m+x+max(0.,e-.7)*.8);}`);
+float d=length(l),d0=d;if(d>2.6)discard;if(C.w>0.){vec2 q5=l*l*l*l*l;d=mix(d,pow(abs(q5.x)+abs(q5.y),.2)*1.06,C.w);}else if(C.w<0.){float t=atan(l.y,l.x);d*=1.+.05*sin(t*4.+.7)+.055*sin(t*9.+2.1)+.06*sin(t*15.+4.);}float g=exp(-pow(d,C.x)*1.35);if(Pf.x>0.)g=exp(-pow(d/Pf.x,C.x)*1.35)+.10*exp(-pow(d*.95,2.2)*1.4);if(Pf.y>0.)g*=mix(1.,.16+1.25*smoothstep(.42,.86,d),Pf.y);g=mix(g,exp(-pow(d*.86,1.9)*1.9),clamp(C.z*4.2-.03,.03,.42));g*=mix(1.,.16+.88*max(exp(-d*d*6.)*1.15,.78*smoothstep(.36,.84,d)),R);float hal=C.z*(exp(-d*1.9)+.30*exp(-d*.95))*(1.-smoothstep(1.7,2.6,d));
+float m=a.w*g*(1.-C.y),e=a.w*(g*C.y+hal);float x=dots(Z,min(e*1.3,.9),b.z)*2.2+dots(Z*1.7,min(e*.035,.4),b.z+17.)*2.4;o=vec4((m+x+max(0.,e-.7)*.8)*(1.-smoothstep(1.55,2.5,d0)));/* the outer mist fades to nothing: held still it used to end in a hard circle */}`);
 const QV=`in vec2 q;uniform vec4 M;uniform vec4 T;uniform vec4 U;uniform vec2 D;out vec2 v;out vec2 w;
 void main(){v=q;vec2 p=q*D;p=vec2(T.x*p.x+T.y*p.y,T.z*p.x+T.w*p.y)+U.xy;w=p/D;gl_Position=vec4(w*M.xy+M.zw,0,1);}`;
 /* put one layer (and the live stroke on it) on the wall */
@@ -420,7 +420,7 @@ return mix(q,min(z,vec3(1.)),m*smoothstep(.12,.55,a));}
 /* fresh paint is wet: it mirrors the light in broad patches, broken up by its own fine orange-peel skin. It moves with your view and dries away. Never follows the edge of a line: that reads as embossed */
 vec4 gloss(vec4 t){float wt=texture(Wt,w).r;if(wt<.01||t.a<.05)return t;vec2 f=w*D/Z1;float peel=.62*vn(f*.30)+.38*vn(f*.72+5.);
 /* soft separate patches. Bands made with a wave turned a big fill into a contour map */
-vec2 q=vec2(f.x*.0075+lamp*1.3,f.y*.019+f.x*.003);float n=.60*vn(q+21.)+.30*vn(q*2.3+4.)+.10*peel;float k=wt*WG*t.a*t.a;vec3 c=t.rgb/t.a;c*=1.-.13*k;float s=smoothstep(.50,.92,n)*.22*(1.-.6*mtl)*mix(1.,.65,dot(c,vec3(.33)));return vec4(min(c+s*k*vec3(.93,.98,1.),vec3(1.))*t.a,t.a);}
+vec2 q=vec2(f.x*.0075+lamp*1.3,f.y*.019+f.x*.003);float n=.60*vn(q+21.)+.30*vn(q*2.3+4.)+.10*peel;float k=wt*WG*t.a*t.a;vec3 c=t.rgb/t.a;c*=1.-.04*k;float s=smoothstep(.50,.92,n)*.22*(1.-.6*mtl)*mix(1.,.65,dot(c,vec3(.33)));return vec4(min(c+s*k*vec3(.93,.98,1.),vec3(1.))*t.a,t.a);}
 /* a colour with the carriage lights behind it: warm, and brighter than anything lit from the front */
 vec3 glassLit(vec3 p,vec3 g){vec3 lit=mix(g*1.300,vec3(1.,.80,.47),.60);return (p*(.30+.95*p)+vec3(.035,.022,.006))*lit*1.420;}
 /* paint on a real surface: it misses the grooves until you build it up, rough walls show through in specks, and the wall's own light and shade stays on top of it */
@@ -561,12 +561,14 @@ function rollTo(s,x0,y0,x1,y1){const b=s.b,c=b.roll,u=b.px,len=Math.hypot(x1-x0,
  const T=Math.max(1.25*u,b.r*.13),n=Math.max(1,Math.ceil(Math.max(len/(T*.5),Math.abs(s.rh-a0)*b.r/(.30*u))));for(let i=0;i<n;i++){const t=(i+.5)/n,g=mix(a0,s.rh,t);s.load=Math.max(0,(s.load??1)-len/n/u/c.far);const x=x0+(x1-x0)*t,y=y0+(y1-y0)*t;
   puff(x,y,b.K*(len/n)/(1.86*T),b.r,T/b.r,g+Math.PI/2);buf[(bn-1)*8+7]=1-cl(s.load/.45,0,1)+.001}}
 function brush(c,dist,press=1,px=PXCM()){if(c.roll)return rollB(c,press,px);const t=cl(Math.log(dist/3)/Math.log(40/3),0,1),w=d=>c.lo*(c.hi/c.lo)**d/2*px,r0=w(.52),lp=mix(c.low,1,cl((press-.15)/.7,0,1)),r=Math.max(.9,w(t)*lp),k=w(t)/r0,far=cl((t-.55)/.45,0,1),near=cl((.2-t)/.2,0,1);
- const rate0=c.solid*1300*px/6.4/(1.6*r0);return{r,z:px/6.4,rate:rate0/k**1.350/lp**.8,edge:Math.max(1.250,c.edge*(.94-far*.56)+cl((.4-t)/.25,0,1)*.6),grain:cl(c.grain+.02+far*.24,0,.9),halo:c.halo*(1+far*2.6)+.003+.022*t*t+.07*far+near*.012,sq:c.sq||0,asp:c.asp||1,ring:(c.ring||0)*cl(press*1.300-.3,0,1),rate0,hold:c.hold,spit:(c.spit||0)+near*.35}}
+ const rate0=c.solid*1300*px/6.4/(1.6*r0);return{r,z:px/6.4,rate:rate0/k**1.350/lp**.8,edge:Math.max(1.250,c.edge*(.94-far*.56)+cl((.4-t)/.25,0,1)*.6),grain:cl(c.grain+(.02+far*.24)*(c.mist??1),0,.95),halo:(c.halo*(1+far*2.6)+.003+.022*t*t+.07*far+near*.012)*mix(1,c.mist??1,1-far*.55),core:c.core||0,hol:c.hol||0,spat:c.spat||0,sq:c.sq||0,asp:c.asp||1,ring:(c.ring||0)*cl(press*1.300-.3,0,1)*cl((t-.30)/.42,0,1)/* close up it is one solid dot; it opens into a ring as you stand back */,rate0,hold:c.hold,spit:(c.spit||0)+near*.35}}
 const cssLine=()=>brush(cap(),S.dist,S.press);
 function flush(){if(!bn)return;const b=st.b;target(strokeT);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);gl.bindBuffer(gl.ARRAY_BUFFER,inst);gl.bufferData(gl.ARRAY_BUFFER,buf.subarray(0,bn*8),gl.STREAM_DRAW);
- use(P_ST,u=>{gl.uniform4f(u.C,b.edge,b.grain,b.halo,b.sq);gl.uniform1f(u.R,b.ring);gl.uniform1f(u.Ro,b.roll?b.px:0);gl.uniform1f(u.Z,Math.max(1.5,cl(b.r/b.z*.014+.95,1,1.900)*b.z))});gl.bindVertexArray(vaI);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,bn);gl.disable(gl.BLEND);bn=0;dirtyView=true}
+ use(P_ST,u=>{gl.uniform2f(u.Pf,b.core||0,b.hol||0);gl.uniform4f(u.C,b.edge,b.grain,b.halo,b.sq);gl.uniform1f(u.R,b.ring);gl.uniform1f(u.Ro,b.roll?b.px:0);gl.uniform1f(u.Z,Math.max(1.5,cl(b.r/b.z*.014+.95,1,1.900)*b.z))});gl.bindVertexArray(vaI);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,bn);gl.disable(gl.BLEND);bn=0;dirtyView=true}
 function puff(x,y,amt,r,asp,ang){if(bn>=4096)flush();buf.set([x,y,r,HF?amt:Math.min(amt,.2),asp,ang,Math.floor(Math.random()*60000),0],bn*8);bn++;grow(x,y,r*2.7);if(st.live&&!inkOff)(st.er?unwet:wet)(x,y,amt,r,asp,ang)}
 /* paint thickness on a coarse grid; past 1 it can't hold on to the wall */
+/* fat drops thrown off to the sides: a few big ones near the line, small ones further out */
+function spatter(b,x,y,len){const r=b.r;let n=b.spat*len/(r*.30);n=Math.floor(n)+(Math.random()<n%1?1:0);for(;n>0;n--){const a=Math.random()*6.283,far=Math.random()**1.7,d=r*(.95+1.5*far);puff(x+Math.cos(a)*d,y+Math.sin(a)*d,3.5,Math.max(.9,r*(.045+.17*Math.random()**2*(1-far*.5))),1,0)}}
 function wet(x,y,amt,r,asp,ang){const b=st.b,add=b.fl&&st.F!=null?amt*.105*(.12+1.500*Math.abs(Math.sin(Math.floor(x/(4.500*PXCM()))*12.9+st.t0*7)*43758.5%1)**2.500)*cl(270/Math.max(20,(st.v||999)*view.s)-1,0,4):amt/(b.rate0*b.hold*(PHONE?1.1:1)),R=r*.8,c0=Math.max(0,Math.floor((x-R)/8)),c1=Math.min(GW-1,Math.floor((x+R)/8)),r0=Math.max(0,Math.floor((y-R)/8)),r1=Math.min(GH-1,Math.floor((y+R)/8)),stp=R>90?2:1,ca=Math.cos(ang),sa=Math.sin(ang);
  for(let j=r0;j<=r1;j+=stp)for(let i=c0;i<=c1;i+=stp){let dx=i*8+4-x,dy=j*8+4-y;if(asp<1){const u=ca*dx+sa*dy,v=(-sa*dx+ca*dy)/asp;dx=u;dy=Math.max(0,Math.abs(v)-6/asp)}const d=Math.max(0,Math.hypot(dx,dy)-6)/r;if(d>1)continue;let g=Math.exp(-(d**2)*1.35);
   const k=j*GW+i,t=now;if(card&&onCard(i*8+4,j*8+4)||surfPx&&!wallAt(i*8+4,j*8+4))continue;{const a0=WA[k]*dry(t-WT[k]),ad=Math.min(1,add*b.hold*g*14),q=ad/(a0+ad+1e-6),z=k*3;for(let m=0;m<3;m++)WC[z+m]+=(st.c[m]-WC[z+m])*q;WA[k]=Math.min(1,a0+ad);WF[k]=b.roll?1:0;WT[k]=t}if(!S.drips)continue;film[k]=film[k]*Math.exp(-(t-filmT[k])/7)+add*g/mat().soak;filmT[k]=t;if(film[k]>1){const e=film[k]-.8;film[k]=.8;feed(x+cl(i*8+4-x,-r*.55,r*.55),y+cl(j*8+4-y,-r*.55,r*.55),e,r)}}}
@@ -612,16 +614,16 @@ function startStroke(x,y,pen,t){const l=L();if(!l.vis){toast(`${l.n} is hidden. 
  if(drips.some(d=>d.l!==l))drips.length=0;if(doc.surf&&!wallSaid&&!wallAt(x,y))setTimeout(()=>{if(stroking()&&!wallSaid){wallSaid=true;toast('That part’s masked off, so paint won’t land there.',3200)}},200)/* not for a two-finger undo */;begin();const b=brush(cap(),S.dist,S.press);
  st={b,er:erase,c:rgb(S.col),x,y,fx:x,fy:y,px:x,py:y,mx:x,my:y,t,et:t,press:1,tilt:0,az:0,pen,q:[],len:0,t0:now,acc:0,spit:1};
  if(!erase&&!doc.used.includes(S.col)){doc.used.unshift(S.col);doc.used.length=Math.min(doc.used.length,24)}
- target(strokeT);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);if(S.fl&&!erase&&b.asp===1){st.b={...b,fl:true,edge:2.900,grain:.05,halo:0,ring:0,sq:0,spit:0}}st.live=true;st.wet=wetUp(st.c);if(!erase&&shineL!==l.id){shineL=l.id;if(shineAny)WA.fill(0)}shineAny=true;st.clog=erase?0:clogOf();st.v0=[[x,y,t]];return true}
+ target(strokeT);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);if(S.fl&&!erase&&b.asp===1){st.b={...b,fl:true,edge:cl(b.edge*.45+1.5,1.7,4.2),grain:Math.max(.02,b.grain*.8),halo:0,ring:0,sq:0,spit:0,core:0,hol:b.hol*.5,g0:Math.max(.02,b.grain*.8),den:cl((cap().solid/3.4)**.7,.3,1.5)}}st.live=true;st.wet=wetUp(st.c);if(!erase&&shineL!==l.id){shineL=l.id;if(shineAny)WA.fill(0)}shineAny=true;st.clog=erase?0:clogOf();st.v0=[[x,y,t]];return true}
 const flow=()=>{const s=st,p=s.pen?cl(s.press,.04,1)**1.300*1.500:1;let f=S.press*1.200*p;if(s.b.spit){if(Math.random()<.12)s.spit=Math.random()<.35?1.900:.5+Math.random()*.7;f*=mix(1,s.spit,s.b.spit)}if(s.clog>.12){s.clog=Math.max(s.clog-.0012,.1+s.clog*.45)}return f};
 function lay(x0,y0,cx,cy,x1,y1,dt){const s=st,b=s.b,len=Math.hypot(cx-x0,cy-y0)+Math.hypot(x1-cx,y1-cy);
  if(b.roll){/* wait until it has moved a little, so it knows which way it is rolling */if(s.rh==null){s.r0??=[x0,y0];const d=Math.hypot(x1-s.r0[0],y1-s.r0[1]);if(d<1.4*b.px){if(s.end){s.rh=Math.PI/2;rollTo(s,x1,y1-b.px,x1,y1+b.px)}return}rollTo(s,...s.r0,x1,y1)}else{const n=cl(Math.ceil(len/(4*b.px)),1,8);let a=x0,c=y0;for(let i=1;i<=n;i++){const t=i/n,k=1-t,x=k*k*x0+2*k*t*cx+t*t*x1,y=k*k*y0+2*k*t*cy+t*t*y1;rollTo(s,a,c,x,y);a=x;c=y}}s.len+=len;return}
  if(swing()&&len>.5){if(dt>0){const v=cl(len/dt,40,14000);s.v=s.v?mix(s.v,v,1-Math.exp(-dt/.045)):v}
-  const tF=fTarget(),h=Math.atan2(y1-cy+(cy-y0)*.5,x1-cx+(cx-x0)*.5);if(s.F==null){s.F=tF;s.h=h;s.cu=0}const F0=s.F,d=Math.max(dt,.004);s.F=mix(F0,tF,1-Math.exp(-d/(tF>F0?.075:.10)));
+  const tF=fTarget(),h=Math.atan2(y1-cy+(cy-y0)*.5,x1-cx+(cx-x0)*.5);if(s.F==null){s.F=tF;s.h=h;s.cu=0}const F0=s.F,d=Math.max(dt,.004);s.F=mix(F0,tF,1-Math.exp(-d/(tF>F0?.075:.10)));b.grain=Math.min(.95,b.g0*(.35+1.1*s.F)+.16*s.F*s.F);/* solid at the thin end, grainy as it opens out */
   let a=h-s.h;a=Math.atan2(Math.sin(a),Math.cos(a));s.h=h;const R=fSize(s.F)[1],c=cl(a/len*R*4.200,-1,1);s.cu=mix(s.cu,c,1-Math.exp(-len/(R*1.400+6)));s.kv=mix(s.kv||0,a/len,1-Math.exp(-len/(R+6)));
-  fLay(x0,y0,cx,cy,x1,y1,F0,s.F,s.cu,1);s.len+=len;return}const scr=cl((.46/view.s)**.8,.3,2.600),f=flow(),r=b.r*(s.pen?mix(Math.min(1,cap().low*1.150),1.08,cl(s.press*1.500,0,1)):1);
+  fLay(x0,y0,cx,cy,x1,y1,F0,s.F,s.cu,1);if(b.spat)spatter({r:fSize(s.F)[1],spat:b.spat*.5},x1,y1,len);s.len+=len;return}const scr=cl((.46/view.s)**.8,.3,2.600),f=flow(),r=b.r*(s.pen?mix(Math.min(1,cap().low*1.150),1.08,cl(s.press*1.500,0,1)):1);
  const ti=cl((s.tilt-.87)/.6,0,1),asp=b.asp<1?b.asp:1/(1+ti*.9),ang=b.asp<1?-S.ang*Math.PI/180:s.az,rr=b.asp<1?r:r*(1+ti*.55);
- if(len>.5&&dt>0){const v=cl(len/dt,40,9000);s.v=s.v?mix(s.v,v,1-Math.exp(-dt/(s.pen?.12:.07))):v}const ox=b.asp<1?0:Math.cos(s.az)*ti*r*.7,oy=b.asp<1?0:Math.sin(s.az)*ti*r*.7;const amt=b.rate*scr*f*(len>.5?Math.max(len/Math.max(s.v||1500,40),len/5200):dt),sp=Math.max(.8,(b.asp<1?r*.1:r*.2)),n=Math.max(1,Math.ceil(len/sp));const cg=s.clog>.12;const rA=s.rr0??rr,fA=s.f0??f;s.rr0=rr;s.f0=f;let gl0=0;for(let i=1;i<=n;i++){const t=(i-.5)/n,u=1-t;if(cg){s.gd=(s.gd||0)-sp/r;if(s.gd<0){s.gd=.5+Math.random()*3.5;s.gate=Math.random()<s.clog*.7?.02:.5+Math.random()*1.300}gl0=mix(1,s.gate,Math.min(1,s.clog*1.5))}let j=Math.max(b.spit,(s.clog||0)*.9)*r*.7;puff(ox+u*u*x0+2*u*t*cx+t*t*x1+(Math.random()-.5)*j,oy+u*u*y0+2*u*t*cy+t*t*y1+(Math.random()-.5)*j,amt/n*(s.pen&&!b.spit?mix(fA,f,t)/Math.max(f,1e-4):1)*(cg?gl0:1),mix(rA,rr,t),asp,ang)}if(cg&&Math.random()<s.clog*.5){const a=Math.random()*6.283,q=r*(1.1+Math.random()*2.200);puff(x1+Math.cos(a)*q,y1+Math.sin(a)*q,6,Math.max(1.200,r*(.12+Math.random()*.22)),1,0)}s.len+=len}
+ if(len>.5&&dt>0){const v=cl(len/dt,40,9000);s.v=s.v?mix(s.v,v,1-Math.exp(-dt/(s.pen?.12:.07))):v}const ox=b.asp<1?0:Math.cos(s.az)*ti*r*.7,oy=b.asp<1?0:Math.sin(s.az)*ti*r*.7;const amt=b.rate*scr*f*(len>.5?Math.max(len/Math.max(s.v||1500,40),len/5200):dt*(1-.80*(b.ring||0))),sp=Math.max(.8,(b.asp<1?r*.1:r*.2)),n=Math.max(1,Math.ceil(len/sp));const cg=s.clog>.12;const rA=s.rr0??rr,fA=s.f0??f;s.rr0=rr;s.f0=f;let gl0=0;for(let i=1;i<=n;i++){const t=(i-.5)/n,u=1-t;if(cg){s.gd=(s.gd||0)-sp/r;if(s.gd<0){s.gd=.5+Math.random()*3.5;s.gate=Math.random()<s.clog*.7?.02:.5+Math.random()*1.300}gl0=mix(1,s.gate,Math.min(1,s.clog*1.5))}let j=Math.max(b.spit,(s.clog||0)*.9)*r*.7;puff(ox+u*u*x0+2*u*t*cx+t*t*x1+(Math.random()-.5)*j,oy+u*u*y0+2*u*t*cy+t*t*y1+(Math.random()-.5)*j,amt/n*(s.pen&&!b.spit?mix(fA,f,t)/Math.max(f,1e-4):1)*(cg?gl0:1),mix(rA,rr,t),asp,ang)}if(cg&&Math.random()<s.clog*.5){const a=Math.random()*6.283,q=r*(1.1+Math.random()*2.200);puff(x1+Math.cos(a)*q,y1+Math.sin(a)*q,6,Math.max(1.200,r*(.12+Math.random()*.22)),1,0)}if(b.spat&&len>.5)spatter(b,x1,y1,len);s.len+=len}
 /* Flare mode. Slow is close to the wall: thin and solid. Fast swings the can away: wide and misty.
    On a curve the paint spreads to the outside, so the inside edge stays sharp. */
 const swing=()=>S.fl&&st&&!st.er&&st.b.asp===1;
@@ -632,7 +634,7 @@ function fSize(F){const u=PXCM(),k=cl(st.b.r/(1.850*u),.25,8),r0=Math.max(1.2,.8
 /* rings of spray from tight to wide, all touching the inside edge. Their overlap makes the fade: full at the inside, nothing at the outside */
 function fLay(x0,y0,cx,cy,x1,y1,F0,F1,side,dens){const len=Math.hypot(cx-x0,cy-y0)+Math.hypot(x1-cx,y1-cy);if(len<.01)return;const Fm=(F0+F1)/2,[,Rm]=fSize(Fm),[r0]=fSize(0),pr=.35+.75*S.press,open=Rm/r0,N=open<1.080?1:6,w=[];let sum=0;
  for(let k=0;k<N;k++){const q=N>1?k/(N-1):0,v=N>1?mix(1-q*.7,mix((.05+q)**.9,.34+.42*q,Math.abs(side)),cl((open-1)/1.500,0,1)):1;w.push(v);sum+=v}
- for(let k=0;k<N;k++){const q=N>1?k/(N-1):0,rm=r0+(Rm-r0)*q,n=Math.max(1,Math.ceil(len/Math.max(.9,rm*.17)));for(let i=0;i<n;i++){const t=(i+Math.random())/n,u=1-t,F=mix(F0,F1,t),R=fSize(F)[1],p=r0+(R-r0)*q,o=(p-r0)*side,dx=2*u*(cx-x0)+2*t*(x1-cx),dy=2*u*(cy-y0)+2*t*(y1-cy),l=Math.hypot(dx,dy)||1,d=mix(3.800,1.850,F**.8)*pr*dens*w[k]/sum;puff(u*u*x0+2*u*t*cx+t*t*x1+dy/l*o,u*u*y0+2*u*t*cy+t*t*y1-dx/l*o,d*len/(1.600*p)/n,p,1,0)}}
+ for(let k=0;k<N;k++){const q=N>1?k/(N-1):0,rm=r0+(Rm-r0)*q,n=Math.max(1,Math.ceil(len/Math.max(.9,rm*.17)));for(let i=0;i<n;i++){const t=(i+Math.random())/n,u=1-t,F=mix(F0,F1,t),R=fSize(F)[1],p=r0+(R-r0)*q,o=(p-r0)*side,dx=2*u*(cx-x0)+2*t*(x1-cx),dy=2*u*(cy-y0)+2*t*(y1-cy),l=Math.hypot(dx,dy)||1,d=mix(3.800,1.850,F**.8)*pr*dens*(st.b.den||1)*w[k]/sum;puff(u*u*x0+2*u*t*cx+t*t*x1+dy/l*o,u*u*y0+2*u*t*cy+t*t*y1-dx/l*o,d*len/(1.600*p)/n,p,1,0)}}
  /* real overspray: mostly invisible mist, now and then a proper fleck, more of them the harder you swing */
  const u=PXCM();if(Math.random()<len/u*(.05+.16*Fm)*pr){const g=Math.random()*6.283,m=Rm*(.5+Math.random()**.6*1.050),z=.045+.05*Math.random()+(Math.random()<.10?.09+Math.random()*.13:0);puff(x1+Math.cos(g)*m,y1+Math.sin(g)*m,.8+Math.random()*2.500,Math.max(.8,z*u),1,0)}}
 /* older iPads give every point in a bunch the same time, which reads as stop, start, stop, start and beads the line. Share the time out evenly instead */
@@ -769,7 +771,7 @@ for(const id in VS){const e=$(id),o=VS[id];let on=false;const set=v=>{const[r,h]
  e.onpointerdown=v=>{on=true;panel(null);e.setPointerCapture(v.pointerId);const w=space();$('prev').hidden=false;$('prev').style.left=w.x+w.w/2+'px';$('prev').style.top=w.y+w.h/2+'px';set(v)};e.onpointermove=v=>on&&set(v);e.onpointerup=e.onpointercancel=()=>{on=false;$('prev').hidden=true;keep()};e.onkeydown=k=>{const d={ArrowUp:.05,ArrowRight:.05,ArrowDown:-.05,ArrowLeft:-.05}[k.key];if(d){k.preventDefault();o.s(cl(o.g()+d,0,1));sliders();keep()}}}
 /* one line sprayed by the real engine on a scrap surface. z = screen pixels per wall pixel */
 function testMark(c,dist,press,W,H,z,col,curve=true,load=1){settle();close();const sd=doc,ss=strokeT,sv=st;const lt=mk(W,H,true),out=mk(W,H);doc={...doc,W,H,zoom:z};strokeT=lt;const dr=S.drips;S.drips=false;
- const b=brush(c,dist,press,PXCM0(sd)*z);st={b,er:false,c:col,spit:1};const n=Math.max(40,Math.ceil(W/Math.max(.8,b.r*(b.asp<1?.1:.2)))),t0=W*.76/(1300*z)*1.150;if(b.roll){st.load=load;let a=W*.10,e=H/2;for(let i=1;i<=40;i++){const x=W*(.10+.80*i/40);rollTo(st,a,e,x,H/2);a=x}}else for(let i=0;i<n;i++){const t=i/n;puff(W*(.12+.76*t),H/2-(curve?Math.sin(t*6.3)*H*.2:0),b.rate*(t0/n)*press*1.250,b.r,b.asp,-S.ang*Math.PI/180)}flush();
+ const b=brush(c,dist,press,PXCM0(sd)*z);st={b,er:false,c:col,spit:1};const n=Math.max(40,Math.ceil(W/Math.max(.8,b.r*(b.asp<1?.1:.2)))),t0=W*.76/(1300*z)*1.150;if(b.roll){st.load=load;let a=W*.10,e=H/2;for(let i=1;i<=40;i++){const x=W*(.10+.80*i/40);rollTo(st,a,e,x,H/2);a=x}}else{const am=curve?H*cl(.47-b.r*2.1/H,.04,.2):0,x0=Math.max(W*.12,Math.min(b.r*1.7,W*.22));for(let i=0;i<n;i++){const t=i/n,X=x0+(W-2*x0)*t,Y=H/2-Math.sin(t*6.3)*am;puff(X,Y,b.rate*(t0/n)*press*1.250,b.r,b.asp,b.asp<1?-S.ang*Math.PI/180:0);if(b.spat)spatter(b,X,Y,(W-2*x0)/n)}}flush();
  target(out);gl.disable(gl.BLEND);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);inkOff=true;bind(0,lt);bind(4,wetTex);use(P_CM,u=>{inkU(u);gl.uniform1i(u.K,0);gl.uniform4f(u.c,...col,1)});Q();const d=new Uint8ClampedArray(W*H*4);gl.readPixels(0,0,W,H,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(d.buffer));for(let i=0;i<d.length;i+=4){const a=d[i+3];if(a&&a<255){const k=255/a;d[i]*=k;d[i+1]*=k;d[i+2]*=k}}
  rm(lt);rm(out);inkOff=false;S.drips=dr;doc=sd;strokeT=ss;st=sv;dirtyView=true;return toCanvas(new ImageData(d,W,H))}
 /* drag to spin the cap. On the chisel, dragging turns the slot itself */
@@ -784,8 +786,8 @@ spE.onpointerup=spE.onpointercancel=()=>{if(!spH)return;spH=null;if(cap().k==='s
 const angUI=()=>{canUI();rackCaps()};
 const TOG=[['bDrip','drips'],['bWet','wet'],['bClog','clog'],['bFlare','flare'],['bSnd','snd']];
 let mkKey='';
-function capUI(){const c=cap(),p=$('pCap');spinSet(c);p.querySelector('h2').textContent=c.n;p.querySelector('p').textContent=`${c.t} ${c.roll?c.hi:c.lo+' to '+c.hi} cm wide.`;
- const key=c.id+(c.asp?S.ang:'');if(key!==mkKey){mkKey=key;const z=Math.min(2.200,190/(c.hi*PXCM0(doc)*2.600));$('mk').innerHTML=(c.roll?['Fresh','Half used','Running dry','Light press']:['Close up','Normal','Stood back','Light press']).map(t=>`<div><canvas></canvas>${t}</div>`).join('');[[4,.9],[12,.9],[36,.9],[12,.25]].forEach(([d,pr],i)=>{const m=testMark(c,d,pr,480,200,c.roll?z*1.5:z,[.06,.06,.07],true,c.roll?[1,.36,.14,1][i]:1);const k=$('mk').children[i].firstChild;k.width=480;k.height=200;k.getContext('2d').drawImage(m,0,0)})}
+function capUI(){const c=cap(),p=$('pCap');spinSet(c);p.querySelector('h2').textContent=c.n;p.querySelector('p').textContent=`${c.t} ${c.roll?c.hi:'About '+c.w} cm wide.`;
+ const key=c.id+(c.asp?S.ang:'');if(key!==mkKey){mkKey=key;const z=(c.roll?74:19+58*Math.sqrt(c.hi/25))/(c.hi*PXCM0(doc));/* a fatter cap shows a fatter line */$('mk').innerHTML=(c.roll?['Fresh','Half used','Running dry','Light press']:['Close up','Normal','Stood back','Light press']).map(t=>`<div><canvas></canvas>${t}</div>`).join('');[[4,.9],[12,.9],[36,.9],[12,.25]].forEach(([d,pr],i)=>{const m=testMark(c,d,pr,480,200,z,[.06,.06,.07],true,c.roll?[1,.36,.14,1][i]:1);const k=$('mk').children[i].firstChild;k.width=480;k.height=200;k.getContext('2d').drawImage(m,0,0)})}
  $('angL').hidden=!c.asp;const g=(id,v,s)=>{$(id).value=v;$(id).parentNode.lastElementChild.textContent=v+s};g('ang',S.ang,'°');}
 $('flz').oninput=e=>{S.flz=+e.target.value;e.target.parentNode.lastElementChild.textContent=S.flz+'%';keep()};
 function moreUI(){$('flz').value=S.flz;$('flz').parentNode.lastElementChild.textContent=S.flz+'%';$('steady').value=S.steady;$('steady').parentNode.lastElementChild.textContent=S.steady+'%';for(const[i,k]of TOG){$(i).classList.toggle('on',S[k]);$(i).ariaPressed=S[k]}}
