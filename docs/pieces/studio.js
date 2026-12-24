@@ -552,6 +552,7 @@ function queue(draft=false){const s=session;if(!s)return;info(s);stop();save.dis
 function reset(){session.spot619=null;inputs.forEach(i=>i.value='0');inputs[3].value='62';$s('real').value='60';session.mono166=false;session.large=false;queue(true)}
 function open(o){if(session)return;from=document.activeElement;const b=o.base;
  session={surf225:o.surf,wallSrc188:o.wall,base:b,panes165:[],relief164:null,flashRough221:o.rough,p:o.p,mask:o.mask,inks:[1],seed:((b.width*65537)^b.height^91827)>>>0};
+ const fl=$s('tools').querySelector('[data-t=flash]');fl.style.display=o.surf==='tube'?'none':'';if(o.surf==='tube'&&fl.getAttribute('aria-pressed')==='true')$s('tools').querySelector('[data-t=angle]').click();/* no flash on the train: the owner's choice */
  panel.hidden=false;reveal(true);reset();$s('exit').focus()}
 function close(){stop();held=null;const s=session;if(!s)return;session=null;freeC(s.base);if(s.d188&&s.d188.c)freeC(s.d188.c);shot.width=shot.height=1;panel.hidden=true;from?.focus?.();from=null}
 async function keep(){const s=session;if(!s||s.busy||save.disabled)return;stop();s.busy=true;save.disabled=true;msg.textContent='Preparing your photo…';await new Promise(r=>setTimeout(r,40));
