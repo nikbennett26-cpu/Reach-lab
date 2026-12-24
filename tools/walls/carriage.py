@@ -28,7 +28,7 @@ for y0,y1 in ((424,516),(563,692)): hand=np.maximum(hand,box(42,y0,63,y1,1.5,8)*
 m*=1-np.clip(np.maximum(G(rail,.7)*1.3,hand),0,1)
 # colour out, light in
 body=np.ones((H,W),bool);white=np.minimum(np.minimum(r,g),b)>175;blue=(r<75)&(b>r+45);cl=np.where(white,0,np.where(blue,1,2)).astype(np.uint8);cl=cv2.medianBlur(cl,9);cl=np.where(yy<227,3,np.where(yy<235,4,cl)).astype(np.uint8)   # 3 the roof, 4 the orange stripe
-skirt=np.clip((yy-721.5)/2,0,1);light=(1-.25*skirt)*np.where(yy<227,np.interp(yy,[162,226],[1.07,.93]),1).astype(np.float32)   # the roof curves away: lighter at the top
+skirt=np.clip((yy-721.5)/2,0,1);light=(1-.25*skirt)*np.where(yy<227,np.interp(yy,[162,170,186,206,226],[1.36,1.30,1.06,.86,.72]),1).astype(np.float32)   # the roof curves away: sky on its top, shade where it turns down
 glass=np.zeros((H,W),np.float32);seal=glass.copy();chrome=glass.copy()
 for x0,y0,x1,y1 in win:
     o=box(x0,y0,x1,y1,1.5,22);i=box(x0+9,y0+9,x1-9,y1-9,1.5,15);glass=np.maximum(glass,i);seal=np.maximum(seal,o*(1-i))
