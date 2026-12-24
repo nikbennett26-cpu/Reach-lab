@@ -83,6 +83,6 @@ function drawWallForm(x){const f=formC;if(!f||!bands[0]||!formKey.startsWith(ban
  const due=!formOut||formOut.width!==BW||formOut.height!==BH||formOut._k!==formKey||now-formAt>=(down?140:90);if(!due&&!formTO)formTO=setTimeout(()=>{formTO=0;dirty=true},150);
  if(due){formAt=now;if(!formOut)formOut=document.createElement('canvas');if(formOut.width!==BW||formOut.height!==BH){formOut.width=BW;formOut.height=BH}formOut._k=formKey;
   const g=formOut.getContext('2d'),live=stroke&&!demo&&tool==='draw';formOut._on=formTiles.filter(inkOnTile);
-  for(const [a,b,w,h] of formOut._on){g.save();g.beginPath();g.rect(a,b,w,h);g.clip();g.globalCompositeOperation='copy';g.drawImage(idm.c,a,b,w,h,a,b,w,h);if(live){g.globalCompositeOperation='source-over';g.drawImage(stk.c,a,b,w,h,a,b,w,h)}g.globalCompositeOperation='source-in';g.drawImage(f,a,b,w,h,a,b,w,h);g.restore()}}
+  for(const [a,b,w,h] of formOut._on){g.save();g.beginPath();g.rect(a,b,w,h);g.clip();g.globalCompositeOperation='copy';g.drawImage(idm.c,a,b,w,h,a,b,w,h);if(live){g.globalCompositeOperation='source-over';g.drawImage(liveLine647(),a,b,w,h,a,b,w,h)}g.globalCompositeOperation='source-in';g.drawImage(f,a,b,w,h,a,b,w,h);g.restore()}}
  if(!formOut._on||!formOut._on.length)return;
  x.save();x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.globalAlpha=1;for(const [a,b,w,h] of formOut._on)x.drawImage(formOut,a,b,w,h,a,b,w,h);x.restore()}
