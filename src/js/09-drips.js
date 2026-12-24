@@ -128,7 +128,7 @@ function v129Pattern(m,x,y,x0,y0,width){
  g.fillStyle=cur.id==='night'?paint145(m.colour,0,0,g,P,left,top):m.colour;g.globalCompositeOperation=m.comp;g.globalAlpha=m.alpha;g.fillRect(0,0,w,h);
  if(m.lift){g.globalCompositeOperation='source-over';g.globalAlpha=m.lift;g.fillRect(0,0,w,h)}
  if(m.film635){const f=document.createElement('canvas');f.width=w;f.height=h;const q=f.getContext('2d');q.drawImage(B,-left,-top);q.globalCompositeOperation='multiply';q.fillStyle=`rgb(${m.film635.map(v=>Math.round(v*255)).join()})`;q.fillRect(0,0,w,h);g.globalAlpha=1;g.globalCompositeOperation='lighter';g.drawImage(f,0,0);freeC(f)}
- const pattern=baked.x.createPattern(c,'no-repeat');
+ const pattern=baked.x.createPattern(c,'no-repeat');freeC(c);/* a pattern keeps its own copy */
  if(!pattern||!pattern.setTransform||typeof DOMMatrix==='undefined')return null;
  pattern.setTransform(new DOMMatrix([1/P,0,0,1/P,left/P,top/P]));
  if(w===D&&h===D){v129Tiles.set(k,pattern);if(v129Tiles.size>24)v129Tiles.delete(v129Tiles.keys().next().value)}

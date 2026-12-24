@@ -185,7 +185,7 @@ function bubbleLook(col,s){if(demo||!stroke||!THICK()||pen.ink==='solid'||pen.mu
   x.globalAlpha=.30+.2*A;x.fillStyle=lite;x.beginPath();x.arc(px,py,rb,0,TAU);x.fill();
   x.globalAlpha=.35;x.fillStyle=mixHex(col,'#000000',.4);x.beginPath();x.arc(px,py+rb*.55,rb*.75,0,Math.PI);x.fill();
  }
- x.globalAlpha=1;x.globalCompositeOperation='destination-in';x.drawImage(m,0,0);
+ x.globalAlpha=1;x.globalCompositeOperation='destination-in';x.drawImage(m,0,0);freeC(m);
  bleedL.push({c,x:x0,y:y0,t0:performance.now()+500,dur:2600,a:1,slow:1})}
 function thickLook(col){if(!THICK()||demo)return;if(pen.ink==='solid'||pen.multi)return;const pf=primeF();if(pf<.62)return;/* paint sticks are rubbed on as a thin waxy film: they dry flat, not as a raised bevel */const P=dpr,x0=Math.max(0,Math.floor((stroke.x0-6)*P)),y0=Math.max(0,Math.floor((stroke.y0-6)*P)),w=Math.min(stk.c.width-x0,Math.ceil((stroke.x1-stroke.x0+12)*P)),h=Math.min(stk.c.height-y0,Math.ceil((stroke.y1-stroke.y0+18)*P));if(w<4||h<4)return;
  const mk=()=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
