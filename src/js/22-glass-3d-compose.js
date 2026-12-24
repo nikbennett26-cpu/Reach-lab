@@ -215,7 +215,7 @@ function compose(){const x=dctx;x.save();x.setTransform(1,0,0,1,0,0);x.globalCom
  if(v120Occlusion.length){x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.globalCompositeOperation='source-over';for(const p of v120Occlusion)x.drawImage(p.cv,p.l,p.t)}
  if(doorDepth.length){x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.globalCompositeOperation='source-over';for(const p of doorDepth)x.drawImage(p.cv,p.l,p.top)}
  if(coverOn&&coverC&&coverC.width){x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.globalCompositeOperation='source-over';drawCoverFrame(x)}
- if(overOn&&overL.c.width){x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.globalCompositeOperation='source-over';x.drawImage(overL.c,0,0)}
+ if(overOn&&overL.c.width){x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.globalCompositeOperation='source-over';x.drawImage(overL.c,0,0);vanShine675(x)}
  if(falls.length&&bands[0]&&bands[0].s.id==='van'){drawFalls(x);x.setTransform(1,0,0,1,0,0)}/* drops fall in front of the van */
  if(cur.id==='reddoor'||cur.id==='rbox')drawFittingFront207(x);
  if(seamOn&&seamC&&seamC.width){x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.globalCompositeOperation='source-over';x.drawImage(seamC,seamX,seamY)}
