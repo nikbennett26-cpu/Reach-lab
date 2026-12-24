@@ -5,7 +5,7 @@ import vm from 'node:vm';
 let metallic=false;
 const INK={oil:{},alcpaint:{},water:{},chrome:{chrome:1}},pen={fill:'std-oil-white',tip:'round',squeeze:1};
 const s=readFileSync(new URL('../src/js/15g-chrome-drag.js',import.meta.url),'utf8');
-const {streakChance191:chance,streakKind191:kind,streakPatches191:patch,compactStreakChance195:compact}=vm.runInNewContext(s+';({streakChance191,streakKind191,streakPatches191,compactStreakChance195})',{
+const {streakChance191:chance,streakKind191:kind,streakPatches191:patch,compactStreakChance195:compact}=vm.runInNewContext(s+';({streakChance191,streakKind191,streakPatches191,compactStreakChance195})',{tiled652:id=>id==='passage'||id==='tunnel',
  pen,INK,color:'#f2f0ee',clamp:n=>Math.min(1,Math.max(0,n)),lum:a=>a[0]/255,silverFinishActive:()=>metallic
 });
 test('round-nib white and yellow favor dark finishes and glass, not a light wall',()=>{

@@ -129,6 +129,9 @@ const SURF=[
  {id:'night',name:'Night hoarding',noLedge:1,noGrid:1,absorb:.11,rough:.16,repel:.42,flex:0,gx:1,scan:1,gen(u,v){const k=n(96,96,u,v);return[.35+.045*k,18+k,52+k,48+k]}},
  {id:'passage',name:'Underground tiles',noLedge:1,noGrid:1,absorb:.015,rough:.035,repel:.76,flex:0,gx:1,scan:1,gen(u,v){
    const k=n(96,96,u,v);return[.35+.025*k,222+k,202+k,177+k]}},
+ {id:'tunnel',name:'Tiled tunnel',noLedge:1,noGrid:1,absorb:.012,rough:.033,repel:.78,flex:0,gx:1,scan:1,gen(u,v){
+   /* the painting app's green tiled tunnel. It took the Underground tiles' place (tools/walls/tunnel.py) */
+   const k=n(96,96,u,v);return[.35+.025*k,138+k,190+k,166+k]}},
  {id:'tmap',name:'Tube map',absorb:0,rough:.01,repel:.78,flex:.05,gx:1,scan:1,noLedge:1,noGrid:1,gen(u,v){
    /* a tube map behind a perspex sheet in a steel station frame (Nik's photos: portrait for phones, landscape for iPad and desktop, tmapL,
       straightened): ink sits on the perspex like glass; the frame is masked, so it stands in front of the ink */
@@ -294,5 +297,5 @@ function drawTileWallFX(x){if(!bands||!bands.length)return;
  x.setTransform(1,0,0,1,0,0)}
 
 /* Glass window is held back for now (sold later as an extra): hidden from the wall picker, nothing else about it changes. Remove 'glass' here to bring it back. */
-const HIDE_SURF=new Set(['glass','tile','stairs','night'/* the owner took the hoarding off; kept so saved walls and recordings on it still open */]);/* tile & subway stairwell pulled from the wall picker for now — plain black/white plastic only */
+const HIDE_SURF=new Set(['glass','tile','stairs','passage'/* the tiled tunnel took its place */,'night'/* the owner took the hoarding off; kept so saved walls and recordings on it still open */]);/* tile & subway stairwell pulled from the wall picker for now — plain black/white plastic only */
 const SURF_UI=SURF.filter(s=>!HIDE_SURF.has(s.id));

@@ -146,7 +146,7 @@ function lapF(x,y){const k=y*GW+x,h0=fh[k];let L=0,n;
 /* V22: modest surface-specific mobility, contact-line retention and lateral levelling.
    [retained film, gravity mobility, lateral mobility, contact-angle hysteresis].
    These are empirical tuning factors, not measured material constants. */
-const hs22Surface=Object.freeze({glass:[.91,1.10,1.16,.88],plastic:[1.02,.98,.98,1.02],wplastic:[.96,1.04,1.06,.96],door:[1.07,.94,.93,1.07],gbox:[1.04,.97,.96,1.04],rbox:[1.06,.95,.94,1.06],unit:[1.08,.93,.92,1.08],van:[1,.99,.99,1],alley:[1.12,.89,.88,1.12],tmap:[.94,1.06,1.08,.94],reddoor:[1.085,.93,.93,1.1],shop:[.94,1.04,1.06,.94],tube:[.95,1.03,1.02,.95],sticker:[1.18,.83,.89,1.18],tile:[1.05,.94,1.02,1.06],stairs:[1.15,.88,.88,1.13]});
+const hs22Surface=Object.freeze({glass:[.91,1.10,1.16,.88],plastic:[1.02,.98,.98,1.02],wplastic:[.96,1.04,1.06,.96],door:[1.07,.94,.93,1.07],gbox:[1.04,.97,.96,1.04],rbox:[1.06,.95,.94,1.06],unit:[1.08,.93,.92,1.08],van:[1,.99,.99,1],tunnel:[.95,1.04,1.05,.95],alley:[1.12,.89,.88,1.12],tmap:[.94,1.06,1.08,.94],reddoor:[1.085,.93,.93,1.1],shop:[.94,1.04,1.06,.94],tube:[.95,1.03,1.02,.95],sticker:[1.18,.83,.89,1.18],tile:[1.05,.94,1.02,1.06],stairs:[1.15,.88,.88,1.13]});
 const hs22Neutral=[1,1,1,1];
 function hs22Factors(s){return window.HSPhysicsV22&&!s.wet?(hs22Surface[s.id]||hs22Neutral):hs22Neutral}
 const hs25Neighbours=[[-1,0,1],[1,0,1],[0,-1,1],[0,1,1],[-1,-1,.7],[1,-1,.7],[-1,1,.7],[1,1,.7]];
@@ -244,7 +244,7 @@ function markLetters(){if(demo||!stroke)return;
  if(stroke.sid){
   strokeTints151.set(stroke.sid,curCol());
   if(strokeTints151.size>256)strokeTints151.delete(strokeTints151.keys().next().value)
- }panelContactCut(panelContactGeom());try{slatCut625()}catch(_){}const P=dpr,x0=Math.max(0,Math.floor(stroke.x0)),y0=Math.max(0,Math.floor(stroke.y0)),x1=Math.min(W-1,Math.ceil(stroke.x1)),y1=Math.min(H-1,Math.ceil(stroke.y1));if(x1<=x0||y1<=y0)return;
+ }panelContactCut(panelContactGeom());try{slatCut625();groutCut652()}catch(_){}const P=dpr,x0=Math.max(0,Math.floor(stroke.x0)),y0=Math.max(0,Math.floor(stroke.y0)),x1=Math.min(W-1,Math.ceil(stroke.x1)),y1=Math.min(H-1,Math.ceil(stroke.y1));if(x1<=x0||y1<=y0)return;
  const X=Math.floor(x0*P),Y=Math.floor(y0*P),w=Math.max(1,Math.min(stk.c.width-X,Math.ceil((x1-x0)*P))),h=Math.max(1,Math.min(stk.c.height-Y,Math.ceil((y1-y0)*P)));let a;try{a=stk.x.getImageData(X,Y,w,h).data}catch(_){return}
  /* the letter's edge is where it visibly is: half the stroke's own strength, so a faint feathered fringe doesn't push the edge out (runs then start right at the paint) */let amx=0;for(let i=3;i<a.length;i+=16)if(a[i]>amx)amx=a[i];const thr=Math.max(22,amx*.45);
  for(let cy=y0>>1;cy<=y1>>1;cy++)for(let cx=x0>>1;cx<=x1>>1;cx++){const px=Math.floor((cx*2+1)*P)-X,py=Math.floor((cy*2+1)*P)-Y;if(px<0||py<0||px>=w||py>=h)continue;if(a[(py*w+px)*4+3]>thr){const i=cy*LMW+cx;LM[i]=stroke.sid||lmSeq;v126GapMask[i]=0}}/* low threshold: see-through dye inks are laid down faint in the stroke layer but still count as letter */

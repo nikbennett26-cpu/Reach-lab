@@ -31,7 +31,7 @@ function streakKind191(ink,s){
  if(!streakFoam191()||!s||s.wet||pen._nibStreak191===0)return 0;
  const glass=s.id==='glass'||s.id==='shop'||s.glassZone||s.id==='tmap',
   glide=pen._glassGlide196!==0&&(s.id==='shop'||s.id==='glass'),
-  hoard=s.id==='night',smooth=s.id==='passage'||(s.rough??1)<=.075&&(s.absorb??1)<=.12,
+  hoard=s.id==='night',smooth=tiled652(s.id)||(s.rough??1)<=.075&&(s.absorb??1)<=.12,
   dark=s.mean&&lum(s.mean)<.49,panels=pen._panelStreak193!==0&&!glass;
  if(ink?.chrome)return 1;
  if(silverFinishActive())return glide?8:panels&&hoard?4:panels&&smooth?5:1;

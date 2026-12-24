@@ -1,10 +1,12 @@
 /* ---------- photo surfaces (from the user's reference photos) ---------- */
 const PHSRC={night:'@@DATAURI:image/webp:v175-night-hoarding.webp@@',passage:'@@DATAURI:image/webp:v175-underground-tiles.webp@@',reddoor:'@@DATAURI:image/jpeg:photo-reddoor.jpg@@',reddoorL:'@@DATAURI:image/jpeg:photo-reddoor-l.jpg@@'/* a red steel street door (portrait for phones, with the shop next door for iPad and desktop) */,sticker:'@@DATAURI:image/webp:photo-sticker.webp@@',stickerL:'@@DATAURI:image/webp:photo-sticker-l.webp@@'/* blank stickers: 3 on a strip for phones, a 3x3 sheet for iPad and desktop */,shopL:'@@DATAURI:image/webp:photo-shop-l.webp@@'/* iPad/desktop shop window: Nik's photo of a closed film lab, straightened */,stairs:'@@DATAURI:image/jpeg:photo-stairs.jpg@@',glass:'@@DATAURI:image/jpeg:photo-glass.jpg@@',/* Nik's flat scans of real painted street boxes */gbox:'@@DATAURI:image/jpeg:photo-gbox.jpg@@',gboxL:'@@DATAURI:image/jpeg:photo-gbox-l.jpg@@',rbox:'@@DATAURI:image/jpeg:photo-rbox.jpg@@',unit:'@@DATAURI:image/jpeg:photo-unit.jpg@@',unitL:'@@DATAURI:image/jpeg:photo-unit-l.jpg@@'/* landscape shot of the same wall, used when the screen is wider than tall */,tube:'@@DATAURI:image/webp:tube-phone.webp@@',tmap:'@@DATAURI:image/jpeg:photo-tmap.jpg@@',tmapL:'@@DATAURI:image/webp:photo-tmap-l.webp@@',shop:'@@DATAURI:image/jpeg:photo-shop.jpg@@',plastic:'@@DATAURI:image/jpeg:photo-plastic.jpg@@'};
 Object.assign(PHSRC,{van:'@@DATAURI:image/webp:photo-van.webp@@',vanL:'@@DATAURI:image/webp:photo-van-l.webp@@'});
+Object.assign(PHSRC,{tunnel:'@@DATAURI:image/webp:photo-tunnel.webp@@',tunnelL:'@@DATAURI:image/webp:photo-tunnel-l.webp@@'});
+const TUNNELGREEN=[141,193,170]/* the tiles themselves, not the dark ceiling and floor */;{const v=SURF.find(q=>q.id==='tunnel');if(v)v.mean=TUNNELGREEN.slice()}
 /* the van's paintable white, not the average of its tyres and road: inks judge how light a wall is by this */const VANWHITE=[218,214,214];{const v=SURF.find(q=>q.id==='van');if(v)v.mean=VANWHITE.slice()}
 /* how light a wall is, read from its photo the first time something asks: at start-up that was a dozen photos opened for the one on show */
 function photoMean634(s,im){let v=null;Object.defineProperty(s,'mean',{configurable:true,enumerable:true,set(n){v=n},get(){if(!v){const c=document.createElement('canvas');c.width=c.height=24;const x=c.getContext('2d');x.drawImage(im,0,0,24,24);const d=x.getImageData(0,0,24,24).data,m=[0,0,0];for(let i=0;i<d.length;i+=4){m[0]+=d[i];m[1]+=d[i+1];m[2]+=d[i+2]}v=m.map(q=>q/576)}return v}})}
-const PHI={};for(const id in PHSRC){const im=new Image();im.onload=()=>{PHI[id]=im;const s=SURF.find(q=>q.id===id);if(s){if(id==='van')s.mean=VANWHITE.slice();else photoMean634(s,im);s.pats={}}
+const PHI={};for(const id in PHSRC){const im=new Image();im.onload=()=>{PHI[id]=im;const s=SURF.find(q=>q.id===id);if(s){if(id==='van')s.mean=VANWHITE.slice();else if(id==='tunnel')s.mean=TUNNELGREEN.slice();else photoMean634(s,im);s.pats={}}
  if(typeof bands!=='undefined'&&bands.length&&(bands[0].s.id===id||bands[0].s.id+'L'===id)&&W){renderBg();if(!inkG.some(v=>v)){baked.x.save();baked.x.setTransform(1,0,0,1,0,0);baked.x.clearRect(0,0,baked.c.width,baked.c.height);baked.x.drawImage(bg.c,0,0);baked.x.restore();dirty=true}}try{geoT()}catch(_){}try{renderSurfs()}catch(_){}};im.src=PHSRC[id]||PHSRC[id.slice(0,-1)]/* the same photo both ways round is kept once */}
 const CILL=822/1024,CILLD=56/1024;/* back edge of the stone cill (where it meets the frame) and the depth of its flat top, as fractions of the photo *//* glass window photo: top of the stone cill, as a fraction of the photo's height */
 function cillBase(H2=H){const b=ldgY!=null&&ldgY>H2*.45&&ldgY<H2-20?ldgY:Math.round(H2-Math.max(48,H2*.08));return b}
@@ -132,6 +134,7 @@ let coverC=null,coverOn=false,coverYd=0,coverYc=1e9,coverArr=null,coverAW=0,cove
    into the cover layer, and runs stop where they meet it */
 const MSRC={reddoor:'@@DATAURI:image/png:red-door-obstacles.png@@',reddoorL:'@@DATAURI:image/png:red-door-landscape-obstacles.png@@'/* lamp, conduit, the 4, meter and pipes, intercom, key box, hydrant inlet, lock, latch, hinges, window sill and pavement */,sticker:'@@DATAURI:image/png:mask-sticker.png@@',stickerL:'@@DATAURI:image/png:mask-sticker-l.png@@'/* everything but the stickers: the gaps between them and the sheet round them */,shopL:'@@DATAURI:image/png:mask-shop-l.png@@'/* white window frame, drain pipes, the plant and its planter */,rbox:'@@DATAURI:image/png:mask-rbox.png@@'/* the ledge along the top */,shop:'@@DATAURI:image/png:mask-shop.png@@',tube:'@@DATAURI:image/png:tube-phone-mask.png@@'/* seats + the cut-off window glass */,gbox:'@@DATAURI:image/png:mask-gbox.png@@',gboxL:'@@DATAURI:image/png:mask-gbox-l.png@@'/* lid, bottom rail, outside the box, the door handle */,tmap:'@@DATAURI:image/png:mask-tmap.png@@',tmapL:'@@DATAURI:image/png:mask-tmap-l.png@@'/* the steel frame */,unit:'@@DATAURI:image/png:mask-unit.png@@',unitL:'@@DATAURI:image/png:mask-unit-l.png@@'/* the ledge along the top and the rail along the bottom */},MIM={};
 Object.assign(MSRC,{van:'@@DATAURI:image/png:mask-van.png@@',vanL:'@@DATAURI:image/png:mask-van-l.png@@'}/* only the white shutter, or the white side panel, takes ink: the frame, rails, yellow bar, trim, lights and road stand in front (tools/walls/vanphoto.py) */);
+Object.assign(MSRC,{tunnel:'@@DATAURI:image/png:mask-tunnel.png@@',tunnelL:'@@DATAURI:image/png:mask-tunnel-l.png@@'}/* the green tiles and the blue course take ink; ceiling, lamps and floor do not */);
 /* a surface can carry a second, landscape photo (and mask) under id+'L': used whenever the wall is wider than it is tall (iPad, desktop, a phone on its side) */
 function phFor(id){const l=PHI[id+'L'];return l&&W>H?l:PHI[id]}
 function mkFor(id){
@@ -367,7 +370,7 @@ function buildSeam(b,im){const s=b.s,q=photoRect(s.id,im,b.w,b.h),u0=s.seamU-s.s
 /* V120 — shared material response; image contrast is a conservative proxy for shallow wear, not a depth scan. */
 const V120MAT={night:[.84,.65,.75,.82,.9],
  glass:[0,.12,.25,.35,.8],plastic:[.38,.65,.75,.65,.9],wplastic:[.08,.75,.7,.55,.95],
- passage:[.32,.13,.55,.45,.3],gbox:[1,.85,.8,.8,1],rbox:[.65,.9,.7,.75,.9],
+ passage:[.32,.13,.55,.45,.3],tunnel:[.22,.08,.5,.42,.25],gbox:[1,.85,.8,.8,1],rbox:[.65,.9,.7,.75,.9],
  unit:[.95,1,.95,.9,1.1],van:[.22,.6,.6,.55,.95],alley:[1,.32,1.15,1.1,1.05],reddoor:[.9,.85,.85,.8,1],
  tmap:[0,.22,.22,.23,.7],tube:[.04,.13,.15,.18,.65],shop:[0,.75,.85,.75,.85],
  tile:[.12,.13,.8,.65,.8],stairs:[.75,.17,.8,.9,1],sticker:[0,.45,.18,.15,.6]
@@ -376,13 +379,13 @@ function v120Material(s){return V120MAT[s&&s.id]||[s&&s.rough>.12?.65:.15,.55,.5
 // V136. The solvent lifts the exposed film first. In a recess the cloth
 // cannot make full contact. Preserve existing chemical and etch settings.
 function stain136(s,bp,dye){
- const smooth=s.glassZone||s.id==='passage'||s.id==='shop'||s.id==='tmap'||s.id==='glass';
+ const smooth=s.glassZone||tiled652(s.id)||s.id==='shop'||s.id==='tmap'||s.id==='glass';
  const bite=clamp((bp.bite||0)*.7+(bp.hold||0)*.3);
  return smooth?.52+.48*bite:dye?1+.24*bite+.12*clamp(s.absorb||0):.86+.14*bite
 }
 function scrub136(s,bm,dye,pass,wet){
  if(!bm||bm.lift<=.01)return 1;
- const sealed=s.glassZone||s.id==='passage'||s.id==='shop'||s.id==='glass'||s.id==='tmap';
+ const sealed=s.glassZone||tiled652(s.id)||s.id==='shop'||s.id==='glass'||s.id==='tmap';
  const stain=clamp(.45*(bm.hold||0)+.35*(bm.ghost||0)+.2*(bm.bite||0));
  const clean=(sealed?.22:.08)*(1-stain)+.12*clamp(wet||0);
  return 1+clean-(dye?.27:.12)*stain*(1-.4*clamp((pass-1)/4))
@@ -533,7 +536,8 @@ function passageJointCols142(b,q,row,i){
  return cols
 }
 function joint142(x,y){
- const b=bands[0],im=phFor('passage');
+ const b=bands[0];if(b&&b.s&&b.s.id==='tunnel')return joint652(b,x,y);
+ const im=phFor('passage');
  if(!b||!im)return null;
  let g=grid142;
  if(!g||g.b!==b||g.im!==im||g.w!==b.w||g.h!==b.h||g.x!==b.x||g.y!==b.y){
@@ -551,7 +555,7 @@ function tileRun142(d,x,y,dt,now,mu){
  if(!d.em||d.soft||d.wash||d.et||d.led)return;
  const hz=Math.abs(d.gy)>=Math.abs(d.gx),a=hz?'y':'x',b=hz?'x':'y';
  const j=joint142(x,y);if(!j)return;
- const offset=hz?j.dx:j.dy,reach=j.hw+1.95+.55*d.r;
+ const offset=hz?j.dx:j.dy,reach=j.hw+1.95+.55*d.r,fine=j.fine||1;
  const seam=hz?j.yj:j.xj,old=hz?y:x,from=hz?x:y;
  const key=hz?'h'+j.jr:'v'+j.jc;
  const pool=d.pool142;
@@ -575,7 +579,7 @@ function tileRun142(d,x,y,dt,now,mu){
  const h=Math.sin(seed)*43758.5453,u=h-Math.floor(h);
  const m=clamp(mu,.45,2.3),drive=clamp((d.r-1.4)*.32+(d.vol-.65)*.36+(1-m)*.2,-.65,.85);
  tileGroutContact181(d,a,Math.sign(d[a]-old),j,at,m,u);
- const chance=.50*(1-.48*drive);
+ const chance=.50*(1-.48*drive)*fine;
  if(u>=chance)return;
  const roll=u/chance,dir=Math.abs(offset)<reach?-Math.sign(offset):Math.sin(seed*7.19);
  const L=.73*clamp((3+2.2*d.r+1.3*d.vol)/Math.sqrt(m),3,11);
@@ -600,10 +604,10 @@ function point134(p){
   const T=geoT();
   if(T){const z=door134(T,x,y);dx-=z*3.25;dy+=z*4.6}
  }
- if(id==='passage'){
+ if(tiled652(id)){
   const g=joint142(x,y);if(!g)return p;
   const w=3.6+g.hw+Math.min(6,R()*.52),a=clamp(1-Math.abs(g.dx)/w),b=clamp(1-Math.abs(g.dy)/w);
-  dx=.7*(-4.9*b-.65*a);dy=.7*(5.2*a+.6*b)
+  const f=(g.fine||1)<1?.16:.7/* small tiles: a hair of a wobble at each joint, or the line would shiver all along */;dx=f*(-4.9*b-.65*a);dy=f*(5.2*a+.6*b)
  }else if(id==='tile'||cur.base==='tile'){
   const g=groutAt(x,y,cur),q=clamp(1-Math.min(Math.abs(g.dx),Math.abs(g.dy))/(g.hw+2.6));
   dx+=q*.95;dy-=q*1.35

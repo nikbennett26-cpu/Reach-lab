@@ -26,7 +26,7 @@ function buffGround215(s,X,Y,D,M,keep){
  gx.setTransform(1,0,0,1,0,0);gx.clearRect(0,0,D,D);
  gx.setTransform(dpr,0,0,dpr,-X,-Y);
  const l=X/dpr,t=Y/dpr,r=(X+D)/dpr,b=(Y+D)/dpr;
- if(s.id==='passage'){
+ if(tiled652(s.id)){
   const j=joint142(l,t);if(!j){gx.setTransform(1,0,0,1,0,0);return null}
   const {ys,xs}=grid142,k=j.hw;
   // Same courses and staggered joints (including mirrored side tiles) as
@@ -193,7 +193,7 @@ function buffAt(a,b){
  else if(st600&&!dyeB)lift*=layerN<2?.55:.8;/* paint: the first scrub smears it and leaves the letters standing in the smudge */
  const materialBuff=(!playOn||pad.surfaceBuff215===1)&&(!bm||bm.lift>.01);
  const gain215=materialBuff?buffGain215(layerN,bm):null;
- const tile215=!!gain215&&lift>0&&(s.id==='passage'||s.id==='tile'||s.base==='tile');
+ const tile215=!!gain215&&lift>0&&(tiled652(s.id)||s.id==='tile'||s.base==='tile');
  const glass215=gain215?.glass>.01&&!(st600&&(dyeB||pad.dyeWash))?buffGlass215(s,X0,Y0,D,M):null;
  let idmSrc=null;
  if(lift>0){
@@ -202,7 +202,7 @@ function buffAt(a,b){
   if(st600&&dyeB&&pad.col)thinDye600(tx,M,X0,Y0,D,wetDye600(bm,pad),.40+.22*clamp((bm?.ghost||0)+(bm?.hold||0)*.5));
   tx.globalCompositeOperation='destination-in';tx.drawImage(M.c,0,0);tx.globalCompositeOperation='source-over';
   if(tile215){
-   const keep=s.id==='passage'?.27+.43*gain215.next:.54+.20*gain215.next;
+   const keep=tiled652(s.id)?.27+.43*gain215.next:.54+.20*gain215.next;
    const joint=buffGround215(s,X0,Y0,D,M,keep);
    if(joint){
     tx.globalCompositeOperation='destination-out';tx.globalAlpha=keep;tx.drawImage(joint.joint,0,0);

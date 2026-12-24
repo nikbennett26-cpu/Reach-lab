@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import vm from 'node:vm';
+const read=f=>readFileSync(new URL('../src/'+f,import.meta.url),'utf8'),grout=read('js/05c-underground-grout.js'),surf=read('js/03-surfaces.js'),photo=read('js/05-photo-surfaces.js');
+const clamp=(v,l=0,h=1)=>Math.max(l,Math.min(v,h));
+const make=(W,H,w,h)=>{const s=vm.createContext({clamp,sm:v=>v*v*(3-2*v),DYEINK:{alcohol:true},grid142:null,phFor:()=>im,photoRect:(id,i,W2,H2)=>{const r=Math.max(W2/i.width,H2/i.height);return{x:(W2-i.width*r)/2,y:(H2-i.height*r)/2,w:i.width*r,h:i.height*r}}});const im={width:w,height:h};vm.runInContext(grout,s);const b={x:0,y:0,w:W,h:H};return{s,b,at:(x,y)=>s.joint652(b,x,y)}};
+test('the tunnel took the Underground tiles\' place, and old walls on them still open',()=>{assert.match(surf,/HIDE_SURF=new Set\(\[[^\]]*'passage'/);assert.ok(surf.includes("{id:'passage'")&&surf.includes("{id:'tunnel',name:'Tiled tunnel'"))});
+test('joints are even on phone and iPad, and the nearest one is found',()=>{for(const [W,H,w,h] of [[384,832,996,2160],[1180,820,1864,1295],[360,640,996,2160]]){const m=make(W,H,w,h);for(let i=0;i<60;i++){const x=W*(i*.6180339%1),y=H*(.25+.5*(i*.7548776%1)),j=m.at(x,y);assert.ok(Math.abs(j.dx)<=j.pitch/2+.01&&Math.abs(j.dy)<=j.pitch*.75,JSON.stringify(j));assert.ok(j.pitch>18&&j.pitch<27)}}});
+test('a long run crosses many joints and still has most of its ink and speed',()=>{const m=make(384,832,996,2160),j=m.at(100,400),d={ty:'paint',r:1.8,vol:1.2,spd:20};for(let i=0;i<15;i++)m.s.tileGroutContact181(d,'y',1,j,100,1,.5);assert.ok(d.vol>.55,d.vol);assert.ok(d.spd>10,d.spd);assert.ok(d.vol<1.15)});
+test('the iPad carries only the wide photo and its mask',()=>{const v=JSON.parse(read('ipad/variants.json')).filter(q=>q.name.startsWith('tiled tunnel'));assert.equal(v.length,2);for(const q of v)assert.ok(photo.includes(q.find)&&!q.replace.includes('tunnel.'))});
