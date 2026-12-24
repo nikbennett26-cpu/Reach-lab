@@ -24,18 +24,27 @@ cv.addEventListener('pointerdown',e=>{try{e.preventDefault();if(document.getElem
 const RAW='onpointerrawupdate' in window;let livePt=null,predPt=null,lastC=0;
 let penQ=[],penIv=0,rawSeen=false,rawLast=null;function procEv(ev,p){readPress(ev,p.t);recPt(p);if(tool==='draw'&&stroke){feed(p,ev);if(!stroke.anc||Math.hypot(p.x-stroke.anc.x,p.y-stroke.anc.y)>5){stroke.anc={x:p.x,y:p.y};lastMove=performance.now();stroke.dwell=0;stroke.primeAcc=0;stroke.priming=0}}else if(tool!=='draw')toolMove(last,p);last=point134(p)}
 function flushPen(){if(!penQ.length)return;const q=penQ;penQ=[];if(!down||!stroke||tool!=='draw')return;const tA=last&&last.t||q[0].ts-16,tB=Math.max(q[q.length-1].ts,tA+q.length),n=q.length;/* the samples come at a steady rate (240 a second on a Pencil), but a frame hands over 3 one time and 5 the next: spreading each batch over its own frame made the speed - and so the width - pulse once a frame on fast lines. Use the running average spacing, pulled gently back to real time */const iv0=(tB-tA)/n;penIv=penIv?penIv*.9+clamp(iv0,1,40)*.1:clamp(iv0,1,40);const lag=tB-(tA+penIv*n),iv=Math.max(1,penIv+lag*.15/n);
- for(let i=0;i<n;i++){const o=q[i];o.p.t=tA+iv*(i+1);penSmooth(o.p);procEv(o.ev,o.p)}livePt=last;
+ for(let i=0;i<n;i++){const o=q[i];o.p.t=tA+iv*(i+1);for(const p of penFill649(o.p)){penSmooth(p);procEv(o.ev,p)}}livePt=last;
  // The line's tip is drawn where the Pencil is about to be, not where the smoothed path has got to: it was trailing by a frame or two.
  // Only the live tip: what stays on the wall is the real path.
- predPt=null;const F=pF&&pF.s===stroke?pF:null;if(F&&F.raw&&last){const to=tipAhead614(F.hist,30);tipAt614=performance.now();predPt=Object.assign({},last,to,{via:[{x:last.x,y:last.y},...to.via]})}}
+ predPt=null;const F=pF&&pF.s===stroke?pF:null;if(F&&F.raw&&last){const to=tipAhead614(F.hist,TIPMS649);tipAt614=performance.now();predPt=Object.assign({},last,to,{via:[{x:last.x,y:last.y},...to.via]})}}
 // Where the Pencil will be in a moment, judged from its last few real positions: same speed, same turn, so the tip follows the curve
 // instead of shooting off it. A hand that is braking or turning hard gets a shorter guess. via = the points on the way there.
-let tipAt614=0;function tipAhead614(h,ms){
+/* When frames run slow Safari may hand over one Pencil point a frame. The line's own curve only leans towards its points, so far-apart ones had their corners
+// cut and the line changed shape as the next point came in. The gap is filled along the curve through the real points (649); close points are left as they are. */
+let penReal649=null;function penFill649(p){
+ const a=penReal649,first=!a||a.s!==stroke,T=first?1:Math.max(1,p.t-a.t),cx=first?0:(p.x-a.x)/T,cy=first?0:(p.y-a.y)/T;penReal649={s:stroke,x:p.x,y:p.y,t:p.t,cx,cy};if(first)return[p];
+ const d=Math.hypot(p.x-a.x,p.y-a.y);if(d<12)return[p];let mx=cx,my=cy;const l=Math.hypot(a.cx,a.cy),c=Math.hypot(cx,cy);
+ /* a real corner stays a corner: only a bend is rounded */if(l>.02&&(a.cx*cx+a.cy*cy)/(l*c)>.25){mx=(a.cx+cx)/2;my=(a.cy+cy)/2}
+ const n=Math.min(10,Math.ceil(d/7)),out=[];for(let i=1;i<n;i++){const s=T*i/n,k=s*s/T;out.push({x:a.x+mx*s+(cx-mx)*k,y:a.y+my*s+(cy-my)*k,t:a.t+s})}out.push(p);return out}
+/* A long guess shows line that is not there: lifting on the move took back up to 45 px of it, and corners shot past and jumped back, worse the slower the frames
+// (649, the owner: "the lines are snapping into another shape"). Now it covers one frame and never reaches past the nib. */
+const TIPMS649=10,TIPMAX649=12;let tipAt614=0;function tipAhead614(h,ms){
  const n=h.length,b=h[n-1],stay={x:b.x,y:b.y,via:[]};if(n<4)return stay;
  let i=n-1;while(i>0&&b.t-h[i-1].t<=34)i--;const a=h[i],T=b.t-a.t;if(T<8)return stay;
  let m=i;while(m<n-2&&h[m].t-a.t<T/2)m++;const c=h[m],t1=c.t-a.t,t2=b.t-c.t;if(t1<2||t2<2)return stay;
  const x1=(c.x-a.x)/t1,y1=(c.y-a.y)/t1,x2=(b.x-c.x)/t2,y2=(b.y-c.y)/t2,v1=Math.hypot(x1,y1),v2=Math.hypot(x2,y2);if(v2<.08||v1<.02)return stay;
- const turn=Math.atan2(x1*y2-y1*x2,x1*x2+y1*y2),w=clamp(turn/(T/2),-.02,.02),brake=clamp(v2/v1,0,1),k=ms*brake*brake*clamp(1.6-Math.abs(turn)*1.1)*clamp((v2-.08)/.25),v=Math.min(v2,44/Math.max(1,k));
+ const turn=Math.atan2(x1*y2-y1*x2,x1*x2+y1*y2),w=clamp(turn/(T/2),-.02,.02),brake=clamp(v2/v1,0,1),k=ms*brake*brake*clamp(1.6-Math.abs(turn)*1.1)*clamp((v2-.08)/.25),v=Math.min(v2,TIPMAX649/Math.max(1,k));
  let g=Math.atan2(y2,x2)+w*t2/2,x=b.x,y=b.y;const via=[{x,y}];for(let q=0;q<4;q++){g+=w*k/8;x+=Math.cos(g)*v*k/4;y+=Math.sin(g)*v*k/4;g+=w*k/8;if(q<3)via.push({x,y})}return {x,y,via}
 }
 // The Pencil has stopped sending: the guess settles back onto the real point.

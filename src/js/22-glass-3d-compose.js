@@ -168,6 +168,23 @@ function drawSeamOverlay(x){_seamW623=x.canvas.width;const w=x.canvas.width,h=x.
  rule();
  x.restore();}
 let tipSheet614=null;
+/* ONLY THE PATCH UNDER THE PEN (649, the owner: "still getting lag on the iPad"). Every frame used to redraw the whole wall, a dozen full-screen layers, to
+   add a few millimetres of line; on an iPad that was nearly all of the frame. While a line is being drawn only the part it touched since the last frame
+   (and where its guessed tip was and is) is redrawn. The whole wall follows a few times a second, so runs, drying and light keep moving. */
+let live649=null,liveTip649=null,liveFor649=null,liveFull649=0,liveN649=0;
+function liveMark649(ax,ay,bx,by,p){const x0=Math.min(ax,bx)-p,y0=Math.min(ay,by)-p,x1=Math.max(ax,bx)+p,y1=Math.max(ay,by)+p,b=live649;if(!b)live649=[x0,y0,x1,y1];else{if(x0<b[0])b[0]=x0;if(y0<b[1])b[1]=y0;if(x1>b[2])b[2]=x1;if(y1>b[3])b[3]=y1}}
+function liveTipBox649(){const P=[stroke.cp,livePt,last,predPt,...(predPt&&predPt.via||[])].filter(q=>q&&isFinite(q.x)&&isFinite(q.y));if(!P.length)return null;const m=R()*Math.max(1,curScale||1)*1.9+14,X=P.map(q=>q.x),Y=P.map(q=>q.y);return[Math.min(...X)-m,Math.min(...Y)-m,Math.max(...X)+m,Math.max(...Y)+m]}
+/* the whole wall is due: at each new line, when the pen rests, every third frame while paint runs (less often if
+   frames are coming slowly: the pen goes first), four times a second when nothing else moves.
+   The runs take their step on that same frame, so the big layers lie still in between. */
+function liveDue649(now){if(liveFor649!==stroke||now-lastMove>220)return true;const busy=drips.length||falls.length||spreads.length||bleedL.length||bleedQ.length||mist.length||waterOn||chromes.length,t=now-liveFull649;return busy?liveN649>=(QA.ema<21?2:QA.ema<34?3:5)&&t>40||t>260:t>240}
+function livePatch649(now){/* the patch to redraw, in wall pixels, or null when the whole wall is due */
+ if(!down||!stroke||tool!=='draw'||playOn||playTail||demo||twist||compare||stroke.priming||liveDue649(now))return null;
+ const t=liveTipBox649(),L=[live649,liveTip649,t].filter(Boolean);liveTip649=t;live649=null;if(!L.length)return null;
+ const P=dpr,w=dctx.canvas.width,h=dctx.canvas.height,a=Math.max(0,Math.floor(Math.min(...L.map(b=>b[0]))*P)),b=Math.max(0,Math.floor(Math.min(...L.map(b=>b[1]))*P)),c=Math.min(w,Math.ceil(Math.max(...L.map(b=>b[2]))*P)),d=Math.min(h,Math.ceil(Math.max(...L.map(b=>b[3]))*P));
+ return c>a&&d>b&&(c-a)*(d-b)<w*h*.6?[a,b,c-a,d-b]:null}
+function composeLive649(now){const q=livePatch649(now),x=dctx;if(!q){compose();liveFor649=down&&stroke||null;liveFull649=now;liveN649=0;live649=null;liveTip649=liveFor649?liveTipBox649():null;return}
+ liveN649++;x.save();x.setTransform(1,0,0,1,0,0);x.beginPath();x.rect(q[0],q[1],q[2],q[3]);x.clip();try{compose()}finally{x.restore()}}
 function compose(){const x=dctx;x.save();x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.globalAlpha=1;x.drawImage(baked.c,0,0);{gvUpdate();
  if(down&&tool==='draw'&&ghostV.c.width){
   const k=ghostOpacity202().toFixed(3)+'|'+(smearOn?1:0);
