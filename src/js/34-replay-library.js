@@ -25,30 +25,36 @@ const RLDB={db:null,open(){if(this.db)return Promise.resolve(this.db);return new
  async get(){const d=await this.open();return new Promise((ok,no)=>{const q=d.transaction('wall').objectStore('wall').get('cur');q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)})},
  async del(){const d=await this.open();return new Promise(ok=>{const t=d.transaction('wall','readwrite');t.objectStore('wall').delete('cur');t.oncomplete=()=>ok();t.onerror=()=>ok()})}};
 const RL_LAYERS=()=>({baked,idm,ghost,ghostC,smearC,...(overOn?{overL}:{})});
-let rlSaveT=0,rlSaveBusy=false,rlSaveAgain=false,rlRestored=false,rlWiped=false,rlWallRev=0;
+let rlSaveT=0,rlSaveBusy=false,rlSaveAgain=false,rlRestored=false,rlWiped=false,rlWallRev=0,rlWipes=0,rlWetSaved=false,rlTouch=0;
 const rlBlob=c=>new Promise(r=>{try{c.toBlob(b=>r(b),'image/png')}catch(_){r(null)}});
 function rlWallToken(){return {rev:rlWallRev,surf:cur?.id,W,H,dpr}}
 function rlIsSameWall(t){return t.rev===rlWallRev&&t.surf===cur?.id&&t.W===W&&t.H===H&&t.dpr===dpr&&!rlWiped&&!playOn&&!playTail&&!down}
+/* a copy of the wall as it looks this moment, with ink that is still settling laid in. Saving works from the copy, so runs and drying ink can carry on meanwhile */
+function rlCopy(){const L=RL_LAYERS(),o={};for(const k in L){const c=L[k].c;if(c&&c.width&&c.height)o[k]=cloneC(c)}
+ if(o.baked)for(const b of bleedL){if(!b.c||!b.c.width)continue;const g=o.baked.getContext('2d');g.globalAlpha=clamp(b.a*(b.slow?sm(clamp((performance.now()-b.t0)/b.dur)):1));g.globalCompositeOperation=b.comp||'source-over';g.drawImage(b.c,b.x,b.y)}return o}
 async function rlSaveNow(force){
  if(!rlRestored||!W||!H||!cur||rlWiped||/^localphoto/.test(cur.id)||playOn||playTail)return;
- if(down||!force&&drips.length){rlAutoSave();return}/* don't capture a partly committed stroke */
+ const wet=drips.length||bleedL.length;
+ /* never in the middle of a line. While it is still wet, once, a few seconds after the pen was last down (runs can go on for ages and a phone can close the app at any moment); then again when all is dry */
+ if(down||!force&&wet&&(rlWetSaved||performance.now()-rlTouch<3500)){rlLater();return}
  if(rlSaveBusy){rlSaveAgain=true;return}
- rlSaveBusy=true;
- const t=rlWallToken();
+ rlSaveBusy=true;if(wet)rlWetSaved=true;
+ const t=rlWallToken(),wipes=rlWipes,here=()=>t.surf===cur?.id&&t.W===W&&t.H===H&&t.dpr===dpr&&wipes===rlWipes&&!rlWiped;let copy={};
  try{
-  if(!inkG.some(v=>v)&&!overOn){if(rlIsSameWall(t))await RLDB.del();return}
-  const L=RL_LAYERS(),layers={},pigment=inkG.slice(),colours=colG.slice(),wash=washG.slice();
-  for(const k in L){
-   const c=L[k].c;if(c&&c.width&&c.height)layers[k]=await rlBlob(c);
-   if(!rlIsSameWall(t))return;
-  }
+  if(!inkG.some(v=>v)&&!overOn){await RLDB.del();return}
+  const layers={},pigment=inkG.slice(),colours=colG.slice(),wash=washG.slice();copy=rlCopy();
+  /* all at once: browsers put each picture off until they are idle, so one after another took ten seconds while ink was running */
+  await Promise.all(Object.keys(copy).map(async k=>{layers[k]=await rlBlob(copy[k]);freeC(copy[k])}));
+  if(!here())return;
   if(!layers.baked)return;
   await RLDB.put({v:1,surf:t.surf,W:t.W,H:t.H,dpr:t.dpr,t:Date.now(),layers,inkG:pigment,colG:colours,washG:wash});
-  if(rlWiped)await RLDB.del();/* left or wiped while the transaction was running */
+  if(rlWiped||wipes!==rlWipes)await RLDB.del();/* left or wiped while the transaction was running */
  }catch(e){try{console.warn('autosave',e)}catch(_){}}
- finally{rlSaveBusy=false;if(rlSaveAgain){rlSaveAgain=false;rlAutoSave()}}
+ finally{for(const k in copy)freeC(copy[k]);rlSaveBusy=false;if(rlSaveAgain||wet){rlSaveAgain=false;rlLater()}}
 }
-function rlAutoSave(){rlWallRev++;clearTimeout(rlSaveT);rlSaveT=setTimeout(rlSaveNow,1200)}
+function rlLater(){clearTimeout(rlSaveT);rlSaveT=setTimeout(rlSaveNow,1200)}
+/* drying ink calls this again and again: it may put the save off, but not past a few seconds after the last touch */
+function rlAutoSave(){rlWallRev++;const now=performance.now(),due=rlWetSaved?1200:Math.max(200,Math.min(1200,rlTouch+3600-now));clearTimeout(rlSaveT);rlSaveT=setTimeout(rlSaveNow,due)}
 async function rlRestore(){
  const t=rlWallToken(),decoded=[];
  try{
@@ -74,7 +80,8 @@ async function rlRestore(){
  }catch(e){try{console.warn('restore',e)}catch(_){}}
  finally{for(const [,im] of decoded)if(im.close)im.close();rlRestored=true}
 }
-$('#wipeT').addEventListener('click',()=>{rlWiped=true;clearTimeout(rlSaveT);RLDB.del().catch(()=>{})});
+$('#wipeT').addEventListener('click',()=>{rlWiped=true;rlWipes++;clearTimeout(rlSaveT);RLDB.del().catch(()=>{})});
+for(const ev of ['pointerup','pointercancel'])document.addEventListener(ev,()=>{rlTouch=performance.now();rlWetSaved=false},{capture:true,passive:true});
 document.addEventListener('pointerdown',()=>{rlWallRev++;rlWiped=false},{capture:true,passive:true});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){clearTimeout(rlSaveT);rlSaveNow(true)}});
 addEventListener('pagehide',()=>{clearTimeout(rlSaveT);rlSaveNow(true)});
@@ -90,7 +97,7 @@ window.rlBack=function(){
   const gd=$('#guide');if(gd&&!gd.hidden){guideDone();return true}
   if(playOn||playTail){stopPlayback(false);return true}
   if(inkG.some(v=>v)){const n=Date.now();if(n-rlBackAt<=2200){rlWiped=true;clearTimeout(rlSaveT);RLDB.del().catch(()=>{})}/* leaving on purpose: next launch starts clean */
-  if(n-rlBackAt>2200){rlBackAt=n;clearTimeout(rlSaveT);rlSaveNow(true);(()=>{const t=$('#toast');t.textContent='Press back again to leave — the wall will be cleared';t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2200)})();return true}}
+  if(n-rlBackAt>2200){rlBackAt=n;clearTimeout(rlSaveT);rlSaveNow(true);(()=>{const t=$('#toast');t.textContent='Press back again to leave. The wall will be cleared';t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2200)})();return true}}
  }catch(_){}
  return false};
 
