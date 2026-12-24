@@ -1,6 +1,6 @@
 """The purple and blue carriage, from the owner's picture (1448x1086).
 python3 tools/walls/carriage.py <picture.png> docs/pieces
-Only the body, the glass and the doors take paint. Its white, blue and purple are colour, not light: each is evened out first, or the old pattern would show through a fill as shadows."""
+Only the body, the glass, the doors and the grey strip of roof take paint. Its white, blue and purple are colour, not light: each is evened out first, or the old pattern would show through a fill as shadows."""
 import sys
 import cv2, numpy as np
 src,out=sys.argv[1:]
@@ -16,9 +16,9 @@ def box(x0,y0,x1,y1,s=1.,rad=0):
 disc=lambda x,y,rr:np.clip(.5-(np.hypot(xx-x,yy-y)-rr),0,1)
 win=[(162,277,453,484),(482,277,778,484),(808,277,1095,484),(1124,277,1420,484)]
 door=box(-9,271,132,748)
-# where paint lands: under the orange stripe, above the sill
-m=box(-9,237,W+9,767.5,1.5)*(1-box(-9,748,139,790))*(1-box(-9,262,133,276))
-for a in (box(161,514,188,564,1.5,2),disc(317.5,691.5,20),box(464,668,476,696,1.5,4)): m*=1-a        # button plate, lamp, lock
+# where paint lands: from under the roof's top rail (the owner asked for the grey strip) to above the sill
+m=box(-9,161.5,W+9,767.5,1.5)*(1-box(-9,748,139,790))*(1-box(-9,262,133,276))
+for a in (box(161,514,188,564,1.5,2),disc(317.5,691.5,20),box(464,668,476,696,1.5,4),box(1090,192,1117,220,1.5,2)): m*=1-a        # button plate, lamp, lock
 yel=((r>150)&(g>105)&(b<g*.55)&(xx<134)&(yy>262)&(yy<750)).astype(np.uint8)
 yel=cv2.dilate(cv2.morphologyEx(yel,cv2.MORPH_CLOSE,np.ones((9,9),np.uint8)),np.ones((3,3),np.uint8)).astype(np.float32)
 inner=(xx<113).astype(np.float32)                                                                        # the slanted rails are behind the glass: paint goes over those
@@ -27,8 +27,8 @@ hand=np.zeros((H,W),np.float32)
 for y0,y1 in ((424,516),(563,692)): hand=np.maximum(hand,box(42,y0,63,y1,1.5,8)*(1-box(48,y0+9,55,y1-9,1.5,3)))
 m*=1-np.clip(np.maximum(G(rail,.7)*1.3,hand),0,1)
 # colour out, light in
-body=np.ones((H,W),bool);white=np.minimum(np.minimum(r,g),b)>175;blue=(r<75)&(b>r+45);cl=np.where(white,0,np.where(blue,1,2)).astype(np.uint8);cl=cv2.medianBlur(cl,9)
-skirt=np.clip((yy-721.5)/2,0,1);light=1-.25*skirt
+body=np.ones((H,W),bool);white=np.minimum(np.minimum(r,g),b)>175;blue=(r<75)&(b>r+45);cl=np.where(white,0,np.where(blue,1,2)).astype(np.uint8);cl=cv2.medianBlur(cl,9);cl=np.where(yy<227,3,np.where(yy<235,4,cl)).astype(np.uint8)   # 3 the roof, 4 the orange stripe
+skirt=np.clip((yy-721.5)/2,0,1);light=(1-.25*skirt)*np.where(yy<227,np.interp(yy,[162,226],[1.07,.93]),1).astype(np.float32)   # the roof curves away: lighter at the top
 glass=np.zeros((H,W),np.float32);seal=glass.copy();chrome=glass.copy()
 for x0,y0,x1,y1 in win:
     o=box(x0,y0,x1,y1,1.5,22);i=box(x0+9,y0+9,x1-9,y1-9,1.5,15);glass=np.maximum(glass,i);seal=np.maximum(seal,o*(1-i))
@@ -36,20 +36,21 @@ for x0,y0,x1,y1 in win:
 for x0,x1 in ((-20,23),(49,118)):
     o=box(x0,284,x1,670,1.5,12);i=box(x0+4,288,x1-4,666,1.5,9);glass=np.maximum(glass,i);seal=np.maximum(seal,o*(1-i))
 n=np.ones((H,W),np.float32);near=np.zeros((H,W),np.float32);k=np.ones((5,5),np.uint8);other=np.maximum(np.clip((glass+seal)*4,0,1),door)
-for c in range(3):
-    z=((cl==c)&(other<.05)&(yy>240)&(yy<764)).astype(np.float32);v=np.where(z>0,l/light,0);loc=G(v,14)/np.maximum(G(z,14),1e-3)
+for c in range(5):
+    z=((cl==c)&(other<.05)&(yy>162)&(yy<764)).astype(np.float32);v=np.where(z>0,l/light,0);loc=G(v,14)/np.maximum(G(z,14),1e-3)
     s=cv2.erode(z,k)>0;n[s]=(l/light/np.maximum(loc,8))[s]
 n=np.clip(n,.35,1.5)
 hp=n-G(n,7);amp=np.where(cl==1,.55,1.)                                                                     # dark blue is noisy: half of it
 hp=hp*amp;hole=np.clip(-G(hp,.7)*2.6-.12,0,1);tip=np.clip(G(hp,.8)*2.2-.10,0,.5)
 dg=np.clip(np.exp(-((xx-41)/3.2)**2)+np.exp(-((xx-129)/3.)**2),0,1)*door                                   # the gaps beside the doors
 seam=np.maximum(np.exp(-((xx-802.5)/1.3)**2),np.exp(-((xx-1231.5)/1.3)**2))*(yy>484)*(1-other)
+lip=np.exp(-((yy-231)/3.)**2)*(1-other)                                                                    # the stripe is a raised strip between roof and side
 fold=(np.exp(-((yy-506)/2.)**2)+np.exp(-((yy-653)/1.6)**2)+np.exp(-((yy-663)/2.)**2))*(1-other)*(xx>134)
 shade=light*np.clip(1+hp*1.0,.45,1.35)*(1-.30*np.clip(seal,0,1))*(1-.10*door)*(1-.55*dg)*(1-.35*seam)
 shade*=1-.30*door*np.exp(-np.clip(yy-271,0,999)/7)                                                          # the frame's shadow on the doors
 shade*=1-.45*np.exp(-np.clip(767-yy,0,999)/3)
 reach=(1-hole*.85)*(1-.75*dg)*(1-.55*seam)
-high=.5-G(hole,1)*.38+tip*.5+.20*G(fold,1)-.22*seam+.10*G(seal,1)-.10*G(glass,1.5)+.18*G(chrome,1)-.16*G(door,1.5)-.2*dg
+high=.5-G(hole,1)*.38+tip*.5+.20*G(fold,1)+.14*G(lip,1)-.22*seam+.10*G(seal,1)-.10*G(glass,1.5)+.18*G(chrome,1)-.16*G(door,1.5)-.2*dg
 shade=shade+.12*G(chrome,1)
 z=np.clip(G(cv2.dilate((m>.02).astype(np.float32),np.ones((9,9),np.uint8)),1.5),0,1)
 shade=1+(shade-1)*z;reach=1+(reach-1)*z;high=.5+(high-.5)*z
