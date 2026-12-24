@@ -15,3 +15,7 @@ test('a pen lets go of its old pictures when it is painted again',()=>{
  assert.match(s,/cv\._lit=\{base,fill\};litFree\(old\)/);
  assert.match(shelf,/for\(const c of box\.querySelectorAll\('canvas'\)\)freeC\(c\)/);
 });
+test('a line lets go of its scratch pictures',()=>{
+ const s=r('15e-stroke-flow-stamp.js');assert.equal((s.match(/const cc=document\.createElement/g)||[]).length,(s.match(/freeC\(cc\)/g)||[]).length);
+ assert.match(r('09-drips.js'),/createPattern\(c,'no-repeat'\);freeC\(c\)/);assert.match(r('15b-stroke-wet-look.js'),/drawImage\(m,0,0\);freeC\(m\)/);
+});
