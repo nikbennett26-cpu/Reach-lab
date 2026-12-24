@@ -140,7 +140,7 @@ input[type=range]::-moz-range-thumb{width:9px;height:26px;border:0;border-radius
 /* wall cards */
 .walls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:16px}
 .walls button{padding:6px 6px 0;border-radius:17px;text-align:left;background:#1b1b1c;box-shadow:inset 0 0 0 1px #ffffff1a;font:600 17px/1 var(--cond);text-transform:uppercase;letter-spacing:.02em}
-.walls span{display:block;width:100%;aspect-ratio:3/2;border-radius:12px;margin-bottom:0;background:var(--b) var(--x,0) 40%/900% auto}
+.walls span{display:block;width:100%;aspect-ratio:3/2;border-radius:12px;margin-bottom:0;background:var(--b) var(--x,0) 40%/1000% auto}
 .walls b{display:flex;align-items:center;min-height:42px;padding:0 6px;font:inherit}
 .walls .on{box-shadow:inset 0 0 0 2px #fff,0 0 14px #fff4}.walls button:active{background:#262627}
 #pNew h3{font-size:19px;margin:24px 0 0;color:var(--mut)}
@@ -366,9 +366,9 @@ const PAL='#f4f7fb #ffffff #faf6f2 #f7f1e5 #e5f1bf #d0dab1 #f0edbf #e2e1cf #f7ea
    run: how far drips travel. dry: seconds until it's safe to go over. soak: how much the surface drinks before it runs. por: rough, thirsty surface. gloss: shine left on the paint.
    <id>-map.webp holds four pictures stacked: where you can paint, the light and shadow, how well paint reaches (low in grout, joints and under the slats), and how far each spot stands out.
    rel: cm a line is thrown sideways by that height. ridge: how much a light dusting only catches the high points */
-const WALLS={tunnel:{n:'Tunnel',cw:350,f:[.5,.5],c:'#8abaa5',run:1.450,dry:75,soak:.85,por:0,gloss:.28,grip:.55,rel:1.0,ridge:0.2},concrete:{n:'Concrete',pic:'bridge',cw:400,f:[.5,.5],c:'#92897d',run:.5,dry:24,soak:1.900,por:.46,gloss:0,grip:.7,rel:1.1,ridge:0.1},shutter:{n:'Shutter',cw:390,f:[.42,.55],c:'#7a797a',run:.7,dry:50,soak:1,por:.06,gloss:.5,grip:.4,rel:1.05,ridge:1},lorry:{n:'Lorry',cw:400,f:[.5,.42],c:'#dcdcda',run:1.250,dry:62,soak:.95,por:0,gloss:.3,grip:.75,rel:1.15,ridge:0.12},train:{glow:1,doors:1,v:[.655,.55]/* the part to show on a phone: the doors. doc.sf keeps it with the piece; f must stay, it places the photo under older ones */,n:'Train',cw:400,f:[.38,.55],c:'#1479ae',run:1.300,dry:65,soak:.9,por:0,gloss:.45,grip:.5,rel:1.5,ridge:0.12},panel:{glow:2,n:'Roadside',cw:400,f:[.5,.44],c:'#8fa6b3',run:1.350,dry:62,soak:.88,por:0,gloss:.3,grip:.95,rel:1.1,ridge:0.1},tracks:{n:'Tracks',cw:420,f:[.40,.55],c:'#8d8b84',run:.62,dry:30,soak:1.600,por:.34,gloss:0,grip:.68,rel:1.1,ridge:0.1},carpark:{n:'Car park',cw:410,f:[.5,.53],c:'#8f8f8a',run:.72,dry:42,soak:1.400,por:.28,gloss:0,grip:.72,rel:1.0,ridge:0.1},gate:{n:'Yellow gate',cw:430,f:[.5,.55],c:'#e0a92f',run:1.200,dry:50,soak:.92,por:.03,gloss:.18,grip:.6,rel:1.1,ridge:0.12}};
+const WALLS={tunnel:{n:'Tunnel',cw:350,f:[.5,.5],c:'#8abaa5',run:1.450,dry:75,soak:.85,por:0,gloss:.28,grip:.55,rel:1.0,ridge:0.2},concrete:{n:'Concrete',pic:'bridge',cw:400,f:[.5,.5],c:'#92897d',run:.5,dry:24,soak:1.900,por:.46,gloss:0,grip:.7,rel:1.1,ridge:0.1},shutter:{n:'Shutter',cw:390,f:[.42,.55],c:'#7a797a',run:.7,dry:50,soak:1,por:.06,gloss:.5,grip:.4,rel:1.05,ridge:1},lorry:{n:'Lorry',cw:400,f:[.5,.42],c:'#dcdcda',run:1.250,dry:62,soak:.95,por:0,gloss:.3,grip:.75,rel:1.15,ridge:0.12},train:{glow:1,doors:1,v:[.655,.55]/* the part to show on a phone: the doors. doc.sf keeps it with the piece; f must stay, it places the photo under older ones */,n:'Train',cw:400,f:[.38,.55],c:'#1479ae',run:1.300,dry:65,soak:.9,por:0,gloss:.45,grip:.5,rel:1.5,ridge:0.12},panel:{glow:2,n:'Roadside',cw:400,f:[.5,.44],c:'#8fa6b3',run:1.350,dry:62,soak:.88,por:0,gloss:.3,grip:.95,rel:1.1,ridge:0.1},tracks:{n:'Tracks',cw:420,f:[.40,.55],c:'#8d8b84',run:.62,dry:30,soak:1.600,por:.34,gloss:0,grip:.68,rel:1.1,ridge:0.1},carpark:{n:'Car park',cw:410,f:[.5,.53],c:'#8f8f8a',run:.72,dry:42,soak:1.400,por:.28,gloss:0,grip:.72,rel:1.0,ridge:0.1},gate:{n:'Yellow gate',cw:430,f:[.5,.55],c:'#e0a92f',run:1.200,dry:50,soak:.92,por:.03,gloss:.18,grip:.6,rel:1.1,ridge:0.12},carriage:{doors:1,v:[.2,.48],n:'Carriage',cw:420,f:[.5,.48],c:'#8f3f97',run:1.300,dry:62,soak:.92,por:0,gloss:.4,grip:.6,rel:1.3,ridge:0.12}};
 /* the joints between the clear strips and the sides of the uprights, across the picture in its own pixels: some runs find one and follow it down */
-const RIBS={panel:[5.8,26.2,47.3,69.3,91.3,113.2,135.0,156.4,178.4,199.7,221.5,243.2,265.1,287.0,309.2,331.2,378.2,399.6,422.6,444.3,465.7,486.3,506.8,528.3,549.4,570.6,591.6,612.5,634.0,655.1,675.8,696.3,745.4,768.3,789.2,810.3,831.5,852.7,874.3,895.9,917.4,939.6,961.6,983.3,1005.1,1026.9,1048.3,1069.4,1112.4,1134.0,1156.2,1177.8,1199.5,1221.2,1243.3,1265.2,1286.2,1307.9,1329.5,1351.6,1373.4,1395.0,1415.7,1437.9,353.5,374.5,715.5,735.5,1078.5,1099.5],gate:[495.8,950.8]};
+const RIBS={panel:[5.8,26.2,47.3,69.3,91.3,113.2,135.0,156.4,178.4,199.7,221.5,243.2,265.1,287.0,309.2,331.2,378.2,399.6,422.6,444.3,465.7,486.3,506.8,528.3,549.4,570.6,591.6,612.5,634.0,655.1,675.8,696.3,745.4,768.3,789.2,810.3,831.5,852.7,874.3,895.9,917.4,939.6,961.6,983.3,1005.1,1026.9,1048.3,1069.4,1112.4,1134.0,1156.2,1177.8,1199.5,1221.2,1243.3,1265.2,1286.2,1307.9,1329.5,1351.6,1373.4,1395.0,1415.7,1437.9,353.5,374.5,715.5,735.5,1078.5,1099.5],gate:[495.8,950.8],carriage:[802.5,1231.5]};
 const PLAIN={run:1,dry:55,soak:1,por:0,gloss:0,grip:1},mat=()=>WALLS[doc.surf]||PLAIN;
 const FORMATS=['This screen','Long wall','Tall wall'];
 /* caps.webp: every cap side by side, in CAPS order. cap-<id>.webp: one cap at 24 turns, 6 across and 4 down.
@@ -514,7 +514,7 @@ const wallLoad=id=>wallC[id]||(wallC[id]=(async()=>{const get=u=>new Promise((y,
  const a=px(p,H),b=px(m,H*4),n=W*H*4,d=new Uint8Array(n);for(let i=0;i<n;i+=4){d[i]=b[i];d[i+1]=b[i+n];d[i+2]=b[i+2*n];d[i+3]=b[i+3*n]}let g=null;if(q){const w2=q.naturalWidth,h2=q.naturalHeight/2,z=px(q,h2*2),k=w2*h2*4,t=new Uint8Array(z.buffer.slice(0,k));for(let i=0;i<k;i+=4)t[i+3]=z[i+k];g={w:w2,h:h2,t}}return{W,H,a:new Uint8Array(a.buffer),d,g,r:r?{w:r.naturalWidth,h:r.naturalHeight,t:new Uint8Array(px(r,r.naturalHeight).buffer)}:null}})().catch(e=>{delete wallC[id];throw e}));
 async function wallSet(){const d=doc,id=doc.surf,t=WALLS[id];if(!t)return;let w,told=false;const slow=setTimeout(()=>{if(doc===d&&doc.surf===id){told=true;toast('Loading the wall',60000)}},350);try{w=await wallLoad(id)}catch{clearTimeout(slow);toast('That wall didn’t load. Check your connection, then pick it again in settings.',4500);return}clearTimeout(slow);if(told)wallTip();if(doc!==d||doc.surf!==id)return;
  /* one wall is about 25 MB once open: an iPad can't hold all nine */{const k=Object.keys(wallC).filter(x=>x!==id);while(k.length>1)delete wallC[k.shift()]}
- const put=(x,W=w.W,H=w.H)=>{const o=mk(W,H);bind(0,o);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,W,H,gl.RGBA,gl.UNSIGNED_BYTE,x);return o};surf=put(w.a);surfMap=put(w.d);surfPx=w;surfGlow=w.g?put(w.g.t,w.g.w,w.g.h):null;surfDoor=w.r?put(w.r.t,w.r.w,w.r.h):null;doorP=doorS=doc.doors===0?0:1;
+ const put=(x,W=w.W,H=w.H)=>{const o=mk(W,H);bind(0,o);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,W,H,gl.RGBA,gl.UNSIGNED_BYTE,x);return o};surf=put(w.a);surfMap=put(w.d);surfPx=w;surfGlow=w.g?put(w.g.t,w.g.w,w.g.h):null;surfDoor=w.r?put(w.r.t,w.r.w,w.r.h):null;DOOR=DOORS[id]||DOOR;doorP=doorS=isOpen()?1:0;
  const A=w.W/w.H,a=doc.W/doc.H,sx=Math.min(1,a/A),sy=Math.min(1,A/a),F=d.sf||t.f;surfSc=[cl(F[0]-sx/2,0,1-sx),cl(F[1]-sy/2,0,1-sy),sx,sy];gc();dirtyView=true}
 /* what the wall is like at one spot: 0 where it's masked off, otherwise how well paint reaches */
 const wallAt=(x,y)=>{if(!surfPx)return 1;if(doorS>0&&inDoorway(x,y))return 0;const q=surfPx,X=Math.floor((surfSc[0]+x/doc.W*surfSc[2])*q.W),Y=Math.floor((surfSc[1]+y/doc.H*surfSc[3])*q.H);if(X<0||Y<0||X>=q.W||Y>=q.H)return 0;const i=(Y*q.W+X)*4;return q.d[i]<110?0:Math.max(.05,q.d[i+2]/255)};
@@ -522,7 +522,7 @@ const WALL={light:['#ffffff','#0a0a0b'],dark:['#3b3c3e','#0a0a0b']};let edge=[0,
 const wallBtn=(d,n,x)=>`<button ${d}><span style="--b:${x}"></span><b>${n}</b></button>`,wallPic=i=>`url(walls.webp);--x:${i*100/(Object.keys(WALLS).length-1)}%`;
 $('wseg').innerHTML=wallBtn('data-d="1"','Dark grey','linear-gradient(#3b3c3e,#3b3c3e)')+wallBtn('data-d="0"','White','linear-gradient(#fff,#fff)')+Object.keys(WALLS).map((k,i)=>wallBtn(`data-s="${k}"`,WALLS[k].n,wallPic(i))).join('');
 $('rw').innerHTML=Object.keys(WALLS).map((k,i)=>wallBtn(`data-s="${k}"`,WALLS[k].n,wallPic(i))).join('');
-let wallSaid=false;const resetWalls=()=>{drips.length=0;WA.fill(0);film.fill(0)},TIP={tunnel:'Glossy tiles: lines jog from tile to tile, drips run far, and grout takes a few coats.',concrete:'Thirsty concrete: it dries fast, barely drips and needs a second coat. Paint skips the pits and joints.',shutter:'Paint the shutter, the panel above, the windows, the door and the pillars. Lines step over the slats and dust only catches the high bits.',lorry:'Riveted panels: lines step over the seams and rivets. Drips run long.',train:'Tap the silver button to open and shut the doors. Paint the glass and the light glows through.',panel:'Clear roadside panels: daylight comes through thin paint. Chrome and solid coats block it, and some drips follow the joints.',tracks:'Old concrete by the tracks: it drinks the paint, dries fast and shows its holes and cracks. The plants, girders and rails stay clean.',carpark:'Underground wall: the lamps light your paint from above, so it glows under them and fades between.',gate:'Smooth old doors: drips run long, the gaps stay dark and the rusty foot takes an extra coat. The handles and flowers stay clean.'},wallTip=()=>toast(TIP[doc.surf],4500);
+let wallSaid=false;const resetWalls=()=>{drips.length=0;WA.fill(0);film.fill(0)},TIP={tunnel:'Glossy tiles: lines jog from tile to tile, drips run far, and grout takes a few coats.',concrete:'Thirsty concrete: it dries fast, barely drips and needs a second coat. Paint skips the pits and joints.',shutter:'Paint the shutter, the panel above, the windows, the door and the pillars. Lines step over the slats and dust only catches the high bits.',lorry:'Riveted panels: lines step over the seams and rivets. Drips run long.',train:'Tap the silver button to open and shut the doors. Paint the glass and the light glows through.',panel:'Clear roadside panels: daylight comes through thin paint. Chrome and solid coats block it, and some drips follow the joints.',tracks:'Old concrete by the tracks: it drinks the paint, dries fast and shows its holes and cracks. The plants, girders and rails stay clean.',carpark:'Underground wall: the lamps light your paint from above, so it glows under them and fades between.',gate:'Smooth old doors: drips run long, the gaps stay dark and the rusty foot takes an extra coat. The handles and flowers stay clean.',carriage:'Tap the brass plate to open and shut the doors. The panels, glass and doors all take paint.'},wallTip=()=>toast(TIP[doc.surf],4500);
 const wallCol=()=>WALLS[doc.surf]?.c||WALL[doc.dark?'dark':'light'][0];
 function wallTone(){const w=wallCol(),e=WALL.dark[1];document.documentElement.style.setProperty('--wall',w);for(const b of $('wseg').children){const on=b.dataset.s?b.dataset.s===doc.surf:!doc.surf&&!!+b.dataset.d===!!doc.dark;b.classList.toggle('on',on);b.ariaPressed=on}edge=rgb(e);surf=mk(1,1);surfMap=surfGlow=surfDoor=surfPx=null;surfSc=[0,0,1,1];target(surf);gl.clearColor(...rgb(w),1);gl.clear(gl.COLOR_BUFFER_BIT);gc();if(doc.surf)wallSet();dirtyView=true}
 /* the clear part of the screen between the tools */
@@ -530,8 +530,8 @@ function space(){if(document.body.classList.contains('clean'))return{x:0,y:0,w:i
  const x=big?R('rail').right+8:0,q=big?R('lids').left-8:innerWidth,y=t.bottom,b=(big?R('ledge'):R('dock')).top-8;return space.last={x,y,w:q-x,h:b-y}}
 function create(k=0,sf=null){const s=space(),a=sf?4/3:k===1?7/3:k===2?.7:cl(s.w/s.h,.45,2.200),ch=sf?WALLS[sf].cw*.75:k===2?260:k===1?250:a>=1?200:160/a,cw=ch*a,A=(PHONE?3.3e6:5e6)*(sf||k===1?1.250:1),W=Math.round(Math.sqrt(A*a)),dark=doc?.dark??true;
  setup({id:'p'+Date.now().toString(36),n:'Piece',W,H:Math.round(W/a),cw,ch,dark,surf:sf,used:[],bag:[]});layers=['Sketch','Fill','Outline'].map(n=>newLayer(n));wallTone();home();ui()}
-let atHome=true;
-function home(){const s=space();fit=Math.min(s.w/doc.W,s.h/doc.H);view={s:fit,x:s.x+(s.w-doc.W*fit)/2,y:s.y+(s.h-doc.H*fit)/2};
+let atHome=true,glide=null;
+function home(){glide=null;const s=space();fit=Math.min(s.w/doc.W,s.h/doc.H);view={s:fit,x:s.x+(s.w-doc.W*fit)/2,y:s.y+(s.h-doc.H*fit)/2};
  /* on a tall phone a real wall starts zoomed in to fill the screen; pinch out to see all of it */
  const tall=s.h>doc.H*fit*1.150,edge=s.w/doc.W;if(doc.surf&&innerWidth<=820&&(tall||edge>fit*1.002&&edge<fit*1.12/* a sliver of black at each side: fill it */)){const z=tall?Math.min(s.h/doc.H,fit*1.900):edge,f=WALLS[doc.surf]?.v||WALLS[doc.surf]?.f||[.5,.5];view={s:z,x:cl(s.x+s.w/2-f[0]*doc.W*z,s.x+s.w-doc.W*z,s.x),y:s.y+(s.h-doc.H*z)/2}}dirtyView=true;atHome=true}
 /* the two handles ride on the card */
@@ -552,14 +552,14 @@ function layerPass(l,i,M,px,shade,opaque){const live=st&&i===act&&stroking();let
  gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);Q()}
 const stroking=()=>st&&!st.done;
 /* the doors on the train. doorS: 0 shut, 1 open, in between while they slide */
-const DOOR={x0:1115,x1:1358,y0:282,y1:912,bx:1065,by:578,W:1448,H:1086};let surfDoor=null,doorS=1,doorP=1,doorTap=null,doorSaid=false;
+const DOORS={train:{x0:1115,x1:1358,y0:282,y1:912,bx:1065,by:578,W:1448,H:1086,say:'silver button'},carriage:{x0:-49,x1:131,y0:274,y1:748,bx:175,by:539,W:1448,H:1086,say:'brass plate',shut:1/* shut until pressed */}};let DOOR=DOORS.train;const isOpen=()=>doc.doors==null?!DOOR.shut:doc.doors!==0;let surfDoor=null,doorS=1,doorP=1,doorTap=null,doorSaid=false;
 const doorU=u=>{gl.uniform4f(u.Do,DOOR.x0/DOOR.W,DOOR.y0/DOOR.H,DOOR.x1/DOOR.W,DOOR.y1/DOOR.H);gl.uniform4f(u.Dc,...surfSc);gl.uniform1f(u.Dk,surfDoor&&!inkOff?doorS:-1)};
 const inDoorway=(x,y)=>{if(!surfDoor)return false;const X=(surfSc[0]+x/doc.W*surfSc[2])*DOOR.W,Y=(surfSc[1]+y/doc.H*surfSc[3])*DOOR.H;return X>=DOOR.x0&&X<=DOOR.x1&&Y>=DOOR.y0&&Y<=DOOR.y1};
 /* the silver button beside them, as big as a fingertip however far out you are */
 const doorPx=(X,Y)=>[(X/DOOR.W-surfSc[0])/surfSc[2]*doc.W*view.s+view.x,(Y/DOOR.H-surfSc[1])/surfSc[3]*doc.H*view.s+view.y];
 const onDoorBtn=(cx,cy)=>{if(!surfDoor)return false;const[x,y]=doorPx(DOOR.bx,DOOR.by),k=doc.W*view.s/surfSc[2]/DOOR.W;return Math.hypot(cx-x,cy-y)<Math.max(20,20*k)};
-function doors(){if(!surfDoor)return;if(stroking())endStroke();doc.doors=doc.doors===0?1:0;doorSound(doc.doors);if(calm.matches)doorP=doorS=doc.doors;dirtyView=true;touchSave();thumbsLater()}
-function doorStep(dt){const to=doc.doors===0?0:1;if(!surfDoor||doorP===to)return;doorP=to?Math.min(1,doorP+dt/1.2):Math.max(0,doorP-dt/1.4);const e=doorP*doorP*(3-2*doorP);doorS=doorP<=0?0:doorP>=1?1:e;dirtyView=true;if(doorP===to&&!to)tick1([95,160],.09)}
+function doors(){if(!surfDoor)return;if(stroking())endStroke();doc.doors=isOpen()?0:1;doorSound(doc.doors);if(calm.matches)doorP=doorS=doc.doors;dirtyView=true;touchSave();thumbsLater()}
+function doorStep(dt){const to=isOpen()?1:0;if(!surfDoor||doorP===to)return;doorP=to?Math.min(1,doorP+dt/1.2):Math.max(0,doorP-dt/1.4);const e=doorP*doorP*(3-2*doorP);doorS=doorP<=0?0:doorP>=1?1:e;dirtyView=true;if(doorP===to&&!to)tick1([95,160],.09)}
 function doorSound(open){wakeAudio();if(!ac||!S.snd)return;const t=ac.currentTime,L=1.5,b=ac.createBuffer(1,ac.sampleRate*L,ac.sampleRate),d=b.getChannelData(0),n=d.length;for(let i=0;i<n;i++){const k=i/n;d[i]=(Math.random()*2-1)*Math.min(1,k*30)*(.75*Math.exp(-k*9)+.30*Math.sin(Math.min(1,k*1.05)*3.14))}
  const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=b;f.type='bandpass';f.Q.value=.6;f.frequency.setValueAtTime(open?2600:1700,t);f.frequency.exponentialRampToValueAtTime(420,t+L);g.gain.value=.10;s.connect(f).connect(g).connect(ac.destination);s.start(t);tick1([1250,1900],.03)}
 let inkOff=false;const inkU=(u,wx=4)=>{doorU(u);gl.uniform1i(u.X,wx);gl.uniform1f(u.wetOn,!inkOff&&st&&st.wet&&!st.er?1:0);gl.uniform1f(u.Z1,PXCM()/6.4);const k=card&&!inkOff;gl.uniform4f(u.Ca,...(k?[card.x,card.y,Math.cos(card.r),Math.sin(card.r)]:[0,0,1,0]));gl.uniform3f(u.Cb,...(k?[card.w,card.h,1]:[1,1,0]))};
@@ -611,13 +611,13 @@ function puff(x,y,amt,r,asp,ang){if(bn>=4096)flush();buf.set([x,y,r,HF?amt:Math.
 /* paint thickness on a coarse grid; past 1 it can't hold on to the wall */
 /* fat drops thrown off to the sides: a few big ones near the line, small ones further out */
 function spatter(b,x,y,len){const r=b.r;let n=b.spat*len/(r*.30);n=Math.floor(n)+(Math.random()<n%1?1:0);for(;n>0;n--){const a=Math.random()*6.283,far=Math.random()**1.7,d=r*(.95+1.5*far);puff(x+Math.cos(a)*d,y+Math.sin(a)*d,3.5,Math.max(.9,r*(.045+.17*Math.random()**2*(1-far*.5))),1,0)}}
-function wet(x,y,amt,r,asp,ang){const b=st.b,add=b.fl&&st.F!=null?amt*.105*(.12+1.500*Math.abs(Math.sin(Math.floor(x/(4.500*PXCM()))*12.9+st.t0*7)*43758.5%1)**2.500)*cl(270/Math.max(20,(st.v||999)*view.s)-1,0,4):amt/(b.rate0*b.hold*(PHONE?1.1:1)),R=r*.8,c0=Math.max(0,Math.floor((x-R)/8)),c1=Math.min(GW-1,Math.floor((x+R)/8)),r0=Math.max(0,Math.floor((y-R)/8)),r1=Math.min(GH-1,Math.floor((y+R)/8)),stp=R>90?2:1,ca=Math.cos(ang),sa=Math.sin(ang);
+function wet(x,y,amt,r,asp,ang){const b=st.b,add=b.fl&&st.F!=null?amt*.105*(.12+1.500*Math.abs(Math.sin(Math.floor(x/(4.500*PXCM()))*12.9+st.t0*7)*43758.5%1)**2.500)*cl(165/Math.max(20,(st.v||999)*view.s)-1,0,4):amt/(b.rate0*b.hold*(PHONE?1.1:1))*(st.pen?.5:1),R=r*.8,c0=Math.max(0,Math.floor((x-R)/8)),c1=Math.min(GW-1,Math.floor((x+R)/8)),r0=Math.max(0,Math.floor((y-R)/8)),r1=Math.min(GH-1,Math.floor((y+R)/8)),stp=R>90?2:1,ca=Math.cos(ang),sa=Math.sin(ang);
  for(let j=r0;j<=r1;j+=stp)for(let i=c0;i<=c1;i+=stp){let dx=i*8+4-x,dy=j*8+4-y;if(asp<1){const u=ca*dx+sa*dy,v=(-sa*dx+ca*dy)/asp;dx=u;dy=Math.max(0,Math.abs(v)-6/asp)}const d=Math.max(0,Math.hypot(dx,dy)-6)/r;if(d>1)continue;let g=Math.exp(-(d**2)*1.35);
   const k=j*GW+i,t=now;if(card&&onCard(i*8+4,j*8+4)||surfPx&&!wallAt(i*8+4,j*8+4))continue;{const a0=WA[k]*dry(t-WT[k]),ad=Math.min(1,add*b.hold*g*14),q=ad/(a0+ad+1e-6),z=k*3;for(let m=0;m<3;m++)WC[z+m]+=(st.c[m]-WC[z+m])*q;WA[k]=Math.min(1,a0+ad);WF[k]=b.roll?1:0;WT[k]=t}if(!S.drips)continue;film[k]=film[k]*Math.exp(-(t-filmT[k])/7)+add*g/mat().soak;filmT[k]=t;if(film[k]>1){const e=film[k]-.8;film[k]=.8;feed(x+cl(i*8+4-x,-r*.55,r*.55),y+cl(j*8+4-y,-r*.55,r*.55),e,r)}}}
 /* wet paint: which colour is on the wall, how much, and since when. It is dry to paint over after about a minute */
 /* how wet each bit of wall looks: sent to the picture while you paint, then a few times a second until it has dried, then not at all */
 /* WF: flat paint. Emulsion off a roller has no shine, wet or dry */
-let WF,shineTex,shineAny=false,shineL=null,shineAt=0,shineD=null;const WETG={tracks:.35,carpark:.45,gate:.9,panel:1,concrete:.30,shutter:.8,lorry:1,train:1,tunnel:1};
+let WF,shineTex,shineAny=false,shineL=null,shineAt=0,shineD=null;const WETG={carriage:1,tracks:.35,carpark:.45,gate:.9,panel:1,concrete:.30,shutter:.8,lorry:1,train:1,tunnel:1};
 function shineUp(){const n=GW*GH,T=mat().dry*.6;if(!shineD||shineD.length!==n*4)shineD=new Uint8Array(n*4);let any=false;for(let k=0;k<n;k++){let v=0;if(WA[k]>.02&&!WF[k]){const a=(now-WT[k])/T;if(a<1){v=Math.min(1,WA[k]*1.25)*(1-a*a*(3-2*a))*255;if(v>2)any=true}}shineD[k*4]=v}
  bind(8,shineTex);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,GW,GH,gl.RGBA,gl.UNSIGNED_BYTE,shineD);shineAny=any;shineAt=now;dirtyView=true}
 let WC,WA,WT,wetTex;const dry=a=>cl(1.15-a/mat().dry,0,1);
@@ -637,7 +637,7 @@ function cardDraw(M){gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_AL
 const drips=[];
 function feed(x,y,e,r){if(card&&onCard(x,y)||!wallAt(x,y))return;const gap=Math.max(17,r*.5)*(doc.W/doc.cw/6.4);let best=null;for(const d of drips)if(d.l===L()&&Math.abs(d.x-x)<gap*d.sp&&y>d.y0-r*1.2&&y<d.y+gap){best=d;break}
  if(best){best.v=Math.min(best.v+e*best.g,best.max);best.age=0;best.c=best.c.map((v,i)=>mix(v,st.c[i],cl(e*1.8,.08,.55)));if(best.off){best.off=false}return}
- if(drips.length>140)return;const u=doc.W/doc.cw/6.4,w=(1.55+1.7*Math.random()**1.6+Math.min(1.200,r*.012))*u;
+ if(drips.length>140)return;const u=doc.W/doc.cw/6.4,w=Math.min((1.55+1.7*Math.random()**1.6+Math.min(1.200,r*.012))*u,Math.max(.85*u,r*.3))/* never nearly as wide as a thin line */;
  drips.push({flat:st.b.roll?1:0,l:L(),c:st.c,vis:METAL.includes(S.col)?.81:1,sv:0,x:x+(Math.random()-.5)*Math.min(r*.4,3),y:y,y0:y,w,lw:w*1.9,v:8+e*30,g:PHONE?55:60,max:(260+Math.random()*420)*u,ph:Math.random()*9,age:0,sp:.75+Math.random()*.7,off:false,wait:.12+Math.random()*.5,sd:Math.random()})}
 const db=new Float32Array(8*1200);
 function runDrips(dt){const by=new Map();for(let i=drips.length-1;i>=0;i--){const d=drips[i];d.age+=dt;if(d.wait>0){d.wait-=dt;continue}
@@ -653,24 +653,24 @@ const running=()=>drips.some(d=>!d.off);
 function settle(){if(auto){auto.per=1e9;autoStep()}if(st&&!st.done)endStroke();drips.length=0}
 
 function startStroke(x,y,pen,t){const l=L();if(!l.vis){toast(`${l.n} is hidden. Show it in Layers to paint on it.`);return false}
- if(drips.some(d=>d.l!==l))drips.length=0;if(doc.surf&&(!wallSaid||!doorSaid)&&!wallAt(x,y))setTimeout(()=>{if(stroking()&&inDoorway(x,y)){if(!doorSaid){doorSaid=true;toast('The doors are open. Tap the silver button beside them to shut them, then paint across.',4200)}}else if(stroking()&&!wallSaid){wallSaid=true;toast('That part’s masked off, so paint won’t land there.',3200)}},200)/* not for a two-finger undo */;begin();const b=brush(cap(),S.dist,S.press);
+ if(drips.some(d=>d.l!==l))drips.length=0;if(doc.surf&&(!wallSaid||!doorSaid)&&!wallAt(x,y))setTimeout(()=>{if(stroking()&&inDoorway(x,y)){if(!doorSaid){doorSaid=true;toast(`The doors are open. Tap the ${DOOR.say} beside them to shut them, then paint across.`,4200)}}else if(stroking()&&!wallSaid){wallSaid=true;toast('That part’s masked off, so paint won’t land there.',3200)}},200)/* not for a two-finger undo */;begin();const b=brush(cap(),S.dist,S.press);
  st={b,er:erase,c:rgb(S.col),x,y,fx:x,fy:y,px:x,py:y,mx:x,my:y,t,et:t,press:1,tilt:0,az:0,pen,q:[],len:0,t0:now,acc:0,spit:1};
  if(!erase&&!doc.used.includes(S.col)){doc.used.unshift(S.col);doc.used.length=Math.min(doc.used.length,24)}
  target(strokeT);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);if(S.fl&&!erase&&b.asp===1){st.b={...b,fl:true,edge:cl(b.edge*.45+1.5,1.7,4.2),grain:Math.max(.02,b.grain*.8),halo:0,ring:0,sq:0,spit:0,core:0,hol:b.hol*.5,g0:Math.max(.02,b.grain*.8),den:cl((cap().solid/3.4)**.7,.3,1.5)}}st.live=true;st.wet=wetUp(st.c);if(!erase&&shineL!==l.id){shineL=l.id;if(shineAny)WA.fill(0)}shineAny=true;st.clog=erase?0:clogOf();st.v0=[[x,y,t]];return true}
-const flow=()=>{const s=st,p=s.pen?cl(s.press,.04,1)**1.300*1.500:1;let f=S.press*1.200*p;if(s.b.spit){if(Math.random()<.12)s.spit=Math.random()<.35?1.900:.5+Math.random()*.7;f*=mix(1,s.spit,s.b.spit)}if(s.clog>.12){s.clog=Math.max(s.clog-.0012,.1+s.clog*.45)}return f};
+const flow=()=>{const s=st,p=s.pen?.25+.9*(1-Math.exp(-4*s.press)):1/* a light Pencil touch still gives a solid line, and leaning on it doesn't flood the wall */;let f=S.press*1.200*p;if(s.b.spit){if(Math.random()<.12)s.spit=Math.random()<.35?1.900:.5+Math.random()*.7;f*=mix(1,s.spit,s.b.spit)}if(s.clog>.12){s.clog=Math.max(s.clog-.0012,.1+s.clog*.45)}return f};
 function lay(x0,y0,cx,cy,x1,y1,dt){const s=st,b=s.b,len=Math.hypot(cx-x0,cy-y0)+Math.hypot(x1-cx,y1-cy);
  if(b.roll){/* wait until it has moved a little, so it knows which way it is rolling */if(s.rh==null){s.r0??=[x0,y0];const d=Math.hypot(x1-s.r0[0],y1-s.r0[1]);if(d<1.4*b.px){if(s.end){s.rh=Math.PI/2;rollTo(s,x1,y1-b.px,x1,y1+b.px)}return}rollTo(s,...s.r0,x1,y1)}else{const n=cl(Math.ceil(len/(4*b.px)),1,8);let a=x0,c=y0;for(let i=1;i<=n;i++){const t=i/n,k=1-t,x=k*k*x0+2*k*t*cx+t*t*x1,y=k*k*y0+2*k*t*cy+t*t*y1;rollTo(s,a,c,x,y);a=x;c=y}}s.len+=len;return}
  if(swing()&&len>.5){if(dt>0){const v=cl(len/dt,40,14000);s.v=s.v?mix(s.v,v,1-Math.exp(-dt/.045)):v}
   const tF=fTarget(),h=Math.atan2(y1-cy+(cy-y0)*.5,x1-cx+(cx-x0)*.5);if(s.F==null){s.F=tF;s.h=h;s.cu=0}const F0=s.F,d=Math.max(dt,.004);s.F=mix(F0,tF,1-Math.exp(-d/(tF>F0?.075:.10)));b.grain=Math.min(.95,b.g0*(.35+1.1*s.F)+.16*s.F*s.F);/* solid at the thin end, grainy as it opens out */
   let a=h-s.h;a=Math.atan2(Math.sin(a),Math.cos(a));s.h=h;const R=fSize(s.F)[1],c=cl(a/len*R*4.200,-1,1);s.cu=mix(s.cu,c,1-Math.exp(-len/(R*1.400+6)));s.kv=mix(s.kv||0,a/len,1-Math.exp(-len/(R+6)));
-  fLay(x0,y0,cx,cy,x1,y1,F0,s.F,s.cu,1);if(b.spat)spatter({r:fSize(s.F)[1],spat:b.spat*.5},x1,y1,len);s.len+=len;return}const scr=cl((.46/view.s)**.8,.3,2.600),f=flow(),r=b.r*(s.pen?mix(Math.min(1,cap().low*1.150),1.08,cl(s.press*1.500,0,1)):1);
- const ti=cl((s.tilt-.87)/.6,0,1),asp=b.asp<1?b.asp:1/(1+ti*.9),ang=b.asp<1?-S.ang*Math.PI/180:s.az,rr=b.asp<1?r:r*(1+ti*.55);
+  fLay(x0,y0,cx,cy,x1,y1,F0,s.F,s.cu,1);if(b.spat)spatter({r:fSize(s.F)[1],spat:b.spat*.5},x1,y1,len);s.len+=len;return}const scr=cl((.46/view.s)**.8,.3,2.600),f=flow(),r=b.r*(s.pen?mix(Math.min(.62,cap().low),1.06,cl(s.press*1.400,0,1))/* light is thin, firm is the cap's full width */:1);
+ const ti=cl((s.tilt-1.05)/.45,0,1)/* past 60 degrees over: an ordinary writing hand leans up to about 50 */,asp=b.asp<1?b.asp:1/(1+ti*.9),ang=b.asp<1?-S.ang*Math.PI/180:s.az,rr=b.asp<1?r:r*(1+ti*.55);
  if(len>.5&&dt>0){const v=cl(len/dt,40,9000);s.v=s.v?mix(s.v,v,1-Math.exp(-dt/(s.pen?.12:.07))):v}const ox=b.asp<1?0:Math.cos(s.az)*ti*r*.7,oy=b.asp<1?0:Math.sin(s.az)*ti*r*.7;const amt=b.rate*scr*f*(len>.5?Math.max(len/Math.max(s.v||1500,40),len/5200):dt*mix(1,b.still,b.ring||0)),sp=Math.max(.8,(b.asp<1?r*.1:r*.2)),n=Math.max(1,Math.ceil(len/sp));const cg=s.clog>.12;const rA=s.rr0??rr,fA=s.f0??f;s.rr0=rr;s.f0=f;let gl0=0;for(let i=1;i<=n;i++){const t=(i-.5)/n,u=1-t;if(cg){s.gd=(s.gd||0)-sp/r;if(s.gd<0){s.gd=.5+Math.random()*3.5;s.gate=Math.random()<s.clog*.7?.02:.5+Math.random()*1.300}gl0=mix(1,s.gate,Math.min(1,s.clog*1.5))}let j=Math.max(b.spit,(s.clog||0)*.9)*r*.7;puff(ox+u*u*x0+2*u*t*cx+t*t*x1+(Math.random()-.5)*j,oy+u*u*y0+2*u*t*cy+t*t*y1+(Math.random()-.5)*j,amt/n*(s.pen&&!b.spit?mix(fA,f,t)/Math.max(f,1e-4):1)*(cg?gl0:1),mix(rA,rr,t),asp,ang)}if(cg&&Math.random()<s.clog*.5){const a=Math.random()*6.283,q=r*(1.1+Math.random()*2.200);puff(x1+Math.cos(a)*q,y1+Math.sin(a)*q,6,Math.max(1.200,r*(.12+Math.random()*.22)),1,0)}if(b.spat&&len>.5)spatter(b,x1,y1,len);s.len+=len}
 /* Flare mode. Slow is close to the wall: thin and solid. Fast swings the can away: wide and misty.
-   On a curve the paint spreads to the outside, so the inside edge stays sharp. */
+   On a curve the paint spreads to the outside, so the inside edge stays sharp. With a Pencil the pressure doesn't change the width (a light touch used to open the line, so thin lines needed a hard push); laying it right over opens it. */
 const swing=()=>S.fl&&st&&!st.er&&st.b.asp===1;
 const fScale=()=>1/(119*Math.min(innerWidth,innerHeight)**.35);
-function fTarget(){const s=st,v=(s.v||0)*view.s*fScale(),a=cl((v-.22)/.95,0,1);let t=a*a*(3-2*a);if(s.pen)t=cl(t*.75+cl(1-s.press/.45,0,1)*.55,0,1);return t}
+function fTarget(){const s=st,v=(s.v||0)*view.s*fScale()*cl(fit/view.s,.12,1)**.4/* zoomed in you are close to the wall: the same hand opens the can less */,a=cl((v-.22)/.95,0,1);let t=a*a*(3-2*a);if(s.pen)t=cl(t+cl((s.tilt-.96)/.5,0,1)*.5,0,1);return t}
 /* sizes come from the wall, not the cap's full blast: a bigger cap flares a bit bigger, it doesn't swamp the letter */
 function fSize(F){const u=PXCM(),k=cl(st.b.r/(1.850*u),.25,8),r0=Math.max(1.2,.88*u*k**.42),R=Math.max(r0*2.200,(4+S.flz*.125)*u*k**.24);return[r0,r0+(R-r0)*F]}
 /* rings of spray from tight to wide, all touching the inside edge. Their overlap makes the fade: full at the inside, nothing at the outside */
@@ -699,18 +699,19 @@ function endStroke(cancel){const s=st;if(!s||s.done)return;if(!cancel){feedStrok
 /* ---------- loop ---------- */
 let now=0,last=0;
 function tick(t){requestAnimationFrame(tick);if(!doc||gl.isContextLost()||!$('gal').hidden){last=t;return}const dt=Math.min(.05,(t-last)/1000||0);last=t;now=t/1000;
- doorStep(dt);if(auto)autoStep();else if(stroking()){feedStroke();hiss(st?S.press*1.2*(st.pen?st.press:1):0)}
+ if(glide)glideStep(dt);doorStep(dt);if(auto)autoStep();else if(stroking()){feedStroke();hiss(st?S.press*1.2*(st.pen?st.press:1):0)}
  if(drips.length){runDrips(dt);if(!running()&&!stroking()&&open){close();touchSave();thumbsLater()}}
  if(shineAny&&now-shineAt>(stroking()?.05:.14))shineUp();
  if(dirtyView){dirtyView=false;draw()}}
 
 /* ---------- touch, pen, mouse ---------- */
 const pts=new Map();let pinch=null,tap=null,swallow=null;
+/* Pinching (7.99.674). A flat finger, or one that lands just after the Pencil lifts, is only in doubt (q): it can't tap or paint, but when two really spread, close or slide together they move the wall. Only a hand-sized touch, or one under a working Pencil, is left out. */
 /* Palms. Once a Pencil has touched the wall only the Pencil paints (S.pen, remembered; a switch in Settings).
    Any touch that lands while the Pencil is down or close by is a resting hand: it does nothing until it lifts,
    on the wall and on the buttons and shelves too. Moving the wall takes two fingers, so a palm can't slide it. */
-let penDown=false,penAt=-1e9,palmAt=-1e9,penX=0,penY=0,penSaid=false,lone=null;const PALM=80,
- penNear=(ms,e)=>{const d=performance.now()-penAt;if(penDown&&d<6000)return true;return d<ms&&!(e&&Math.hypot(e.clientX-penX,e.clientY-penY)>420)/* the other hand, well away from the Pencil, can still tap to undo */},bigTouch=e=>Math.max(e.width||0,e.height||0)>PALM,isPalm=e=>e.pointerType==='touch'&&(penNear(400,e)||S.pen&&bigTouch(e));
+let penDown=false,penAt=-1e9,palmAt=-1e9,penX=0,penY=0,penSaid=false,lone=null;const PALM=80,HAND=130,
+ penNear=(ms,e)=>{const d=performance.now()-penAt;if(penDown&&d<6000)return true;return d<ms&&!(e&&Math.hypot(e.clientX-penX,e.clientY-penY)>420)/* the other hand, well away from the Pencil, can still tap to undo */},bigTouch=(e,n=PALM)=>Math.max(e.width||0,e.height||0)>n,isPalm=e=>e.pointerType==='touch'&&(penNear(400,e)||S.pen&&bigTouch(e));
 for(const n of['pointerdown','pointermove','pointerup','pointercancel'])addEventListener(n,e=>{if(e.pointerType!=='pen')return;penAt=performance.now();penX=e.clientX;penY=e.clientY;if(n==='pointerdown')penDown=true;else if(n!=='pointermove')penDown=false},true);
 addEventListener('pointerdown',e=>{if(e.pointerType!=='touch'||e.target===cv||!penNear(300,e))return;palmAt=performance.now();e.stopImmediatePropagation()},true);
 addEventListener('touchstart',e=>{if(e.target!==cv&&![...e.changedTouches].some(c=>c.touchType==='stylus')&&performance.now()-palmAt<120&&e.cancelable)e.preventDefault()},{passive:false,capture:true});
@@ -721,27 +722,28 @@ const D=(x,y)=>[(x-view.x)/view.s,(y-view.y)/view.s];
 /* A batch of Pencil points can come without pressure or tilt on the ones in between. Those used to count as hardly pressed or lying flat, and the line came out beaded: they take the batch's own values */
 const batch=e=>{const c=e.getCoalescedEvents?.(),m=ev2(e);if(!c||!c.length)return[m];const a=c.map(ev2);if(e.pointerType==='pen')a.forEach((q,i)=>{q.a=m.a;q.z=m.z;if(!c[i].pressure)q.p=m.p});return a};
 const ev2=e=>{const[x,y]=D(e.clientX,e.clientY);let a=0,z=0;if(e.pointerType==='pen'){if(e.altitudeAngle!=null&&(e.altitudeAngle>.02||e.tiltX||e.tiltY)){a=Math.PI/2-e.altitudeAngle;z=e.azimuthAngle||0}else if(e.altitudeAngle===0&&!e.tiltX&&!e.tiltY)a=NaN/* not told */;else{const X=Math.tan((e.tiltX||0)*Math.PI/180),Y=Math.tan((e.tiltY||0)*Math.PI/180);a=Math.atan(Math.hypot(X,Y));z=Math.atan2(Y,X)}}return{x,y,t:e.timeStamp,p:e.pointerType==='pen'?e.pressure||.05:1,a,z}};
-cv.addEventListener('pointerdown',e=>{e.preventDefault();if(auto||isPalm(e))return;try{cv.setPointerCapture(e.pointerId)}catch{}wakeAudio();
+cv.addEventListener('pointerdown',e=>{e.preventDefault();if(auto)return;const q=isPalm(e);if(q&&(penDown||move||openP||pick||bigTouch(e,HAND)))return;glide=null;try{cv.setPointerCapture(e.pointerId)}catch{}wakeAudio();
  if(openP){panel(null);swallow=e.pointerId;return}
  if(e.pointerType==='pen'){penFirst();if(stroking()&&!st.pen)endStroke(true);pts.clear();pinch=tap=lone=doorTap=null}
- pts.set(e.pointerId,{x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,ty:e.pointerType,t0:e.timeStamp});
+ pts.set(e.pointerId,{x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,ty:e.pointerType,t0:e.timeStamp,q});
+ if(q){tap=lone=doorTap=null;if(pts.size>1&&!stroking())gest();return}
  if(pick){pickAt(e.clientX,e.clientY);return}
  if(pts.size>1)doorTap=null;else if(!move&&!e.button&&onDoorBtn(e.clientX,e.clientY)){doorTap=e.pointerId;return}/* the train's own door button: a press works the doors, it doesn't paint */
  if(move||e.button===1||e.button===2){gest();return}
- if(e.pointerType==='touch'){if(pts.size===1)tap={t:e.timeStamp,n:1,ok:true};else if(tap)tap.n=Math.max(tap.n,pts.size);
+ if(e.pointerType==='touch'){if(pts.size===1)tap={t:e.timeStamp,n:1,ok:true,v:{...view}};else if(tap)tap.n=Math.max(tap.n,pts.size);
   if(pts.size>1){if(stroking()&&!st.pen){if(now-st.t0<.3&&st.len*view.s<40)endStroke(true);else{endStroke();tap=null}}gest();return}
   if(S.pen){lone=e.pointerId;return}}
  const p=ev2(e);if(startStroke(p.x,p.y,e.pointerType==='pen',e.timeStamp)){st.pid=e.pointerId;st.press=p.p;st.tilt=p.a||0;st.az=p.z;st.et=st.lt=e.timeStamp;st.rx=performance.now()}});
 cv.addEventListener('pointermove',e=>{lampX+=(e.clientX/innerWidth-lampX)*.25;if(doc&&!dirtyView&&shiny())dirtyView=true;if(e.pointerType!=='touch')ringAt(e);if(swallow===e.pointerId)return;const p=pts.get(e.pointerId);if(!p)return;p.x=e.clientX;p.y=e.clientY;if(Math.hypot(p.x-p.x0,p.y-p.y0)>14&&tap)tap.ok=false;
- if(p.ty==='touch'&&S.pen&&bigTouch(e)){pts.delete(e.pointerId);pinch=tap=lone=null;return}/* a hand settling down spreads out after it lands */
+ if(p.ty==='touch'&&S.pen&&!pinch?.go&&bigTouch(e)){tap=lone=null;p.q=true;if(bigTouch(e,HAND)){pts.delete(e.pointerId);pinch=null;return}}/* a hand settling down spreads out after it lands */
  if(lone===e.pointerId&&pts.size===1&&!penNear(700)&&Math.hypot(p.x-p.x0,p.y-p.y0)>60){lone=null;sayPen()}
  if(pick){pickAt(e.clientX,e.clientY);return}
  if(stroking()&&st.pid===e.pointerId){takeIn(st,batch(e),e.timeStamp);return}
  if(pinch)onGest()});
 const up=e=>{if(swallow===e.pointerId){swallow=null;return}const dp=pts.get(e.pointerId);if(!pts.delete(e.pointerId))return;if(doorTap===e.pointerId){doorTap=null;if(e.type==='pointerup'&&Math.hypot(e.clientX-dp.x0,e.clientY-dp.y0)<22&&!(S.pen&&dp.ty==='touch'&&e.timeStamp-dp.t0>450))doors();return}if(pick){setPick(false);return}
  if(stroking()&&st.pid===e.pointerId){if(e.type==='pointerup'){const p=ev2(e),q=st.q.slice(-1)[0]||st;if(Math.hypot(q.x-p.x,q.y-p.y)>.5){p.p=q.p??st.press;takeIn(st,[p],e.timeStamp)}}endStroke()}
- if(tap&&!pts.size){if(tap.ok&&e.timeStamp-tap.t<320&&!move){if(tap.n===2)undo();else if(tap.n===3)redoIt()}tap=null}
- pts.size&&pinch&&(move||!S.pen||pts.size>1)?gest():pinch=null};
+ const tapped=tap&&tap.ok&&!pts.size&&e.timeStamp-tap.t<320;if(tap&&!pts.size){if(tap.ok&&e.timeStamp-tap.t<320&&!move){if(tap.n>1&&tap.v){view=tap.v;glide=null;dirtyView=true}if(tap.n===2)undo();else if(tap.n===3)redoIt()}tap=null}
+ const was=pinch&&!move&&(pinch.go||!S.pen);pts.size&&pinch&&(move||!S.pen||pts.size>1)?gest():pinch=null;if(was&&!pinch&&!tapped)letGo()};
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);cv.addEventListener('contextmenu',e=>e.preventDefault());cv.addEventListener('pointerleave',()=>$('ring').hidden=true);
 /* A Pencil tip always slides a hair as it lands. Safari reads that as a drag and drops the tap, so Pencil taps are worked out here:
    lands and lifts on the same button = a tap. Sliding further scrolls the shelf or panel it is on. */
@@ -753,13 +755,20 @@ addEventListener('pointercancel',()=>p=null,true);
 /* if Safari sends its own tap as well, only one of them counts */
 addEventListener('click',e=>{if(e.isTrusted&&did&&performance.now()-at<600&&did.contains(e.target)){e.stopImmediatePropagation();e.preventDefault()}},true)}
 for(const n of['gesturestart','touchmove','dblclick'])document.addEventListener(n,e=>{const pen=e.touches&&[...e.touches].some(t=>t.touchType==='stylus')&&!e.target.closest?.('input');if(pen||!e.target.closest?.('.panel,#gal,#ex,#rack,#lids,#shop,#studio159'))e.preventDefault()},{passive:false});
-cv.addEventListener('wheel',e=>{e.preventDefault();if(e.ctrlKey||!e.shiftKey)zoom(e.clientX,e.clientY,Math.exp(-e.deltaY*(e.ctrlKey?.01:.0015)));else{view.x-=e.deltaX||e.deltaY;clampView();dirtyView=true}},{passive:false});
+cv.addEventListener('wheel',e=>{e.preventDefault();glide=null;if(e.ctrlKey||!e.shiftKey)zoom(e.clientX,e.clientY,Math.exp(-e.deltaY*(e.ctrlKey?.01:.0015)));else{view.x-=e.deltaX||e.deltaY;clampView();dirtyView=true}},{passive:false});
 const zoom=(x,y,k)=>{const s=cl(view.s*k,fit*.6,Math.max(6,fit*12));k=s/view.s;view.x=x-(x-view.x)*k;view.y=y-(y-view.y)*k;view.s=s;clampView();dirtyView=true};
 const two=()=>{const a=[...pts.values()].slice(0,2);if(a.length<2)return{x:a[0].x,y:a[0].y,d:0,r:0};return{x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2,d:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y),r:Math.atan2(a[1].y-a[0].y,a[1].x-a[0].x)}};
 function gest(){pinch={...two(),n:pts.size,m:move&&{...move}}}
 function onGest(){atHome=false;const g=two();if(pinch.n!==pts.size)return gest();if(move){const m=pinch.m;move.x=m.x+(g.x-pinch.x)/view.s;move.y=m.y+(g.y-pinch.y)/view.s;if(g.d){move.k=cl(m.k*g.d/Math.max(20,pinch.d),.05,12);move.r=m.r+g.r-pinch.r}dirtyView=true;return}
- if(S.pen&&!pinch.go){if(Math.hypot(g.x-pinch.x,g.y-pinch.y)<10&&Math.abs(g.d-pinch.d)<14)return;pinch={...g,n:pts.size,go:1};return}/* two knuckles resting are not a pinch */
+ if(S.pen&&!pinch.go){const c=Math.hypot(g.x-pinch.x,g.y-pinch.y),d=Math.abs(g.d-pinch.d),a=[...pts.values()].slice(0,2);
+  if(a.some(p=>p.q)?penDown||a.some(p=>Math.hypot(p.x-p.x0,p.y-p.y0)<8)||!(d>22||c>30&&!penNear(1200)):c<6&&d<7)return;tap=tap&&!a.some(p=>p.q)?tap:null;pinch={...g,n:pts.size,go:1};return}/* two knuckles resting are not a pinch */
+ const n=performance.now(),dt=Math.max(4,n-gv.t),k=Math.min(1,dt/45);gv=dt>120?{x:0,y:0,t:n}:{x:gv.x+((g.x-pinch.x)/dt-gv.x)*k,y:gv.y+((g.y-pinch.y)/dt-gv.y)*k,t:n};
  view.x+=g.x-pinch.x;view.y+=g.y-pinch.y;if(g.d&&pinch.d)zoom(g.x,g.y,g.d/pinch.d);clampView();dirtyView=true;pinch={...g,n:pts.size,go:pinch.go}}
+/* Letting go: the wall runs on a little and stops softly. Pinched right out, it settles with the whole wall in view, so no button is needed for that */
+let gv={x:0,y:0,t:0};
+function letGo(){if(view.s<fit*1.04){const s=space();glide={a:{...view},b:{s:fit,x:s.x+(s.w-doc.W*fit)/2,y:s.y+(s.h-doc.H*fit)/2},k:0};return}
+ if(performance.now()-gv.t<90&&Math.hypot(gv.x,gv.y)>.12)glide={x:cl(gv.x,-2.5,2.5),y:cl(gv.y,-2.5,2.5)}}
+function glideStep(dt){const g=glide;if(g.b){g.k=Math.min(1,g.k+dt/.24);const e=1-(1-g.k)**3;for(const n of['s','x','y'])view[n]=g.a[n]+(g.b[n]-g.a[n])*e;if(g.k===1)glide=null}else{view.x+=g.x*dt*1000;view.y+=g.y*dt*1000;const f=Math.exp(-dt/.13);g.x*=f;g.y*=f;clampView();if(Math.hypot(g.x,g.y)<.02)glide=null}dirtyView=true}
 function ringAt(e){const r=$('ring'),b=cssLine(),a=cap().asp||1,d=b.r*2*view.s,rl=cap().roll;r.hidden=!!(openP||move||stroking()&&e.pointerType==='pen');r.style.cssText=`left:${e.clientX}px;top:${e.clientY}px;width:${Math.max(5,d)}px;height:${Math.max(4,rl?d*4/cap().hi:d*a)}px;transform:translate(-50%,-50%) rotate(${a<1?-S.ang:0}deg)`}
 function pickAt(x,y){draw();const d=cv.width/innerWidth,p=new Uint8Array(4);gl.readPixels(Math.round(x*d),cv.height-1-Math.round(y*d),1,1,gl.RGBA,gl.UNSIGNED_BYTE,p);const[dx,dy]=D(x,y);
  /* read true paint colour from the top painted layer, else the wall */
@@ -999,7 +1008,7 @@ $('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)r
 let exB,exU;const picImg=u=>new Promise((r,j)=>{const m=new Image;m.onload=()=>r(m);m.onerror=j;m.src=u});
 async function shot(){settle();close();toast('Making your picture');await new Promise(r=>setTimeout(r,30));const c=toCanvas(render(doc.W,doc.H,{wall:true}));exB=await new Promise(r=>c.toBlob(r,'image/png'));if(exU)URL.revokeObjectURL(exU);exU=URL.createObjectURL(exB);$('ex').querySelector('img').src=exU;$('ex').hidden=false;$('toast').style.opacity=0}
 /* PHOTO STUDIO: the tagging app's camera (studio.js, made by tools/build-studio.mjs), loaded the first time it is asked for. It gets a finished picture of the piece, the bare wall, and the paint on its own */
-const SHINE={tunnel:'tunnel',shutter:'unit',lorry:'van',train:'tube',panel:'plastic',gate:'gbox'};let studioJs=null;
+const SHINE={tunnel:'tunnel',shutter:'unit',lorry:'van',train:'tube',panel:'plastic',gate:'gbox',carriage:'tube'};let studioJs=null;
 async function studio(){panel(null);settle();close();toast('Setting up the camera');await new Promise(r=>setTimeout(r,60));
  try{await(studioJs??=new Promise((y,n)=>{const s=document.createElement('script');s.src='studio.js';s.onload=y;s.onerror=()=>{studioJs=null;s.remove();n()};document.head.append(s)}));
   const k=Math.min(1,Math.sqrt(4.2e6/(doc.W*doc.H))),w=Math.round(doc.W*k),h=Math.round(doc.H*k),ls=layers.map(l=>l.vis);let wall;
