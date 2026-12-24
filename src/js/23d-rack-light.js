@@ -14,7 +14,10 @@ function litPen(cv){const o=cv._lit;if(!o)return;if(o.fill)barrelDraw(o);const x
 function nibPump(id,n){const r=RACK.find(q=>q.id===id),el=document.querySelector(`#rack [data-id="${id}"]`),cv=el&&el.firstElementChild;if(!r||!r.nib||!cv||sloshStill.matches)return;/* its own clock, a frame at a time: if the phone is busy painting bottles the pump waits instead of being over before it is seen */let clock=-(n>2?220:90),was=0;const T=300,run=cv._nibRun=(cv._nibRun||0)+1;
  const f=now=>{if(cv._nibRun!==run)return;clock+=was?Math.min(34,now-was):0;was=now;const t=clock/T,k=Math.floor(t),u=t-k,on=t<n&&$('#penSheet').classList.contains('open'),p=t<0||!on?0:u<.34?1-(1-u/.34)**2:u<.46?1:1-((u-.46)/.54)**1.6;
   cv._nib={y:r.nib[0]/r.h,d:p*r.nib[1]/r.h*cv.height*(1-.14*Math.max(0,k))};cv.style.translate=p?`0 ${(p*2.4).toFixed(1)}px`:'';if(on)requestAnimationFrame(f);else cv._nib=null;litPen(cv)};requestAnimationFrame(f)}
-function litKeep(cv,id,fill){const was=cv._lit?.fill,base=document.createElement('canvas');base.width=cv.width;base.height=cv.height;base.getContext('2d').drawImage(cv,0,0);cv._lit={base,fill};if(fill){Object.assign(fill,{a:was?.a||0,v:(was?.v||0)+4,w:.6,ph:was?.ph||0});barrels.add(cv)}litPen(cv)}
+/* An iPad holds on to a canvas nobody uses any more until it is made zero-sized. The pen screen paints big ones on every change of pen or colour, so each is let go
+   here by hand; before 7.99.637 they piled up until the iPad closed the app. */
+function litFree(o){if(!o)return;freeC(o.base);if(o.fill)for(const k of ['ink','under','over','tmp'])freeC(o.fill[k])}
+function litKeep(cv,id,fill){const old=cv._lit,was=old?.fill,base=document.createElement('canvas');base.width=cv.width;base.height=cv.height;base.getContext('2d').drawImage(cv,0,0);cv._lit={base,fill};litFree(old);if(fill){Object.assign(fill,{a:was?.a||0,v:(was?.v||0)+4,w:.6,ph:was?.ph||0});barrels.add(cv)}else barrels.delete(cv);litPen(cv)}
 /* INK IN THE SEE-THROUGH PENS (squeezer, rollerball, 8 mm bullet, metal tip): the ink inside is cut at a waterline that swings with the phone, with a swipe of the shelf and when it is picked up.
    The line stands as high as there is ink left, so it drops as the pen is used. Layers: bottle, ink, then the drips on the outside. */
 const barrels=new Set();let barrelX=0;
