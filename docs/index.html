@@ -12,7 +12,7 @@
 <meta name="theme-color" content="#000000">
 <link rel="icon" type="image/png" href="img/icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="manifest" href="app/manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black">
-<script>/* phones and tablets get the still page */if(/iPad|iPhone|Android/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)||matchMedia('(max-width:700px)').matches)document.documentElement.setAttribute('data-calm','')</script>
+<script>/* phones and tablets get the still page */if(/iPad|iPhone|Android/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)||matchMedia('(max-width:700px)').matches)document.documentElement.setAttribute('data-calm','');/* the menu has been seen: see pieces/index.html */try{sessionStorage.setItem('hsIn','1')}catch(_){}</script>
 <link rel="preload" as="image" href="img/metal.jpg" media="(min-width:701px) and (orientation:landscape)">
 <link rel="preload" as="image" href="img/metal-phone.jpg" media="(max-width:700px),(orientation:portrait)">
 <style>

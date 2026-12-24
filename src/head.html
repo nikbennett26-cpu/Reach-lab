@@ -7,7 +7,7 @@
 <script>/* The standalone build includes the iPad toolbar. */
 if(/iPad/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1))document.documentElement.setAttribute('data-ipad','')
 /* the choice was already made on the homepage, or in the painting app: no second start screen */
-try{if(/[?&]from=start\b/.test(location.search)||sessionStorage.getItem('hsSkip'))document.documentElement.setAttribute('data-skip','');sessionStorage.removeItem('hsSkip')}catch(_){}
+try{if(/[?&]from=start\b/.test(location.search)||sessionStorage.getItem('hsSkip'))document.documentElement.setAttribute('data-skip','');sessionStorage.removeItem('hsSkip');sessionStorage.setItem('hsIn','1')}catch(_){}
 </script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Handstyle Studio"><link rel="apple-touch-icon" href="@@DATAURI:image/png:apple-touch-icon.png@@"><link rel="icon" type="image/png" href="@@DATAURI:image/png:favicon.png@@"><title>Handstyle Studio</title>
