@@ -240,7 +240,7 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border:0;border-radiu
 <button class="sw" id="lLock"><span>Stay inside<small>Only paint where there’s paint</small></span></button><button class="sw" id="lClip"><span>Clip to below<small>Show only over the layer below</small></span></button><div class="acts" id="la"></div></section>
 <section class="panel" id="pNew" hidden><h2>New piece</h2><div id="fmts"></div><h3>Real walls</h3><div id="rw"></div></section>
 <section id="gal" hidden><div class="row sp"><div><h1>Your pieces</h1><p>Saved on this device as you paint.</p></div><div class="row"><button class="btn q" id="gX">Back</button><button class="btn on" id="gNew">New</button></div></div><div id="gl"></div></section>
-<section id="ex" hidden><div class="im"><img alt="Your piece"></div><div class="row"><p>Press and hold the picture to save it, or use the button.</p><button class="btn q" id="exX">Close</button><div class="seg"><button data-m="flick">The flick</button><button data-m="wall">On the wall</button><button data-m="paint">Paint only</button></div><button class="btn on" id="exS">Save</button></div></section>
+<section id="ex" hidden><div class="im"><img alt="Your piece"></div><div class="row"><p>Press and hold the picture to save it, or use the button.</p><button class="btn q" id="exX">Close</button><button class="btn on" id="exS">Save</button></div></section>
 <section id="shop" hidden><header><div><h1>Pick your paint</h1><p id="shp">Each box is one colour. Your bag holds 24.</p></div><button class="btn" id="same">Same as last time</button></header><div id="hues" role="slider" aria-valuemin="0" aria-valuemax="100" tabindex="0" aria-label="Jump along the shelves"><i></i></div><div id="rk"><div><div id="mb"><img src="bay3.jpg" alt="" draggable="false"><div id="cellsM"></div></div><div id="wb"><img src="bay0.jpg" alt="" draggable="false"><img src="bay1.jpg" alt="" draggable="false"><img src="bay2.jpg" alt="" draggable="false"><div id="cells"></div></div></div></div><div id="tray"><div id="bag"></div><button class="btn on" id="go">Start painting</button></div></section>
 <div id="toast" style="opacity:0" role="status"></div>
 <input type="file" id="file" accept="image/*" hidden>
@@ -811,18 +811,8 @@ $('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)r
 
 /* ---------- picture out ---------- */
 let exB,exU;const picImg=u=>new Promise((r,j)=>{const m=new Image;m.onload=()=>r(m);m.onerror=j;m.src=u});
-/* the flick: your photo of the finished wall, with the cans you used stood along the bottom */
-async function flick(){const W=doc.W,H=doc.H,g=doc.surf?0:Math.round(Math.max(H*.15,W*.075)),c=document.createElement('canvas');c.width=W;c.height=H+g;const x=c.getContext('2d'),dk=doc.dark;x.drawImage(toCanvas(render(W,H,{wall:true})),0,0);let f;const real=!!g;if(real){
- f=x.createLinearGradient(0,H,0,H+g);f.addColorStop(0,dk?'#1b1b1c':'#77756f');f.addColorStop(.12,dk?'#29292a':'#98968f');f.addColorStop(1,dk?'#38383a':'#b3b1aa');x.fillStyle=f;x.fillRect(0,H,W,g);
- x.save();x.beginPath();x.rect(0,H,W,g);x.clip();for(let i=0;i<W*g/90;i++){x.fillStyle=Math.random()<.5?'#0000000f':'#ffffff10';const q=1+Math.random()*2.500;x.fillRect(Math.random()*W,H+Math.random()*g,q*1.800,q)}x.restore();
- }if(real){f=x.createLinearGradient(0,H-g*.35,0,H);f.addColorStop(0,'#0000');f.addColorStop(1,dk?'#0007':'#0003');x.fillStyle=f;x.fillRect(0,H-g*.35,W,g*.35)}
- const cans=doc.used.slice(0,24).reverse(),h=Math.min(H*(real?.17:.13),W*.82/Math.max(cans.length,5)*2.050),w=h*220/560,gap=Math.min(w*1.450,W*.86/Math.max(cans.length,1)),x0=W/2-gap*(cans.length-1)/2,sh=await picImg('caps.webp').catch(()=>null);
- cans.forEach((k,i)=>{const s=Math.sin(i*12.9+cans.length)*.5,cx=x0+gap*i+s*gap*.16,by=real?H+g*(.42+.10*Math.sin(i*7.300)):H*(.965+.008*Math.sin(i*7.300)),b=Math.floor((Math.sin(i*4.700)*.5+.5)*(CAPS.length-.01));x.save();x.filter=`blur(${Math.max(2,h*.03)}px)`;x.fillStyle='#0008';x.beginPath();x.ellipse(cx+w*.16,by-h*.012,w*.62,h*.045,0,0,7);x.fill();x.restore();
-  if(sh){const cw=w*.72,ch=cw*1.200;x.drawImage(sh,b*220,0,220,264,cx-cw/2,by-h*.975-ch*.74,cw,ch)}x.drawImage(canOf(k),0,27,220,533,cx-w/2,by-h*(533/560),w,h*(533/560))});
- f=x.createRadialGradient(W/2,H*.46,Math.min(W,H)*.35,W/2,H*.5,Math.hypot(W,H)*.62);f.addColorStop(0,'#0000');f.addColorStop(1,dk?'#0009':'#0004');x.fillStyle=f;x.fillRect(0,0,W,H+g);return c}
-
-async function shot(mode){settle();close();toast('Making your picture');await new Promise(r=>setTimeout(r,30));const c=mode==='flick'?await flick():toCanvas(render(doc.W,doc.H,{wall:mode==='wall'}));exB=await new Promise(r=>c.toBlob(r,'image/png'));if(exU)URL.revokeObjectURL(exU);exU=URL.createObjectURL(exB);$('ex').querySelector('img').src=exU;for(const b of document.querySelectorAll('#ex .seg button'))b.classList.toggle('on',b.dataset.m===mode);$('ex').hidden=false;$('toast').style.opacity=0}
-$('bSave').onclick=()=>{panel(null);shot('flick')};for(const b of document.querySelectorAll('#ex .seg button'))b.onclick=()=>shot(b.dataset.m);$('exX').onclick=()=>$('ex').hidden=true;
+async function shot(){settle();close();toast('Making your picture');await new Promise(r=>setTimeout(r,30));const c=toCanvas(render(doc.W,doc.H,{wall:true}));exB=await new Promise(r=>c.toBlob(r,'image/png'));if(exU)URL.revokeObjectURL(exU);exU=URL.createObjectURL(exB);$('ex').querySelector('img').src=exU;$('ex').hidden=false;$('toast').style.opacity=0}
+$('bSave').onclick=()=>{panel(null);shot()};$('exX').onclick=()=>$('ex').hidden=true;
 $('exS').onclick=async()=>{const f=new File([exB],'piece.png',{type:'image/png'});try{if(navigator.canShare?.({files:[f]})){await navigator.share({files:[f]});return}}catch(e){if(e.name==='AbortError')return}const a=document.createElement('a');a.href=exU;a.download='piece.png';a.click()};
 
 /* ---------- saving on the device ---------- */
