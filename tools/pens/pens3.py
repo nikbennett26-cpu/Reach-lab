@@ -2,7 +2,7 @@
 import sys;sys.path.insert(0,'/home/claude/blender')
 from kit import *
 import cv2
-SIZE=dict(eptneedle1=(12.2,134.0,6.1),eptbullet3=(14.6,141.0,7.3),otr4001e=(23.4,103.8,11.7),eptchisel8=(19.4,118.4,9.7),bpm85=(22.4,142.1,11.15),tippex=(27.6,117.6,13.85),otr8001=(31.4,75.8,15.7),eptm05=(25.6,107.4,12.8),white56=(21.6,67.6,10.8))
+SIZE=dict(eptneedle1=(12.2,134.0,6.1),eptbullet3=(14.6,141.0,7.3),otr4001e=(23.4,103.8,11.7),eptchisel8=(19.4,118.4,9.7),bpm85=(22.4,142.1,11.15),tippex=(27.6,117.6,13.85),otr8001=(31.4,75.8,15.7),eptm05=(25.6,107.4,12.8),white56=(21.6,67.6,10.8),stick13=(21.6,125.2,10.8),stickcap=(21.6,125.2,10.8))
 MODE='A';H=0;OX=0
 def M(kind):
     if MODE=='D':return mat('d',(.8,.8,.8),.9,spec=0)
@@ -147,6 +147,20 @@ def build():
         for q in(1.6,2.35,35.2):bb=bb*(1-ring(q,.28))+np.array([70,74,80.])*ring(q,.28)
         bb=bb*(1-ch)+al*ch;L(tube(27.0,64.6,10.63,10.63,.05),tex(bb.clip(0,255).astype(np.uint8),.24,.03),256,uv=(H-64.6,H-27.0))
         L([(64.5,10.5),(64.55,10.62)]+foot(67.4,10.62,2.0,14),M('white'),256)
+    if k in('stick13','stickcap'):   # measured off Nik's photo, 12 px to the mm: a bullet of solid paint in a pale collar, printed paper barrel, eight-sided twist end
+        cap=k=='stickcap'
+        if not cap:
+            t=[(12.9*q**1.75*(1-.10*math.sin(math.pi*q)),6.7*q) for q in np.linspace(.03,1,40)];L([(y+.05,r) for y,r in t]+[(14.5,6.72)],M('felt'),256)
+            L([(12.75,6.75),(12.7,7.4),(12.72,8.1),(12.95,8.42)]+[(25.6,8.5)]+[(25.8,8.3)],M('white'),256)
+        else:   # the lid: ribbed fingers at the top, a wider skirt below a step
+            r_=lambda z,t:1-(.016*max(0,math.cos(t*36))*min(1,max(0,(H-z-2)/1.),max(0,(16.5-(H-z))/1.)))
+            L([(.05,5.5),(.02,7.2),(.25,7.75)]+[(y,7.8+.4*(y-.5)/17) for y in np.linspace(.6,17.4,40)]+[(17.6,8.3)],M('white'),576,fn=r_);L(tube(17.5,30.6,8.75,9.05,.5),M('white'),256)
+        bb,ch,y,u=label(84.6,8.72,(.41,.32,.80),0,21,.7);ring=lambda y0,w:np.clip((w/2-np.abs(y-y0))*14+.5,0,1)[...,None]
+        for q,w_,col in((3.0,1.1,(28,22,60)),(5.0,.35,(28,22,60)),(80.4,1.1,(28,22,60)),(78.4,.35,(28,22,60))):bb=bb*(1-ring(q,w_))+np.array(col,float)*ring(q,w_)
+        bb=bb*(1-ch)+np.array([222,216,205.])*ch;L(tube(25.7,110.3,8.62,8.78,.05),tex(bb.clip(0,255).astype(np.uint8),.30,.04),256,uv=(H-110.3,H-25.7))
+        def oct_(z,t):   # flat sides with softened corners
+            a=(t+math.pi/8)%(math.pi/4)-math.pi/8;return min(1,.955/math.cos(a))
+        L([(110.1,8.9),(110.2,9.5),(110.6,9.75)]+[(y,9.8+.55*(y-111)/12) for y in np.linspace(111,122.6,8)]+[(124.4,9.9),(125.0,9.2)],M('milk'),256,fn=oct_)
 def go(k,modes='ADG',smp=(int(__import__('os').environ.get('SMP','96')),48,64)):
     global K,H,OX,MODE;K=k;W,H,c=SIZE[k];OX=c-W/2
     for m in modes:

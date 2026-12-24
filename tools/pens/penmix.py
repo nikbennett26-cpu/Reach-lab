@@ -5,9 +5,13 @@ from PIL import Image
 from enhance import G,ss,noise,AA
 os.makedirs(OUT,exist_ok=True);D0='/home/claude/blender/a/';os.makedirs(D0,exist_ok=True);B='/home/claude/blender/out/n-';OLD='/home/claude/pen-ideas/v2/'
 rd=lambda f:cv2.imread(f,cv2.IMREAD_UNCHANGED).astype(np.float32)[...,[2,1,0,3]]/65535
-ALL='white56 eptneedle1 eptbullet3 otr4001e eptchisel8 bpm85 tippex otr8001 eptm05'.split();ks=ks or ALL
+ALL='stick13 white56 eptneedle1 eptbullet3 otr4001e eptchisel8 bpm85 tippex otr8001 eptm05'.split();ks=ks or ALL
 def prep(k):
     x=rd(f'{B}{k}-A.png');a=x[...,3];Image.fromarray((a*255).round().astype(np.uint8)).save(D0+k+'-a.png');Image.fromarray((x*255).clip(0,255).round().astype(np.uint8)).save(D0+f'rack-photo-pen-{k}.webp',lossless=True)
+    if k=='stick13':   # crumbs and smears of solid paint rubbed over the collar
+        h,w=a.shape;r=np.random.default_rng(12);Y=np.arange(h)[:,None];n=noise(r,h,w,9,13)+.7*noise(r,h,w,2.5,4)+.5*noise(r,h,w,1.,1.);o=np.clip((n-.3-(Y-128)/34.)*1.6,0,1)*(Y>127)*(Y<262);n2=noise(r,h,w,5,2)+.8*noise(r,h,w,1.4,1.);o=np.maximum(o,np.clip((n2-2.35-(Y-260)/700.)*1.5,0,1)*(Y>262)*(Y<800)*.8);o=(o*235).astype(np.uint8)
+        for t in('','-t'):cv2.imwrite(D0+k+t+'.png',o)
+        return
     if k=='white56':   # its paint: the broad marker's neck, shrunk to this collar; less of it down the barrel
         i=cv2.imread(OLD+'bpm85.png',0);h,w=a.shape;i=cv2.resize(i,None,fx=.78,fy=.64,interpolation=cv2.INTER_AREA);o=np.zeros((h,w),np.uint8);x0=(w-i.shape[1])//2;o[:,x0:x0+i.shape[1]]=i[:h];o[330:]=(o[330:]*.0).astype(np.uint8);o[60:70]=0
         for t in('','-t'):cv2.imwrite(D0+k+t+'.png',o)
@@ -55,11 +59,19 @@ def one(k):
             pass
         if k=='white56':   # keep the paint on the dome, ragged where it stops
             lim=3.3+.35*noise(r,H,W,9,4)+.25*noise(r,H,W,2,2);al=np.where(Y<6.45,al*np.clip((lim-Y)/.35+.5,0.03,1),al)
+        if k=='stick13':   # the paint itself: smooth and waxy, a little scuffed, rubbed flat at the point
+            tip=a*(Y<12.75);wx=dn*(1+.030*noise(r,H,W,1.2,1.2)+.035*noise(r,H,W,5,8));fl=np.exp(-((Y-.9)/.8)**2)*.18;sh=np.where(tip>.3,wx*1.02+fl,sh);al=np.maximum(al*(1-tip),tip);sp=sp*(1-tip)+tip*gl*.55
         for nm,arr,q in(('ink',np.dstack([np.repeat((sh*170).clip(0,255)[...,None],3,2),al.clip(0,1)*255]),82),):Image.fromarray(arr.round().astype(np.uint8)).save(f'{OUT}/pen2-{k}{t}-{nm}.webp',quality=84,method=6,alpha_quality=92)
         Image.fromarray((sp*a*255).clip(0,255).round().astype(np.uint8)).save(f'{OUT}/pen2-{k}{t}-shine.webp',quality=80,method=6);res[t]=(sh,al.clip(0,1),sp)
     return c,a,res
-if __name__=='__main__':
-    Q=Image.new('RGB',(4400,1450),(70,70,72));x=6;C=dict(white56=(244,243,238),eptneedle1=(45,10,134),eptbullet3=(170,6,6),otr4001e=(20,64,200),eptchisel8=(200,24,24),bpm85=(196,200,206),tippex=(246,246,242),otr8001=(216,24,24),eptm05=(216,24,24))
+def lids():   # the same stick with its lid on, for the row of colours: a body, and a grey picture of the lid that the app tints
+    x=rd(f'{B}stickcap-A.png');d=rd(f'{B}stickcap-D.png');g=rd(f'{B}stickcap-G.png');H,W=x.shape[:2];Y=np.arange(H)[:,None]/10.;r=np.random.default_rng(4);a=x[...,3];c=x[...,:3]*(1+.02*noise(r,H,W,.7,.7)[...,None]);dv=d[...,:3].mean(2);w=(d[...,3]>.95).astype(np.float32);dv=np.where(w>0,dv,G(dv*w,3)/np.maximum(G(w,3),1e-3));dn=(dv/np.percentile(dv[w>0],72)).clip(.15,1.3);gl=np.clip(g[...,:3].mean(2)-.05,0,1);cap=a*(Y<30.65)
+    q=lambda m:cv2.resize(m.astype(np.float32),(W//2,H//2),interpolation=cv2.INTER_AREA)
+    c=c*(1-.05*np.clip(noise(r,H,W,9,30),0,1)[...,None])
+    Image.fromarray((np.dstack([q(c),q(a)]).clip(0,1)*255).round().astype(np.uint8)).save(f'{OUT}/stick-lid.webp',quality=86,method=6,alpha_quality=95);Image.fromarray(np.dstack([q(dn*170).clip(0,255),q(gl*255*.5).clip(0,255),np.zeros((H//2,W//2)),q(cap)*255]).round().astype(np.uint8)).save(f'{OUT}/stick-lid-ink.webp',quality=86,method=6,alpha_quality=95)
+if __name__=='__main__' and 'lids' in ks:lids();ks=[]
+if __name__=='__main__' and ks:
+    Q=Image.new('RGB',(4400,1450),(70,70,72));x=6;C=dict(stick13=(222,28,30),white56=(244,243,238),eptneedle1=(45,10,134),eptbullet3=(170,6,6),otr4001e=(20,64,200),eptchisel8=(200,24,24),bpm85=(196,200,206),tippex=(246,246,242),otr8001=(216,24,24),eptm05=(216,24,24))
     for k in ks:
         c,a,R=one(k)
         for cc,t in((C[k],'-t' if k in('eptneedle1','eptbullet3','otr4001e','eptchisel8') else ''),):i=Image.fromarray((E.dress(c,a,R[t],cc)*255).astype(np.uint8));Q.paste(i,(x,1440-i.height),i);x+=i.width+14
