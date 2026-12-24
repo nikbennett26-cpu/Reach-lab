@@ -18,7 +18,7 @@ function film614(){
  if(filmLuck614===null)filmLuck614=Math.random()<.55?+(.4+.45*Math.random()).toFixed(2):0;
  return filmLuck614
 }
-function lineDone577(){if(!playOn){gapLuck577=filmLuck614=null;gapEnd577=performance.now()}}
+function lineDone577(){if(!playOn){gapLuck577=filmLuck614=waxKind642=null;gapEnd577=performance.now()}}
 function gapPen577(p){
  if(p&&p.id==='white56'&&!demo)return false;/* this paint is too wet to split: a quick line is only thinner */
  if(!dryPen524(p)||playOn&&p._speedGap577!==1||p.metal||p.tip==='needle'||p.tip==='roller'||fluidPen531(p))return false;
