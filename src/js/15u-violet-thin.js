@@ -22,6 +22,8 @@ function thinTrack601(a,b){
 }
 // Thin ink has no light of its own: it only colours what the wall behind it sends back. On a dark wall (the night hoarding) there is little to
 // send, so the bright violet, red and blue of a pale wall looked like neon there. l: how light the wall is right there, 0 to 1.
+// The tube map used to be left out of both steps below, so every strong ink stayed plain near-black there (the owner: "the inks are dark on the tube map").
+function mapColour635(){return !playOn||pen._mapColour635===1}
 function filmLight619(l){return clamp(.23+1.35*l,.23,1)}
 // WHAT IS UNDER THIS LINE: the wall with everything already on it, copied before the new line is laid. A new coat filters that, so thin over thin
 // is a deeper violet, thin over thick stays dark, and only thick over thick is near black (the owner: "would the overlaps be that black?").
@@ -51,7 +53,7 @@ function longPull620(P,at,r){const N=P.length,q=Math.max(r,7),big=screenPace610(
 // combed along the stroke, mostly deep in colour and only here and there bright. No canvas blur anywhere: Safari has none, and the
 // old blurred bands showed there as hard stripes.
 function violetThin601(ink,s){
- const T=stroke&&stroke.thin601,K=strongPal601(pen,color)?.thin;if(!T||!K||!s||s.wet||(s.absorb||0)>.35||s.id==='tmap')return;
+ const T=stroke&&stroke.thin601,K=strongPal601(pen,color)?.thin;if(!T||!K||!s||s.wet||(s.absorb||0)>.35||s.id==='tmap'&&!mapColour635())return;
  const P=T.p,at=T.at,r=R();if(P.length<4||r<1.4||!P.some(q=>q[3]>.05))return;
  const D=dpr,q=Math.min(D,1.6,Math.max(.55,17/r)),pad=4,X=Math.max(0,Math.floor((stroke.x0-pad)*D)),Y=Math.max(0,Math.floor((stroke.y0-pad)*D)),fw=Math.min(stk.c.width-X,Math.ceil((stroke.x1-stroke.x0+pad*2)*D)),fh=Math.min(stk.c.height-Y,Math.ceil((stroke.y1-stroke.y0+pad*2)*D));
  if(fw<6||fh<6||fw*fh>6e6)return;
@@ -71,6 +73,7 @@ function violetThin601(ink,s){
     const comb=.62*noise522(u*4.6+31,t/(r*7),seed+5)+.38*noise522(u*11+7,t/(r*13),seed+9);
     V[z]=g*(1-sm(clamp((Math.abs(u-lean)-wd*.45)/(wd*.95))))*(1-.85*sm(clamp((Math.abs(u)-.62)/.36)))*clamp(.45+1.05*comb,0,1.2);At[z]=t}}}
  for(let z=0;z<w*h;z++)if(coat[z]>=0)V[z]*=coat[z];
+ if(s.id==='tmap')for(let z=0;z<w*h;z++)V[z]*=.62;/* the whole line is richer there, so its fast parts need less: brighter looked lit from behind */
  // even out the grain of the sampling
  for(let pass=0;pass<2;pass++){const o=V.slice();for(let y=1;y<h-1;y++)for(let x=1,z=y*w+1;x<w-1;x++,z++){const a=o[z],b=o[z-1],c=o[z+1],d=o[z-w],e=o[z+w];if(a||b||c||d||e)V[z]=(Math.max(0,a)*2+Math.max(0,b)+Math.max(0,c)+Math.max(0,d)+Math.max(0,e))/6}}
  const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');let wall=null,bare=null;try{x.drawImage(bg.c,X,Y,fw,fh,0,0,w,h);bare=x.getImageData(0,0,w,h).data;x.clearRect(0,0,w,h);drawUnder620(x,X,Y,fw,fh,w,h);wall=x.getImageData(0,0,w,h).data;x.clearRect(0,0,w,h)}catch(_){wall=null}
@@ -93,8 +96,15 @@ function violetThin601(ink,s){
 // THE THICK PARTS ARE STILL A STAIN. Even a slow line of alcohol dye lets some of the wall through: its seams, rust and lettering. Where
 // lines cross it filters the ink below as well, so two thick coats go properly dark. base: what share of the wall's red, green and blue gets through.
 const BASE619={'std-black-vio':[.17,.10,.26],'std-alcohol-red':[.38,.09,.09],'std-alcohol-navy':[.09,.10,.32]};
+// On the map the white paper right behind clear perspex sends far more light back through the ink, so even a slow line reads as its own colour.
+const MAPBASE635={'std-black-vio':[.25,.06,.48],'std-alcohol-red':[.58,.03,.04],'std-alcohol-navy':[.05,.08,.60]};
+// Runs of the same ink match their letter: near-black drips under a blue letter looked like another pen. The trail is a film too, so it is worked out
+// from what is behind it (v129Pattern): blue on the paper, almost nothing on the black poster below. A flat brighter blue glowed there. The full tip stays dark.
+// The wall's own light shifts the shade a little (curCol), so the ink is known by the pen and only roughly by its colour.
+const MAPRUN635={'std-black-vio':[.13,.03,.27],'std-alcohol-red':[.33,.02,.03],'std-alcohol-navy':[.03,.05,.33]};
+function mapRunOf635(c){const k=strongPal601(pen,color);if(!k||!mapColour635()||typeof c!=='string'||c[0]!=='#')return null;const a=hex(c),b=hex(k.dark);return a.every((v,i)=>Math.abs(v-b[i])<18)?MAPRUN635[pen.fill]:null}
 function seeThrough619(s){
- const K=strongPal601(pen,color)&&BASE619[pen.fill];if(!K||!stroke||!violetInk601()||!s||s.wet||(s.absorb||0)>.35||s.id==='tmap'||playOn&&pen._seeThrough619!==1)return;
+ const K=strongPal601(pen,color)&&(s?.id==='tmap'?MAPBASE635:BASE619)[pen.fill];if(!K||!stroke||!violetInk601()||!s||s.wet||(s.absorb||0)>.35||s.id==='tmap'&&!mapColour635()||playOn&&pen._seeThrough619!==1)return;
  const D=dpr,X=Math.max(0,Math.floor((stroke.x0-4)*D)),Y=Math.max(0,Math.floor((stroke.y0-4)*D)),w=Math.min(stk.c.width-X,Math.ceil((stroke.x1-stroke.x0+8)*D)),h=Math.min(stk.c.height-Y,Math.ceil((stroke.y1-stroke.y0+8)*D));
  if(w<4||h<4||w*h>6e6)return;
  const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');drawUnder620(x,X,Y,w,h);

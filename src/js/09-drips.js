@@ -96,8 +96,9 @@ const v129Profiles=new Map(),v129Tiles=new Map();
 function v129Record(st,ink,s,alpha,colour,shift){
  if(!st.sid||s.wet||!DYEINK[pen.ink]&&!shift.comp||ink.future||pen.multi||pen.dryCol||!s.mean||!/^#[0-9a-f]{6}$/i.test(colour))return;
  const wl=lum(s.mean),lift=!DYEINK[pen.ink]||wl>=.4?0:clamp(.75*inkTr().lift*Math.max(.5,clamp((lum(hex(colour))-.3)/.4))*clamp((.4-wl)/.25)*mixF());
- const m={ty:pen.ink,colour,alpha,comp:ink.comp,lift,key:[colour,ink.comp,alpha,lift].join(),layers:[]};
- for(const L of [st.v129Bottom,shift])if(L){
+ const film635=s.id==='tmap'?mapRunOf635(colour):null;/* a see-through trail on the map: it keeps its shade as it dries */
+ const m={ty:pen.ink,colour,alpha,comp:ink.comp,lift,film635,key:[colour,ink.comp,alpha,lift,film635].join(),layers:[]};
+ for(const L of film635?[]:[st.v129Bottom,shift])if(L){
   const key={a:L.a,col:L.v129Colour,comp:L.comp};
   L.v129Key=key;m.layers.push(key)
  }
@@ -126,6 +127,7 @@ function v129Pattern(m,x,y,x0,y0,width){
  const g=c.getContext('2d');g.drawImage(B,-left,-top);
  g.fillStyle=cur.id==='night'?paint145(m.colour,0,0,g,P,left,top):m.colour;g.globalCompositeOperation=m.comp;g.globalAlpha=m.alpha;g.fillRect(0,0,w,h);
  if(m.lift){g.globalCompositeOperation='source-over';g.globalAlpha=m.lift;g.fillRect(0,0,w,h)}
+ if(m.film635){const f=document.createElement('canvas');f.width=w;f.height=h;const q=f.getContext('2d');q.drawImage(B,-left,-top);q.globalCompositeOperation='multiply';q.fillStyle=`rgb(${m.film635.map(v=>Math.round(v*255)).join()})`;q.fillRect(0,0,w,h);g.globalAlpha=1;g.globalCompositeOperation='lighter';g.drawImage(f,0,0);freeC(f)}
  const pattern=baked.x.createPattern(c,'no-repeat');
  if(!pattern||!pattern.setTransform||typeof DOMMatrix==='undefined')return null;
  pattern.setTransform(new DOMMatrix([1/P,0,0,1/P,left/P,top/P]));

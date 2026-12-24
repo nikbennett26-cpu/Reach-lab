@@ -31,7 +31,7 @@ function perspexDrain576(ink,s){
    const len=Math.min(hang*.95,(.35+2.1*sup*(.25+.9*hs(X+x,lane+77)))*mm*(.5+.5*wet)),hw=(.13+.11*hs(X+x,lane+5))*mm;
    fx.beginPath();fx.moveTo(x-hw*2.3,y-1.5*P);fx.quadraticCurveTo(x-hw,y+hw,x-hw*.9,y+len*.5);fx.lineTo(x-hw*.8,y+len-hw);fx.arc(x,y+len-hw,hw*.85,Math.PI,0,true);fx.lineTo(x+hw*.9,y+len*.5);fx.quadraticCurveTo(x+hw,y+hw,x+hw*2.3,y-1.5*P);fx.closePath();fx.fill();nF++}}
  if(nF){fx.globalCompositeOperation='source-in';fx.drawImage(bg.c,-X,-Y);fx.globalCompositeOperation='source-atop';fx.globalAlpha=stroke.v129Alpha??1;
-  const c2=mk(),q=c2.getContext('2d');q.drawImage(bg.c,-X,-Y);q.globalAlpha=stroke.v129Alpha??1;q.globalCompositeOperation=ink.comp||'source-over';q.fillStyle=curCol();q.fillRect(0,0,w,h);fx.globalAlpha=1;fx.drawImage(c2,0,0);freeC(c2);
+  const c2=mk(),q=c2.getContext('2d');q.drawImage(bg.c,-X,-Y);q.globalAlpha=stroke.v129Alpha??1;q.globalCompositeOperation=ink.comp||'source-over';q.fillStyle=curCol();q.fillRect(0,0,w,h);{const k=mapRunOf635(curCol());if(k){/* the colour of the longer runs */const t=mk(),z=t.getContext('2d');z.drawImage(bg.c,-X,-Y);z.globalCompositeOperation='multiply';z.fillStyle=`rgb(${k.map(v=>Math.round(v*255)).join()})`;z.fillRect(0,0,w,h);q.globalAlpha=1;q.globalCompositeOperation='lighter';q.drawImage(t,0,0);freeC(t)}}fx.globalAlpha=1;fx.drawImage(c2,0,0);freeC(c2);
   fx.globalCompositeOperation='destination-out';fx.drawImage(stk.c,-X,-Y);dx.globalCompositeOperation='source-over';dx.drawImage(F,0,0)}freeC(F);
  dx.globalCompositeOperation='destination-out';dx.drawImage(idm.c,-X,-Y);
  bleedL.push({sid:stroke,drain576:1,c:D,x:X,y:Y,t0:performance.now()+350,dur:4200,a:1})
