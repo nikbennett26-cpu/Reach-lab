@@ -626,7 +626,7 @@ html[data-ipad] body.inkbar .tools #wipeT{order:5}html[data-ipad] body.inkbar .t
  .rpen{flex:none;width:calc(var(--w)*var(--mm));padding-bottom:34px;touch-action:pan-x}.rpen::before{bottom:28px;height:12px}
  /* under the pens the wall carries on, in the shade of their shelf, down to a second ledge for the refills */
  .inkwall{--led:36px;padding-top:0;box-shadow:none;background:linear-gradient(rgba(0,0,0,.86),rgba(0,0,0,.42) 34px,rgba(0,0,0,.16) 80px),var(--art-wall) 50% 0/cover}.inkwall::before{background:linear-gradient(rgba(0,0,0,.88),rgba(0,0,0,.72) 32px,rgba(0,0,0,.26) 54px,rgba(0,0,0,.04) 86px),var(--art-pale) 50% 0/cover}.inktabs{min-height:36px}.inktabs button,.inktabs span{min-height:36px;line-height:36px;font-size:16px}
- .inkrack{padding-top:12px}.ibot{padding-bottom:30px}.ibot::before{bottom:24px}.ibot .bbot{height:calc(var(--bh)*var(--sz,1));width:auto;max-width:96%}.ibot .brefl{display:none}
+ .inkrack{padding-top:12px}.ibot{padding-bottom:30px}.ibot::before{bottom:24px}.ibot .bbot{height:calc(var(--bh)*var(--sz,1));width:auto;max-width:96%}.ibot .brefl{width:var(--bwid)}
  .ibot b{height:20px;font-size:12px;color:#eee}.ibot b:empty{display:none}.pnbar{padding-top:14px}
 }
 @media(prefers-reduced-motion:reduce){.rpen canvas,.ibot canvas,.rpen::before,.ibot::before,.inkwall::before{transition:none}}
@@ -659,18 +659,21 @@ body.inkbar .tools #sName .snm,html[data-ipad] body.inkbar .tools #sName .snm{fo
 .post.l{left:0;background:url(@@DATAURI:image/webp:rack-post-l.webp@@) 0 0/var(--post) auto repeat-y,linear-gradient(90deg,rgba(0,0,0,.50),transparent) 100% 0/12px 100% no-repeat}
 .post.r{right:0;background:url(@@DATAURI:image/webp:rack-post-r.webp@@) 100% 0/var(--post) auto repeat-y,linear-gradient(270deg,rgba(0,0,0,.34),transparent) 0 0/12px 100% no-repeat}.post.m{display:none}
 .rackx{right:calc(var(--post) + 10px)}.pnname{left:calc(var(--post) + 12px)}.inktabs{padding:0 calc(var(--post) + 4px)}
-/* only the ones standing on the shelf: a picked one is lifted clear (Chrome ignores 'none' here, so it must never be given one) */
-.rpen:not([aria-pressed=true]) canvas,.ibot:not([aria-pressed=true]) .bbot{-webkit-box-reflect:below -1px linear-gradient(transparent calc(100% - 9px),rgba(255,255,255,.6))}
-.ibot .brefl{display:none}
+/* only the ones standing on the shelf: a picked one is lifted clear */
+/* never use -webkit-box-reflect here: Safari repaints it, with every filter, each time ink moves, and the pen screen froze (650). penMirror650 draws the strip instead */
+.rpen{--pb:38px}.ibot{--pb:calc(var(--led) - 5px)}
+.rpen canvas.mir,.ibot .brefl{display:block;position:absolute;z-index:0;left:50%;top:auto;bottom:calc(var(--pb) - 8px);height:9px;transform:translateX(-50%);opacity:1;filter:none;pointer-events:none;transition:opacity .2s}
+.rpen canvas.mir{width:calc(var(--w)*var(--mm))}
+.rpen[aria-pressed=true] canvas.mir,.ibot[aria-pressed=true] .brefl{opacity:0;transform:translateX(-50%);filter:none}
 @media not all and (orientation:landscape) and (min-width:760px){
  #penSheet .rack{padding:0 calc(var(--post) + 6px);background:var(--art-shelf) 0 100%/auto 40px repeat-x local}
- .rpen{padding-bottom:30px}.rpen::before{bottom:25px;height:10px}
- .inkrack{padding-left:var(--post);padding-right:var(--post)}.ibot{padding-bottom:26px}.ibot::before{bottom:21px}
+ .rpen{padding-bottom:30px;--pb:30px}.rpen::before{bottom:25px;height:10px}
+ .inkrack{padding-left:var(--post);padding-right:var(--post)}.ibot{padding-bottom:26px;--pb:26px}.ibot::before{bottom:21px}
 }
 @media (orientation:landscape) and (min-width:760px){
  #penSheet{--post:20px}.post.m{display:block;left:calc(57% - var(--post));width:var(--post);bottom:var(--barh,100px);background:url(@@DATAURI:image/webp:rack-post-r.webp@@) 0 0/var(--post) auto repeat-y}
  #penSheet .rack::after{height:48px}#penSheet .rack{padding:0 calc(var(--post) - 4px)}
- .rpen{padding-bottom:36px}.rpen::before{bottom:31px}.inkwall .ibot{padding-bottom:36px}.inkwall .ibot::before{bottom:31px}.inkrack{padding-right:calc(var(--post) + 6px)}
+ .rpen{padding-bottom:36px;--pb:36px}.rpen::before{bottom:31px}.inkwall .ibot{padding-bottom:36px;--pb:36px}.inkwall .ibot::before{bottom:31px}.inkrack{padding-right:calc(var(--post) + 6px)}
 }
 @media not all and (orientation:landscape) and (min-width:760px){.pnbar{padding-left:calc(var(--post) + 3px);padding-right:calc(var(--post) + 3px);gap:2px}.pnside{gap:0}.pnside button{width:52px;font-size:12.5px}}
 /* pen moves (7.99.632): the pieces that fly when a nib or a pen is changed. A nib's box cuts off what is still inside the pen, but nothing above or beside it */
