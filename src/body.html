@@ -11,6 +11,7 @@
  <button class="btn pri" id="introPaint" hidden><i style="--d:4"></i><i style="--d:3"></i><i style="--d:2"></i><i style="--d:1"></i><i style="--d:0"></i><b>Go Painting</b></button>
  <p class="cr">Beat by @Hashfinger</p>
 </div></div>
+<script>/* the Android app shows both buttons from its very first picture: swapping them in later made the page jump */if(window.AndroidBridge||/[?&]app=android/.test(location.search)){const d=document;d.getElementById('intro').classList.add('two');d.querySelector('#introGo b').textContent='Go Tagging';d.getElementById('introPaint').hidden=false}</script>
 <div class="app">
  <canvas id="cv" aria-label="Wall"></canvas><div id="labels"></div>
  <header class="bar top pn">

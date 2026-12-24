@@ -202,7 +202,7 @@ input[type=range]::-moz-range-thumb{width:9px;height:26px;border:0;border-radius
 #bag{flex:1;display:grid;grid-template-columns:repeat(24,minmax(0,42px));gap:2px;justify-content:start;align-self:flex-start}
 #bag button,#bag i{height:92px;display:grid;place-items:end center}#bag canvas{height:90px;width:35.4px}
 #bag button:active canvas{transform:rotate(-7deg)}
-#go{flex:none;margin:26px 0 0;background:#0c0c0de6;min-height:48px;padding:0 26px;font-size:17px}#go i{border-width:1.5px;inset:calc(var(--d)*1.2px)}
+#go{flex:none;margin:26px 0 0;background:#0c0c0de6;min-height:48px;padding:0 26px;color:#fff;border:1.5px solid #fff;border-radius:999px;font:600 17px/1 var(--cond);text-transform:uppercase;letter-spacing:.06em;white-space:nowrap}#go:active{background:#2a2a2ce6}#go:disabled{opacity:.4}
 #shop .cl.wait.on{box-shadow:inset 0 0 0 3px #fff,inset 0 0 0 5px #111;background-image:none!important}
 #shop .cl.wait.on:after{content:"✓";display:grid;place-items:center;width:22px;height:22px;background:#16171b;color:white;border-radius:50%;margin:auto}
 
@@ -239,9 +239,11 @@ input[type=range]::-moz-range-thumb{width:9px;height:26px;border:0;border-radius
 @media(max-height:560px) and (min-width:821px){:root{--led:calc(136px + var(--sb));--top:calc(68px + var(--st))}#ledge{height:128px}.t{height:46px}.vs small{display:none}#rack .cp{width:62px}#cw{height:70px;width:36px;left:14px}#rail{grid-template:1fr/1fr 1fr;gap:0;padding:12px 6px;width:96px}.vs .tr{width:40px}.vs i{left:8px;right:8px}.vs output{font-size:13px}}
 @media(max-width:375px){#tools .t{width:44px}#rail{width:calc(100% - 188px);gap:10px}.vs small{font-size:11.5px}.vs output{font-size:12.5px}#top .t::after{font-size:11.5px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* the bars wait until the piece is loaded, so empty sliders and shelves never flash up. They show by themselves after 4 s whatever happens */
+.boot #top,.boot #ledge,.boot #lids,.boot #rail{animation:bootIn 0s 4s both}@keyframes bootIn{from{visibility:hidden}to{visibility:visible}}
 </style>
 </head>
-<body>
+<body class="boot">
 <canvas id="cv" aria-label="Wall"></canvas>
 <div id="ring" hidden></div>
 
@@ -284,7 +286,7 @@ input[type=range]::-moz-range-thumb{width:9px;height:26px;border:0;border-radius
 <section class="panel" id="pNew" hidden><h2>New piece</h2><div id="fmts"></div><h3>Real walls</h3><div id="rw" class="walls"></div></section>
 <section id="gal" hidden><div class="row sp"><div><h1>Your pieces</h1><p>Saved on this device as you paint.</p></div><div class="row"><button class="btn q" id="gX">Back</button><button class="btn on" id="gNew">New</button></div></div><div id="gl"></div></section>
 <section id="ex" hidden><div class="im"><img alt="Your piece"></div><div class="row"><p>Press and hold the picture to save it, or use the button.</p><button class="btn q" id="exX">Close</button><button class="btn on" id="exS">Save</button></div></section>
-<section id="shop" hidden><header><div><h1>Pick your paint</h1><p id="shp">Each box is one colour. Your bag holds 24.</p></div><button class="btn" id="same">Same as last time</button></header><div id="hues" role="slider" aria-valuemin="0" aria-valuemax="100" tabindex="0" aria-label="Jump along the shelves"><i></i></div><div id="rk"><div><div id="mb"><img src="bay3.jpg" alt="" draggable="false"><div id="cellsM"></div></div><div id="wb"><img src="bay0.jpg" alt="" draggable="false"><img src="bay1.jpg" alt="" draggable="false"><img src="bay2.jpg" alt="" draggable="false"><div id="cells"></div></div></div></div><div id="tray"><div id="bag"></div><button class="lay" id="go"><i style="--d:4"></i><i style="--d:3"></i><i style="--d:2"></i><i style="--d:1"></i><i style="--d:0"></i><b>Start painting</b></button></div></section>
+<section id="shop" hidden><header><div><h1>Pick your paint</h1><p id="shp">Each box is one colour. Your bag holds 24.</p></div><button class="btn" id="same">Same as last time</button></header><div id="hues" role="slider" aria-valuemin="0" aria-valuemax="100" tabindex="0" aria-label="Jump along the shelves"><i></i></div><div id="rk"><div><div id="mb"><img src="bay3.jpg" alt="" draggable="false"><div id="cellsM"></div></div><div id="wb"><img src="bay0.jpg" alt="" draggable="false"><img src="bay1.jpg" alt="" draggable="false"><img src="bay2.jpg" alt="" draggable="false"><div id="cells"></div></div></div></div><div id="tray"><div id="bag"></div><button id="go">Start painting</button></div></section>
 <div id="dim" hidden></div>
 <section id="intro"><div><img src="ui/logo-tag.webp" alt="Handstyle Studio"><p>Throw-ups and pieces</p><button class="lay mov" id="introGo"><i style="--d:4"></i><i style="--d:3"></i><i style="--d:2"></i><i style="--d:1"></i><i style="--d:0"></i><b>Start painting</b></button><a href="https://handstylestudio.com/app/" target="_blank" rel="noopener">Tagging instead? Open Handstyle Studio</a></div></section>
 <script>/* already picked on the homepage or in the app: no second start screen (keep this line) */if(/[?&]from=start/.test(location.search))document.getElementById('intro').hidden=true</script>
@@ -845,7 +847,7 @@ const boxes=[...$('cellsM').children,...$('cells').children];
 {const h=$('hues'),k=$('rk'),m=h.firstChild,show=()=>{const w=k.scrollWidth||1;m.style.left=k.scrollLeft/w*100+'%';h.setAttribute('aria-valuenow',Math.round(k.scrollLeft/Math.max(1,w-k.clientWidth)*100));m.style.width=Math.min(1,k.clientWidth/w)*100+'%'};k.addEventListener('scroll',show,{passive:true});new ResizeObserver(show).observe(k);let on=false;const go=e=>{const b=h.getBoundingClientRect();k.scrollLeft=(e.clientX-b.x)/b.width*k.scrollWidth-k.clientWidth/2};h.onpointerdown=e=>{on=true;h.setPointerCapture(e.pointerId);go(e)};h.onpointermove=e=>on&&go(e);h.onpointerup=h.onpointercancel=()=>on=false;h.onkeydown=e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d){e.preventDefault();k.scrollLeft+=d*k.clientWidth*.5}};k.addEventListener('wheel',e=>{if(Math.abs(e.deltaY)>Math.abs(e.deltaX)){k.scrollLeft+=e.deltaY;e.preventDefault()}},{passive:false});window.hueShow=show}
 {const k=$('rk').firstElementChild,lit=e=>{const b=k.getBoundingClientRect();k.style.setProperty('--lx',e.clientX-b.x+'px');k.style.setProperty('--ly',e.clientY-b.y+'px');k.style.setProperty('--lo',.75)};k.addEventListener('pointermove',lit);k.addEventListener('pointerdown',lit);k.addEventListener('pointerleave',()=>k.style.setProperty('--lo',0))}
 function rackSize(){const k=$('rk'),h=k.clientHeight,d=k.firstElementChild;d.style.height=h+'px';d.style.width=Math.round(h*3*2600/1510*61/60)+'px';hueShow()}
-function shop(isNew){panel(null);settle();close();fresh=isNew;$('shop').hidden=false;$('go').lastElementChild.textContent=isNew?'Start painting':'Back to painting';bagUI();rackSize();if(isNew&&!doc.bag.length)$('rk').scrollLeft=0}
+function shop(isNew){panel(null);settle();close();fresh=isNew;$('shop').hidden=false;$('go').textContent=isNew?'Start painting':'Back to painting';bagUI();rackSize();if(isNew&&!doc.bag.length)$('rk').scrollLeft=0}
 function bagUI(){const b=$('bag');b.innerHTML='';for(let i=0;i<BAG;i++){const c=doc.bag[i],e=document.createElement(c?'button':'i');if(c){e.ariaLabel='Put back colour '+c;canInto(e,c);e.onclick=()=>take(c)}b.append(e)}
  for(const x of boxes){const on=doc.bag.includes(x.dataset.c);if(on!==x.classList.contains('on')){x.classList.toggle('on',on);x.style.backgroundImage=on?`url(${x.dataset.t})`:''}x.ariaPressed=on}$('go').disabled=!doc.bag.length;$('go').style.opacity=doc.bag.length?1:.35;$('same').hidden=!!doc.bag.length||!lastBag().length;$('shp').textContent=doc.bag.length?`${doc.bag.length} of ${BAG} in your bag. Tap one to put it back.`:`Each box is one colour. Your bag holds ${BAG}.`}
 function take(c,from){const i=doc.bag.indexOf(c);if(i>=0)doc.bag.splice(i,1);else{if(doc.bag.length>=BAG){$('shp').textContent='Your bag is full. Tap a can in it to put one back.';return}doc.bag.push(c)}rattle();touchSave();bagUI();
@@ -1012,7 +1014,7 @@ addEventListener('keydown',e=>{if(e.target.matches('input'))return;const k=e.key
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(stroking())endStroke();drips.forEach(d=>d.off=true);close();save(true)}});
 cv.addEventListener('webglcontextlost',e=>{e.preventDefault();setTimeout(()=>location.reload(),400)});
 
-(async()=>{resize();let ok=false;try{const id=localStorage.pieces_last;if(id)ok=await load(id)}catch{}if(!ok){create();shop(true)}ui();requestAnimationFrame(tick)})();
+(async()=>{resize();let ok=false;try{const id=localStorage.pieces_last;if(id)ok=await load(id)}catch{}if(!ok){create();shop(true)}ui();requestAnimationFrame(t=>{tick(t);document.body.classList.remove('boot')})})();
 window.PIECES={doors,doorPx,get doorS(){return doorS},clog(v){clogs[S.cap]={v,t:secs()};clogUI()},clogOf,get card(){return card},S,probe(y){draw();const p=new Uint8Array(4);gl.readPixels(600,cv.height-1-y,1,1,gl.RGBA,gl.UNSIGNED_BYTE,p);return[...p]},get doc(){return doc},get layers(){return layers},get drips(){return drips},get hist(){return hist.length},get film(){let m=0;for(const v of film)if(v>m)m=v;return m},view:()=>view,ui,setAct(i){settle();close();act=i},erase(v){erase=v;ui()},save,err:()=>gl.getError()};
 }
 </script>
