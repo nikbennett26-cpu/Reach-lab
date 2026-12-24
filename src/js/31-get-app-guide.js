@@ -7,6 +7,8 @@ const onWeb=/githack\.com$|github\.io$|(^|\.)handstylestudio\.com$/.test(locatio
 if(onWeb){const l=document.createElement('link');l.rel='manifest';l.href='manifest.webmanifest';document.head.appendChild(l)}
 let bip=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();bip=e});addEventListener('appinstalled',()=>{bip=null;$('#getApp').hidden=true;toast('Handstyle Studio installed')});
 const isStandalone=()=>{try{return navigator.standalone||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches}catch(_){return false}};
+/* FULL SCREEN (7.99.673): the browser's bars out of the way. He asked for it on the iPad; the wall is laid out again by the fullscreenchange handler and keeps the tag */
+{const D=document,R=D.documentElement,ask=R.requestFullscreen||R.webkitRequestFullscreen,at=()=>D.fullscreenElement||D.webkitFullscreenElement,b=$('#goFull');if(b&&ask&&(D.fullscreenEnabled||D.webkitFullscreenEnabled)&&!window.AndroidBridge&&!isStandalone()){b.hidden=false;const no=()=>toast('This browser would not go full screen.');b.addEventListener('click',()=>{closeSheets();try{const r=at()?(D.exitFullscreen||D.webkitExitFullscreen).call(D):ask.call(R);r&&r.catch&&r.catch(no)}catch(_){no()}});const say=()=>{b.textContent=at()?'Leave full screen':'Full screen'};D.addEventListener('fullscreenchange',say);D.addEventListener('webkitfullscreenchange',say)}}
 const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const inClaude=!onWeb&&!!(window.claude||/claude|anthropic/.test(location.hostname));
 function openGetApp(){if(/androidplatform/.test(location.host))return;const g=$('#getApp');const can=!!bip;
