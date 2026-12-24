@@ -59,11 +59,12 @@ function toothEdge(){const ink=stroke&&stroke.ink,s=stroke&&stroke.s;if(s&&s.id=
  const printMap=DYEINK[pen.ink]?null:doorPrintMap230(s);
  const txLum=k=>tex[k]*.299+tex[k+1]*.587+tex[k+2]*.114;
  const hs=(i,j)=>{let n=(i*374761393+j*668265263)>>>0;n=Math.imul(n^(n>>>13),1274126177)>>>0;return((n^(n>>>16))>>>0)/4294967296};
- const vn=(x,y)=>{const xi=Math.floor(x),yi=Math.floor(y),fx=sm(x-xi),fy=sm(y-yi),a=hs(xi+9001,yi),b=hs(xi+9002,yi),c=hs(xi+9001,yi+1),e=hs(xi+9002,yi+1);return a+(b-a)*fx+(c-a)*fy+(a-b-c+e)*fx*fy};
+ let vx=NaN,vy=NaN,va=0,vb=0,vc=0,vd=0;const dye646=!!DYEINK[pen.ink];/* neighbours share the same four corners */
+ const vn=(x,y)=>{const xi=Math.floor(x),yi=Math.floor(y),fx=sm(x-xi),fy=sm(y-yi);if(xi!==vx||yi!==vy){vx=xi;vy=yi;va=hs(xi+9001,yi);vb=hs(xi+9002,yi);vc=hs(xi+9001,yi+1);vd=hs(xi+9002,yi+1)}const a=va,b=vb,c=vc,e=vd;return a+(b-a)*fx+(c-a)*fy+(a-b-c+e)*fx*fy};
  for(let j=0;j<h;j++)for(let i=0;i<w;i++){const k=(j*w+i)*4,a=d[k+3],b=B[k+3]/255;if(a<=0&&b<.05)continue;
   const gx=X+i,gy=Y+j,nz=.55*hs(gx/g|0,gy/g|0)+.45*vn(gx/g2,gy/g2),e=Math.max(0,Math.min(1,(1-b)/.6));
-  if(a>0){let surfaceLoss=0;if(tex&&i>=texStep&&i<w-texStep&&j>=texStep&&j<h-texStep){const q=txLum(k),avg=(txLum(k-4*texStep)+txLum(k+4*texStep)+txLum(k-4*w*texStep)+txLum(k+4*w*texStep))*.25,contrast=clamp((Math.abs(q-avg)-5)/55);surfaceLoss=texK*contrast*(.65+.35*e)*(DYEINK[pen.ink]?1:.8)*(1-.94*doorPrint230(printMap,gx/P,gy/P))}const loss=Math.min(.85,(tooth+.6*e*lk)*nz*1.6*(mat?mat.edge:1)+surfaceLoss);d[k+3]=Math.round(a*(1-loss))}
-  else if(nz>.6){const absorption=mat?(DYEINK[pen.ink]?mat.wick:mat.wick*.48):1;const f=Math.min(.7,b*1.5*(nz-.6)/.4*wick*absorption);if(f>.04){d[k]=col[0];d[k+1]=col[1];d[k+2]=col[2];d[k+3]=Math.round(255*f)}}}
+  if(a>0){let surfaceLoss=0;if(tex&&i>=texStep&&i<w-texStep&&j>=texStep&&j<h-texStep){const q=txLum(k),avg=(txLum(k-4*texStep)+txLum(k+4*texStep)+txLum(k-4*w*texStep)+txLum(k+4*w*texStep))*.25,contrast=clamp((Math.abs(q-avg)-5)/55);surfaceLoss=texK*contrast*(.65+.35*e)*(dye646?1:.8)*(printMap?1-.94*doorPrint230(printMap,gx/P,gy/P):1)}const loss=Math.min(.85,(tooth+.6*e*lk)*nz*1.6*(mat?mat.edge:1)+surfaceLoss);d[k+3]=Math.round(a*(1-loss))}
+  else if(nz>.6){const absorption=mat?(dye646?mat.wick:mat.wick*.48):1;const f=Math.min(.7,b*1.5*(nz-.6)/.4*wick*absorption);if(f>.04){d[k]=col[0];d[k+1]=col[1];d[k+2]=col[2];d[k+3]=Math.round(255*f)}}}
  stk.x.putImageData(S,X,Y)}
 /* OVERLAP: paint that isn't fully opaque lets the layer underneath count — where a new stroke crosses paint already
    on the wall the two films stack, so the crossing comes out a little darker (more so the more see-through the paint) */
@@ -133,7 +134,7 @@ const SLICK={plastic:1,wplastic:1,glass:.6,door:.85,gbox:.95,unit:.85,van:1,rbox
 const FLK=[];let flkTx=9,flkTy=9;let RZ=null;
 function texCov(m,w,h,r){const t=new Float32Array(w*h),o=new Float32Array(w*h);r=Math.max(1,Math.round(r));
  for(let y=0;y<h;y++){let a=0;const b=y*w;for(let x=-r;x<w;x++){if(x+r<w)a+=m[b+x+r];if(x-r-1>=0)a-=m[b+x-r-1];if(x>=0)t[b+x]=a/(2*r+1)}}
- for(let x=0;x<w;x++){let a=0;for(let y=-r;y<h;y++){if(y+r<h)a+=t[(y+r)*w+x];if(y-r-1>=0)a-=t[(y-r-1)*w+x];if(y>=0)o[y*w+x]=a/(2*r+1)}}return o}
+ /* down the columns, but a row at a time: jumping a whole row for every point made this the slow half */const A=new Float64Array(w),k=2*r+1;for(let y=-r;y<h;y++){if(y+r<h)for(let x=0,i=(y+r)*w;x<w;x++,i++)A[x]+=t[i];if(y-r-1>=0)for(let x=0,i=(y-r-1)*w;x<w;x++,i++)A[x]-=t[i];if(y>=0)for(let x=0,i=y*w;x<w;x++,i++)o[i]=A[x]/k}return o}
 function texPass(s,ink){if(demo||!stroke)return;const pr=pen.props&&pen.props.tex,chromeInk=!!ink.chrome;if(!pr&&!chromeInk)return;const T=pr||{};
  const P=dpr,Rc=R(),Rp=Rc*P,pad=Math.ceil(Rp*1.4+8*P),X=Math.max(0,Math.floor(stroke.x0*P)-pad),Y=Math.max(0,Math.floor(stroke.y0*P)-pad),w=Math.min(stk.c.width-X,Math.ceil((stroke.x1-stroke.x0)*P)+pad*2),h=Math.min(stk.c.height-Y,Math.ceil((stroke.y1-stroke.y0)*P)+pad*2);
  if(w<6||h<6||w*h>5e6)return;let Md,Bd,Gd;try{Md=stk.x.getImageData(X,Y,w,h).data;Bd=baked.x.getImageData(X,Y,w,h).data;Gd=bgPix(X,Y,w,h)}catch(_){return}
@@ -199,6 +200,9 @@ function lookDeferOK(ink){return !demo&&!ink.future&&!ink.etch&&!ink.chrome&&!in
 function lookDefer(fns){let c=lookPool.pop();if(!c||c.width!==stk.c.width||c.height!==stk.c.height){c=document.createElement('canvas');c.width=stk.c.width;c.height=stk.c.height}
  const x=c.getContext('2d');x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,c.width,c.height);const b=sBox();x.drawImage(stk.c,b[0],b[1],b[2],b[3],b[0],b[1],b[2],b[3]);
  const sn={stroke,pen,color,last,curScale,c,x,left:fns.length};for(const fn of fns)lookQ.push({sn,fn})}
+/* a pass that only adds its own layer or shine can wait for the frames after the lift as well (646): it joins the snapshot already taken of this line, with the
+   nib as clean or dirty as it was. Without a snapshot it runs at once, as before. */
+function lookAlso646(fn){const j=lookQ[lookQ.length-1],sn=j&&j.sn;if(!sn||sn.stroke!==stroke||playOn){fn();return}const dA=pen.dirtAmt,dC=pen.dirtCol,cs=curScale;sn.left++;lookQ.push({sn,fn:()=>{const a=pen.dirtAmt,c=pen.dirtCol;pen.dirtAmt=dA;pen.dirtCol=dC;curScale=cs;try{fn()}finally{pen.dirtAmt=a;pen.dirtCol=c}}})}
 function lookRun(j){const sn=j.sn,g={stroke,pen,color,last,curScale,sc:stk.c,sx:stk.x};stroke=sn.stroke;pen=sn.pen;color=sn.color;last=sn.last;curScale=sn.curScale;stk.c=sn.c;stk.x=sn.x;
  try{j.fn()}catch(e){console.warn('look',e)}finally{stroke=g.stroke;pen=g.pen;color=g.color;last=g.last;curScale=g.curScale;stk.c=g.sc;stk.x=g.sx}
  if(--sn.left<=0)freeC(sn.c);dirty=true}
@@ -222,10 +226,12 @@ function dyeTex(s){try{if(demo||!stroke||!pen)return;const paper158=s.id==='stic
   const sw=Math.max(2,Math.round(w/(10*P))),sh=Math.max(2,Math.round(h/(10*P))),b=document.createElement('canvas');b.width=sw;b.height=sh;const bx=b.getContext('2d');bx.drawImage(f,0,0,sw,sh);
   const m=document.createElement('canvas');m.width=tw;m.height=th;const mx=m.getContext('2d',{willReadFrequently:true});mx.drawImage(b,0,0,tw,th);
   const A=fx.getImageData(0,0,tw,th),Bm=mx.getImageData(0,0,tw,th).data,D=A.data,fr=v123DyeSeparation(rgb),seed=(st.sid||1)*.71;
-  for(let j=0;j<th;j++)for(let k=0;k<tw;k++){const i=(j*tw+k)*4,xx=(k/sc+X)/P,yy=(j/sc+Y)/P,l=.3*D[i]+.59*D[i+1]+.11*D[i+2],lm=.3*Bm[i]+.59*Bm[i+1]+.11*Bm[i+2],cloud=!sep?0:.65*Math.sin(xx/9+Math.sin(yy/17)+seed)*Math.sin(yy/13+Math.sin(xx/21))+.35*Math.sin(xx/3.7+yy/7.1+seed),v=clamp(128+clamp((l-lm)*mat130.grain*fine133,-65,65)-(relief?clamp((lm-l-10)/38)*12*fine133:0)+sep*cloud*(mat130.grain<1?7:15),0,255),shift=sep*cloud*28,print=1-.96*doorPrint230(printMap,xx,yy);D[i]=clamp(128+print*(v-128)+(fr[0]-mean)/255*shift,0,255);D[i+1]=clamp(128+print*(v-128)+(fr[1]-mean)/255*shift,0,255);D[i+2]=clamp(128+print*(v-128)+(fr[2]-mean)/255*shift,0,255);D[i+3]=255}
+  /* 7.99.646: a few rows a frame. In one go this held a phone up for a tenth of a second or more, just as the next letter was starting. */
+  let row646=0;const rows646=()=>{if(grainV!==wallKey){freeC(src);freeC(c);freeC(f);freeC(b);freeC(m);return}const from646=performance.now();
+  for(let j=row646;j<th;j++){if(j>row646&&performance.now()-from646>3){row646=j;liftQ.unshift(rows646);return}for(let k=0;k<tw;k++){const i=(j*tw+k)*4,xx=(k/sc+X)/P,yy=(j/sc+Y)/P,l=.3*D[i]+.59*D[i+1]+.11*D[i+2],lm=.3*Bm[i]+.59*Bm[i+1]+.11*Bm[i+2],cloud=!sep?0:.65*Math.sin(xx/9+Math.sin(yy/17)+seed)*Math.sin(yy/13+Math.sin(xx/21))+.35*Math.sin(xx/3.7+yy/7.1+seed),v=clamp(128+clamp((l-lm)*mat130.grain*fine133,-65,65)-(relief?clamp((lm-l-10)/38)*12*fine133:0)+sep*cloud*(mat130.grain<1?7:15),0,255),shift=sep*cloud*28,print=1-.96*doorPrint230(printMap,xx,yy);D[i]=clamp(128+print*(v-128)+(fr[0]-mean)/255*shift,0,255);D[i+1]=clamp(128+print*(v-128)+(fr[1]-mean)/255*shift,0,255);D[i+2]=clamp(128+print*(v-128)+(fr[2]-mean)/255*shift,0,255);D[i+3]=255}}
   fx.putImageData(A,0,0);x.clearRect(0,0,w,h);x.drawImage(f,0,0,w,h);
   if(dye)v130Corners(x,st,rad130,P,X,Y,mat130.pool);
-  x.globalCompositeOperation='destination-in';x.drawImage(src,0,0);x.globalCompositeOperation='source-over';freeC(f);freeC(b);freeC(m);freeC(src);bleedL.push({sid:st,c,x:X,y:Y,t0,dur:6200,a:dye?.85:.48,comp:'soft-light'})})}catch(_){}}
+  x.globalCompositeOperation='destination-in';x.drawImage(src,0,0);x.globalCompositeOperation='source-over';freeC(f);freeC(b);freeC(m);freeC(src);bleedL.push({sid:st,c,x:X,y:Y,t0,dur:6200,a:dye?.85:.48,comp:'soft-light'})};rows646()})}catch(_){}}
 // Render finish only. The nib, film and run solvers never read these values.
 function v130Finish(s){
  const id=s.id,a=clamp(s.absorb||0);

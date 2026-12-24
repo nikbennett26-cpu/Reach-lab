@@ -18,9 +18,16 @@ function uPut(b){if(b.log143){recLogs[recKey()]=b.log143.slice();recLastT=0}undo
  if(b[14]){const M=needBM();if(M.m.length===b[14].length)M.m.forEach((q,i)=>{const x=q.x||q.getContext('2d');x.save();x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='copy';x.drawImage(b[14][i],0,0);x.restore()})}
  g3Dirty=true;lForce=true;slForce=true;try{compose()}catch(_){}dirty=true;prepSnap()}
 /* the wall as it was just before a tag starts is kept aside, and only becomes an undo step once the tag is finished */
-function uBefore(){if(undoing)return;uFree(uPend);uPend=null;try{uPend=uSnap()}catch(_){}}
-function uAfter(){if(undoing||!uPend)return;UND.push(uPend);uPend=null;try{if(!localStorage.getItem('rlUndoHint')&&matchMedia('(pointer:coarse)').matches){localStorage.setItem('rlUndoHint','1');setTimeout(()=>toast('Tip: tap two fingers to undo, three to redo'),900)}}catch(_){}while(UND.length>3)uFree(UND.shift());while(RED.length)uFree(RED.pop())}
-function uDrop(){uFree(uPend);uPend=null}
+function uBefore(){if(undoing)return;uDrop();try{if(tool==='draw')uLater646();else uPend=uSnap()}catch(_){uDrop()}}
+/* Copying five layers before the first dot could show made every line start late. A new line only touches the wall itself when it is finished, so the copies are
+   made one a frame while it is being drawn (646), and any left over before it is laid. The buff changes the wall at once, so it still waits for its copy. */
+let uJobs646=null;
+function uLater646(){const J=[],b=[null,null,inkG.slice(),colG.slice(),null,null,null,v126SnapLM(),null],add=(k,c)=>{if(c&&c.width)J.push(()=>{b[k]=cloneC(c)})};
+ add(0,baked.c);add(1,idm.c);if(metalOn)add(4,metal.c);if(etchOn)add(5,etchL.c);if(fjOn)add(6,fjL.c);if(satOn&&SAT)add(8,SAT);if(overOn)add('overPaint180',overL.c);b.log143=recList().slice();b[9]=b[10]=b[11]=null;add(9,ghost.c);add(10,ghostC.c);add(11,smearC.c);b[12]=washG.slice();b[13]=buffPass.slice();b[14]=null;if(BM){const m=b[14]=[];for(const q of BM.m)J.push(()=>{m.push(cloneC(q.c||q))})}
+ uPend=b;uJobs646=J;const next=()=>{if(uJobs646!==J)return;const f=J.shift();if(f)try{f()}catch(_){}if(J.length)requestAnimationFrame(next);else uJobs646=null};requestAnimationFrame(next)}
+function uFinish646(){const J=uJobs646;uJobs646=null;if(J)while(J.length)try{J.shift()()}catch(_){}}
+function uAfter(){uFinish646();if(undoing||!uPend)return;UND.push(uPend);uPend=null;try{if(!localStorage.getItem('rlUndoHint')&&matchMedia('(pointer:coarse)').matches){localStorage.setItem('rlUndoHint','1');setTimeout(()=>toast('Tip: tap two fingers to undo, three to redo'),900)}}catch(_){}while(UND.length>3)uFree(UND.shift());while(RED.length)uFree(RED.pop())}
+function uDrop(){uJobs646=null;uFree(uPend);uPend=null}
 function uClear(){if(undoing)return;uDrop();while(UND.length)uFree(UND.pop());while(RED.length)uFree(RED.pop())}
 function undoStep(){uDrop();if(down||!UND.length){toast('Nothing to undo');return}let c=null;try{c=uSnap()}catch(_){}if(c)RED.push(c);const b=UND.pop();uPut(b);uFree(b);toast('Undone')}
 function redoStep(){uDrop();if(down||!RED.length){toast('Nothing to redo');return}let c=null;try{c=uSnap()}catch(_){}if(c)UND.push(c);const b=RED.pop();uPut(b);uFree(b);toast('Redone')}
