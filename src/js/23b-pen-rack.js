@@ -53,7 +53,7 @@ function renderRack(){const el=$('#rack');if(!el||!el.childElementCount)return;/
  $('#penTune').hidden=lock||p!==pen||dry;if($('#penTune').hidden)tunePen(false);const off=$('#penTune').hidden;$('#penShake').hidden=off||!p.shake;$('#newnib').hidden=off||!!p.metal;$('#newpen').hidden=off;drawMark(p,r);renderInks(p);litFocus()}
 function tunePen(on){$('#penSet').hidden=!on;$('#penTune').setAttribute('aria-expanded',on)}
 function takePen(p){if(p===pen)return;pen=p;color=pen.colors[0];renderColors();renderReact();renderTop();save()}
-function openPens(){ensureStd();buildRack();placeMarks();rackPen=pen;inkTab=null;tunePen(false);renderRack();openSheet('penSheet');rackShow();litOpen();sloshOn()}
+function openPens(){penMoveEnd();ensureStd();buildRack();placeMarks();rackPen=pen;inkTab=null;tunePen(false);renderRack();openSheet('penSheet');rackShow();litOpen();sloshOn()}
 /* the Ink button, the colour ring and an empty pen all land on the same shelf */function openInk(){openPens()}
 $('#rack').addEventListener('scroll',()=>sloshOn(),{passive:true});/* a swipe sets the ink swinging */
 $('#rack').addEventListener('click',e=>{const b=e.target.closest('.rpen');if(!b)return;const p=PENS.find(q=>q.id===b.dataset.id);if(!p)return;const again=p===(rackPen||pen);rackPen=p;
