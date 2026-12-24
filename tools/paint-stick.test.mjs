@@ -22,3 +22,8 @@ test('the stick is quick: laid once a frame as a few lines, never dab by dab, an
  assert.match(wax,/compose=function\(\)\{waxFlush641\(\);show\(\)\}/);assert.match(wax,/end0=function\(\)\{waxFlush641\(\);done\(\)\}/);
  assert.match(r('js/19-frame-loop-lighting.js'),/function glossAdd\(\)\{[^\n]*waxStick637\(\)&&!demo/);assert.match(r('js/09-drips.js'),/function queueBleed\(\)\{if\(waxStick637\(\)/);assert.match(r('js/15e-stroke-flow-stamp.js'),/if\(demo\|\|!waxStick637\(\)/);
 });
+test('rubbed paint, not speckle: a thin film in the low spots, solid where it lands, drier along a pull',()=>{
+ const b=new Function('const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),sm=t=>t*t*(3-2*t),noise522=()=>.5;'+wax.slice(wax.indexOf('function waxBody643'),wax.indexOf('function waxLay641'))+'return waxBody643')(),at=(d,solid=0,k=.2)=>b({d,k,n:1,solid},10);
+ assert.ok(at(0)>.8&&at(0)>at(60)+.3&&at(900)<at(130),'solid start, drier later');assert.ok(at(300,1)>.7&&at(300)<.35,'the two kinds stay apart');
+ assert.match(r('js/22-glass-3d-compose.js'),/waxUnder643\(x\);x\.drawImage\(stk\.c/);assert.match(r('js/15e-stroke-flow-stamp.js'),/waxUnder643\(bx\);bx\.drawImage\(stk\.c/);
+});
