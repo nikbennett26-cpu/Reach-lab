@@ -41,7 +41,7 @@ jobs:
       - name: Collect
         run: |
           V=$(grep versionName android/app/build.gradle | sed "s/.*'\(.*\)'.*/\1/")
-          mkdir out
+          rm -rf out && mkdir out
           cp android/app/build/outputs/bundle/release/*.aab out/HandstyleStudio-$V.aab
           cp android/app/build/outputs/apk/release/*.apk out/HandstyleStudio-$V.apk
           ls -la out

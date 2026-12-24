@@ -353,19 +353,22 @@ const P_LY=prog(QV,`in vec2 v;in vec2 w;uniform sampler2D L,K,W,G;uniform vec4 c
 vec3 shine(vec3 q,float a){float m=0.;for(int i=0;i<8;i++)m=max(m,1.-smoothstep(.011,.024,distance(q,MT[i])));if(m<.01)return q;
 float b=w.x*1.5+w.y*.55-lamp,e=b*6.2832;float s=.955+.045*sin(e)+.02*sin(e*2.3+1.);float g=pow(.5+.5*cos(e),5.)*.05;vec2 f=w*D/Z1;float k=(hs(floor(f/1.5))-.5)*.10+(vn(f*vec2(.02,.5))-.5)*.05;
 return mix(q,min(q*(s+k)+g,vec3(.86,.87,.89)),m*smoothstep(.15,.6,a));}
+/* a colour with the carriage lights behind it: warm, and brighter than anything lit from the front */
+vec3 glassLit(vec3 p,vec3 g){vec3 lit=mix(g*1.300,vec3(1.,.80,.47),.60);return (p*(.30+.95*p)+vec3(.035,.022,.006))*lit*1.420;}
+/* and the colour it throws: every painted bit of glass nearby adds its light to the panel, softer with distance */
+vec3 bloom(float here){float gy=Sc.y+w.y*Sc.w;if(gy<.18||gy>.70)return vec3(0.);vec3 sum=vec3(0.);float u=Z1*6.4,j=6.2832*fract(52.9829*fract(dot(floor(w*D),vec2(.06711,.005837))));for(int i=0;i<14;i++){float f=float(i),r=sqrt((f+.5)/14.)*27.;float a=f*2.39996+j;vec2 q=w+vec2(cos(a),sin(a))*r*u/D;if(q.x<0.||q.y<0.||q.x>1.||q.y>1.)continue;vec4 g=texture(Gl,Sc.xy+q*Sc.zw);if(g.a<.5)continue;vec4 t=texture(L,q);if(live>.5&&er<.5&&lock<.5){float k=1.-exp(-texture(K,q).r);t=vec4(c.rgb*k,k)+t*(1.-k);}if(t.a<.03)continue;sum+=glassLit(t.rgb/t.a,g.rgb)*t.a*exp(-r*r/300.);}return sum/14.*mix(4.600,.55,here);}
 /* paint on a real surface: it misses the grooves until you build it up, rough walls show through in specks, and the wall's own light and shade stays on top of it */
 vec4 onWall(vec4 t){vec4 m=texture(Mp,Sc.xy+w*Sc.zw);if(t.a>.003){float th=-log(1.-min(t.a,.9965));float hi=smoothstep(-.35,.45,m.a*2.-1.);th*=m.b*mix(1.,.10+1.250*hi,Mt.w*(.35+.65*exp(-th*.55)));if(Mt.y>0.){vec2 f=w*D/Z1;float n=.6*vn(f*.55)+.4*vn(f*1.7+9.);th*=mix(1.,.12+1.750*smoothstep(.22,.72,n),Mt.y);}
 float a=1.-exp(-th);vec3 c=t.rgb/t.a;float s=m.g*2.;c*=mix(1.,s,.92);c+=max(s-1.,0.)*Mt.z*vec3(.95,1.,1.);
 /* painted glass: the lights inside come through the paint and carry its colour. Thin paint glows, thick paint blocks it. A little spills onto the panel round the frame */
-if(Gw>.5){vec4 g=texture(Gl,Sc.xy+w*Sc.zw);vec3 p=t.rgb/t.a,lit=mix(g.rgb,vec3(.95,.74,.50)*g.a,.42*g.a);float thin=.42+.58*exp(-th*.38);
-vec3 tint=p*(.25+1.050*p)+vec3(.02,.013,.004);c=mix(c,p*.42+tint*lit*2.150*thin,g.a);c+=(1.-g.a)*lit*(.70*p+.08);}
+if(Gw>.5){vec4 g=texture(Gl,Sc.xy+w*Sc.zw);vec3 p=t.rgb/t.a;c*=vec3(.80,.85,.92);c=mix(c,p*.16+glassLit(p,g.rgb)*(.62+.38*exp(-th*.3)),g.a);}
 t=vec4(min(c,vec3(1.))*a,a);}return t*m.r;}
 vec4 s1(vec2 p){vec4 t=texture(L,p);if(live>.5){vec4 n=ink(K,p,c.rgb);float a=1.-exp(-n.a);if(er>.5)t*=1.-a;else t=lock>.5?vec4(n.rgb*a*t.a+t.rgb*(1.-a),t.a):vec4(n.rgb*a,a)+t*(1.-a);}return t;}
 void main(){if(v.x<0.||v.y<0.||v.x>1.||v.y>1.)discard;
 /* spray lands from slightly below and to one side, so anything crossing a ridge steps across it */
 vec2 v2=v;if(Mt.x>.5&&Rl>0.){float h=texture(Mp,Sc.xy+w*Sc.zw).a*2.-1.;v2+=vec2(.55,1.)*h*Rl/D;}
 vec4 t=px.x>0.?.25*(s1(v2+px*vec2(.25,.25))+s1(v2+px*vec2(-.25,.25))+s1(v2+px*vec2(.25,-.25))+s1(v2-px*.25)):s1(v2);
-if(metal>.5&&t.a>.02)t.rgb=shine(t.rgb/t.a,t.a)*t.a;if(clip>.5){float a=texture(G,w).a;if(glive>.5){float k=1.-exp(-texture(K,w).r);a=er>.5?a*(1.-k):a+k*(1.-a);}t*=a;}if(Mt.x>.5)t=onWall(t);o=t*op;}`);
+if(metal>.5&&t.a>.02)t.rgb=shine(t.rgb/t.a,t.a)*t.a;if(clip>.5){float a=texture(G,w).a;if(glive>.5){float k=1.-exp(-texture(K,w).r);a=er>.5?a*(1.-k):a+k*(1.-a);}t*=a;}if(Mt.x>.5){t=onWall(t);if(Gw>.5){vec2 q=Sc.xy+w*Sc.zw;float m=texture(Mp,q).r;if(m>.02)t.rgb+=bloom(texture(Gl,q).a)*m;}}o=t*op;}`);
 const P_CM=prog(QV,`in vec2 v;in vec2 w;uniform sampler2D K;uniform vec4 c;out vec4 o;
 `+INK+`void main(){vec4 n=ink(K,v,c.rgb);float a=1.-exp(-n.a);o=vec4(n.rgb*a,a);}`);
 /* the cardboard: its own little sheet of paint. mode 0 keeps new overspray on it, mode 1 shows it on the wall */
