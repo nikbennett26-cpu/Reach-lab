@@ -71,7 +71,7 @@ if(tool==='draw'&&pen.brand!=='REF'&&!pen.squeeze&&!stroke.ink.solid&&!pen.daube
  if(pickQ.length&&!stroke&&!down&&!bleedL.some(L=>!L.top&&!L.slow))layPick();runAcc+=dt;
  if(fastDry&&!down){
   runAcc=0;advanceFastRuns209(dt);runBlooms(now);runBleed(now);
- }else if(!down||(cur.id==="night"&&drips.length)||((bgTick&1)===0&&(!alleyLivePriority()||drips.some(d=>d._run&&!d.dead)))){
+ }else if(!down||(cur.id==="night"&&drips.length)||((down&&stroke&&tool==="draw"&&!playOn?liveDue649(now):(bgTick&1)===0)&&(!alleyLivePriority()||drips.some(d=>d._run&&!d.dead)))){
   if(QA.lvl>=2&&!down&&!liveRunCadence228(now)){if((QA.ft=(QA.ft||0)+1)&1)stepRuns()}else stepRuns();runBlooms(now);runBleed(now)
  }
  if(fastDry&&!down){
@@ -80,7 +80,7 @@ if(tool==='draw'&&pen.brand!=='REF'&&!pen.squeeze&&!stroke.ink.solid&&!pen.daube
   wetQ.length||waterOn||bleedQ.length||liftQ.length||lookQ.length||pickQ.length;
  if(!fastDryRunWork209()&&(!busy||now>=dryDeadline208))finishFastDry209(now);
 }
- for(const p of PENS){if(p.drain&&!(down&&p===pen))p.drain=Math.max(0,p.drain-dt*900)}/* no cap button: the pen in your hand has its cap off (its tip dries if you leave it sitting), every other pen is capped */for(const p of PENS)if(p===pen&&!down){p.idle=(p.idle||0)+dt;if(p.idle>8){const heavyP=['alcpaint','oil','water','fluid'].includes(p.ink)||!!p.gloss;p.tipDry=Math.min(1,p.tipDry+dt*(p.humect?.35:1)*(heavyP?1.4:1)/(p.metal?450:p.squeeze?65:55))}}if(FLK.length&&(Math.abs(tilt.x-flkTx)>.004||Math.abs(tilt.y-flkTy)>.004))dirty=true;for(let i=chromes.length-1;i>=0;i--){if(now-chromes[i].t0>=chromes[i].dur){finChrome(chromes[i]);chromes.splice(i,1)}dirty=true}if(dirty&&!wallRests646(now)){compose();dirty=false}}
+ for(const p of PENS){if(p.drain&&!(down&&p===pen))p.drain=Math.max(0,p.drain-dt*900)}/* no cap button: the pen in your hand has its cap off (its tip dries if you leave it sitting), every other pen is capped */for(const p of PENS)if(p===pen&&!down){p.idle=(p.idle||0)+dt;if(p.idle>8){const heavyP=['alcpaint','oil','water','fluid'].includes(p.ink)||!!p.gloss;p.tipDry=Math.min(1,p.tipDry+dt*(p.humect?.35:1)*(heavyP?1.4:1)/(p.metal?450:p.squeeze?65:55))}}if(FLK.length&&(Math.abs(tilt.x-flkTx)>.004||Math.abs(tilt.y-flkTy)>.004))dirty=true;for(let i=chromes.length-1;i>=0;i--){if(now-chromes[i].t0>=chromes[i].dur){finChrome(chromes[i]);chromes.splice(i,1)}dirty=true}if(dirty&&!wallRests646(now)){composeLive649(now);dirty=false}}
 /* ROTATION CHECK: Android can quietly drop a canvas's drawing surface under memory pressure (no error is raised — the wall
    just stops updating while the buttons carry on). Watch for that, recover it, and after a rotation show a small readout
    of what the wall sees for the next couple of touches so a stuck state can be diagnosed from a screenshot. */
