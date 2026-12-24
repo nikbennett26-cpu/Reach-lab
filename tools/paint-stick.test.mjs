@@ -7,6 +7,12 @@ test('the stick is solid in the middle and breaks up at the edge, more on a roug
  const wall=f.waxTooth637({id:'plastic',rough:.03,absorb:0}),glass=f.waxTooth637({id:'shop',rough:0}),brick=f.waxTooth637({id:'x',rough:.28,absorb:.06}),c=(q,t,fast=0)=>f.waxCover637(q,t,fast,.5,0);
  assert.ok(glass<wall&&wall<brick);assert.ok(c(.4,wall)>.9);assert.ok(c(1,wall)<.55);assert.ok(c(.4,brick)<c(.4,wall));assert.ok(c(.5,wall,1)<c(.5,wall,0)-.15);assert.ok(c(.9,glass)>.8,'even on glass');
 });
+test('some lines lie flat and solid, the rest stay grainy, always a mix, and a recording repeats it',()=>{
+ for(const t of [.16,.45,1]){assert.ok(f.waxCover637(.8,t,1,.5,0,1)>.97,'solid to near the rim');assert.ok(f.waxCover637(1.04,t,0,.5,0,1)<.75,'dry rim')}
+ const g=new Function('let playOn=false,pen={};'+wax.match(/let waxKind642[^\n]*\n/)[0]+wax.match(/function waxSolid642.*\n/)[0]+'return ()=>{waxKind642=null;return waxSolid642()}')();
+ for(let k=0;k<20;k++){let n=0;for(let i=0;i<4;i++)n+=g();assert.equal(n,2)}
+ for(const x of ['33-replay-video.js','33d-backup.js'])assert.ok(r('js/'+x).includes('waxSolid642'));
+});
 test('eleven colours, each named, no brand, nothing wet',()=>{
  const line=r('js/01-inks-pens.js').split('\n').find(l=>l.startsWith('{"id":"stick13"')),p=JSON.parse(line.replace(/,$/,''));assert.equal(p.colors.length,11);assert.equal(new Set(p.colors).size,11);for(const c of p.colors)assert.ok(p.cNames[c]);assert.equal(p.ink,'solid');
  assert.ok(!/sakura|solid marker/i.test(line+wax+r('js/23b-pen-rack.js')));for(const x of ['stick-lid','stick-lid-ink','pen2-stick13'])assert.ok(existsSync(u(`assets/${x}.webp`)));
