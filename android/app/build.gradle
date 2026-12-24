@@ -6,8 +6,8 @@ android {
     applicationId 'com.rsm.reachlab'
     minSdk 24
     targetSdk 36
-    versionCode 773
-    versionName '7.99.652'
+    versionCode 774
+    versionName '7.99.653'
   }
   signingConfigs {
     release {
@@ -21,5 +21,9 @@ android {
 }
 dependencies { implementation 'androidx.webkit:webkit:1.12.1'; implementation 'androidx.core:core:1.13.1'; implementation 'com.android.billingclient:billing:7.1.1'; implementation platform('org.jetbrains.kotlin:kotlin-bom:1.8.22') }
 // the app is the same single page as the website: copy it in at build time
-tasks.register('copyWeb', Copy) { from('../../index.html', '../../manifest.webmanifest'); from('../../brand') { into 'brand' }; into 'src/main/assets' }
+tasks.register('copyWeb', Copy) { from('../../index.html', '../../manifest.webmanifest'); from('../../brand') { into 'brand' }
+  // the painting app, unchanged, plus the app's own save and back handling
+  from('../../docs/pieces') { into 'pieces'; exclude 'manifest.webmanifest'; filteringCharset = 'UTF-8'; filesMatching('**/index.html') { filter { l -> l.replace('</body>', '<script src="bridge.js"></script></body>') } } }
+  from('../pieces') { into 'pieces' }
+  into 'src/main/assets' }
 preBuild.dependsOn copyWeb

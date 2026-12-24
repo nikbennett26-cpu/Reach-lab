@@ -476,14 +476,15 @@ body.inkbar .tools #wipeT{order:5}body.inkbar .tools #sName,body.inkbar .tools #
 #intro .tg span{display:inline-block;opacity:0}
 /* .rdy comes once the app has loaded, so the fade is never missed or jerky */
 #intro.rdy .tg span{animation:hsTagFade 2.4s ease .3s forwards}
-#intro #introGo,#intro #introGo:active{position:relative;width:244px;margin:0 auto;padding:21px 18px;font-size:19px;color:#fff;border:0;border-radius:999px;overflow:visible;background:none;box-shadow:none}
-#intro #introGo{will-change:transform;transform:translate3d(0,4px,0)}
-#intro #introGo i{position:absolute;inset:calc(var(--d)*1.5px);border:2px solid #fff;border-radius:999px;opacity:calc(1/(1 + var(--d)*1.15));pointer-events:none;will-change:transform;transform:translate3d(calc(var(--d)*-2.4px),calc(var(--d)*1.2px),0)}
-#intro #introGo b{position:relative;display:block;font:inherit;letter-spacing:inherit;color:#fff;will-change:transform;transform:translate3d(2px,0,0)}
-#intro.go #introGo{animation:hsFloat 2.9s cubic-bezier(.37,0,.63,1) infinite alternate}
-#intro.go #introGo i{animation:hsDepth 3.7s cubic-bezier(.37,0,.63,1) infinite alternate}
-#intro.go #introGo b{animation:hsNear 3.7s cubic-bezier(.37,0,.63,1) infinite alternate}
-#intro #introGo:active b,#intro #introGo:active i{opacity:.7}
+#intro #introGo,#intro #introGo:active,#intro #introPaint,#intro #introPaint:active{position:relative;width:244px;margin:0 auto;padding:21px 18px;font-size:19px;color:#fff;border:0;border-radius:999px;overflow:visible;background:none;box-shadow:none}
+#intro #introGo,#intro #introPaint{will-change:transform;transform:translate3d(0,4px,0)}
+#intro #introGo i,#intro #introPaint i{position:absolute;inset:calc(var(--d)*1.5px);border:2px solid #fff;border-radius:999px;opacity:calc(1/(1 + var(--d)*1.15));pointer-events:none;will-change:transform;transform:translate3d(calc(var(--d)*-2.4px),calc(var(--d)*1.2px),0)}
+#intro #introGo b,#intro #introPaint b{position:relative;display:block;font:inherit;letter-spacing:inherit;color:#fff;will-change:transform;transform:translate3d(2px,0,0)}
+#intro.go #introGo,#intro.go #introPaint{animation:hsFloat 2.9s cubic-bezier(.37,0,.63,1) infinite alternate}
+#intro.go #introGo i,#intro.go #introPaint i{animation:hsDepth 3.7s cubic-bezier(.37,0,.63,1) infinite alternate}
+#intro.go #introGo b,#intro.go #introPaint b{animation:hsNear 3.7s cubic-bezier(.37,0,.63,1) infinite alternate}
+#intro #introGo:active b,#intro #introGo:active i,#intro #introPaint:active b,#intro #introPaint:active i{opacity:.7}
+#intro #introPaint{display:block;margin-top:30px;font:700 19px/1 'Barlow Condensed',sans-serif;letter-spacing:.08em;text-transform:uppercase}#intro #introPaint[hidden]{display:none}#intro.two .tg{margin-bottom:44px}#goPaint{width:100%;margin:0 0 10px}#goPaint[hidden]{display:none}
 #intro .cr{margin-top:46px}
 @keyframes hsTagFade{to{opacity:1}}
 /* PARALLAX DEPTH: a hollow outline with fainter copies of itself behind (--d: how far back). The copies swing sideways, the deeper the
@@ -493,7 +494,7 @@ body.inkbar .tools #wipeT{order:5}body.inkbar .tools #sName,body.inkbar .tools #
 @keyframes hsDepth{from{transform:translate3d(calc(var(--d)*-2.4px),calc(var(--d)*1.2px),0)}to{transform:translate3d(calc(var(--d)*2.4px),calc(var(--d)*1.2px),0)}}
 @keyframes hsNear{from{transform:translate3d(2px,0,0)}to{transform:translate3d(-2px,0,0)}}
 @keyframes hsFloat{from{transform:translate3d(0,4px,0)}to{transform:translate3d(0,-5px,0)}}
-@media(prefers-reduced-motion:reduce){#intro.rdy .tg span{animation:none;opacity:1}#intro.go #introGo,#intro.go #introGo i,#intro.go #introGo b{animation:none}}
+@media(prefers-reduced-motion:reduce){#intro.rdy .tg span{animation:none;opacity:1}#intro.go #introGo,#intro.go #introGo i,#intro.go #introGo b,#intro.go #introPaint,#intro.go #introPaint i,#intro.go #introPaint b{animation:none}}
 
 /* PHONE BARS: drawing is the default (no Marker button: Buff is an on/off mode), the pen card opens pens and inks (no separate Ink
    button), pen info lives in More (or press and hold the pen card), full screen sits in the bottom bar */
@@ -706,6 +707,7 @@ body.inkbar .tools #sName .snm,html[data-ipad] body.inkbar .tools #sName .snm{fo
  <p class="tg"><span>The Art of Tagging</span></p>
  <ol class="steps"><li><b>Pick a pen and ink.</b> Choose a pen, then fill it with black or white ink.</li><li><b>Squeeze and write.</b> Watch the bar. Green is safe. Red means it will drip.</li><li><b>Wet, tilt and buff.</b> Wipe it and go again. Unlock every pen, ink and wall when you want more.</li></ol>
  <button class="btn pri" id="introGo"><i style="--d:4"></i><i style="--d:3"></i><i style="--d:2"></i><i style="--d:1"></i><i style="--d:0"></i><b>Start writing</b></button>
+ <button class="btn pri" id="introPaint" hidden><i style="--d:4"></i><i style="--d:3"></i><i style="--d:2"></i><i style="--d:1"></i><i style="--d:0"></i><b>Go Painting</b></button>
  <p class="cr">Beat by @Hashfinger</p>
 </div></div>
 <div class="app">
@@ -902,6 +904,7 @@ body:has(#studio159:not([hidden])) :is(#emptyCta,#gRing,#guide,#toast,#modeChip)
  <style>#moreSheet .mgrp{border-top:1px solid rgba(255,255,255,.08);padding:2px 0}#moreSheet .mgrp>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;min-height:48px;font:700 17px/1 "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.04em;color:#e9e6de}#moreSheet .mgrp>summary::-webkit-details-marker{display:none}#moreSheet .mgrp>summary::after{content:"+";font-size:22px;opacity:.6}#moreSheet .mgrp[open]>summary::after{content:"\2212"}#moreSheet .mgrp[open]{padding-bottom:6px}</style>
  <section class="sheet" id="moreSheet" aria-label="Settings"><div class="grab"></div>
   <h2>Settings</h2>
+  <button class="btn" id="goPaint" hidden>Go Painting</button>
   <details class="mgrp"><summary>Wall</summary><div class="row"><button class="btn" id="wetOpt" aria-pressed="false">Wet surface: off</button><button class="btn" id="ledgeBtn" aria-pressed="true">Ledge: on</button><button class="btn" id="lightBtn" aria-pressed="true">Reflections: on</button><button class="btn" id="seamsBtn" aria-pressed="true">Seams: on</button><button class="btn" id="upright" aria-pressed="true">Drips: on</button></div><div style="margin:-4px 0 10px"><div style="width:100%"><label class="lbl" for="ageR">Age wall &amp; tag <span aria-hidden="true">·</span> <span id="ageV">fresh</span></label><input type="range" id="ageR" min="0" max="100" value="0" style="width:100%" aria-describedby="ageHelp216"><p class="small" id="ageHelp216" style="margin:3px 0 0">Slide back to Fresh to undo the weathering before drawing again.</p></div></div><div style="margin:0 0 10px"><label class="lbl" for="v125Lamp">Reflection direction</label><input type="range" id="v125Lamp" min="-100" max="100" value="0" style="width:100%"></div></details>
   <details class="mgrp"><summary>Touch &amp; feel</summary><div class="row"><button class="btn" id="handBtn" aria-pressed="false">Left-handed: off</button><button class="btn" id="v125Haptic" aria-pressed="false">Haptics: off</button><button class="btn" id="calBtn">Calibrate touch</button></div></details>
   <details class="mgrp"><summary>Practice</summary><div class="row"><button class="btn pri" id="traceWall">Trace this tag</button></div><div id="traceAWrap" style="margin:-4px 0 10px"><label class="lbl" for="traceA">Guide strength — <span id="traceAV">35%</span></label><input type="range" id="traceA" min="5" max="80" value="35" style="width:100%" disabled></div></details>
@@ -909,7 +912,7 @@ body:has(#studio159:not([hidden])) :is(#emptyCta,#gRing,#guide,#toast,#modeChip)
   <details class="mgrp"><summary>Sound</summary><div class="row"><button class="btn" id="snd" aria-pressed="true">Sound on</button><button class="btn" id="musBtn" aria-pressed="true">Music: on</button></div><div style="margin:2px 0 10px"><label class="lbl" for="musR">Music volume — <span id="musV">50%</span></label><input type="range" id="musR" min="0" max="100" value="50" style="width:100%"></div><p class="small" style="opacity:.7;margin:2px 0 10px">Beat by @Hashfinger</p></details>
   <details class="mgrp"><summary>App &amp; help</summary><div class="row"><button class="btn" id="coachBtn">Quick start</button><button class="btn" id="infoMore">How this pen reacts</button><button class="btn" id="fsBtn">Full screen</button><button class="btn" id="getAppBtn">Get the app</button><button class="btn" id="dlApp" hidden>Download app (HTML)</button><button class="btn" id="lagBtn" aria-pressed="false">Lag check: off</button></div><p class="small">Built on published fluid physics (thin-film flow, contact-line pinning, capillary and gravity spreading, drying), worked in real units and checked against real drip footage. Pens are modelled on real ones. Dry times are sped up, and surface values are estimates, not lab measurements.</p><p class="small" style="opacity:.6">Fonts: Barlow, Barlow Condensed, Archivo Black and Poppins, used under the SIL Open Font License 1.1.</p></details>
   <details class="mgrp"><summary>Tips</summary><div id="tipsBox"><div class="row" style="justify-content:space-between;align-items:center"><span class="lbl">Tips</span><button class="btn" id="tipsClear">Clear</button></div><ol id="tipsList" class="small" style="margin:0 0 12px;padding-left:20px;max-height:180px;overflow:auto;line-height:1.45"><li style="opacity:.6">Tips from your drawing show up here.</li></ol></div></details>
-  <div class="small" id="buildTag" style="width:100%;text-align:center;opacity:.6;margin-top:6px">Handstyle Studio · version 7.99.652</div>
+  <div class="small" id="buildTag" style="width:100%;text-align:center;opacity:.6;margin-top:6px">Handstyle Studio · version 7.99.653</div>
  <div hidden style="display:none!important"><button class="btn pri" id="dryNow">Dry the wall now</button><button class="btn pri" id="ff159">Fast forward</button><button class="btn pri" id="playRecShareBtn">Record video</button><button class="btn pri" id="playBtn">Replay tag</button><button class="btn" id="v125Photo">Import photo</button><input id="v125PhotoFile" type="file" accept="image/*" hidden><button class="btn" id="tagSave">Save tag recording</button><button class="btn" id="tagLoad">Play a tag recording</button></div></section>
 
  <section class="sheet" id="infoSheet" aria-label="Pen info"><div class="grab"></div>
@@ -14110,7 +14113,11 @@ const coach=$('#coach'),seen=(()=>{try{return localStorage.getItem('mtbCoach')}c
    show and the quick-start card follows. */
 {const it=$('#intro');let gone=false;
  const go=()=>{if(gone)return;gone=true;it.classList.add('out');try{musInside()}catch(_){}setTimeout(()=>{it.hidden=true},480);if(!seen){try{localStorage.setItem('mtbCoach','1')}catch(_){}setTimeout(()=>toast('Just draw. Help is in More'),700)}};/* straight to the wall: no cards or guide first (the owner agreed: let people feel the ink at once). Quick start in More has them */
- {const im=it.querySelector('img'),rdy=()=>it.classList.add('rdy');try{im&&im.decode?im.decode().then(rdy,rdy):rdy()}catch(_){rdy()}setTimeout(rdy,700)}/* the button only starts to float once the phone has finished loading the app: 45 even frames in a row (4 s at most) */{let n=0,p=0,t0=performance.now();const calm=t=>{if(gone)return;n=p&&t-p<26?n+1:0;p=t;if(n>=45||t-t0>4000)it.classList.add('go');else requestAnimationFrame(calm)};requestAnimationFrame(calm)}$('#introGo').addEventListener('click',go);if(seen)it.querySelector('.steps').hidden=true;/* the app starts when you press Start writing — every time */}
+ {const im=it.querySelector('img'),rdy=()=>it.classList.add('rdy');try{im&&im.decode?im.decode().then(rdy,rdy):rdy()}catch(_){rdy()}setTimeout(rdy,700)}/* the button only starts to float once the phone has finished loading the app: 45 even frames in a row (4 s at most) */{let n=0,p=0,t0=performance.now();const calm=t=>{if(gone)return;n=p&&t-p<26?n+1:0;p=t;if(n>=45||t-t0>4000)it.classList.add('go');else requestAnimationFrame(calm)};requestAnimationFrame(calm)}$('#introGo').addEventListener('click',go);
+ /* the Android app carries the painting app too (docs/pieces, copied in at build time): the start screen offers both, and More swaps over with the wall saved first */
+ if(window.AndroidBridge||/[?&]app=android/.test(location.search)){it.classList.add('two');$('#introGo b').textContent='Go Tagging';const pb=$('#introPaint'),mb=$('#goPaint');pb.hidden=mb.hidden=false;const paint=()=>{location.href='pieces/index.html?from=start'};pb.addEventListener('click',paint);
+  mb.addEventListener('click',async()=>{mb.disabled=true;try{clearTimeout(rlSaveT);await Promise.race([rlSaveNow(true),new Promise(r=>setTimeout(r,2500))])}catch(_){}paint()})}
+if(seen)it.querySelector('.steps').hidden=true;/* the app starts when you press Start writing — every time */}
 /* safety net: if Safari drops a layer (memory pressure / back from background), repaint the wall under whatever ink survived */
 function healWall(){try{if(!W||!baked.c.width)return;const x=baked.x,w=baked.c.width,h=baked.c.height;let blank=0;
  for(const [u,v] of [[.1,.1],[.5,.5],[.9,.9],[.2,.8],[.8,.2]]){const d=x.getImageData(Math.floor(w*u),Math.floor(h*v),1,1).data;if(d[3]===0)blank++}
