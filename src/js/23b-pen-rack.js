@@ -43,9 +43,9 @@ async function dressPen(p,r,cv){const used=!(p.empty||p.fillReq)||p.fill,c=used?
  for(let k=0;k<D.length;k+=4){const a=D[k+3]/255,s=S[k];if(!a&&!s)continue;if(!used&&r.clean!=null&&k/4>=w*r.clean*h/r.h){D[k+3]=0;continue}/* an empty marker is still clean: just its bare tip */let l=D[k]/170,g=s;if(shiny){l=.30+.78*l*l;g=Math.min(255,s*1.15)}g*=.85/255;const oa=1-(1-a)*(1-g);
   for(let q=0;q<3;q++)D[k+q]=(Math.min(255,rgb[q]*l)*a*(1-g)+255*g)/oa;D[k+3]=oa*255}
  x.putImageData(I,0,0);const y=cv.getContext('2d');y.globalCompositeOperation='source-over';y.globalAlpha=1;y.clearRect(0,0,w,h);y.drawImage(body,0,0);let fill=null;
- if(r.fill){const F=await markGet('fill'+r.id,r.fill);if(cv.dataset.look!==key)return;const T=px(F),d=T.data;for(let k=0;k<d.length;k+=4){const l=d[k]/170;for(let q=0;q<3;q++)d[k+q]=Math.min(255,rgb[q]*l)}const o=mk();o.getContext('2d').putImageData(T,0,0);
+ if(r.fill){const F=await markGet('fill'+r.id,r.fill);if(cv.dataset.look!==key){freeC(t);return}const T=px(F),d=T.data;for(let k=0;k<d.length;k+=4){const l=d[k]/170;for(let q=0;q<3;q++)d[k+q]=Math.min(255,rgb[q]*l)}const o=mk();o.getContext('2d').putImageData(T,0,0);
   const under=mk();under.getContext('2d').drawImage(cv,0,0);const over=mk();over.getContext('2d').putImageData(I,0,0);fill={lv:r.lv,p,used,c:rgb,ink:o,under,over,tmp:mk(),k:/oil/.test(p.ink)?{spring:42,drag:3.2}:dye?{spring:95,drag:1.6}:{spring:64,drag:2.4}}}
- x.putImageData(I,0,0);y.drawImage(t,0,0);litKeep(cv,r.id,fill)}
+ x.putImageData(I,0,0);y.drawImage(t,0,0);freeC(t);litKeep(cv,r.id,fill)}
 function renderRack(){const el=$('#rack');if(!el||!el.childElementCount)return;/* nothing to draw until the pens are first opened */
  const p=rackPen||pen,r=rackOf(p),lock=penLocked(p),dry=needsInk(p);
  for(const b of el.children){const q=PENS.find(z=>z.id===b.dataset.id),k=rackOf(q);b.setAttribute('aria-pressed',q===p);dressPen(q,k,b.firstElementChild);b.setAttribute('aria-label',`${k.name}, ${k.mm} mm${penLocked(q)?', locked':''}`)}
