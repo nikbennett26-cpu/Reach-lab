@@ -246,8 +246,10 @@ function dyeConcentrationLay197(s,col,{c,x,X,Y,w,h,swags}){
 // way the nib went. Surface tension keeps a full, bright rim all the way round.
 function noise522(x,y,seed){
  const a=Math.floor(x),b=Math.floor(y),f=x-a,g=y-b,u=f*f*(3-2*f),v=g*g*(3-2*g);
- const at=(i,j)=>{let h=Math.imul(i,374761393)+Math.imul(j,668265263)^seed;h=Math.imul(h^h>>>13,1274126177);return((h^h>>>16)>>>0)/4294967296};
- return (at(a,b)*(1-u)+at(a+1,b)*u)*(1-v)+(at(a,b+1)*(1-u)+at(a+1,b+1)*u)*v
+ // written out flat: it is called a million times when a line is finished
+ const i0=Math.imul(a,374761393),i1=Math.imul(a+1,374761393),j0=Math.imul(b,668265263),j1=Math.imul(b+1,668265263);
+ let p=i0+j0^seed,q=i1+j0^seed,r=i0+j1^seed,s=i1+j1^seed;p=Math.imul(p^p>>>13,1274126177);q=Math.imul(q^q>>>13,1274126177);r=Math.imul(r^r>>>13,1274126177);s=Math.imul(s^s>>>13,1274126177);
+ return (((p^p>>>16)>>>0)/4294967296*(1-u)+((q^q>>>16)>>>0)/4294967296*u)*(1-v)+(((r^r>>>16)>>>0)/4294967296*(1-u)+((s^s>>>16)>>>0)/4294967296*u)*v
 }
 // How thin the coat is. v: -1 on the side the film hangs from, 1 on the far side.
 // run: distance travelled in line widths, u: which fibre of the nib.

@@ -348,6 +348,8 @@ function capFilm513(old,next,mask){
  return Math.max(old,next)+Math.min(.002,Math.min(old,next)*.005)+
   (1-fade)*Math.min(old,next)*(1-Math.max(old,next));
 }
+// which ink cell each point of a box lies in: worked out once along the top and once a row, not for every point
+function cellRows646(X,Y,w,D){const col=new Int32Array(w);for(let i=0;i<w;i++)col[i]=inkCell((X+i+.5)/D,0);let row=-1,at=0;return (i,j)=>{if(j!==row){row=j;at=inkCell(0,(Y+j+.5)/D)}return at+col[i]}}
 function finishEvenFilm513(ctx,q){
  const {X,Y,w,h,col,old,owners}=q,D=dpr,lay=stroke.v129Alpha;
  if(!(lay>0))return;
@@ -355,12 +357,12 @@ function finishEvenFilm513(ctx,q){
   wall=bg.x.getImageData(X,Y,w,h).data,after=ctx.getImageData(X,Y,w,h),out=after.data;
  const inkId=(Object.keys(INK).indexOf(pen.ink)+1)*20,low=owners?penLowK():0,nowTime=wetContactNow504(),
   ws=owners?new Map():null;
- let changed=false;
+ let changed=false;const cells=cellRows646(X,Y,w,D);
  for(let j=0;j<h;j++)for(let i=0;i<w;i++){
   const k=(j*w+i)*4;
   if(top[k+3]<25||mask[k+3]<64||Math.abs(mask[k]-inkId)>11)continue;
   const x=(X+i+.5)/D,y=(Y+j+.5)/D;
-  if(colG[inkCell(x,y)]!==col||!v126Visible(x,y))continue;
+  if(colG[cells(i,j)]!==col||coverOn&&!v126Visible(x,y)||x<0||y<0||x>=W||y>=H)continue;
   // Project excess pigment on its own colour direction, not white/grey:
   // the rest of the surface and nib detail is left in the original pixel.
   const r=top[k]-wall[k],g=top[k+1]-wall[k+1],b=top[k+2]-wall[k+2],den=r*r+g*g+b*b;
@@ -404,9 +406,9 @@ function depositSilver516(ctx,s){
  // Other pigment and fresh areas go through the normal metal compositor.
  ctx.drawImage(stk.c,0,0);
  const mixed=ctx.getImageData(X,Y,w,h),out=mixed.data;
- let changed=false;
+ let changed=false;const cells=cellRows646(X,Y,w,D);
  for(let j=0;j<h;j++)for(let i=0;i<w;i++){
-  const k=(j*w+i)*4+3,c=inkCell((X+i+.5)/D,(Y+j+.5)/D);
+  const k=(j*w+i)*4+3;if(!top[k]||!prev[k])continue;const c=cells(i,j);
   if(!top[k]||!prev[k]||colG[c]!==col||inkG[c]!==oldType)continue;
   const cap=silverCoverage516(prev[k],top[k]);
   if(out[k]>cap){out[k]=cap;changed=true;}
@@ -557,9 +559,9 @@ function wetMove518(s,ink){
  // Old detail comes from the wall itself, so undo, wipe and buff need no extra state.
  let met=false;for(let i=0;i<m&&!met;i+=2)for(const [a,b] of [[0,0],[-1,0],[1,0],[0,-1],[0,1]]){const id=v126InkAt(Q[i]+a*R(),Q[i+1]+b*R());if(id&&id!==stroke.sid){met=true;break}}
  const has=met&&idm.c.width>0,old=has?baked.x.getImageData(X,Y,w,h).data:null,cov=has?idm.x.getImageData(X,Y,w,h).data:null,
-  wetOf=new Map(),now=wetContactNow504();
+  wetOf=new Map(),now=wetContactNow504(),SA=new Float64Array(192),SB=new Int32Array(192);let lastId=0,lastWet=0;
  const wetHere=(ix,iy)=>{const id=LM[Math.min(LMH-1,Math.floor((iy+Y)/D/2))*LMW+Math.min(LMW-1,Math.floor((ix+X)/D/2))];
-  if(!id||id===stroke.sid)return 0;if(!wetOf.has(id))wetOf.set(id,wetContactAt504(id,now));return wetOf.get(id)};
+  if(!id||id===stroke.sid)return 0;if(id===lastId)return lastWet;if(!wetOf.has(id))wetOf.set(id,wetContactAt504(id,now));lastId=id;return lastWet=wetOf.get(id)};
  const blade=pen.tip==='chisel'?chiselWT(1):null,a0=chiselContactAngle(),lanes=nibLanes518(pen),
   low=penLowK(),N=Math.max(8,Math.min(190,Math.ceil(R()*2.5*D/.72))),C=new Float32Array(N),V=new Float32Array(N),G=new Float32Array(N),ok=new Float32Array(N);
  // A groove is thin paint, so it leans towards the wall: dark on a dark wall,
@@ -571,6 +573,7 @@ function wetMove518(s,ink){
  const g=Math.max(.05,gain*(thin<0?(DYEINK[pen.ink]?3.4:1.9):1.25+.95*lm)*(METAL[color]?1.55:1));
  const drag=wetDrag615()&&has&&!METAL[color]&&overlapPaint506(ink),wl=.3*wp[0]+.59*wp[1]+.11*wp[2],lit=lm*255>wl?1:-1,span=Math.max(40,Math.abs(lm*255-wl)),mine=curCol(),B=new Float32Array(N),F=new Float32Array(N),TH=new Float32Array(N),under=drag?bg.x.getImageData(X,Y,w,h).data:null,HB=drag?new Float32Array(w*h):null,dseed=Math.imul((stroke.pts[0]*7|0)+1,2654435761)&0x7fffffff,
   pick=1-Math.exp(-.72/(R()*.5*D)),keep=Math.exp(-.72/(R()*2.4*D));let full=-999;
+ const LAT=Float64Array.from({length:N},(_,j)=>j/(N-1)*2-1),RIM=Float64Array.from(LAT,u=>1-sm(clamp((Math.abs(u)-.72)/.24)));
  const same=(ix,iy)=>colG[inkCell((ix+X)/D,(iy+Y)/D)]===mine;
  let ang=null,run=0,tick=1;const back=Math.max(6,R()*1.6*D);
  for(let k=0;k+1<P.length;k++){
@@ -589,7 +592,7 @@ function wetMove518(s,ink){
   for(let q=0;q<n;q++,tick++){
    const f=q/n,a=from+(to-from)*f,ux=-Math.sin(a),uy=Math.cos(a),x=((x0+dx*f)*D)-X,y=((y0+dy*f)*D)-Y;
    for(let j=0;j<N;j++){
-    const t=(j/(N-1)*2-1)*hw*D,ix=Math.floor(x+ux*t),iy=Math.floor(y+uy*t);ok[j]=0;V[j]=0;
+    const t=LAT[j]*hw*D,ix=Math.floor(x+ux*t),iy=Math.floor(y+uy*t);ok[j]=0;V[j]=0;
     if(ix<0||iy<0||ix>=w||iy>=h)continue;
     const c=iy*w+ix;
     if(seen[c]){if(tick-seen[c]>back){V[j]=H[c];ok[j]=2}}
@@ -601,22 +604,23 @@ function wetMove518(s,ink){
     // Thin only counts when its neighbours are thin too: a panel seam is a hair wide and must not be dragged.
     for(let j=0;j<N;j++){let q=999;for(let k=Math.max(0,j-2);k<=Math.min(N-1,j+2);k++)q=Math.min(q,ok[k]>0&&ok[k]<2?full-V[k]*lit:0);TH[j]=q}
     for(let j=0;j<N;j++){
-     const t=(j/(N-1)*2-1)*hw*D,on=ok[j]>0&&ok[j]<2&&same(Math.floor(x+ux*t),Math.floor(y+uy*t));
-     if(on){const e=1-sm(clamp((Math.abs(j/(N-1)*2-1)-.72)/.24));B[j]+=(clamp(TH[j]*1.6/span,0,.68)*ok[j]*e-B[j])*pick;F[j]+=(ok[j]*e-F[j])*pick}
+     const t=LAT[j]*hw*D,on=ok[j]>0&&ok[j]<2&&same(Math.floor(x+ux*t),Math.floor(y+uy*t));
+     if(on){const e=RIM[j];B[j]+=(clamp(TH[j]*1.6/span,0,.68)*ok[j]*e-B[j])*pick;F[j]+=(ok[j]*e-F[j])*pick}
      else{B[j]*=keep;F[j]*=keep}
     }
    }
+   SA[0]=SB[0]=0;for(let j=0;j<N;j++){const on=ok[j]>0&&ok[j]<2;SA[j+1]=SA[j]+(on?V[j]:0);SB[j+1]=SB[j]+(on?1:0)}/* running totals: the average round each lane without adding fifteen numbers up every time */
    for(let j=0;j<N;j++){
     let v=0,wv=ok[j];
     if(wv===2){v=V[j];wv=1}
-    else if(wv>0){let a=0,b=0;for(let z=Math.max(0,j-7);z<=Math.min(N-1,j+7);z++)if(ok[z]>0&&ok[z]<2){a+=V[z];b++}v=b>5?Math.max(-20,Math.min(20,V[j]-a/b))/g:0}
+    else if(wv>0){const lo=Math.max(0,j-7),hi=Math.min(N-1,j+7)+1,a=SA[hi]-SA[lo],b=SB[hi]-SB[lo];v=b>5?Math.max(-20,Math.min(20,V[j]-a/b))/g:0}
     // Scrape up quickly, let go slowly: that is what trails an old line along.
     if(wv>0)C[j]+=(v*carry*wv-C[j])*.16;else C[j]*=.985;
    }
    for(let j=0;j<N;j++){
-    const t=(j/(N-1)*2-1)*hw*D,ix=Math.floor(x+ux*t),iy=Math.floor(y+uy*t);
+    const t=LAT[j]*hw*D,ix=Math.floor(x+ux*t),iy=Math.floor(y+uy*t);
     if(ix<0||iy<0||ix>=w||iy>=h)continue;const c=iy*w+ix;H[c]=G[j]*thin+C[j];seen[c]=tick;
-    if(drag&&F[j]>.02){const l=dragLane615(j/(N-1)*2-1,(run+L*f)/(2*R()),dseed);HB[c]=Math.min(.6,B[j]*(.25+.75*l)+.2*F[j]*l)}
+    if(drag&&F[j]>.02){const l=dragLane615(LAT[j],(run+L*f)/(2*R()),dseed);HB[c]=Math.min(.6,B[j]*(.25+.75*l)+.2*F[j]*l)}
    }
   }
   run+=L
