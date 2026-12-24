@@ -544,7 +544,7 @@ function wetDrag615(){return calm612()&&(!playOn||pen._wetDrag615===1)}
 // How readily each fibre across the nib carries: long quiet lanes, never hairs. u -1..1 across, r along in nib widths.
 function dragLane615(u,r,seed){const n=.7*noise522(u*4.2+7,r*.16,seed)+.3*noise522(u*9+3,r*.3,seed+3);return sm(clamp((n-.30)/.38))}
 function wetMove518(s,ink){
- if(demo||!wetMoveMode518()||!s||!ink||ink.solid||ink.etch||ink.future||pen.multi||pen.w<2)return;
+ if(demo||!wetMoveMode518()||!s||!ink||ink.solid||ink.etch||ink.future||pen.multi||pen.w<2||milky636(s))return;
  const Q=stroke.pts||[],m=Q.length,rule=WETMOVE518[pen.ink]||[.7,.7];if(m<8)return;
  const D=dpr,pad=R()*1.8+5,X=Math.max(0,Math.floor((Math.min(...Q.filter((_,i)=>!(i&1)))-pad)*D)),Y=Math.max(0,Math.floor((Math.min(...Q.filter((_,i)=>i&1))-pad)*D)),
   w=Math.min(stk.c.width,Math.ceil((Math.max(...Q.filter((_,i)=>!(i&1)))+pad)*D))-X,h=Math.min(stk.c.height,Math.ceil((Math.max(...Q.filter((_,i)=>i&1))+pad)*D))-Y;
