@@ -98,7 +98,7 @@ html:not([data-calm]) .b1 i{display:none}
   <p class="small">Free to start. No account, no ads. On iPad or iPhone, open it in Safari and add it to your home screen. <a href="privacy.html">Privacy</a></p>
  </div>
 </main>
-<script>/* an iPad gets the iPad version */if(/iPad/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1))document.querySelector('.b1').href='app/ipad.html?from=start'</script>
+<script>/* an iPad gets the iPad version */if(/iPad/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1))document.querySelector('.b1').href='app/ipad.html?from=start';try{if(localStorage.getItem('rlPro')==='1')document.querySelector('.b2').style.display='none'}catch(_){}</script>
 <script>
 {
 const mkEl=()=>document.getElementById('fx'),tall=matchMedia('(max-width:700px),(orientation:portrait)'),reduce=matchMedia('(prefers-reduced-motion:reduce)').matches,wall=document.querySelector('.wall');

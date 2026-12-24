@@ -32,7 +32,7 @@
   if(document.querySelector('.panel:not([hidden])')){document.body.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));arm();return}
   leave()});
  const old=document.querySelector('#intro a');if(old){old.removeAttribute('target');old.href='#';old.onclick=e=>{e.preventDefault();leave()}}
- const more=el('pMore'),h=more&&more.querySelector('h2');if(h){const b=document.createElement('button');b.className='go';b.id='goTagging';b.textContent='Go Tagging';b.onclick=()=>leave(true);h.after(b)}
+ el('bMenu').onclick=()=>leave();el('goTagging').onclick=()=>leave(true);
  /* the choice was already made on the app's start screen: no second one */
  if(/[?&]from=start/.test(location.search)){const go=()=>setTimeout(()=>{const i=el('intro');if(i&&!i.hidden)el('introGo').click()},250);document.readyState==='complete'?go():addEventListener('load',go)}
 })();
