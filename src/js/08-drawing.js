@@ -293,7 +293,7 @@ let motionAsked=0;
 function shake(){if(!pen.shake){toast('No mixing ball in this pen');return}audio();
  if(!motionAsked&&window.DeviceMotionEvent&&DeviceMotionEvent.requestPermission){motionAsked=1;DeviceMotionEvent.requestPermission().catch(()=>{})}
  const was=pen.mix;pen.mix=Math.min(1,pen.mix+.26);rattle();const c=document.querySelector('.pen[aria-pressed=true]');if(c){c.classList.remove('shaking');void c.offsetWidth;c.classList.add('shaking')}
- try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}if(was<1&&pen.mix>=1)toast('Fully mixed. Ready to prime');showMix()}
+ try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}if(was<1&&pen.mix>=1)toast('Fully mixed. Ready to prime');showMix();shakeShow()}
 let lastShake=0;try{window.addEventListener('devicemotion',e=>{const a=e.acceleration||e.accelerationIncludingGravity;if(!a)return;const m=Math.hypot(a.x||0,a.y||0,a.z||0)-(e.acceleration?0:9.8);if(m>14&&performance.now()-lastShake>140){lastShake=performance.now();shake()}})}catch(e){}
 let upright=true;const drips=[];
 /* LEDGE: a sill/trim across the lower wall. Runs stop on it and gather into a thick bead of paint along the lip;
