@@ -56,7 +56,7 @@ try{
   p.on('pageerror',e=>err.push(e.message));
   await c.addInitScript(()=>{for(const k of ['rlGuide','mtbCoach','rlGetApp'])localStorage.setItem(k,'1')});
   await p.goto(root+file);
-  for(let i=0;i<4;i++){await p.evaluate(()=>{for(const b of document.querySelectorAll('button'))if(/^(start writing|got it|not now|done|skip guide)$/i.test(b.textContent.trim())&&b.offsetParent)b.click()});await p.waitForTimeout(100)}
+  for(let i=0;i<4;i++){await p.evaluate(()=>{for(const b of document.querySelectorAll('button'))if(/^(start writing|go tagging|got it|not now|done|skip guide)$/i.test(b.textContent.trim())&&b.offsetParent)b.click()});await p.waitForTimeout(100)}
   await p.evaluate(()=>window.__dryQA208.setup());
   const control=await p.evaluate(()=>window.__dryQA208.control());
   assert(control>30,JSON.stringify({file,control}));

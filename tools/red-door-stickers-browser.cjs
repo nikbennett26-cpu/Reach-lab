@@ -32,7 +32,7 @@ try{
   const p=await c.newPage(),cdp=await c.newCDPSession(p),errors=[];p.on('pageerror',e=>errors.push(e.message));p.on('console',m=>{if(/^FRAME/.test(m.text()))errors.push(m.text())});
   await p.route('https://door.test/**',r=>r.fulfill({body:h.replace(token,probe+token),contentType:'text/html'}));
   await p.goto('https://door.test/'+label);
-  for(let i=0;i<5;i++){await p.evaluate(()=>{for(const t of document.querySelectorAll('button'))if(/^(start writing|got it|not now|done|skip guide)$/i.test(t.textContent.trim())&&t.offsetParent)t.click()});if(await p.locator('#intro').isHidden())break;await p.waitForTimeout(140)}
+  for(let i=0;i<5;i++){await p.evaluate(()=>{for(const t of document.querySelectorAll('button'))if(/^(start writing|go tagging|got it|not now|done|skip guide)$/i.test(t.textContent.trim())&&t.offsetParent)t.click()});if(await p.locator('#intro').isHidden())break;await p.waitForTimeout(140)}
   await p.evaluate(()=>stickerProbe.setup('std-paint-silver'));await p.waitForFunction(()=>stickerProbe.pt(750,760));await p.waitForTimeout(500);
   const rect=await p.locator('#cv').boundingBox();
   const s=async(x,y)=>{const a=await p.evaluate(([u,v])=>stickerProbe.pt(u,v),[x,y]);return {x:rect.x+a.x,y:rect.y+a.y}};

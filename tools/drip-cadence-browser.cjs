@@ -34,7 +34,7 @@ window.qa228=(where,count)=>new Promise(resolve=>{
   const p=await c.newPage();await p.route('https://handstyle.test/**',r=>r.fulfill({body:html.replace(mark,qa+mark),contentType:'text/html'}));
   await p.goto('https://handstyle.test/'+file);
   for(let i=0;i<5;i++){
-   await p.evaluate(()=>{for(const b of document.querySelectorAll('button'))if(/^(start writing|got it|not now|done|skip guide)$/i.test(b.textContent.trim())&&b.offsetParent)b.click()});
+   await p.evaluate(()=>{for(const b of document.querySelectorAll('button'))if(/^(start writing|go tagging|got it|not now|done|skip guide)$/i.test(b.textContent.trim())&&b.offsetParent)b.click()});
    if(await p.locator('#intro').isHidden())break;await p.waitForTimeout(140)
   }
   for(const [wall,num] of [['wplastic',3],['night',3],['wplastic',10]]){

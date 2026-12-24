@@ -29,7 +29,7 @@ window.gatherQA229=()=>{
   p.on('pageerror',e=>errors.push(e.message));p.on('console',m=>{if(/^FRAME/.test(m.text()))errors.push(m.text())});
   await p.route('https://handstyle.test/**',r=>r.fulfill({body:html.replace(mark,hook+mark),contentType:'text/html'}));
   await p.goto('https://handstyle.test/'+file);
-  for(let i=0;i<5;i++){await p.evaluate(()=>{for(const b of document.querySelectorAll('button'))if(/^(start writing|got it|not now|done|skip guide)$/i.test(b.textContent.trim())&&b.offsetParent)b.click()});if(await p.locator('#intro').isHidden())break;await p.waitForTimeout(140)}
+  for(let i=0;i<5;i++){await p.evaluate(()=>{for(const b of document.querySelectorAll('button'))if(/^(start writing|go tagging|got it|not now|done|skip guide)$/i.test(b.textContent.trim())&&b.offsetParent)b.click()});if(await p.locator('#intro').isHidden())break;await p.waitForTimeout(140)}
   await p.evaluate(surface=>{
    window.__rlSel('eptroller3',surface);
    const q=window.__rlP();q.fillPen(q.pen,{id:'std-paint-black',kind:'Paint',ink:'alcpaint',colors:['#202040'],label:'Release test',props:null},false);

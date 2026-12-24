@@ -40,7 +40,7 @@ try{
   p.on('pageerror',e=>errors.push(e.message));
   p.on('console',m=>{if(/^FRAME|^autosave|^restore/.test(m.text())&&['error','warning'].includes(m.type()))errors.push(m.text())});
   async function onboarding(){
-   for(let n=0;n<5;n++){await p.evaluate(()=>{for(const b of document.querySelectorAll('button'))if(/^(start writing|got it|not now|done|skip guide)$/i.test(b.textContent.trim())&&b.offsetParent)b.click()});await p.waitForTimeout(170)}
+   for(let n=0;n<5;n++){await p.evaluate(()=>{for(const b of document.querySelectorAll('button'))if(/^(start writing|go tagging|got it|not now|done|skip guide)$/i.test(b.textContent.trim())&&b.offsetParent)b.click()});await p.waitForTimeout(170)}
    await p.locator('#intro').waitFor({state:'hidden',timeout:5000});
   }
   const preset=async()=>p.evaluate(()=>{window.__rlSel('eptroller3','wplastic');const q=window.__rlP();q.fillPen(q.pen,{id:'std-paint-black',kind:'Paint',ink:'alcpaint',colors:['#202040'],label:'Stress test',props:null},false);Object.assign(q.pen,{life:1,mix:1,capped:false,sat:1.75})});

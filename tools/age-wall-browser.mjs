@@ -55,7 +55,7 @@ try{
   await c.addInitScript(()=>{for(const k of ['rlGuide','mtbCoach','rlGetApp'])localStorage.setItem(k,'1')});
   await p.goto('http://127.0.0.1:'+server.address().port+'/'+file);
   for(let n=0;n<4;n++){
-   await p.evaluate(()=>{for(const el of document.querySelectorAll('button'))if(/^(start writing|got it|not now|done|skip guide)$/i.test(el.textContent.trim())&&el.offsetParent)el.click()});
+   await p.evaluate(()=>{for(const el of document.querySelectorAll('button'))if(/^(start writing|go tagging|got it|not now|done|skip guide)$/i.test(el.textContent.trim())&&el.offsetParent)el.click()});
    await p.waitForTimeout(100);
   }
   for(const [wall,kind] of [['night','paint'],['shop','glass']]){

@@ -14,7 +14,7 @@ for(const br of BREWS)for(const t of TESTS){
  const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
  await p.goto('file://'+html);await sleep(1500);
  await p.evaluate(()=>{const g=document.querySelector('#introGo');if(g)g.click()});await sleep(600);
- for(let k=0;k<4;k++){await p.evaluate(()=>{for(const q of document.querySelectorAll('button'))if(/^(start writing|got it|not now|done|skip guide)$/i.test(q.textContent.trim())&&q.offsetParent)q.click()});await sleep(120)}
+ for(let k=0;k<4;k++){await p.evaluate(()=>{for(const q of document.querySelectorAll('button'))if(/^(start writing|go tagging|got it|not now|done|skip guide)$/i.test(q.textContent.trim())&&q.offsetParent)q.click()});await sleep(120)}
  const cdp=await ctx.newCDPSession(p);
  const send=(type,x,y,f=.55)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x,y,radiusX:5,radiusY:5,force:f,id:1}]});
  const line=async(pts,dt=12)=>{await send('touchStart',...pts[0]);for(const q of pts.slice(1)){await sleep(dt);await send('touchMove',...q)}await send('touchEnd');await sleep(100)};
