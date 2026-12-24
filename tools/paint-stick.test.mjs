@@ -13,6 +13,10 @@ test('some lines lie flat and solid, the rest stay grainy, always a mix, and a r
  for(let k=0;k<20;k++){let n=0;for(let i=0;i<4;i++)n+=g();assert.equal(n,2)}
  for(const x of ['33-replay-video.js','33d-backup.js'])assert.ok(r('js/'+x).includes('waxSolid642'));
 });
+test('the line stays slim on a phone, new or worn, and keeps its width on an iPad',()=>{
+ const w=+r('js/01-inks-pens.js').match(/"id":"stick13"[^\n]*?"w":([\d.]+)/)[1],k=new Function('const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));'+wax.match(/function stickWear648.*\n/)[0]+'return stickWear648')(),px=s=>w*4*k(s,false);
+ assert.ok(px(.05)>9&&px(.05)<11.5);assert.ok(px(1)>px(.05)*1.2&&px(1)<15.5,'worn is wider, never fat');assert.ok(Math.abs(k(1,true)-1)<1e-9);assert.match(r('ipad/variants.json'),/Paint stick[^\n]*"w\\":7,/);
+});
 test('eleven colours, each named, no brand, nothing wet',()=>{
  const line=r('js/01-inks-pens.js').split('\n').find(l=>l.startsWith('{"id":"stick13"')),p=JSON.parse(line.replace(/,$/,''));assert.equal(p.colors.length,11);assert.equal(new Set(p.colors).size,11);for(const c of p.colors)assert.ok(p.cNames[c]);assert.equal(p.ink,'solid');
  assert.ok(!/sakura|solid marker/i.test(line+wax+r('js/23b-pen-rack.js')));for(const x of ['stick-lid','stick-lid-ink','pen2-stick13'])assert.ok(existsSync(u(`assets/${x}.webp`)));
