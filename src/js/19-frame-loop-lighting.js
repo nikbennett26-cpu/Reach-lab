@@ -393,7 +393,7 @@ function lightLayers(){const P=dpr,sc=.5,cw=Math.ceil(W*P*sc),ch=Math.ceil(H*P*s
   if(cur.id==='night'){sx.fillStyle=nightGlint175(sx,cw,ch,false);sx.fillRect(0,0,cw,ch)}sx.restore();
   x.save();x.setTransform(1,0,0,1,0,0);boxClip646(x,box);x.globalCompositeOperation='destination-in';x.drawImage(sh,0,0);wetEdge171(x,cw,ch,nowL);x.restore()}
  else{x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,cw,ch)}
- x.globalCompositeOperation='source-over';LCOMB._wall175=cur.id}
+ x.globalCompositeOperation='source-over';LCOMB._wall175=cur.id;LCOMB._box647=maxS>.005?box:null}
 function wetLayerActive(){for(const k in WET)if(WET[k].active)return true;return false}
 let glare147=null;
 function nightGloss147(){
@@ -416,4 +416,7 @@ function drawLight(x){if(!W||!lightOn)return;
  const k=W+'x'+H;if(litKey!==k){litKey=k;freeC(ENV);freeC(ENVB);freeC(LIT);ENV=ENVB=LIT=null;lForce=true;slForce=true}if(!ENV)buildEnv();if(!LIT)buildLit();
  const now=performance.now(),tv=[v125LightX(tilt.x),tilt.y||0],moved=Math.abs(tv[0]-lTilt[0])+Math.abs(tv[1]-lTilt[1])>.01,busy=wgOn2||(window.HSPhysicsV11?wetLayerActive():Object.values(WET).some(w=>w.active));
  /* never rebuild mid-stroke (keeps drawing smooth); while ink dries, refresh smoothly so wet sheen melts away */const lInt=(moved?(LOWGPU?50:33):busy?(LOWGPU?220:150)/* drying sheen fades over seconds: a few refreshes a second is plenty (at 30 a second this rebuild filled every frame between strokes) */:(LOWGPU?220:140))*[1,1.8,3,3][QA.lvl];if(!down&&now-lUpAt>350&&(lForce||(now-lAt>lInt&&(moved||busy)/* leave the moment after a stroke free, when the next one usually starts */))){lightLayers();lAt=now;lTilt=tv;lForce=false}
- const P=dpr;x.save();x.imageSmoothingEnabled=true;x.globalCompositeOperation='screen';x.globalAlpha*=1-.92*(typeof etchAgeA==='number'?etchAgeA:0);if(LCOMB&&LCOMB.width&&LCOMB.height&&LCOMB._wall175===cur.id)x.drawImage(nightGloss147()?cachedLight147():LCOMB,0,0,W*P,H*P);x.restore()}
+ const P=dpr;x.save();x.imageSmoothingEnabled=true;x.globalCompositeOperation='screen';x.globalAlpha*=1-.92*(typeof etchAgeA==='number'?etchAgeA:0);if(LCOMB&&LCOMB.width&&LCOMB.height&&LCOMB._wall175===cur.id)lightDraw647(x,W*P,H*P);x.restore()}
+/* the light only lies where there is ink: blending the whole screen for it took half of every frame while writing (647) */
+function lightDraw647(x,w,h){if(nightGloss147()){x.drawImage(cachedLight147(),0,0,w,h);return}const b=LCOMB._box647;if(b===null)return;if(!b){x.drawImage(LCOMB,0,0,w,h);return}
+ const cw=LCOMB.width,ch=LCOMB.height,x0=Math.max(0,b[0]-2),y0=Math.max(0,b[1]-2),x1=Math.min(cw,b[0]+b[2]+2),y1=Math.min(ch,b[1]+b[3]+2),kx=w/cw,ky=h/ch;x.drawImage(LCOMB,x0,y0,x1-x0,y1-y0,x0*kx,y0*ky,(x1-x0)*kx,(y1-y0)*ky)}
