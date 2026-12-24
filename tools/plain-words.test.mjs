@@ -15,3 +15,6 @@ test('tool button words stay readable',()=>{
  const css=readFileSync(new URL('../src/styles.css',import.meta.url),'utf8');
  assert.match(css,/body\.inkbar \.tools \.tb,body\.inkbar \.dock \.tools \.tb,html\[data-ipad\] body\.inkbar \.tools \.tb\{font-size:11\.5px/);
 });
+test('no other message on screen has a long dash',()=>{
+ const bad=[];for(const f of readdirSync(dir))for(const m of readFileSync(new URL(f,dir),'utf8').matchAll(/textContent='((?:\\.|[^'\\])*)'/g))if(/—|\\u2014/.test(m[1]))bad.push(f+': '+m[1]);assert.deepEqual(bad,[]);
+});
