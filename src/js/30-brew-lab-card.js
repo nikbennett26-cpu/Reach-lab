@@ -1433,12 +1433,14 @@ for(const ev of ['pointerdown','pointerup'])cv.addEventListener(ev,()=>{canvasT=
 const coach=$('#coach'),seen=(()=>{try{return localStorage.getItem('mtbCoach')}catch(_){return 1}})();
 /* INTRO: a title card every time the app opens; the app starts when you press Start writing. The first time, the steps
    show and the quick-start card follows. */
-{const it=$('#intro');let gone=false;
- const go=()=>{if(gone)return;gone=true;it.classList.add('out');try{musInside()}catch(_){}setTimeout(()=>{it.hidden=true},480);if(!seen){try{localStorage.setItem('mtbCoach','1')}catch(_){}setTimeout(()=>toast('Just draw. Help is in More'),700)}};/* straight to the wall: no cards or guide first (the owner agreed: let people feel the ink at once). Quick start in More has them */
+{const it=$('#intro');let gone=false,back=false;
+ const go=()=>{if(gone)return;gone=true;it.classList.add('out');try{musInside()}catch(_){}setTimeout(()=>{if(gone)it.hidden=true},480);if(!seen&&!back){try{localStorage.setItem('mtbCoach','1')}catch(_){}setTimeout(()=>toast('Just draw. Help is in More'),700)}};/* straight to the wall: no cards or guide first (the owner agreed: let people feel the ink at once). Quick start in More has them */
  {const im=it.querySelector('img'),rdy=()=>it.classList.add('rdy');try{im&&im.decode?im.decode().then(rdy,rdy):rdy()}catch(_){rdy()}setTimeout(rdy,700)}/* the button only starts to float once the phone has finished loading the app: 45 even frames in a row (4 s at most) */{let n=0,p=0,t0=performance.now();const calm=t=>{if(gone)return;n=p&&t-p<26?n+1:0;p=t;if(n>=45||t-t0>4000)it.classList.add('go');else requestAnimationFrame(calm)};requestAnimationFrame(calm)}$('#introGo').addEventListener('click',go);
- /* the Android app carries the painting app too (docs/pieces, copied in at build time): the start screen offers both, and More swaps over with the wall saved first */
- if(window.AndroidBridge||/[?&]app=android/.test(location.search)){it.classList.add('two');$('#introGo b').textContent='Go Tagging';const pb=$('#introPaint'),mb=$('#goPaint');pb.hidden=mb.hidden=false;const paint=()=>{location.href='pieces/index.html?from=start'};pb.addEventListener('click',paint);
-  mb.addEventListener('click',async()=>{mb.disabled=true;try{clearTimeout(rlSaveT);await Promise.race([rlSaveNow(true),new Promise(r=>setTimeout(r,2500))])}catch(_){}paint()})}
+ /* the start screen offers both apps, and More swaps over with the wall saved first. The Android app carries the painting app inside it (docs/pieces, copied in at build time) */
+ if(window.PAINT669){const pb=$('#introPaint'),mb=$('#goPaint');pb.hidden=mb.hidden=false;const paint=()=>{location.href=PAINT669+'?from=start'};pb.addEventListener('click',()=>back?mb.click():paint());
+  mb.addEventListener('click',async()=>{if(mb.disabled)return;mb.disabled=true;try{clearTimeout(rlSaveT);await Promise.race([rlSaveNow(true),new Promise(r=>setTimeout(r,2500))])}catch(_){}paint();setTimeout(()=>{mb.disabled=false},1500)})}
+ /* Main menu: the start screen comes back over the wall, which stays as it was */
+ $('#goMenu').addEventListener('click',()=>{closeSheets();back=true;gone=false;document.documentElement.removeAttribute('data-skip');const st=it.querySelector('.steps');if(st)st.hidden=true;it.classList.remove('out');it.classList.add('rdy','go');it.hidden=false})
 if(document.documentElement.hasAttribute('data-skip')){setTimeout(go,200);try{history.replaceState(history.state,'',location.pathname+location.search.replace(/([?&])from=start&?/,'$1').replace(/[?&]$/,'')+location.hash)}catch(_){}}if(seen)it.querySelector('.steps').hidden=true;/* the app starts when you press Start writing — every time */}
 /* safety net: if Safari drops a layer (memory pressure / back from background), repaint the wall under whatever ink survived */
 function healWall(){try{if(!W||!baked.c.width)return;const x=baked.x,w=baked.c.width,h=baked.c.height;let blank=0;
