@@ -5,7 +5,8 @@ const BOTTLE={
  'Alcohol ink':{sz:.74,label:[.575,.865],lv:.43,spring:95,drag:1.7,film:.95,cap:.15581,src:'@@DATAURI:image/webp:bot2-alcohol.webp@@'},
  'Oil-based paint':{sz:.76,label:[.50,.79],lv:.345,spring:42,drag:3.4,film:.30,cap:.15581,src:'@@DATAURI:image/webp:bot2-oil.webp@@'},
  'Paint':{sz:.80,label:[.43,.76],lv:.265,spring:64,drag:2.5,film:.52,cap:.09070,src:'@@DATAURI:image/webp:bot2-paint.webp@@'},
- 'Violet':{sz:.92,frost:1,label:[.335,.745],lv:.268,spring:95,drag:1.7,film:.95,cap:.15116,src:'@@DATAURI:image/webp:bot2-violet.webp@@'}};
+ 'Violet':{sz:.92,frost:1,label:[.335,.745],lv:.268,spring:95,drag:1.7,film:.95,cap:.15116,src:'@@DATAURI:image/webp:bot2-violet.webp@@'},
+ 'Stick':{stick:1,tin:1,sz:1,lv:.3,spring:70,drag:3,film:1,cap:.246,src:'@@DATAURI:image/webp:stick-lid.webp@@'}};/* paint sticks: each colour is a stick of its own, with its lid on */
 /* SHAPES, after the refills on a graffiti shop's shelf: a jug with a handle, a square dye bottle, a round paint tin with a screw neck and a squeezy bottle with a twist nozzle. Shapes only, no names.
    They lay over the ink's own behaviour above. capR is where the cap stops across, cx the middle of the neck, labx a label stuck on a flat front instead of wrapped round. soft is a plastic bottle: cloudy round ink, milky round paint */
 const SHAPE={
@@ -23,7 +24,7 @@ const SHAPE={
 /* every bottle on a shelf is a different one, big and small together (sz: height against the tallest). Own mixes take turns */
 const STOCK={'std-alcohol-navy':'','std-black':'jug','std-oil-white':'tin','std-oil-silver':'','std-oil-yellow':'tall','std-oil-red':'fcan','std-oil-blue':'alu','std-oil-black':'tin','std-paint-white':'big','std-paint-silver':'slim','std-paint-yellow':'squeeze','std-paint-red':'flip','std-paint-blue':'wide','std-paint-black':''};
 const MIXED=['','wide','jug','slim','square','big','flip','squeeze'],FILLED=['alu','wide','tin','','fcan','squeeze'];
-const shapeOf=(b,i,mine)=>mine?MIXED[i%8]:b.id?STOCK[b.id]||'':FILLED[i%6];
+const shapeOf=(b,i,mine)=>b.kind==='Stick'?'':mine?MIXED[i%8]:b.id?STOCK[b.id]||'':FILLED[i%6];
 const shapeUp=(b,i,mine)=>{const sh=shapeOf(b,i,mine),k=Object.assign({},BOTTLE[b.kind],SHAPE[sh]);if(k.soft)k[b.kind==='Alcohol ink'?'frost':'milk']=1;if(b.id==='std-oil-black')k.sz=.66;if(b.id==='std-oil-silver')k.sz=.88;if(b.id==='std-alcohol-navy')k.sz=.86;if(sh==='jug'&&WIDE.matches)k.sz=.84;/* big on a wide shelf already */return{sh,k}};
 const TABN={'Alcohol ink':'Alcohol ink','Oil-based paint':'Oil paint','Paint':'Paint','Mine':'My mixes'};
 let inkTab=null,inkKey='',sloshes=[],sloshRaf=0,sloshT=0;
@@ -31,13 +32,13 @@ const inkMine=()=>BOTTLES.filter(b=>b.brand==='Brew Lab'||b.brand==='Ink bench')
 /* what can go in this pen, by kind. A pen that comes filled only has its own colours */
 function inkKinds(p){if(!(p.empty||p.fillReq))return[];const L=BOTTLES.filter(b=>b.brand==='Standard'),K=[...new Set(L.map(b=>b.kind))].filter(k=>BOTTLE[k]&&(!p.kinds||p.kinds.includes(k)));if(inkMine().length)K.push('Mine');return K}
 const inkNow=p=>{const b=(p.empty||p.fillReq)&&p.fill&&BOTTLES.find(q=>q.id===p.fill);return b?{name:b.addOf?'violet stain':b.name.split(' · ')[0],kind:b.brand==='Standard'?b.kind:'Mine'}:null};
-function inkList(p,tab){if(!(p.empty||p.fillReq))return p.colors.map(c=>({c,name:p===pen?cname(c):'',kind:'Oil-based paint',lock:!!(p.cInk&&p.cInk[c])&&!proOn(),on:c===inkIn(p)}));
+function inkList(p,tab){if(!(p.empty||p.fillReq))return p.colors.map(c=>({c,name:p===pen?cname(c):'',kind:p.ink==='solid'?'Stick':'Oil-based paint',lock:!!(p.cInk&&p.cInk[c])&&!proOn(),on:c===inkIn(p)}));
  return(tab==='Mine'?inkMine():BOTTLES.filter(b=>b.brand==='Standard'&&!b.off&&b.kind===tab)).map(b=>({id:b.id,c:STRONG601[b.id]?.show||b.colors[0],name:b.addOf?'Violet stain':b.name.split(' · ')[0],kind:b.addOf?'Violet':BOTTLE[b.kind]?b.kind:/oil/i.test(b.ink)?'Oil-based paint':DYES.test(b.ink)?'Alcohol ink':'Paint',lock:!proOn()&&!b.free,on:p.fill===b.id}))}
 function renderInks(p){const box=$('#inkRack'),K=inkKinds(p),now=inkNow(p);if(!K.includes(inkTab))inkTab=now&&K.includes(now.kind)?now.kind:K[0]||null;
  $('#inkTabs').innerHTML=K.length?K.map(k=>`<button type="button" data-k="${k}" aria-pressed="${k===inkTab}">${TABN[k]}</button>`).join(''):`<span>${esc(String(p.inkLabel||'Comes filled').replace(/ \(.*\)/,'').replace(/^./,c=>c.toUpperCase()))}</span>`;
  const L=inkList(p,inkTab),key=L.map(b=>[b.id,b.c,b.lock,b.kind,b.name].join()).join('|');
  const tabNamed=inkTab==='Mine';/* a colour needs no name: you can see it, and the button says it. Own mixes keep the name they were given */
- if(key!==inkKey){inkKey=key;for(const c of box.querySelectorAll('canvas'))freeC(c);box.style.setProperty('--n',Math.max(4,Math.min(6.4,L.length)));box.innerHTML=L.map((b,i)=>`<button type="button" class="ibot" data-i="${i}"><canvas class="bglow" aria-hidden="true"></canvas><canvas class="brefl" aria-hidden="true"></canvas><canvas class="bbot" aria-hidden="true"></canvas><b>${b.lock?'<svg viewBox="0 0 12 14" aria-hidden="true"><path d="M3 6V4a3 3 0 0 1 6 0v2M1.5 6h9v7h-9z"/></svg>':''}${tabNamed?esc(b.name):''}</b></button>`).join('');
+ if(key!==inkKey){inkKey=key;for(const c of box.querySelectorAll('canvas'))freeC(c);box.style.setProperty('--n',Math.max(4,Math.min(L[0]?.kind==='Stick'?8.4:6.4,L.length)));box.innerHTML=L.map((b,i)=>`<button type="button" class="ibot" data-i="${i}"><canvas class="bglow" aria-hidden="true"></canvas><canvas class="brefl" aria-hidden="true"></canvas><canvas class="bbot" aria-hidden="true"></canvas><b>${b.lock?'<svg viewBox="0 0 12 14" aria-hidden="true"><path d="M3 6V4a3 3 0 0 1 6 0v2M1.5 6h9v7h-9z"/></svg>':''}${tabNamed?esc(b.name):''}</b></button>`).join('');
   sloshes=L.map((b,i)=>({b,cv:box.children[i].querySelector('.bbot'),...shapeUp(b,i,tabNamed),n:i,a:0,v:0,w:0,ph:i*1.7,lv:((i*37)%11-5)*.004}));const mine=sloshes;(async()=>{for(const q of mine){if(mine!==sloshes)return;const fresh=!bottleKept.has(bottleKey(q));await fillBottle(q);if(fresh)await new Promise(r=>setTimeout(r))/* let the screen breathe between bottles */}})()}
  [...box.children].forEach((e,i)=>{const b=L[i];sloshes[i].on=b.on;e.setAttribute('aria-pressed',b.on);e.setAttribute('aria-label',b.name+(b.lock?', locked':''));if(b.on&&box.scrollWidth>box.clientWidth+4&&e.offsetLeft+e.offsetWidth>box.clientWidth)box.scrollLeft=e.offsetLeft-box.clientWidth/2});sloshOn()}
 /* the colour a strong dye shows as a thin film with light behind it */
@@ -60,7 +61,11 @@ const KEPT637=20;/* three shelves' worth */
 /* keep the ones used last; the rest are let go, never one that is standing on the shelf */
 function keepBottle(key,k){bottleKept.delete(key);bottleKept.set(key,k);for(const [n,o] of bottleKept){if(bottleKept.size<=KEPT637)break;if(o===k||sloshes.some(q=>q.full&&q.full===o.full))continue;bottleKept.delete(n);for(const c of [o.lab,o.full,o.air])freeC(c)}return k}
 const bottleKept=new Map(),bottleKey=q=>[WIDE.matches,q.sh,q.b.kind,q.b.c,q.b.id||'',q.b.name,q.n].join('|');
-async function fillBottle(q){
+async function fillStick(q){/* the lid takes the colour of the paint inside */
+ const [im,lid]=await Promise.all([markGet('stickLid',q.k.src),markGet('stickLidInk','@@DATAURI:image/webp:stick-lid-ink.webp@@')]),w=im.naturalWidth,h=im.naturalHeight,key=bottleKey(q);if(!sloshes.includes(q))return;let kept=bottleKept.get(key);
+ if(!kept){const mk=()=>{const o=document.createElement('canvas');o.width=w;o.height=h;return o},o=mk(),t=mk(),x=t.getContext('2d',{willReadFrequently:true}),c=hex(q.b.c);x.drawImage(lid,0,0);const I=x.getImageData(0,0,w,h),D=I.data;for(let k=0;k<D.length;k+=4){if(!D[k+3])continue;const l=D[k]/170,g=D[k+1]/255;for(let p=0;p<3;p++)D[k+p]=Math.min(255,(c[p]*.96+6)*l*(1-g)+255*g)}x.putImageData(I,0,0);const y=o.getContext('2d');y.drawImage(im,0,0);y.drawImage(t,0,0);freeC(t);kept={full:o}}
+ q.full=kept.full;keepBottle(key,kept);q.lab=null;q.air=null;q.cap=q.k.cap;q.cv.width=w;q.cv.height=h;q.cv.style.aspectRatio=w+'/'+h;const e=q.cv.parentElement;e.style.setProperty('--as',(w/h).toFixed(3));e.style.setProperty('--sz',WIDE.matches?.84:1);q.E=litEdges(q.full);litGlow(q);drawBottle(q)}
+async function fillBottle(q){if(q.k.stick)return fillStick(q);
  const [im,wr]=await Promise.all([markGet('bot'+(q.sh||q.b.kind),q.k.src),markGet('bottleWear','@@DATAURI:image/webp:bottle-wear.webp@@')]),K=WIDE.matches?1:2/3/* the pictures are drawn for a big iPad bottle: a phone paints fewer dots, so it is as quick as before */,w=Math.round(im.naturalWidth*K),h=Math.round(im.naturalHeight*K),Z=h/430,get=(i,W,H)=>{const o=document.createElement('canvas');o.width=W;o.height=H;const x=o.getContext('2d');x.drawImage(i,0,0,W,H);const d=x.getImageData(0,0,W,H).data;freeC(o);return d};if(!sloshes.includes(q))return;/* the shelf changed while its picture loaded */
  const done=bottleKept.has(bottleKey(q)),S=done?null:get(im,w,h),WR=done?null:get(wr,384,384),c=hex(q.b.c),kd=q.b.kind,dye=kd==='Alcohol ink'||kd==='Violet',oil=kd==='Oil-based paint',metal=/silver|chrome/i.test(q.b.name)||lum(c)>.5&&Math.max(...c)-Math.min(...c)<14&&lum(c)<.82,cb=dye?dyeBright(c):c,cl=v=>v<0?0:v>1?1:v,ox=(q.n*137+kd.length*53)%384,oy=(q.n*211+kd.length*29)%384,messy=.35+.65*((q.n*7+3)%5)/4,cap=q.k.cap,rnd=k=>{const v=Math.sin((q.n+1)*12.99+k*78.23+kd.length)*43758.5;return v-Math.floor(v)};
  /* what ran down the last time it was poured */

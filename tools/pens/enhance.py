@@ -5,7 +5,7 @@ A='/home/claude/pen-ideas/v2/src/';I10='/home/claude/pen-ideas/v2/';OUT=sys.argv
 AA=cv2.LINE_AA;G=lambda a,s,t=None:cv2.GaussianBlur(a.astype(np.float32),(0,0),sigmaX=max(s,.01),sigmaY=max(t if t is not None else s,.01))
 ss=lambda a,b,x:(lambda t:t*t*(3-2*t))(np.clip((x-a)/(b-a),0,1))
 #            scratches scuffs grime edge  fingerprints
-P={'white56':(110,3,.55,.8,0),'eptneedle1':(70,1,.35,.5,0),'eptbullet3':(120,3,.35,.7,1),'otr4001e':(150,4,.8,.9,1),'eptchisel8':(130,3,.45,.7,1),'bpm85':(210,5,.8,.9,1),'tippex':(170,4,.8,.9,1),'otr8001':(120,4,1.,1.,1),'eptroller3':(230,6,.7,1.,2),'eptm05':(200,5,1.,1.,2)}
+P={'stick13':(150,4,.7,.9,1),'white56':(110,3,.55,.8,0),'eptneedle1':(70,1,.35,.5,0),'eptbullet3':(120,3,.35,.7,1),'otr4001e':(150,4,.8,.9,1),'eptchisel8':(130,3,.45,.7,1),'bpm85':(210,5,.8,.9,1),'tippex':(170,4,.8,.9,1),'otr8001':(120,4,1.,1.,1),'eptroller3':(230,6,.7,1.,2),'eptm05':(200,5,1.,1.,2)}
 def noise(r,h,w,sx,sy):
     n=G(r.normal(size=(h,w)),sx,sy);return (n-n.mean())/(n.std()+1e-6)
 def body(k,ph=None):
@@ -18,7 +18,7 @@ def body(k,ph=None):
     c=cv2.resize(c,(W,H),interpolation=cv2.INTER_CUBIC);a=cv2.resize(a0[...,3],(W,H),interpolation=cv2.INTER_CUBIC)/255;a=np.clip((G(a,.8)-.42)/.26,0,1)
     c=np.dstack([cv2.bilateralFilter(c.clip(0,255).astype(np.float32),5,9,2)]);c=c+(.12 if ph else .45)*(c-G(c,1.5))+.06*(c-G(c,6));c=c.clip(2,252)/255;L=c.mean(2);dark=1-ss(.22,.55,G(L,3));Y,X=np.mgrid[0:H,0:W].astype(np.float32)
     e0=np.array([np.argmax(q>.5) if (q>.5).any() else W/2 for q in a]);e1=np.array([W-np.argmax(q[::-1]>.5) if (q>.5).any() else W/2 for q in a]);u=(X-e0[:,None])/np.maximum(e1-e0,2)[:,None];cen=np.clip(1-np.abs(u-.5)*2,0,1)
-    top=int(H*{'white56':.105,'eptneedle1':.09,'eptbullet3':.10,'otr4001e':.14,'eptchisel8':.07,'bpm85':.10,'tippex':.26,'otr8001':.12,'eptroller3':.088 if ph else .05,'eptm05':.08}[k]);on=(Y>top)*1.
+    top=int(H*{'stick13':.112,'white56':.105,'eptneedle1':.09,'eptbullet3':.10,'otr4001e':.14,'eptchisel8':.07,'bpm85':.10,'tippex':.26,'otr8001':.12,'eptroller3':.088 if ph else .05,'eptm05':.08}[k]);on=(Y>top)*1.
     row=np.array([np.median(L[j][(u[j]>.2)&(u[j]<.8)]) if ((u[j]>.2)&(u[j]<.8)).any() else 0 for j in range(H)]);sg=np.abs(np.gradient(G(row[:,None],.01,1.2)[:,0]));sg+=3*np.abs(np.gradient(G((e1-e0)[:,None]/W,.01,1.5)[:,0]));seam=np.clip(sg/.035,0,1);sn=G(seam[:,None],.01,3)[:,0][:,None];sw=G(seam[:,None],.01,14)[:,0][:,None]
     def add(m,li,dk,al=1.):   # mark that is pale on dark plastic and dark on pale plastic
         nonlocal c;t=(dark[...,None]*np.array(li)+(1-dark[...,None])*np.array(dk));q=np.clip(m*al*on,0,1)[...,None];c=c*(1-q)+t*q
