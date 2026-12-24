@@ -14,7 +14,7 @@ function waxGrain637(v){
 function waxPat637(col,v,lv){/* lv: tenths of the wall that take paint */
  if(lv>=10)return col;const k=col+v+'|'+lv+'|'+dpr+'|'+MM.toFixed(2);let p=waxTile637.get(k);if(p)return p;const N=WAXN637,F=waxGrain637(v),c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d'),I=x.createImageData(N,N),d=I.data,C=hex(col),t=lv/10;
  for(let i=0,o=0;i<N*N;i++,o+=4){d[o]=C[0];d[o+1]=C[1];d[o+2]=C[2];d[o+3]=255*clamp((t-F[i])/.10+.5)}x.putImageData(I,0,0);p=stk.x.createPattern(c,'repeat');freeC(c);try{p.setTransform(new DOMMatrix().scale(1/dpr))}catch(_){}
- waxTile637.set(k,p);if(waxTile637.size>48)waxTile637.delete(waxTile637.keys().next().value);return p}
+ waxTile637.set(k,p);if(waxTile637.size>72)waxTile637.delete(waxTile637.keys().next().value);return p}
 // how much of the wall takes paint at q, the distance out from the middle of the line (0 to 1)
 function waxCover637(q,tooth,fast,press,drift,solid){if(solid)return clamp(1.14-(.38+.35*tooth)*clamp((q-.84)/.20)-.10*fast*tooth*clamp((q-.6)/.3));/* warm and well rubbed in: solid right across, only the rim is dry */const mid=1.10-.32*tooth-.30*fast*(.3+tooth)-.24*(.5-press)*tooth+.22*drift*tooth,w=.14+.52*tooth,edge=clamp((q-(1-w))/w);return clamp(mid-(.34+.50*tooth)*edge)}
 const WAXRING637=[1.04,.96,.87,.77,.65,.50];
@@ -55,21 +55,50 @@ function waxRead644(){
  try{const Z=glassZones(),q=w/W;if(Z)for(const z of Z)for(let y=Math.max(0,Math.floor(z[1]*q));y<Math.min(h,Math.ceil(z[3]*q));y++)D.fill(0,y*w+Math.max(0,Math.floor(z[0]*q)),y*w+Math.min(w,Math.ceil(z[2]*q)))}catch(_){}
  for(const c of T){const m=document.createElement('canvas');m.width=w;m.height=h;const mx=m.getContext('2d'),I=mx.createImageData(w,h),o=I.data;for(let i=0;i<w*h;i++)o[i*4+3]=255*clamp((D[i]-c)/(c*.35)+.5);mx.putImageData(I,0,0);M.push(m)}
  waxWall644.m=M}
+/* A NEW LINE RUBS INTO THE OLD ONES (645, the owner: "the paint stick would move the other lines in the newest direction and wouldn't really show the overlap").
+   The wax is soft: the tip picks up what it crosses, in lanes across its width, and drags it on along its own way until it runs out. It is loaded there, so
+   it goes on solid. Known from the ink grid (which colour lies in which cell), never read back from the screen. */
+const WAXLANE645=[-.66,-.46,-.23,0,.21,.44,.67];
+function waxTake645(W,Q,r){/* what the tip passed over in this stretch */
+ const id=Object.keys(INK).indexOf('solid')+1,n=Q.length,L=W.lanes||(W.lanes=WAXLANE645.map(()=>({c:null,a:0}))),nx=W.nx||0,ny=W.ny||0,step=W.len||0;let hit=0;
+ L.forEach((l,i)=>{const o=WAXLANE645[i]*r,k=inkCell(Q[n-3]+nx*o,Q[n-2]+ny*o),c=inkG[k]===id?colG[k]:null;
+  if(typeof c==='string'&&c[0]==='#'){hit++;if(l.c!==c){l.c=c;l.a=Math.min(l.a,.2)}const m=[.72,.32,.52,.22][(i*5+(W.n|0))%4];l.a=Math.min(m,l.a+m*step/(r*[.7,1.9,1.2,2.6][(i*3+(W.n>>2))%4]))}else l.a*=Math.exp(-step/(r*(1.0+1.7*((i*7+(W.n|0))%4))))});
+ hit/=L.length;if(hit>.55&&(W.load||0)<.35&&W.d>r*2){/* the ridge it ploughs up breaks off in crumbs */const q=W.cr||(W.cr=[]);for(let i=0,m=Math.random()*3|0;i<m;i++){const sd=Math.random()<.5?-1:1,o=sd*r*(.9+.35*Math.random()),f=r*(Math.random()-.2);q.push(Q[n-3]+nx*o+ny*f,Q[n-2]+ny*o-nx*f,(.14+.20*Math.random())*Math.max(1.6,MM))}}W.load=Math.max(hit,(W.load||0)*Math.exp(-step/(r*4)));return W.load}
+/* Laid as grain, full strength, on a layer of its own over the line: see-through strokes pile up where two stretches meet, and on the line itself each
+   stretch covered the end of the last one, which left bands. The grain is drawn out along the hand's way, and only stays where the line itself has taken. */
+let waxSmear645=null;const WAXSTEP645=[1,2,3,4,5,6];
+function waxStreak645(col,v,lv,ang,long=3.4){/* one picture a colour and strength, turned for each use: a new one for every angle would be sent to the graphics chip all through a curve */
+ const k='~'+col+v+'|'+lv+'|'+dpr+'|'+MM.toFixed(2);let p=waxTile637.get(k);if(!p){p=stk.x.createPattern(waxSoft645(col,v,lv),'repeat');waxTile637.set(k,p);if(waxTile637.size>72)waxTile637.delete(waxTile637.keys().next().value)}
+ try{p.setTransform(new DOMMatrix().rotate(Math.round(ang/(Math.PI/18))*10).scale(long/dpr,.95/dpr))}catch(_){}return p}
+/* the dry side of a real line ends in short bristly teeth lying across it, the other side is crisp (his video of nothing but stick tags) */
+function waxTeeth645(x,W,A,Q,b){
+ const nx=W.nx,ny=W.ny;if(nx===undefined||W.tooth<.3)return;const l=Math.hypot(nx,ny)||1,d=(nx+ny)/l/1.414,side=d>0?-1:1,k=Math.abs(d);if(k<.25)return;const r=W.r,n=Q.length,o=side*r*.99/l,ox=nx*o,oy=ny*o,tr=Math.atan2(-nx,ny);
+ x.save();x.lineCap='butt';x.strokeStyle=waxStreak645(W.col,W.v,k>.6?6:4,tr+1.1*side,2.1);x.lineWidth=r*(.22+.12*k)*(1-.25*b);x.beginPath();x.moveTo(A[0]+ox,A[1]+oy);for(let j=0;j<n;j+=3)x.lineTo(Q[j]+ox,Q[j+1]+oy);x.stroke();x.restore()}
+const waxTiles645=new Map();function waxSoft645(col,v,lv){const k=col+v+'|'+lv;let c=waxTiles645.get(k);if(c)return c;const N=WAXN637,F=waxGrain637(v);c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d'),I=x.createImageData(N,N),d=I.data,C=hex(col),t=lv/10;for(let i=0,o=0;i<N*N;i++,o+=4){d[o]=C[0];d[o+1]=C[1];d[o+2]=C[2];d[o+3]=255*clamp((t-F[i])/.16+.5)}x.putImageData(I,0,0);waxTiles645.set(k,c);if(waxTiles645.size>18){const o=waxTiles645.keys().next().value;freeC(waxTiles645.get(o));waxTiles645.delete(o)}return c}
+function waxDrag645(Z,W,A,Q){
+ const n=Q.length,r=W.r,ang=Math.atan2(-(W.nx||0),W.ny||0);let x0=A[0],y0=A[1],x1=A[0],y1=A[1];for(let i=0;i<n;i+=3){x0=Math.min(x0,Q[i]);y0=Math.min(y0,Q[i+1]);x1=Math.max(x1,Q[i]);y1=Math.max(y1,Q[i+1])}const e=r*1.1+2,D=dpr;
+ const bx=Math.floor((x0-e)*D),by=Math.floor((y0-e)*D),w=Math.ceil((x1+e)*D)-bx,h=Math.ceil((y1+e)*D)-by;let S=waxPad644;if(!S)S=waxPad644=document.createElement('canvas');if(S.width<w||S.height<h){S.width=Math.max(S.width,Math.ceil(w/64)*64);S.height=Math.max(S.height,Math.ceil(h/64)*64)}
+ const x=S.getContext('2d');x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.globalCompositeOperation='source-over';x.clearRect(0,0,w,h);x.setTransform(D,0,0,D,-bx,-by);x.lineCap='butt';x.lineJoin='round';let any=0;
+ for(let i=0;i<W.lanes.length;i++){const l=W.lanes[i];if(!l.c||l.a<.10)continue;const same=l.c===W.col;/* one colour: only the faint streaks of wax pushed along */const o=WAXLANE645[i]*r,ox=(W.nx||0)*o,oy=(W.ny||0)*o,k=Math.min(same?3:5,Math.floor(l.a*7));any=1;
+  x.strokeStyle=waxStreak645(same?mixHex(W.col,lum(hex(W.col))<.25?'#ffffff':'#000000',.045):mixHex(W.col,l.c,.52),W.v,WAXSTEP645[k],ang);x.lineWidth=Math.max(1,r*(.20+.09*((i*3+(W.n|0))%3)));x.beginPath();x.moveTo(A[0]+ox-(W.ny||0)*.3,A[1]+oy+(W.nx||0)*.3);for(let j=0;j<n;j+=3)x.lineTo(Q[j]+ox,Q[j+1]+oy);x.stroke()}
+ if(!any)return;x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='destination-in';x.drawImage(stk.c,bx,by,w,h,0,0,w,h);Z.setTransform(1,0,0,1,0,0);Z.drawImage(S,0,0,w,h,bx,by,w,h)}
+function waxLayer645(W,was){let c=was;if(!c)c=document.createElement('canvas');if(c.width!==stk.c.width||c.height!==stk.c.height){c.width=stk.c.width;c.height=stk.c.height}else{const f=c.getContext('2d');f.setTransform(1,0,0,1,0,0);f.clearRect(0,0,c.width,c.height)}return c}
+function waxOver645(x){if(demo||!stroke?.wax637?.smear||!waxSmear645)return;x.drawImage(waxSmear645,0,0)}
 let waxPad644=null;
 // lay one stretch on a scrap, take the low spots out of it, then put it on the line: what an earlier pass left there stays
-function waxPress644(X,box,cuts,draw){
- const M=waxWall644.m,D=dpr,x0=Math.floor(box[0]*D),y0=Math.floor(box[1]*D),w=Math.ceil(box[2]*D)-x0,h=Math.ceil(box[3]*D)-y0;if(w<1||h<1)return;
+function waxPress644(X,box,cuts,draw,M){
+ const D=dpr,x0=Math.floor(box[0]*D),y0=Math.floor(box[1]*D),w=Math.ceil(box[2]*D)-x0,h=Math.ceil(box[3]*D)-y0;if(w<1||h<1)return;
  let S=waxPad644;if(!S)S=waxPad644=document.createElement('canvas');if(S.width<w||S.height<h){S.width=Math.max(S.width,Math.ceil(w/64)*64);S.height=Math.max(S.height,Math.ceil(h/64)*64)}
  const s=S.getContext('2d');s.setTransform(1,0,0,1,0,0);s.globalAlpha=1;s.globalCompositeOperation='source-over';s.clearRect(0,0,w,h);s.setTransform(D,0,0,D,-x0,-y0);s.lineCap=s.lineJoin='round';draw(s);
- s.setTransform(1,0,0,1,0,0);s.globalCompositeOperation='destination-out';const kx=M[0].width/stk.c.width,ky=M[0].height/stk.c.height;
- for(const [i,a,ox,oy] of cuts){if(a<.05)continue;s.globalAlpha=Math.min(1,a);/* only the part of the mask that is on the wall */const u0=Math.max(0,x0-ox),v0=Math.max(0,y0-oy),u1=Math.min(stk.c.width,x0+w-ox),v1=Math.min(stk.c.height,y0+h-oy);if(u1<=u0||v1<=v0)continue;s.drawImage(M[i],u0*kx,v0*ky,(u1-u0)*kx,(v1-v0)*ky,u0+ox-x0,v0+oy-y0,u1-u0,v1-v0)}
+ s.setTransform(1,0,0,1,0,0);s.globalCompositeOperation='destination-out';{const kx=M[0].width/stk.c.width,ky=M[0].height/stk.c.height;
+ for(const [i,a,ox,oy] of cuts){if(a<.05)continue;s.globalAlpha=Math.min(1,a);/* only the part of the mask that is on the wall */const u0=Math.max(0,x0-ox),v0=Math.max(0,y0-oy),u1=Math.min(stk.c.width,x0+w-ox),v1=Math.min(stk.c.height,y0+h-oy);if(u1<=u0||v1<=v0)continue;s.drawImage(M[i],u0*kx,v0*ky,(u1-u0)*kx,(v1-v0)*ky,u0+ox-x0,v0+oy-y0,u1-u0,v1-v0)}}
  X.save();X.setTransform(1,0,0,1,0,0);X.globalCompositeOperation='source-over';X.globalAlpha=1;X.drawImage(S,0,0,w,h,x0,y0,w,h);X.restore()}
 function waxMiss644(b,k,ex,ey,r,rough=0){/* which masks a stretch misses, how strongly, and how far past the ridge it lands */
  const c=[[0,1,0,0],[1,clamp((.95-b)/.35),0,0],[2,clamp((.62-b)/.45)*(1-.55*rough),0,0]]/* the grain itself is already heavy on concrete */;if(k>.3&&b<.9){const l=r*dpr*.22*k;c.push([0,1,Math.round(ex*l),Math.round(ey*l)],[1,clamp((k-.3)*1.3)*(1-b*.6),Math.round(ex*l),Math.round(ey*l)])}return c}
 function waxBody643(W,r){const c=Math.exp(-W.d/(r*4.5)),slow=1-W.k,n=noise522(W.d/(r*7),3,W.n|0),long=sm(clamp((W.d/r-14)/50));
- return W.solid?clamp(.80+.55*(n-.28)+.3*c-.12*W.k):clamp(.02+.85*(n-.40)+.80*c+.16*(slow-.5)-.12*long)}
+ return W.solid?clamp(.80+.55*(n-.28)+.3*c-.12*W.k):clamp(.14+.85*(n-.40)+.80*c+.16*(slow-.5)-.12*long)}
 function waxLay641(W){
- const Q=W.q,n=Q.length;if(!n)return;const r=W.r=W.r?W.r+(Q[n-1]-W.r)*.22:Q[n-1]*.90/* the width eases in: a jump left a little ball where a line starts */,drift=(noise522(W.d/(r*5),1,W.n|0)-.5)*2,X=stk.x,A=W.at||[Q[0]-.01,Q[1]],b=waxBody643(W,r);
+ const Q=W.q,n=Q.length;if(!n)return;const r=W.r=W.r?W.r+(Q[n-1]-W.r)*.22:Q[n-1]*.90/* the width eases in: a jump left a little ball where a line starts */,drift=(noise522(W.d/(r*5),1,W.n|0)-.5)*2,X=stk.x,A=W.at||[Q[0]-.01,Q[1]],b=demo?waxBody643(W,r):Math.max(waxBody643(W,r),.92*waxTake645(W,Q,r));
  let F=waxFilm643;if(!F)F=waxFilm643=document.createElement('canvas');if(!W.film){W.film=1;if(F.width!==stk.c.width||F.height!==stk.c.height){F.width=stk.c.width;F.height=stk.c.height}else{const f=F.getContext('2d');f.setTransform(1,0,0,1,0,0);f.clearRect(0,0,F.width,F.height)}}
  const G=F.getContext('2d');G.setTransform(X.getTransform());
  const lay=(x,ox,oy,w,lv)=>{x.strokeStyle=waxPat637(W.col,W.v,lv);x.lineWidth=Math.max(.8,w);x.beginPath();x.moveTo(A[0]+ox,A[1]+oy);for(let i=0;i<n;i+=3)x.lineTo(Q[i]+ox,Q[i+1]+oy);x.stroke()},
@@ -81,8 +110,9 @@ function waxLay641(W){
  /* the heavier lanes run with the hand */{const e=[Q[n-3]-A[0],Q[n-2]-A[1]],l=Math.hypot(e[0],e[1]);if(l>.3){hx=e[0]/l;hy=e[1]/l;const k=W.nx===undefined?1:Math.min(1,l/(r*1.2));W.nx=(W.nx||0)*(1-k)-e[1]/l*k;W.ny=(W.ny||0)*(1-k)+e[0]/l*k}
   if(W.nx!==undefined&&was<9.5)for(let i=0;i<2;i++){const at=(i?-.42:.5)*(W.n%2<1?1:-1)*r,lv=Math.min(9.5,half(cover(.55)+(i?.10:.20)*(.4+1.2*noise522(W.d/(r*3.5),7+i,W.n|0))));if(lv>was)over.push([W.nx*at,W.ny*at,r*(i?.34:.52),lv])}}
  {const wall=waxWall644.m&&waxWall644.key===waxKey644(),put=(x,L)=>{for(const q of L)lay(x,...q)};
-  if(!wall){put(G,under);put(X,over)}else{let x0=A[0],y0=A[1],x1=A[0],y1=A[1];for(let i=0;i<n;i+=3){x0=Math.min(x0,Q[i]);y0=Math.min(y0,Q[i+1]);x1=Math.max(x1,Q[i]);y1=Math.max(y1,Q[i+1])}const e=r*1.3+2,box=[x0-e,y0-e,x1+e,y1+e];
-   waxPress644(G,box,[[0,.85,0,0]],x=>put(x,under));waxPress644(X,box,waxMiss644(b,W.k,hx,hy,r,sm(clamp((W.tooth-.6)/.4))),x=>put(x,over))}}
+  if(!wall){put(G,under);put(X,over);waxTeeth645(X,W,A,Q,b)}else{let x0=A[0],y0=A[1],x1=A[0],y1=A[1];for(let i=0;i<n;i+=3){x0=Math.min(x0,Q[i]);y0=Math.min(y0,Q[i+1]);x1=Math.max(x1,Q[i]);y1=Math.max(y1,Q[i+1])}const e=r*1.3+2,box=[x0-e,y0-e,x1+e,y1+e];
+   const M=waxWall644.m;waxPress644(G,box,[[0,.85,0,0]],x=>put(x,under),M);waxPress644(X,box,waxMiss644(b,W.k,hx,hy,r,sm(clamp((W.tooth-.6)/.4))),x=>{put(x,over);waxTeeth645(x,W,A,Q,b)},M)}
+  if(!demo&&W.lanes&&W.lanes.some(l=>l.a>=.10&&l.c)){if(!W.smear){W.smear=1;waxSmear645=waxLayer645(W,waxSmear645)}const z=waxSmear645.getContext('2d');waxDrag645(z,W,A,Q)}}
  if(W.cr){X.fillStyle=W.col;X.beginPath();for(let i=0;i<W.cr.length;i+=3){X.moveTo(W.cr[i]+W.cr[i+2],W.cr[i+1]);X.arc(W.cr[i],W.cr[i+1],W.cr[i+2],0,TAU)}X.fill();W.cr=null}
  X.restore();W.at=[Q[n-3],Q[n-2]];W.q=[];W.len=0}
 // the film goes under the grain, live and at the lift alike
@@ -92,4 +122,4 @@ const waxFlush641=()=>{const W=stroke&&stroke.wax637;if(W&&W.q.length)waxLay641(
 /* the grain for a colour is worked out while the hand is still, a piece at a time, not in the middle of the first line */
 let waxWarm641=0;function waxReady641(){clearTimeout(waxWarm641);if(!waxStick637())return;const L=[];for(let v=0;v<2;v++)for(let lv=9.5;lv>1.5;lv-=.5)L.push([v,lv]);const col=color,
  next=()=>{if(!waxStick637()||color!==col)return;if(!down){const q=L.shift();if(!q)return;waxPat637(curCol(),q[0],q[1])}waxWarm641=setTimeout(next,down?300:24)};waxWarm641=setTimeout(next,120)}
-{const lay=applyInk;applyInk=function(x,ink,s){lay(x,ink,s);if(waxStick637()&&!demo)x.globalAlpha=stroke?.wax637?.solid?.97:waxTooth637(s)<.3?.84:.95}}
+{const lay=applyInk;applyInk=function(x,ink,s){lay(x,ink,s);if(waxStick637()&&!demo)x.globalAlpha=1/* a full coat: anything less showed every overlap as a paler patch (645) */}}
