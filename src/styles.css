@@ -473,7 +473,7 @@ body.inkbar .tools #wipeT{order:5}body.inkbar .tools #sName,body.inkbar .tools #
 #intro.go #introGo i,#intro.go #introPaint i{animation:hsDepth 3.7s cubic-bezier(.37,0,.63,1) infinite alternate}
 #intro.go #introGo b,#intro.go #introPaint b{animation:hsNear 3.7s cubic-bezier(.37,0,.63,1) infinite alternate}
 #intro #introGo:active b,#intro #introGo:active i,#intro #introPaint:active b,#intro #introPaint:active i{opacity:.7}
-#intro #introPaint,#intro #introPaint:active{display:block;margin-top:30px;font:700 19px/1 'Barlow Condensed',sans-serif;letter-spacing:.08em;text-transform:uppercase}#intro #introPaint[hidden]{display:none}#intro.two .tg{margin-bottom:44px}#moreSheet #away{display:flex;gap:8px;margin:0 0 10px}#away .btn{flex:1}#goPaint[hidden]{display:none}
+#intro #introPaint,#intro #introPaint:active{display:block;margin-top:30px;font:700 19px/1 'Barlow Condensed',sans-serif;letter-spacing:.08em;text-transform:uppercase}#intro #introPaint[hidden]{display:none}#intro.two .tg{margin-bottom:44px}#moreSheet #away{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 10px}#moreSheet #away .btn{height:46px;min-height:46px;margin:0;padding:0 14px;border:1px solid rgba(255,255,255,.12);border-radius:13px;background:linear-gradient(#272728,#1f1f20);box-shadow:none;color:#f2f0ea;font:600 15px/1 'Barlow Condensed',sans-serif;letter-spacing:.03em;text-transform:uppercase}#goPaint[hidden]{display:none}
 #intro .cr{margin-top:46px}html[data-skip] #intro .btn,html[data-skip] #intro .cr,html[data-skip] #intro .tg{visibility:hidden}
 @keyframes hsTagFade{to{opacity:1}}
 /* PARALLAX DEPTH: a hollow outline with fainter copies of itself behind (--d: how far back). The copies swing sideways, the deeper the
