@@ -45,7 +45,7 @@ function firstInk(file){
   const L=id=>p.locator('#'+id),ready=()=>p.waitForFunction(()=>!document.querySelector('#save159').disabled);
   await p.goto(origin+'/'+file,{waitUntil:'domcontentloaded'});
   for(let i=0;i<5;i++){
-   await p.evaluate(()=>{for(const b of document.querySelectorAll('button'))if(/^(start writing|got it|not now|done|skip guide)$/i.test(b.textContent.trim())&&b.offsetParent)b.click()});
+   await p.evaluate(()=>{for(const b of document.querySelectorAll('button'))if(/^(start writing|go tagging|got it|not now|done|skip guide)$/i.test(b.textContent.trim())&&b.offsetParent)b.click()});
    if(await L('intro').isHidden())break;await p.waitForTimeout(140);
   }
   await L('intro').waitFor({state:'hidden',timeout:8500});

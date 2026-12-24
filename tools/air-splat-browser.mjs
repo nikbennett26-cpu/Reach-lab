@@ -66,7 +66,7 @@ try{
   p.on('pageerror',e=>errors.push(e.message));p.on('console',m=>{if(m.type()==='error'&&m.text().startsWith('FRAME'))errors.push(m.text())});
   await c.addInitScript(()=>{for(const k of ['rlGuide','mtbCoach','rlGetApp'])localStorage.setItem(k,'1')});
   await p.goto('http://127.0.0.1:'+server.address().port+'/'+file);
-  for(let i=0;i<4;i++){await p.evaluate(()=>{for(const el of document.querySelectorAll('button'))if(/^(start writing|got it|not now|done|skip guide)$/i.test(el.textContent.trim())&&el.offsetParent)el.click()});await p.waitForTimeout(100)}
+  for(let i=0;i<4;i++){await p.evaluate(()=>{for(const el of document.querySelectorAll('button'))if(/^(start writing|go tagging|got it|not now|done|skip guide)$/i.test(el.textContent.trim())&&el.offsetParent)el.click()});await p.waitForTimeout(100)}
   await p.evaluate(()=>window.__airQA218.setup());
   await p.waitForFunction(()=>window.__airQA218.get().ready===640);
   const asset=await p.evaluate(()=>window.__airQA218.asset());assert(asset.core>15000&&asset.scatter>100&&asset.scatter>asset.quiet*2&&asset.scatter<asset.core*.13,JSON.stringify(asset));

@@ -50,7 +50,7 @@ try{
   p.on('pageerror',e=>err.push(e.message));p.on('console',m=>{if(m.type()==='error'&&m.text().startsWith('FRAME'))err.push(m.text())});
   await c.addInitScript(()=>{for(const k of ['rlGuide','mtbCoach','rlGetApp'])localStorage.setItem(k,'1')});
   await p.goto(root+file);
-  for(let i=0;i<4;i++){await p.evaluate(()=>{for(const el of document.querySelectorAll('button'))if(/^(start writing|got it|not now|done|skip guide)$/i.test(el.textContent.trim())&&el.offsetParent)el.click()});await p.waitForTimeout(100)}
+  for(let i=0;i<4;i++){await p.evaluate(()=>{for(const el of document.querySelectorAll('button'))if(/^(start writing|go tagging|got it|not now|done|skip guide)$/i.test(el.textContent.trim())&&el.offsetParent)el.click()});await p.waitForTimeout(100)}
   const r=await p.locator('#cv').boundingBox(),cdp=await c.newCDPSession(p);
   const touch=(type,x,y)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x:x+r.x,y:y+r.y,force:.46,id:1,radiusX:4,radiusY:4}]});
   for(const [wall,mode,limit,tip] of [['night','flick',4,'eptbullet3'],['night','marker-fast',3,'eptm05'],['night','slow',1,'eptbullet3'],['night','flood',1,'eptm05'],['unit','flick',2,'eptbullet3'],['shop','flick',1,'eptbullet3']]){

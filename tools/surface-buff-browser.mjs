@@ -59,7 +59,7 @@ try{
   await p.goto(url+file);
   await p.waitForFunction(()=>typeof window.__testBuff215==='function');
   for(let i=0;i<4;i++){
-   await p.evaluate(()=>{for(const e of document.querySelectorAll('button'))if(/^(start writing|got it|not now|done|skip guide)$/i.test(e.textContent.trim())&&e.offsetParent)e.click()});
+   await p.evaluate(()=>{for(const e of document.querySelectorAll('button'))if(/^(start writing|go tagging|got it|not now|done|skip guide)$/i.test(e.textContent.trim())&&e.offsetParent)e.click()});
    await p.waitForTimeout(140)
   }
   const cdp=await c.newCDPSession(p);

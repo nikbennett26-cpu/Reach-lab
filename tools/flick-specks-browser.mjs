@@ -47,7 +47,7 @@ try{
   p.on('pageerror',e=>errors.push(e.message));p.on('console',m=>{if(m.type()==='error'&&m.text().startsWith('FRAME'))errors.push(m.text())});
   await c.addInitScript(()=>{for(const k of ['rlGuide','mtbCoach','rlGetApp'])localStorage.setItem(k,'1')});
   await p.goto('http://127.0.0.1:'+server.address().port+'/'+file);
-  for(let i=0;i<4;i++){await p.evaluate(()=>{for(const el of document.querySelectorAll('button'))if(/^(start writing|got it|not now|done|skip guide)$/i.test(el.textContent.trim())&&el.offsetParent)el.click()});await p.waitForTimeout(100)}
+  for(let i=0;i<4;i++){await p.evaluate(()=>{for(const el of document.querySelectorAll('button'))if(/^(start writing|go tagging|got it|not now|done|skip guide)$/i.test(el.textContent.trim())&&el.offsetParent)el.click()});await p.waitForTimeout(100)}
   const fixture=(upright,legacy=false)=>p.evaluate(([on,old])=>{window.__speckQA217.setup(on);return window.__speckQA217.controlled(old)},[upright,legacy]);
   const legacy=await fixture(false,true),flat=await fixture(false),modern=await fixture(true);
   const mean=q=>q.found.reduce((n,p)=>n+p.a*p.b,0)/q.found.length;

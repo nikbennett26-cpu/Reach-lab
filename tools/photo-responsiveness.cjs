@@ -34,7 +34,7 @@ try {
  try{
  await page.goto(target+file,{waitUntil:'domcontentloaded'});
  for(let i=0;i<5;i++){
-  await page.evaluate(()=>{for(const b of document.querySelectorAll('button'))if(/^(start writing|got it|not now|done|skip guide)$/i.test(b.textContent.trim())&&b.offsetParent)b.click()});
+  await page.evaluate(()=>{for(const b of document.querySelectorAll('button'))if(/^(start writing|go tagging|got it|not now|done|skip guide)$/i.test(b.textContent.trim())&&b.offsetParent)b.click()});
   if(await L('intro').isHidden())break;
   await page.waitForTimeout(140);
  }

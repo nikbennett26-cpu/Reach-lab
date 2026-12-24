@@ -37,7 +37,7 @@ try{
   p.on('pageerror',e=>er.push(e.message));await c.addInitScript(()=>{for(const k of ['rlGuide','mtbCoach','rlGetApp'])localStorage.setItem(k,'1')});
   await p.goto('http://127.0.0.1:'+s.address().port+'/'+page+'?app=android');
   await p.waitForFunction(()=>typeof window.__rlSel==='function');
-  for(let i=0;i<4;i++){await p.evaluate(()=>{for(const e of document.querySelectorAll('button'))if(/^(start writing|got it|not now|done|skip guide)$/i.test(e.textContent.trim())&&e.offsetParent)e.click()});await p.waitForTimeout(100)}
+  for(let i=0;i<4;i++){await p.evaluate(()=>{for(const e of document.querySelectorAll('button'))if(/^(start writing|go tagging|got it|not now|done|skip guide)$/i.test(e.textContent.trim())&&e.offsetParent)e.click()});await p.waitForTimeout(100)}
   const box=await p.locator('#cv').boundingBox(),cdp=await c.newCDPSession(p);
   const touch=(type,x,y,f=.82)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x:x+box.x,y:y+box.y,force:f,id:1,radiusX:3,radiusY:3}]});
   let legacy;

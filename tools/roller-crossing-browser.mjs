@@ -32,7 +32,7 @@ try{
    await c.addInitScript(()=>{for(const k of ['rlGuide','mtbCoach','rlGetApp'])localStorage.setItem(k,'1')});
    await p.goto(host+file);
    for(let i=0;i<5;i++){
-    await p.evaluate(()=>{for(const el of document.querySelectorAll('button'))if(/^(start writing|got it|not now|done|skip guide)$/i.test(el.textContent.trim())&&el.offsetParent)el.click()});
+    await p.evaluate(()=>{for(const el of document.querySelectorAll('button'))if(/^(start writing|go tagging|got it|not now|done|skip guide)$/i.test(el.textContent.trim())&&el.offsetParent)el.click()});
     await p.waitForTimeout(175)
    }
    const r=await p.locator('#cv').boundingBox();const x=Math.round(r.width*.44),y=Math.round(r.height*.46);

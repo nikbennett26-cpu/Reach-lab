@@ -39,7 +39,7 @@ try{
   p.on('pageerror',e=>errs.push(e.message));
   await p.goto('http://127.0.0.1:'+server.address().port+'/'+file+'?app=android');
   await p.waitForFunction(()=>typeof window.__rlSel==='function');
-  for(let i=0;i<4;i++){await p.evaluate(()=>{for(const b of document.querySelectorAll('button'))if(/^(start writing|got it|not now|done|skip guide)$/i.test(b.textContent.trim())&&b.offsetParent)b.click()});await p.waitForTimeout(160)}
+  for(let i=0;i<4;i++){await p.evaluate(()=>{for(const b of document.querySelectorAll('button'))if(/^(start writing|go tagging|got it|not now|done|skip guide)$/i.test(b.textContent.trim())&&b.offsetParent)b.click()});await p.waitForTimeout(160)}
   await p.evaluate(pen=>{
    window.__test206=[];window.__rlSel(pen,'wplastic');const P=window.__rlP();
    P.fillPen(P.pen,{id:'t',ink:'alcohol',colors:['#202a70'],label:'T',props:null},false);

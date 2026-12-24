@@ -22,7 +22,7 @@ window.noticeQA230=(f,row=.63)=>{
   await p.route('https://handstyle.test/**',r=>r.fulfill({contentType:'text/html',body:h.replace(mark,hook+mark)}));
   await p.goto('https://handstyle.test/'+file);
   for(let i=0;i<6;i++){
-   await p.evaluate(()=>{for(const b of document.querySelectorAll('button'))if(/^(start writing|got it|not now|done|skip guide)$/i.test(b.textContent.trim())&&b.offsetParent)b.click()});
+   await p.evaluate(()=>{for(const b of document.querySelectorAll('button'))if(/^(start writing|go tagging|got it|not now|done|skip guide)$/i.test(b.textContent.trim())&&b.offsetParent)b.click()});
    if(await p.locator('#intro').isHidden())break;await p.waitForTimeout(150)
   }
   await p.evaluate(()=>{

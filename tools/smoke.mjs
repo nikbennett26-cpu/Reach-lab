@@ -17,7 +17,7 @@ const p = await ctx.newPage(), cdp = await ctx.newCDPSession(p), errs = [], kmWa
 p.on('pageerror', e => errs.push(e.message));
 p.on('console', m => { if (/^FRAME/.test(m.text())) errs.push(m.text()); else if (/^kmMix:/.test(m.text())) kmWarnings.push(m.text()); });
 await p.goto(url + '?app=android'); await sleep(1800);
-for (let k = 0; k < 4; k++) { await p.evaluate(() => { for (const b of document.querySelectorAll('button')) if (/^(start writing|got it|not now|done|skip guide)$/i.test(b.textContent.trim()) && b.offsetParent) b.click(); }); await sleep(150); }
+for (let k = 0; k < 4; k++) { await p.evaluate(() => { for (const b of document.querySelectorAll('button')) if (/^(start writing|go tagging|got it|not now|done|skip guide)$/i.test(b.textContent.trim()) && b.offsetParent) b.click(); }); await sleep(150); }
 await p.evaluate(() => { window.__rlSel('eptm05', 'wplastic'); const P = window.__rlP(); P.fillPen(P.pen, { id: 't', ink: 'alcohol', colors: ['#202a70'], label: 'T', props: null }, false); Object.assign(P.pen, { life: 1, mix: 1, capped: false, sat: 1.2 }); document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); });
 // Targeted checks for the drip-reach, wall-grab and spectral-mixing physics: these call the functions directly
 // (they're top-level, non-strict declarations so they hang off `window`) rather than inferring behaviour from

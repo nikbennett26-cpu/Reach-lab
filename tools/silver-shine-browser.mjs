@@ -62,7 +62,7 @@ try{
   p.on('pageerror',e=>error.push(e.message));p.on('console',m=>{if(m.type()==='error'&&m.text().startsWith('FRAME'))error.push(m.text())});
   await c.addInitScript(()=>{for(const k of ['rlGuide','mtbCoach','rlGetApp'])localStorage.setItem(k,'1')});
   await p.goto(host+file);
-  for(let i=0;i<4;i++){await p.evaluate(()=>{for(const el of document.querySelectorAll('button'))if(/^(start writing|got it|not now|done|skip guide)$/i.test(el.textContent.trim())&&el.offsetParent)el.click()});await p.waitForTimeout(100)}
+  for(let i=0;i<4;i++){await p.evaluate(()=>{for(const el of document.querySelectorAll('button'))if(/^(start writing|go tagging|got it|not now|done|skip guide)$/i.test(el.textContent.trim())&&el.offsetParent)el.click()});await p.waitForTimeout(100)}
   const select=(id,surf)=>p.evaluate(([id,surf])=>window.__silverQA213.select(id,surf),[id,surf]);
   const st=await select();
   assert.equal(st.surface,'shop',JSON.stringify(st));assert.equal(st.selected,2,JSON.stringify(st));assert(st.light);

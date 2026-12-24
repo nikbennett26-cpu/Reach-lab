@@ -33,7 +33,7 @@ window.mc230={
   p.on('pageerror',e=>errors.push(e.message));p.on('console',m=>{if(/^FRAME/.test(m.text()))errors.push(m.text())});
   await p.route('https://material.test/**',r=>r.fulfill({body:html.replace(mark,probe+mark),contentType:'text/html'}));
   await p.goto('https://material.test/'+file);
-  for(let i=0;i<6;i++){await p.evaluate(()=>{for(const b of document.querySelectorAll('button'))if(/^(start writing|got it|not now|done|skip guide)$/i.test(b.textContent.trim())&&b.offsetParent)b.click()});if(await p.locator('#intro').isHidden())break;await p.waitForTimeout(140)}
+  for(let i=0;i<6;i++){await p.evaluate(()=>{for(const b of document.querySelectorAll('button'))if(/^(start writing|go tagging|got it|not now|done|skip guide)$/i.test(b.textContent.trim())&&b.offsetParent)b.click()});if(await p.locator('#intro').isHidden())break;await p.waitForTimeout(140)}
   for(const id of ['night','unit','reddoor','gbox']){
    await p.evaluate(x=>mc230.setup(x),id);await p.waitForFunction(x=>mc230.measure()?.wall===x,id,{timeout:10000});
    const rect=await p.locator('#cv').boundingBox();assert(rect);
