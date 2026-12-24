@@ -63,7 +63,7 @@ background:linear-gradient(#202226fc 0,#191a1dfc 92px,#ffffff33 92px,#ffffff10 9
 #can::before,#rack .on::before{content:"";position:absolute;pointer-events:none;inset:-4px -40px 22px;background:radial-gradient(46% 56% at 50% 56%,color-mix(in srgb,var(--pc) 62%,transparent),color-mix(in srgb,var(--pc) 18%,transparent) 55%,transparent);transition:opacity .25s}
 #can::before{inset:-56px -34px 30px}
 #cw{position:absolute;left:0;bottom:43px;width:66px;height:132px;transform-origin:50% 88%;z-index:0}
-#cw canvas{position:absolute;left:10.6%;width:77%;bottom:0;height:98.500%;-webkit-box-reflect:below -2px linear-gradient(transparent 76%,#fff4)}
+#cw canvas{position:absolute;left:10.6%;width:77%;bottom:0;height:98.500%;}
 .cp{background:url(caps.webp) 0 0/1000% 100% no-repeat;aspect-ratio:220/264;pointer-events:none}
 #cw .cp{position:absolute;width:62%;left:18%;bottom:86.500%;z-index:-1;transition:transform .07s}
 #cw.stem .cp{bottom:80%}#cw.press .cp{transform:translateY(5%)}#cw.off .cp{opacity:0}#cw.free{transition:transform .5s cubic-bezier(.2,2.4,.4,1)}
@@ -74,7 +74,7 @@ background:linear-gradient(#202226fc 0,#191a1dfc 92px,#ffffff33 92px,#ffffff10 9
 #rack{flex:1;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(74px,1fr);overflow-x:auto;overflow-y:hidden;overscroll-behavior:contain;touch-action:pan-x;scrollbar-width:none;position:relative;-webkit-mask:linear-gradient(90deg,transparent,#000 18px calc(100% - 26px),transparent);mask:linear-gradient(90deg,transparent,#000 18px calc(100% - 26px),transparent)}
 #rack::-webkit-scrollbar{display:none}
 #rack button{touch-action:pan-x;position:relative;display:grid;grid-template-rows:93px 1fr;justify-items:center;align-items:end;font-size:13px;line-height:1;color:var(--mut)}
-#rack .cp{width:77px;margin-inline:-6px;position:relative;transition:transform .2s var(--ease);-webkit-box-reflect:below -5px linear-gradient(transparent 72%,#fff3)}
+#rack .cp{width:77px;margin-inline:-6px;position:relative;transition:transform .2s var(--ease);}
 #rack button:active .cp{transform:translateY(2px)}
 #rack .on{color:#fff;font-weight:600}#rack .on .cp{transform:scale(1.1);transform-origin:50% 96%}
 #rack span{padding-bottom:13px;white-space:nowrap;position:relative}
@@ -124,7 +124,7 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border:0;border-radiu
 
 /* one cap, on its own stage */
 #cph{display:grid;grid-template-columns:176px 1fr;gap:20px;align-items:center;margin:-20px -20px 0;padding:20px 20px 8px 14px;background:radial-gradient(220px 118px at 102px 52%,color-mix(in srgb,var(--pc) 42%,transparent),transparent)}
-#spin{width:176px;aspect-ratio:220/264;background-repeat:no-repeat;touch-action:none;cursor:grab;-webkit-box-reflect:below -26px linear-gradient(transparent 80%,#fff2)}#spin:active{cursor:grabbing}
+#spin{width:176px;aspect-ratio:220/264;background-repeat:no-repeat;touch-action:none;cursor:grab;}#spin:active{cursor:grabbing}
 #cph h2{font-size:30px}#cph p{font-size:15px}
 #cph small{display:flex;align-items:center;gap:7px;color:var(--mut);font-size:13px;margin-top:12px}#cph small svg{width:18px;height:18px}
 #mk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:14px 0 2px}
@@ -191,7 +191,7 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border:0;border-radiu
 #tools{position:absolute;right:6px;top:10px;padding:0;gap:0}#rack{grid-auto-columns:67px}#rack button{grid-template-rows:83px 1fr}#rack .cp{width:69px;margin-inline:-3px}.vs output{font-size:14px;white-space:nowrap}
 #pCol{left:10px;bottom:calc(var(--led) + 10px);max-height:calc(100vh - var(--top) - var(--led) - 20px);max-height:calc(100dvh - var(--top) - var(--led) - 20px)}#pCap,#pLay,#pMore,#pFill{right:10px}#pCap,#pFill{bottom:calc(var(--led) + 10px)}
 #bagp{grid-template-columns:repeat(6,minmax(0,1fr))}#bagp canvas{height:60px;width:44px}
-#cph{grid-template-columns:128px 1fr;gap:12px;background:radial-gradient(165px 92px at 78px 50%,color-mix(in srgb,var(--pc) 42%,transparent),transparent)}#spin{width:128px;-webkit-box-reflect:unset}#cph h2{font-size:25px}#mk{grid-template-columns:repeat(2,minmax(0,1fr))}
+#cph{grid-template-columns:128px 1fr;gap:12px;background:radial-gradient(165px 92px at 78px 50%,color-mix(in srgb,var(--pc) 42%,transparent),transparent)}#spin{width:128px;}#cph h2{font-size:25px}#mk{grid-template-columns:repeat(2,minmax(0,1fr))}
 #gal{padding-inline:18px}#gal h1,#shop h1{font-size:28px}.seg button{padding:0 11px}
 #shop header{padding:14px 16px 6px;min-height:70px}#hues{margin-inline:16px}
 #tray{display:grid;gap:12px;padding:10px 16px calc(14px + var(--sb));background:linear-gradient(#1f2125,#131417 66px,#ffffff30 66px,#2a2c30 67px,#17181b)}
@@ -598,7 +598,16 @@ const up=e=>{if(swallow===e.pointerId){swallow=null;return}if(!pts.delete(e.poin
  if(tap&&!pts.size){if(tap.ok&&e.timeStamp-tap.t<320&&!move){if(tap.n===2)undo();else if(tap.n===3)redoIt()}tap=null}
  pts.size&&pinch?gest():pinch=null};
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);cv.addEventListener('contextmenu',e=>e.preventDefault());cv.addEventListener('pointerleave',()=>$('ring').hidden=true);
-for(const n of['gesturestart','touchmove','dblclick'])document.addEventListener(n,e=>{if(!e.target.closest?.('.panel,#gal,#ex,#rack,#lids,#shop'))e.preventDefault()},{passive:false});
+/* A Pencil tip always slides a hair as it lands. Safari reads that as a drag and drops the tap, so Pencil taps are worked out here:
+   lands and lifts on the same button = a tap. Sliding further scrolls the shelf or panel it is on. */
+{let p=null,did=null,at=0;const SC='#rack,#lidl,#rk,#bag,.panel,#gal';
+addEventListener('pointerdown',e=>{p=null;if(e.pointerType!=='pen'||e.target===cv)return;const b=e.target.closest?.('button,a,summary'),c=e.target.closest?.(SC);if(b||c)p={id:e.pointerId,b,c,x:e.clientX,y:e.clientY,lx:e.clientX,ly:e.clientY,far:false}},true);
+addEventListener('pointermove',e=>{if(!p||e.pointerId!==p.id)return;if(Math.hypot(e.clientX-p.x,e.clientY-p.y)>16)p.far=true;if(p.far&&p.c&&!e.target.closest?.('input,.gr,#spin')){p.c.scrollLeft-=e.clientX-p.lx;p.c.scrollTop-=e.clientY-p.ly}p.lx=e.clientX;p.ly=e.clientY},true);
+addEventListener('pointerup',e=>{const q=p;p=null;if(!q||e.pointerId!==q.id||q.far||!q.b||q.b.disabled)return;did=q.b;at=performance.now();setTimeout(()=>q.b.click(),0)},true);
+addEventListener('pointercancel',()=>p=null,true);
+/* if Safari sends its own tap as well, only one of them counts */
+addEventListener('click',e=>{if(e.isTrusted&&did&&performance.now()-at<600&&did.contains(e.target)){e.stopImmediatePropagation();e.preventDefault()}},true)}
+for(const n of['gesturestart','touchmove','dblclick'])document.addEventListener(n,e=>{const pen=e.touches&&[...e.touches].some(t=>t.touchType==='stylus')&&!e.target.closest?.('input');if(pen||!e.target.closest?.('.panel,#gal,#ex,#rack,#lids,#shop'))e.preventDefault()},{passive:false});
 cv.addEventListener('wheel',e=>{e.preventDefault();if(e.ctrlKey||!e.shiftKey)zoom(e.clientX,e.clientY,Math.exp(-e.deltaY*(e.ctrlKey?.01:.0015)));else{view.x-=e.deltaX||e.deltaY;clampView();dirtyView=true}},{passive:false});
 const zoom=(x,y,k)=>{const s=cl(view.s*k,fit*.6,Math.max(6,fit*12));k=s/view.s;view.x=x-(x-view.x)*k;view.y=y-(y-view.y)*k;view.s=s;clampView();dirtyView=true};
 const two=()=>{const a=[...pts.values()].slice(0,2);if(a.length<2)return{x:a[0].x,y:a[0].y,d:0,r:0};return{x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2,d:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y),r:Math.atan2(a[1].y-a[0].y,a[1].x-a[0].x)}};
