@@ -1,5 +1,7 @@
 /* ---------- metallic shine: silver / gold / chrome catch a light that moves with the phone ---------- */
 const METAL={'#b9bdc2':'silver','#c4c8cc':'silver','#c9a24a':'gold','#a3a8ad':'silver','#c0c5ca':'silver','#a8790e':'gold','#8a4a1c':'gold'/* RZ30 (PX-30 style) metallics: flat metallic paint, not chrome */};
+// A run is a touch darker than its letter, so its colour was not in the list above and silver drips never caught the light (7.99.675). Near enough counts.
+function metalRun675(d){if(d.met675===undefined){let m='';const c=typeof d.col==='string'?d.col.toLowerCase():'';if(METAL[c])m=METAL[c];else if(c[0]==='#'&&c.length===7&&d.ink&&!d.ink.solid&&!DYEINK[d.ty]){const q=hex(c);for(const k in METAL){const h=hex(k);if(Math.abs(q[0]-h[0])+Math.abs(q[1]-h[1])+Math.abs(q[2]-h[2])<34){m=METAL[k];break}}}d.met675=m}return d.met675}
 let metalOn=false;const tilt={x:0,y:0,tx:0,ty:0};let gyro=false,gyroAsked=false,flakeC=null;
 /* the glazed tile glint wants a true mirror, not the chrome-ink light: chrome's tilt (above) is zeroed to
    whatever angle you're CURRENTLY holding every few seconds (oriB.g+=...*.008), so a phone held at a steady
@@ -86,7 +88,7 @@ function buildShine(){const w=shC.width,h=shC.height,sx=shX,a=.62,ux=Math.cos(a)
      baseR=.78*(1-tw)+nr*tw,baseG=.82*(1-tw)+ng*tw,baseB=.88*(1-tw)+nb*tw,
      k=fr*.3,rr=(baseR+(.97-baseR)*u)*k+sp,gg=(baseG+(.97-baseG)*u)*k+sp,bb=(baseB+(.99-baseB)*u)*k+sp;
     O[i*4]=rr>1?255:rr*255;O[i*4+1]=gg>1?255:gg*255;O[i*4+2]=bb>1?255:bb*255;O[i*4+3]=m*cm}}
-   co.putImageData(img,0,0);gX.save();gX.imageSmoothingEnabled=true;gX.globalAlpha=.43/* toned down (7.99.377): read as too thick and shiny */;gX.drawImage(chQ.o,0,0,w,h);gX.restore()}
+   co.putImageData(img,0,0);gX.save();gX.imageSmoothingEnabled=true;gX.globalAlpha=.54/* chrome keeps what it had: the whole layer is a fifth weaker now *//* toned down (7.99.377): read as too thick and shiny */;gX.drawImage(chQ.o,0,0,w,h);gX.restore()}
   /* 3. pinhole bubbles & settled speckle on the thick middle of the ink */
   if(!specC){const S=170,c=document.createElement('canvas');c.width=c.height=S;const q=c.getContext('2d');let r=424242;const rnd=()=>(r=(Math.imul(r,1103515245)+12345)>>>0)/4294967296;
    for(let i=0;i<46;i++){const x=rnd()*S,y=rnd()*S,rr=.7+rnd()*rnd()*2.6;q.fillStyle=`rgba(255,255,255,${.35+rnd()*.5})`;q.beginPath();q.arc(x,y,rr,0,6.283);q.fill();if(rr>1.5){q.strokeStyle='rgba(255,255,255,.7)';q.lineWidth=.6;q.beginPath();q.arc(x-rr*.25,y-rr*.25,rr*.55,3.4,4.9);q.stroke()}}
@@ -114,7 +116,7 @@ function drawShine(x){if(!metalOn||!metal.c.width)return;const w=Math.ceil(metal
  if(gC.width!==w||gC.height!==h){shC.width=gC.width=shC2.width=w;shC.height=gC.height=shC2.height=h;shineDirty=true}
  const now=performance.now(),moved=Math.abs(tilt.x-shT.x)+Math.abs(tilt.y-shT.y)>.012;
  if((shineDirty||moved)&&now-shT.t>66&&!down&&(cur.id!=='night'||(now-lastUpT>95&&now-glT.t>22))){buildShine();underGlint(gX,w,h);shineDirty=false;shT={x:tilt.x,y:tilt.y,t:now}}
- x.save();x.globalCompositeOperation='lighter';x.globalAlpha=(1-.91*(typeof etchAgeA==='number'?etchAgeA:0))*(.30+.07*clamp(1-(cur&&cur.rough||0)*2))/* halved again (7.99.303): the glint was still too bright */;/* old chrome oxidises and dulls */x.drawImage(gC,0,0,metal.c.width,metal.c.height);x.restore()}
+ x.save();x.globalCompositeOperation='lighter';x.globalAlpha=(1-.91*(typeof etchAgeA==='number'?etchAgeA:0))*(.235+.055*clamp(1-(cur&&cur.rough||0)*2))/* a fifth less again (7.99.675, his word: 'toned down slightly') *//* halved again (7.99.303): the glint was still too bright */;/* old chrome oxidises and dulls */x.drawImage(gC,0,0,metal.c.width,metal.c.height);x.restore()}
 
 
 /* Glass etch: eats into glass/glaze and frosts it — lives on its own layer that buffing can't touch */
