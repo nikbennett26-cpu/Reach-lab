@@ -1,4 +1,5 @@
 // Build or verify both standalone pages and the copies deployed by GitHub Pages.
+import { worker, writeWorker } from './build-sw.mjs';
 import { studio, writeStudio } from './build-studio.mjs';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -32,4 +33,5 @@ for (const [name, html] of Object.entries(renderPages())) {
 // the painting app's photo studio is copied out of the same source
 if (process.argv.includes('--check')) {
   if (readFileSync(new URL('../docs/pieces/studio.js', import.meta.url), 'utf8') !== studio()) { console.error('docs/pieces/studio.js is out of date. Run: npm run build'); process.exitCode = 1; }
-} else writeStudio();
+  if (readFileSync(new URL('../docs/pieces/sw.js', import.meta.url), 'utf8') !== worker()) { console.error('docs/pieces/sw.js is out of date. Run: npm run build'); process.exitCode = 1; }
+} else { writeStudio(); writeWorker(); }
