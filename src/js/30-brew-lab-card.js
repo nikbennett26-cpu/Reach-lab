@@ -92,7 +92,7 @@ function paintFsStrip(dm,sat){try{const el=document.getElementById('fsStrip');if
 function showHint(){const h=[];if(pen.shake)h.push('<b>Shake</b> it before you start');if(pen.valve)h.push('<b>hold the tip still</b> on the board to prime');if(pen.squeeze)h.push('<b>hold still</b> to squeeze out more'+(upright&&INK[pen.ink].drip>.5?' (it drips)':''));if(pen.ends)h.push('<b>Flip</b> switches ends');if(pen.adjust)h.push('<b>Flow valve</b>: high flow and slow strokes drip, quick strokes stay clean');if(pen.tip==='chisel')h.push('<b>twist two fingers</b> to turn the chisel');$('#hint').innerHTML=h.join(' · ')}
 const thumbs140=new WeakMap();
 /* A wall's picture on its card: a wide crop of the real photo, at the height that shows best what the wall is. */
-const THUMBY629={van:.8,tmap:.4,shop:.45,tube:.42,alley:.5};
+const THUMBY629={van:.8,tunnel:.06,tmap:.4,shop:.45,tube:.42,alley:.5};
 function swatch(s){const im=phFor(s.id)||PHI[s.id],cache=thumbs140.get(s);if(cache&&cache.im===im&&cache.tile===s.tile)return cache.c;
  if(!im)ensure(s);const c=document.createElement('canvas'),w=c.width=336,h=c.height=176,x=c.getContext('2d');x.imageSmoothingQuality='high';
  if(im){const k=Math.max(w/im.width,h/im.height),sw=w/k,sh=h/k;x.drawImage(im,(im.width-sw)/2,(im.height-sh)*(im.height>im.width?THUMBY629[s.id]??.5:.5),sw,sh,0,0,w,h)}
@@ -704,7 +704,7 @@ function flashTracks222(p,w,h,r){
 // Each wall: [roughness, strength, orange peel].
 function flashWall225(id){
  return {plastic:[.054,1,.030],wplastic:[.060,.9,.022],reddoor:[.068,.62,.024],night:[.080,.46,.024],gbox:[.066,.75,.024],rbox:[.066,.75,.024],
-  tile:[.036,.95,.012],stairs:[.130,.26,.030],passage:[.050,.80,.014],tmap:[.017,1,.002],tube:[.058,.75,.018],unit:[.085,.55,.024],van:[.058,.85,.020],sticker:[.062,.70,.016],
+  tile:[.036,.95,.012],stairs:[.130,.26,.030],passage:[.050,.80,.014],tunnel:[.030,.95,.012],tmap:[.017,1,.002],tube:[.058,.75,.018],unit:[.085,.55,.024],van:[.058,.85,.020],sticker:[.062,.70,.016],
   glass:[.017,1,.002],shop:[.017,1,.002],mirror:[.015,1,.001]}[id]||[.10,.35,.03]
 }
 // Where the camera sees its own flash. Turn away from the wall and the spot slides

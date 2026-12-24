@@ -24,7 +24,7 @@ function feltWearFilm500(p){
    A small reservoir responds to simulated travel time, not event frequency. */
 const hs37Supply=new WeakMap();
 /* V101: bounded material-dependent contact supply. No input drag, no new texture pass. */
-function hs101Grip(s){if(!s)return 0;switch(s.id){case 'glass':case 'shop':case 'mirror':case 'tmap':return .03;case 'wplastic':return .12;case 'plastic':case 'tube':return .18;case 'door':case 'gbox':case 'rbox':return .32;case 'unit':return .42;case 'van':return .2;case 'alley':return .78;default:return Math.max(.12,Math.min(.85,(s.rough||0)*5));}}
+function hs101Grip(s){if(!s)return 0;switch(s.id){case 'glass':case 'shop':case 'mirror':case 'tmap':return .03;case 'wplastic':return .12;case 'plastic':case 'tube':return .18;case 'door':case 'gbox':case 'rbox':return .32;case 'unit':return .42;case 'van':return .2;case 'tunnel':return .15;case 'alley':return .78;default:return Math.max(.12,Math.min(.85,(s.rough||0)*5));}}
 function hs37Step(a,ms,speed,feed,dry,visc,pressure,foam,grip=0){
  const c=(v)=>Math.max(0,Math.min(1,v));
  const available=c(feed)*(1-.65*c(dry));
@@ -80,17 +80,17 @@ function stamp(x,y,spd,e){if(!demo)liveMark649(x,y,x,y,R()*Math.max(1,curScale||
  /* the nib catches the recessed grout line the same way a drip does (same TS/tileN period as the drip's
     seam-catch in runDrips) — a brief fattening right as the tag crosses a joint, as if the
     tip dipped into the groove and left a touch more ink there, not just the live colour-darkening stain */
- const wallJoint142=s.id==='passage'?joint142(x,y):null;if(!ink.solid&&(wallJoint142||s.id==='tile')){const _g=wallJoint142||groutAt(x,y,s),inH=Math.abs(_g.dy)<_g.hw+1,inV=Math.abs(_g.dx)<_g.hw+1;if(!pen.metal){if(pen.tip==='chisel'){
+ const wallJoint142=tiled652(s.id)?joint142(x,y):null;if(!ink.solid&&(wallJoint142||s.id==='tile')){const _g=wallJoint142||groutAt(x,y,s),inH=Math.abs(_g.dy)<_g.hw+1,inV=Math.abs(_g.dx)<_g.hw+1;if(!pen.metal){if(pen.tip==='chisel'){
    /* a chisel is slanted: check each END of the nib, and grow only the end that's over a joint (lengthen by .22 of a
       half-length = scale x1.11 and slide the centre toward that end), so the nick lands on the joint itself */
    const _a=chiselContactAngle(),_ux=Math.cos(_a),_uy=Math.sin(_a),_hl=chiselWT(curScale).w/2;let _sh=0,_n=0;
    for(const _sg of [1,-1]){const _e=(wallJoint142?joint142:groutAt)(x+_ux*_hl*_sg,y+_uy*_hl*_sg,s);if(Math.abs(_e.dx)<_e.hw+1||Math.abs(_e.dy)<_e.hw+1){_sh+=_sg;_n++}}
-   if(_n===2)curScale*=1.22;else if(_n===1){curScale*=1.11;x+=_ux*_hl*.11*_sh;y+=_uy*_hl*.11*_sh}}
-  else if(inH||inV)curScale*=1+(wallJoint142?.16:1)*Math.min(.22,1/pen.w)}/* a felt nib dips into the groove; a steel ball rolls over it: capped as a small fixed addition to the nib's radius, not a flat percentage, so a wide squeeze nib doesn't read as wavy along the whole line */
+   if(wallJoint142&&wallJoint142.fine<1&&_n){curScale*=1+.02*_n;_n=0}/* small tiles: hardly a nick */if(_n===2)curScale*=1.22;else if(_n===1){curScale*=1.11;x+=_ux*_hl*.11*_sh;y+=_uy*_hl*.11*_sh}}
+  else if(inH||inV)curScale*=1+(wallJoint142?.16*(wallJoint142.fine<1?.5:1):1)*Math.min(.22,1/pen.w)}/* a felt nib dips into the groove; a steel ball rolls over it: capped as a small fixed addition to the nib's radius, not a flat percentage, so a wide squeeze nib doesn't read as wavy along the whole line */
   /* a deep joint fills: wet ink (from any tip) runs into the groove under the nib and soaks a little way along it, once per joint the stroke crosses */
   if(stroke&&!demo&&flowable()&&f>.45){const key=(inH?'h'+_g.jr:inV?'v'+_g.jc:'')+(wallJoint142&&(inH||inV)?':'+Math.floor((inH?x:y)/Math.max(10,2*R())):'');if(key&&!(stroke.gw||(stroke.gw=new Set())).has(key)){stroke.gw.add(key);
    const fl=fluidOf(pen.ink),run=1/Math.sqrt(Math.max(.4,fl.mu)),L=R()*clamp((f-.4)*2.2,0,1.6)*run*(1.1+GROUT_DEPTH*.35)*(1-s.absorb*.5);
-   groutWick(tipCtx||stk.x,inH?x:_g.xj,inH?_g.yj:y,inH,R()+(wallJoint142?Math.min(5.5,L*.37):L),_g.hw*1.8,curCol(),.82)}}}
+   groutWick(tipCtx||stk.x,inH?x:_g.xj,inH?_g.yj:y,inH,R()+(wallJoint142?Math.min(5.5,L*.37)*(wallJoint142.fine<1?.45:1):L),_g.hw*1.8,curCol(),.82)}}}
  if(!demo&&!pen.metal&&!ink.solid&&pressNow>.72){const m0=pen.mush||0;pen.mush=Math.min(1,m0+(pressNow-.72)*.0011*.7*broadWear500(pen,playOn)/* dense broad felt resists compression */*(1+s.rough)*_k);if(m0<.3&&pen.mush>=.3&&!saidMush++)toast('Pressing hard has mushed the nib. Lines stay fatter now')}
  if(!demo&&pen.squeeze&&!pen.dauber&&!stroke.sunk){const _fg=lastPT!=='pen',_now=performance.now();/* a held, deliberate press: a finger's pressure is only a contact-patch estimate, so it must be held longer and harder */if(pressNow>(_fg?.97:.92)&&_now-downT>250){if(!stroke.hard0)stroke.hard0=_now}else stroke.hard0=0;if(stroke.hard0&&_now-stroke.hard0>(_fg?700:450)){stroke.sunk=_now;blob(x,y,R()*1.3,s);if(!saidSunk++)toast('Pressed too hard. The nib sank in, so it blots and then runs dry')}}
  let t=pen.ink==='fluid'?Math.round(clamp((spd-1.8)*.15)*4)/4:leanNow*(pen.metal?.05:.2)+s.rough*(pen.ruff?.3:1)*(starve*.42+leanNow*.3)/* Ruff Stuff grips rough walls */+(pen.ink==='alcohol'?s.rough*Math.min(spd/2,1)*.08:0);
@@ -320,7 +320,7 @@ function seg0(a,b,e,dt){const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);if(d<.01
   const L0=pen.life;pen.life=Math.max(0,pen.life-use/(7500*(pen.cap||10)));if(L0>.15&&pen.life<=.15)toast('Running low. The barrel is nearly empty');if(L0>0&&pen.life===0)toast('Empty. Time for a new pen');
   if(!pen.metal){const F0=pen.fray;pen.fray=Math.min(1,pen.fray+.7*broadWear500(pen,playOn)*(stroke.tip137?stroke.tip137.wear:1)*(d*s.rough*s.rough*Math.min(spd,3)/2000+d*(1+Math.min(spd,3)*.25)*(DYEINK[pen.ink]?6e-6:pen.dauber?2.5e-6:pen.squeeze?3e-6:4e-6)*(1+pressNow*.6))*(feltMk(pen)?.25:1)*v125WearFactor(s.rough,v120Relief(s,b.x,b.y),pressNow,spd)/* a chisel's felt takes many tags to chew up */);if(F0<.3&&pen.fray>=.3)toast('The tip is starting to fray');if(F0<.7&&pen.fray>=.7)toast('Tip badly frayed. Lines go ragged')}}
  dirty=true}
-const chromes=[],CHQ={glass:1,plastic:.95,wplastic:.95,door:.85,gbox:.9,unit:.85,van:.95,rbox:.9,tube:.95,shop:1,tmap:.95,alley:.8};
+const chromes=[],CHQ={glass:1,plastic:.95,wplastic:.95,door:.85,gbox:.9,unit:.85,van:.95,tunnel:.95,rbox:.9,tube:.95,shop:1,tmap:.95,alley:.8};
 function makeChrome(s){const pad=4,x0=Math.max(0,Math.floor((stroke.x0-pad)*dpr)),y0=Math.max(0,Math.floor((stroke.y0-pad)*dpr)),x1=Math.min(stk.c.width,Math.ceil((stroke.x1+pad)*dpr)),y1=Math.min(stk.c.height,Math.ceil((stroke.y1+pad)*dpr)),w=x1-x0,h=y1-y0;if(w<2||h<2)return;
  const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.drawImage(stk.c,x0,y0,w,h,0,0,w,h);
  x.globalCompositeOperation='source-in';const gw=baked.c.width,gh=baked.c.height,shX=(tilt&&tilt.x?clamp(tilt.x,-.6,.6):grav.live?clamp(grav.x,-.5,.5):0)*gw*.12,shY=(tilt&&tilt.y?clamp(tilt.y,-.6,.6):grav.live?clamp(grav.y-1,-.5,.5):0)*gh*.14,g=x.createLinearGradient(-x0+shX,-y0+shY,gw*.14-x0+shX,gh-y0+shY);

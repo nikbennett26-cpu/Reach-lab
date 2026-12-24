@@ -42,7 +42,7 @@ function shapeRelief(s,w,h){
  const out=c=>{const d=c.getContext('2d').getImageData(0,0,w,h).data,m=new Float32Array(w*h);for(let i=0;i<w*h;i++)m[i]=clamp((d[i*4]-d[i*4+2])/255*d[i*4+3]/255*2.5,-2.5,2.5);freeC(c);return m};
  /* red raises, blue sinks; wide faint strokes first so a groove has shoulders */
  const soft=(x,col,wd,path)=>{for(const [k,a] of [[3.2,.22],[2,.35],[1,.9]]){x.strokeStyle=`rgba(${col},${a})`;x.lineWidth=wd*k;x.beginPath();path();x.stroke()}};
- if(s.id==='passage'){joint142(W/2,H/2);const g=grid142;if(!g||g.b!==bands[0])return null;const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});x.scale(w/W,h/H);
+ if(tiled652(s.id)){joint142(W/2,H/2);const g=grid142;if(!g||g.b!==bands[0])return null;const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});x.scale(w/W,h/H);
   const wd=clamp(g.k*3,1.4,3.4);for(const y of g.ys)soft(x,'0,0,255',wd,()=>{x.moveTo(0,y);x.lineTo(W,y)});g.xs.forEach((L,i)=>{const a=i?g.ys[i-1]:null,b=g.ys[i];if(a==null||b==null||!L)return;for(const v of L)soft(x,'0,0,255',wd,()=>{x.moveTo(v,a);x.lineTo(v,b)})});return out(c)}
  const S=wallShape(s);if(!S)return null;
  return out(shapeLayer(s,w,h,x=>{

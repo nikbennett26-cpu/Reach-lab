@@ -256,7 +256,7 @@ function glGlareInit(){if(GLG.ok!==null)return GLG.ok;try{if(window.__noGLG)thro
  c.addEventListener('webglcontextlost',e=>{e.preventDefault();GLG.ok=false});Object.assign(GLG,{c,gl,pr,tex,ok:true})}catch(e){GLG.ok=false}return GLG.ok}
 /* LIGHT ON THE PAINT, PER WALL: what lights the wall decides the shape of the shine on wet paint.
    lamp (night alley): a small, hot spot; daylight: a broad soft sheen; fluorescent tubes (Underground): long thin streaks. */
-const LPROF={reddoor:{rx:2.1,ry:2.4,k:.72},alley:{rx:.72,ry:.72,k:1.25},shop:{rx:.8,ry:.8,k:1.15},tmap:{rx:3.4,ry:.38,k:1.1},tube:{rx:3.4,ry:.38,k:1.1},unit:{rx:2.1,ry:2.4,k:.72},van:{rx:2,ry:2.2,k:.76},gbox:{rx:2.1,ry:2.4,k:.72},rbox:{rx:2.1,ry:2.4,k:.72},door:{rx:2.1,ry:2.4,k:.72},plastic:{rx:1.8,ry:2,k:.8},wplastic:{rx:1.8,ry:2,k:.8},stairs:{rx:1.6,ry:1.8,k:.8}},LP0={rx:1,ry:1,k:1};
+const LPROF={reddoor:{rx:2.1,ry:2.4,k:.72},alley:{rx:.72,ry:.72,k:1.25},shop:{rx:.8,ry:.8,k:1.15},tmap:{rx:3.4,ry:.38,k:1.1},tube:{rx:3.4,ry:.38,k:1.1},tunnel:{rx:3.4,ry:.38,k:1.15}/* striplights along the ceiling */,unit:{rx:2.1,ry:2.4,k:.72},van:{rx:2,ry:2.2,k:.76},gbox:{rx:2.1,ry:2.4,k:.72},rbox:{rx:2.1,ry:2.4,k:.72},door:{rx:2.1,ry:2.4,k:.72},plastic:{rx:1.8,ry:2,k:.8},wplastic:{rx:1.8,ry:2,k:.8},stairs:{rx:1.6,ry:1.8,k:.8}},LP0={rx:1,ry:1,k:1};
 const lprof=()=>(cur&&LPROF[cur.id])||LP0;
 function glGlare(cw,ch,maskCanvas,strength){if(!glGlareInit())return null;const lamp=lamp139(),LP=lprof();strength*=LP.k;try{const {gl,c,u}=GLG;if(c.width!==cw||c.height!==ch){c.width=cw;c.height=ch}gl.viewport(0,0,cw,ch);
  gl.bindTexture(gl.TEXTURE_2D,GLG.tex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,maskCanvas);
