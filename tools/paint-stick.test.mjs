@@ -34,3 +34,11 @@ test('the stick reads the real wall: grout and rust are missed, a flat wall is l
  const a=(b,k,i)=>F.waxMiss644(b,k,1,0,10).filter(q=>q[0]===i).reduce((s,q)=>s+q[1],0);assert.ok(a(.95,0,2)===0&&a(.1,0,2)>.9&&a(.1,.9,1)>a(.1,0,1));
  assert.match(wax,/w\.t\|\|down\|\|demo/,'never read while writing');assert.match(r('js/05-photo-surfaces.js'),/function v120Invalidate\(\)\{waxForget644\(\)/);
 });
+test('a new line rubs into the old: no overlap shows, and it carries older colour along until it runs out',()=>{
+ assert.match(wax,/x\.globalAlpha=1\/\* a full coat/);
+ const F=new Function('const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),INK={oil:1,solid:1},MM=4,inkG=[0,2,1],colG=["#111111","#0b7f6d","#0b7f6d"];let cell=0;const inkCell=()=>cell;'+wax.slice(wax.indexOf('const WAXLANE645'),wax.indexOf('/* Laid as grain'))+'return {take:waxTake645,at:c=>cell=c}')();
+ const W={n:3,len:5,nx:0,ny:1,d:200},Q=[0,0,10],sum=()=>W.lanes.reduce((a,l)=>a+l.a,0);F.at(2);F.take(W,Q,10);assert.equal(sum(),0,'only soft stick paint is picked up');
+ F.at(1);for(let i=0;i<8;i++)F.take(W,Q,10);const full=sum();assert.ok(full>1.5&&W.load>.95);assert.equal(W.lanes[0].c,'#0b7f6d');
+ F.at(0);for(let i=0;i<4;i++)F.take(W,Q,10);const mid=sum();assert.ok(mid<full&&mid>.2,'dragged on past the crossing');for(let i=0;i<60;i++)F.take(W,Q,10);assert.ok(sum()<.1&&W.load<.05,'and then gone');
+ for(const f of ['22-glass-3d-compose.js','15e-stroke-flow-stamp.js'])assert.ok(r('js/'+f).includes('waxOver645('));
+});
