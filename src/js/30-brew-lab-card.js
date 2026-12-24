@@ -1439,7 +1439,7 @@ const coach=$('#coach'),seen=(()=>{try{return localStorage.getItem('mtbCoach')}c
  /* the Android app carries the painting app too (docs/pieces, copied in at build time): the start screen offers both, and More swaps over with the wall saved first */
  if(window.AndroidBridge||/[?&]app=android/.test(location.search)){it.classList.add('two');$('#introGo b').textContent='Go Tagging';const pb=$('#introPaint'),mb=$('#goPaint');pb.hidden=mb.hidden=false;const paint=()=>{location.href='pieces/index.html?from=start'};pb.addEventListener('click',paint);
   mb.addEventListener('click',async()=>{mb.disabled=true;try{clearTimeout(rlSaveT);await Promise.race([rlSaveNow(true),new Promise(r=>setTimeout(r,2500))])}catch(_){}paint()})}
-if(seen)it.querySelector('.steps').hidden=true;/* the app starts when you press Start writing — every time */}
+if(document.documentElement.hasAttribute('data-skip')){setTimeout(go,200);try{history.replaceState(history.state,'',location.pathname+location.search.replace(/([?&])from=start&?/,'$1').replace(/[?&]$/,'')+location.hash)}catch(_){}}if(seen)it.querySelector('.steps').hidden=true;/* the app starts when you press Start writing — every time */}
 /* safety net: if Safari drops a layer (memory pressure / back from background), repaint the wall under whatever ink survived */
 function healWall(){try{if(!W||!baked.c.width)return;const x=baked.x,w=baked.c.width,h=baked.c.height;let blank=0;
  for(const [u,v] of [[.1,.1],[.5,.5],[.9,.9],[.2,.8],[.8,.2]]){const d=x.getImageData(Math.floor(w*u),Math.floor(h*v),1,1).data;if(d[3]===0)blank++}

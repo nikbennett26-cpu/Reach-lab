@@ -91,13 +91,14 @@ html:not([data-calm]) .b1 i{display:none}
   <div class="say">
   <p class="tagline">The Art of Tagging</p>
   <p class="lead">A wall to practise your handstyle on. Pens, inks and drips that behave like the real thing, on your phone or iPad.</p>
-  <a class="btn b1" href="app/"><i style="--d:4"></i><i style="--d:3"></i><i style="--d:2"></i><i style="--d:1"></i><i style="--d:0"></i><b>Go Tagging</b></a>
+  <a class="btn b1" href="app/?from=start"><i style="--d:4"></i><i style="--d:3"></i><i style="--d:2"></i><i style="--d:1"></i><i style="--d:0"></i><b>Go Tagging</b></a>
   <a class="btn b2" href="https://buy.stripe.com/fZu9ATe0q8pE3WT3sbds400">Unlock everything for £1.99</a>
-  <a class="btn b1 bp" href="pieces/"><i style="--d:4"></i><i style="--d:3"></i><i style="--d:2"></i><i style="--d:1"></i><i style="--d:0"></i><b>Go Painting</b></a>
+  <a class="btn b1 bp" href="pieces/?from=start"><i style="--d:4"></i><i style="--d:3"></i><i style="--d:2"></i><i style="--d:1"></i><i style="--d:0"></i><b>Go Painting</b></a>
   <p class="bpn">Spray cans, throw-ups and real walls</p>
   <p class="small">Free to start. No account, no ads. On iPad or iPhone, open it in Safari and add it to your home screen. <a href="privacy.html">Privacy</a></p>
  </div>
 </main>
+<script>/* an iPad gets the iPad version */if(/iPad/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1))document.querySelector('.b1').href='app/ipad.html?from=start'</script>
 <script>
 {
 const mkEl=()=>document.getElementById('fx'),tall=matchMedia('(max-width:700px),(orientation:portrait)'),reduce=matchMedia('(prefers-reduced-motion:reduce)').matches,wall=document.querySelector('.wall');
