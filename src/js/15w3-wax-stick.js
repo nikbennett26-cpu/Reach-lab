@@ -4,6 +4,9 @@
 // first one left. Nothing is wet, so nothing runs. The point wears down flat as it is used, and the line gets wider (pen.sw).
 const waxStick637=()=>!!(pen&&pen.id==='stick13'&&INK[pen.ink].solid&&!pen.multi);
 const waxTooth637=s=>s?s.id==='glass'||s.id==='shop'||s.id==='tmap'||s.id==='mirror'||s.glassZone?.16:clamp(.40+2.0*(s.rough||0)+.5*(s.absorb||0),.40,1):.45;/* how much grain there is to catch on */
+/* The line widens as the point wears flat. On a phone only a little (648, the owner: "the pen stick shouldn't be as big"): in his video of real tags the line is
+   about a fourteenth of the letter, worn or not. An iPad's letters are twice the size, so there it keeps the full range. */
+function stickWear648(sw,wide){const k=Math.sqrt(clamp(sw));return wide?.42+.58*k:.48+.30*k}
 const WAXN637=256,waxField637=[],waxTile637=new Map();
 // the grain: the same for every line on a wall, mixed with a part that differs from line to line (v), so crossings fill in
 function waxGrain637(v){
