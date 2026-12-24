@@ -139,8 +139,11 @@ function advanceFastRuns209(dt){
   }
  }finally{window.__hs9Extra=0;if(done)dryStepMs230+=((performance.now()-beg)/done-dryStepMs230)*.35}
 }
-let runAcc=0;function stepRuns(){let t=Math.min(runAcc,.15);runAcc=0;const big=padRun621(),b=performance.now();if(big)t*=PADSPEED621;while(t>1e-4){const h=Math.min(t,.05);runDrips(h);wetStep();t-=h;if(big&&performance.now()-b>12)break/* the Pencil comes first */}}
-let frErr=0,frSaid=0;function frame(now){const _qaStart=window.HSPhysicsV28?performance.now():0;try{qaTick(now)}catch(_){}try{frameBody(now);frErr=0}catch(e){frErr++;try{prev=now;console.error('FRAME',e&&e.stack)}catch(_){}
+let runAcc=0;function stepRuns(){let t=Math.min(runAcc,.15);runAcc=0;const big=padRun621(),b=performance.now();if(big)t*=PADSPEED621;while(t>1e-4){const h=Math.min(t,.05);runDrips(h);wetStep();t-=h;if(big&&performance.now()-b>12){runAcc=Math.min(.12,t/PADSPEED621);break}/* the Pencil comes first, and the runs catch up on the next step instead of losing the time and creeping (651) */}}
+/* With the pens open on an iPad the wall behind stands still (651). Any redraw of it made Safari paint the whole shelf on top again, a third of a second a time even with nobody
+   touching it, so every tap waited. Runs stop where they are and carry on when the pens are closed: the clock is moved along, so nothing jumps. */
+function restsBehind651(now){if(down||playOn||playTail||!WIDE.matches||!document.getElementById('penSheet').classList.contains('open'))return false;prev=now;return true}
+let frErr=0,frSaid=0;function frame(now){if(restsBehind651(now)){rlSchedule(now);return}const _qaStart=window.HSPhysicsV28?performance.now():0;try{qaTick(now)}catch(_){}try{frameBody(now);frErr=0}catch(e){frErr++;try{prev=now;console.error('FRAME',e&&e.stack)}catch(_){}
  if(frErr===4){try{drips.length=0;falls.length=0;bleedL.length=0;resetPointerState()}catch(_){}dirty=true}
  if(frErr>12){frErr=0;/* still failing after clearing the runs: rebuild the wall layers at the current size (what's drawn is kept where possible) */try{const w0=W;W=0;H=0;W=w0;H=1;doLayout()}catch(_){}dirty=true}
  if(!frSaid++)try{toast('Recovered from a glitch: '+(e&&e.message||e))}catch(_){}}if(window.HSPhysicsV28)QA.work+=(performance.now()-_qaStart-QA.work)*.1;rlSchedule(now)}
