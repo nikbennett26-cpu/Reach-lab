@@ -795,7 +795,7 @@ function flowRelease(i,gx,gy,ldx,ldy,ty,s,gEff,pin){
  const rh=rhFor(ty),st=freshThin(rheoAt(rh,-Math.log(Math.max(.02,fw[i]))*rh.tev,s.wet),i),hMm=fh[i]*HK,lam=fingerGap(rh,hMm)*Math.exp(.6*Math.sqrt(-2*Math.log(Math.random()+1e-9))*Math.cos(6.2832*Math.random())),/* the film is never perfectly even, so runs bunch and leave gaps rather than hang like a comb (reference tags) */hMax=Math.max(0,Math.round(lam*MM/C/2)),sqP=fsq?fsq[i]:0,sqT=sqP>1.2?Math.pow(clamp((sqP-1.2)/.3),1.3):0,sqG=s.wet?1/(1+4*sqT):1/(1+1.8*sqT),sqF=1+3*sqT,/* a pencil squeezed past 120% hangs its runs closer: by 150% the narrowest strip is a fifth as wide */hMin=Math.min(hMax,Math.max(0,Math.round(lam*SPC_MIN*sqG*MM/C/2))),cA=(C/MM)*(C/MM);
  /* V124: a saturated strip first tries its own wet mass instead of sharing the whole wavelength. */
  if(localFilmEligible(s,ty)&&v124Dense(sqP)>denseAt622()){
-  const stage=v124Stage(gx,gy,lyS[i]||0,padRun621()?padSplit622(runSupply575(gx,gy,ldx,ldy,pin,PADFEED622)):rollRun623()?rollSplit623(runSupply575(gx,gy,ldx,ldy,pin,2.6),gx):runSupply575(gx,gy,ldx,ldy,pin)),maxHalf=3,minHalf=stage.kind==='short'?1:2;
+  const stage=v124Stage(gx,gy,lyS[i]||0,padBig651()?padSplit622(runSupply575(gx,gy,ldx,ldy,pin,PADFEED622)):rollRun623()?rollSplit623(runSupply575(gx,gy,ldx,ldy,pin,2.6),gx):runSupply575(gx,gy,ldx,ldy,pin)),maxHalf=3,minHalf=stage.kind==='short'?1:2;
   for(let half=minHalf;half<=maxHalf;half++){let total=0;const cells=[];
    for(let k=-half;k<=half;k++){const x=gx+ldx*k,y=gy+ldy*k;if(x<0||y<0||x>=GW||y>=GH_)continue;const j=y*GW+x,e=fh[j]-pin;if(e>0&&fw[j]>.08&&fid[j]===fid[i]&&(!lyS[i]||!lyS[j]||lyS[j]===lyS[i])){total+=e*HK*cA;cells.push(j)}}
    const V=v124Volume(total,stage,v=>slideSpeed(rh,st,v,beadGeo(rh,v,.3,s),gEff,s)>0);
@@ -933,7 +933,7 @@ function runDrips(frame147){const dt=frame147;exRead=0;runFalls(dt);runLedFeed()
   /* WANDER: a real run never goes laser-straight — it drifts a little side to side, more on rough walls and when it's slow,
      and grit kicks it sideways in short jinks (it hesitates for a moment as it goes round) */
   if(d.em&&!d.soft&&!d.onStep&&!d.led&&s.h&&s.id!=='night'){
-   const _hg=surfGrad(s,d.x,d.y),_nxH=-d.gy,_nyH=d.gx,_latH=-(_hg.gx*_nxH+_hg.gy*_nyH)*sp2*dt*(s.id==='stairs'?1.35:PHM&&PHM.key.startsWith(s.id+'|')?.7/* a real seam or rib holds a run; toned down from 1.5 (too wiggly) */:(.35+s.rough*1.8));
+   const _hg=surfGrad(s,d.x,d.y),_nxH=-d.gy,_nyH=d.gx,_latH=-(_hg.gx*_nxH+_hg.gy*_nyH)*sp2*dt*(s.id==='stairs'?1.35:PHM&&PHM.key.startsWith(s.id+'|')?shutterRun651(s)?.25:.7/* a real seam or rib holds a run; toned down from 1.5 (too wiggly) */:(.35+s.rough*1.8));
    d.x+=_nxH*clamp(_latH,-1.1,1.1);d.y+=_nyH*clamp(_latH,-1.1,1.1);
   }
   if(d.em&&!d.soft&&!d.onStep&&!d.led&&s.id!=='stairs'){const stp=sp2*dt,tv=(d.tr||0),A=((d.rh?.01:.07)+s.rough*.6+s.absorb*.2)*(d.wet?.55:1)*(1+18/(sp2+12))*(d.thick?.8:1),

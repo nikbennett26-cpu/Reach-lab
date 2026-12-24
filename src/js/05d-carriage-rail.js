@@ -76,8 +76,8 @@ function shutterSlat175(d,slats,dt,all=0/* every slat runs the full width */){
   const ly=slats[i],bit=i<31?1<<i:0/* the van's shutter has more slats than bits */;if(py>=ly||y<ly||((d.slatSeen175||0)&bit))continue;
   const sx=px+(x-px)*(ly-py)/(y-py);if(!all&&!runOverHere({x:sx,y:ly},'gapZone'))continue;
   d.slatSeen175=(d.slatSeen175||0)|bit;
-  const r=d.r,first=d.slatR175??(d.slatR175=r),held=Math.min(.075,d.vol*.085,.018+r*.012);d.vol-=held;
+  const r=d.r,first=d.slatR175??(d.slatR175=r),soft=!all&&padRun621()&&!padBig651()/* 651, the owner's picture of the blue shutter: over twenty slats each took paint, width and speed, so runs crinkled and died after two or three. Now a slat is a small catch */,held=Math.min(.075,d.vol*.085,.018+r*.012)*(soft?.22:1);d.vol-=held;
   if(!d.wq)d.wq={x:sx,y:ly-2.4,hz:true,L:Math.min(2.8,1+held*26),w:Math.min(.62,.28+held*5)};
-  d.spd=(d.spd||0)*.46;d.slatHold175={left:Math.min(.09,.037+held*.8),radius:Math.min(r,Math.max(.24,first*.56,r*.78))};break
+  d.spd=(d.spd||0)*(soft?.72:.46);d.slatHold175={left:Math.min(.09,.037+held*.8)*(soft?.6:1),radius:soft?Math.min(r,Math.max(.24,first*.84,r*.96)):Math.min(r,Math.max(.24,first*.56,r*.78))};break
  }
 }

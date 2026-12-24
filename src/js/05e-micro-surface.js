@@ -115,6 +115,7 @@ function microBuild230(s,f,rgba,lum){
  map.cut=mask(cut);map.fiber=mask(fiber);map.pits=mask(pits);map.gloss=mask(map.matte,true);
  f.micro230=map
 }
+const shutterRun651=s=>s.id==='unit'&&W>H&&padRun621()&&!padBig651();
 function microFollow230(d,s,x0,y0){
  const i=microSample230(s,d.x,d.y);if(i<0||!d.em||d.over||d.fit180||d.rail182||d.soft||d.wash||d.et||d.led)return;
  const f=v120Field,m=f.micro230,dx=d.x-x0,dy=d.y-y0,ds=Math.hypot(dx,dy);if(ds<.015)return;
@@ -122,8 +123,9 @@ function microFollow230(d,s,x0,y0){
  // Descend across the flow toward a seating crease. A bounded sideways
  // correction prevents a bolt from throwing a run at an exaggerated angle.
  const side=microClamp230(-(gx*nx+gy*ny)*ds*(.33+.70*m.steel[i]/255),-.58,.58);
- d.x+=nx*side;d.y+=ny*side;
- const p=m.matte[i]/255;
+ /* the iPad's shutter is smooth painted steel: following every fleck of the photo crinkled the runs and used them up (651) */const calm=shutterRun651(s)?.3:1;
+ d.x+=nx*side*calm;d.y+=ny*side*calm;
+ const p=m.matte[i]/255*calm;
  if(p>.10)d.vol=Math.max(0,d.vol-Math.min(d.vol*.022,p*ds*.011));
 }
 function microStroke230(s,ink){

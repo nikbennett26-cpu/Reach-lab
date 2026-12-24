@@ -676,6 +676,10 @@ body.inkbar .tools #sName .snm,html[data-ipad] body.inkbar .tools #sName .snm{fo
  .rpen{padding-bottom:36px;--pb:36px}.rpen::before{bottom:31px}.inkwall .ibot{padding-bottom:36px;--pb:36px}.inkwall .ibot::before{bottom:31px}.inkrack{padding-right:calc(var(--post) + 6px)}
 }
 @media not all and (orientation:landscape) and (min-width:760px){.pnbar{padding-left:calc(var(--post) + 3px);padding-right:calc(var(--post) + 3px);gap:2px}.pnside{gap:0}.pnside button{width:52px;font-size:12.5px}}
+/* iPad (651): only what stands still may wear a live blur or shadow; the picked one, whose ink moves, has its shadow as a picture (.shd). No blending of the glow either */
+@media (orientation:landscape) and (min-width:760px){.rpen canvas,.ibot .bbot{transition:transform .28s cubic-bezier(.2,.9,.25,1.15)}.rpen[aria-pressed=true] canvas,.ibot[aria-pressed=true] .bbot{filter:none}
+ .rpen canvas.shd,.ibot canvas.shd{position:absolute;z-index:-1;width:auto;height:auto;filter:none;pointer-events:none;transition:none}.rpen canvas.shd{transform:translateY(-17px)}.ibot canvas.shd{transform:translateY(-12px)}
+ .ibot .bglow{mix-blend-mode:normal;filter:none}}
 /* pen moves (7.99.632): the pieces that fly when a nib or a pen is changed. A nib's box cuts off what is still inside the pen, but nothing above or beside it */
 .penfly{position:absolute;z-index:3;pointer-events:none}.nibfly{clip-path:inset(-2000px -2000px 0 -2000px)}.penfly canvas{display:block;filter:brightness(1.04) drop-shadow(5px 7px 6px rgba(0,0,0,.5))}
 .rpen.moving{z-index:2}.rpen.moving::before,.rpen.gone::before{opacity:.35}
