@@ -16,5 +16,7 @@ test('its paint goes on milky, whiter where thick and at the edges, and dries so
  const s=r('js/15w2-milky-white.js'),f=new Function('const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),sm=t=>t*t*(3-2*t);'+s.match(/function milkAt636.*\n/)[0]+'return milkAt636')();
  assert.ok(f(.9,.2,.5)>f(0,.2,.5)+.3,'edge');assert.ok(f(0,1,.5)>f(0,.2,.5)+.4,'slow parts');
  const wet=+s.match(/MILK636=(\.\d+)/)[1],dry=+s.match(/this\.a=(\.\d+)\*/)[1];assert.ok(wet>.45&&wet<.75);assert.ok(1-(1-wet)*(1-dry)>.93);
+ const g=new Function('const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),sm=t=>t*t*(3-2*t);'+s.match(/function contact639.*\n/)[0]+s.match(/const DRY639=.*;/)[0]+'return {contact639,DRY639}')(),cover=c=>1-(1-wet)*(1-dry*g.DRY639(c)),at=t=>g.contact639(t,400,8,.3);
+ assert.ok(at(0)===1&&at(40)<at(15)&&at(150)===0&&at(398)>.6,'whitest at the contacts');assert.ok(cover(1)>.95&&cover(0)>.74&&cover(0)<.88,'a faintly thinner white between them');
  const parts=JSON.stringify(JSON.parse(r('parts.json')));assert.ok(parts.indexOf('15w-paint-body')<parts.indexOf('15w2-milky-white'));
 });
