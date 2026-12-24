@@ -420,9 +420,10 @@ float hs(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract(
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hs(i),hs(i+vec2(1,0)),f.x),mix(hs(i+vec2(0,1)),hs(i+vec2(1,1)),f.x),f.y);}
 vec2 cl2(vec2 p){vec2 q=p*D-Ca.xy;return vec2(Ca.z*q.x+Ca.w*q.y,-Ca.w*q.x+Ca.z*q.y);}
 float card(vec2 p){if(Cb.z<.5)return 1.;vec2 e=abs(cl2(p))-Cb.xy;return smoothstep(-1.2,1.2,max(e.x,e.y));}
-vec4 ink(sampler2D K,vec2 p,vec3 c){if(Dk>0.&&isDoor(inDoor(p)))return vec4(0.);float k=texture(K,p).r;if(wetOn>.5){vec4 x=texture(X,p);if(x.a>.03){vec2 d=p*D/Z1;vec2 o=(vec2(vn(d*.045),vn(d*.045+31.))-.5)*22.+(vec2(vn(d*.16+5.),vn(d*.16+47.))-.5)*8.;o*=Z1*x.a;
-float f=.4*texture(K,p+o/D).r+.3*texture(K,p+(o*.45-vec2(0.,5.*Z1*x.a))/D).r+.3*texture(K,p-(o*.5+vec2(0.,9.*Z1*x.a))/D).r;
-float k2=mix(k,f*.75+min(k,4.)*.35,x.a);float drag=.10+.50*smoothstep(.28,.78,.6*vn(d*.045+3.)+.4*vn(d*.12+8.))+.45*exp(-k2*.75);k=k2;c=mix(c,x.rgb/max(x.a,.01),clamp(x.a*drag,0.,.8));}}
+vec4 ink(sampler2D K,vec2 p,vec3 c){if(Dk>0.&&isDoor(inDoor(p)))return vec4(0.);float k=texture(K,p).r;if(wetOn>.5){vec4 x=texture(X,p);if(x.a>.03){vec2 d=p*D/Z1;vec2 o=(vec2(vn(d*.045),vn(d*.045+31.))-.5)*7.+(vec2(vn(d*.16+5.),vn(d*.16+47.))-.5)*3.;o*=Z1*x.a;
+float f=.4*texture(K,p+o/D).r+.3*texture(K,p+(o*.45-vec2(0.,1.5*Z1*x.a))/D).r+.3*texture(K,p-(o*.5+vec2(0.,3.*Z1*x.a))/D).r;
+/* a solid pass covers wet paint, as real spray does. Only its thin soft edge picks the other colour up. It used to swap up to 80% of the new colour for the old one, in blocks, and an outline over a fresh fill came out dirty */
+k=mix(k,.5*k+.5*f,x.a);c=mix(c,x.rgb/max(x.a,.01),x.a*.42*exp(-k*1.15));}}
 return vec4(c,k*.95*card(p));}
 `;
 const P_LY=prog(QV.replace('out vec2 v;out vec2 w;','out vec2 v0;out vec2 w0;').replace('v=q;','v0=q;').replace('w=p/D;','w0=p/D;').replace('vec4(w*M','vec4(w0*M'),`in vec2 v0;in vec2 w0;uniform sampler2D L,K,W,G;uniform vec4 c;uniform float op,live,er,lock,shade,clip,glive,metal,lamp;uniform vec2 px;uniform sampler2D Mp;uniform vec4 Sc;uniform vec4 Mt;uniform float Rl,Gw;uniform sampler2D Gl;uniform sampler2D Wt;uniform float WG;out vec4 o;
@@ -444,8 +445,8 @@ vec2 q=vec2(f.x*.0075+lamp*1.3,f.y*.019+f.x*.003);float n=.60*vn(q+21.)+.30*vn(q
 vec3 glassLit(vec3 p,vec3 g){vec3 lit=mix(g*1.300,vec3(1.,.80,.47),.60);return (p*(.30+.95*p)+vec3(.035,.022,.006))*lit*1.420;}
 /* paint on a real surface: it misses the grooves until you build it up, rough walls show through in specks, and the wall's own light and shade stays on top of it */
 float specks(float th){vec2 f=w*D/Z1;float n=.5*hs(floor(f/1.15)+3.)+.3*vn(f*.62+4.)+.2*vn(f*.13+8.);return th*mix(1.,smoothstep(.16,.78,n)*1.55+.28,.62*exp(-th*.75));}
-vec4 onWall(vec4 t){vec4 m=texture(Mp,Sc.xy+w*Sc.zw);if(t.a>.003){float th=specks(-log(1.-min(t.a,.9965)));float hi=smoothstep(-.35,.45,m.a*2.-1.);th*=mix(m.b,1.,.30)*mix(1.,.10+1.250*hi,Mt.w*(.35+.65*exp(-th*.55)));if(Mt.y>0.){vec2 f=w*D/Z1;float n=.6*vn(f*.55)+.4*vn(f*1.7+9.);th*=mix(1.,.12+1.750*smoothstep(.22,.72,n),Mt.y);}
-float a=1.-exp(-th);vec3 c=t.rgb/t.a;float s=m.g*2.;c*=mix(1.,min(s,mix(9.,1.08,mtl)),.92+.50*mtl);c+=mix(max(s-1.,0.)*Mt.z,smoothstep(1.10,1.90,s)*.26,mtl)*vec3(.97,1.,1.);
+vec4 onWall(vec4 t){vec4 m=texture(Mp,Sc.xy+w*Sc.zw);if(t.a>.003){float th=specks(-log(1.-min(t.a,.9965)));float hi=smoothstep(-.35,.45,m.a*2.-1.);th*=mix(m.b,1.,.30)*mix(1.,.10+1.250*hi,Mt.w*(.35+.65*exp(-th*.55)));if(Mt.y>0.){vec2 f=w*D/Z1;float n=.6*vn(f*.55)+.4*vn(f*1.7+9.);th*=mix(1.,max(.12+1.750*smoothstep(.22,.72,n),smoothstep(1.2,4.2,th)*.95),Mt.y);}/* a good second coat closes the pits */
+float a=1.-exp(-th);vec3 c=t.rgb/t.a;float s=m.g*2.;/* light on a ridge brightens paint a little, it never bleaches it: on the shutter pink slats came out white */float s2=s>1.?1.+mix(.30,.18,Mt.w)*(1.-exp(-(s-1.)*2.)):s;c*=mix(1.,min(mix(s2,s,mtl),mix(9.,1.08,mtl)),(.92-.95*Mt.y*(1.-exp(-th*.7)))+.50*mtl);/* solid paint hides the stains of a rough wall, and keeps its light and shade */c+=mix((s2-1.)*Mt.z*.8,smoothstep(1.10,1.90,s)*.26,mtl)*vec3(.97,1.,1.);
 /* painted glass: the lights inside come through the paint and carry its colour. Thin paint glows, thick paint blocks it. A little spills onto the panel round the frame */
 /* clear roadside panel in daylight: the light behind carries the leaves and the joints through a thin coat, tinted by the paint. A solid coat holds most of it back, chrome all of it */
 if(Gw>1.5){vec4 g=texture(Gl,Sc.xy+w*Sc.zw);vec3 p=t.rgb/t.a;float thru=(.16+.62*exp(-th*.42))*(1.-.95*mtl);c=mix(c,c*mix(.70,1.,mtl)+(p+.03)*g.rgb*1.02*thru,g.a);}
@@ -455,7 +456,11 @@ vec4 s1(vec2 p){vec4 t=texture(L,p);if(live>.5){vec4 n=ink(K,p,c.rgb);float a=1.
 void main(){v=v0;w=w0;if(v.x<0.||v.y<0.||v.x>1.||v.y>1.)discard;
 if(Dk>=0.){vec2 r=inDoor(w);if(isDoor(r)){float q=r.x<.5?r.x+.5*Dk:r.x-.5*Dk;if(r.x<.5?q>=.5:q<.5)discard;float dx=(q-r.x)*(Do.z-Do.x)/Dc.z;v.x+=dx;w.x+=dx;}}/* paint on a door goes with it */
 /* spray lands from slightly below and to one side, so anything crossing a ridge steps across it */
-vec2 v2=v;bool near=texture(L,v).a>0.||live>.5&&texture(K,v).r>0.;if(near&&Mt.x>.5&&Rl>0.){vec2 b=Rl*vec2(1.5,.9)/D;float h=0.;for(int i=-1;i<=1;i++)h+=(2.-abs(float(i)))*(texture(Mp,Sc.xy+(w+b*vec2(float(i)*.8,0.))*Sc.zw).a+texture(Mp,Sc.xy+(w+b*vec2(0.,float(i)*.8))*Sc.zw).a);h=h/4.-1.;v2+=vec2(.15,.20)*h*Rl/D;}/* the height is taken over a little width, so a line leans over a rivet row or a joint in one curve: read at a single point it jumped a centimetre and looked cut */
+vec2 v2=v;
+/* the train: its doors sit back, so a line lands lower on them and slopes across the frame between */
+if(Dk>=0.){vec2 r=inDoor(w);if(r.y>0.&&r.y<1.)v2.y-=1.7*Rl/D.y*smoothstep(-.050,-.004,r.x)*(1.-smoothstep(1.004,1.13,r.x));}
+if(Mt.x>.5&&Rl>0.){float lift=Dk>=0.?.48:.20;vec2 z=vec2(0.,lift*Rl/D.y);/* look where the paint is moving from as well: asked only at the old place, thin lines were cut */
+if(texture(L,v2).a>0.||texture(L,v2+z).a>0.||texture(L,v2-z).a>0.||live>.5&&(texture(K,v2).r>0.||texture(K,v2+z).r>0.||texture(K,v2-z).r>0.)){vec2 b=Rl*vec2(1.5,.9)/D;float h=0.;for(int i=-1;i<=1;i++)h+=(2.-abs(float(i)))*(texture(Mp,Sc.xy+(w+b*vec2(float(i)*.8,0.))*Sc.zw).a+texture(Mp,Sc.xy+(w+b*vec2(0.,float(i)*.8))*Sc.zw).a);h=h/4.-1.;v2+=vec2(.15,lift)*h*Rl/D;}}/* the height is taken over a little width, so a line leans over a rivet row or a joint in one curve: read at a single point it jumped a centimetre and looked cut */
 vec4 t=px.x>0.?.25*(s1(v2+px*vec2(.25,.25))+s1(v2+px*vec2(-.25,.25))+s1(v2+px*vec2(.25,-.25))+s1(v2-px*.25)):s1(v2);
 if(t.a<=0.){o=vec4(0.);return;}/* bare wall: most of the picture, nothing more to work out */
 mtl=0.;if(metal>.5&&t.a>.02)t.rgb=shine(t.rgb/t.a,t.a)*t.a;if(clip>.5){float a=texture(G,w).a;if(glive>.5){float k=1.-exp(-texture(K,w).r);a=er>.5?a*(1.-k):a+k*(1.-a);}t*=a;}if(Mt.x>.5){t=onWall(t);}else if(px.x>0.&&t.a>.003){float a=1.-exp(-specks(-log(1.-min(t.a,.9965))));t*=a/t.a;}if(WG>0.)t=gloss(t);o=t*op;}`);
@@ -618,7 +623,7 @@ let WC,WA,WT,wetTex;const dry=a=>cl(1.15-a/mat().dry,0,1);
 function unwet(x,y,amt,r,asp,ang){const ca=Math.cos(ang),sa=Math.sin(ang),R=r+6;for(let j=Math.max(0,Math.floor((y-R)/8));j<GH&&j*8<=y+R;j++)for(let i=Math.max(0,Math.floor((x-R)/8));i<GW&&i*8<=x+R;i++){const k=j*GW+i;if(!(WA[k]>0||film[k]>0))continue;const X=i*8+4,Y=j*8+4,dx=X-x,dy=Y-y,d=Math.hypot((ca*dx+sa*dy)/(r+4),(-sa*dx+ca*dy)/(r*asp+4));if(d>1||card&&onCard(X,Y))continue;const left=Math.exp(-amt*Math.exp(-1.35*d**st.b.edge));WA[k]*=left;film[k]*=left}}
 function wetUp(c){if(!S.wet||erase)return false;const n=GW*GH,d=new Uint8Array(n*4);let any=false;for(let k=0;k<n;k++){let a=WA[k];if(a<.05)continue;a*=dry(now-WT[k]);if(a<.05)continue;const z=k*3;a*=cl((Math.abs(WC[z]-c[0])+Math.abs(WC[z+1]-c[1])+Math.abs(WC[z+2]-c[2]))*1.8-.08,0,1);if(a<.05)continue;any=true;const q=k*4,v=a*255;d[q]=WC[z]*v;d[q+1]=WC[z+1]*v;d[q+2]=WC[z+2]*v;d[q+3]=v}if(any){bind(4,wetTex);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,GW,GH,gl.RGBA,gl.UNSIGNED_BYTE,d)}return any}
 /* clogging: a cap that has sprayed and then sat gets dried paint in it. Tip the can upside down to blow it clear */
-const clogs={},secs=()=>performance.now()/1000,clogOf=()=>{const c=clogs[S.cap];return c&&S.clog&&!cap().roll?cl(c.v+Math.max(0,secs()-c.t-30)/80,0,.9):0};
+const clogs={},secs=()=>performance.now()/1000,clogOf=()=>{const c=clogs[S.cap];return c&&S.clog&&!cap().roll?cl(c.v+Math.max(0,secs()-c.t-120)/240,0,.9):0};
 let clogSaid=false;function clogUI(){const v=clogOf(),e=$('cw');e.style.setProperty('--clog',v>.2?v:0);if(v>.3&&!clogSaid&&!stroking()&&$('shop').hidden){clogSaid=true;toast('Your cap is clogging. Pull the can up to tip it over and clear it.',5000)}}
 setInterval(()=>doc&&clogUI(),1500);
 /* cardboard */
