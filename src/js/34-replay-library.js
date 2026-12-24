@@ -26,6 +26,7 @@ const RLDB={db:null,open(){if(this.db)return Promise.resolve(this.db);return new
  async del(){const d=await this.open();return new Promise(ok=>{const t=d.transaction('wall','readwrite');t.objectStore('wall').delete('cur');t.oncomplete=()=>ok();t.onerror=()=>ok()})}};
 const RL_LAYERS=()=>({baked,idm,ghost,ghostC,smearC,...(overOn?{overL}:{})});
 let rlSaveT=0,rlSaveBusy=false,rlSaveAgain=false,rlRestored=false,rlWiped=false,rlWallRev=0,rlWipes=0,rlWetSaved=false,rlTouch=0;
+const rlSlowBlob650=typeof CanvasRenderingContext2D!=='undefined'&&!('filter' in CanvasRenderingContext2D.prototype);/* Safari */
 const rlBlob=c=>new Promise(r=>{try{c.toBlob(b=>r(b),'image/png')}catch(_){r(null)}});
 function rlWallToken(){return {rev:rlWallRev,surf:cur?.id,W,H,dpr}}
 function rlIsSameWall(t){return t.rev===rlWallRev&&t.surf===cur?.id&&t.W===W&&t.H===H&&t.dpr===dpr&&!rlWiped&&!playOn&&!playTail&&!down}
@@ -44,7 +45,9 @@ async function rlSaveNow(force){
   if(!inkG.some(v=>v)&&!overOn){await RLDB.del();return}
   const layers={},pigment=inkG.slice(),colours=colG.slice(),wash=washG.slice();copy=rlCopy();
   /* all at once: browsers put each picture off until they are idle, so one after another took ten seconds while ink was running */
-  await Promise.all(Object.keys(copy).map(async k=>{layers[k]=await rlBlob(copy[k]);freeC(copy[k])}));
+  if(rlSlowBlob650&&!force)for(const k of Object.keys(copy)){/* Safari makes each picture on the spot and the whole app waits, so there it is one at a time, with room for the pen in between (650) */
+   do await new Promise(r=>setTimeout(r,120));while(down);if(!here())return;layers[k]=await rlBlob(copy[k]);freeC(copy[k])}
+  else await Promise.all(Object.keys(copy).map(async k=>{layers[k]=await rlBlob(copy[k]);freeC(copy[k])}));
   if(!here())return;
   if(!layers.baked)return;
   await RLDB.put({v:1,surf:t.surf,W:t.W,H:t.H,dpr:t.dpr,t:Date.now(),layers,inkG:pigment,colG:colours,washG:wash});
