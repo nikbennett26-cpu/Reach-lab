@@ -197,7 +197,7 @@ function runBlooms(now){if(!blooms.length)return;const bx=baked.x;let k=0;
  dirty=true}
 const bleedQ=[],ghostSeen=new Set(),qh=(r,g,b)=>'#'+[r,g,b].map(v=>Math.min(255,Math.round(v/16)*16).toString(16).padStart(2,'0')).join('');
 const bleedL=[],_bleedL=bleedL;
-function queueBleed(){if(INK[pen.ink].comp==='multiply'||INK[pen.ink].etch)return;/* etch doesn't bleed — no extra overlay layers on it */const light=lum(hex(color))>=.68,x0=Math.max(0,Math.floor(stroke.x0*dpr)),y0=Math.max(0,Math.floor(stroke.y0*dpr)),w=Math.min(stk.c.width-x0,Math.ceil((stroke.x1-stroke.x0)*dpr)),h=Math.min(stk.c.height-y0,Math.ceil((stroke.y1-stroke.y0)*dpr));if(w<2||h<2)return;
+function queueBleed(){if(waxStick637()&&!demo)return;/* dry wax seals: nothing comes up through it */if(INK[pen.ink].comp==='multiply'||INK[pen.ink].etch)return;/* etch doesn't bleed — no extra overlay layers on it */const light=lum(hex(color))>=.68,x0=Math.max(0,Math.floor(stroke.x0*dpr)),y0=Math.max(0,Math.floor(stroke.y0*dpr)),w=Math.min(stk.c.width-x0,Math.ceil((stroke.x1-stroke.x0)*dpr)),h=Math.min(stk.c.height-y0,Math.ceil((stroke.y1-stroke.y0)*dpr));if(w<2||h<2)return;
  let a,id,bk;try{a=stk.x.getImageData(x0,y0,w,h).data;id=idm.x.getImageData(x0,y0,w,h).data;bk=baked.x.getImageData(x0,y0,w,h).data}catch(_){return}
  const keys=Object.keys(INK),out=new ImageData(w,h),o=out.data;let nh=0,nd=0,nb=0;
  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const j=(y*w+x)*4;if(a[j+3]<40||id[j+3]<60)continue;const ty=keys[Math.round(id[j]/20)-1],bkk=bleedK(pen.ink,ty);if(!bkk)continue;/* how strongly this dye comes up through this top ink (LAYER table) */const hard=(ty==='stain'||ty==='bleed')&&lum(hex(color))>=.4;const r=bk[j],g=bk[j+1],bb=bk[j+2];

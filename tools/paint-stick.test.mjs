@@ -11,3 +11,8 @@ test('eleven colours, each named, no brand, nothing wet',()=>{
  const line=r('js/01-inks-pens.js').split('\n').find(l=>l.startsWith('{"id":"stick13"')),p=JSON.parse(line.replace(/,$/,''));assert.equal(p.colors.length,11);assert.equal(new Set(p.colors).size,11);for(const c of p.colors)assert.ok(p.cNames[c]);assert.equal(p.ink,'solid');
  assert.ok(!/sakura|solid marker/i.test(line+wax+r('js/23b-pen-rack.js')));for(const x of ['stick-lid','stick-lid-ink','pen2-stick13'])assert.ok(existsSync(u(`assets/${x}.webp`)));
 });
+test('the stick is quick: laid once a frame as a few lines, never dab by dab, and never treated as wet',()=>{
+ const stampBody=wax.slice(wax.indexOf('function waxStamp637'),wax.indexOf('function waxLay641'));assert.ok(!/\.fill\(|\.stroke\(|waxPat637/.test(stampBody),'a dab paints nothing itself');
+ assert.match(wax,/compose=function\(\)\{waxFlush641\(\);show\(\)\}/);assert.match(wax,/end0=function\(\)\{waxFlush641\(\);done\(\)\}/);
+ assert.match(r('js/19-frame-loop-lighting.js'),/function glossAdd\(\)\{[^\n]*waxStick637\(\)&&!demo/);assert.match(r('js/09-drips.js'),/function queueBleed\(\)\{if\(waxStick637\(\)/);assert.match(r('js/15e-stroke-flow-stamp.js'),/if\(demo\|\|!waxStick637\(\)/);
+});
