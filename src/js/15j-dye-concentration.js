@@ -261,7 +261,7 @@ function lightThin522(v,run,u,load,seed,calm=0){
  return t*Math.max(.10,Math.min(1.15,.62+2.3*(fibre-.47)))
 }
 function lightPaintDrain522(s,ink){
- if(demo||!stroke||!upright||solid530(pen)||(playOn&&pen._lightDrain522!==1))return false;
+ if(demo||!stroke||!upright||solid530(pen)||milky636(s)||(playOn&&pen._lightDrain522!==1))return false;
  const calm=calm612(),film=calm?film614():1;/* on the iPad only some lines, and softer (see film614) */if(!film)return false;
  const col=curCol();if(typeof col!=='string'||METAL[col.toLowerCase()])return false;
  const K=lightFilmK(ink,s),G=gDir(),width=2*R()*curScale,Q=stroke.pts||[],m=Q.length;

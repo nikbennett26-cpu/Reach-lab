@@ -1,6 +1,6 @@
 /* PEN MOVES: what Shake, New nib and New pen look like on the shelf. The work itself is done at once by the button; these only show it, and any of them can be cut short at any moment.
    Pieces that leave the pen fly on small canvases of their own over the shelf, so the pens underneath are not redrawn. */
-const NIBCUT={eptneedle1:1.7,eptbullet3:7.4,otr4001e:8.6,eptchisel8:7.4,bpm85:11.3,eptm05:2.95};/* millimetres of nib that stand out of the pen */
+const NIBCUT={eptneedle1:1.7,eptbullet3:7.4,otr4001e:8.6,eptchisel8:7.4,bpm85:11.3,white56:6.4,eptm05:2.95};/* millimetres of nib that stand out of the pen */
 const penMove={run:0,fly:[],cv:null,left:0};
 const pickedPen=()=>{const el=$('#penSheet').classList.contains('open')&&document.querySelector('#rack .rpen[aria-pressed=true]'),r=el&&RACK.find(q=>q.id===el.dataset.id);return r&&el.dataset.id===pen.id?{r,el,cv:el.firstElementChild}:null};
 function penMoveEnd(){penMove.run++;for(const e of penMove.fly)e.remove();penMove.fly=[];const cv=penMove.cv;penMove.cv=null;if(cv){cv.style.opacity='';cv._bare=0;litPen(cv)}}

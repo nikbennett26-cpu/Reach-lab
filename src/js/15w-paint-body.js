@@ -28,7 +28,8 @@ function silverGrain624(){if(grain624)return grain624;const S=192,c=document.cre
  const V=new Float32Array(S*S);for(let i=0;i<S*S;i++)V[i]=rnd();for(let y=0;y<S;y++)for(let i=0;i<S;i++){const v=(V[y*S+i]*2+V[y*S+(i+1)%S]+V[((y+1)%S)*S+i])/4,k=(v-.5)*2,z=(y*S+i)*4,b=k>0;d[z]=b?255:58;d[z+1]=b?255:64;d[z+2]=b?255:74;d[z+3]=255*(b?.62*Math.pow(k,1.3):.50*Math.pow(-k,1.2))}
  x.putImageData(im,0,0);return grain624=c}
 function paintFinish624(ink,s){
- const T=stroke&&stroke.body624;for(const L of bleedL)if(L.body624){const x=L.c.getContext('2d');x.save();x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='destination-out';x.drawImage(stk.c,-L.x,-L.y);x.restore()}/* a new line covers the old one's shine */
+ const T=stroke&&stroke.body624;for(const L of bleedL)if(L.body624&&!(L.milk636&&milky636(s)/* two milky coats add up: crossings are whiter */)){const x=L.c.getContext('2d');x.save();x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='destination-out';x.drawImage(stk.c,-L.x,-L.y);x.restore()}/* a new line covers the old one's shine */
+ if(milky636(s)){milkFinish636(s);return}
  if(!T||!paintBody624(ink,s))return;const P=T.p,r=R();if(P.length<3||r<2.2)return;
  const D=dpr,pad=4,X=Math.max(0,Math.floor((stroke.x0-pad)*D)),Y=Math.max(0,Math.floor((stroke.y0-pad)*D)),fw=Math.min(stk.c.width-X,Math.ceil((stroke.x1-stroke.x0+pad*2)*D)),fh=Math.min(stk.c.height-Y,Math.ceil((stroke.y1-stroke.y0+pad*2)*D));if(fw<8||fh<8||fw*fh>6e6)return;
  const q=Math.min(D,1.5,Math.max(.5,15/r),Math.sqrt(2.6e5*D*D/(fw*fh))),w=Math.ceil(fw*q/D),h=Math.ceil(fh*q/D),kx=w/(fw/D),ky=h/(fh/D),M=bodyMap624(P,T.at,r,X/D,Y/D,w,h,kx,ky,q),{U,A,H,L}=M;
