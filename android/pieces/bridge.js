@@ -29,7 +29,7 @@
  addEventListener('popstate',()=>{armed=false;
   const shut=[['studio159','exit159'],['ex','exX'],['gal','gX']].find(([a])=>el(a)&&!el(a).hidden);
   if(shut){el(shut[1]).click();arm();return}
-  if(document.querySelector('.panel:not([hidden])')){document.body.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));arm();return}
+  if(document.querySelector('.panel:not([hidden]),#ledge.up')){document.body.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));arm();return}
   leave()});
  const old=document.querySelector('#intro a');if(old){old.removeAttribute('target');old.href='#';old.onclick=e=>{e.preventDefault();leave()}}
  el('bMenu').onclick=()=>leave();el('goTagging').onclick=()=>leave(true);
