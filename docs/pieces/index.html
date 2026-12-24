@@ -349,7 +349,7 @@ const PAL='#f4f7fb #ffffff #faf6f2 #f7f1e5 #e5f1bf #d0dab1 #f0edbf #e2e1cf #f7ea
    run: how far drips travel. dry: seconds until it's safe to go over. soak: how much the surface drinks before it runs. por: rough, thirsty surface. gloss: shine left on the paint.
    <id>-map.webp holds four pictures stacked: where you can paint, the light and shadow, how well paint reaches (low in grout, joints and under the slats), and how far each spot stands out.
    rel: cm a line is thrown sideways by that height. ridge: how much a light dusting only catches the high points */
-const WALLS={tunnel:{n:'Tunnel',cw:350,f:[.5,.5],c:'#8abaa5',run:1.450,dry:75,soak:.85,por:0,gloss:.55,grip:.55,rel:1.0,ridge:0.2},concrete:{n:'Concrete',pic:'bridge',cw:400,f:[.5,.5],c:'#92897d',run:.5,dry:24,soak:1.900,por:.62,gloss:0,grip:.7,rel:1.1,ridge:0.1},shutter:{n:'Shutter',cw:390,f:[.42,.55],c:'#7a797a',run:.7,dry:50,soak:1,por:.06,gloss:.5,grip:.4,rel:1.05,ridge:1},lorry:{n:'Lorry',cw:400,f:[.5,.42],c:'#dcdcda',run:1.250,dry:62,soak:.95,por:0,gloss:.3,grip:.75,rel:1.15,ridge:0.12},train:{glow:1,n:'Train',cw:400,f:[.38,.55],c:'#1479ae',run:1.300,dry:65,soak:.9,por:0,gloss:.45,grip:.5,rel:1.5,ridge:0.12}};
+const WALLS={tunnel:{n:'Tunnel',cw:350,f:[.5,.5],c:'#8abaa5',run:1.450,dry:75,soak:.85,por:0,gloss:.28,grip:.55,rel:1.0,ridge:0.2},concrete:{n:'Concrete',pic:'bridge',cw:400,f:[.5,.5],c:'#92897d',run:.5,dry:24,soak:1.900,por:.46,gloss:0,grip:.7,rel:1.1,ridge:0.1},shutter:{n:'Shutter',cw:390,f:[.42,.55],c:'#7a797a',run:.7,dry:50,soak:1,por:.06,gloss:.5,grip:.4,rel:1.05,ridge:1},lorry:{n:'Lorry',cw:400,f:[.5,.42],c:'#dcdcda',run:1.250,dry:62,soak:.95,por:0,gloss:.3,grip:.75,rel:1.15,ridge:0.12},train:{glow:1,n:'Train',cw:400,f:[.38,.55],c:'#1479ae',run:1.300,dry:65,soak:.9,por:0,gloss:.45,grip:.5,rel:1.5,ridge:0.12}};
 const PLAIN={run:1,dry:55,soak:1,por:0,gloss:0,grip:1},mat=()=>WALLS[doc.surf]||PLAIN;
 const FORMATS=['This screen','Long wall','Tall wall'];
 /* caps.webp: every cap side by side, in CAPS order. cap-<id>.webp: one cap at 24 turns, 6 across and 4 down.
@@ -375,7 +375,7 @@ const P_ST=prog(`in vec2 q;in vec4 A;in vec4 B;uniform vec2 D;out vec2 l;out vec
 void main(){l=(q*2.-1.)*2.6;float c=cos(B.y),s=sin(B.y);vec2 e=l*A.z*vec2(1.,max(B.x,.13));w=A.xy+vec2(c*e.x-s*e.y,s*e.x+c*e.y);a=A;b=B;gl_Position=vec4(w/D*2.-1.,0,1);}`,
 HASH+`in vec2 l;in vec2 w;flat in vec4 a;flat in vec4 b;uniform vec4 C;uniform float R;uniform float Z;out vec4 o;
 float dots(float s,float p,float sd){vec2 of=h3(vec3(sd,sd+3.,7.)).xy*s;vec2 g=(w+of)/s,i=floor(g);vec3 h=h3(vec3(i,sd));if(h.z>p)return 0.;vec3 k=h3(vec3(i,sd+91.));float r=mix(.18,.46,k.x*k.x);vec2 c=mix(vec2(r),vec2(1.-r),h.xy);return clamp((r-length(g-i-c))*s+.5,0.,1.);}
-void main(){float d=length(l);if(d>2.6)discard;if(C.w>0.){vec2 q5=l*l*l*l*l;d=mix(d,pow(abs(q5.x)+abs(q5.y),.2)*1.06,C.w);}else if(C.w<0.){float t=atan(l.y,l.x);d*=1.+.05*sin(t*4.+.7)+.055*sin(t*9.+2.1)+.06*sin(t*15.+4.);}float g=exp(-pow(d,C.x)*1.35);g*=mix(1.,.3+.7*max(exp(-d*d*11.),smoothstep(.4,.78,d)),R);float hal=C.z*exp(-d*1.9)*(1.-smoothstep(1.6,2.6,d));
+void main(){float d=length(l);if(d>2.6)discard;if(C.w>0.){vec2 q5=l*l*l*l*l;d=mix(d,pow(abs(q5.x)+abs(q5.y),.2)*1.06,C.w);}else if(C.w<0.){float t=atan(l.y,l.x);d*=1.+.05*sin(t*4.+.7)+.055*sin(t*9.+2.1)+.06*sin(t*15.+4.);}float g=exp(-pow(d,C.x)*1.35);g*=mix(1.,.3+.7*max(exp(-d*d*11.),smoothstep(.4,.78,d)),R);g=mix(g,exp(-pow(d*.86,1.9)*1.9),clamp(C.z*4.2-.03,.03,.42));float hal=C.z*(exp(-d*1.9)+.30*exp(-d*.95))*(1.-smoothstep(1.7,2.6,d));
 float m=a.w*g*(1.-C.y),e=a.w*(g*C.y+hal);float x=dots(Z,min(e*1.3,.9),b.z)*2.2+dots(Z*1.7,min(e*.035,.4),b.z+17.)*2.4;o=vec4(m+x+max(0.,e-.7)*.8);}`);
 const QV=`in vec2 q;uniform vec4 M;uniform vec4 T;uniform vec4 U;uniform vec2 D;out vec2 v;out vec2 w;
 void main(){v=q;vec2 p=q*D;p=vec2(T.x*p.x+T.y*p.y,T.z*p.x+T.w*p.y)+U.xy;w=p/D;gl_Position=vec4(w*M.xy+M.zw,0,1);}`;
@@ -403,7 +403,8 @@ return mix(q,min(q*(s+k)+g,vec3(.86,.87,.89)),m*smoothstep(.15,.6,a));}
 /* a colour with the carriage lights behind it: warm, and brighter than anything lit from the front */
 vec3 glassLit(vec3 p,vec3 g){vec3 lit=mix(g*1.300,vec3(1.,.80,.47),.60);return (p*(.30+.95*p)+vec3(.035,.022,.006))*lit*1.420;}
 /* paint on a real surface: it misses the grooves until you build it up, rough walls show through in specks, and the wall's own light and shade stays on top of it */
-vec4 onWall(vec4 t){vec4 m=texture(Mp,Sc.xy+w*Sc.zw);if(t.a>.003){float th=-log(1.-min(t.a,.9965));float hi=smoothstep(-.35,.45,m.a*2.-1.);th*=m.b*mix(1.,.10+1.250*hi,Mt.w*(.35+.65*exp(-th*.55)));if(Mt.y>0.){vec2 f=w*D/Z1;float n=.6*vn(f*.55)+.4*vn(f*1.7+9.);th*=mix(1.,.12+1.750*smoothstep(.22,.72,n),Mt.y);}
+float specks(float th){vec2 f=w*D/Z1;float n=.5*hs(floor(f/1.15)+3.)+.3*vn(f*.62+4.)+.2*vn(f*.13+8.);return th*mix(1.,smoothstep(.16,.78,n)*1.55+.28,.62*exp(-th*.75));}
+vec4 onWall(vec4 t){vec4 m=texture(Mp,Sc.xy+w*Sc.zw);if(t.a>.003){float th=specks(-log(1.-min(t.a,.9965)));float hi=smoothstep(-.35,.45,m.a*2.-1.);th*=mix(m.b,1.,.30)*mix(1.,.10+1.250*hi,Mt.w*(.35+.65*exp(-th*.55)));if(Mt.y>0.){vec2 f=w*D/Z1;float n=.6*vn(f*.55)+.4*vn(f*1.7+9.);th*=mix(1.,.12+1.750*smoothstep(.22,.72,n),Mt.y);}
 float a=1.-exp(-th);vec3 c=t.rgb/t.a;float s=m.g*2.;c*=mix(1.,s,.92);c+=max(s-1.,0.)*Mt.z*vec3(.95,1.,1.);
 /* painted glass: the lights inside come through the paint and carry its colour. Thin paint glows, thick paint blocks it. A little spills onto the panel round the frame */
 if(Gw>.5){vec4 g=texture(Gl,Sc.xy+w*Sc.zw);vec3 p=t.rgb/t.a;c*=vec3(.80,.85,.92);c=mix(c,p*.16+glassLit(p,g.rgb)*(.62+.38*exp(-th*.3)),g.a);}
@@ -411,9 +412,10 @@ t=vec4(min(c,vec3(1.))*a,a);}return t*m.r;}
 vec4 s1(vec2 p){vec4 t=texture(L,p);if(live>.5){vec4 n=ink(K,p,c.rgb);float a=1.-exp(-n.a);if(er>.5)t*=1.-a;else t=lock>.5?vec4(n.rgb*a*t.a+t.rgb*(1.-a),t.a):vec4(n.rgb*a,a)+t*(1.-a);}return t;}
 void main(){if(v.x<0.||v.y<0.||v.x>1.||v.y>1.)discard;
 /* spray lands from slightly below and to one side, so anything crossing a ridge steps across it */
-vec2 v2=v;if(Mt.x>.5&&Rl>0.){float h=texture(Mp,Sc.xy+w*Sc.zw).a*2.-1.;v2+=vec2(.80,1.)*h*Rl/D;}
+vec2 v2=v;bool near=texture(L,v).a>0.||live>.5&&texture(K,v).r>0.;if(near&&Mt.x>.5&&Rl>0.){vec2 b=Rl*vec2(1.5,.9)/D;float h=0.;for(int i=-1;i<=1;i++)h+=(2.-abs(float(i)))*(texture(Mp,Sc.xy+(w+b*vec2(float(i)*.8,0.))*Sc.zw).a+texture(Mp,Sc.xy+(w+b*vec2(0.,float(i)*.8))*Sc.zw).a);h=h/4.-1.;v2+=vec2(.15,.20)*h*Rl/D;}/* the height is taken over a little width, so a line leans over a rivet row or a joint in one curve: read at a single point it jumped a centimetre and looked cut */
 vec4 t=px.x>0.?.25*(s1(v2+px*vec2(.25,.25))+s1(v2+px*vec2(-.25,.25))+s1(v2+px*vec2(.25,-.25))+s1(v2-px*.25)):s1(v2);
-if(metal>.5&&t.a>.02)t.rgb=shine(t.rgb/t.a,t.a)*t.a;if(clip>.5){float a=texture(G,w).a;if(glive>.5){float k=1.-exp(-texture(K,w).r);a=er>.5?a*(1.-k):a+k*(1.-a);}t*=a;}if(Mt.x>.5){t=onWall(t);}o=t*op;}`);
+if(t.a<=0.){o=vec4(0.);return;}/* bare wall: most of the picture, nothing more to work out */
+if(metal>.5&&t.a>.02)t.rgb=shine(t.rgb/t.a,t.a)*t.a;if(clip>.5){float a=texture(G,w).a;if(glive>.5){float k=1.-exp(-texture(K,w).r);a=er>.5?a*(1.-k):a+k*(1.-a);}t*=a;}if(Mt.x>.5){t=onWall(t);}else if(px.x>0.&&t.a>.003){float a=1.-exp(-specks(-log(1.-min(t.a,.9965))));t*=a/t.a;}o=t*op;}`);
 const P_CM=prog(QV,`in vec2 v;in vec2 w;uniform sampler2D K;uniform vec4 c;out vec4 o;
 `+INK+`void main(){vec4 n=ink(K,v,c.rgb);float a=1.-exp(-n.a);o=vec4(n.rgb*a,a);}`);
 /* the cardboard: its own little sheet of paint. mode 0 keeps new overspray on it, mode 1 shows it on the wall */
@@ -530,7 +532,7 @@ const undo=()=>step(hist,redo),redoIt=()=>step(redo,hist);
 let st=null,GW,GH,film,filmT;const buf=new Float32Array(8*4096);let bn=0;
 const PXCM0=d=>d.W/d.cw,PXCM=()=>PXCM0(doc);
 function brush(c,dist,press=1,px=PXCM()){const t=cl(Math.log(dist/3)/Math.log(40/3),0,1),w=d=>c.lo*(c.hi/c.lo)**d/2*px,r0=w(.52),lp=mix(c.low,1,cl((press-.15)/.7,0,1)),r=Math.max(.9,w(t)*lp),k=w(t)/r0,far=cl((t-.55)/.45,0,1),near=cl((.2-t)/.2,0,1);
- const rate0=c.solid*1300*px/6.4/(1.6*r0);return{r,z:px/6.4,rate:rate0/k**1.350/lp**.8,edge:Math.max(1.250,c.edge*(1-far*.55)+(t<.4?.6:0)),grain:cl(c.grain+far*.16,0,.9),halo:c.halo*(1+far*1.800)+near*.03,sq:c.sq||0,asp:c.asp||1,ring:(c.ring||0)*cl(press*1.300-.3,0,1),rate0,hold:c.hold,spit:(c.spit||0)+near*.35}}
+ const rate0=c.solid*1300*px/6.4/(1.6*r0);return{r,z:px/6.4,rate:rate0/k**1.350/lp**.8,edge:Math.max(1.250,c.edge*(.94-far*.56)+cl((.4-t)/.25,0,1)*.6),grain:cl(c.grain+.02+far*.24,0,.9),halo:c.halo*(1+far*2.6)+.003+.022*t*t+.07*far+near*.012,sq:c.sq||0,asp:c.asp||1,ring:(c.ring||0)*cl(press*1.300-.3,0,1),rate0,hold:c.hold,spit:(c.spit||0)+near*.35}}
 const cssLine=()=>brush(cap(),S.dist,S.press);
 function flush(){if(!bn)return;const b=st.b;target(strokeT);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);gl.bindBuffer(gl.ARRAY_BUFFER,inst);gl.bufferData(gl.ARRAY_BUFFER,buf.subarray(0,bn*8),gl.STREAM_DRAW);
  use(P_ST,u=>{gl.uniform4f(u.C,b.edge,b.grain,b.halo,b.sq);gl.uniform1f(u.R,b.ring);gl.uniform1f(u.Z,Math.max(1.5,cl(b.r/b.z*.014+.95,1,1.900)*b.z))});gl.bindVertexArray(vaI);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,bn);gl.disable(gl.BLEND);bn=0;dirtyView=true}
@@ -555,16 +557,17 @@ const cardU=(u,m)=>{gl.uniform4f(u.Ca,card.x,card.y,Math.cos(card.r),Math.sin(ca
 function cardKeep(){target(card.tex);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);bind(0,strokeT);bind(1,surf);use(P_CD,u=>cardU(u,0));Q();gl.disable(gl.BLEND)}
 function cardDraw(M){gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);bind(0,strokeT);bind(1,card.tex);use(P_CD,u=>{gl.uniform4f(u.M,...M);cardU(u,1)});Q()}
 const drips=[];
-function feed(x,y,e,r){if(card&&onCard(x,y)||!wallAt(x,y))return;const gap=Math.max(11,r*.42)*(doc.W/doc.cw/6.4);let best=null;for(const d of drips)if(d.l===L()&&Math.abs(d.x-x)<gap*d.sp&&y>d.y0-r*1.2&&y<d.y+gap){best=d;break}
+function feed(x,y,e,r){if(card&&onCard(x,y)||!wallAt(x,y))return;const gap=Math.max(17,r*.5)*(doc.W/doc.cw/6.4);let best=null;for(const d of drips)if(d.l===L()&&Math.abs(d.x-x)<gap*d.sp&&y>d.y0-r*1.2&&y<d.y+gap){best=d;break}
  if(best){best.v=Math.min(best.v+e*best.g,best.max);best.age=0;best.c=best.c.map((v,i)=>mix(v,st.c[i],cl(e*1.8,.08,.55)));if(best.off){best.off=false}return}
- if(drips.length>140)return;const u=doc.W/doc.cw/6.4,w=(1.5+Math.random()*1.5+Math.min(1.200,r*.012))*u;
- drips.push({l:L(),c:st.c,vis:METAL.includes(S.col)?.81:1,sv:0,x:x+(Math.random()-.5)*Math.min(r*.4,3),y:y,y0:y,w,lw:w,v:8+e*30,g:PHONE?55:60,max:(260+Math.random()*420)*u,ph:Math.random()*9,age:0,sp:.75+Math.random()*.7,off:false,wait:.12+Math.random()*.5,sd:Math.random()})}
+ if(drips.length>140)return;const u=doc.W/doc.cw/6.4,w=(1.55+1.7*Math.random()**1.6+Math.min(1.200,r*.012))*u;
+ drips.push({l:L(),c:st.c,vis:METAL.includes(S.col)?.81:1,sv:0,x:x+(Math.random()-.5)*Math.min(r*.4,3),y:y,y0:y,w,lw:w*1.9,v:8+e*30,g:PHONE?55:60,max:(260+Math.random()*420)*u,ph:Math.random()*9,age:0,sp:.75+Math.random()*.7,off:false,wait:.12+Math.random()*.5,sd:Math.random()})}
 const db=new Float32Array(8*1200);
 function runDrips(dt){const by=new Map();for(let i=drips.length-1;i>=0;i--){const d=drips[i];d.age+=dt;if(d.wait>0){d.wait-=dt;continue}
   if(d.off){if(d.age>9)drips.splice(i,1);continue}
-  const u=doc.W/doc.cw/6.4,sp=cl(16+d.v*1.150,16,230)*(d.w/(2.4*u))**1.200*u*(.75+.5*Math.sin(d.y*.021+d.ph)**2);const sm=mat(),wl=wallAt(d.x,d.y),gr=mix(1,sm.grip,cl((1-wl)*2.200,0,1));d.sv=mix(d.sv,sp*d.vis*gr*Math.min(1.300,sm.run)*cl(d.v/12,.25,1),1-Math.exp(-dt*13));let dy=Math.min(d.sv*dt,d.v);const x0=d.x,y0=d.y,w0=d.lw;d.y+=dy;d.x+=Math.sin(d.y*.045+d.ph)*dy*.035;d.v-=dy*(.8+.35*d.sd)/sm.run/gr;if(!wl)d.v=0;
-  const g=(d.v<14?.9:1)*(1+(1-gr)*.7);d.lw=mix(d.lw,d.w*g,.25);const a=by.get(d)||[];a.push(x0,y0,d.x,d.y,w0,d.lw,0,0);
-  if(d.v<1.2||d.y>doc.H+9){d.off=true;d.sv=0;d.v=0;d.age=0;if(d.y<doc.H)a.push(d.x,d.y-d.w*2.400,d.x,d.y,d.lw*.95,d.w*1.420,0,0)}by.set(d,a);if(open&&open.id===d.l.id){grow(d.x,d.y,d.w*3+2);grow(x0,y0,d.w*4+2)}}
+  const u=doc.W/doc.cw/6.4,sp=cl(16+d.v*1.150,16,230)*(d.w/(2.4*u))**1.200*u*(.75+.5*Math.sin(d.y*.021+d.ph)**2);const sm=mat(),wl=wallAt(d.x,d.y),gr=mix(1,sm.grip,cl((1-wl)*2.200,0,1));d.sv=mix(d.sv,sp*d.vis*gr*Math.min(1.300,sm.run)*cl(d.v/12,.25,1),1-Math.exp(-dt*13));let dy=Math.min(d.sv*dt,d.v);const x0=d.x,y0=d.y,w0=d.lw;d.y+=dy;d.x+=(Math.sin(d.y*.021/u+d.ph)+.6*Math.sin(d.y*.057/u+d.ph*2.3))*dy*.018;d.v-=dy*(.8+.35*d.sd)/sm.run/gr;if(!wl)d.v=0;
+  d.vm=Math.max(d.vm||0,d.v);/* it leaves a wide wet foot in the letter, draws out thin, and swells into a bead as it slows to a stop */
+  const run=(d.y-d.y0)/(d.w*5),end=cl(1-d.v/Math.min(26*u,d.vm*.45),0,1),g=(.80+1.45*Math.exp(-run*run*1.4)+.10*Math.sin(d.y*.05/u+d.ph)+.62*end*end)*(1+(1-gr)*.5);d.lw=mix(d.lw,d.w*g,1-Math.exp(-dy/(d.w*1.1)-.02));const a=by.get(d)||[];a.push(x0,y0,d.x,d.y,w0,d.lw,0,0);
+  if(d.v<1.2||d.y>doc.H+9){d.off=true;d.sv=0;d.v=0;d.age=0;if(d.y<doc.H)a.push(d.x,d.y-d.lw*1.5,d.x,d.y+d.w*.3,d.lw*.92,Math.max(d.lw,d.w*1.25)*1.10,0,0)}by.set(d,a);if(open&&open.id===d.l.id){grow(d.x,d.y,d.w*3+2);grow(x0,y0,d.w*4+2)}}
  if(!by.size)return;gl.enable(gl.BLEND);for(const[d,a]of by){if(!texs.has(d.l.tex))continue;target(d.l.tex);if(d.l.lock)gl.blendFuncSeparate(gl.DST_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ZERO,gl.ONE);else gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.bindBuffer(gl.ARRAY_BUFFER,inst);db.set(a);gl.bufferData(gl.ARRAY_BUFFER,db.subarray(0,a.length),gl.STREAM_DRAW);use(P_DR,u=>gl.uniform4f(u.c,...d.c,1));gl.bindVertexArray(vaI);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,a.length/8);d.l.dirty=true}
  gl.disable(gl.BLEND);dirtyView=true}
 const running=()=>drips.some(d=>!d.off);
@@ -600,9 +603,9 @@ function fLay(x0,y0,cx,cy,x1,y1,F0,F1,side,dens){const len=Math.hypot(cx-x0,cy-y
 function takeIn(s,a,end){const n=a.length;let t0=s.lt??s.t,bad=false,k=t0;for(const p of a){if(p.t<=k)bad=true;k=p.t}if(bad){if(!(end>t0))end=t0+n*4.17;if(end-t0>60)t0=end-n*4.17;a.forEach((p,i)=>p.t=t0+(end-t0)*(i+1)/n)}s.lt=a[n-1].t;s.rx=performance.now();s.q.push(...a)}
 function feedStroke(){const s=st;if(!stroking())return;const k=1-S.steady/100*.86;
  for(const p of s.q){s.v0.push([p.x,p.y,p.t]);if(s.v0.length>24)s.v0.shift();s.press=mix(s.press,p.p,1-Math.exp(-cl(p.t-s.t,1,40)/(s.pen?26:9)));s.tilt=p.a;s.az=p.z;const e=1-(1-k)**cl((p.t-s.t)/8,.25,3);s.t=p.t;s.fx+=(p.x-s.fx)*e;s.fy+=(p.y-s.fy)*e;s.x=p.x;s.y=p.y;
-  if(Math.hypot(s.fx-s.px,s.fy-s.py)*view.s<.6)continue;const mx=(s.px+s.fx)/2,my=(s.py+s.fy)/2,dt=cl((s.it?Math.min(p.t-s.et,8):p.t-s.et)/1000,0,.05);if(s.it)s.it=0;lay(s.mx,s.my,s.px,s.py,mx,my,dt);s.et=p.t;s.mx=mx;s.my=my;s.px=s.fx;s.py=s.fy}
+  if(Math.hypot(s.fx-s.px,s.fy-s.py)*view.s<.6)continue;s.mT=performance.now();const mx=(s.px+s.fx)/2,my=(s.py+s.fy)/2,dt=cl((s.it?Math.min(p.t-s.et,8):p.t-s.et)/1000,0,.05);if(s.it)s.it=0;lay(s.mx,s.my,s.px,s.py,mx,my,dt);s.et=p.t;s.mx=mx;s.my=my;s.px=s.fx;s.py=s.fy}
  s.q.length=0;const T=performance.now();
- if(T-(s.rx??T)>55){const dt=cl((T-(s.it||s.rx+38))/1000,0,.06);const e=.35;s.fx+=(s.x-s.fx)*e;s.fy+=(s.y-s.fy)*e;lay(s.mx,s.my,s.px,s.py,s.fx,s.fy,dt);s.mx=s.px=s.fx;s.my=s.py=s.fy;s.it=T}else if(s.it){s.it=0}
+ const still0=s.mT??s.rx0??(s.rx0=s.rx);if(T-(still0??T)>55){const dt=cl((T-(s.it||still0+38))/1000,0,.06);const e=.35;s.fx+=(s.x-s.fx)*e;s.fy+=(s.y-s.fy)*e;lay(s.mx,s.my,s.px,s.py,s.fx,s.fy,dt);s.mx=s.px=s.fx;s.my=s.py=s.fy;s.it=T}else if(s.it){s.it=0}
  flush()}
 /* flick off the wall while still moving and the line fans out and fades */
 function flare(){const s=st,b=s.b;if(!(S.flare||S.fl)||s.er||b.asp<1)return;const T=performance.now(),e=s.v0[s.v0.length-1];if(!e||T-(s.rx??T)>85)return;const h=s.v0.filter(p=>e[2]-p[2]<130);if(h.length<2)return;const a=h[0],z=h[h.length-1],dt=z[2]-a[2];if(dt<6)return;const dx=z[0]-a[0],dy=z[1]-a[1],l=Math.hypot(dx,dy),v=l/dt,css=v*1000*view.s;
