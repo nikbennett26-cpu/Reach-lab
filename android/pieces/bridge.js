@@ -27,7 +27,7 @@
  async function leave(straight){if(going)return;going=true;try{await savePiece()}catch(_){}/* step back rather than open a new one, so Back on the start screen still closes the app */if(straight===true)try{sessionStorage.setItem('hsSkip','1')}catch(_){}const home='../index.html?app=android';if(history.length>(armed?2:1)&&/from=start/.test(location.search)){setTimeout(()=>location.replace(home),1500);history.go(armed?-2:-1)}else location.replace(home)}
  let armed=false;const arm=()=>{if(!armed){armed=true;history.pushState({hs:1},'')}};addEventListener('pointerdown',arm,true);
  addEventListener('popstate',()=>{armed=false;
-  const shut=[['ex','exX'],['gal','gX']].find(([a])=>el(a)&&!el(a).hidden);
+  const shut=[['studio159','exit159'],['ex','exX'],['gal','gX']].find(([a])=>el(a)&&!el(a).hidden);
   if(shut){el(shut[1]).click();arm();return}
   if(document.querySelector('.panel:not([hidden])')){document.body.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));arm();return}
   leave()});

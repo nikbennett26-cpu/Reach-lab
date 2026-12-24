@@ -1,0 +1,582 @@
+/* MADE BY tools/build-studio.mjs from src/js/30-brew-lab-card.js, src/body.html and src/pieces/studio-ui.js. Change those, not this. */
+(()=>{
+const clamp=(v,a=0,b=1)=>v<a?a:v>b?b:v,sm=t=>t*t*(3-2*t),freeC=c=>{c.width=c.height=1},INK={paint:{}},DYEINK={},inkCell=()=>0;/* here everything is paint */
+const STUDIO_HTML="<style>#studio159[hidden],#studio159 [hidden]{display:none!important}\n#studio159{position:fixed;inset:0;z-index:2147483646;height:100dvh;background:#0d0e0f;color:#f2f2ef;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto auto;grid-template-areas:\"head\" \"stage\" \"desk\" \"foot\";font:500 14px/1.3 system-ui;touch-action:manipulation;overflow:hidden}\n#studio159 *{box-sizing:border-box}\n#studio159 button{min-height:44px;border:0;border-radius:8px;color:inherit;background:#262829;font:700 15px/1 'Barlow Condensed',system-ui,sans-serif;letter-spacing:.025em;white-space:nowrap;cursor:pointer}\n#studio159 button[aria-pressed=true]{color:#fff;background:#2a2b2d;box-shadow:inset 0 -2px #f2f0ea}\n#studio159 :focus-visible{outline:2px solid #ffc0af;outline-offset:-3px}\n#studio159 button:disabled{opacity:.55}\n#head159{grid-area:head;display:flex;align-items:center;gap:8px;padding:max(5px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) 5px max(8px,env(safe-area-inset-left));background:#101112;border-bottom:1px solid #252627}\n#head159 nav{flex:1;display:grid;grid-template-columns:1fr 1fr 1fr;gap:3px;min-width:0;padding:2px;border-radius:10px;background:#1a1b1c}\n#head159 nav button{min-width:0;padding:0 3px;text-transform:uppercase;background:transparent;color:#bcbdbe}\n#studio159 #exit159{display:grid;place-items:center;flex:0 0 44px;background:transparent;font:400 25px/1 system-ui}\n#stage159{grid-area:stage;min-width:0;min-height:0;position:relative;background:radial-gradient(ellipse at 42% 42%,#232426 0%,#141516 72%);padding:6px;isolation:isolate}\n#shot159{display:block;width:100%;height:100%;min-height:0;object-fit:contain;cursor:pointer;touch-action:manipulation}\n#desk159{grid-area:desk;display:flex;flex-direction:column;min-width:0;max-height:clamp(116px,32dvh,310px);background:#191a1c;border-top:1px solid #303233}\n#deskScroll159{overflow:auto;min-height:0;overscroll-behavior:contain;touch-action:pan-y;padding:4px max(14px,env(safe-area-inset-right)) 8px max(14px,env(safe-area-inset-left))}\n#desk159 section{margin:0}\n#desk159 label{display:grid;grid-template-columns:77px minmax(0,1fr) 40px;gap:8px;align-items:center;min-height:40px;font-size:13px;font-weight:600}\n#desk159 input{width:100%;margin:0;min-height:38px;touch-action:pan-y;accent-color:#f2f0ea}\n#desk159 output{text-align:right;font-size:12px;color:#c0c1c2;font-variant-numeric:tabular-nums}\n#colourRow159,#ageRow159{display:flex;gap:4px;align-items:center}\n#colourRow159 button,#ageRow159 button{flex:1;padding:0 4px;min-width:0}\n#foot159{grid-area:foot;display:grid;grid-template-columns:auto auto minmax(0,1fr);grid-template-areas:\"info info info\" \"reset size save\";gap:5px 6px;padding:4px max(10px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));background:#131415;border-top:1px solid #303233}\n#foot159 button{padding:0 12px}\n#reset159{grid-area:reset}\n#size159{grid-area:size}\n#studio159 #save159{grid-area:save;justify-self:end;background:transparent;color:#fff;font-size:17px;padding:0 6px}\n#studio159 #reset159,#studio159 #size159{background:transparent;color:#bcbdbe}\n#tools159{display:flex;gap:6px;overflow-x:auto;padding:6px 2px 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}\n#tools159::-webkit-scrollbar{display:none}\n#studio159 #tools159 button{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:5px;min-height:0;width:76px;padding:0;background:transparent;box-shadow:none;color:#bcbdbe;font:600 12px/1.1 system-ui}\n#tools159 i{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;border:1.5px solid #5d5f61}\n#tools159 button[aria-pressed=true]{color:#fff}\n#tools159 button[aria-pressed=true] i{border-color:#fff;background:#2a2b2d}\n#tools159 .ico{width:24px;height:24px}\n#adjustPanel159 label:not(.on){display:none}\n#message159{grid-area:info;align-self:center;justify-self:start;color:#babdbe;font-size:11px;font-variant-numeric:tabular-nums;line-height:1.15;min-height:13px;overflow-wrap:anywhere}\n#studio159:has(#desk159[hidden]){grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:\"head\" \"stage\" \"foot\"}\n@media(orientation:landscape) and (min-width:640px),(min-width:950px){\n #studio159:has(#desk159:not([hidden])){grid-template-columns:minmax(0,1fr) min(39vw,360px);grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:\"head head\" \"stage desk\" \"stage foot\"}\n #head159 nav{flex:0 1 320px}\n #desk159{max-height:none;border-left:1px solid #303233;border-top:0}\n #deskScroll159{padding-top:10px}\n #foot159{border-left:1px solid #303233}\n}\n#studio159 .ico{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}#title159{flex:1;text-align:center;margin-right:44px;font:700 17px/1 \"Barlow Condensed\",system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase}</style><div id=\"studio159\" hidden role=\"dialog\" aria-modal=\"true\" aria-label=\"Photograph your piece\">\n <header id=\"head159\">\n  <button type=\"button\" id=\"exit159\" aria-label=\"Back to your piece\">×</button>\n  <b id=\"title159\">Photo studio</b>\n </header>\n <div id=\"stage159\"><canvas id=\"shot159\" tabindex=\"0\" role=\"button\" aria-controls=\"desk159\" aria-expanded=\"true\" aria-label=\"Hide editing controls\"></canvas></div>\n <div id=\"desk159\">\n  <div id=\"deskScroll159\">\n   <section id=\"camera159\" aria-label=\"Photography settings\">\n    <div id=\"looksPanel159\" role=\"group\" aria-label=\"Colour or black and white\">\n     <div id=\"colourRow159\" role=\"group\" aria-label=\"Photo colour\">\n      <button type=\"button\" id=\"colour159\" aria-pressed=\"true\">Colour</button>\n      <button type=\"button\" id=\"mono159\" aria-pressed=\"false\">Black &amp; white</button>\n     </div>\n    </div>\n    <div id=\"adjustPanel159\" role=\"group\" aria-label=\"Fine adjustments\">\n     <label class=\"on\">Perspective<input id=\"angle159\" type=\"range\" min=\"-30\" max=\"30\" value=\"0\"><output id=\"degree159\" aria-hidden=\"true\"></output></label>\n     <label>Flash<input id=\"flash159\" type=\"range\" min=\"0\" max=\"100\" value=\"0\"><output id=\"power159\" aria-hidden=\"true\"></output></label>\n     <label>Sharpness<input id=\"sharp159\" type=\"range\" min=\"0\" max=\"100\" value=\"62\"><output id=\"detail159\" aria-hidden=\"true\"></output></label>\n     <label>Realism<input id=\"real159\" type=\"range\" min=\"0\" max=\"100\" value=\"60\"><output id=\"realn159\" aria-hidden=\"true\">60%</output></label>\n     <label>Film grain<input id=\"grain159\" type=\"range\" min=\"0\" max=\"100\" value=\"0\"><output id=\"noise159\" aria-hidden=\"true\"></output></label>\n     <div id=\"tools159\" role=\"group\" aria-label=\"Adjustments\"><button type=\"button\" data-t=\"angle\" aria-pressed=\"true\"><i><svg class=\"ico\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M7 5h10l3 14H4z\"/></svg></i>Perspective</button><button type=\"button\" data-t=\"flash\" aria-pressed=\"false\"><i><svg class=\"ico\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M13 3L5 13.5h6L10 21l8-10.5h-6z\"/></svg></i>Flash</button><button type=\"button\" data-t=\"sharp\" aria-pressed=\"false\"><i><svg class=\"ico\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 3l9 9-9 9-9-9z\"/></svg></i>Sharpness</button><button type=\"button\" data-t=\"real\" aria-pressed=\"false\"><i><svg class=\"ico\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"8\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/></svg></i>Realism</button><button type=\"button\" data-t=\"grain\" aria-pressed=\"false\"><i><svg class=\"ico\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"7\" cy=\"7\" r=\".8\"/><circle cx=\"14\" cy=\"6\" r=\".8\"/><circle cx=\"18\" cy=\"11\" r=\".8\"/><circle cx=\"9\" cy=\"12\" r=\".8\"/><circle cx=\"15\" cy=\"16\" r=\".8\"/><circle cx=\"6\" cy=\"18\" r=\".8\"/><circle cx=\"12\" cy=\"19\" r=\".8\"/></svg></i>Film grain</button></div>\n    </div>\n   </section>\n  </div>\n </div>\n <footer id=\"foot159\">\n  <button type=\"button\" id=\"reset159\">Reset</button><button type=\"button\" id=\"size159\" aria-label=\"Picture size: normal. Tap for large\" aria-pressed=\"false\">Size: normal</button><button type=\"button\" id=\"save159\">Save photo</button>\n  <small id=\"message159\" role=\"status\"></small>\n </footer>\n</div>\n";
+// Frozen, guide-free photograph. Camera and time never write to the wall.
+// Work in luminance before adding grain. Limit sharpening to the local range,
+// leaving flat areas and single-pixel bright runs alone.
+function clarity174(p,w,h,amount,scale){
+ if(!(amount>0)||w<5||h<5)return;
+ const Y=new Uint8Array(w*h),step=scale>1.45?2:1,row=step*w;
+ for(let j=0,i=0;j<Y.length;j++,i+=4)Y[j]=(54*p[i]+183*p[i+1]+19*p[i+2]+128)>>8;
+ for(let y=step;y<h-step;y++){
+  for(let x=step,j=y*w+x;x<w-step;x++,j++){
+   const v=Y[j],a=Y[j-step],b=Y[j+step],c=Y[j-row],d=Y[j+row];
+   const lo=Math.min(a,b,c,d),hi=Math.max(a,b,c,d),span=hi-lo;
+   const mean=(a+b+c+d)*.25;
+   if(span<12){
+    if(Math.abs(v-mean)<10){
+     const k=amount*.68*(1-span/12)*(mean-v),i=j*4;
+     p[i]+=k;p[i+1]+=k;p[i+2]+=k
+    }
+    continue
+   }
+   if(v<=lo||v>=hi)continue;
+   const delta=v-(mean*.7+(Y[j-row-step]+Y[j-row+step]+Y[j+row-step]+Y[j+row+step])*.075);
+   const k=Math.max(lo-v,-24,Math.min(hi-v,24,delta*amount*1.48*Math.min(1,(span-12)/32)));
+   const i=j*4;p[i]+=k;p[i+1]+=k;p[i+2]+=k
+  }
+ }
+}
+/* CAMERA REALISM (7.99.468): paint depth + real-lens look. Runs before/after the camera pass, so every look and the PNG export get it. */
+function box188(a,w,h,r){const t=new Float32Array(Math.max(w,h)),n=2*r+1;
+ for(let y=0;y<h;y++){const o=y*w;let s=0;for(let i=-r;i<=r;i++)s+=a[o+Math.min(w-1,Math.max(0,i))];for(let x=0;x<w;x++){t[x]=s/n;s+=a[o+Math.min(w-1,x+r+1)]-a[o+Math.max(0,x-r)]}for(let x=0;x<w;x++)a[o+x]=t[x]}
+ for(let x=0;x<w;x++){let s=0;for(let i=-r;i<=r;i++)s+=a[Math.min(h-1,Math.max(0,i))*w+x];for(let y=0;y<h;y++){t[y]=s/n;s+=a[Math.min(h-1,y+r+1)*w+x]-a[Math.max(0,y-r)*w+x]}for(let y=0;y<h;y++)a[y*w+x]=t[y]}}
+// REAL LIGHT. Everything below adds light the way a sensor receives it, in linear
+// units, and only goes back to picture values at the end.
+let lut230=null;
+function light230(){
+ if(lut230)return lut230;
+ const lin=new Float32Array(256),out=new Uint8ClampedArray(4097);
+ for(let i=0;i<256;i++){const v=i/255;lin[i]=v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4)}
+ for(let i=0;i<4097;i++){const v=i/4096;out[i]=Math.round(255*(v<=.0031308?v*12.92:1.055*Math.pow(v,1/2.4)-.055))}
+ const fine=new Float32Array(1026),back=new Float32Array(2050);// finer steps for the flash, which works between picture values
+ for(let i=0;i<1026;i++)fine[i]=toLin230(i/1024);
+ for(let i=0;i<2050;i++)back[i]=toPic230((i/2048)**2);
+ return lut230={lin,out,fine,back}
+}
+function toLin230(v){return v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4)}
+function toPic230(v){return v<=0?0:v<=.0031308?v*12.92:1.055*Math.pow(v,1/2.4)-.055}
+// How the light falls across the wall, told apart from the wall's own colours. Light
+// changes slowly; a tile border or a painted panel changes at once. So keep the slow
+// changes, drop the sudden ones, and rebuild the picture from what is left.
+function shade230(Y,w,h){
+ const n=w*h,L=new Float32Array(n),E=new Float32Array(n),gx=new Float32Array(n),gy=new Float32Array(n);
+ for(let i=0;i<n;i++)L[i]=Math.log(Math.max(.006,Y[i]));
+ const keep=d=>{const q=d/.13;return d/(1+q*q*q*q)};
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x;if(x<w-1)gx[i]=keep(L[i+1]-L[i]);if(y<h-1)gy[i]=keep(L[i+w]-L[i])}
+ for(let k=0;k<260;k++)for(let y=0;y<h;y++)for(let x=(y+k)&1;x<w;x+=2){
+  const i=y*w+x;let s=0,c=0;
+  if(x>0){s+=E[i-1]+gx[i-1];c++}if(x<w-1){s+=E[i+1]-gx[i];c++}
+  if(y>0){s+=E[i-w]+gy[i-w];c++}if(y<h-1){s+=E[i+w]-gy[i];c++}
+  E[i]+=1.86*(s/(c+.004)-E[i])
+ }
+ let mean=0;for(let i=0;i<n;i++)mean+=E[i];mean/=n;
+ for(let i=0;i<n;i++)E[i]=Math.exp(Math.max(-1.25,Math.min(.75,E[i]-mean)));
+ return E
+}
+function grid230(m,G,c,step,x,y){
+ const fx=Math.max(0,Math.min(m.lw-1.001,x/m.q-.5)),fy=Math.max(0,Math.min(m.lh-1.001,y/m.q-.5)),i=fx|0,j=fy|0,a=fx-i,b=fy-j,k=(j*m.lw+i)*step+c,d=m.lw*step;
+ return (G[k]*(1-a)+G[k+step]*a)*(1-b)+(G[k+d]*(1-a)+G[k+d+step]*a)*b
+}
+// PAINT SITS IN THE WALL. A marker line is thinner than a hair, so a camera sees no
+// bevel, no ridge of light and no shadow beside it. What ties it to the wall is that
+// both catch the same light, the wall's own grain shows through the coat, and the
+// lens draws the edge of the line as softly as everything else.
+function wall188(sc){
+ const W0=sc.wallSrc188;if(!W0||sc.wall188!==undefined)return sc.wall188;
+ const {w,h,data}=W0,n=w*h,L=new Float32Array(n),r=Math.max(1,Math.round((sc.p||1)*1.7));
+ for(let i=0,j=0;i<n;i++,j+=4)L[i]=.3*data[j]+.59*data[j+1]+.11*data[j+2];
+ const B=L.slice();box188(B,w,h,r);
+ const fine=new Int8Array(n);for(let i=0;i<n;i++)fine[i]=Math.max(-46,Math.min(46,L[i]-B[i]));
+ const q=Math.max(4,Math.round(Math.min(w,h)/60)),lw=Math.max(2,Math.ceil(w/q)),lh=Math.max(2,Math.ceil(h/q)),lin=light230().lin;
+ const Y=new Float32Array(lw*lh),V=[0,1,2].map(()=>new Float32Array(lw*lh)),mean=[0,0,0],st=Math.max(1,q>>2);
+ for(let y=0;y<lh;y++)for(let x=0;x<lw;x++){
+  const t=[0,0,0];let c=0;
+  for(let b=y*q;b<Math.min(h,(y+1)*q);b+=st)for(let a=x*q;a<Math.min(w,(x+1)*q);a+=st){const o=(b*w+a)*4;t[0]+=lin[data[o]];t[1]+=lin[data[o+1]];t[2]+=lin[data[o+2]];c++}
+  const i=y*lw+x;for(let k=0;k<3;k++){V[k][i]=t[k]/Math.max(1,c);mean[k]+=V[k][i]/(lw*lh)}
+  Y[i]=.2126*V[0][i]+.7152*V[1][i]+.0722*V[2][i]
+ }
+ const E=shade230(Y,lw,lh),veil=new Float32Array(lw*lh);
+ // Stray light inside the lens: a wide, weak copy of the scene laid over everything.
+ const total=Math.max(.002,.2126*mean[0]+.7152*mean[1]+.0722*mean[2]);
+ box188(Y,lw,lh,9);box188(Y,lw,lh,9);for(let i=0;i<lw*lh;i++)veil[i]=.8*Y[i]/total+.2;
+ sc.wallSrc188=null;return sc.wall188={w,h,fine,E,veil,mean,q,lw,lh}
+}
+function depth188(src,sc,amt,w,h,flash=0){
+ const c0=sc.d188;if(c0&&c0.src===src&&c0.amt===amt&&c0.flash===flash&&c0.w===w&&c0.h===h)return c0;
+ if(c0&&c0.c)freeC(c0.c);sc.d188=null;
+ const sw=sc.base?sc.base.width:src.width,sh=sc.base?sc.base.height:src.height,M=sc.mask,none={src,amt,flash,w,h,c:null,sc};
+ if(!M){sc.d188=none;return none}
+ const map=wall188(sc),out=document.createElement('canvas');out.width=w;out.height=h;
+ const g=out.getContext('2d',{willReadFrequently:true});g.imageSmoothingQuality='high';g.drawImage(src,0,0,w,h);
+ const im=g.getImageData(0,0,w,h),d=im.data,s0=d.slice(),n=w*h,A=new Uint8ClampedArray(n),MW=new Uint8ClampedArray(n*4),kx=(sw-1)/(w-1),ky=(sh-1)/(h-1);
+ for(let y=0,i=0;y<h;y++){const oy=((y*ky+.5)|0)*sw;for(let x=0;x<w;x++,i++){const m=M[(oy+((x*kx+.5)|0))*4+3];A[i]=m;MW[i*4+3]=m}}
+ const mx=map?(map.w-1)/(w-1):0,my=map?(map.h-1)/(h-1):0,k=Math.min(1,amt*1.35),row=w*4,rim=.86*Math.min(1,.25+Math.min(w,h)/700);
+ const {lin,out:pic}=light230(),P=sc.p||1,VEIL=.0065,grey=map?.2126*map.mean[0]+.7152*map.mean[1]+.0722*map.mean[2]:0,fall=sc.surf225==='night'?.4:.8,/* the night wall already lights its ink */
+  dusk=map?1-(1-flash)*(1-Math.max(.70,Math.min(1,Math.pow(grey/.10,.30)))):1;/* in a dim street, paint is dim too, until the flash fires */
+ const wave=[[w,5.1,.4],[h,7.7,.9],[w,2.6,2.1],[h,4.1,.2]].map(([n,f,o])=>Float32Array.from({length:n},(_,i)=>Math.sin(i/n*f+o)));
+ const shine=[.5,...Object.keys(INK).map(ty=>INK[ty]?.chrome?.2:INK[ty]?.gloss?1:/oil|paint|fluid/.test(ty)?.92:DYEINK[ty]?.7:.55)];
+ for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){
+  const i=y*w+x,a=A[i],lo=Math.min(a,A[i-1],A[i+1],A[i-w],A[i+w]),hi=Math.max(a,A[i-1],A[i+1],A[i-w],A[i+w]);if(hi<24)continue;
+  const j=i*4;let R=d[j],G=d[j+1],B=d[j+2];
+  if(hi-lo>70){
+   // The rim of the line: average it as a sensor would, so it isn't a cut-out.
+   const e=rim*k,z=c=>(s0[j+c]*4+2*(s0[j-4+c]+s0[j+4+c]+s0[j-row+c]+s0[j+row+c])+s0[j-row-4+c]+s0[j-row+4+c]+s0[j+row-4+c]+s0[j+row+4+c])/16;
+   R+=(z(0)-R)*e;G+=(z(1)-G)*e;B+=(z(2)-B)*e
+  }
+  if(a>200&&lo>150&&h>700&&x>4&&x<w-5&&y>4&&y<h-5&&s0[j-12]+s0[j-11]+s0[j-10]<210){
+   // A pinprick inside dark paint is one lit pixel here, but far below what a lens
+   // resolves. Fade lone dots into the coat; lines and streaks carry on past them.
+   const v=(o)=>s0[o]+s0[o+1]+s0[o+2],c=v(j),n0=v(j-12),n1=v(j+12),n2=v(j-row*3),n3=v(j+row*3),n4=v(j-row*3-12),n5=v(j+row*3+12),n6=v(j-row*3+12),n7=v(j+row*3-12),top=Math.max(n0,n1,n2,n3,n4,n5,n6,n7);
+   if(top<210&&c>top+14){const f=.85*k,av=o=>(s0[j-12+o]+s0[j+12+o]+s0[j-row*3+o]+s0[j+row*3+o])/4;R+=(av(0)-R)*f;G+=(av(1)-G)*f;B+=(av(2)-B)*f}
+  }
+  if(map&&a>24){
+   const r0=s0[j-3],r1=s0[j+5],r2=s0[j-row+1],r3=s0[j+row+1],wx=x*mx,wy=y*my,t=a/255*k,lum=(.3*R+.59*G+.11*B)/255,fine=map.fine[((wy+.5)|0)*map.w+((wx+.5)|0)];
+   // Grain shows as shade on pale paint and as a faint glint on dark paint.
+   const grain=fine*t*(.30+.34*lum);
+   const at=((((y*ky+.5)|0)/P)|0),film=sc.inks?shine[(sc.inks[inkCell((x*kx)/P,at)]||0)]??.5:.6;
+   // The paint gets the light the wall gets, mirrors a few percent of the street in
+   // front of it, and is seen through the same stray light in the lens.
+   const e=(1+(grid230(map,map.E,0,1,wx,wy)-1)*t*fall)*(1-t+t*dusk),slope=((r1-r0)*.6+(r3-r2))*.011,/* the film's own ridges tip towards the light or away from it */
+    broad=.5+.25*(wave[0][x]*wave[1][y]+wave[2][x]*wave[3][y]),/* a street is not evenly bright */
+    haze=grid230(map,map.veil,0,1,wx,wy),near=Math.min(1.15,.3+.7*haze),sheen=near*t*film*.044*(1-.85*flash)*(.10+.62*broad*broad)*(1.15-.5*y/h)*Math.max(.25,Math.min(2.6,1+fine*.03+slope));
+   R=pic[Math.min(4096,(lin[R+grain<0?0:R+grain>255?255:(R+grain+.5)|0]*e+sheen*(.6*grey+.4*map.mean[0])+t*VEIL*haze*map.mean[0])*4096+.5|0)];
+   G=pic[Math.min(4096,(lin[G+grain<0?0:G+grain>255?255:(G+grain+.5)|0]*e+sheen*(.6*grey+.4*map.mean[1])+t*VEIL*haze*map.mean[1])*4096+.5|0)];
+   B=pic[Math.min(4096,(lin[B+grain<0?0:B+grain>255?255:(B+grain+.5)|0]*e+sheen*(.6*grey+.4*map.mean[2])+t*VEIL*haze*map.mean[2])*4096+.5|0)]
+  }
+  d[j]=R;d[j+1]=G;d[j+2]=B
+ }
+ g.putImageData(im,0,0);return sc.d188={src,amt,flash,w,h,c:out,sc:Object.assign({},sc,{mask:MW,p:(sc.p||1)*w/sw,base:null})}
+}
+function post188(t,w,h,amt,fl,mono,ang){fl=fl||0;
+ // Seen at a slant, the far side of the wall drifts out of focus and gets a little less light.
+ const lean=.42*Math.sin((ang||0)*Math.PI/180),away=x=>Math.max(0,-Math.sign(lean)*(x/(w-1)*2-1))*Math.min(1,Math.abs(lean)/.15);
+ const g=t.getContext('2d',{willReadFrequently:true}),im=g.getImageData(0,0,w,h),p=im.data,k=Math.max(1,Math.min(w,h)/700),cx=(w-1)/2,cy=(h-1)/2,rm=Math.hypot(cx,cy),ca=1.6*amt*k/rm,soft=new Float32Array(w),dim=new Float32Array(w),small=Math.min(1,.12+Math.min(w,h)/640);/* a small video frame is already soft */
+ for(let x=0;x<w;x++){const f=away(x);soft[x]=Math.min(1,amt*(.55+.85*f)*small);dim[x]=1-.13*amt*f}
+ const s0=p.slice(),s1=new Uint8ClampedArray(s0.length);
+ /* lens softness: blend toward a 3x3 blur */
+ for(let y=0;y<h;y++){const ym=Math.max(0,y-1)*w,y0=y*w,yp=Math.min(h-1,y+1)*w;for(let x=0;x<w;x++){const xm=Math.max(0,x-1),xp=Math.min(w-1,x+1),i=(y0+x)*4,sf=soft[x];
+  for(let c=0;c<3;c++){const b=(s0[(ym+xm)*4+c]+2*s0[(ym+x)*4+c]+s0[(ym+xp)*4+c]+2*s0[(y0+xm)*4+c]+4*s0[i+c]+2*s0[(y0+xp)*4+c]+s0[(yp+xm)*4+c]+2*s0[(yp+x)*4+c]+s0[(yp+xp)*4+c])/16;s1[i+c]=s0[i+c]+(b-s0[i+c])*sf}s1[i+3]=255}}
+ const bil=(xf,yf,c)=>{xf=xf<0?0:xf>w-1.001?w-1.001:xf;yf=yf<0?0:yf>h-1.001?h-1.001:yf;const x0=xf|0,y0=yf|0,fx=xf-x0,fy=yf-y0,i=(y0*w+x0)*4+c;return(s1[i]*(1-fx)+s1[i+4]*fx)*(1-fy)+(s1[i+w*4]*(1-fx)+s1[i+w*4+4]*fx)*fy};
+ let seed=918273;const rnd=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
+ for(let y=0;y<h;y++){const vy=(y-cy)/rm,fall=1+.04*amt*(1-2*y/h);for(let x=0;x<w;x++){const vx=(x-cx)/rm,r2=vx*vx+vy*vy,i=(y*w+x)*4;
+  /* colour fringing: red pushed out, blue pulled in, growing toward the corners */
+  let R=s1[i],G=s1[i+1],B=s1[i+2];if(!mono&&r2>.12){R=bil(x+vx*ca*rm,y+vy*ca*rm,0);B=bil(x-vx*ca*rm,y-vy*ca*rm,2)}
+  const vg=fl?1:(1-.38*amt*r2*(1+r2*.4))*fall*dim[x];R*=vg;G*=vg;B*=vg;
+  /* gentle S-curve, then sensor noise: more in the shadows, a little colour noise */
+  const l=(R*.3+G*.59+B*.11)/255,sg=(2.4+7*(1-l)*(1-l))*amt,u=rnd(),nn=(u-.5)*sg*2.2,s=.1*amt*l*(1-l)*(l-.5)*255;
+  p[i]=R+s+nn;p[i+1]=G+s+nn*(mono?1:.9);p[i+2]=B+s+nn*(mono?1:1.1)}}
+ g.putImageData(im,0,0);
+ if(fl)return; // Direct flash already has tightly bounded optical scatter.
+ /* bloom: a faint glow round the brightest spots (paint shine, the white plate) */
+ const sc2=Math.min(1,320/Math.min(w,h)),sm=document.createElement('canvas');sm.width=Math.max(2,Math.round(w*sc2));sm.height=Math.max(2,Math.round(h*sc2));
+ const m=sm.getContext('2d',{willReadFrequently:true});m.drawImage(t,0,0,sm.width,sm.height);const bd=m.getImageData(0,0,sm.width,sm.height),a=bd.data;
+ for(let i=0;i<a.length;i+=4){const v=Math.max(0,(Math.max(a[i],a[i+1],a[i+2])-222)/33);a[i]=255*v*v;a[i+1]=mono?a[i]:246*v*v;a[i+2]=mono?a[i]:228*v*v}
+ m.putImageData(bd,0,0);const bl=document.createElement('canvas');bl.width=Math.max(1,sm.width>>2);bl.height=Math.max(1,sm.height>>2);const z=bl.getContext('2d');z.imageSmoothingQuality='high';z.drawImage(sm,0,0,bl.width,bl.height);
+ g.save();g.globalCompositeOperation='screen';g.globalAlpha=.24*amt;g.imageSmoothingQuality='high';g.drawImage(bl,0,0,w,h);g.restore();sm.width=bl.width=1}
+function camera159(source,target,w,h,angle,flash,grain,scene){
+ const amt=scene&&scene.real188||0;let src=source,sc=scene;
+ if(amt>0&&scene){try{const o=depth188(source,scene,amt,w,h,flash);if(o.c){src=o.c;sc=o.sc}}catch(_){}}
+ camera159b(src,target,w,h,angle,flash,grain,sc);
+ if(amt>0){try{post188(target,w,h,amt,flash,flash&&scene?.mono166,angle)}catch(_){}}}
+function flashBeam221(u,v,wh=.46,cu=.505,cv=.55){
+ // Measured off the owner's two reference photos: a round pool of light just below the middle, still bright a quarter of the
+ // picture's long side out, and all but gone at half of it. wh: the picture's width over its height.
+ const L=Math.max(1,wh),x=(u-cu)*wh/L,y=(v-cv)/L,r=Math.sqrt(x*x+y*y);
+ return Math.exp(-Math.pow(r/.288,2.6))
+}
+function flashSpec221(u,v,aspect,ink,gloss,lum,delta,fine,angle){
+ // Direct-camera return: tight, textured highlight in the ink footprint,
+ // a fainter skirt, and only on sufficiently reflective deposited paint.
+ const x=(u-.57+.10*Math.sin(angle))*aspect,y=v-.465,r=x*x+y*y*.82;
+ const core=1/(1+Math.pow(r/.0021,2)),halo=1/(1+r/.009);
+ const facet=Math.max(.12,Math.min(1.48,.53+delta*3.1+fine*.66));
+ const body=ink*ink;
+ return body*gloss*(.88*core+.17*halo)*facet*(1-.70*lum);
+}
+// One flash lights paint and wall alike. The street light drops away as the shutter
+// shortens; what the flash adds depends on how pale the surface is and how far it
+// is from the lamp. Nothing stays bright just because it is paint.
+function flashDiffuse221(tone,power,beam,glass,ink,shade,gain,night,room=0,shadow=0){
+ const L=light230(),q=tone<=0?0:tone>=1?1024:tone*1024,qi=q|0,t=L.fine[qi]+(L.fine[qi+1]-L.fine[qi])*(q-qi),amb=t*(1-power*(night?.97:.86+.115*power));
+ // Behind a window there is only the dark shop, further from the flash; the tag's own shadow falls on it.
+ const clear=glass?.05+room:1,back=ink+(1-ink)*clear*(1-shadow);
+ const v=amb+power*gain*beam*back*t/Math.max(.4,shade);
+ const o=Math.sqrt(v<=.70?v:.70+.30*(1-Math.exp(-(v-.70)/.30)))*2048,oi=o|0;
+ return L.back[oi]+(L.back[oi+1]-L.back[oi])*(o-oi)
+}
+// A compact optical reflection. Both lobes fade smoothly towards the
+// unlit ink. Coverage can soften a reflection, never brighten an edge.
+function flashBlack224(u,v,aspect,ink,gloss,lum,fine,inner,angle){
+ const dark=1-sm(clamp((lum-.16)/.23));
+ if(dark<.001||ink<.53)return 0;
+ const x=(u-.56+.10*Math.sin(angle))*aspect,y=v-.465;
+ const r=(x+.17*y)**2+y*y*.82;
+ if(r>=.035)return 0;
+ const core=Math.exp(-r/.0028);
+ const shoulder=Math.exp(-r/.0085)*sm(clamp(1-r/.035));
+ const film=sm(clamp((ink-.51)/.45))*(.36+.64*inner);
+ return Math.min(1.40,film*gloss*dark*(1.38*core+.25*shoulder)*(.93+.14*fine));
+}
+function flashReturn224(u,v,aspect,ink,sheen,lum,delta,fine,inner,angle){
+ const strength=sm(clamp((.39-lum)/.23));
+ const normal=.86*flashSpec221(u,v,aspect,ink,sheen,lum,delta,fine,angle);
+ if(!strength)return normal;
+ const black=flashBlack224(u,v,aspect,ink,sheen,lum,fine,inner,angle);
+ return normal*(1-strength)+black*strength;
+}
+// Extract long, narrow lows between brighter paint on both sides. A speck or
+// outside edge lacks a continuing low along the nib track. No new marks.
+function flashTracks222(p,w,h,r){
+ const Y=new Uint8Array(w*h),out=new Uint8Array(w*h),pad=5*r;
+ for(let i=0,j=0;i<Y.length;i++,j+=4)Y[i]=(54*p[j]+183*p[j+1]+19*p[j+2]+128)>>8;
+ const a=w*r,b=r,tracks=[[a,b],[b,a],[a+b,a-b],[a-b,a+b]];
+ for(let y=pad;y<h-pad;y++)for(let x=pad,i=y*w+x;x<w-pad;x++,i++){
+  const c=Y[i];if(c<128||c>251)continue;
+  let best=0;
+  for(let k=0;k<4;k++){
+   const t=tracks[k][0], across=tracks[k][1]*2;
+   let d=Math.min(Y[i-across],Y[i+across])-c;
+   if(d<2)continue;
+   const f=i+t*3,g=i-t*3;
+   const d1=Math.min(Y[f-across],Y[f+across])-Y[f],d2=Math.min(Y[g-across],Y[g+across])-Y[g];
+   if(d1<1||d2<1||d1+d2<4)continue;
+   d=Math.min(d,(d1+d2)*.5);
+   if(d>best)best=d;
+  }
+  out[i]=Math.min(52,best);
+ }
+ return out;
+}
+// THE FLASH IN THE WALL. A flash beside the lens is seen again wherever the surface
+// faces the camera squarely. A smooth panel gives a burnt-out spot, a rougher one a
+// wide sheen, and the grain breaks its edge into sparkle.
+// Each wall: [roughness, strength, orange peel].
+function flashWall225(id){
+ return {plastic:[.054,1,.030],wplastic:[.060,.9,.022],reddoor:[.068,.62,.024],night:[.080,.46,.024],gbox:[.066,.75,.024],rbox:[.066,.75,.024],
+  tile:[.036,.95,.012],stairs:[.130,.26,.030],passage:[.050,.80,.014],tunnel:[.030,.95,.012],tmap:[.017,1,.002],tube:[.058,.75,.018],unit:[.085,.55,.024],van:[.058,.85,.020],sticker:[.062,.70,.016],
+  glass:[.017,1,.002],shop:[.017,1,.002],mirror:[.015,1,.001]}[id]||[.10,.35,.03]
+}
+// Where the camera sees its own flash. Turn away from the wall and the spot slides
+// to the near side, then leaves the picture: that is how you dodge the glare.
+function flashSpot225(theta,wide=1){return [.505+1.22*Math.tan(theta)/wide,.55]}
+// Where he has dragged the flash to: a point of the finished picture, turned back into a point of the flat wall behind the perspective.
+function flashPlace619(u,v,theta){const k=.42*Math.sin(theta),fit=1/(1+Math.abs(k)),x=u*2-1,sc=fit/(1+k*fit*x);return [(1+x*sc)/2,.5+(v-.5)*sc*Math.cos(theta)]}
+function flashLobe225(dx,dy,nx,ny,a){const x=.40*dx-nx,y=.40*dy-ny,q=1+(x*x+y*y)/(a*a);return 1/(q*q)}
+// THE TAG'S SHADOW BEHIND THE GLASS (the owner's flash photo of a shop window). The flash goes through the pane and lights the room, but not
+// where the paint stops it: so the tag throws a dark copy of itself on whatever stands behind, pushed away from the flash.
+// [how far it lands to the side, how far down, how much of the room the flash reaches, softness], in picture widths.
+function glassRoom616(id){return {shop:[.062,.012,1.1,.0030],glass:[.050,.010,.95,.0030],reddoor:[.034,.008,.5,.0028],tmap:[.0055,.0022,0,.0011]}[id]||null}
+// How much paint stands between the flash and each spot of the room: the ink mask, small and slightly soft.
+function paintShade616(mask,sw,sh,soft,wide=0){
+ const w=Math.max(2,Math.min(sw,Math.round(wide||Math.max(420,sw*.5)))),h=Math.max(2,Math.round(w*sh/sw)),m=new Float32Array(w*h),t=new Float32Array(w*h),kx=sw/w,ky=sh/h;
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++)m[y*w+x]=mask[(((y+.5)*ky|0)*sw+((x+.5)*kx|0))*4+3]/255;
+ const q=Math.max(1,Math.round(soft*w));
+ for(let pass=0;pass<2;pass++){
+  for(let y=0;y<h;y++){let v=0;for(let k=-q;k<=q;k++)v+=m[y*w+Math.max(0,Math.min(w-1,k))];for(let x=0;x<w;x++){t[y*w+x]=v/(2*q+1);v+=m[y*w+Math.min(w-1,x+q+1)]-m[y*w+Math.max(0,x-q)]}}
+  for(let x=0;x<w;x++){let v=0;for(let k=-q;k<=q;k++)v+=t[Math.max(0,Math.min(h-1,k))*w+x];for(let y=0;y<h;y++){m[y*w+x]=v/(2*q+1);v+=t[Math.min(h-1,y+q+1)*w+x]-t[Math.max(0,y-q)*w+x]}}
+ }
+ return {m,w,h}
+}
+// THE THROWAWAY-CAMERA LOOK of a flash photo (the owner's references): warm, burnt middle, green-black shadows, coarse grain. k: how much.
+function flashFilm617(q,k,ink=0,pale=0){
+ // Old film never prints black: the darks stop at a warm charcoal, the whites at warm cream, and colours fade a little (measured from the photos).
+ // The photos lean green in the shadows; the owner does not want that, so red is never below green here, and dark edges keep the wall's own colour.
+ const l=.3*q[0]+.59*q[1]+.11*q[2],F=[.113,.110,.092],T=[.985,.962,.920],M=[.014,-.001,-.009];
+ for(let c=0;c<3;c++){
+  let v=q[c]+(l-q[c])*k*(.13-.09*ink+.42*pale*(1-ink)/* a flash is daylight: white tiles lose the lamps' yellow */+.20*(1-.5*ink)*Math.pow(1-l,5));/* what the flash doesn't reach loses its own colour */
+  v+=k*.14*4*v*(1-v)*(v-.42);
+  v+=k*(F[c]+v*(T[c]-F[c])+M[c]*4*v*(1-v)-v);
+  q[c]=v<0?0:v>1?1:v
+ }
+ return q
+}
+let grain617=null;
+function filmGrain617(){
+ if(grain617)return grain617;
+ const n=256,a=new Float32Array(n*n),b=new Float32Array(n*n);let s=40961;for(let i=0;i<n*n;i++){s=(Math.imul(s,1664525)+1013904223)>>>0;a[i]=s/4294967296-.5}
+ // silver clumps: a little wider than one dot
+ for(let y=0;y<n;y++)for(let x=0;x<n;x++){const l=(x+n-1)%n,r=(x+1)%n,u=(y+n-1)%n*n,d=(y+1)%n*n;b[y*n+x]=1.5*(.34*a[y*n+x]+.17*(a[y*n+l]+a[y*n+r]+a[u+x]+a[d+x]))+.35*a[(y>>1)*n+(x>>1)]}
+ return grain617=b
+}
+// WET PAINT CATCHES THE FLASH. Paint stands up from the wall like a low ridge, and each drip like a thread. A ridge shines only where its side
+// leans back towards the flash, so the glint is a thin broken line down the near side. dx,dy: from the flash's own spot; gx,gy: the slope.
+function wetGlint617(dx,dy,gx,gy,rough){
+ const x=.17*dx+gx,y=.17*dy+gy,a=.040+.050*rough,q=1+(x*x+y*y)/(a*a),s=gx*gx+gy*gy;
+ if(s<.0002)return 0;
+ const f=-(gx*dx+gy*dy)/(Math.sqrt(s*(dx*dx+dy*dy))+1e-6);// 1: that side faces the flash square on, 0: edge on
+ return f<=.1?0:Math.min(1,s*140)*Math.min(1,(f-.1)*1.9)/q
+}
+let peel225=null;
+function flashPeel225(){
+ if(peel225)return peel225;
+ // A tileable field of soft dimples, stored as slopes.
+ const n=128,H=new Float32Array(n*n);let s=77123;const rnd=()=>(s=(Math.imul(s,1664525)+1013904223)>>>0)/4294967296;
+ for(const [step,amp] of [[8,1],[4,.55]]){const m=n/step,G=Array.from({length:m*m},rnd);
+  for(let y=0;y<n;y++)for(let x=0;x<n;x++){const X=x/step,Y=y/step,i=X|0,j=Y|0,f=X-i,g=Y-j,u=f*f*(3-2*f),v=g*g*(3-2*g),at=(a,b)=>G[(b%m)*m+a%m];
+   H[y*n+x]+=amp*((at(i,j)*(1-u)+at(i+1,j)*u)*(1-v)+(at(i,j+1)*(1-u)+at(i+1,j+1)*u)*v)}}
+ const N=new Float32Array(n*n*2);
+ for(let y=0;y<n;y++)for(let x=0;x<n;x++){N[(y*n+x)*2]=3.4*(H[y*n+(x+1)%n]-H[y*n+(x+n-1)%n]);N[(y*n+x)*2+1]=3.4*(H[((y+1)%n)*n+x]-H[((y+n-1)%n)*n+x])}
+ return peel225=N
+}
+function camera159b(source,target,w,h,angle,flash,grain,scene){
+ flash=Math.min(1,(flash||0)/.9);// the last tenth of the slider is full power
+ target.width=w;target.height=h;
+ const g=target.getContext('2d',{willReadFrequently:true});
+ g.imageSmoothingQuality='high';g.drawImage(source,0,0,w,h);
+ const mono=!!scene?.mono166;
+ const amount=scene?.sharp174??0,plain=!angle&&!flash&&!grain&&!mono;
+ if(!amount&&plain)return;
+ const im=g.getImageData(0,0,w,h),p=im.data;
+ clarity174(p,w,h,amount,w/source.width);
+ if(plain){g.putImageData(im,0,0);return}
+ const src=angle?p.slice():p;
+ let shade230v=1;
+ const theta=angle*Math.PI/180,k=.42*Math.sin(theta),fit=1/(1+Math.abs(k)),cx=(w-1)/2,cy=(h-1)/2;
+ // Use actual ink and glass coverage before applying the photo grade.
+ const sw=source.width,sh=source.height,mask=scene?.mask;
+ const panes=scene?.panes165||(scene?.pane164?[scene.pane164]:[]),relief=scene?.relief164;
+ const rgb=new Float32Array(3),rough=scene?.flashRough221??.42;
+ const inkGloss=flash&&scene?.inks?Object.keys(INK).map(ty=>INK[ty]?.chrome ? .99 : INK[ty]?.gloss ? .91 : DYEINK[ty] ? .67 : /oil|paint|fluid/.test(ty) ? .86 : .54):[];
+ const aspect=w/h,trackStep=Math.max(1,Math.round((scene?.p||1)*w/sw*.60));
+ let tracks=null;
+ if(flash&&mask){
+  const cached=scene.track222;
+  if(cached?.source===source&&cached.w===w&&cached.h===h&&cached.amount===amount)tracks=cached.tracks;
+  else {
+   tracks=flashTracks222(src,w,h,trackStep);
+   if(w*h<2100000)scene.track222={source,w,h,amount,tracks};
+  }
+ }
+ // Meter broad neighbourhoods once per photo, away from the live canvas.
+ let meter,mw,mh;
+ if(flash){
+  const thumb=document.createElement('canvas'),ratio=Math.min(1,104/Math.min(w,h));
+  thumb.width=mw=Math.max(2,Math.round(w*ratio));thumb.height=mh=Math.max(2,Math.round(h*ratio));
+  const m=thumb.getContext('2d');m.imageSmoothingQuality='high';m.drawImage(target,0,0,mw,mh);
+  const a=m.getImageData(0,0,mw,mh).data;meter=new Float32Array(mw*mh);
+  for(let j=0;j<meter.length;j++)meter[j]=(.28*a[j*4]+.62*a[j*4+1]+.1*a[j*4+2])/255;
+  thumb.width=thumb.height=1
+ }
+ const wm=flash?wall188(scene||{}):null,mat225=flash?flashWall225(scene?.surf225):null,pane225=flash?flashWall225('glass'):null,allGlass225=mat225&&mat225[0]<.02,paper225=scene?.surf225==='tmap',/* a printed map sits right behind that glass and takes the light */peel=flash?flashPeel225():null,wide225=Math.max(1,w/h),at619=flash?scene?.spot619:null,[hx,hy]=!flash?[0,0]:at619?flashPlace619(at619[0],at619[1],theta):flashSpot225(theta,wide225),tall=wide225*sh/sw,/* a wide picture is measured by its height, so an iPad gets the same burst as a phone */px225=1/Math.max(.5,(scene?.p||1)*.46);
+ // The camera meters the flash: a pale wall needs less of it than a dark one.
+ let gain230=1.3,pale617=0;if(meter){let t=0;for(const v of meter)t+=v;pale617=flash*flash*Math.max(0,Math.min(1,(t/meter.length-.50)/.22));/* a white wall throws light back at itself, so its edges stay lighter */gain230=Math.max(.95,1.55-.75*t/meter.length)*(1+flash*flash*Math.max(.15,.95-1.25*t/meter.length))}
+ const room616=flash&&mask?glassRoom616(scene?.surf225):null,cast616=room616?paintShade616(mask,sw,sh,room616[3]):null,offX=room616?(room616[0]-.10*Math.sin(theta)*room616[0]/.06)*Math.min(1,sh/sw*.75):0,offY=room616?room616[1]*sw/sh:0;
+ const onPane617=scene?.surf225==='shop'||scene?.surf225==='glass',/* paint behind the window's frame is in the ink map but can't be seen */film617=flash?flash*flash:0,grit=film617?filmGrain617():null,gs=film617?Math.max(1,w/760):1,tri=[0,0,0],bump617=film617&&mask?paintShade616(mask,sw,sh,sw>sh?.0024:.0046,Math.min(sw,sw>sh?1320:900)):null;
+ let seed=384915;
+ for(let x=0;x<w;x++){
+  const u=x/cx-1,scale=fit/(1+k*fit*u),sx=cx*(1+u*scale),ix=Math.max(0,Math.min(w-2,Math.floor(sx))),fx=sx-ix;
+  const syScale=scale*Math.cos(theta);
+  for(let y=0;y<h;y++){
+   const sy=cy+(y-cy)*syScale,iy=Math.max(0,Math.min(h-2,Math.floor(sy))),fy=sy-iy,j=(iy*w+ix)*4,i=(y*w+x)*4;
+   seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+   const noise=grain*((seed>>>24)+((seed>>>16)&255)-255)*.115;
+   for(let c=0;c<3;c++){
+    const a=j+c,b=a+w*4;
+    const tone=angle?((1-fx)*src[a]+fx*src[a+4])*(1-fy)+((1-fx)*src[b]+fx*src[b+4])*fy:src[i+c];
+    if(!flash&&!mono)p[i+c]=tone+noise;else rgb[c]=tone;
+   }
+   if(!flash&&!mono)continue;
+   let ink=0,gloss=0,inner=0;
+   if(flash&&mask){
+    const ax=sx/(w-1)*(sw-1),ay=sy/(h-1)*(sh-1),mx=ax|0,my=ay|0;
+    const q=(my*sw+mx)*4+3,r=mx<sw-1?4:0,t=my<sh-1?4*sw:0,dx=ax-mx,dy=ay-my;
+    ink=((1-dy)*((1-dx)*mask[q]+dx*mask[q+r])+dy*((1-dx)*mask[q+t]+dx*mask[q+t+r]))/255;
+    if(ink>.05&&scene?.inks){
+     const ii=scene.inks[inkCell(ax/(scene.p||1),ay/(scene.p||1))]||0;
+     gloss=inkGloss[ii-1]??.36;
+     if(ink>.54&&Math.max(rgb[0],rgb[1],rgb[2])<125){
+      const step=Math.max(1,Math.round((scene.p||1)*1.8));
+      const l=Math.max(0,mx-step),r=Math.min(sw-1,mx+step),t=Math.max(0,my-step),b=Math.min(sh-1,my+step);
+      inner=.5*ink+(mask[(my*sw+l)*4+3]+mask[(my*sw+r)*4+3]+
+        mask[(t*sw+mx)*4+3]+mask[(b*sw+mx)*4+3])/2040;
+     }
+    }
+   }
+   const low=Math.min(rgb[0],rgb[1],rgb[2])/255;
+   const lum=(rgb[0]*.28+rgb[1]*.62+rgb[2]*.10)/255;
+   // A high minimum channel identifies white even in warm ambient light.
+   const v=Math.max(0,Math.min(1,(low*.69+lum*.31-.34)/.43));
+   const white=v*v*(3-2*v);
+   // Retain the painted surface's high-frequency variation under bright whites.
+   const u0=sx/(w-1),v0=sy/(h-1);
+   let delta=0,detail=0;
+   if(meter){
+    const tx=u0*(mw-1),ty=v0*(mh-1),xx=Math.min(mw-2,tx|0),yy=Math.min(mh-2,ty|0),a=tx-xx,b=ty-yy,j=yy*mw+xx;
+    const local=(1-b)*((1-a)*meter[j]+a*meter[j+1])+b*((1-a)*meter[j+mw]+a*meter[j+mw+1]);
+    delta=lum-local;
+    // Protect high contrast lettering and lift small reflections on metal.
+    detail=flash*4*lum*(1-lum)*delta/(1+42*delta*delta)*(.12+.16*ink);
+   }
+   let glint=0,paneHere=false,wired225=false;
+   if(flash)for(let pi=0;pi<panes.length;pi++){const pane=panes[pi];if(u0>pane[0]&&u0<pane[2]&&v0>pane[1]&&v0<pane[3]){
+    paneHere=true;wired225=!!pane[8];
+    if(ink>=.98||pane[6]===0||at619)continue;
+    const dx=(u0-pane[4])*Math.max(1,sw/sh),dy=(v0-pane[5])*Math.max(1,sh/sw),r2=dx*dx+dy*dy;
+    if(r2<.008){
+     const upper=pane[7],wired=pane[8],axial=wired?(dx+.24*dy)**2*.82+dy*dy*1.36:r2;
+     const scatter=wired?1-.15*Math.sin(289*(dx+dy))*Math.sin(274*(dx-dy)):1;
+     const core=1/(1+Math.pow(axial/(upper?.000079:.000055),2));
+     const halo=1/(1+axial/(upper?.00055:.00036));
+     const feather=Math.min(1,160*Math.min(u0-pane[0],pane[2]-u0,v0-pane[1],pane[3]-v0));
+     glint=Math.max(glint,flash*(1-ink)**2*feather*(1-r2/.008)*(.63*core+.12*halo)*(pane[6]??1)*scatter);
+    }
+   }}
+   const beam=flash?Math.pow(flashBeam221(x/(w-1),y/(h-1),w/h,at619?at619[0]:.505,at619?at619[1]:.55),1-.5*pale617):0;
+   let shade616=0,lit616=0;
+   if(cast616&&(paneHere||paper225)&&ink<.99){
+    const X=(u0-offX)*(cast616.w-1),Y=(v0-offY)*(cast616.h-1);
+    if(X>=0&&Y>=0&&X<cast616.w-1&&Y<cast616.h-1){const xi=X|0,yi=Y|0,a=X-xi,b=Y-yi,z=yi*cast616.w+xi,m=cast616.m;shade616=(1-b)*((1-a)*m[z]+a*m[z+1])+b*((1-a)*m[z+cast616.w]+a*m[z+cast616.w+1])}
+    // Lamps and neon in the room make their own light: no shadow falls on those.
+    const top=Math.max(rgb[0],rgb[1],rgb[2])/255,own=Math.max(0,Math.min(1,(top-.62)/.25));
+    shade616=Math.min(1,shade616*1.15)*(1-own)*.97;lit616=room616[2]
+   }
+   if(wm&&!(y&3))shade230v=grid230(wm,wm.E,0,1,u0*(wm.w-1),v0*(wm.h-1));// changes too slowly to need every pixel
+   const fine=flash&&ink>.05?((Math.imul((u0*sw)|0,1597334677)^Math.imul((v0*sh)|0,3812015801))>>>20)/4095:0;
+   const texture=relief&&flash&&ink>.05?Math.min(1,Math.abs(relief.m[Math.round(v0*(relief.h-1))*relief.w+Math.round(u0*(relief.w-1))])):0;
+   const sheen=gloss*(paneHere?1:1-.41*rough)*(1-.17*texture);
+   const spec=flash&&gloss?flash*.40*flashReturn224(u0-hx+.565,v0-hy+.465,aspect,ink,sheen,lum,delta,fine,inner,0):0;
+   let hot=0;
+   if(flash){
+    const dx=(u0-hx)*wide225,dy=(v0-hy)*tall,near=dx*dx+dy*dy;
+    if(near<.55){
+     const wx=u0*sw*px225,wy=v0*sh*px225,xi=Math.floor(wx),yi=Math.floor(wy),fa=wx-xi,fb=wy-yi,x0=xi&127,x1=(xi+1)&127,y0=(yi&127)*128,y1=((yi+1)&127)*128,
+      soft=c=>(peel[(y0+x0)*2+c]*(1-fa)+peel[(y0+x1)*2+c]*fa)*(1-fb)+(peel[(y1+x0)*2+c]*(1-fa)+peel[(y1+x1)*2+c]*fa)*fb*(1-.55*film617);
+     // Wired glass is cast, so it is lumpy: it gathers a broad, broken share of the
+     // burst from the wall beside it. Flat window glass only mirrors the lamp itself.
+     const clear=paneHere||allGlass225,m=wired225?[.050,.80,.036]:paneHere&&!allGlass225?[.034,1,.006]:clear?pane225:mat225;
+     let nx=soft(0)*m[2],ny=soft(1)*m[2],smear=0;
+     if(clear){
+      // Clean glass gives a small hard burst. Old finger marks and wiping light up
+      // faintly round it, in long slanting streaks.
+      const q=((((wy*.22-wx*.13)|0)&127)*128+(((wx*.035)|0)&127))*2;
+      smear=(.030+.05*Math.max(0,peel[q+1]+.25))/(1+near/.012)
+     }else if(wm){
+      const X=Math.max(1,Math.min(wm.w-2,(u0*wm.w)|0)),Y=Math.max(1,Math.min(wm.h-2,(v0*wm.h)|0)),z=Y*wm.w+X,F=wm.fine;
+      nx+=(F[z+1]-F[z-1])*.0011;ny+=(F[z+wm.w]-F[z-wm.w])*.0011
+     }
+     const bare=m[1]*flashLobe225(dx,dy,nx,ny,m[0]+(clear?0:.02*texture))*(wired225?Math.max(.22,Math.min(1.5,.80+delta*9)):1)+smear;/* the mesh inside still breaks it up */
+     // Paint levels over the grain and shines as its own film.
+     const coat=gloss?.72*gloss*flashLobe225(dx,dy,nx*.36+delta*.05,ny*.36+(fine-.5)*.010,.040+.07*(1-gloss)):0;
+     // There is one flash, so a pane next to the hot spot doesn't show a second.
+     glint*=near<.012?0:near<.12?.55:.70;
+     const fade=near>.40?(.55-near)/.15:1;
+     hot=1-Math.exp(-4.2*flash*fade*(bare*(1-ink)+coat*ink));
+    }
+   }
+   let wet617=0;
+   if(bump617&&ink>.35&&gloss&&(paneHere||!onPane617)){
+    const X=Math.max(1,Math.min(bump617.w-2,u0*(bump617.w-1)+.5|0)),Y=Math.max(1,Math.min(bump617.h-2,v0*(bump617.h-1)+.5|0)),z=Y*bump617.w+X,m=bump617.m,dx=(u0-hx)*wide225,dy=(v0-hy)*tall,rr=dx*dx+dy*dy,
+     gn=grit[((y/gs/1.7|0)&255)*256+((x/gs/1.7|0)&255)],px=x/gs/11,py=y/gs/11,ax=px|0,ay=py|0,fa=px-ax,fb=py-ay,G=(a,b)=>grit[((ay+b)&255)*256+((ax+a)&255)],patch=((G(0,0)*(1-fa)+G(1,0)*fa)*(1-fb)+(G(0,1)*(1-fa)+G(1,1)*fa)*fb)*3.2/* wet in some places, already level in others */,colour=Math.max(rgb[0],rgb[1],rgb[2])/255,body617=.42+.58*Math.min(1,colour*3);
+    wet617=Math.min(.92,film617*gloss*ink*wetGlint617(dx,dy,(m[z-1]-m[z+1])*.9,(m[z-bump617.w]-m[z+bump617.w])*.9,.35+gn)*body617*Math.max(0,Math.min(1.6,.10+patch*1.5+gn*1.6))*2.6*Math.exp(-Math.pow(rr/.13,1.3))/* only the paint right by the flash: carried further it drew an edge round every letter and looked embossed */+film617*gloss*ink*Math.exp(-rr/.035)*Math.max(0,Math.min(1,(grit[((y/gs/1.25|0)&255)*256+((x/gs/1.25+60|0)&255)]-.10)*7))*.5/* close to the burst the skin of the paint sparkles */)
+   }
+   // Bare metal round the map's glass (the steel frame of the phone's portrait photo) throws the flash back in a tall soft streak.
+   if(paper225&&film617&&h>w&&(u0<.071||u0>.927))hot=Math.max(hot,film617*1.05*Math.exp(-Math.pow(Math.abs(v0-hy)/.17,2))*Math.min(1,.45+1.6*lum));
+   if(paper225&&film617&&h>w&&v0<.034)hot=Math.max(hot,film617*.8*Math.exp(-(((u0-hx)/.16)**2))*Math.min(1,.3+1.6*lum));
+   // The burst also fogs the film round it: paint, map and wall all wash out towards warm white.
+   let fog617=0;
+   if(film617){const L=Math.max(w,h),fx=(u0-hx)*w/L,fy=(v0-hy)*h/L,q=Math.sqrt(fx*fx+fy*fy);fog617=film617*(.62*Math.exp(-Math.pow(q/.062,1.5))+.24*Math.exp(-Math.pow(q/.17,2)))}
+   let groove=0;
+   if(tracks&&ink>.54&&white>.28&&low>.47){
+    const row=iy*w+ix;
+    const t=(1-fy)*((1-fx)*tracks[row]+fx*tracks[row+1])+fy*((1-fx)*tracks[row+w]+fx*tracks[row+w+1]);
+    // Preserve the difference after the flash shoulder, not before it.
+    groove=flash*ink*ink*white*Math.min(.235,t*.0145)*(.68+.32*beam);
+   }
+   if(mono){
+    // Panchromatic channel mix with a gentle yellow-filter bias.
+    const base=(.325*rgb[0]+.585*rgb[1]+.09*rgb[2])/255;
+    const lit=flash?flashDiffuse221(base,flash,beam,paneHere&&!paper225,ink,shade230v,gain230,false,lit616,shade616*flash)+detail*.4:base;
+    const exp=Math.max(0,Math.min(1,lit+(1-lit)*Math.min(.985,1-(1-Math.min(.96,glint+spec))*(1-hot))-groove));
+    const mid=4*exp*(1-exp);
+    const tone=exp+(.105+.105*flash)*mid*(exp-.5);
+    const grey=255*(1-(1-Math.min(1,tone+wet617*(1-tone)))*(1-fog617))+noise*(.22+.78*mid)+(grit?film617*grit[((y/gs|0)&255)*256+((x/gs|0)&255)]*62*(.35+.65*mid):0);
+    p[i]=p[i+1]=p[i+2]=grey;
+    continue
+   }
+   for(let c=0;c<3;c++){
+    const tone=rgb[c]/255;
+    const lit=flash?flashDiffuse221(tone,flash,beam,paneHere&&!paper225,ink,shade230v,gain230,false,lit616,shade616*flash)+detail*.4:tone;
+    const specTint=c===0?.97:c===1?.99:1;
+    p[i+c]=255*(lit+(1-lit)*Math.min(.99,1-(1-Math.min(.96,(glint+spec)*specTint))*(1-hot*(c===0?.985:1)))-groove)+noise*(1-.35*flash*white*ink);
+   }
+   if(film617){
+    for(let c=0;c<3;c++){let v=p[i+c]/255;v+=(1-v)*wet617;tri[c]=v+(1-v)*fog617*(1-.42*ink)*(c===2?.93:1)}
+    if(ink>.4){// See-through ink: the flash goes in, off the wall and back out, so dark dye shows its colour again. Black has none to show.
+     const mx=Math.max(tri[0],tri[1],tri[2]),mn=Math.min(tri[0],tri[1],tri[2]),tint=Math.max(0,Math.min(1,((mx-mn)/(mx+.02)-.18)/.30));
+     if(tint>0&&mx<.6){const b=1+film617*ink*tint*1.0*(1-mx/.6);tri[0]*=b;tri[1]*=b*(1-.12*tint);tri[2]*=b*(1-.12*tint)}
+    }
+    flashFilm617(tri,film617,ink,pale617);
+    const l=.3*tri[0]+.59*tri[1]+.11*tri[2],gn=film617*(.30+.70*4*l*(1-l)),A=((y/gs|0)&255)*256,B=(x/gs|0)&255,n0=grit[A+B],n1=grit[(((y/gs|0)+91)&255)*256+((B+37)&255)];
+    p[i]=255*tri[0]+gn*(40*n0+13*n1);p[i+1]=255*tri[1]+gn*43*n0;p[i+2]=255*tri[2]+gn*(38*n0-15*n1)
+   }
+  }
+ }
+ g.putImageData(im,0,0);
+ if(flash){
+  // Optical scatter follows only bright contours. Keep it narrow on thin drips.
+  const scale=Math.min(1,440/Math.min(w,h)),small=document.createElement('canvas');
+  small.width=Math.max(1,Math.round(w*scale));small.height=Math.max(1,Math.round(h*scale));
+  const m=small.getContext('2d',{willReadFrequently:true});
+  m.drawImage(target,0,0,small.width,small.height);
+  const glow=m.getImageData(0,0,small.width,small.height),a=glow.data;
+  for(let i=0;i<a.length;i+=4){
+   const t=Math.max(0,(Math.min(a[i],a[i+1],a[i+2])-218)/37);
+   a[i]=255*t*t;a[i+1]=mono?a[i]:246*t*t;a[i+2]=mono?a[i]:231*t*t;
+  }
+  m.putImageData(glow,0,0);
+  const blur=document.createElement('canvas');
+  blur.width=Math.max(1,Math.round(small.width/5));blur.height=Math.max(1,Math.round(small.height/5));
+  const z=blur.getContext('2d');z.imageSmoothingQuality='high';z.drawImage(small,0,0,blur.width,blur.height);
+  g.save();g.globalCompositeOperation='screen';g.globalAlpha=.17*flash;g.drawImage(blur,0,0,w,h);g.restore();
+  small.width=blur.width=1;
+  // Dust and hairs on the print: a handful, always small.
+  const F=flash*flash;let q=(scene?.seed>>>0)||7301;const rn=()=>{q=(Math.imul(q,1664525)+1013904223)>>>0;return q/4294967296};
+  if(F>.2){
+   const U=Math.min(w,h)/600;g.save();g.lineCap='round';
+   for(let k=0;k<22;k++){g.fillStyle=`rgba(255,248,228,${(F*(.35+.5*rn())).toFixed(2)})`;g.beginPath();g.ellipse(rn()*w,rn()*h,U*(.5+1.1*rn()*rn()),U*(.4+.7*rn()),rn()*3,0,6.3);g.fill()}
+   for(let k=0;k<5;k++){const x=rn()*w,y=rn()*h,a=rn()*6.3,L=U*(8+34*rn()*rn());g.strokeStyle=`rgba(255,246,222,${(F*(.18+.32*rn())).toFixed(2)})`;g.lineWidth=U*(.5+.5*rn());g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+Math.cos(a)*L*.5+U*6*(rn()-.5),y+Math.sin(a)*L*.5+U*6*(rn()-.5),x+Math.cos(a)*L,y+Math.sin(a)*L);g.stroke()}
+   g.restore()
+  }
+ }
+}
+/* The studio's own screen in the painting app: the same photo controls as the tagging app. It takes a finished picture of the piece, never the piece itself.
+   open({base, wall, mask, surf, rough, p}): base a canvas, wall {w,h,data}, mask the paint alone (RGBA, same size as base). */
+const host=document.createElement('div');host.innerHTML=STUDIO_HTML;while(host.firstChild)document.body.append(host.firstChild);
+const $s=id=>document.getElementById(id+'159'),panel=$s('studio'),desk=$s('desk'),shot=$s('shot'),msg=$s('message'),save=$s('save'),inputs=['angle','flash','grain','sharp'].map($s);
+let session=null,raf=0,settle=0,held=null,from=null;
+const press=(b,v)=>b.setAttribute('aria-pressed',String(v));
+function reveal(show){desk.hidden=!show;shot.setAttribute('aria-expanded',String(show));shot.setAttribute('aria-label',(show?'Hide':'Show')+' editing controls')}
+function dims(s,preview){const {width:w,height:h}=s.base,k=preview?Math.min(1,(preview==='draft'?540:1320)/Math.max(w,h)):s.large?Math.max(1,Math.min(2,4096/Math.max(w,h),Math.sqrt(10000000/(w*h)))):1;return[Math.round(w*k),Math.round(h*k)]}
+const flashReady=()=>!!session&&+inputs[1].value>4;
+function info(s){const [w,h]=dims(s,false);press($s('mono'),s.mono166);press($s('colour'),!s.mono166);
+ msg.textContent=flashReady()&&!s.spot619?'Drag on the photo to move the flash':(s.mono166?'Black & white. ':'')+'Saves at '+w+' × '+h;shot.style.touchAction=flashReady()?'none':'';
+ $s('size').textContent='Size: '+(s.large?'large':'normal');press($s('size'),s.large);$s('size').setAttribute('aria-label',s.large?'Picture size: large. Tap for normal':'Picture size: normal. Tap for large');
+ ['degree','power','noise','detail'].forEach((id,i)=>$s(id).textContent=inputs[i].value+(i?'%':'°'));$s('realn').textContent=$s('real').value+'%'}
+function process(s,target,preview){s.sharp174=+inputs[3].value/100;s.real188=+$s('real').value/100;camera159(s.base,target,...dims(s,preview),+inputs[0].value,+inputs[1].value/100,+inputs[2].value/100,s)}
+function stop(){if(raf)cancelAnimationFrame(raf);raf=0;if(settle)clearTimeout(settle);settle=0}
+function later(s){if(settle)clearTimeout(settle);settle=setTimeout(()=>{settle=0;if(session===s&&held===null&&!s.busy)queue()},235)}
+function queue(draft=false){const s=session;if(!s)return;info(s);stop();save.disabled=true;
+ raf=requestAnimationFrame(()=>{raf=0;if(session!==s)return;try{process(s,shot,draft?'draft':true);s.draft=draft;info(s);save.disabled=!!s.busy;if(draft&&held===null)later(s)}catch(_){msg.textContent='Preview unavailable. Close and reopen to try again.'}})}
+function reset(){session.spot619=null;inputs.forEach(i=>i.value='0');inputs[3].value='62';$s('real').value='60';session.mono166=false;session.large=false;queue(true)}
+function open(o){if(session)return;from=document.activeElement;const b=o.base;
+ session={surf225:o.surf,wallSrc188:o.wall,base:b,panes165:[],relief164:null,flashRough221:o.rough,p:o.p,mask:o.mask,inks:[1],seed:((b.width*65537)^b.height^91827)>>>0};
+ panel.hidden=false;reveal(true);reset();$s('exit').focus()}
+function close(){stop();held=null;const s=session;if(!s)return;session=null;freeC(s.base);if(s.d188&&s.d188.c)freeC(s.d188.c);shot.width=shot.height=1;panel.hidden=true;from?.focus?.();from=null}
+async function keep(){const s=session;if(!s||s.busy||save.disabled)return;stop();s.busy=true;save.disabled=true;msg.textContent='Preparing your photo…';await new Promise(r=>setTimeout(r,40));
+ const c=document.createElement('canvas'),name='Handstyle-'+(s.mono166?'BW-':'')+'piece-'+Date.now()+'.png';let url='';
+ try{process(s,c,false);const blob=await new Promise(r=>c.toBlob(r,'image/png'));if(session!==s)return;if(!blob)throw Error();
+  const f=new File([blob],name,{type:'image/png'});let sent=false;
+  if(!window.AndroidBridge&&navigator.canShare?.({files:[f]}))try{await navigator.share({files:[f]});sent=true}catch(e){if(e.name==='AbortError')sent=true}
+  if(!sent){url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),60000)}
+  if(session===s)msg.textContent='Saved at '+c.width+' × '+c.height}
+ catch(_){if(session===s)msg.textContent='Could not save. Try the normal size.'}
+ finally{freeC(c);s.busy=false;if(session===s){save.disabled=false;if(s.draft)raf=requestAnimationFrame(()=>{raf=0;if(session!==s)return;try{process(s,shot,true);s.draft=false}catch(_){}})}}}
+$s('tools').addEventListener('click',e=>{const b=e.target.closest('button[data-t]');if(!b)return;for(const x of $s('tools').children)press(x,x===b);for(const l of $s('adjustPanel').querySelectorAll('label'))l.classList.toggle('on',!!l.querySelector('#'+b.dataset.t+'159'))});
+$s('exit').addEventListener('click',close);$s('reset').addEventListener('click',reset);$s('size').addEventListener('click',()=>{session.large=!session.large;info(session)});save.addEventListener('click',keep);
+for(const m of ['mono','colour'])$s(m).addEventListener('click',()=>{if(!session||session.mono166===(m==='mono'))return;session.mono166=m==='mono';queue()});
+for(const i of [...inputs,$s('real')]){i.addEventListener('pointerdown',e=>{held=e.pointerId;if(settle){clearTimeout(settle);settle=0}});i.addEventListener('input',()=>queue(true))}
+for(const t of ['pointerup','pointercancel'])document.addEventListener(t,e=>{if(held!==e.pointerId)return;held=null;if(session?.draft&&!raf)later(session)},true);
+/* with the flash on, a finger or Pencil on the photo carries the burst with it; a plain tap hides the controls */
+let drag=null,moved=false;
+const at=e=>{const b=shot.getBoundingClientRect(),k=Math.min(b.width/shot.width,b.height/shot.height),w=shot.width*k,h=shot.height*k;return[clamp((e.clientX-b.left-(b.width-w)/2)/w,.02,.98),clamp((e.clientY-b.top-(b.height-h)/2)/h,.02,.98)]};
+shot.addEventListener('pointerdown',e=>{moved=false;if(!flashReady()||e.isPrimary===false)return;drag={id:e.pointerId,x:e.clientX,y:e.clientY};try{shot.setPointerCapture(e.pointerId)}catch(_){}});
+shot.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;if(!moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<8)return;moved=true;session.spot619=at(e);held=e.pointerId;queue(true)});
+const drop=e=>{if(!drag||e.pointerId!==drag.id)return;drag=null;if(held===e.pointerId)held=null;if(moved)queue()};
+shot.addEventListener('pointerup',drop);shot.addEventListener('pointercancel',drop);
+shot.addEventListener('click',()=>{if(moved){moved=false;return}reveal(desk.hidden);shot.focus()});
+document.addEventListener('keydown',e=>{if(!session)return;e.stopImmediatePropagation();if(e.key==='Escape'){e.preventDefault();close()}else if(e.target===shot&&[' ','Enter'].includes(e.key)){e.preventDefault();shot.click()}
+ else if(e.key==='Tab'){const l=[...panel.querySelectorAll('button,input,canvas[tabindex]')].filter(n=>!n.disabled&&n.getClientRects().length),i=l.indexOf(document.activeElement);e.preventDefault();l[(i<0?0:i+(e.shiftKey?-1:1)+l.length)%l.length]?.focus()}},true);
+window.HSStudio={open,close,get on(){return!!session}};
+})();
