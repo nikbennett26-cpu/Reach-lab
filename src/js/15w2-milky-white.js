@@ -5,8 +5,9 @@
 const milky636=s=>!!(pen&&pen.id==='white56'&&!demo&&s&&!s.wet);
 const MILK636=.60;/* how much of the wall the wet film hides */
 {const lay=applyInk;applyInk=function(x,ink,s){lay(x,ink,s);if(milky636(s))x.globalAlpha=Math.min(x.globalAlpha,MILK636)}}/* the live line and the finished one alike, so nothing jumps when the pen lifts */
+// both ends are fully white and hold for a nib's width before they fade (641, the owner: "the ends could be whiter").
 // how much paint is there from the nib coming down, stopping or slowing: 1 at the contact, 0 well along a moving line. t: how far along, at: full length, r: nib radius
-function contact639(t,at,r,th){const down=1-sm(clamp((t-r*.6)/(r*13))),lift=.66*(1-sm(clamp((at-t)/(r*5)))),slow=.55*sm(clamp((th-.52)/.45));return 1-(1-down)*(1-lift)*(1-slow)}
+function contact639(t,at,r,th){const down=1-sm(clamp((t-r*1.6)/(r*13))),lift=1-sm(clamp((at-t-r*1.4)/(r*9))),slow=.55*sm(clamp((th-.52)/.45));return 1-(1-down)*(1-lift)*(1-slow)}
 const DRY639=c=>.64+.36*c;/* how far the dried white closes over */
 /* Where the paint is thick, as a soft map (640). The owner's first try had hard white patches at corners and ends, because each spot took the thickness of
    whichever part of the line came last. Here every part lays its share, the most wins, a line that comes back over itself adds a coat, and the whole
@@ -29,7 +30,7 @@ function milkFinish636(s){
  const mk=(a,b)=>{const o=document.createElement('canvas');o.width=a;o.height=b;return o},now=performance.now(),inLine=x=>{x.globalCompositeOperation='destination-in';x.drawImage(stk.c,X,Y,fw,fh,0,0,fw,fh)};
  let thin=null;if(T&&T.p.length>=3&&r>=1.6){
   const k=Math.min(D,Math.max(.4,8/r),Math.sqrt(1.6e5*D*D/(fw*fh))),w=Math.ceil(fw*k/D),h=Math.ceil(fh*k/D),F=milkMap640(T,r,X/D,Y/D,w,h,k),a=mk(w,h),ax=a.getContext('2d'),I=ax.createImageData(w,h),B=I.data,V=ax.createImageData(w,h),E=V.data;
-  for(let z=0,o=0;z<w*h;z++,o+=4){const c=clamp(F[z]+.14*(noise522(((z%w)/k+X/D)/(r*2.2),((z/w|0)/k+Y/D)/(r*2.2),57)-.5));E[o+3]=255*(1-DRY639(c));B[o]=B[o+1]=252;B[o+2]=248;B[o+3]=255*.80*c}
+  for(let z=0,o=0;z<w*h;z++,o+=4){const c=clamp(F[z]+.14*(noise522(((z%w)/k+X/D)/(r*2.2),((z/w|0)/k+Y/D)/(r*2.2),57)-.5));E[o+3]=255*(1-DRY639(c));B[o]=B[o+1]=252;B[o+2]=248;B[o+3]=255*.93*c}
   thin=mk(w,h);thin.getContext('2d').putImageData(V,0,0);ax.putImageData(I,0,0);const f=mk(fw,fh),x=f.getContext('2d');x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(a,0,0,fw,fh);freeC(a);inLine(x);
   bleedL.push({sid:stroke,tk:stroke,body624:1,milk636:1,stain:1,slow:1,slowFD:1,c:f,x:X,y:Y,t0:now,dur:650,a:1})}
  /* drying: the solvent leaves and the white closes over */

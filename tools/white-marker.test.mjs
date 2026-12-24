@@ -17,7 +17,7 @@ test('its paint goes on milky, white at the contacts, and melts into a thinner w
  const map=s.slice(s.indexOf('function milkMap640'),s.indexOf('let chalkPic636'));
  const {contact639,DRY639,milkMap640}=new Function(head+s.match(/function contact639.*\n/)[0]+s.match(/const DRY639=.*;/)[0]+map+'return {contact639,DRY639,milkMap640}')();
  const wet=+s.match(/MILK636=(\.\d+)/)[1],dry=+s.match(/this\.a=(\.\d+)\*/)[1],cover=c=>1-(1-wet)*(1-dry*DRY639(c)),at=t=>contact639(t,400,8,.3);
- assert.ok(wet>.45&&wet<.75);assert.ok(at(0)===1&&at(80)<at(30)&&at(200)<.02&&at(398)>.6,'whitest at the contacts');assert.ok(cover(1)>.95&&cover(0)>.78&&cover(0)<.9,'a faintly thinner white between them');
+ assert.ok(wet>.45&&wet<.75);assert.ok(at(0)===1&&at(12)===1&&at(392)===1&&at(80)<at(30)&&at(200)<.02&&at(398)>.6,'whitest at the contacts');assert.ok(cover(1)>.95&&cover(0)>.78&&cover(0)<.9,'a faintly thinner white between them');
  /* one long line: no hard step anywhere along it, and no bright outline */
  const rad=8,line=[];for(let t=0;t<=400;t+=4)line.push([20+t,30,t,.3,1]);
  const w=440,h=60,F=milkMap640({p:line,at:400},rad,0,0,w,h,1),mid=30*w;
