@@ -70,7 +70,7 @@ try{
    await set(46);const middle=await get('read');
    await set(100);const aged=await get('read');
    if(process.env.AGE_SHOTS)await p.screenshot({path:'/tmp/weather216-'+file+'-'+wall+'-aged.png'});
-   assert.equal(aged.tag,'1 year');assert.notEqual(aged.hash,middle.hash);assert.notEqual(aged.hash,prev.hash);
+   assert.equal(aged.tag,'5 years');assert.notEqual(aged.hash,middle.hash);assert.notEqual(aged.hash,prev.hash);
    const m=middle.core/prev.core,body=aged.core/prev.core,edge=aged.thin/prev.thin;
    assert(body>.56&&body<m&&m<1.01,JSON.stringify({file,wall,body,m,prev,aged}));
    assert(edge<body-.016,JSON.stringify({file,wall,edge,body}));
