@@ -36,6 +36,7 @@ button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible,[
 output{font-variant-numeric:tabular-nums}
 a{color:inherit}
 svg.i{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;display:block}
+/* people walking by: a sheet of their own over the wall, as big as the piece. Touches go straight through */#street{position:absolute;left:0;top:0;overflow:hidden;pointer-events:none;visibility:hidden}#street canvas{position:absolute;left:0;top:0;transform-origin:0 0;transition:opacity .16s}
 #cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
 [hidden]{display:none!important}
 
@@ -256,7 +257,7 @@ input[type=range]::-moz-range-thumb{width:9px;height:26px;border:0;border-radius
 </style>
 </head>
 <body class="boot">
-<canvas id="cv" aria-label="Wall"></canvas>
+<canvas id="cv" aria-label="Wall"></canvas><div id="street" aria-hidden="true"></div>
 <div id="ring" hidden></div>
 
 <header id="top"><div class="card"><button class="t" id="bGal" data-l="Pieces" aria-label="Your pieces"><svg class="i"><use href="#s-grid"/></svg></button></div><div class="card"><button class="t" id="bWall" data-l="Surface" aria-label="Choose surface"><svg class="i"><use href="#s-wall"/></svg></button><button class="t" id="bLay" data-l="Layers" aria-label="Layers"><svg class="i"><use href="#s-lay"/></svg></button><button class="t" id="bSave" data-l="Save" aria-label="Finish and save"><svg class="i"><use href="#s-save"/></svg></button><button class="t" id="bMore" data-l="More" aria-label="Settings"><svg class="i"><use href="#s-more"/></svg></button></div></header>
@@ -661,6 +662,29 @@ const FITS=[[[.07,.15],[.20,.92],[.06,.35]],[[.08,.10],[.24,.95],[.75,0],[.07,.6
 let surfLamp=null,lampS=1,fit1=null,fitI=0,fitT=0,fitAt=1e9;const lampOn=()=>{lampS=1;fit1=null;fitAt=now+5+Math.random()*5};
 function lampStep(dt){if(!surfLamp)return;if(!fit1){if(now<fitAt||calm.matches||openP||!$('shop').hidden)return;fit1=FITS[Math.floor(Math.random()*FITS.length)];fitI=0;fitT=0}
  fitT+=dt;while(fitI<fit1.length&&fitT>=fit1[fitI][0])fitT-=fit1[fitI++][0];const done=fitI>=fit1.length,to=done?1:fit1[fitI][1],was=lampS;/* the coating glows on for a moment, and it lights a little quicker than it dies */lampS+=(to-lampS)*(1-Math.exp(-dt/(to>lampS?.018:.030)));if(done&&lampS>.985){lampS=1;fit1=null;fitAt=now+14+Math.random()*26}if(lampS!==was)dirtyView=true}
+/* ---------- people walking by ----------
+   Only on walls that name them (STREET), one at a time, and only while nobody is painting. The moment you touch the wall they fade. They are a picture over the wall, never part of it: nothing is redrawn for them, and they are not in saved pictures.
+   feet: where one foot is in each picture, and how far off the ground; the other one is half a stride behind (tools/walls/walker.py) */
+const FOLK=[{src:"walker.webp","w":237,"h":419,"n":30,"cols":6,"hip":94,"ground":414,"stride":290.0,"feet":[[183,0],[175,0],[170,0],[163,0],[153,0],[144,0],[134,0],[124,0],[115,0],[105,0],[95,0],[87,0],[80,0],[74,0],[69,0],[65,0],[61,0],[56,0],[49,0],[43,0],[45,2],[56,5],[71,9],[91,13],[113,16],[134,16],[155,12],[171,7],[183,4],[187,1]]}];
+/* y: the pavement in the wall's picture, from the shop's side to the kerb. k: how big a person is there */
+const STREET={shutter:{who:[0],y:[852,892],k:[.90,.95]}};
+let folk=null,folkAt=1e9,folkFor=null,folkImg=null,quiet=0;
+const folkOut=()=>{if(!folk||folk.gone)return;folk.gone=1;const c=folk.c;c.style.opacity=0;setTimeout(()=>{c.remove();c.width=c.height=0;if(!folk)$('street').style.visibility='hidden'},200);folk=null;folkAt=now+22+Math.random()*30};
+function folkStep(dt){const w=STREET[doc.surf];if(folkFor!==doc.surf+doc.id){if(folk)folkOut();folkFor=doc.surf+doc.id;folkImg=null;folkAt=w?now+7+Math.random()*4:1e9}if(!w||!surfPx||calm.matches){if(folk)folkOut();return}
+ if(stroking()||move||card){quiet=now;if(folk)folkOut();return}
+ const X=doc.W/(surfSc[2]*surfPx.W),v=view,left=surfSc[0]*surfPx.W,right=left+surfSc[2]*surfPx.W;
+ if(!folk){if(now<folkAt||now-quiet<4||openP||!$('shop').hidden||!$('ex').hidden||document.hidden)return;
+  const p=FOLK[w.who[Math.floor(Math.random()*w.who.length)]];if(!folkImg){folkImg=new Image;folkImg.src=p.src;folkImg.decode().catch(()=>{folkAt=now+60;folkImg=null})}if(!folkImg?.naturalWidth)return;
+  const q=Math.random(),y=mix(w.y[0],w.y[1],q),k=mix(w.k[0],w.k[1],q);/* no use walking by where you aren't looking */const sy=(y-p.h*k*.5-surfSc[1]*surfPx.H)*X*v.s+v.y;if(sy<-innerHeight*.4||sy>innerHeight*1.3){folkAt=now+8;return}
+  const c=document.createElement('canvas');c.width=p.w+40;c.height=p.h+24;$('street').append(c);const dir=Math.random()<.5?1:-1;folk={p,c,g:c.getContext('2d'),y,k,dir,d:0,f:-1,sp:p.stride*k/(1.05+.12*Math.random()),x0:dir>0?left-p.w*k*.7:right+p.w*k*.7};$('street').style.visibility='visible'}
+ const f=folk,p=f.p;f.d+=f.sp*Math.min(dt,.05);const x=f.x0+f.dir*f.d;if(f.d>right-left+p.w*f.k*1.4){f.c.remove();f.c.width=f.c.height=0;folk=null;$('street').style.visibility='hidden';folkAt=now+30+Math.random()*50;return}
+ const i=Math.floor(f.d/(p.stride*f.k)*p.n)%p.n;if(i!==f.f){f.f=i;const g=f.g;g.clearRect(0,0,f.c.width,f.c.height);
+  /* a grey day: a wide faint shadow under him, and a close dark one under each shoe that lets go as the foot lifts */
+  const sh=(x,y,a,b,o)=>{g.save();g.translate(x,y);g.scale(a,b);const r=g.createRadialGradient(0,0,0,0,0,1);r.addColorStop(0,`rgba(8,9,12,${o})`);r.addColorStop(.45,`rgba(8,9,12,${o*.55})`);r.addColorStop(1,'rgba(8,9,12,0)');g.fillStyle=r;g.fillRect(-1,-1,2,2);g.restore()};
+  sh(20+p.hip+8,p.ground+2,92,13,.30);for(const o of[0,p.n/2]){const[a,h]=p.feet[(i+o)%p.n],n=1/(1+h*.22);sh(20+a,p.ground+1,40+h,6+h*.2,.62*n)}
+  g.drawImage(folkImg,(i%p.cols)*p.w,Math.floor(i/p.cols)*p.h,p.w,p.h,20,0,p.w,p.h)}
+ const e=$('street').style;e.width=doc.W*v.s+'px';e.height=doc.H*v.s+'px';e.transform=`translate(${v.x}px,${v.y}px)`;
+ const s=f.k*X*v.s,Y=((f.y-surfSc[1]*surfPx.H)*X)*v.s-p.ground*s,Q=(x-left)*X*v.s;f.c.style.transform=`translate(${Q-f.dir*(20+p.hip)*s}px,${Y}px) scale(${f.dir*s},${s})`}
 let inkOff=false;const inkU=(u,wx=4)=>{doorU(u);gl.uniform1f(u.Sp,st?.b?.sp??.5);gl.uniform1i(u.X,wx);gl.uniform1f(u.wetOn,!inkOff&&st&&st.wet&&!st.er?1:0);gl.uniform1f(u.Z1,PXCM()/6.4);const k=card&&!inkOff;gl.uniform4f(u.Ca,...(k?[card.x,card.y,Math.cos(card.r),Math.sin(card.r)]:[0,0,1,0]));gl.uniform3f(u.Cb,...(k?[card.w,card.h,1]:[1,1,0]))};
 /* the light the metallics catch: it follows your view and your hand */
 let lampX=.5;const lampAt=()=>.3+lampX*.55-(view.x+view.y*.4)/innerWidth*.5,shiny=()=>doc.used.some(c=>METAL.includes(c));
@@ -845,7 +869,7 @@ function endStroke(cancel){const s=st;if(!s||s.done)return;if(!cancel){feedStrok
 /* ---------- loop ---------- */
 let now=0,last=0;
 function tick(t){requestAnimationFrame(tick);if(!doc||gl.isContextLost()||!$('gal').hidden){last=t;return}const dt=Math.min(.05,(t-last)/1000||0);last=t;now=t/1000;
- if(glide)glideStep(dt);doorStep(dt);lampStep(dt);if(auto)autoStep();else if(stroking()){feedStroke();hiss(st?S.press*1.2*(st.pen?st.press:1):0)}
+ if(glide)glideStep(dt);doorStep(dt);lampStep(dt);folkStep(dt);if(auto)autoStep();else if(stroking()){feedStroke();hiss(st?S.press*1.2*(st.pen?st.press:1):0)}
  if(drips.length){runDrips(dt);if(!running()&&!stroking()&&open){close();touchSave();thumbsLater()}}
  if(shineAny&&now-shineAt>(stroking()?.05:.14))shineUp();
  if(dirtyView){dirtyView=false;draw()}}
@@ -1222,7 +1246,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){if(strokin
 cv.addEventListener('webglcontextlost',e=>{e.preventDefault();setTimeout(()=>location.reload(),400)});
 
 (async()=>{resize();let ok=false;try{const id=localStorage.pieces_last;if(id)ok=await load(id)}catch{}if(!ok){create();shop(true)}ui();requestAnimationFrame(t=>{tick(t);document.body.classList.remove('boot')})})();
-window.PIECES={GRAIN,get lamp(){return lampS},FITS,lampFit(i){fit1=i==null?null:FITS[i];fitI=0;fitT=0;fitAt=1e9},lampHold(v){fit1=null;fitAt=1e9;lampS=v;dirtyView=true},wallUp:()=>!!surfPx,doors,doorPx,get doorS(){return doorS},clog(v){clogs[tin()]={v,t:secs()};clogUI()},clogOf,get card(){return card},S,probe(y){draw();const p=new Uint8Array(4);gl.readPixels(600,cv.height-1-y,1,1,gl.RGBA,gl.UNSIGNED_BYTE,p);return[...p]},get doc(){return doc},get layers(){return layers},get drips(){return drips},get hist(){return hist.length},get film(){let m=0;for(const v of film)if(v>m)m=v;return m},view:()=>view,ui,setAct(i){settle();close();act=i},erase(v){erase=v;ui()},save,err:()=>gl.getError()};
+window.PIECES={GRAIN,FOLK,STREET,get folk(){return folk},folkNow(){folkAt=0;quiet=-99},get lamp(){return lampS},FITS,lampFit(i){fit1=i==null?null:FITS[i];fitI=0;fitT=0;fitAt=1e9},lampHold(v){fit1=null;fitAt=1e9;lampS=v;dirtyView=true},wallUp:()=>!!surfPx,doors,doorPx,get doorS(){return doorS},clog(v){clogs[tin()]={v,t:secs()};clogUI()},clogOf,get card(){return card},S,probe(y){draw();const p=new Uint8Array(4);gl.readPixels(600,cv.height-1-y,1,1,gl.RGBA,gl.UNSIGNED_BYTE,p);return[...p]},get doc(){return doc},get layers(){return layers},get drips(){return drips},get hist(){return hist.length},get film(){let m=0;for(const v of film)if(v>m)m=v;return m},view:()=>view,ui,setAct(i){settle();close();act=i},erase(v){erase=v;ui()},save,err:()=>gl.getError()};
 }
 </script>
 </body>
