@@ -27,7 +27,8 @@ fine=np.cumsum(mv,0)
 def sm(q,s):# smoothed in time, the ends carried on as they were going
     n=int(s*3);k=np.exp(-(np.arange(-n,n+1)/s)**2/2);k/=k.sum();return np.convolve(np.r_[2*q[0]-q[n:0:-1],q,2*q[-1]-q[-2:-n-2:-1]],k,'valid')
 fine+=np.stack([sm(hd[:,c]-fine[:,c],12.) for c in(0,1)],1);print('fine against rough',np.abs(fine-hd).max(0).round(1),'jumps',np.abs(np.diff(fine,2,axis=0)).max(0).round(2),file=sys.stderr);hd=fine.astype(f)
-rise=sm(hd[:,0],5.);mid=np.full(len(hd),rise.mean(),f);DY=mid+(rise-mid)*SOFT-hd[:,0];DX=np.clip(sm(hd[:,1],3.5)-hd[:,1],-2.5,2.5)
+rise=sm(hd[:,0],5.);SOFT=1. if np.ptp(rise)<7 else SOFT# a clip that already walks softly keeps its own rise and fall
+mid=np.full(len(hd),rise.mean(),f);DY=mid+(rise-mid)*SOFT-hd[:,0];DX=np.clip(sm(hd[:,1],3.5)-hd[:,1],-2.5,2.5)
 print('rise and fall',np.ptp(hd[:,0]),'->',round(float(np.ptp(hd[:,0]+DY)),1),'moved by at most',np.abs(DY).max().round(1),np.abs(DX).max().round(1),file=sys.stderr)
 yy=np.arange(H,dtype=f)[:,None];xx=np.arange(W,dtype=f)[None]
 WAIST,ANKLE=195,425;u=np.clip((ANKLE-yy)/(ANKLE-WAIST),0,1);hold=u*u*(3-2*u)# 1 from the waist up, 0 at the feet
