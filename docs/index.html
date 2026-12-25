@@ -70,6 +70,7 @@ html[data-calm] .b1 b{animation:hsNear 3.7s cubic-bezier(.37,0,.63,1) infinite a
 html[data-calm] .foot{margin-top:40px}html[data-calm] .small{font-size:13.5px;line-height:1.6}html[data-calm] .small span{display:block}
 html[data-calm] .b1:active b,html[data-calm] .b1:active i{opacity:.7}
 html:not([data-calm]) .b1 i{display:none}
+.b1{transition:opacity .38s ease}.b1.gone,html[data-calm] .b1.gone{opacity:0;pointer-events:none}
 .b1 b{font:inherit}
 /* PARALLAX DEPTH: a hollow outline with fainter copies of itself behind (--d: how far back). The copies swing sideways, the deeper the
    further, and the words swing the other way, so it reads as a hollow box seen from a slowly moving eye. Each part has ONE long swing
@@ -96,6 +97,7 @@ html:not([data-calm]) .b1 i{display:none}
   <p class="small"><span class="fr">Free to start. No account, no ads.</span> <span class="hs" hidden>Add it to your home screen for full screen.</span> <a href="privacy.html">Privacy</a></p></div>
  </div>
 </main>
+<script>/* one is picked, the other fades away, and only then does the page change */{const two=[...document.querySelectorAll('.b1')],back=()=>two.forEach(b=>b.classList.remove('gone'));for(const b of two)b.addEventListener('click',e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.button)return;e.preventDefault();if(two.some(x=>x.classList.contains('gone')))return;for(const x of two)if(x!==b)x.classList.add('gone');setTimeout(()=>{location.href=b.href},400)});addEventListener('pageshow',e=>{if(e.persisted)back()})}</script>
 <script>/* an iPad gets the iPad version */if(/iPad/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1))document.querySelector('.b1').href='app/ipad.html?from=start';/* bought already: nothing about paying */try{if(localStorage.getItem('rlPro')==='1')document.querySelector('.b2').hidden=document.querySelector('.fr').hidden=true}catch(_){}/* only an iPad or iPhone still in the browser is told about the home screen */{const alone=navigator.standalone||matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches,ios=/iPad|iPhone/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);document.querySelector('.hs').hidden=alone||!ios}</script>
 <script>
 {
