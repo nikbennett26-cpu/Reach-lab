@@ -1,0 +1,18 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const s=readFileSync(new URL('../docs/pieces/index.html',import.meta.url),'utf8');
+/* the two small sums the graphics chip does for every point of a mist, run here as plain script */
+const src=s.slice(s.indexOf('float spot('),s.indexOf('`;\n/* one puff of spray')),js=src.replace(/float (\w+)\(([^)]*)\)\{/g,(m,n,a)=>`function ${n}(${a.replace(/float /g,'')}){`).replace(/float /g,'let ');
+const cl=(v,a,b)=>v<a?a:v>b?b:v,mix=(a,b,t)=>a+(b-a)*t,ss=(a,b,v)=>{const t=cl((v-a)/(b-a),0,1);return t*t*(3-2*t)},haze=+s.match(/#define HAZE ([\d.]+)/)[1];
+const make=(sharp,fine=haze,hard=0,quiet=1)=>new Function('clamp','mix','smoothstep','exp','min','Gk','gH','gR','gQ',`let gT=.5,gT2=.5;${js};return(th,a,b)=>{gT=a;gT2=b;return drops(th)}`)(cl,mix,ss,Math.exp,Math.min,{x:sharp,y:sharp},fine,hard,quiet);
+/* wide: how far apart the readings of the grain are. All of 0 to 1 close up; from far off the picture is read small and they lie near the middle */
+const N=60,look=(f,th,wide=1)=>{const g=i=>.5+((i+.5)/N-.5)*wide;let m=0,v=0;for(let i=0;i<N;i++){let q=0;for(let j=0;j<N;j++)q+=f(th,g(i),g(j))/N;/* the fine mist runs together in the eye, the big specks don't */m+=q;v+=q*q}m/=N;return{m,sd:Math.sqrt(Math.max(0,v/N-m*m))}};
+test('a mist is as light or dark as the paint in it, close up and from far off',()=>{
+ for(const sharp of[0,1])for(const th of[.05,.2,.5,1,1.6,2.4]){const a=1-Math.exp(-th),q=look(make(sharp),th,sharp?1:.4);assert(Math.abs(q.m-a)<.035,`sharp ${sharp}, ${a.toFixed(2)} of the wall covered, shows ${q.m.toFixed(3)}`)}});
+test('solid paint has no pin holes, and bare wall no paint',()=>{const f=make(1);for(let i=0;i<=20;i++)for(let j=0;j<=20;j++){assert(f(5.4,i/20,j/20)>.999);assert.equal(f(0,i/20,j/20),0)}});
+test('half of it is fine mist: softer than all specks, still not smooth',()=>{const th=-Math.log(.5),both=look(make(1),th).sd,specks=look(make(1,-1.2),th).sd;assert(both<specks*.75&&both>specks*.3,`${both.toFixed(2)} against ${specks.toFixed(2)}`)});
+test('down in a dark groove it is a dull film, and a run keeps a clean edge',()=>{assert(look(make(1,haze,0,0),.7).sd<.01);const f=make(1,haze,1);assert.equal(f(.35,.1,.1),0);assert.equal(f(1.6,.9,.9),1)});
+test('specks are worked out as the wall is drawn, never kept in the layer as squares',()=>{assert(!/\bdots\(/.test(s));assert(s.includes('GRAIN=(()=>{'));assert(s.includes('grainU(u,px)'));
+ /* sizes and slopes are asked for before anything is left out, or a tablet's chip gets them wrong beside bare wall */const m=s.slice(s.indexOf('float steep='),s.indexOf('float steep=')+900);assert(m.indexOf('dFdx(c0)')<m.indexOf('if(t.a<=0.)'));assert(!/texture\(Gr/.test(s),'the grain is always read at a size worked out beforehand')});
+test('a layer with nothing on it is not drawn, and anything that lands on it counts',()=>{assert(s.includes('if(!live&&blank.has(l.tex))return;'));assert(/const target=\(o\)=>\{if\(o\)blank\.delete\(o\)/.test(s));assert(/const blit=\([^)]*\)=>\{blank\.delete\(b\)/.test(s));assert(s.includes("newLayer('Reference');blank.delete(l.tex)"))});
