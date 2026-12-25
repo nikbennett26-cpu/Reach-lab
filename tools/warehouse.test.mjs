@@ -1,0 +1,6 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync,existsSync} from 'node:fs';
+const at=p=>new URL('../'+p,import.meta.url),s=readFileSync(at('docs/pieces/index.html'),'utf8');
+test('the warehouse is there with its map and its puddle',()=>{for(const e of ['','-map','-glow'])assert(existsSync(at(`docs/pieces/warehouse${e}.webp`)));assert.match(s,/warehouse:\{pool:845\.5\/1086/);assert(s.includes('WALLS[id].glow||WALLS[id].pool?'))});
+test('the puddle shows the paint live and in saved pictures, never in the paint on its own',()=>{assert(s.includes('poolPass(M,px,cv.width,cv.height);if(card)'));assert(s.includes('if(wall&&only<0)poolPass(M,px,w,h)'));assert(s.includes('uniform float WG,Rf;'))});
