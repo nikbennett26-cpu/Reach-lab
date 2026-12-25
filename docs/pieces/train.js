@@ -4,13 +4,13 @@
 window.HSTrain=(()=>{
  const MAX=2,OLD=6/* the first version made trains of up to six: those still open */,MARK='%HSTRAIN1 ',LINK='https://handstylestudio.com/pieces/?from=start&train=1',
   /* where one carriage is cut from the next: the middle of the gap, as a part of the picture's width */
-  CUT={longtrain:[57/2172,1-50/2172],longcarriage:[57/2172,1-53/2172]},ASPECT=3;
+  CUT={longtrain:[57/2172,1-50/2172],longcarriage:[57/2172,1-53/2172],/* where the two gangways meet */longsprinter:[35/2172,2138/2172]},shape=surf=>surf==='longsprinter'?4.2:3;/* how long one carriage is against its height */
  /* the part of carriage i of n that shows: the first keeps its left end, the last its right end */
  const span=(surf,i,n)=>[i?CUT[surf][0]:0,i<n-1?CUT[surf][1]:1];
- const width=(surf,n)=>{let w=0;for(let i=0;i<n;i++){const[a,b]=span(surf,i,n);w+=b-a}return w*ASPECT};/* against the height */
+ const width=(surf,n)=>{let w=0;for(let i=0;i<n;i++){const[a,b]=span(surf,i,n);w+=b-a}return w*shape(surf)};/* against the height */
  const enc=s=>Uint8Array.from(s,c=>c.charCodeAt(0)&255),id=s=>typeof s==='string'&&/^[\w-]{1,40}$/.test(s),num=v=>Number.isFinite(v)&&v>0;
  /* t: {id,surf,cars:[{c,m,at,w,h}]}, pics: a Uint8Array of JPEG for each */
- function pack(t,pics){const n=t.cars.length,S=900,H=S/ASPECT,F=96,W=Math.round(width(t.surf,n)*H),parts=[],off=[];let len=0;
+ function pack(t,pics){const n=t.cars.length,S=900,H=S/shape(t.surf),F=96,W=Math.round(width(t.surf,n)*H),parts=[],off=[];let len=0;
   const put=x=>{const b=typeof x==='string'?enc(x):x;parts.push(b);len+=b.length},obj=(k,x)=>{off[k]=len;put(k+' 0 obj\n'+x+'\nendobj\n')},f=v=>+v.toFixed(3);
   let c=`0.04 0.04 0.043 rg 0 0 ${W} ${H+F} re f\n`,x=0;
   t.cars.forEach((_,i)=>{const[a,b]=span(t.surf,i,n);c+=`q ${f(x)} ${F} ${f((b-a)*S)} ${H} re W n ${S} 0 0 ${H} ${f(x-a*S)} ${F} cm /P${i} Do Q\n`;x+=(b-a)*S});
@@ -31,5 +31,5 @@ window.HSTrain=(()=>{
   return{t:{id:j.id,surf:j.surf,cars},pics}}
  /* two copies of the same train: every carriage from both, in the order they were hooked on, the newer picture of each. Gives the carriages and which to take from the second copy */
  function merge(a,b){const m=new Map(a.map(c=>[c.c,{...c,from:0}]));for(const c of b){const o=m.get(c.c);if(!o)m.set(c.c,{...c,from:1});else if(c.at>o.at)m.set(c.c,{...c,m:o.m,from:1})}return[...m.values()].sort((x,y)=>x.m-y.m||(x.c<y.c?-1:1)).slice(0,OLD)}
- return{MAX,CUT,span,width,pack,unpack,merge,LINK}
+ return{MAX,CUT,shape,span,width,pack,unpack,merge,LINK}
 })();
