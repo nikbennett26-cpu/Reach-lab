@@ -17,6 +17,14 @@
  const click=HTMLAnchorElement.prototype.click;
  HTMLAnchorElement.prototype.click=function(){if(window.AndroidBridge&&this.hasAttribute('download')&&/^(blob|data):/.test(this.href))keepPicture(this.href,this.download||'piece.png');else click.call(this)};
 
+ /* a train goes to the phone's own share list, and one opened from a messenger is read out of the app (TrainFile.java) */
+ const B=window.AndroidBridge,T=window.HSTrainFile;
+ if(B&&B.begin)window.HSSend=async f=>{if(busy)return;busy=true;try{const id=String(B.begin(f.name,f.type)||'');if(!id)throw 0;
+  for(let o=0;o<f.size;o+=786432)if(!B.append(id,await b64(f.slice(o,o+786432)))){B.cancel(id);throw 0}
+  const ok=await new Promise(y=>{const t=setTimeout(()=>y(true),20000);window.__rlSaveDone=a=>{clearTimeout(t);window.__rlSaveDone=null;y(!!a)};B.finish(id,true)});if(!ok)throw 0}catch(_){say('Couldn’t open the share list')}finally{busy=false}};
+ const waiting=async()=>{const n=T?T.size():0;if(!n)return false;const p=[];try{for(let o=0;o<n;){const s=atob(T.read(o));if(!s.length)throw 0;p.push(Uint8Array.from(s,c=>c.charCodeAt(0)));o+=s.length}}catch(_){say('That file wouldn’t open. Try it again');return true}T.done();await window.HSTrainIn(new File(p,'train.pdf'));return true};
+ window.HSTrainCome=window.HSTrainWait=async()=>{const i=el('intro');if(i)i.hidden=true;if(!await waiting())say('That file wouldn’t open. Try it again')};
+
  /* back to the start screen, with the piece saved first */
  /* the page's own functions are private to it, so it is asked to save the way a phone asks when an app goes into the background, and its writes are watched until they finish */
  let writes=0,lastW=0;const tr=IDBDatabase.prototype.transaction;
@@ -27,7 +35,7 @@
  async function leave(straight){if(going)return;going=true;try{await savePiece()}catch(_){}/* step back rather than open a new one, so Back on the start screen still closes the app */if(straight===true)try{sessionStorage.setItem('hsSkip','1')}catch(_){}const home='../index.html?app=android';if(history.length>(armed?2:1)&&/from=start/.test(location.search)){setTimeout(()=>location.replace(home),1500);history.go(armed?-2:-1)}else location.replace(home)}
  let armed=false;const arm=()=>{if(!armed){armed=true;history.pushState({hs:1},'')}};addEventListener('pointerdown',arm,true);
  addEventListener('popstate',()=>{armed=false;
-  const shut=[['studio159','exit159'],['ex','exX'],['gal','gX']].find(([a])=>el(a)&&!el(a).hidden);
+  const shut=[['studio159','exit159'],['ex','exX'],['train','tX'],['gal','gX']].find(([a])=>el(a)&&!el(a).hidden);
   if(shut){el(shut[1]).click();arm();return}
   if(document.querySelector('.panel:not([hidden]),#ledge.up')){document.body.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));arm();return}
   leave()});
