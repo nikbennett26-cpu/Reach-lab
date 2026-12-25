@@ -1,0 +1,4 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';
+const read=f=>readFileSync(new URL('../'+f,import.meta.url),'utf8'),part=s=>s.split('/*mk*/')[1]?.split('/*/mk*/')[0],body=read('src/body.html'),menu=read('docs/index.html'),card=read('src/js/30-brew-lab-card.js');
+test('the menu and the app’s start screen have the same marker buttons, letter for letter',()=>{assert.ok(part(body));assert.equal(part(body),part(menu))});
+test('the picked one is swiped, the other fades out, and coming back to the menu shows both',()=>{assert.match(read('src/styles.css'),/\.btn\.mkOff\{opacity:0!important;pointer-events:none\}/);assert.match(menu,/\.b1\.mkOff\{opacity:0/);assert.equal(card.split('introMark.pick(').length,3);assert.match(card,/closeSheets\(\);introMark\.rest\(\)/);assert.ok(!/hsFloat/.test(menu+read('src/styles.css')))});

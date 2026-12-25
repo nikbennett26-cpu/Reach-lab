@@ -61,24 +61,12 @@ html[data-calm] .say::before{content:"";display:block;width:300px;aspect-ratio:9
 html[data-calm] .tagline{margin:0 0 44px;font:400 19px/1.3 Barlow,sans-serif;letter-spacing:.04em;opacity:0;animation:tagFade 2.2s ease .7s forwards}
 @keyframes tagFade{to{opacity:1}}
 html[data-calm] .say::before{width:min(300px,76vw)}
-html[data-calm] .b1{position:relative;width:244px;margin:0 auto 30px;padding:21px 18px;background:none;color:#fff;font-size:19px;font-weight:700;letter-spacing:.08em;will-change:transform;transform:translate3d(0,4px,0)}
-html[data-calm] .b1 i{position:absolute;inset:calc(var(--d)*1.5px);border:2px solid #fff;border-radius:999px;opacity:calc(1/(1 + var(--d)*1.15));pointer-events:none;will-change:transform;transform:translate3d(calc(var(--d)*-2.4px),calc(var(--d)*1.2px),0)}
-html[data-calm] .b1 b{position:relative;display:block;font:inherit;letter-spacing:inherit;color:#fff;will-change:transform;transform:translate3d(2px,0,0)}
-html[data-calm] .b1{animation:hsFloat 2.9s cubic-bezier(.37,0,.63,1) infinite alternate}
-html[data-calm] .b1 i{animation:hsDepth 3.7s cubic-bezier(.37,0,.63,1) infinite alternate}
-html[data-calm] .b1 b{animation:hsNear 3.7s cubic-bezier(.37,0,.63,1) infinite alternate}
+html[data-calm] .b1{position:relative;width:244px;height:62px;margin:0 auto 26px;padding:0;background:none;border-radius:0;color:#fff;font-size:20px;line-height:62px;font-weight:700;letter-spacing:.08em}
+html[data-calm] .b1 b{position:relative;display:block;letter-spacing:inherit;color:#fff;transition:color .12s}
+.b1{transition:opacity .38s ease}.b1.mkOff{opacity:0;pointer-events:none}.b1 canvas{position:absolute;left:-20px;top:-14px;width:284px;height:90px;pointer-events:none}html[data-calm] .b1.mkOn b{color:#0a0a0b}html:not([data-calm]) .b1 canvas{display:none}
 html[data-calm] .foot{margin-top:40px}html[data-calm] .small{font-size:13.5px;line-height:1.6}html[data-calm] .small span{display:block}
-html[data-calm] .b1:active b,html[data-calm] .b1:active i{opacity:.7}
-html:not([data-calm]) .b1 i{display:none}
 .b1 b{font:inherit}
-/* PARALLAX DEPTH: a hollow outline with fainter copies of itself behind (--d: how far back). The copies swing sideways, the deeper the
-   further, and the words swing the other way, so it reads as a hollow box seen from a slowly moving eye. Each part has ONE long swing
-   between two ends on a sine curve: more stops along the way made it speed up and slow down, which looked like dropped frames.
-   Everything rests in its first pose, so nothing jumps when it starts. No tilt: that made the long edges jagged on phones. */
-@keyframes hsDepth{from{transform:translate3d(calc(var(--d)*-2.4px),calc(var(--d)*1.2px),0)}to{transform:translate3d(calc(var(--d)*2.4px),calc(var(--d)*1.2px),0)}}
-@keyframes hsNear{from{transform:translate3d(2px,0,0)}to{transform:translate3d(-2px,0,0)}}
-@keyframes hsFloat{from{transform:translate3d(0,4px,0)}to{transform:translate3d(0,-5px,0)}}
-@media (prefers-reduced-motion:reduce){html[data-calm] .tagline{animation:none;opacity:1}html[data-calm] .b1,html[data-calm] .b1 i,html[data-calm] .b1 b{animation:none}}
+@media (prefers-reduced-motion:reduce){html[data-calm] .tagline{animation:none;opacity:1}}
 </style>
 </head>
 <body>
@@ -90,12 +78,25 @@ html:not([data-calm]) .b1 i{display:none}
   <div class="say">
   <p class="tagline">The Art of Graffiti</p>
   <p class="lead">Tag with pens and ink, or paint with spray cans, on walls that behave like the real thing. On your phone or iPad.</p>
-  <a class="btn b1" href="app/?from=start"><i style="--d:4"></i><i style="--d:3"></i><i style="--d:2"></i><i style="--d:1"></i><i style="--d:0"></i><b>Go Tagging</b></a>
-  <a class="btn b1 bp" href="pieces/?from=start"><i style="--d:4"></i><i style="--d:3"></i><i style="--d:2"></i><i style="--d:1"></i><i style="--d:0"></i><b>Go Painting</b></a>
+  <a class="btn b1" href="app/?from=start"><b>Go Tagging</b></a>
+  <a class="btn b1 bp" href="pieces/?from=start"><b>Go Painting</b></a>
   <div class="foot"><a class="b2" href="https://buy.stripe.com/fZu9ATe0q8pE3WT3sbds400">Unlock everything for £1.99</a>
   <p class="small"><span class="fr">Free to start. No account, no ads.</span> <span class="hs" hidden>Add it to your home screen for full screen.</span> <a href="privacy.html">Privacy</a></p></div>
  </div>
 </main>
+<script>
+/*mk*/
+/* the start buttons are words underlined with a marker. The one picked gets one fat stroke swiped across it, the other fades out, and only then does it go on. The hairs start and run dry at different places, like the brush in the logo. The same lines are in src/body.html and docs/index.html */
+window.HSMark=bs=>{const R=(a,b)=>a+Math.random()*(b-a),S=Math.min(3,Math.max(2,devicePixelRatio||1)),still=matchMedia('(prefers-reduced-motion:reduce)').matches;let busy=false;
+ const hairs=(w,h,y)=>{const n=Math.round(h*2.2),a=[];for(let i=0;i<n;i++){const v=i/n,m=Math.min(v,1-v)*7;a.push({y:y+v*h,s:R(-7,2)+(m<1?R(0,7):0),e:w+R(-26,5)-(m<1?R(0,16):0),a:R(0,1)<.13?R(.12,.5):R(.86,1),g:R(0,1)<.24?R(.55,.86):2,f:R(0,26)})}return a},
+ lay=(x,H,w,k,bow)=>{x.strokeStyle='#f1f0ec';x.lineWidth=.72;const Y=(h,q)=>h.y+Math.sin(q/w*Math.PI)*bow-q*.018,seg=(h,a,b,o)=>{if(b<=a)return;x.globalAlpha=o;x.beginPath();x.moveTo(a,Y(h,a));for(let q=a+10;q<b;q+=10)x.lineTo(q,Y(h,q));x.lineTo(b,Y(h,b));x.stroke()};for(const h of H){const e=Math.min(w*k*1.12-h.f*(1-k),h.e),d=h.g*w;seg(h,h.s,Math.min(e,d),h.a);seg(h,Math.max(h.s,d),e,h.a*.22)}},
+ wipe=x=>{x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,x.canvas.width,x.canvas.height);x.setTransform(S,0,0,S,20*S,14*S)};
+ for(const b of bs){const c=document.createElement('canvas');c.width=284*S;c.height=90*S;c.setAttribute('aria-hidden','true');b.prepend(c);b.mk=c.getContext('2d')}
+ const rest=()=>{busy=false;for(const b of bs){b.classList.remove('mkOn','mkOff');const x=b.mk;wipe(x);x.translate(43,0);lay(x,hairs(158,5.5,50),158,1,-1.5)}};rest();
+ const pick=(b,then)=>{if(busy)return;busy=true;for(const o of bs)if(o!==b)o.classList.add('mkOff');const H=hairs(240,48,8),t0=performance.now(),D=still?1:430,f=()=>{if(!busy)return;const t=Math.min(1,(performance.now()-t0)/D),k=t<.5?2*t*t:1-(2-2*t)**2/2;wipe(b.mk);lay(b.mk,H,240,k,-2.2);if(k>.4)b.classList.add('mkOn');if(t<1)requestAnimationFrame(f)};f();setTimeout(then,620)};
+ addEventListener('pageshow',e=>{if(e.persisted)rest()});return{pick,rest}};
+/*/mk*/
+{const two=[...document.querySelectorAll('.b1')],m=HSMark(two);for(const b of two)b.addEventListener('click',e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.button)return;e.preventDefault();m.pick(b,()=>{location.href=b.href;setTimeout(m.rest,3500)})})}</script>
 <script>/* an iPad gets the iPad version */if(/iPad/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1))document.querySelector('.b1').href='app/ipad.html?from=start';/* bought already: nothing about paying */try{if(localStorage.getItem('rlPro')==='1')document.querySelector('.b2').hidden=document.querySelector('.fr').hidden=true}catch(_){}/* only an iPad or iPhone still in the browser is told about the home screen */{const alone=navigator.standalone||matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches,ios=/iPad|iPhone/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);document.querySelector('.hs').hidden=alone||!ios}</script>
 <script>
 {
