@@ -5,7 +5,7 @@ const s=readFileSync(new URL('../docs/pieces/index.html',import.meta.url),'utf8'
 /* the two small sums the graphics chip does for every point of a mist, run here as plain script */
 const src=s.slice(s.indexOf('float spot('),s.indexOf('`;\n/* one puff of spray')),js=src.replace(/float (\w+)\(([^)]*)\)\{/g,(m,n,a)=>`function ${n}(${a.replace(/float /g,'')}){`).replace(/float /g,'let ');
 const cl=(v,a,b)=>v<a?a:v>b?b:v,mix=(a,b,t)=>a+(b-a)*t,ss=(a,b,v)=>{const t=cl((v-a)/(b-a),0,1);return t*t*(3-2*t)},haze=+s.match(/#define HAZE ([\d.]+)/)[1];
-const make=(sharp,fine=haze,hard=0,quiet=1)=>new Function('clamp','mix','smoothstep','exp','min','Gk','gH','gR','gQ',`let gT=.5,gT2=.5;${js};return(th,a,b)=>{gT=a;gT2=b;return drops(th)}`)(cl,mix,ss,Math.exp,Math.min,{x:sharp,y:sharp},fine,hard,quiet);
+const make=(sharp,fine=haze,hard=0,quiet=1)=>new Function('clamp','mix','smoothstep','exp','min','Gk','gH','gR','gQ',`let gT=.5,gT2=.5,rL=0,rZ=0;${js};return(th,a,b)=>{gT=a;gT2=b;return drops(th)}`)(cl,mix,ss,Math.exp,Math.min,{x:sharp,y:sharp},fine,hard,quiet);
 /* wide: how far apart the readings of the grain are. All of 0 to 1 close up; from far off the picture is read small and they lie near the middle */
 const N=60,look=(f,th,wide=1)=>{const g=i=>.5+((i+.5)/N-.5)*wide;let m=0,v=0;for(let i=0;i<N;i++){let q=0;for(let j=0;j<N;j++)q+=f(th,g(i),g(j))/N;/* the fine mist runs together in the eye, the big specks don't */m+=q;v+=q*q}m/=N;return{m,sd:Math.sqrt(Math.max(0,v/N-m*m))}};
 test('a mist is as light or dark as the paint in it, close up and from far off',()=>{
