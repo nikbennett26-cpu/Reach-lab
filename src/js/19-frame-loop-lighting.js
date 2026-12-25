@@ -72,7 +72,7 @@ if(tool==='draw'&&pen.brand!=='REF'&&!pen.squeeze&&!stroke.ink.solid&&!pen.daube
  if(fastDry&&!down){
   runAcc=0;advanceFastRuns209(dt);runBlooms(now);runBleed(now);
  }else if(!down||(cur.id==="night"&&drips.length)||((down&&stroke&&tool==="draw"&&!playOn?liveDue649(now):(bgTick&1)===0)&&(!alleyLivePriority()||drips.some(d=>d._run&&!d.dead)))){
-  if(QA.lvl>=2&&!down&&!liveRunCadence228(now)){if((QA.ft=(QA.ft||0)+1)&1)stepRuns()}else stepRuns();runBlooms(now);runBleed(now)
+  if(QA.lvl>=2&&!down&&!padRun621()/* a tablet's steps are as long as they can be already: skipping frames saves it nothing */&&!liveRunCadence228(now)){if((QA.ft=(QA.ft||0)+1)&1)stepRuns()}else stepRuns();runBlooms(now);runBleed(now)
  }
  if(fastDry&&!down){
  const busy=drips.length||falls.length||spills.length||ledFeed.length||flowOn||wgOn||wgOn2||anyW||
@@ -139,7 +139,12 @@ function advanceFastRuns209(dt){
   }
  }finally{window.__hs9Extra=0;if(done)dryStepMs230+=((performance.now()-beg)/done-dryStepMs230)*.35}
 }
-let runAcc=0;function stepRuns(){let t=Math.min(runAcc,.15);runAcc=0;const big=padRun621(),b=performance.now();if(big)t*=PADSPEED621;while(t>1e-4){const h=Math.min(t,.05);runDrips(h);wetStep();t-=h;if(big&&performance.now()-b>12){runAcc=Math.min(.12,t/PADSPEED621);break}/* the Pencil comes first, and the runs catch up on the next step instead of losing the time and creeping (651) */}}
+/* EVERY RUN AT ITS OWN SPEED (709, the owner: "the drips are different compared to chrome"). An iPad that could not keep up moved all its runs a little at a time and threw the rest of
+   the time away: they crept, and they dried short, so the same tag dripped differently from one day to the next. What one run costs on this iPad is measured now, and only as many move
+   at once as it can move at full speed. The others start as those finish. */
+let padRunMs709=.1,padSteps709=1;
+function padBudget709(){return Math.max(12,Math.min(48,Math.floor((down?10:20)/(padRunMs709*padSteps709))))}
+let runAcc=0;function stepRuns(){let t=Math.min(runAcc,.15);runAcc=0;const big=padRun621(),b=performance.now();if(big){t*=PADSPEED621;padSteps709+=(Math.max(1,t/.05)-padSteps709)*.1}while(t>1e-4){const h=Math.min(t,.05),n709=big?drips.reduce((n,d)=>n+(d._run&&!d.dead?1:0),0):0,m709=n709>2?performance.now():0;runDrips(h);if(m709)padRunMs709+=(Math.min(4,(performance.now()-m709)/n709)-padRunMs709)*.12;wetStep();t-=h;if(big&&performance.now()-b>(down?12:22)){runAcc=Math.min(.12,t/PADSPEED621);break}/* the Pencil comes first, and the runs catch up on the next step instead of losing the time and creeping (651) */}}
 /* With the pens open on an iPad the wall behind stands still (651). Any redraw of it made Safari paint the whole shelf on top again, a third of a second a time even with nobody
    touching it, so every tap waited. Runs stop where they are and carry on when the pens are closed: the clock is moved along, so nothing jumps. */
 function restsBehind651(now){if(down||playOn||playTail||!WIDE.matches||!document.getElementById('penSheet').classList.contains('open'))return false;prev=now;return true}

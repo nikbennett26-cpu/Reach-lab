@@ -36,20 +36,25 @@ async function drawMark(p,r){const cv=$('#pnMark');if(!cv)return;const seq=++mar
 const DYES=/^(alcohol|stain|bleed|flow)$/;
 /* Body, then ink. The ink picture says how brightly lit the ink is at every point (170 = the true colour) and how much of the pen it hides, shadow included; the shine picture goes on top.
    So any colour gets the same thick, wet relief. Dye pens use the thin set: it soaks into the felt and has no body. */
+/* PAINTED IN TURNS (709, the owner of his iPad: "slow sometimes to select stuff it freezes"). Pens and bottles are worked out dot by dot: eleven pens in one go when the
+   screen opened, a whole shelf of bottles when a pen with other inks was picked, and no tap was heard until it was done. Whoever paints now stops after a few
+   milliseconds, lets the screen and the finger go first, and carries on in the next frame. Check turnEnd709 often inside a long loop, then await turn709() */
+let turnEnd709=0,turnWait709=null;
+async function turn709(){while(performance.now()>=turnEnd709){turnWait709??=new Promise(r=>requestAnimationFrame(()=>setTimeout(()=>{turnWait709=null;turnEnd709=performance.now()+7;r()})));await turnWait709}}
 async function dressPen(p,r,cv){const used=!(p.empty||p.fillReq)||p.fill,c=used?inkIn(p):r.own,rgb=hex(c),dye=!!used&&!!r.pic[3]&&DYES.test(p.ink)&&lum(rgb)<.8,shiny=used?p.ink==='chrome'||/silver|chrome/.test(p.fill||'')||r.id==='bpm85'&&c===p.colors[0]:false,key=[c,dye,shiny].join();
- if(cv.dataset.look===key)return;cv.dataset.look=key;const n=dye?3:1,[body,ink,shine]=await Promise.all([markGet('pen'+r.id,r.pic[0]),markGet('ink'+n+r.id,r.pic[n]),markGet('shn'+n+r.id,r.pic[n+1])]);if(cv.dataset.look!==key)return;
+ if(cv.dataset.look===key)return;cv.dataset.look=key;const n=dye?3:1,[body,ink,shine]=await Promise.all([markGet('pen'+r.id,r.pic[0]),markGet('ink'+n+r.id,r.pic[n]),markGet('shn'+n+r.id,r.pic[n+1])]);if(cv.dataset.look!==key)return;await turn709();if(cv.dataset.look!==key)return;
  const w=body.naturalWidth,h=body.naturalHeight;if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
  const mk=()=>{const o=document.createElement('canvas');o.width=w;o.height=h;return o},t=mk(),x=t.getContext('2d',{willReadFrequently:true}),px=im=>{x.clearRect(0,0,w,h);x.drawImage(im,0,0,w,h);return x.getImageData(0,0,w,h)},I=px(ink),S=px(shine).data,D=I.data;
  /* the ink as a layer of its own: lit colour, with the shine worked in as white */
- for(let k=0;k<D.length;k+=4){const a=D[k+3]/255,s=S[k];if(!a&&!s)continue;if(!used&&r.clean!=null&&k/4>=w*r.clean*h/r.h){D[k+3]=0;continue}/* an empty marker is still clean: just its bare tip */let l=D[k]/170,g=s;if(shiny){l=.30+.78*l*l;g=Math.min(255,s*1.15)}g*=.85/255;const oa=1-(1-a)*(1-g);
+ for(let k=0;k<D.length;k+=4){if(!(k&8191)&&performance.now()>=turnEnd709){await turn709();if(cv.dataset.look!==key){freeC(t);return}}const a=D[k+3]/255,s=S[k];if(!a&&!s)continue;if(!used&&r.clean!=null&&k/4>=w*r.clean*h/r.h){D[k+3]=0;continue}/* an empty marker is still clean: just its bare tip */let l=D[k]/170,g=s;if(shiny){l=.30+.78*l*l;g=Math.min(255,s*1.15)}g*=.85/255;const oa=1-(1-a)*(1-g);
   for(let q=0;q<3;q++)D[k+q]=(Math.min(255,rgb[q]*l)*a*(1-g)+255*g)/oa;D[k+3]=oa*255}
  x.putImageData(I,0,0);const y=cv.getContext('2d');y.globalCompositeOperation='source-over';y.globalAlpha=1;y.clearRect(0,0,w,h);y.drawImage(body,0,0);let fill=null;
- if(r.fill){const F=await markGet('fill'+r.id,r.fill);if(cv.dataset.look!==key){freeC(t);return}const T=px(F),d=T.data;for(let k=0;k<d.length;k+=4){const l=d[k]/170;for(let q=0;q<3;q++)d[k+q]=Math.min(255,rgb[q]*l)}const o=mk();o.getContext('2d').putImageData(T,0,0);
+ if(r.fill){const F=await markGet('fill'+r.id,r.fill);if(cv.dataset.look!==key){freeC(t);return}await turn709();if(cv.dataset.look!==key){freeC(t);return}const T=px(F),d=T.data;for(let k=0;k<d.length;k+=4){const l=d[k]/170;for(let q=0;q<3;q++)d[k+q]=Math.min(255,rgb[q]*l)}const o=mk();o.getContext('2d').putImageData(T,0,0);
   const under=mk();under.getContext('2d').drawImage(cv,0,0);const over=mk();over.getContext('2d').putImageData(I,0,0);fill={lv:r.lv,p,used,c:rgb,ink:o,under,over,tmp:mk(),k:/oil/.test(p.ink)?{spring:42,drag:3.2}:dye?{spring:95,drag:1.6}:{spring:64,drag:2.4}}}
  x.putImageData(I,0,0);y.drawImage(t,0,0);freeC(t);litKeep(cv,r.id,fill)}
 function renderRack(){const el=$('#rack');if(!el||!el.childElementCount)return;/* nothing to draw until the pens are first opened */
  const p=rackPen||pen,r=rackOf(p),lock=penLocked(p),dry=needsInk(p);
- for(const b of el.children){const q=PENS.find(z=>z.id===b.dataset.id),k=rackOf(q);b.setAttribute('aria-pressed',q===p);dressPen(q,k,b.firstElementChild);b.setAttribute('aria-label',`${k.name}, ${k.mm} mm${penLocked(q)?', locked':''}`)}
+ for(const b of [...el.children].sort((a,b)=>(b.dataset.id===p.id)-(a.dataset.id===p.id))/* the one in hand first */){const q=PENS.find(z=>z.id===b.dataset.id),k=rackOf(q);b.setAttribute('aria-pressed',q===p);dressPen(q,k,b.firstElementChild);b.setAttribute('aria-label',`${k.name}, ${k.mm} mm${penLocked(q)?', locked':''}`)}
  $('#pnName').textContent=r.name;$('#pnSize').textContent=r.mm+' mm';
  const pr=payPrice(),b=inkNow(p);$('#penGo').textContent=lock?'Unlock all pens'+(pr?' for '+pr:''):dry?'Tap a bottle to fill it':'Get up';if(lock||dry)$('#penGo').removeAttribute('aria-label');else $('#penGo').setAttribute('aria-label','Get up: draw with '+(b?b.name:cname(inkIn(p))).toLowerCase());$('#penGo').classList.toggle('wait',!lock&&dry);
  $('#penTune').hidden=lock||p!==pen||dry;if($('#penTune').hidden)tunePen(false);const off=$('#penTune').hidden;$('#penShake').hidden=off||!p.shake;$('#newnib').hidden=off||!!p.metal||p.ink==='solid';$('#newpen').hidden=off;drawMark(p,r);renderInks(p);litFocus()}

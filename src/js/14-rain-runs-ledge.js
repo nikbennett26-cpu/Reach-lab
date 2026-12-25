@@ -852,7 +852,7 @@ function runDrips(frame147){const dt=frame147;exRead=0;runFalls(dt);runLedFeed()
 /* REACHLAB CONCURRENCY BUDGET: on drippy dye at full squeeze a letter can hang hundreds of runs; letting them all travel at once
    is what dropped the frame rate. The same runs still all happen and the finished tag is identical - but only DRIP_BUDGET move at a
    time, and each waiting run starts the moment an earlier one finishes, so they cascade in instead of flooding out together. */
- const dense=drips.some(d=>d.v124Stage&&!d.dead),DRIP_BUDGET=fastDry&&!down?1e4/* quick dry: nothing waits its turn */:v125Budget(padRun621()?48:LOWGPU?(dense?14:10):(dense?22:16),QA.lvl,down);let _dripActive=0;const _hs11Lip=lipYs(),_v105SG=seamSegs(),_v105LS=lipSegs(),_v105Now=performance.now();const night147=cur&&cur.id==='night'&&!fastDry;
+ const dense=drips.some(d=>d.v124Stage&&!d.dead),DRIP_BUDGET=fastDry&&!down?1e4/* quick dry: nothing waits its turn */:v125Budget(padRun621()?padBudget709():LOWGPU?(dense?14:10):(dense?22:16),QA.lvl,down);let _dripActive=0;const _hs11Lip=lipYs(),_v105SG=seamSegs(),_v105LS=lipSegs(),_v105Now=performance.now();const night147=cur&&cur.id==='night'&&!fastDry;
  const smooth228=night147&&liveRunCadence228(_v105Now);
  if(night147)admit147(_v105Now,down?DRIP_BUDGET:Math.ceil(DRIP_BUDGET*(QA.lvl>=2?1.15:1.55)));
  else{for(const _d of drips)if(_d._run&&!_d.dead)_dripActive++;/* V105: activate eligible queued runs oldest first, without advancing waiting heads. */for(const _d of drips){if(_dripActive>=DRIP_BUDGET)break;if(!_d.dead&&!_d._run&&!(_d.t0&&_v105Now<_d.t0)){_d._run=1;_dripActive++}}
