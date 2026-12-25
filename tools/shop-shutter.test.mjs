@@ -5,7 +5,7 @@ const s=readFileSync(new URL('../docs/pieces/index.html',import.meta.url),'utf8'
 const D=new Function('return '+s.match(/const DOORS=(\{.*?\}\});let DOOR/)[1])();
 test('the shutter starts down and its button is on the picture phones get',()=>{
  const d=D.shutter;assert(d.shut&&d.roll);assert(d.bx>d.x1&&d.bx<1168,'on the pillar beside the shutter');
- const v=+s.match(/shutter:\{doors:1,v:\[([\d.]+)/)[1],half=.45/(4/3)/2;assert((d.bx+30)/d.W<v+half,'in view on a tall phone');assert(d.x1/d.W>v-half);
+ const v=+s.match(/shutter:\{glow:3,doors:1,v:\[([\d.]+)/)[1],half=.45/(4/3)/2;assert((d.bx+30)/d.W<v+half,'in view on a tall phone');assert(d.x1/d.W>v-half);
  assert(existsSync(new URL('../docs/pieces/shutter-doors.webp',import.meta.url)))});
 test('paint rolls up with the slats, and the sliding doors are left as they were',()=>{
  assert(s.includes('else{if(q>1.)discard;'));assert(s.includes('else if(isDoor(r)){float q=r.x<.5'));assert(s.includes('Dk>=0.&&Rs<.5?.48:.20'))});
@@ -15,3 +15,4 @@ test('the shop window takes paint on a layer of its own, and it is saved',()=>{
 test('the paint rack is the shop: nine shelves, colours on the lower eight, every picture there',()=>{
  for(const f of['bay0','bay1','bay2','bay3','taken0','taken1','taken2','taken3','ui/neon','ui/lamp','ui/counter'])assert(existsSync(new URL('../docs/pieces/'+f+'.webp',import.meta.url)),f);
  assert.equal(s.split('inset:11.111% 0 0').length,3);assert(!/bay\d\.jpg|taken\d\.jpg/.test(s))});
+test('the shop lights glow through paint on the glass only, and chrome blocks them',()=>{assert(s.includes('shutter:{glow:3,'));assert(/if\(Gw>2\.5\)\{.*?if\(gls\).*?\(1\.-mtl\)\*g\.a/.test(s));assert(existsSync(new URL('../docs/pieces/shutter-glow.webp',import.meta.url)))});
