@@ -1242,20 +1242,23 @@ async function joined(surf,pics,h){const n=pics.length,w=h*3,c=document.createEl
 async function keepTrain(t){const last={...t,cars:t.cars.slice(-2)},c=await joined(t.surf,await carsOf(last),170);t.th=await(await new Promise(r=>c.toBlob(r,'image/jpeg',.8))).arrayBuffer();/* bytes, not a Blob: Safari can refuse to store those */t.at=Date.now();await tx('px','readwrite',s=>s.put(t,'t:'+t.id))}
 /* this piece goes on the end of its train, or starts one. Hooked on before: its picture is brought up to date */
 async function hook(){settle();close();stopRuns();toast('Hooking it on');await new Promise(r=>setTimeout(r,60));const d=doc;try{
- let t=d.train?await tx('px','readonly',s=>s.get('t:'+d.train)):null;if(!t||t.surf!==d.surf)t={id:'t'+Date.now().toString(36)+Math.random().toString(36).slice(2,8),surf:d.surf,cars:[]};
- let k=t.cars.find(c=>c.c===d.id);if(!k&&t.cars.length>=HT.MAX){await openTrain(t.id);toast('That train is full. Six carriages is the most.',3800);return}
+ let t=d.train?await tx('px','readonly',s=>s.get('t:'+d.train)):null;const fresh=()=>({id:'t'+Date.now().toString(36)+Math.random().toString(36).slice(2,8),surf:d.surf,cars:[]});if(!t||t.surf!==d.surf)t=fresh();
+ let k=t.cars.find(c=>c.c===d.id);if(!k&&t.cars.length>=HT.MAX)t=fresh();/* its train filled up in the meantime: it starts one of its own */
  const w=3000,h=1000,c=toCanvas(render(w,h,{wall:true}));dirtyView=true;const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.88));c.width=c.height=0;const now=Date.now();
  if(k)Object.assign(k,{at:now,w,h});else t.cars.push(k={c:d.id,m:Math.max(now,...t.cars.map(c=>c.m+1)),at:now,w,h});
  const z=await b.arrayBuffer();await tx('px','readwrite',s=>s.put(z,ck(t,k)));await keepTrain(t);d.train=t.id;d.changed=true;await save(true);await openTrain(t.id)
  }catch{toast('That didn’t work. This device may be full.',3800)}}
 async function openTrain(id){const t=await tx('px','readonly',s=>s.get('t:'+id));if(!t)return;const pics=await carsOf(t),n=t.cars.length;shutTrain();train=t;tPdf=new File([HT.pack(t,pics)],`handstyle-train-${n}.pdf`,{type:'application/pdf'});
  pics.forEach((p,i)=>{const[a,b]=HT.span(t.surf,i,n),u=URL.createObjectURL(jpg(p)),e=document.createElement('div'),im=new Image;tUrls.push(u);im.src=u;im.alt='Carriage '+(i+1);im.draggable=false;const q=i?6:0;e.style.width=`calc(var(--h)*${3*(b-a)} + ${q}px)`;im.style.left=`calc(var(--h)*${-3*a} + ${q}px)`;e.append(im);$('cars').append(e)});
- const last=t.cars[n-1].c,mine=doc?.id===last||!!await tx('docs','readonly',s=>s.get(last)),full=n>=HT.MAX;$('tH').textContent=n+(n===1?' carriage':' carriages');$('tT').textContent=full?'That’s a full train.':mine?'Send it to a mate. They paint the next carriage and send it back.':'Your turn. Paint the next carriage, then send it back.';
+ const last=t.cars[n-1].c,mine=doc?.id===last||!!await tx('docs','readonly',s=>s.get(last)),full=n>=HT.MAX;$('tH').textContent=n+(n===1?' carriage':' carriages');$('tT').textContent=full?mine?'That’s the full train. Send it back so they have it too.':'That’s the full train.':mine?'Send it to a mate. They paint the next carriage and send it back.':'Your turn. Paint the next carriage, then send it back.';
  for(const b of['tP','tS'])$(b).hidden=false;$('tN').hidden=full;$('tO').hidden=true;$('tS').classList.toggle('on',mine||full);$('tN').classList.toggle('on',!mine);$('gal').hidden=$('ex').hidden=true;$('toast').style.opacity=0;$('train').hidden=false;const c=$('cars');c.scrollLeft=c.scrollWidth}
 function shutTrain(){tUrls.forEach(URL.revokeObjectURL);tUrls=[];$('cars').textContent='';train=tPdf=null;$('train').hidden=true;dirtyView=true}
 /* asked for from the link in the file, before a file is picked */
 function askTrain(){shutTrain();$('tH').textContent='Open a train';$('tT').textContent='Pick the train file your mate sent you.';for(const b of['tP','tS','tN'])$(b).hidden=true;$('tO').hidden=false;$('train').hidden=false}
-async function trainIn(f){toast('Opening the train');try{if(f.size>8e7)throw 0;const g=HT.unpack(new Uint8Array(await f.arrayBuffer())),old=await tx('px','readonly',s=>s.get('t:'+g.t.id));for(const p of g.pics){const b=await createImageBitmap(jpg(p)),ok=Math.abs(b.width/b.height-3)<.05&&b.width<=4096;b.close();if(!ok)throw 0}
+async function trainIn(f){toast('Opening the train');try{if(f.size>8e7)throw 0;const g=HT.unpack(new Uint8Array(await f.arrayBuffer())),got=i=>tx('px','readonly',s=>s.get('t:'+i));let old=await got(g.t.id);
+  /* one carriage sent to two mates comes back twice, each with its own second carriage: two trains, not one long one */
+  if(old&&HT.merge(old.cars,g.t.cars).length>Math.max(HT.MAX,old.cars.length,g.t.cars.length)){g.t.id=(g.t.id+'-'+g.t.cars[g.t.cars.length-1].c).slice(0,40);old=await got(g.t.id)}
+  for(const p of g.pics){const b=await createImageBitmap(jpg(p)),ok=Math.abs(b.width/b.height-3)<.05&&b.width<=4096;b.close();if(!ok)throw 0}
   if(old&&old.surf!==g.t.surf)throw 0;const cars=HT.merge(old?.cars||[],g.t.cars),t={id:g.t.id,surf:g.t.surf,cars:cars.map(({from,...c})=>c)};
   try{for(const c of cars)if(c.from)await tx('px','readwrite',s=>s.put(g.pics[g.t.cars.findIndex(k=>k.c===c.c)].buffer,ck(t,c)));await keepTrain(t)}catch{toast('This device is too full to keep the train.',3800);return}
   await openTrain(t.id)}catch{toast('That isn’t a train from Handstyle Studio. Ask your mate to send it again.',4600)}}
