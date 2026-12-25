@@ -465,25 +465,19 @@ body.inkbar .tools #wipeT{order:5}body.inkbar .tools #sName,body.inkbar .tools #
 #intro .tg span{display:inline-block;opacity:0}
 /* .rdy comes once the app has loaded, so the fade is never missed or jerky */
 #intro.rdy .tg span{animation:hsTagFade 2.4s ease .3s forwards}
-#intro #introGo,#intro #introGo:active,#intro #introPaint,#intro #introPaint:active{position:relative;width:244px;margin:0 auto;padding:21px 18px;font-size:19px;color:#fff;border:0;border-radius:999px;overflow:visible;background:none;box-shadow:none}
-#intro #introGo,#intro #introPaint{will-change:transform;transform:translate3d(0,4px,0)}
-#intro #introGo i,#intro #introPaint i{position:absolute;inset:calc(var(--d)*1.5px);border:2px solid #fff;border-radius:999px;opacity:calc(1/(1 + var(--d)*1.15));pointer-events:none;will-change:transform;transform:translate3d(calc(var(--d)*-2.4px),calc(var(--d)*1.2px),0)}
-#intro #introGo b,#intro #introPaint b{position:relative;display:block;font:inherit;letter-spacing:inherit;color:#fff;will-change:transform;transform:translate3d(2px,0,0)}
-#intro.go #introGo,#intro.go #introPaint{animation:hsFloat 2.9s cubic-bezier(.37,0,.63,1) infinite alternate}
-#intro.go #introGo i,#intro.go #introPaint i{animation:hsDepth 3.7s cubic-bezier(.37,0,.63,1) infinite alternate}
-#intro.go #introGo b,#intro.go #introPaint b{animation:hsNear 3.7s cubic-bezier(.37,0,.63,1) infinite alternate}
-#intro #introGo:active b,#intro #introGo:active i,#intro #introPaint:active b,#intro #introPaint:active i{opacity:.7}
-#intro #introPaint,#intro #introPaint:active{display:block;margin-top:30px;font:700 19px/1 'Barlow Condensed',sans-serif;letter-spacing:.08em;text-transform:uppercase}#intro #introPaint[hidden]{display:none}#intro.two .tg{margin-bottom:44px}#moreSheet #away{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 10px}#moreSheet #away .btn{height:46px;min-height:46px;margin:0;padding:0 14px;border:1px solid rgba(255,255,255,.12);border-radius:13px;background:linear-gradient(#272728,#1f1f20);box-shadow:none;color:#f2f0ea;font:600 15px/1 'Barlow Condensed',sans-serif;letter-spacing:.03em;text-transform:uppercase}#goPaint[hidden],#goFull[hidden]{display:none!important}#goFull{grid-column:1/-1}
+/* words underlined with a marker (the owner's pick, 7.99.708): see HSMark in body.html. Pressed, nothing changes size or moves */
+#intro #introGo,#intro #introGo:active,#intro #introPaint,#intro #introPaint:active{position:relative;width:244px;height:62px;margin:0 auto;padding:0;font-size:20px;line-height:62px;color:#fff;border:0;border-radius:0;overflow:visible;background:none;box-shadow:none;transform:none;transition:opacity .38s ease}
+#intro .btn canvas{position:absolute;left:-20px;top:-14px;width:284px;height:90px;max-width:none;pointer-events:none}
+#intro #introGo b,#intro #introPaint b{position:relative;display:block;font:inherit;letter-spacing:inherit;color:#fff;transition:color .12s}
+#intro .btn.mkOn b{color:#0a0a0b!important}#intro .btn.mkOff{opacity:0!important;pointer-events:none}
+#intro #introPaint,#intro #introPaint:active{display:block;margin-top:26px;font:700 20px/62px 'Barlow Condensed',sans-serif;letter-spacing:.08em;text-transform:uppercase}#intro #introPaint[hidden]{display:none}#intro.two .tg{margin-bottom:44px}#moreSheet #away{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 10px}#moreSheet #away .btn{height:46px;min-height:46px;margin:0;padding:0 14px;border:1px solid rgba(255,255,255,.12);border-radius:13px;background:linear-gradient(#272728,#1f1f20);box-shadow:none;color:#f2f0ea;font:600 15px/1 'Barlow Condensed',sans-serif;letter-spacing:.03em;text-transform:uppercase}#goPaint[hidden],#goFull[hidden]{display:none!important}#goFull{grid-column:1/-1}
 #intro .cr{margin-top:46px}html[data-skip] #intro .btn,html[data-skip] #intro .cr,html[data-skip] #intro .tg{visibility:hidden}
 @keyframes hsTagFade{to{opacity:1}}
 /* PARALLAX DEPTH: a hollow outline with fainter copies of itself behind (--d: how far back). The copies swing sideways, the deeper the
    further, and the words swing the other way, so it reads as a hollow box seen from a slowly moving eye. Each part has ONE long swing
    between two ends on a sine curve: more stops along the way made it speed up and slow down, which looked like dropped frames.
    Everything rests in its first pose, so nothing jumps when it starts. No tilt: that made the long edges jagged on phones. */
-@keyframes hsDepth{from{transform:translate3d(calc(var(--d)*-2.4px),calc(var(--d)*1.2px),0)}to{transform:translate3d(calc(var(--d)*2.4px),calc(var(--d)*1.2px),0)}}
-@keyframes hsNear{from{transform:translate3d(2px,0,0)}to{transform:translate3d(-2px,0,0)}}
-@keyframes hsFloat{from{transform:translate3d(0,4px,0)}to{transform:translate3d(0,-5px,0)}}
-@media(prefers-reduced-motion:reduce){#intro.rdy .tg span{animation:none;opacity:1}#intro.go #introGo,#intro.go #introGo i,#intro.go #introGo b,#intro.go #introPaint,#intro.go #introPaint i,#intro.go #introPaint b{animation:none}}
+@media(prefers-reduced-motion:reduce){#intro.rdy .tg span{animation:none;opacity:1}}
 
 /* PHONE BARS: drawing is the default (no Marker button: Buff is an on/off mode), the pen card opens pens and inks (no separate Ink
    button), pen info lives in More (or press and hold the pen card), full screen sits in the bottom bar */

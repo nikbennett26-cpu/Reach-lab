@@ -7,11 +7,23 @@
  
  <p class="tg"><span>The Art of Graffiti</span></p>
  <ol class="steps"><li><b>Pick a pen and ink.</b> Choose a pen, then fill it with black or white ink.</li><li><b>Squeeze and write.</b> Watch the bar. Green is safe. Red means it will drip.</li><li><b>Wet, tilt and buff.</b> Wipe it and go again. Unlock every pen, ink and wall when you want more.</li></ol>
- <button class="btn pri" id="introGo"><i style="--d:4"></i><i style="--d:3"></i><i style="--d:2"></i><i style="--d:1"></i><i style="--d:0"></i><b>Start writing</b></button>
- <button class="btn pri" id="introPaint" hidden><i style="--d:4"></i><i style="--d:3"></i><i style="--d:2"></i><i style="--d:1"></i><i style="--d:0"></i><b>Go Painting</b></button>
+ <button class="btn pri" id="introGo"><b>Start writing</b></button>
+ <button class="btn pri" id="introPaint" hidden><b>Go Painting</b></button>
  <p class="cr">Beat by @Hashfinger</p>
 </div></div>
-<script>/* both apps are offered from the very first picture: swapping them in later made the page jump */window.PAINT669=window.AndroidBridge||/[?&]app=android/.test(location.search)?'pieces/index.html':/\/app\//.test(location.pathname)?'../pieces/index.html':'';if(window.PAINT669){const d=document;d.getElementById('intro').classList.add('two');d.querySelector('#introGo b').textContent='Go Tagging';d.getElementById('introPaint').hidden=false}</script>
+<script>/* both apps are offered from the very first picture: swapping them in later made the page jump */window.PAINT669=window.AndroidBridge||/[?&]app=android/.test(location.search)?'pieces/index.html':/\/app\//.test(location.pathname)?'../pieces/index.html':'';if(window.PAINT669){const d=document;d.getElementById('intro').classList.add('two');d.querySelector('#introGo b').textContent='Go Tagging';d.getElementById('introPaint').hidden=false}
+/*mk*/
+/* the start buttons are words underlined with a marker. The one picked gets one fat stroke swiped across it, the other fades out, and only then does it go on. The hairs start and run dry at different places, like the brush in the logo. The same lines are in src/body.html and docs/index.html */
+window.HSMark=bs=>{const R=(a,b)=>a+Math.random()*(b-a),S=Math.min(3,Math.max(2,devicePixelRatio||1)),still=matchMedia('(prefers-reduced-motion:reduce)').matches;let busy=false;
+ const hairs=(w,h,y)=>{const n=Math.round(h*2.2),a=[];for(let i=0;i<n;i++){const v=i/n,m=Math.min(v,1-v)*7;a.push({y:y+v*h,s:R(-7,2)+(m<1?R(0,7):0),e:w+R(-26,5)-(m<1?R(0,16):0),a:R(0,1)<.13?R(.12,.5):R(.86,1),g:R(0,1)<.24?R(.55,.86):2,f:R(0,26)})}return a},
+ lay=(x,H,w,k,bow)=>{x.strokeStyle='#f1f0ec';x.lineWidth=.72;const Y=(h,q)=>h.y+Math.sin(q/w*Math.PI)*bow-q*.018,seg=(h,a,b,o)=>{if(b<=a)return;x.globalAlpha=o;x.beginPath();x.moveTo(a,Y(h,a));for(let q=a+10;q<b;q+=10)x.lineTo(q,Y(h,q));x.lineTo(b,Y(h,b));x.stroke()};for(const h of H){const e=Math.min(w*k*1.12-h.f*(1-k),h.e),d=h.g*w;seg(h,h.s,Math.min(e,d),h.a);seg(h,Math.max(h.s,d),e,h.a*.22)}},
+ wipe=x=>{x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,x.canvas.width,x.canvas.height);x.setTransform(S,0,0,S,20*S,14*S)};
+ for(const b of bs){const c=document.createElement('canvas');c.width=284*S;c.height=90*S;c.setAttribute('aria-hidden','true');b.prepend(c);b.mk=c.getContext('2d')}
+ const rest=()=>{busy=false;for(const b of bs){b.classList.remove('mkOn','mkOff');const x=b.mk;wipe(x);x.translate(43,0);lay(x,hairs(158,5.5,50),158,1,-1.5)}};rest();
+ const pick=(b,then)=>{if(busy)return;busy=true;for(const o of bs)if(o!==b)o.classList.add('mkOff');const H=hairs(240,48,8),t0=performance.now(),D=still?1:430,f=()=>{if(!busy)return;const t=Math.min(1,(performance.now()-t0)/D),k=t<.5?2*t*t:1-(2-2*t)**2/2;wipe(b.mk);lay(b.mk,H,240,k,-2.2);if(k>.4)b.classList.add('mkOn');if(t<1)requestAnimationFrame(f)};f();setTimeout(then,620)};
+ addEventListener('pageshow',e=>{if(e.persisted)rest()});return{pick,rest}};
+/*/mk*/
+window.introMark=HSMark([document.getElementById('introGo'),document.getElementById('introPaint')])</script>
 <div class="app">
  <canvas id="cv" aria-label="Wall"></canvas><div id="labels"></div>
  <header class="bar top pn">
