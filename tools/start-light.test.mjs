@@ -14,3 +14,5 @@ test("a photo's average colour is read once, when asked for",()=>{
  const document={createElement:()=>({getContext:()=>({drawImage(){},getImageData:()=>{reads++;return {data:new Uint8ClampedArray(24*24*4).fill(90)}}})})},f=new Function('document',src+';return photoMean634')(document),w={};
  f(w,{});assert.equal(reads,0);assert.deepEqual(w.mean,[90,90,90]);assert.deepEqual({...w}.mean,[90,90,90]);assert.equal(reads,1);w.mean=[1,2,3];assert.deepEqual(w.mean,[1,2,3]);
 });
+{const {test:t2}=await import('node:test'),as=(await import('node:assert/strict')).default,{readFileSync:rd}=await import('node:fs'),r=f=>rd(new URL('../'+f,import.meta.url),'utf8');
+t2('picking a start button fades the other one away before going on, on the menu and in the app',()=>{as.match(r('src/styles.css'),/#intro\.one #introPaint:not\(\.sel\)\{opacity:0/);as.match(r('src/js/30-brew-lab-card.js'),/choose\(e\.currentTarget,go\)/);as.match(r('src/js/30-brew-lab-card.js'),/choose\(pb,/);as.match(r('docs/index.html'),/classList\.add\('gone'\)/)})}
