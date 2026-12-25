@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Handstyle Studio | The Art of Tagging</title>
+<title>Handstyle Studio | The Art of Graffiti</title>
 <meta name="claude:search" content="Preview of the Handstyle Studio landing page: the painted logo on a black metal wall at night under a flickering spotlight, dust in the beam and floating text and buttons.">
-<meta name="description" content="A wall to practise your handstyle on. Pens, inks and drips that behave like the real thing, on your phone or iPad. Free to start.">
-<meta property="og:title" content="Handstyle Studio | The Art of Tagging">
-<meta property="og:description" content="A wall to practise your handstyle on. Pens, inks and drips that behave like the real thing.">
+<meta name="description" content="Tag with pens and ink or paint with spray cans, on real walls, on your phone or iPad. Free to start.">
+<meta property="og:title" content="Handstyle Studio | The Art of Graffiti">
+<meta property="og:description" content="Tag with pens and ink or paint with spray cans, on real walls.">
 <meta property="og:image" content="https://handstylestudio.com/img/share.jpg">
 <meta name="theme-color" content="#000000">
 <link rel="icon" type="image/png" href="img/icon-192.png">
@@ -35,10 +35,10 @@ h1{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .lead{margin:0 0 22px;font-size:18px;color:#d2d0c9}
 .btn{display:block;text-align:center;text-decoration:none;font:600 17px/1 'Barlow Condensed',sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:16px 18px;border-radius:999px;margin-bottom:11px}
 .b1{background:#ecebe6;color:#000}
-.b2{box-shadow:inset 0 0 0 1.5px rgba(236,235,230,.6)}
-/* the second app: spray cans. Its button is the same .b1 as the tagging one; this is the line of words under it */
-.bpn{margin:0 0 11px;text-align:center;font-size:14px;line-height:1.2;color:#b9b7af}
-.small{margin:14px 0 0;font-size:14px;color:#9c9a93}
+/* the two apps come first; the unlock and the small print sit quietly under them */
+.b2{display:inline-block;padding:10px 0;font-size:15px;color:#c9c7bf;text-underline-offset:5px;text-decoration-color:rgba(236,235,230,.35)}
+[hidden]{display:none!important}
+.small{margin:4px 0 0;font-size:14px;color:#9c9a93}
 /* phones and upright iPads: the tall photo of the same wall fills the screen; the words sit at the bottom, on the bare panel under the drips */
 @media (max-width:700px),(orientation:portrait){
  .wall{background:#000 url(img/metal-phone.jpg) center/cover no-repeat}
@@ -58,18 +58,17 @@ html[data-calm] .wall::after,html[data-calm] main::before,html[data-calm] .blink
 html[data-calm] main{display:grid;place-items:center;padding:24px}
 html[data-calm] .say{position:static;width:320px;max-width:100%;margin:0;text-align:center}
 html[data-calm] .say::before{content:"";display:block;width:300px;aspect-ratio:900/699;margin:0 auto 8px;background:url(img/logo-tag.webp) center/contain no-repeat}
-html[data-calm] .tagline{margin:0 0 48px;font:400 21px/1.3 Barlow,sans-serif;letter-spacing:.04em;opacity:0;animation:tagFade 2.2s ease .7s forwards}
+html[data-calm] .tagline{margin:0 0 44px;font:400 19px/1.3 Barlow,sans-serif;letter-spacing:.04em;opacity:0;animation:tagFade 2.2s ease .7s forwards}
 @keyframes tagFade{to{opacity:1}}
 html[data-calm] .say::before{width:min(300px,76vw)}
-html[data-calm] .b1{position:relative;margin-bottom:34px;padding:21px 18px;background:none;color:#fff;font-size:18px;will-change:transform;transform:translate3d(0,4px,0)}
+html[data-calm] .b1{position:relative;width:244px;margin:0 auto 30px;padding:21px 18px;background:none;color:#fff;font-size:19px;font-weight:700;letter-spacing:.08em;will-change:transform;transform:translate3d(0,4px,0)}
 html[data-calm] .b1 i{position:absolute;inset:calc(var(--d)*1.5px);border:2px solid #fff;border-radius:999px;opacity:calc(1/(1 + var(--d)*1.15));pointer-events:none;will-change:transform;transform:translate3d(calc(var(--d)*-2.4px),calc(var(--d)*1.2px),0)}
 html[data-calm] .b1 b{position:relative;display:block;font:inherit;letter-spacing:inherit;color:#fff;will-change:transform;transform:translate3d(2px,0,0)}
 html[data-calm] .b1{animation:hsFloat 2.9s cubic-bezier(.37,0,.63,1) infinite alternate}
 html[data-calm] .b1 i{animation:hsDepth 3.7s cubic-bezier(.37,0,.63,1) infinite alternate}
 html[data-calm] .b1 b{animation:hsNear 3.7s cubic-bezier(.37,0,.63,1) infinite alternate}
-html[data-calm] .bp{margin:26px 0 20px}
+html[data-calm] .foot{margin-top:40px}html[data-calm] .small{font-size:13.5px;line-height:1.6}html[data-calm] .small span{display:block}
 html[data-calm] .b1:active b,html[data-calm] .b1:active i{opacity:.7}
-html[data-calm] .b2{box-shadow:none;color:#c9c7bf;padding:10px 18px;text-decoration:underline;text-underline-offset:5px;text-decoration-color:rgba(236,235,230,.35)}
 html:not([data-calm]) .b1 i{display:none}
 .b1 b{font:inherit}
 /* PARALLAX DEPTH: a hollow outline with fainter copies of itself behind (--d: how far back). The copies swing sideways, the deeper the
@@ -89,16 +88,15 @@ html:not([data-calm]) .b1 i{display:none}
 <main>
  <h1>Handstyle Studio</h1>
   <div class="say">
-  <p class="tagline">The Art of Tagging</p>
-  <p class="lead">A wall to practise your handstyle on. Pens, inks and drips that behave like the real thing, on your phone or iPad.</p>
+  <p class="tagline">The Art of Graffiti</p>
+  <p class="lead">Tag with pens and ink, or paint with spray cans, on walls that behave like the real thing. On your phone or iPad.</p>
   <a class="btn b1" href="app/?from=start"><i style="--d:4"></i><i style="--d:3"></i><i style="--d:2"></i><i style="--d:1"></i><i style="--d:0"></i><b>Go Tagging</b></a>
-  <a class="btn b2" href="https://buy.stripe.com/fZu9ATe0q8pE3WT3sbds400">Unlock everything for £1.99</a>
   <a class="btn b1 bp" href="pieces/?from=start"><i style="--d:4"></i><i style="--d:3"></i><i style="--d:2"></i><i style="--d:1"></i><i style="--d:0"></i><b>Go Painting</b></a>
-  <p class="bpn">Spray cans, throw-ups and real walls</p>
-  <p class="small">Free to start. No account, no ads. On iPad or iPhone, open it in Safari and add it to your home screen. <a href="privacy.html">Privacy</a></p>
+  <div class="foot"><a class="b2" href="https://buy.stripe.com/fZu9ATe0q8pE3WT3sbds400">Unlock everything for £1.99</a>
+  <p class="small"><span class="fr">Free to start. No account, no ads.</span> <span class="hs" hidden>Add it to your home screen for full screen.</span> <a href="privacy.html">Privacy</a></p></div>
  </div>
 </main>
-<script>/* an iPad gets the iPad version */if(/iPad/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1))document.querySelector('.b1').href='app/ipad.html?from=start';try{if(localStorage.getItem('rlPro')==='1')document.querySelector('.b2').style.display='none'}catch(_){}</script>
+<script>/* an iPad gets the iPad version */if(/iPad/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1))document.querySelector('.b1').href='app/ipad.html?from=start';/* bought already: nothing about paying */try{if(localStorage.getItem('rlPro')==='1')document.querySelector('.b2').hidden=document.querySelector('.fr').hidden=true}catch(_){}/* only an iPad or iPhone still in the browser is told about the home screen */{const alone=navigator.standalone||matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches,ios=/iPad|iPhone/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);document.querySelector('.hs').hidden=alone||!ios}</script>
 <script>
 {
 const mkEl=()=>document.getElementById('fx'),tall=matchMedia('(max-width:700px),(orientation:portrait)'),reduce=matchMedia('(prefers-reduced-motion:reduce)').matches,wall=document.querySelector('.wall');
