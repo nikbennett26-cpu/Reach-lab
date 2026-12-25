@@ -665,7 +665,7 @@ function lampStep(dt){if(!surfLamp)return;if(!fit1){if(now<fitAt||calm.matches||
 /* ---------- people walking by ----------
    Only on walls that name them (STREET), one at a time, and only while nobody is painting. The moment you touch the wall they fade. They are a picture over the wall, never part of it: nothing is redrawn for them, and they are not in saved pictures.
    Each is one whole walk cut out of a clip (tools/walls/greenwalk.py), shadow and all, played from one side to the other, so no step ever comes round again. n pictures on sheets of `per` (src + number); res: how much smaller they are than the clip; move: the clip's dots a picture; k: size against the walls' own */
-const FOLK=[{src:"walk-a",w:256,h:404,n:504,cols:8,per:24,hip:128,ground:391.2,move:4.7,res:.8,fps:60,k:1.06}];
+const FOLK=[{src:"walk-a",w:256,h:404,n:504,cols:8,per:24,hip:128,ground:390.4,move:4.7,res:.8,fps:60,k:1.06}];
 /* y: the pavement in the wall's picture, from the shop's side to the kerb. k: how big a person is there */
 const STREET={shutter:{who:[0],y:[852,892],k:[.90,.95]}};
 let folk=null,folkAt=1e9,folkFor=null,folkPick=null,quiet=0;
