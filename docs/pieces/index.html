@@ -708,16 +708,16 @@ function folkStep(dt){const w=STREET[doc.surf];if(folkFor!==doc.surf+doc.id){if(
  const e=$('street').style;e.width=doc.W*v.s+'px';e.height=doc.H*v.s+'px';e.transform=`translate(${v.x}px,${v.y}px)`;
  const s=f.k*X*v.s,Y=((f.y-surfSc[1]*surfPx.H)*X)*v.s-p.ground*s,Q=(x-left)*X*v.s;f.c.style.transform=`translate(${Q-f.dir*p.hip*s}px,${Y}px) scale(${f.dir*s},${s})`}
 /* a train going by on Tracks, from the owner's clip: the same size, height and speed as in it. Like the people, it is a picture over the wall: it only comes while nobody paints, and it is gone the moment the wall is touched */
-const PASS={tracks:{src:'pass-a.webp',w:2138,h:456,k:1.9608,y:177.8,v:1148}};
+const PASS={tracks:{src:'pass-a.webp',w:2138,h:456,k:1.9608,y:177.8,v:1500/* the clip's own is 1148: the owner wanted it a bit quicker */}};
 let pass=null,passAt=1e9,passFor=null,passIm=null,passGet=0;
-const passOut=()=>{if(!pass)return;const c=pass.c;pass=null;c.style.opacity=0;setTimeout(()=>{c.remove();c.width=c.height=0;if(!pass&&!folk)$('street').style.visibility='hidden'},200);passAt=now+35+Math.random()*45};
+const passOut=()=>{if(!pass)return;const c=pass.c;pass=null;c.style.opacity=0;setTimeout(()=>{c.remove();c.width=c.height=0;if(!pass&&!folk)$('street').style.visibility='hidden'},200);passAt=now+300};
 function passStep(dt){const p=PASS[doc.surf];if(passFor!==doc.surf+doc.id){passOut();passFor=doc.surf+doc.id;if(!p){passIm?.close?.();passIm=null}passAt=p?now+8+Math.random()*5:1e9}if(!p||!surfPx||calm.matches){passOut();return}
  if(stroking()||move||card){quiet=now;passOut();return}
  const X=doc.W/(surfSc[2]*surfPx.W),v=view,left=surfSc[0]*surfPx.W,right=left+surfSc[2]*surfPx.W,L=p.w*p.k;
  if(!pass){if(now<passAt||now-quiet<4||openP||!$('shop').hidden||!$('ex').hidden||document.hidden)return;
   if(!passIm){if(now>passGet){passGet=now+60;(async()=>{const a=await fetch(p.src);if(!a.ok)return;const b=await a.blob();if(window.createImageBitmap)passIm=await createImageBitmap(b);else{const im=new Image,u=URL.createObjectURL(b);im.src=u;await im.decode();URL.revokeObjectURL(u);passIm=im}})().catch(()=>{})}return}
   const c=document.createElement('canvas');c.width=p.w;c.height=p.h;c.getContext('2d').drawImage(passIm,0,0);$('street').append(c);pass={c,d:0,dir:Math.random()<.5?1:-1};$('street').style.visibility='visible'}
- const f=pass;f.d+=p.v*Math.min(dt,.05);if(f.d>right-left+L){f.c.remove();f.c.width=f.c.height=0;pass=null;$('street').style.visibility='hidden';passAt=now+50+Math.random()*70;return}
+ const f=pass;f.d+=p.v*Math.min(dt,.05);if(f.d>right-left+L){f.c.remove();f.c.width=f.c.height=0;pass=null;$('street').style.visibility='hidden';passAt=now+300/* every five minutes, his choice */;return}
  const x=f.dir>0?left-L+f.d:right-f.d,e=$('street').style;e.width=doc.W*v.s+'px';e.height=doc.H*v.s+'px';e.transform=`translate(${v.x}px,${v.y}px)`;const s=p.k*X*v.s;f.c.style.transform=`translate(${(x-left)*X*v.s}px,${(p.y-surfSc[1]*surfPx.H)*X*v.s}px) scale(${s})`}
 let inkOff=false;const inkU=(u,wx=4)=>{doorU(u);gl.uniform1f(u.Sp,st?.b?.sp??.5);gl.uniform1i(u.X,wx);gl.uniform1f(u.wetOn,!inkOff&&st&&st.wet&&!st.er?1:0);gl.uniform1f(u.Z1,PXCM()/6.4);const k=card&&!inkOff;gl.uniform4f(u.Ca,...(k?[card.x,card.y,Math.cos(card.r),Math.sin(card.r)]:[0,0,1,0]));gl.uniform3f(u.Cb,...(k?[card.w,card.h,1]:[1,1,0]))};
 /* the light the metallics catch: it follows your view and your hand */
