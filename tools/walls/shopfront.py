@@ -14,7 +14,8 @@ W=lambda n,i,q:cv2.imwrite(f'{out}/{n}.webp',i.clip(0,255).astype(np.uint8),[Q,q
 W('shutter',P,92);W('shutter-map',M,90)
 
 # ---- the opening, twice as sharp as the wall so the pens and bottles stay crisp when you zoom in
-X,Y,X2,Y2,Z=80,353,1132,810,2;o=cv2.resize(a[Y:Y2,X:X2],None,fx=Z,fy=Z,interpolation=cv2.INTER_LANCZOS4).clip(0,255);H,WD=o.shape[:2];yy,xx=np.mgrid[0:H,0:WD].astype(f)
+X,Y,X2,Y2,Z=80,353,1134,810,2;# the slats end at 1133: cut at 1132 their ends stayed behind as a dotted line when the shutter was up
+o=cv2.resize(a[Y:Y2,X:X2],None,fx=Z,fy=Z,interpolation=cv2.INTER_LANCZOS4).clip(0,255);H,WD=o.shape[:2];yy,xx=np.mgrid[0:H,0:WD].astype(f)
 A=lambda p:np.array([((80+u/4-X)*Z,(383+v/4-Y)*Z) for u,v in p]);B=lambda p:np.array([((560+u/4-X)*Z,(383+v/4-Y)*Z) for u,v in p])# points read off two four-times enlargements
 poly=lambda l:cv2.fillPoly(np.zeros((H,WD),np.uint8),[np.round(q*16).astype(np.int32) for q in l],255,cv2.LINE_AA,4).astype(f)/255
 r=lambda F,a,b,c,d:F([(a,b),(c,b),(c,d),(a,d)])
@@ -37,7 +38,18 @@ import glob;bt=lambda n:glob.glob(f'{sys.argv[4]}/b_*{n}_*.png')[0];u=548
 for n,hh in(('alcohol-red',150),('black-vio',176),('oil-yellow',190),('paint-blue',134),('oil-silver',160)):u=stand(bt(n),u,1346,hh)+7
 # the shape of the front, for paint on it: the glass is flat, the frame, door and tiles keep their own light and shade
 L=cv2.cvtColor(o.astype(np.uint8),cv2.COLOR_BGR2GRAY).astype(f);gl=np.maximum.reduce([poly([q]) for q in(r(A,160,306,678,1596),r(A,124,78,720,154),np.vstack([A([(822,50)]),B([(490,50),(490,1356)]),A([(822,1356)])]),r(B,539,50,2130,1352))])
-bw=cv2.GaussianBlur(L*(1-gl)+30*gl,(0,0),16)+6;sh=128*np.clip((L+10)/(bw+10),.45,1.5);sh=sh*(1-gl)+128*gl
+# paint covers a black frame and green tiles as well as it covers anything: only their shape is kept, never how dark they are. Measured against the flat part round each spot
+flat=cv2.medianBlur(L.clip(0,255).astype(np.uint8),41).astype(f);flat=cv2.GaussianBlur(flat,(0,0),5);hp=L-flat;frame=1+np.clip(np.where(hp>0,hp/150,hp/42),-.34,.26)
+tl=np.maximum(poly([np.array([(202*2,378*2),(607*2,378*2),(607*2,456*2),(202*2,456*2)],f)]),poly([np.array([(613*2,378*2),(1028*2,378*2),(1028*2,456*2),(613*2,456*2)],f)]))
+# the joints are lighter than the tiles, but they are cut in: paint is a little darker there, with a thin lit edge under each
+jt=np.clip((cv2.morphologyEx(cv2.GaussianBlur(L,(0,0),.8),cv2.MORPH_TOPHAT,np.ones((11,11),np.uint8))-10)/22,0,1)*tl;jn=np.zeros_like(jt)
+for x0,x1 in((404,1214),(1226,2056)):# whole joints, read along their length: the lamps' reflections on the tiles are not joints
+    q=jt[756:912,x0:x1];ro=np.clip(np.median(q,1)*1.6,0,1);jn[756:912,x0:x1]=ro[:,None];on=np.r_[True,ro>.35,True];ed=np.flatnonzero(np.diff(on.astype(int)));
+    for y0,y1 in zip(ed[::2],ed[1::2]):
+        if y1-y0>8:jn[756+y0:756+y1,x0:x1]=np.maximum(jn[756+y0:756+y1,x0:x1],np.clip(np.percentile(q[y0+1:y1-1],35,axis=0)*1.8-.25,0,1)[None])
+jt=cv2.GaussianBlur(jn,(0,0),.7)*tl;tile=1-.26*jt+.10*np.clip(np.roll(jt,3,0)-jt,0,1)
+x0,x1=px(486,0)[0]-22,px(539,0)[0]+2;frame[90:740,x0:x1]=np.median(frame[90:740,x0:x1],0,keepdims=True)# the post between the windows, the same all the way down
+sh=128*(frame*(1-tl)+tile*tl);sh=sh*(1-gl)+128*gl
 sh*=1-.45*np.exp(-yy/9)# under the rolled-up shutter
 cv2.imwrite(out+'/shutter-doors.webp',np.vstack([o,cv2.merge([sh,sh,sh])]).clip(0,255).astype(np.uint8),[Q,84])
 # ---- for the paint screen: his crown sign drawn clean, and a globe lamp, see-through round the glow

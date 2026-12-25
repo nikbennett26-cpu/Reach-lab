@@ -2,7 +2,7 @@
 # Top half: the lit shop, blurred, because paint spreads the light. Bottom half: white where there is glass, so the frame, the door and the tiles stay solid.
 import sys,cv2,numpy as np
 d=sys.argv[1];im=cv2.imread(d+'/shutter-doors.webp').astype(np.float32);im=im[:im.shape[0]//2]
-W,H=526,228;s=im.shape[1]/1052;lin=(im/255)**2.2
+W,H=526,228;s=im.shape[1]/1054;lin=(im/255)**2.2
 lum=lin.max(2,keepdims=True);hot=lin*np.clip((lum-.62)/.3,0,1)           # the lamps and the neon carry further than the shelves
 b=lambda m,r:cv2.GaussianBlur(m,(0,0),r*s)
 g=.40*b(lin,7)+.60*b(lin,22)+.75*b(hot,8)+1.3*b(hot,26)
