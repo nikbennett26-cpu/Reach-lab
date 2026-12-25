@@ -189,11 +189,11 @@ input[type=range]::-moz-range-thumb{width:9px;height:26px;border:0;border-radius
 #ex img{max-width:100%;max-height:100%;object-fit:contain;margin:auto;border-radius:8px;box-shadow:0 30px 80px -10px #000;-webkit-touch-callout:default;user-select:auto;-webkit-user-select:auto}
 #ex .im{display:flex;min-height:0}#ex .row{justify-content:center;flex-wrap:wrap}#ex p{margin:0;width:100%;text-align:center;color:var(--mut)}
 
-/* the shop: the one behind the shutter. Black shelves, warm globe lamps, a neon crown and a wooden counter */
+/* the shop: the one behind the shutter. Black shelves, warm globe lamps, the neon sign and a wooden counter */
 #shop{position:absolute;inset:0;z-index:23;background:url(ui/lamp.webp) 58% -8px/92px auto no-repeat,url(ui/lamp.webp) 34% -26px/92px auto no-repeat,radial-gradient(60% 46% at 58% 6%,#ffb45a2e,#0000),radial-gradient(50% 40% at 34% 4%,#ffb45a24,#0000),linear-gradient(#17130f,#100e0c 40%,#0b0a09);display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto;padding:var(--st) 12px 0}
 #shop::before,#shop::after{content:"";position:absolute;top:0;bottom:0;width:12px;z-index:2;background:linear-gradient(90deg,#0a0a0b,#26272a 34%,#17181a 60%,#050506);left:0}#shop::after{left:auto;right:0;transform:scaleX(-1)}
-#crown{position:absolute;pointer-events:none;top:calc(2px + var(--st));right:30px;width:112px;height:auto}
-#shop header{position:relative;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 18px 6px;min-height:78px}#same{margin-right:132px}
+#crown{position:absolute;pointer-events:none;top:calc(-23px + var(--st));right:-4px;width:299px;height:auto}
+#shop header{display:flex;align-items:center;padding:14px 18px 6px;min-height:78px}/* it waits on the counter, where the bag will be */#same{position:absolute;left:30px;bottom:calc(58px + var(--sb));z-index:1;background:#141210}
 #shop header p{margin:5px 0 0;color:#c4c1b9;font-variant-numeric:tabular-nums}
 #hues{height:44px;margin:0 18px 2px;position:relative;touch-action:none;cursor:grab}
 #hues::before{content:"";position:absolute;inset:18px 0;border-radius:4px;background:var(--g)}
@@ -239,7 +239,7 @@ input[type=range]::-moz-range-thumb{width:9px;height:26px;border:0;border-radius
 #bagp{grid-template-columns:repeat(6,minmax(0,1fr))}#bagp canvas{height:78px;width:30.6px}
 #cph{grid-template-columns:128px 1fr;gap:12px;background:radial-gradient(150px 90px at 78px 52%,#ffffff1c,transparent)}#spin{width:128px}#cph h2{font-size:32px}#mk{grid-template-columns:repeat(2,minmax(0,1fr))}
 #gal{padding-inline:16px}#gal h1{font-size:30px}.seg button{padding:0 11px}
-#shop header{padding:10px 8px 0;min-height:50px}#shop{background-size:58px auto,0 0,auto,auto,auto;background-position:69% -31px,0 0,0 0,0 0,0 0}#crown{width:74px;right:16px;top:calc(4px + var(--st))}#same{margin-right:0;z-index:1;background:#141210}#shop h1{font-size:20px}#shop header p{font-size:13px;margin-top:3px}#shop header .btn{min-height:40px;font-size:14px;padding:0 13px}#hues{margin-inline:8px}
+#shop header{padding:10px 8px 0;min-height:50px}#shop{background-size:0 0,0 0,auto,auto,auto}#crown{width:205px;right:-7px;top:calc(-15px + var(--st))}#same{left:50%;transform:translateX(-50%);bottom:calc(126px + var(--sb))}#shop h1{font-size:20px}#shop header p{font-size:13px;margin-top:3px;max-width:150px}#shop header .btn{min-height:44px;font-size:15px;padding:0 18px;white-space:nowrap}#hues{margin-inline:8px}
 #tray{display:grid;gap:0;justify-items:center;padding:8px 8px calc(12px + var(--sb));background-position:0 -14px,0 -14px,50% 68px}
 #bag{width:100%;grid-template-columns:repeat(24,40px);gap:3px;overflow-x:auto;scrollbar-width:none;touch-action:pan-x}#bag{grid-template-columns:repeat(24,36px)}#bag button,#bag i{height:79px}#bag canvas{height:79px;width:31px}#go{margin-top:44px;min-width:178px}
 #fmts button{font-size:15px}}

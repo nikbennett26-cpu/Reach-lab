@@ -1,5 +1,5 @@
 # The shop behind the Shutter wall (painting app), from the owner's own picture of the same wall with the shutter up. It lines up with shutter.webp to the pixel.
-#   python shopfront.py <his picture> <folder with shutter.webp and shutter-map.webp from before 7.99.683, git show 92ce9d8> docs/pieces <folder of the tagging app's bottles, see rackmix.py>
+#   python shopfront.py <his picture> <folder with shutter.webp and shutter-map.webp from before 7.99.683, git show 92ce9d8> docs/pieces <folder of the tagging app's bottles, see rackmix.py> <folder of can renders, see ../shop/rack.py> <folder with the sign's two fonts, see neonsign.py>
 # The pens and bottles in the window are the tagging app's own. Also draws ui/neon.webp and ui/lamp.webp for the paint screen.
 import sys,cv2,numpy as np
 src,old,out=sys.argv[1:4];Q=cv2.IMWRITE_WEBP_QUALITY;f=np.float32;rng=np.random.default_rng(5)
@@ -28,6 +28,17 @@ lift(74,1040,478,1264,0,-224)
 lift(541,1172,596,1262,0,-224);lift(590,1172,764,1330,0,-158)
 (x0,y0),(x1,y1)=px(541,1258),px(592,1330);o[y0:y1,x0:x1]=o[y0:y1,px(300,0)[0]:px(300,0)[0]+4].mean(1,keepdims=True)
 (x0,y0),(x1,y1)=px(541,1326),px(764,1352);o[y0:y1,x0:x1]=o[y0:y1,px(790,0)[0]-6:px(790,0)[0]+6].mean(1,keepdims=True)
+# the shelves are stocked like the paint rack
+import os;sys.path.insert(0,os.path.dirname(os.path.abspath(sys.argv[0])));import shopcans;ROOT=os.path.abspath(sys.argv[0]).rsplit('/tools/',1)[0];o=shopcans.restock(o,sys.argv[5],ROOT+'/docs/pieces/index.html',ROOT,sys.argv[4])
+# the neon sign, where he had a crown: two chains from the beam, the frame, the glass, and its light on the cans round it
+import neonsign;SW=412;SX,SY=650,250;gl_,dk,dc,pad=neonsign.sign(sys.argv[6],SW);Lp=shopcans.lin(o/255)
+for x0,x1,sx in((820,860,-46),(894,914,-26)):o[184:236,x0:x1]=o[184:236,x0+sx:x1+sx];Lp=shopcans.lin(o/255)# his chains
+ch=np.zeros((H*4,WD*4),np.uint8)
+for cx in(SX-SW*.455,SX+SW*.455):
+    for i,y in enumerate(np.arange(181,SY+18,3.4)):cv2.ellipse(ch,(int(cx*4),int(y*4)),(3 if i%2 else 6,9),0,0,360,255,2,cv2.LINE_AA)
+ch=cv2.resize(ch,(WD,H),interpolation=cv2.INTER_AREA).astype(f)[...,None]/255;Lp=Lp*(1-ch*.85)+ch*np.array([.13,.17,.20],f)
+gx,gy=round(SX-SW/2-pad),round(SY-pad);hh,ww=dk.shape;y0,x0=max(0,-gy),max(0,-gx);sl=(slice(gy+y0,gy+hh),slice(gx+x0,gx+ww));g=gl_[y0:,x0:];d=dk[y0:,x0:,None];c=dc[y0:,x0:]
+cast=cv2.GaussianBlur(g,(0,0),26);t=Lp[sl]*(1+cast*2.4);t=t*(1-d)+c+g*.80;hot=t.max(2,keepdims=True);t=np.where(hot>.8,t*(.8+.2*(1-np.exp(-(hot-.8)/.2)))/np.maximum(hot,1e-6)*(1-.0)+(1-np.exp(-np.maximum(hot-.8,0)*.55))*.42*(1-t/np.maximum(hot,1e-6)),t);Lp[sl]=t;o=shopcans.pic(Lp.clip(0,1))*255
 # and the tagging app's own go in
 def stand(p,u,v,hh,k=.93):
     im=cv2.imread(p,-1).astype(f);hh=round(hh/4*Z);w=round(im.shape[1]*hh/im.shape[0]);q=im[:,:,3:]/255;im=cv2.resize(np.concatenate([im[:,:,:3]*q,q],2),(w,hh),interpolation=cv2.INTER_AREA);x,y=px(u,v);y-=hh;al=im[:,:,3:]
@@ -52,20 +63,10 @@ x0,x1=px(486,0)[0]-22,px(539,0)[0]+2;frame[90:740,x0:x1]=np.median(frame[90:740,
 sh=128*(frame*(1-tl)+tile*tl);sh=sh*(1-gl)+128*gl
 sh*=1-.45*np.exp(-yy/9)# under the rolled-up shutter
 cv2.imwrite(out+'/shutter-doors.webp',np.vstack([o,cv2.merge([sh,sh,sh])]).clip(0,255).astype(np.uint8),[Q,84])
-# ---- for the paint screen: his crown sign drawn clean, and a globe lamp, see-through round the glow
-def neon(sh,F,t,glow=1.):
-    h,w=sh;pk=np.zeros((h,w),np.uint8);bl=pk.copy();S=16
-    def ln(c,p):cv2.polylines(c,[np.round(F(p)*S).astype(np.int32)],False,255,max(1,round(t)),cv2.LINE_AA,4)
-    for p in([(1447,569),(1490,748),(1835,748),(1885,570)],[(1462,562),(1565,655),(1650,492)],[(1672,492),(1758,655),(1870,562)]):ln(pk,p)
-    for cx,cy in((1438,541),(1660,464),(1892,541)):ln(pk,[(cx+27*np.cos(i/20*np.pi),cy+27*np.sin(i/20*np.pi)) for i in range(41)])
-    ln(bl,[(1488,793),(1836,793)]);o=np.zeros((h,w,3),f)
-    for c,deep,core in((pk,(120,40,255),(235,215,255)),(bl,(235,205,40),(255,255,225))):
-        e=c.astype(f)/255;G=lambda s:cv2.GaussianBlur(e,(0,0),s);body=cv2.GaussianBlur(e,(0,0),t*.22);wide=cv2.GaussianBlur(cv2.dilate(e,np.ones((3,3))),(0,0),t*.55)
-        o+=(np.clip(wide*1.25,0,1)*.95+G(t*2.2)*1.5*glow+G(t*7)*1.6*glow)[...,None]*np.array(deep,f);o+=np.clip(body*1.15-.25,0,1)[...,None]*(np.array(core,f)-np.array(deep,f)*.6)
-    return o
+# ---- for the paint screen: the same neon sign on one line, and a globe lamp, see-through round the glow
 def cut(n,rgb,q=88):
     al=rgb.max(2,keepdims=True).clip(0,255);cv2.imwrite(f'{out}/ui/{n}.webp',np.concatenate([(rgb/np.maximum(al,1)*255).clip(0,255),al],2).astype(np.uint8),[Q,q])
-sc=.52;cut('neon',neon((300,390),lambda p:np.array([((u-1290)*sc,(v-340)*sc) for u,v in p]),7))
+g,dk,dc,_=neonsign.sign(sys.argv[6],690,.85,False,True,60);g=g*(1-dk[...,None]*0)+dc;yy,xx=np.mgrid[0:g.shape[0],0:g.shape[1]].astype(f);e=np.minimum(np.minimum(xx,g.shape[1]-1-xx),np.minimum(yy,g.shape[0]-1-yy));g*=np.clip(e/40,0,1)[...,None]**1.5;hot=g.max(2,keepdims=True);g=np.where(hot>.75,g/np.maximum(hot,1e-6)*(.75+.25*(1-np.exp(-(hot-.75)/.25)))+(1-np.exp(-np.maximum(hot-.75,0)*.5))*.5*(1-g/np.maximum(hot,1e-6)),g);cut('neon',shopcans.pic(g.clip(0,1))*255)
 w,h=240,300;yy,xx=np.mgrid[0:h,0:w].astype(f);d=np.hypot(xx-120,yy-196);ball=np.clip((44-d)/1.6,0,1);lamp=ball[...,None]*np.array([190,232,255],f)*(1-.16*(d/44)**4)[...,None]+((1-ball)*(.50*np.exp(-(np.maximum(d-44,0)/20))+.16*np.exp(-np.maximum(d-44,0)/46)*np.clip((118-d)/40,0,1)))[...,None]*np.array([90,165,255],f)*np.clip((118-d)/50,0,1)[...,None]
 al=np.maximum(lamp.max(2),0);cord=((np.abs(xx-120)<1.6)&(yy<146)).astype(f)+((np.abs(xx-120)<9)&(yy>132)&(yy<155)).astype(f);cord=np.clip(cord,0,1)*(1-ball);col=lamp/np.maximum(al,1)[...,None]*255;al=np.maximum(al,cord*255);col=col*(1-cord[...,None])+np.array([34,40,46],f)*cord[...,None]
 cv2.imwrite(out+'/ui/lamp.webp',np.dstack([col,al]).clip(0,255).astype(np.uint8),[Q,88])
