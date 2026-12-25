@@ -8,12 +8,35 @@ clip,out,name=sys.argv[1:4];I0,I1=int(sys.argv[4]),int(sys.argv[5]);MV=float(sys
 w2,h2=round(W*RES),round(H*RES)
 def small(q):# the outline is only half as fine as the clip's size, so nothing is lost at four fifths
     q=cv2.resize(q.astype(f),(w2,h2),interpolation=cv2.INTER_AREA);a=np.maximum(q[...,3:]/255,1e-3);return np.dstack([(q[...,:3]/a)*(q[...,3:]>1),q[...,3]]).round().clip(0,255).astype(np.uint8)
-v=cv2.VideoCapture(clip);i=-1;res=[];gr=GR-TOP;yy=np.arange(H,dtype=f)[:,None];xx=np.arange(W,dtype=f)[None]
+# How she carries herself. In the owner's clip she sank 16 dots with each step and snapped back up as the foot landed: it looked like stomping. The rise and fall of her head is measured, rounded and halved (SOFT),
+# and the clip's own two-dot jumps go with it. From the waist up she is only moved, by at most a few dots; the legs take up the difference and the feet are never touched.
+SOFT=.5;hd=[];heads=[];v=cv2.VideoCapture(clip);i=-1
 while True:
     ok,a=v.read();i+=1
     if not ok or i>I1:break
     if i<I0:continue
-    x=X0+int(np.floor((i-I0)*MV+.5));p=np.zeros((H,W,3),np.uint8);p[:,:,1]=255;l,r=max(0,x),min(a.shape[1],x+W);q=a[TOP:TOP+H,l:r];p[:len(q),l-x:r-x]=q;o=p.astype(f)
+    q=a[TOP:TOP+130].astype(np.int16);m=(q[...,1]-np.maximum(q[...,0],q[...,2]))<120;t=np.where(m.any(1))[0][0];hd.append((t,np.where(m[t+10:t+60].any(0))[0][-1]));heads.append(cv2.cvtColor(a[TOP-10:TOP+110],cv2.COLOR_BGR2GRAY))
+# that is to the nearest two dots. How far the head really moved from one picture to the next is found by laying one over the other, to a small part of a dot; the rough places only keep it from drifting
+hd=np.array(hd,f);mv=[np.zeros(2)]
+for k in range(1,len(hd)):
+    (t0,x0),(t1,x1)=hd[k-1].astype(int),hd[k].astype(int);A,B=heads[k-1],heads[k];l=max(0,x0-72);T=A[t0+6:t0+86,l:x0+10]
+    y0,xl=max(0,t0+6-8),max(0,l-4);S=B[y0:t0+86+8,xl:x0+10+18];R=cv2.matchTemplate(S,T,cv2.TM_CCOEFF_NORMED);_,_,_,(px,py)=cv2.minMaxLoc(R)
+    def part(a,b,c):return 0 if abs(a-2*b+c)<1e-9 else .5*(a-c)/(a-2*b+c)
+    fx=part(R[py,px-1],R[py,px],R[py,px+1]) if 0<px<R.shape[1]-1 else 0;fy=part(R[py-1,px],R[py,px],R[py+1,px]) if 0<py<R.shape[0]-1 else 0;mv.append(np.array([y0+py+fy-(t0+6),xl+px+fx-l]))
+fine=np.cumsum(mv,0)
+def sm(q,s):# smoothed in time, the ends carried on as they were going
+    n=int(s*3);k=np.exp(-(np.arange(-n,n+1)/s)**2/2);k/=k.sum();return np.convolve(np.r_[2*q[0]-q[n:0:-1],q,2*q[-1]-q[-2:-n-2:-1]],k,'valid')
+fine+=np.stack([sm(hd[:,c]-fine[:,c],12.) for c in(0,1)],1);print('fine against rough',np.abs(fine-hd).max(0).round(1),'jumps',np.abs(np.diff(fine,2,axis=0)).max(0).round(2),file=sys.stderr);hd=fine.astype(f)
+rise=sm(hd[:,0],5.);mid=np.full(len(hd),rise.mean(),f);DY=mid+(rise-mid)*SOFT-hd[:,0];DX=np.clip(sm(hd[:,1],3.5)-hd[:,1],-2.5,2.5)
+print('rise and fall',np.ptp(hd[:,0]),'->',round(float(np.ptp(hd[:,0]+DY)),1),'moved by at most',np.abs(DY).max().round(1),np.abs(DX).max().round(1),file=sys.stderr)
+yy=np.arange(H,dtype=f)[:,None];xx=np.arange(W,dtype=f)[None]
+WAIST,ANKLE=195,425;u=np.clip((ANKLE-yy)/(ANKLE-WAIST),0,1);hold=u*u*(3-2*u)# 1 from the waist up, 0 at the feet
+v=cv2.VideoCapture(clip);i=-1;res=[];gr=GR-TOP
+while True:
+    ok,a=v.read();i+=1
+    if not ok or i>I1:break
+    if i<I0:continue
+    x=X0+int(np.floor((i-I0)*MV+.5));p=np.zeros((H,W,3),np.uint8);p[:,:,1]=255;l,r=max(0,x),min(a.shape[1],x+W);q=a[TOP:TOP+H,l:r];p[:len(q),l-x:r-x]=q;p=cv2.remap(p,(np.broadcast_to(xx,(H,W))-DX[i-I0]*hold).astype(f),(np.broadcast_to(yy,(H,W))-DY[i-I0]*hold).astype(f),cv2.INTER_CUBIC,borderMode=cv2.BORDER_CONSTANT,borderValue=(0,255,0));o=p.astype(f)
     b,g,rd=o[...,0],o[...,1],o[...,2];hi=np.maximum(b,rd);t=np.clip((g-hi)/250,0,1)# how much of the green shows through
     hair=(yy<135)&(xx<150)
     # the clip stores colour at half size, so its outline has steps in it: rounded off, and drawn in by about a dot
