@@ -3,6 +3,7 @@ package com.rsm.reachlab;
 import android.app.Activity;
 import android.content.Intent;
 import android.net.Uri;
+import android.os.Looper;
 import android.util.Base64;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebView;
@@ -15,7 +16,7 @@ import java.io.RandomAccessFile;
  * A train of painted carriages opened or shared into the app from a messenger (a PDF, see docs/pieces/train.js).
  * The file is copied in, then the painting page is asked to come and read it: window.HSTrainFile size() -> read()* -> done().
  */
-public class TrainFile {
+public class TrainFile implements Runnable {
     private static final long MAX = 80L * 1024 * 1024;
     private static final String PAGE = "https://appassets.androidplatform.net/assets/pieces/index.html?app=android&from=start&train=1";
     private static final String TAKEN = "hsTaken";
@@ -23,6 +24,8 @@ public class TrainFile {
     private final Activity act;
     private final WebView web;
     private final File file;
+    private volatile Uri coming;
+    private volatile boolean cold;
 
     private TrainFile(Activity act, WebView web) {
         this.act = act; this.web = web; this.file = new File(act.getCacheDir(), "train_in.pdf");
@@ -35,7 +38,7 @@ public class TrainFile {
     }
 
     /** With the intent the app was opened with, and any that comes while it is running. */
-    public static void take(Intent in) { if (now != null) now.copy(in); }
+    public static void take(Intent in, boolean cold) { if (now != null) { now.cold = cold; now.copy(in); } }
 
     @SuppressWarnings("deprecation")
     private void copy(Intent in) {
@@ -47,9 +50,21 @@ public class TrainFile {
             // only what another app hands over: never a path, which could point at this app's own files
             if (got == null || !"content".equals(got.getScheme()) || (act.getPackageName() + ".files").equals(got.getAuthority())) return;
             in.putExtra(TAKEN, true);
-            final Uri uri = got;
-            new Thread(new Runnable() { public void run() { read(uri); } }).start();
+            coming = got;
+            new Thread(this).start();
         } catch (Exception ignored) {}
+    }
+
+    /** Twice: off the main thread to copy the file, then on it to tell the page. */
+    @Override public void run() {
+        if (Looper.myLooper() != Looper.getMainLooper()) {
+            Uri uri = coming; coming = null;
+            if (uri != null) { read(uri); web.post(this); }
+            return;
+        }
+        // just started: straight to the painting page. Otherwise the page that is open saves first and comes over
+        if (cold) web.loadUrl(PAGE);
+        else web.evaluateJavascript("window.HSTrainCome?HSTrainCome():location.href='" + PAGE + "'", null);
     }
 
     private void read(Uri uri) {
@@ -61,12 +76,6 @@ public class TrainFile {
             ok = n > 0;
         } catch (Exception ignored) {}
         synchronized (this) { file.delete(); if (!ok || !part.renameTo(file)) part.delete(); }
-        // the page that is open saves first and comes over; if there is none yet, straight to the painting page
-        web.post(new Runnable() { public void run() {
-            web.evaluateJavascript("window.HSTrainCome?(HSTrainCome(),1):0", new android.webkit.ValueCallback<String>() {
-                public void onReceiveValue(String v) { if (!"1".equals(v)) web.loadUrl(PAGE); }
-            });
-        } });
     }
 
     @JavascriptInterface

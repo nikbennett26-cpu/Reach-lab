@@ -95,7 +95,7 @@ public class MainActivity extends Activity {
         TrainFile.attach(this, web);
         if (state != null) web.restoreState(state);
         else web.loadUrl("https://appassets.androidplatform.net/assets/index.html?app=android");
-        TrainFile.take(getIntent());
+        TrainFile.take(getIntent(), true);
 
         immersive();
         if (Build.VERSION.SDK_INT >= 33) {
@@ -129,7 +129,7 @@ public class MainActivity extends Activity {
 
     @Override public void onWindowFocusChanged(boolean f) { super.onWindowFocusChanged(f); if (f) immersive(); }
     // a mate's train opened from a messenger while the app is running
-    @Override protected void onNewIntent(Intent in) { super.onNewIntent(in); setIntent(in); TrainFile.take(in); }
+    @Override protected void onNewIntent(Intent in) { super.onNewIntent(in); setIntent(in); TrainFile.take(in, false); }
     @Override public void onBackPressed() { if (web.canGoBack()) web.goBack(); else super.onBackPressed(); }
     @Override protected void onActivityResult(int req, int res, Intent data) {
         super.onActivityResult(req, res, data);
