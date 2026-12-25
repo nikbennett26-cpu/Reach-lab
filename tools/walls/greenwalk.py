@@ -25,12 +25,6 @@ while True:
     cap=np.where(dark>0,(F[...,0]*.45+F[...,2]*.55),(F[...,0]*.35+F[...,2]*.65)+np.where(core>0,np.clip((F[...,2]-F[...,0]-12)/2,0,10),0));q=np.maximum(dark,1-core);F[...,1]=np.where((F[...,1]>cap)&(q>0),F[...,1]*(1-q)+cap*q,F[...,1])
     # skin in the clip is on the yellow side for a grey street
     sk=np.clip((F[...,2]-F[...,0]-35)/30,0,1)*np.clip((F[...,2]-90)/40,0,1);F[...,0]+=sk*.13*(F[...,2]-F[...,0]);F[...,1]-=sk*4;F=F.clip(0,255)
-    # the top of her far arm is in the clip as bright as the near one, with an edge across it: it is in her own shade
-    for y in range(100,150):
-        e=np.where(al[y]>.5)[0]
-        if len(e)<30:continue
-        a0=e[0];row=F[y,a0:a0+30];skin=(row[:,2]-row[:,0]>28);z=np.argmin(skin[2:])+2
-        if 3<z<25 and row[min(z+3,29)].min()>135:F[y,:a0+z]*=.80
     # her shadow under a grey sky: close and dark where a shoe touches, faint and wide under her body
     up=np.clip(gr-yy,0,None);touch=(al*np.exp(-up/7)*(yy<=gr+2)).max(0)[None];lift=(al*np.exp(-up/34)*(yy<=gr+2)).max(0)[None]
     s1=cv2.GaussianBlur(touch,(0,0),4)*np.exp(-((yy-gr+1)/3.2)**2/2)*.62;s2=cv2.GaussianBlur(lift,(0,0),17)*np.exp(-((yy-gr)/7.)**2/2)*.30
