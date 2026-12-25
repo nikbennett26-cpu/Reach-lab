@@ -506,8 +506,8 @@ return vec4(c,k*.95*card(p));}
 vec3 lift2(vec4 t,vec3 c,float a){if(t.a<.02||a<.004||a>.996)return vec3(0.);vec3 u=min(t.rgb/t.a,vec3(1.));float A=a+t.a*(1.-a),q=a/A;vec3 m=mix(u,c,q),l=pow(mix(pow(u,vec3(2.2)),pow(c,vec3(2.2)),q),vec3(.4545));float d=abs(dot(u-c,vec3(.3,.59,.11)));/* only the colour's strong parts are lifted, or yellow into green goes pale */float lo=min(l.r,min(l.g,l.b)),hi=max(l.r,max(l.g,l.b));return max(l-m,vec3(0.))*(hi-lo>.02?(l-lo)/(hi-lo):vec3(1.))*A*mix(.85,.15,smoothstep(.30,.85,d));}
 `;
 const POOL=`uniform float Fl;float pool(vec2 P){vec2 d=P*vec2(1448.,1086.)-vec2(545.,222.);float z=d.x/(200.+.42*abs(d.y));return .46*exp(-z*z)/(1.+abs(d.y)/520.);}`;
-/* two of these: paint that is only shown, and the line being painted (LV), which needs far more work. The first is all it takes to open a piece; the second is made ready a moment later. As one program it kept an old iPad on a black screen (725) */
-const LY=v=>progGo(QV.replace('out vec2 v;out vec2 w;','out vec2 v0;out vec2 w0;').replace('v=q;','v0=q;').replace('w=p/D;','w0=p/D;').replace('vec4(w*M','vec4(w0*M'),(v?'#define LV\n':'')+`in vec2 v0;in vec2 w0;uniform sampler2D L,K,W,G;uniform vec4 c;uniform float op,live,er,lock,shade,clip,glive,metal,lamp;uniform vec2 px;uniform sampler2D Mp;uniform vec4 Sc;uniform vec4 Mt;uniform float Rl,Gw,Cx;uniform vec4 Cv;uniform sampler2D Gl;uniform sampler2D Wt;uniform float WG,Rf;uniform int N4;out vec4 o;
+/* shows a layer. It knows nothing of the line being painted: that is laid into liveT first (726) */
+const P_LY=prog(QV.replace('out vec2 v;out vec2 w;','out vec2 v0;out vec2 w0;').replace('v=q;','v0=q;').replace('w=p/D;','w0=p/D;').replace('vec4(w*M','vec4(w0*M'),`in vec2 v0;in vec2 w0;uniform sampler2D L,K,W,G;uniform vec4 c;uniform float op,er,lock,shade,clip,metal,lamp;uniform vec2 px;uniform sampler2D Mp;uniform vec4 Sc;uniform vec4 Mt;uniform float Rl,Gw,Cx;uniform vec4 Cv;uniform sampler2D Gl;uniform sampler2D Wt;uniform float WG,Rf;out vec4 o;
 vec2 v,w;
 #define TAPS 4
 `+INK+SPECKS+`const vec3 MT[8]=vec3[8](${METAL.map(V3).join()});
@@ -542,11 +542,7 @@ t=vec4(min(c,vec3(1.))*a,a);}return t*m.r;}
 /* looks for a run: high here, bare a few dots to both sides, and carrying on above or below. k: dots of the layer in one dot of the screen */
 float thinRun(vec2 p,float k,float a){float j=max(1.4,k),c=texture(L,p).a,m=c,q=0.,z;z=texture(L,p-vec2(j,0.)/D).a;if(z>m){m=z;q=-j;}z=texture(L,p+vec2(j,0.)/D).a;if(z>m){m=z;q=j;}if(m<.12||c<.4*a&&m<.8*a)return 0.;
 p.x+=q/D.x;float h=max(3.7,2.2*k);float n=max(texture(L,p-vec2(h,0.)/D).a,texture(L,p+vec2(h,0.)/D).a);if(n>.6*m)return 0.;float g=max(texture(L,p-vec2(0.,2.6)/D).a,texture(L,p+vec2(0.,2.6)/D).a);return smoothstep(.45,.75,1.-n/m)*smoothstep(.35,.60,g/m);}
-vec4 s1(vec2 p){vec4 t=texture(L,p);
-#ifdef LV
-if(live>.5){vec4 n=ink(K,p,c.rgb);float a=1.-exp(-n.a);if(er>.5)t*=1.-a;else{a=spk(a,p,t.a);vec3 z=lift2(t,n.rgb,a);if(lock>.5)z*=t.a/(a+t.a*(1.-a));t=lock>.5?vec4(n.rgb*a*t.a+t.rgb*(1.-a),t.a):vec4(n.rgb*a,a)+t*(1.-a);t.rgb+=z;}}
-#endif
-return t;}
+vec4 s1(vec2 p){vec4 t=texture(L,p);return t;}
 float dSh=1.,pud=0.;void main(){v=v0;w=w0;if(v.x<0.||v.y<0.||v.x>1.||v.y>1.)discard;
 /* the same paint once more, upside down in the puddle: Rf is the height it is mirrored about, Gl says where there is water. Still water, so it only shivers a little, more the further it is from the wall */
 if(Rf>0.){vec2 P=Sc.xy+w*Sc.zw;pud=texture(Gl,P).r;if(pud<.02||P.y<Rf)discard;float z=(P.y-Rf)*6.;vec2 q=vec2(P.x+(vn(vec2(P.x*9.,P.y*260.))-.5)*.0042*z,2.*Rf-P.y+(vn(vec2(P.x*14.+7.,P.y*170.))-.5)*.0052*z),d=(q-P)/Sc.zw;v+=d;w+=d;if(v.x<0.||v.y<0.||v.x>1.||v.y>1.)discard;}
@@ -558,23 +554,14 @@ if(Cv.z>0.){vec2 P=Sc.xy+w*Sc.zw;float y=(Cv.y-P.y)/(Cv.y-Cv.x);if(y>0.){float s
 /* the train: its doors sit back, so a line lands lower on them and slopes across the frame between */
 if(Dk>=0.&&Rs<.5&&Lf<.5){vec2 r=inDoor(w);if(r.y>0.&&r.y<1.)v2.y-=1.7*Rl/D.y*smoothstep(-.050,-.004,r.x)*(1.-smoothstep(1.004,1.13,r.x));}
 if(Mt.x>.5&&Rl>0.&&!gls){float lift=Dk>=0.&&Rs<.5&&Lf<.5?.48:.20;vec2 z=vec2(0.,lift*Rl/D.y);/* look where the paint is moving from as well: asked only at the old place, thin lines were cut */
-if(texture(L,v2).a>0.||texture(L,v2+z).a>0.||texture(L,v2-z).a>0.||live>.5&&(texture(K,v2).r>0.||texture(K,v2+z).r>0.||texture(K,v2-z).r>0.)){vec2 b=Rl*vec2(1.5,.9)/D;float h=0.;for(int i=-1;i<=1;i++)h+=(2.-abs(float(i)))*(texture(Mp,Sc.xy+(w+b*vec2(float(i)*.8,0.))*Sc.zw).a+texture(Mp,Sc.xy+(w+b*vec2(0.,float(i)*.8))*Sc.zw).a);h=h/4.-1.;v2+=vec2(.15,lift)*h*Rl/D;}}/* the height is taken over a little width, so a line leans over a rivet row or a joint in one curve: read at a single point it jumped a centimetre and looked cut */
-
-#ifdef LV
-/* read once, as four when the picture is far smaller than the layer, or close up through a smooth curve, so its own dots never show as squares (not needed in the middle of solid paint or on bare wall, which is most of the picture). It goes round and round through ONE copy of s1: written out ten times it took a tablet's chip seconds to get ready. N4 is always 4, but the chip mustn't know */
-vec4 t=vec4(0.);{vec2 sp[4];vec4 sw=vec4(1.);int n=1;sp[0]=v2;bool far=px.x>0.&&px.x*D.x>.72;if(far){n=N4;sw=vec4(.25);sp[0]=v2+px*vec2(.25,.25);sp[1]=v2+px*vec2(-.25,.25);sp[2]=v2+px*vec2(.25,-.25);sp[3]=v2-px*.25;}
-int got=0,round1=n;for(int i=0;i<round1+N4;i++){if(i==round1){if(far||px.x<=0.||t.a<=0.||t.a>=.996)break;vec2 q=v2*D-.5,f=fract(q),e=floor(q);vec2 w0=(1.-f)*(1.-f)*(1.-f)/6.,w1=(4.-6.*f*f+3.*f*f*f)/6.,w3=f*f*f/6.,a0=w0+w1,a1=1.-a0,h0=(e-.5+w1/a0)/D,h1=(e+1.5+w3/a1)/D;sp[0]=h0;sp[1]=vec2(h1.x,h0.y);sp[2]=vec2(h0.x,h1.y);sp[3]=h1;sw=vec4(a0.y*a0.x,a0.y*a1.x,a1.y*a0.x,a1.y*a1.x);t=vec4(0.);got=round1;}
-t+=sw[i-got]*s1(sp[i-got]);}}
-#else
+if(texture(L,v2).a>0.||texture(L,v2+z).a>0.||texture(L,v2-z).a>0.){vec2 b=Rl*vec2(1.5,.9)/D;float h=0.;for(int i=-1;i<=1;i++)h+=(2.-abs(float(i)))*(texture(Mp,Sc.xy+(w+b*vec2(float(i)*.8,0.))*Sc.zw).a+texture(Mp,Sc.xy+(w+b*vec2(0.,float(i)*.8))*Sc.zw).a);h=h/4.-1.;v2+=vec2(.15,lift)*h*Rl/D;}}/* the height is taken over a little width, so a line leans over a rivet row or a joint in one curve: read at a single point it jumped a centimetre and looked cut */
 vec4 t;if(px.x<=0.)t=s1(v2);else if(px.x*D.x>.72)t=.25*(s1(v2+px*vec2(.25,.25))+s1(v2+px*vec2(-.25,.25))+s1(v2+px*vec2(.25,-.25))+s1(v2-px*.25));
 else{t=s1(v2);/* close up the layer is read through a smooth curve, so its own dots never show as squares. Not needed in the middle of solid paint or on bare wall, which is most of the picture */if(t.a>0.&&t.a<.996){vec2 q=v2*D-.5,f=fract(q),i=floor(q);vec2 w0=(1.-f)*(1.-f)*(1.-f)/6.,w1=(4.-6.*f*f+3.*f*f*f)/6.,w3=f*f*f/6.,a0=w0+w1,a1=1.-a0,h0=(i-.5+w1/a0)/D,h1=(i+1.5+w3/a1)/D;t=a0.y*(a0.x*s1(h0)+a1.x*s1(vec2(h1.x,h0.y)))+a1.y*(a0.x*s1(vec2(h0.x,h1.y))+a1.x*s1(h1));}}
-#endif
 vec3 c0=t.rgb/max(t.a,.004);vec2 dt=max(px*D,vec2(1e-4));float steep=length(vec2(dFdx(t.a),dFdy(t.a))/dt),cs=length(vec2(length(dFdx(c0)),length(dFdy(c0)))/dt);/* in dots of the layer. Asked for before bare wall is left out: a chip only knows it while its neighbours are still at work */
 if(t.a<=0.){o=vec4(0.);return;}/* bare wall: most of the picture, nothing more to work out */
 if(px.x>0.&&(t.a<.996||Gk.x>.05))grain(w*D/(Z1*6.4),steep);if(px.x>0.&&t.a<.996){rZ=1.-smoothstep(.50,.95,px.x*D.x);rL=thinRun(v2,px.x*D.x,t.a);}
 if(Gk.x>.02&&px.x*D.x<=.72&&t.a>.02&&cs>.004){vec2 j=(fract(g0.r*vec2(37.3,71.7))-.5)*mix(2.6,.7,smoothstep(.30,.60,cs));vec4 q=s1((floor(v2*D+j)+.5)/D);if(q.a>.2)t.rgb=mix(t.rgb,q.rgb/q.a*t.a,Gk.x*smoothstep(.2,.5,q.a)*smoothstep(.004,.03,cs)*(1.-.9*wetq));/* wet paint runs together: no specks of it */}
-mtl=0.;if(metal>.5&&t.a>.02)t.rgb=shine(t.rgb/t.a,t.a)*t.a;if(clip>.5){float a=texture(G,w).a;if(glive>.5){float k=1.-exp(-texture(K,w).r);a=er>.5?a*(1.-k):a+k*(1.-a);}t*=a;}if(Mt.x>.5){t=onWall(t);}else if(px.x>0.&&t.a>.003)t*=drops(cloud(-log(1.-min(t.a,.9965))))/t.a;if(px.x>0.&&!gls)t.rgb*=1.+((g0.g-.5)*.5+(g1.g-.5)*.7)*Gk.x*(.012+.14*Mt.y)*(1.-.85*mtl);if(WG>0.)t=gloss(t);t.rgb=min(t.rgb,vec3(t.a))*dSh;/* water gives back about three quarters of the light, a touch greyer */if(Rf>0.){t.rgb=mix(t.rgb,vec3(dot(t.rgb,vec3(.30,.55,.15))),.10)*.76+vec3(.030,.029,.027)*t.a;t*=pud*.94;}o=t*op;}`);
-const P_LY=LY(0).end();let P_LV=null,lvGo=null;const pLV=()=>P_LV||(P_LV=(lvGo||LY(1)).end());
+mtl=0.;if(metal>.5&&t.a>.02)t.rgb=shine(t.rgb/t.a,t.a)*t.a;if(clip>.5){float a=texture(G,w).a;t*=a;}if(Mt.x>.5){t=onWall(t);}else if(px.x>0.&&t.a>.003)t*=drops(cloud(-log(1.-min(t.a,.9965))))/t.a;if(px.x>0.&&!gls)t.rgb*=1.+((g0.g-.5)*.5+(g1.g-.5)*.7)*Gk.x*(.012+.14*Mt.y)*(1.-.85*mtl);if(WG>0.)t=gloss(t);t.rgb=min(t.rgb,vec3(t.a))*dSh;/* water gives back about three quarters of the light, a touch greyer */if(Rf>0.){t.rgb=mix(t.rgb,vec3(dot(t.rgb,vec3(.30,.55,.15))),.10)*.76+vec3(.030,.029,.027)*t.a;t*=pud*.94;}o=t*op;}`);
 const P_CM=prog(QV,`in vec2 v;in vec2 w;uniform sampler2D K,Bf;uniform float Lk;uniform vec4 c;out vec4 o;
 #define TAPS 14
 `+INK+`void main(){vec4 n=ink(K,v,c.rgb);float a=1.-exp(-n.a);o=vec4(n.rgb*a,a);if(Lk>=0.){vec4 t=texture(Bf,v);a=spk(a,v,t.a);o=vec4(n.rgb*a,a);vec3 z=lift2(t,n.rgb,a);if(Lk>.5)z/=max(.02,a+t.a*(1.-a));o.rgb+=z;}}`);
@@ -631,7 +618,7 @@ let doc=null,layers=[],act=0,strokeT,before,surf,view={s:1,x:0,y:0},fit=1,dirtyV
 const L=()=>layers[act];
 const freshTex=()=>{const o=mk(doc.W,doc.H);blank.add(o);return o},newLayer=(n,t)=>({id:doc.id+'-'+(lid++)+'-'+Math.random().toString(36).slice(2,6),n,tex:t||freshTex(),op:1,vis:true,lock:false,clip:false,dirty:true});
 function setup(meta){for(const o of[...texs])rm(o);hist.length=redo.length=0;drips.length=0;st=null;open=null;
- doc=meta;strokeT=mk(doc.W,doc.H,true);before=mk(doc.W,doc.H);surf=mk(1,1);surfMap=surfGlow=surfDoor=surfLamp=null;surfPx=null;surfSc=[0,0,1,1];
+ doc=meta;strokeT=mk(doc.W,doc.H,true);before=mk(doc.W,doc.H);liveT=mk(doc.W,doc.H);surf=mk(1,1);surfMap=surfGlow=surfDoor=surfLamp=null;surfPx=null;surfSc=[0,0,1,1];
  GW=Math.ceil(doc.W/8);GH=Math.ceil(doc.H/8);film=new Float32Array(GW*GH);filmT=new Float32Array(GW*GH);WC=new Float32Array(GW*GH*3);WA=new Float32Array(GW*GH);WF=new Uint8Array(GW*GH);WT=new Float32Array(GW*GH);wetTex=mk(GW,GH);shineTex=mk(GW,GH);shineAny=false;card=null;for(const k in clogs)delete clogs[k];layers=[];act=0}
 /* the wall picture and its map, once loaded, are kept for the session */
 let surfGlow=null,surfMap=null,surfPx=null,surfSc=[0,0,1,1];const wallC={};
@@ -677,19 +664,24 @@ let move=null;
 const grainU=(u,px)=>{const k=GRAIN.w/TILE*px[0]*doc.W/PXCM(),q=k=>{const y=cl(1-(k-1.5)/3.2,0,1);return y*y*(3-2*y)};bind(10,GRAIN);gl.uniform1i(u.Gr,10);const m=(k,b)=>Math.max(0,Math.log2(k)-1.1*(1-b));gl.uniform2f(u.Gk,q(k),q(k*2.7));if(u.Gm)gl.uniform3f(u.Gm,m(k,q(k)),m(k/3.7,1),m(k*2.7,q(k*2.7)))};
 /* Safari only gets a program really ready the first time it draws with it, and everything stands still meanwhile: over a second on a fast computer, far more on an old iPad, first when paint showed and again under the first stroke ("Apple pencil won't draw", 725).
    So each is drawn with once, on one dot that shows nothing, a moment after a piece has opened, with a rest between them, and never while somebody paints */
-let warm=0,warmLV=false;
-function warmLay(v,M,px){const l=L();if(!l)return;const was=blank.has(l.tex);blank.delete(l.tex);gl.enable(gl.SCISSOR_TEST);gl.scissor(0,0,1,1);warmLV=v===2;try{layerPass({...l,op:0,clip:false},act,M,px,0)}finally{warmLV=false;gl.disable(gl.SCISSOR_TEST);if(was)blank.add(l.tex)}}
-function warmUp(){const go=LY(1),t0=performance.now();lvGo=go;const small=f=>{const o=mk(4,4);target(o);try{f()}finally{gl.disable(gl.BLEND);gl.disable(gl.SCISSOR_TEST);rm(o);dirtyView=true}},S=[
+let warm=0;
+/* the line being painted is laid into a copy of its layer by the very program that lays it for good at the lift, a new bit at a time: only where paint has just landed. An iPad showed no line until the pen came up when a program of its own did this ("no line until after my pen lifts", 726) */
+let liveT=null,liveR=null;
+function inkLay(o,l,s,r){target(o);gl.enable(gl.SCISSOR_TEST);gl.scissor(...r);gl.enable(gl.BLEND);if(s.er)gl.blendFunc(gl.ZERO,gl.ONE_MINUS_SRC_ALPHA);else if(l.lock)gl.blendFuncSeparate(gl.DST_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ZERO,gl.ONE);else gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);bind(0,strokeT);bind(4,wetTex);bind(3,before);use(P_CM,u=>{inkU(u);gl.uniform1i(u.K,0);gl.uniform1i(u.Bf,3);gl.uniform1f(u.Lk,s.er?-1:l.lock?1:0);gl.uniform4f(u.c,...s.c,1)});Q();gl.disable(gl.BLEND);gl.disable(gl.SCISSOR_TEST);}
+function liveLay(){const l=L(),s=st,all=open?rect(open.r):[0,0,doc.W,doc.H],E=()=>[1e9,1e9,-1,-1];if(!l)return;let r=all;
+ if(!liveR||running()||!open){blit(l.tex,liveT,0,0,doc.W,doc.H,0,0)}else{if(liveR[2]<0)return;/* mist sinks into wet paint near by, so a little more than where it landed */const p=22*PXCM()/6.4,q=rect([liveR[0]-p,liveR[1]-p,liveR[2]+p,liveR[3]+p]),x=Math.max(q[0],all[0]),y=Math.max(q[1],all[1]);r=[x,y,Math.min(q[0]+q[2],all[0]+all[2])-x,Math.min(q[1]+q[3],all[1]+all[3])-y];if(r[2]>0&&r[3]>0)blit(l.tex,liveT,r[0],r[1],r[2],r[3],r[0],r[1])}
+ liveR=E();if(r[2]>0&&r[3]>0){glsL=isGls(l);inkLay(liveT,l,s,r)}}
+function warmLay(v,M,px){const l=L();if(!l)return;const was=blank.has(l.tex);blank.delete(l.tex);gl.enable(gl.SCISSOR_TEST);gl.scissor(0,0,1,1);try{layerPass({...l,op:0,clip:false},act,M,px,0)}finally{gl.disable(gl.SCISSOR_TEST);if(was)blank.add(l.tex)}}
+function warmUp(){const small=f=>{const o=mk(4,4);target(o);try{f()}finally{gl.disable(gl.BLEND);gl.disable(gl.SCISSOR_TEST);rm(o);dirtyView=true}},S=[
  ()=>{warm=1;dirtyView=true},
  ()=>{target(strokeT);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);gl.bindBuffer(gl.ARRAY_BUFFER,inst);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-9e3,-9e3,1,0,1,0,0,0]),gl.STREAM_DRAW);use(P_ST);gl.bindVertexArray(vaI);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,1);gl.disable(gl.BLEND)},
  ()=>small(()=>{gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);bind(0,strokeT);bind(4,wetTex);bind(3,before);use(P_CM,u=>{inkU(u);gl.uniform1i(u.K,0);gl.uniform1i(u.Bf,3);gl.uniform4f(u.c,0,0,0,1)});Q()}),
- ()=>{warm=2;dirtyView=true},
  ()=>small(()=>warmLay(1,[2,2,-1,-1],[.25,.25]))];
- const next=()=>{if(!S.length||gl.isContextLost())return;if(stroking()||running()||auto||move||!layers.length||peek||S.length===2&&!P_LV&&!go.ready()&&performance.now()-t0<30000)return setTimeout(next,200);S.shift()();setTimeout(next,90)};next()}
+ const next=()=>{if(!S.length||gl.isContextLost())return;if(stroking()||running()||auto||move||!layers.length||peek)return setTimeout(next,200);S.shift()();setTimeout(next,90)};next()}
 /* refl: laid upside down in the puddle instead (warehouse) */
 function layerPass(l,i,M,px,shade,opaque,refl=0){glsL=isGls(l);const live=st&&i===act&&stroking();if(!live&&blank.has(l.tex))return;let ci=-1;if(l.clip)for(let j=i-1;j>=0;j--)if(!layers[j].clip){ci=j;break}
  if(ci>=0&&!layers[ci].vis)return;
- bind(0,l.tex);bind(1,strokeT);bind(2,surf);bind(3,ci>=0?layers[ci].tex:l.tex);bind(5,surfMap||surf);bind(6,surfGlow||surf);bind(9,surfDoor||surf);use(live||warmLV?pLV():P_LY,u=>{gl.uniform1i(u.Dr,9);if(u.N4)gl.uniform1i(u.N4,4);const mt=mat(),on=surfMap&&px[0]>0&&!opaque&&!l.ref;gl.uniform1i(u.Mp,5);gl.uniform4f(u.Sc,...surfSc);gl.uniform4f(u.Mt,on?1:0,mt.por,mt.gloss,mt.ridge||0);gl.uniform1i(u.Gl,6);gl.uniform1f(u.Rf,refl);bind(8,shineTex);gl.uniform1i(u.Wt,8);gl.uniform1f(u.WG,px[0]>0&&!opaque&&!l.ref&&shineAny&&l.id===shineL?(WETG[doc.surf]??.75):0);gl.uniform1f(u.Gw,on&&surfGlow?mt.glow||0:0);gl.uniform1f(u.Rl,(mt.rel||0)*PXCM());{const q=on&&mt.curve,p=surfPx;gl.uniform4f(u.Cv,...(q?[q[0]/p.H,q[1]/p.H,q[2],q[3]/p.W]:[0,0,0,0]));gl.uniform1f(u.Cx,q?q[4]:0)}inkU(u);grainU(u,px);gl.uniform1f(u.metal,px[0]>0&&!l.ref&&!opaque&&shiny()?1:0);gl.uniform1f(u.lamp,still?.62:lampAt());gl.uniform1i(u.L,0);gl.uniform1i(u.K,1);gl.uniform1i(u.W,2);gl.uniform1i(u.G,3);gl.uniform4f(u.M,...M);gl.uniform1f(u.op,opaque?1:l.op);gl.uniform1f(u.live,live?1:0);gl.uniform1f(u.er,st?.er?1:0);gl.uniform1f(u.lock,l.lock?1:0);gl.uniform1f(u.clip,ci>=0?1:0);gl.uniform1f(u.glive,st&&ci===act&&stroking()?1:0);gl.uniform4f(u.c,...(st?.c||[0,0,0]),1);gl.uniform2f(u.px,...px);
+ const tex=live&&liveT?liveT:l.tex;bind(0,tex);bind(2,surf);bind(3,ci>=0?ci===act&&stroking()&&liveT?liveT:layers[ci].tex:tex);bind(5,surfMap||surf);bind(6,surfGlow||surf);bind(9,surfDoor||surf);use(P_LY,u=>{gl.uniform1i(u.Dr,9);const mt=mat(),on=surfMap&&px[0]>0&&!opaque&&!l.ref;gl.uniform1i(u.Mp,5);gl.uniform4f(u.Sc,...surfSc);gl.uniform4f(u.Mt,on?1:0,mt.por,mt.gloss,mt.ridge||0);gl.uniform1i(u.Gl,6);gl.uniform1f(u.Rf,refl);bind(8,shineTex);gl.uniform1i(u.Wt,8);gl.uniform1f(u.WG,px[0]>0&&!opaque&&!l.ref&&shineAny&&l.id===shineL?(WETG[doc.surf]??.75):0);gl.uniform1f(u.Gw,on&&surfGlow?mt.glow||0:0);gl.uniform1f(u.Rl,(mt.rel||0)*PXCM());{const q=on&&mt.curve,p=surfPx;gl.uniform4f(u.Cv,...(q?[q[0]/p.H,q[1]/p.H,q[2],q[3]/p.W]:[0,0,0,0]));gl.uniform1f(u.Cx,q?q[4]:0)}inkU(u);grainU(u,px);gl.uniform1f(u.metal,px[0]>0&&!l.ref&&!opaque&&shiny()?1:0);gl.uniform1f(u.lamp,still?.62:lampAt());gl.uniform1i(u.L,0);gl.uniform1i(u.K,1);gl.uniform1i(u.W,2);gl.uniform1i(u.G,3);gl.uniform4f(u.M,...M);gl.uniform1f(u.op,opaque?1:l.op);gl.uniform1f(u.er,st?.er?1:0);gl.uniform1f(u.lock,l.lock?1:0);gl.uniform1f(u.clip,ci>=0?1:0);gl.uniform4f(u.c,...(st?.c||[0,0,0]),1);gl.uniform2f(u.px,...px);
   if(move&&i===act){const m=moveMat();gl.uniform4f(u.T,m[0],m[1],m[2],m[3]);gl.uniform4f(u.U,m[4],m[5],0,0)}});
  gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);Q()}
 /* every layer once more in the puddle. Not a layer that is being moved: it is back when you let go */
@@ -756,7 +748,7 @@ let inkOff=false;const inkU=(u,wx=4)=>{doorU(u);gl.uniform1f(u.Sp,st?.b?.sp??.5)
 /* the light the metallics catch: it follows your view and your hand */
 let lampX=.5;const lampAt=()=>.3+lampX*.55-(view.x+view.y*.4)/innerWidth*.5,shiny=()=>doc.used.some(c=>METAL.includes(c));
 function moveMat(){const c=Math.cos(move.r)*move.k,s=Math.sin(move.r)*move.k,f=move.f,cx=move.cx,cy=move.cy;const a=c*f,b=-s,d=s*f,e=c;return[a,b,d,e,cx+move.x-a*cx-b*cy,cy+move.y-d*cx-e*cy]}
-function draw(){target(null);gl.clearColor(...edge,1);gl.clear(gl.COLOR_BUFFER_BIT);
+function draw(){if(stroking()){flush();liveLay()}target(null);gl.clearColor(...edge,1);gl.clear(gl.COLOR_BUFFER_BIT);
  const w=innerWidth,h=innerHeight,sx=doc.W*view.s/w*2,sy=doc.H*view.s/h*2,M=[sx,-sy,view.x/w*2-1,1-view.y/h*2],dp=cv.width/w,px=[1/(doc.W*view.s*dp),1/(doc.H*view.s*dp)];
  gl.disable(gl.BLEND);bind(0,surf);bind(9,surfDoor||surfLamp||surf);use(P_WL,u=>{doorU(u);grainU(u,px);gl.uniform2f(u.Cm,doc.W/PXCM(),doc.H/PXCM());gl.uniform1f(u.Sk,surfPx?.010+.27*(mat().por||0):.014);gl.uniform1i(u.Dr,9);gl.uniform1i(u.W,0);gl.uniform4f(u.Sc,...surfSc);gl.uniform4f(u.M,...M);gl.uniform2f(u.px,...px)});Q();
  layers.forEach((l,i)=>l.vis&&layerPass(l,i,M,px,0));if(warm&&!stroking()){const v=warm;warm=0;warmLay(v,M,px)}poolPass(M,px,cv.width,cv.height);if(card)cardDraw(M);gl.disable(gl.BLEND);cardUI()}
@@ -772,9 +764,9 @@ const toCanvas=(im,c=document.createElement('canvas'))=>{c.width=im.width;c.heig
 const hist=[],redo=[];let open=null;const HMAX=PHONE?18e6:36e6;
 const snap=()=>({ls:layers.map(l=>({...l})),act});
 function gc(){let n=0;for(let i=hist.length-1;i>=0;i--){n+=hist[i].tex?hist[i].tex.w*hist[i].tex.h:2e5;if(n>HMAX&&i<hist.length-1||hist.length-i>60){hist.splice(0,i+1);break}}
- const k=new Set([strokeT,before,surf,wetTex,shineTex,...(surfMap?[surfMap]:[]),...(surfGlow?[surfGlow]:[]),...(surfDoor?[surfDoor]:[]),...(surfLamp?[surfLamp]:[]),...(card?[card.tex]:[]),...(cardOld?[cardOld.tex]:[]),...layers.map(l=>l.tex)]);for(const e of[...hist,...redo]){if(e.tex)k.add(e.tex);e.ls?.forEach(l=>k.add(l.tex))}for(const o of[...texs])if(!k.has(o))rm(o)}
-function begin(){close();blit(L().tex,before,0,0,doc.W,doc.H,0,0);open={id:L().id,r:[1e9,1e9,-1,-1]}}
-const grow=(x,y,r)=>{if(open){const b=open.r;b[0]=Math.min(b[0],x-r);b[1]=Math.min(b[1],y-r);b[2]=Math.max(b[2],x+r);b[3]=Math.max(b[3],y+r)}};
+ const k=new Set([strokeT,before,...(liveT?[liveT]:[]),surf,wetTex,shineTex,...(surfMap?[surfMap]:[]),...(surfGlow?[surfGlow]:[]),...(surfDoor?[surfDoor]:[]),...(surfLamp?[surfLamp]:[]),...(card?[card.tex]:[]),...(cardOld?[cardOld.tex]:[]),...layers.map(l=>l.tex)]);for(const e of[...hist,...redo]){if(e.tex)k.add(e.tex);e.ls?.forEach(l=>k.add(l.tex))}for(const o of[...texs])if(!k.has(o))rm(o)}
+function begin(){close();blit(L().tex,before,0,0,doc.W,doc.H,0,0);liveR=null;open={id:L().id,r:[1e9,1e9,-1,-1]}}
+const grow=(x,y,r)=>{if(open){const b=open.r;b[0]=Math.min(b[0],x-r);b[1]=Math.min(b[1],y-r);b[2]=Math.max(b[2],x+r);b[3]=Math.max(b[3],y+r)}if(liveR){const b=liveR;b[0]=Math.min(b[0],x-r);b[1]=Math.min(b[1],y-r);b[2]=Math.max(b[2],x+r);b[3]=Math.max(b[3],y+r)}};
 const rect=r=>{const x=cl(Math.floor(r[0])-2,0,doc.W),y=cl(Math.floor(r[1])-2,0,doc.H);return[x,y,cl(Math.ceil(r[2])+2,0,doc.W)-x,cl(Math.ceil(r[3])+2,0,doc.H)-y]};
 function close(){if(!open)return;const r=rect(open.r);if(r[2]>0&&r[3]>0){const t=mk(r[2],r[3]);blit(before,t,r[0],r[1],r[2],r[3],0,0);hist.push({id:open.id,r,tex:t});for(const e of redo)e.tex=null;redo.length=0}open=null;gc();btns()}
 function struct(){settle();close();hist.push(snap());redo.length=0;gc()}
@@ -934,7 +926,7 @@ function flare(){const s=st,b=s.b;if(!(S.flare||b.fl)||s.er||b.asp<1&&!b.fl)retu
  if(swing()){if(s.F==null)return;if(css*fScale()<.35){if(b.rg)bloom(s.x,s.y,Math.atan2(dy,dx),0,0);return}const k=cl((css*fScale()-.15)/.8,.3,1),R=fSize(s.F)[1],L=Math.min(v*120,R*2.500+14*PXCM())*k,n=14;let x=s.x,y=s.y,g=Math.atan2(dy,dx),F=s.F;const kv=cl(s.kv||0,-1.200/R,1.200/R);if(b.rg)return bloom(x,y,g,kv,k,cl((css*fScale()-1)/1.5,0,1)/* a really quick flick tears off into a cloud, with only the near side of its ring */);for(let i=0;i<n;i++){const st1=L/n,t=i/n,g1=g+kv*st1,x1=x+Math.cos(g1)*st1,y1=y+Math.sin(g1)*st1,F1=Math.min(1.250,F+.55*k/n);fLay(x,y,(x+x1)/2,(y+y1)/2,x1,y1,F,F1,s.cu,(1-t)**1.700);x=x1;y=y1;g=g1;F=F1}return}if(css<750||s.len<b.r*3)return;
  const u=PXCM(),k=cl((css-600)/1200,.25,1),L=Math.min(v*170,(10+b.r/u*9)*u)*k,n=46,ux=dx/l,uy=dy/l,f=flow()*b.rate*cl((.46/view.s)**.8,.3,2.6)*(L/n)/Math.max(v*1000,900);for(let i=0;i<n;i++){const t=(i+.5)/n,g=1+2.300*k*t**1.250;puff(s.x+ux*L*t,s.y+uy*L*t,f*(1-t)**1.35/g**1.150,b.r*g,1,0)}}
 function endStroke(cancel){const s=st;if(!s||s.done)return;if(!cancel){feedStroke();s.end=1;if(Math.hypot(s.x-s.mx,s.y-s.my)>.5||!s.len)lay(s.mx,s.my,s.px,s.py,s.x,s.y,s.len?0:.05);flare();if(!s.er&&S.drips)toFoot(s);flush();if(!s.er)clogs[tin()]={v:s.clog>.12?s.clog:0,t:secs()};
-  const l=L(),r=rect(open.r);if(r[2]>0&&r[3]>0){glsL=isGls(l);target(l.tex);gl.enable(gl.SCISSOR_TEST);gl.scissor(...r);gl.enable(gl.BLEND);if(s.er)gl.blendFunc(gl.ZERO,gl.ONE_MINUS_SRC_ALPHA);else if(l.lock)gl.blendFuncSeparate(gl.DST_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ZERO,gl.ONE);else gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);bind(0,strokeT);bind(4,wetTex);bind(3,before);use(P_CM,u=>{inkU(u);gl.uniform1i(u.K,0);gl.uniform1i(u.Bf,3);gl.uniform1f(u.Lk,s.er?-1:l.lock?1:0);gl.uniform4f(u.c,...s.c,1)});Q();gl.disable(gl.BLEND);gl.disable(gl.SCISSOR_TEST);if(card&&!s.er)cardKeep(s)}l.dirty=true}
+  const l=L(),r=rect(open.r);if(r[2]>0&&r[3]>0){glsL=isGls(l);inkLay(l.tex,l,s,r);if(card&&!s.er)cardKeep(s)}l.dirty=true}
  else{drips.length=0;blit(before,L().tex,0,0,doc.W,doc.H,0,0);open=null}
  s.done=true;bn=0;dirtyView=true;hiss(0);if(!running())close();btns();touchSave()}
 
