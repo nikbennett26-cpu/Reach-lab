@@ -1,5 +1,6 @@
 # The painting app's paint rack, made to look like the owner's graffiti shop: cans standing on black shelves. Blender (bpy):
 #   python rack.py <pass> out.png [samples]     pass: w, k, m (white, black, bare metal cans) or t + those (one can of each pair taken), or counter
+# Since 7.99.691 only the counter still comes from here: the cans are rendered as one whole rack under a strip light in racklight.py.
 # rackmix.py dyes the cans and lays the shelves. One cell is 1.03 x 1.495. The cans are plain colour from top to bottom: the owner hated drawings and labels on them.
 import bpy,sys,math,random
 what,out=sys.argv[1],sys.argv[2];N=int(sys.argv[3]) if len(sys.argv)>3 else 64
