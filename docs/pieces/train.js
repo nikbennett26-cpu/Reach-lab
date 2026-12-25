@@ -2,7 +2,7 @@
    a messenger leaves a PDF alone (pictures get shrunk), and a mate without the app still sees the train in it.
    The carriages sit in the PDF as ordinary JPEGs. One comment line near the end says where each of them is. */
 window.HSTrain=(()=>{
- const MAX=6,MARK='%HSTRAIN1 ',LINK='https://handstylestudio.com/pieces/?from=start&train=1',
+ const MAX=2,OLD=6/* the first version made trains of up to six: those still open */,MARK='%HSTRAIN1 ',LINK='https://handstylestudio.com/pieces/?from=start&train=1',
   /* where one carriage is cut from the next: the middle of the gap, as a part of the picture's width */
   CUT={longtrain:[57/2172,1-50/2172],longcarriage:[57/2172,1-53/2172]},ASPECT=3;
  /* the part of carriage i of n that shows: the first keeps its left end, the last its right end */
@@ -14,7 +14,7 @@ window.HSTrain=(()=>{
   const put=x=>{const b=typeof x==='string'?enc(x):x;parts.push(b);len+=b.length},obj=(k,x)=>{off[k]=len;put(k+' 0 obj\n'+x+'\nendobj\n')},f=v=>+v.toFixed(3);
   let c=`0.04 0.04 0.043 rg 0 0 ${W} ${H+F} re f\n`,x=0;
   t.cars.forEach((_,i)=>{const[a,b]=span(t.surf,i,n);c+=`q ${f(x)} ${F} ${f((b-a)*S)} ${H} re W n ${S} 0 0 ${H} ${f(x-a*S)} ${F} cm /P${i} Do Q\n`;x+=(b-a)*S});
-  const say=n<MAX?[`Handstyle Studio train, ${n} of ${MAX} carriages`,'Paint the next carriage: tap here, then pick this file.']:['Handstyle Studio train, all '+MAX+' carriages painted','Tap here to open it in the app.'];
+  const say=n<MAX?[`Handstyle Studio train, ${n} of ${MAX} carriages painted`,'Paint the next carriage: tap here, then pick this file.']:[`Handstyle Studio train, ${n===2?'both':'all '+n} carriages painted`,'To see it in the app: tap here, then pick this file.'];
   c+=`BT /F 24 Tf 0.95 0.94 0.92 rg 24 56 Td (${say[0]}) Tj 0 -32 Td 0.7 0.69 0.66 rg (${say[1]}) Tj ET\n`;
   put('%PDF-1.4\n%\xe2\xe3\xcf\xd3\n');obj(1,'<</Type/Catalog/Pages 2 0 R>>');obj(2,'<</Type/Pages/Kids[3 0 R]/Count 1>>');
   obj(3,`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${W} ${H+F}]/Contents 4 0 R/Annots[6 0 R]/Resources<</Font<</F 5 0 R>>/XObject<<${t.cars.map((_,i)=>`/P${i} ${7+i} 0 R`).join('')}>>>>>>`);
@@ -26,10 +26,10 @@ window.HSTrain=(()=>{
   const out=new Uint8Array(len);let q=0;for(const b of parts){out.set(b,q);q+=b.length}return out}
  /* a file from somebody else: anything not exactly as pack() makes it is turned away */
  function unpack(b){const tail=b.subarray(Math.max(0,b.length-16384));let s='';for(const v of tail)s+=String.fromCharCode(v);const i=s.lastIndexOf(MARK),e=s.indexOf('\n',i);if(i<0||e<0)throw new Error('not a train');
-  const j=JSON.parse(s.slice(i+MARK.length,e));if(!id(j.id)||!Object.hasOwn(CUT,j.surf)||!Array.isArray(j.cars)||!j.cars.length||j.cars.length>MAX||new Set(j.cars.map(c=>c?.c)).size!==j.cars.length)throw new Error('not a train');
+  const j=JSON.parse(s.slice(i+MARK.length,e));if(!id(j.id)||!Object.hasOwn(CUT,j.surf)||!Array.isArray(j.cars)||!j.cars.length||j.cars.length>OLD||new Set(j.cars.map(c=>c?.c)).size!==j.cars.length)throw new Error('not a train');
   const pics=[],cars=j.cars.map(k=>{if(!k||!id(k.c)||![k.m,k.at,k.w,k.h,k.o,k.l].every(num)||k.w>4096||k.h>2048||k.l>12e6||k.o+k.l>b.length)throw new Error('damaged');const p=b.slice(k.o,k.o+k.l);if(p[0]!==255||p[1]!==216||p[p.length-2]!==255||p[p.length-1]!==217)throw new Error('damaged');pics.push(p);return{c:k.c,m:k.m,at:k.at,w:k.w,h:k.h}});
   return{t:{id:j.id,surf:j.surf,cars},pics}}
  /* two copies of the same train: every carriage from both, in the order they were hooked on, the newer picture of each. Gives the carriages and which to take from the second copy */
- function merge(a,b){const m=new Map(a.map(c=>[c.c,{...c,from:0}]));for(const c of b){const o=m.get(c.c);if(!o)m.set(c.c,{...c,from:1});else if(c.at>o.at)m.set(c.c,{...c,m:o.m,from:1})}return[...m.values()].sort((x,y)=>x.m-y.m||(x.c<y.c?-1:1)).slice(0,MAX)}
+ function merge(a,b){const m=new Map(a.map(c=>[c.c,{...c,from:0}]));for(const c of b){const o=m.get(c.c);if(!o)m.set(c.c,{...c,from:1});else if(c.at>o.at)m.set(c.c,{...c,m:o.m,from:1})}return[...m.values()].sort((x,y)=>x.m-y.m||(x.c<y.c?-1:1)).slice(0,OLD)}
  return{MAX,CUT,span,width,pack,unpack,merge,LINK}
 })();
