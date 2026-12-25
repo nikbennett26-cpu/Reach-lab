@@ -1,6 +1,6 @@
 # The painting app's paint rack, made to look like the owner's graffiti shop: cans standing on black shelves. Blender (bpy):
 #   python rack.py <pass> out.png [samples]     pass: w, k, m (white, black, bare metal cans) or t + those (one can of each pair taken), or counter
-# rackmix.py dyes the cans and lays the shelves. One cell is 1.03 x 1.495. Labels are plain; rackmix.py puts small drawings on the cans: no names, no logos.
+# rackmix.py dyes the cans and lays the shelves. One cell is 1.03 x 1.495. The cans are plain colour from top to bottom: the owner hated drawings and labels on them.
 import bpy,sys,math,random
 what,out=sys.argv[1],sys.argv[2];N=int(sys.argv[3]) if len(sys.argv)>3 else 64
 bpy.ops.wm.read_factory_settings(use_empty=True);sc=bpy.context.scene;random.seed(3)
@@ -28,7 +28,7 @@ if what=='counter':
     area(5,-2.4,3.6,11,1.4,420,(math.radians(34),0,0));cam(5.5,-.62,10,2.4,24,160)
 else:
     taken=what[0]=='t';k=what[-1];C,Hc=1.03,1.495;n=6
-    body={'w':mat('b',(.92,.92,.92),.30),'k':mat('b',(0,0,0),.30),'m':mat('b',(.93,.93,.93),.24,1)}[k];tin=mat('tin',(.72,.72,.73),.25,1);lab=mat('lab',(.70,.66,.58),.5);inkm=mat('ink',(.018,.018,.022),.45);noz=mat('noz',(.80,.76,.68),.45);blk=mat('blk',(.016,.017,.019),.42,.3);bk=mat('bk',(.010,.011,.013),.8);tag=mat('tag',(.72,.66,.54),.6)
+    body={'w':mat('b',(.92,.92,.92),.24),'k':mat('b',(0,0,0),.24),'m':mat('b',(.93,.93,.93),.24,1)}[k];tin=mat('tin',(.72,.72,.73),.25,1);lab=mat('lab',(.70,.66,.58),.5);inkm=mat('ink',(.018,.018,.022),.45);noz=mat('noz',(.80,.76,.68),.45);blk=mat('blk',(.016,.017,.019),.42,.3);bk=mat('bk',(.010,.011,.013),.8);tag=mat('tag',(.72,.66,.54),.6)
     cube(-2,.62,-1,n*C+2,.7,3,bk);cube(-2,-.26,-.03,n*C+2,.62,0,blk);cube(-2,-.29,-.105,n*C+2,-.26,.012,blk,.006);cube(-2,-.29,Hc-.105,n*C+2,.62,Hc,blk)
     R=.228
     def lathe(prof,mats,seg=48):
@@ -41,7 +41,7 @@ else:
         for m in mats:me.materials.append(m)
         for p,q in zip(me.polygons,mi):p.material_index=q;p.use_smooth=True
         return me
-    can=lathe([(0,.004,1),(R*.93,.004,1),(R*.985,.012,1),(R*.985,.030,1),(R*.965,.038,1),(R,.046,0),(R,.12,0),(R,.121,2),(R,.285,2),(R,.286,0),(R,.86,0),(R*.985,.90,0),(R*.93,.94,0),(R*.80,.978,0),(R*.66,1.0,0),(R*.62,1.004,1),(R*.62,1.022,1),(R*.56,1.026,1),(R*.40,1.018,1),(R*.30,1.03,1),(R*.30,1.045,3),(R*.33,1.047,3),(R*.33,1.125,3),(R*.29,1.137,3),(0,1.137,3)],[body,tin,lab,noz])
+    can=lathe([(0,.004,1),(R*.93,.004,1),(R*.985,.012,1),(R*.985,.030,1),(R*.965,.038,1),(R,.046,0),(R,.86,0),(R*.985,.90,0),(R*.93,.94,0),(R*.80,.978,0),(R*.66,1.0,0),(R*.62,1.004,1),(R*.62,1.022,1),(R*.56,1.026,1),(R*.40,1.018,1),(R*.30,1.03,1),(R*.30,1.045,3),(R*.33,1.047,3),(R*.33,1.125,3),(R*.29,1.137,3),(0,1.137,3)],[body,tin,lab,noz])
     for i in range(-1,n+1):
         for j in(0,1):
             if taken and j==(1 if i%2 else 0):continue
