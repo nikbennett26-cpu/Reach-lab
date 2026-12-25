@@ -814,7 +814,7 @@ body:has(#studio159:not([hidden])) :is(#emptyCta,#gRing,#guide,#toast,#modeChip)
  <div id="desk159">
   <div id="deskScroll159">
    <section id="years159"><small>Preview only · Your original stays on the wall</small>
-    <div id="ageRow159"><button type="button" id="age0a">Now</button><button type="button" id="age1a">24 hrs</button><button type="button" id="age2a">1 month</button><button type="button" id="age3a">6 months</button><button type="button" id="age4a">1 year</button></div>
+    <div id="ageRow159"><button type="button" id="age0a">Now</button><button type="button" id="age1a">1 month</button><button type="button" id="age2a">6 months</button><button type="button" id="age3a">1 year</button><button type="button" id="age4a">5 years</button></div>
    </section>
    <section id="camera159" hidden aria-label="Photography settings">
     <div id="looksPanel159" role="group" aria-label="Colour or black and white">
@@ -915,7 +915,7 @@ body:has(#studio159:not([hidden])) :is(#emptyCta,#gRing,#guide,#toast,#modeChip)
   <details class="mgrp"><summary>Sound</summary><div class="row"><button class="btn" id="snd" aria-pressed="true">Sound on</button><button class="btn" id="musBtn" aria-pressed="true">Music: on</button></div><div style="margin:2px 0 10px"><label class="lbl" for="musR">Music volume — <span id="musV">50%</span></label><input type="range" id="musR" min="0" max="100" value="50" style="width:100%"></div><p class="small" style="opacity:.7;margin:2px 0 10px">Beat by @Hashfinger</p></details>
   <details class="mgrp"><summary>App &amp; help</summary><div class="row"><button class="btn" id="coachBtn">Quick start</button><button class="btn" id="infoMore">How this pen reacts</button><button class="btn" id="fsBtn">Full screen</button><button class="btn" id="getAppBtn">Get the app</button><button class="btn" id="dlApp" hidden>Download app (HTML)</button><button class="btn" id="lagBtn" aria-pressed="false">Lag check: off</button></div><p class="small">Built on published fluid physics (thin-film flow, contact-line pinning, capillary and gravity spreading, drying), worked in real units and checked against real drip footage. Pens are modelled on real ones. Dry times are sped up, and surface values are estimates, not lab measurements.</p><p class="small" style="opacity:.6">Fonts: Barlow, Barlow Condensed, Archivo Black and Poppins, used under the SIL Open Font License 1.1.</p></details>
   <details class="mgrp"><summary>Tips</summary><div id="tipsBox"><div class="row" style="justify-content:space-between;align-items:center"><span class="lbl">Tips</span><button class="btn" id="tipsClear">Clear</button></div><ol id="tipsList" class="small" style="margin:0 0 12px;padding-left:20px;max-height:180px;overflow:auto;line-height:1.45"><li style="opacity:.6">Tips from your drawing show up here.</li></ol></div></details>
-  <div class="small" id="buildTag" style="width:100%;text-align:center;opacity:.6;margin-top:6px">Handstyle Studio · version 7.99.681</div>
+  <div class="small" id="buildTag" style="width:100%;text-align:center;opacity:.6;margin-top:6px">Handstyle Studio · version 7.99.682</div>
  <div hidden style="display:none!important"><button class="btn pri" id="dryNow">Dry the wall now</button><button class="btn pri" id="ff159">Fast forward</button><button class="btn pri" id="playRecShareBtn">Record video</button><button class="btn pri" id="playBtn">Replay tag</button><button class="btn" id="v125Photo">Import photo</button><input id="v125PhotoFile" type="file" accept="image/*" hidden><button class="btn" id="tagSave">Save tag recording</button><button class="btn" id="tagLoad">Play a tag recording</button></div></section>
 
  <section class="sheet" id="infoSheet" aria-label="Pen info"><div class="grab"></div>
@@ -12697,6 +12697,83 @@ function showMyCode(code){const link='https://handstylestudio.com/app/?unlock='+
 async function claimPaid(session){toast('Payment received. Unlocking…');for(let k=0;k<4;k++){try{const r=await fetch(UNLOCK_API.replace(/\/$/,'')+'/claim?session='+encodeURIComponent(session));const j=await r.json().catch(()=>({}));if(r.ok&&j.code){if(await redeemCode(j.code)){try{localStorage.setItem('rlBuyCode',j.code);localStorage.removeItem('rlBuyRef')}catch(_){}showMyCode(j.code)}return}if(r.status===400||r.status===404)break}catch(_){}await new Promise(r=>setTimeout(r,1500*(k+1)))}
  toast('We could not confirm the payment. Open the link in your Stripe receipt again, or get in touch.')}
 try{const u=new URL(location.href),s=u.searchParams.get('paid');if(s){u.searchParams.delete('paid');history.replaceState(null,'',u.pathname+(u.search||'')+u.hash);if(stripeReady())setTimeout(()=>claimPaid(s),900)}}catch(_){}
+/* WEATHER (7.99.682): what months and years outside do to a wall and whatever is painted on it. Both apps use it: the tagging app for the wall slider and Fast forward, the painting app's photo studio through tools/build-studio.mjs.
+   It reads the wall's own picture first, so everything starts from something real: dirt settles in the grooves and joints, rain runs down from ledges, bolts and seams, rust grows out of chips that are already there, damp climbs from the foot.
+   d the picture (changed in place), G the bare wall, M the paint alone, all RGBA w x h. P is picture pixels to one screen point.
+   o: a 0 to 1 (1 is five years), mat, seed, paint (1 fades and flakes the paint here; the tagging app fades its own inks, so it gives a function saying which pixels are paint that can flake), keep (0 to 255 for each pixel, 0 where nothing should change: plants, sky, glass lamps) */
+const WEATHER682={/* rain, dirt, rust, damp, how fast paint flakes, sun */
+ night:[.8,.8,.1,.25,.9,.65],unit:[1,.9,1,.1,1,1],reddoor:[.85,.8,.8,.05,.9,.85],gbox:[.9,.8,.75,.12,.9,.85],rbox:[.8,.75,.8,.05,.9,.9],van:[1,1,.45,.12,.75,.8],plastic:[.75,.7,.35,.05,.8,.7],wplastic:[.9,.8,0,.05,.8,.9],
+ glass:[.6,.55,0,.05,.6,.4],shop:[.75,.6,0,.05,.6,.5],tmap:[.25,.35,0,0,.4,.25],tube:[.18,.55,.06,0,.4,.15],tunnel:[.5,.95,.12,.10,.35,.1],alley:[1,.95,.2,.5,1,.4],sticker:[0,.25,0,0,.5,.6],
+ concrete:[.9,.9,.15,.45,.8,.7],shutter:[1,.9,.95,.08,.9,.9],lorry:[1,1,.45,.12,.75,.8],train:[.8,.9,.35,.06,.65,.6],panel:[.95,.85,.1,.45,.7,.9],tracks:[1,.95,.2,.7,1,.8],carpark:[.55,.9,.2,.18,.6,.05],gate:[.9,.85,.7,.18,1,.9],carriage:[.7,.85,.3,.05,.6,.4]};
+const weatherAge682=days=>days>0?Math.pow(Math.min(1825,days)/1825,.43):0;
+function hash682(x,y){let h=Math.imul(x|0,374761393)^Math.imul(y|0,668265263);h=Math.imul(h^(h>>>13),1274126177);return((h^(h>>>16))>>>0)/4294967296}
+function noise682(x,y,k){const i=Math.floor(x),j=Math.floor(y);let u=x-i,v=y-j;u=u*u*(3-2*u);v=v*v*(3-2*v);const a=hash682(i+k,j-k),b=hash682(i+1+k,j-k),c=hash682(i+k,j+1-k),d=hash682(i+1+k,j+1-k);return(a+(b-a)*u)*(1-v)+(c+(d-c)*u)*v}
+const step682=(a,b,v)=>{v=(v-a)/(b-a);v=v<0?0:v>1?1:v;return v*v*(3-2*v)};
+function blur682(a,w,h,rx,ry){const t=new Float32Array(Math.max(w,h));
+ if(rx>0){const n=2*rx+1;for(let y=0;y<h;y++){const o=y*w;let s=0;for(let i=-rx;i<=rx;i++)s+=a[o+Math.min(w-1,Math.max(0,i))];for(let x=0;x<w;x++){t[x]=s/n;s+=a[o+Math.min(w-1,x+rx+1)]-a[o+Math.max(0,x-rx)]}for(let x=0;x<w;x++)a[o+x]=t[x]}}
+ if(ry>0){const n=2*ry+1;for(let x=0;x<w;x++){let s=0;for(let i=-ry;i<=ry;i++)s+=a[Math.min(h-1,Math.max(0,i))*w+x];for(let y=0;y<h;y++){t[y]=s/n;s+=a[Math.min(h-1,y+ry+1)*w+x]-a[Math.max(0,y-ry)*w+x]}for(let y=0;y<h;y++)a[y*w+x]=t[y]}}return a}
+/* the slow part, worked out small: where dirt lies, where rain runs, where rust and damp grow. Kept while the time is changed, so the same marks get stronger as the years go by */
+function weatherMap682(G,w,h,P,seed,keep){
+ const k=Math.min(1,1/(P*.62),1300/Math.max(w,h)),W=Math.max(8,Math.round(w*k)),H=Math.max(8,Math.round(h*k)),u=k*P/* one screen point here */,n=W*H,sx=w/W,sy=h/H,sd=seed&4095;
+ const Y=new Float32Array(n),R=new Float32Array(n),K=new Float32Array(n);
+ for(let y=0,i=0;y<H;y++)for(let x=0;x<W;x++,i++){const x0=Math.floor(x*sx),y0=Math.floor(y*sy),x1=Math.min(w-1,Math.floor((x+.5)*sx)),y1=Math.min(h-1,Math.floor((y+.5)*sy));let r=0,g=0,b=0,c=0;
+  for(const q of [y0*w+x0,y0*w+x1,y1*w+x0,y1*w+x1]){r+=G[q*4];g+=G[q*4+1];b+=G[q*4+2];c+=keep?keep[q]:255}
+  Y[i]=(.3*r+.59*g+.11*b)/1020;K[i]=c/1020;/* already rusty: brown, and darker than what is round it */const mx=Math.max(r,g,b);R[i]=mx>90?step682(.30,.62,(r-b)/mx)*step682(1.18,1.42,r/(g+1))*(1-step682(2.1,2.7,r/(g+1)))*(1-step682(.42,.62,Y[i])):0}
+ const near=blur682(Y.slice(),W,H,Math.max(2,Math.round(4*u)),Math.max(2,Math.round(4*u))),cav=new Float32Array(n),led=new Float32Array(n),e=Math.max(1,Math.round(1.2*u));
+ for(let i=0;i<n;i++)cav[i]=Math.min(1,Math.max(0,near[i]-Y[i])*7);
+ /* a ledge or joint: a dark line lying across. Averaged sideways, so a speck of texture is not a ledge */
+ for(let y=e;y<H-e;y++)for(let x=0;x<W;x++){const i=y*W+x;led[i]=Math.max(0,.5*(Y[i-e*W]+Y[i+e*W])-Y[i],(Y[i-e*W]-Y[i+e*W])*.55)}
+ blur682(led,W,H,Math.max(3,Math.round(7*u)),0);
+ const dirt=new Float32Array(n),run=new Float32Array(n),rust=new Float32Array(n),damp=new Float32Array(n),wash=new Float32Array(n);
+ /* rain: every column carries what it picks up, drops it slowly, and leans a little as it goes */
+ let C=new Float32Array(W),Q=new Float32Array(W),V=new Float32Array(W);const lane=new Float32Array(W),lane2=new Float32Array(W),gone=new Float32Array(W);
+ for(let y=0;y<H;y++){const v=y/u;
+  if(y%3===0){for(let x=0;x<W;x++){const q=x/u,s=.55*noise682(q/1.7,v/90,sd+3)+.45*noise682(q/6.5,v/130,sd+41);lane[x]=step682(.54,.84,s);lane2[x]=step682(.55,.85,.5*noise682(q/2.6,v/110,sd+77)+.5*noise682(q/11,v/170,sd+91));gone[x]=Math.exp(-3/(u*(12+120*noise682(q/2.2,v/200,sd+7)**3))) }
+   /* the lean */const c=new Float32Array(W),r=new Float32Array(W);for(let x=0;x<W;x++){const o=x-(noise682(x/u/14,v/22,sd+11)-.5)*1.1,i=Math.max(0,Math.min(W-2,Math.floor(o))),f=Math.max(0,Math.min(1,o-i));c[x]=(C[i]*(1-f)+C[i+1]*f)*gone[x];r[x]=(Q[i]*(1-f)+Q[i+1]*f)*Math.sqrt(gone[x])*gone[x]}C=c;Q=r}
+  for(let x=0;x<W;x++){const i=y*W+x,q=x/u;if(K[i]<.45){C[x]*=.8;Q[x]*=.8;V[x]=0}
+   const L=step682(.018,.11,led[i]);C[x]=Math.min(1.25,C[x]+L*lane[x]*(.35+.65*noise682(q/23,v/37,sd+29))*.26/Math.max(1,u*.8)+.0010*lane[x]*lane[x]);Q[x]=Math.min(1.3,Q[x]+(R[i]*(.10+.5*lane[x])+cav[i]*cav[i]*lane[x]*.05*(hash682(x>>2,y>>2)>.80?1:0))/Math.max(1,u));
+   V[x]=V[x]*.995+lane2[x]*.01;
+   run[i]=C[x];rust[i]=Math.min(1,Q[x]*.62+R[i]*.8);wash[i]=Math.min(1,V[x]*1.25);
+   const big=noise682(q/46,v/60,sd+19),mid=noise682(q/13,v/19,sd+53),fine=noise682(q/3.1,v/4.4,sd+87),foot=step682(.66,1.02,y/H+(mid-.5)*.20);
+   dirt[i]=Math.min(1,(.27+.26*big*mid+.24*fine*(.35+.65*mid))+.55*cav[i]+.55*foot*(.45+.75*fine));
+   damp[i]=Math.min(1,step682(.50,.78,.55*big+.30*mid+.25*fine+.34*step682(.5,1,y/H)+.35*Math.min(1,C[x])-.12)*(.45+.55*cav[i]+.45*fine))}}
+ return {W,H,k,u,sd,dirt,run,rust,damp,wash,cav,Y,near}}
+function weather682(d,G,M,w,h,P,o){
+ const a=o.a;if(!(a>0))return o.map||null;const [RAIN,DIRT,RUST,DAMP,FLAKE,SUN]=o.mat,m=o.map&&o.map.w===w&&o.map.h===h?o.map:Object.assign(weatherMap682(G,w,h,P,o.seed|0,o.keep),{w,h}),{W,H,k,sd}=m;
+ const soft=Math.pow(a,.85),late=a*a,px=1/P,rowA=new Float32Array(5*W);
+ const flakeAt=1.02-.385*Math.pow(a,1.35)*FLAKE,E2=Math.max(2,Math.round(5*P));
+ for(let y=0;y<h;y++){
+  const fy=Math.min(H-1.001,Math.max(0,(y+.5)*k-.5)),j=Math.floor(fy),v=fy-j,j0=j*W,j1=j0+W,vy=y*px;
+  for(let x=0;x<W;x++){const p=j0+x,q=j1+x;rowA[x]=m.dirt[p]+(m.dirt[q]-m.dirt[p])*v;rowA[W+x]=m.run[p]+(m.run[q]-m.run[p])*v;rowA[2*W+x]=m.rust[p]+(m.rust[q]-m.rust[p])*v;rowA[3*W+x]=m.damp[p]+(m.damp[q]-m.damp[p])*v;rowA[4*W+x]=m.wash[p]+(m.wash[q]-m.wash[p])*v}
+  for(let x=0;x<w;x++){const i=y*w+x,q=i*4,kp=o.keep?o.keep[i]/255:1;if(kp<=.01||!d[q+3])continue;
+   const fx=Math.min(W-1.001,Math.max(0,(x+.5)*k-.5)),t=Math.floor(fx),f=fx-t,at=n=>rowA[n*W+t]+(rowA[n*W+t+1]-rowA[n*W+t])*f,vx=x*px;
+   let r=d[q],g=d[q+1],b=d[q+2],gr=G[q],gg=G[q+1],gb=G[q+2];const pa=M[q+3]/255;
+   /* the bare wall bleaches in the sun, most near the top */
+   const sun=SUN*soft*(.75+.35*(1-y/h)),wf=.26*sun,GY=.3*gr+.59*gg+.11*gb;gr+=(GY*1.02+3-gr)*wf;gg+=(GY*1.01+3-gg)*wf;gb+=(GY+2-gb)*wf;
+   const gritty=hash682(Math.floor(vx*1.3),Math.floor(vy*1.3)),cloud=noise682(vx/7,vy/9,sd+131);
+   let film=0;
+   const flakes=pa>.02&&(typeof o.paint==='function'?o.paint(x,y):o.paint);
+   if(flakes){
+    /* paint: reds, pinks and purples go first, then yellow; blue, black and white last longest. It fades pale and chalky, and flakes off high spots and thin edges with a crisp broken edge */
+    const mx=Math.max(r,g,b),mn=Math.min(r,g,b),sat=mx?(mx-mn)/mx:0;let hue=0;if(mx!==mn){hue=mx===r?((g-b)/(mx-mn))%6:mx===g?(b-r)/(mx-mn)+2:(r-g)/(mx-mn)+4;hue=(hue*60+360)%360}
+    const rate=typeof o.paint==='function'?0:sat<.12?.42:(hue<20||hue>285)?1:hue<65?.70:hue<170?.52:.46,fade=Math.min(.8,soft*rate*(.30+.55*SUN)*(.80+.40*cloud)),L=.3*r+.59*g+.11*b;
+    r+=(L-r)*fade*.62;g+=(L-g)*fade*.62;b+=(L-b)*fade*.62;const ch=fade*.20;r+=(222-r)*ch;g+=(218-g)*ch;b+=(210-b)*ch;
+    /* turned and bent, or the chips line up in square steps */const bx=(noise682(vx/4.3,vy/4.7,sd+301)-.5)*3.4,by=(noise682(vx/4.9,vy/4.1,sd+331)-.5)*3.4,tx=vx*.81+vy*.59+bx,ty=vy*.81-vx*.59+by,n1=noise682(tx/14,ty/18,sd+201),n2=noise682(ty/5.6+vx*.05,tx/5.1,sd+233),n3=noise682(tx/1.9,ty/2.1,sd+263);
+    const xa=Math.max(0,x-E2),xb=Math.min(w-1,x+E2),ya=Math.max(0,y-E2),yb=Math.min(h-1,y+E2),core=(M[(y*w+xa)*4+3]+M[(y*w+xb)*4+3]+M[(ya*w+x)*4+3]+M[(yb*w+x)*4+3])/1020;
+    const cv=m.cav[Math.min(W*H-1,Math.floor(fy)*W+t)],risk=.50*n1+.34*n2+.22*n3+.16*(1-core)+.10*(1-pa)+.10*cv;
+    const e1=.036/Math.max(.5,P);film=step682(flakeAt-e1,flakeAt+e1,risk);const thin=fade*.16*(.4+.6*n2)+late*.10*n3;film=1-(1-film*.94)*(1-thin);film*=Math.min(1,pa*1.4)
+   }else if(pa<=.02){const L=.3*r+.59*g+.11*b;r+=(L*1.02+3-r)*wf;g+=(L*1.01+3-g)*wf;b+=(L+2-b)*wf}
+   if(film>0){r+=(gr-r)*film;g+=(gg-g)*film;b+=(gb-b)*film}
+   const lum=(.3*r+.59*g+.11*b)/255;
+   /* dirt: a film with clean lanes washed through it, darker lines where rain has run off something. Dark walls get dust instead, which is paler than they are */
+   const dl=at(0),rn=at(1),ws=at(4)*RAIN;let D=soft*DIRT*(.03+.34*dl)*(1-.50*ws)*(.84+.32*gritty)+soft*RAIN*DIRT*.40*Math.min(1,rn)*(.72+.42*cloud);D=Math.min(.70,D);
+   const dk=step682(.30,.04,lum),cr=54+82*dk,cg=48+80*dk,cb=39+76*dk,md=D*(1-.55*dk);
+   r=r*(1-md)+(cr*.55+r*cr/255*.45)*md;g=g*(1-md)+(cg*.55+g*cg/255*.45)*md;b=b*(1-md)+(cb*.55+b*cb/255*.45)*md;
+   if(DAMP>0){const z=at(3)*DAMP*step682(.18,1,a)*.62*(.75+.5*gritty*cloud);if(z>.01){r=r*(1-z)+(r*.26+42)*z;g=g*(1-z)+(g*.36+50)*z;b=b*(1-z)+(b*.20+24)*z}}
+   if(RUST>0){const z=Math.min(.82,at(2)*RUST*(.25*a+.75*late)*(.55+.75*cloud)*(.8+.35*gritty));if(z>.01){r=r*(1-z)+(r*.40+82)*z;g=g*(1-z)+(g*.27+36)*z;b=b*(1-z)+(b*.16+12)*z}}
+   if(kp<1){r=d[q]+(r-d[q])*kp;g=d[q+1]+(g-d[q+1])*kp;b=d[q+2]+(b-d[q+2])*kp}
+   d[q]=r;d[q+1]=g;d[q+2]=b}}
+ return m}
 /* THE INK CARD: one layout for Brew Lab and the pen info sheet. Every row is a short label, a five-step meter in the ink's own
    colour and a few plain words, all read from the same profile and traits every effect uses (one ink system). Two groups:
    how it sits on the wall, then how it moves. */
@@ -13022,15 +13099,13 @@ DRYALL=1.8;
    colour down from the letters in streaks, grime builds (most near the ground). Reversible while sliding; the next
    mark you make keeps the age. */
 var ageSnap=null;
-function ageDrop(){v121AgeMap=null;const pending=!!ageT;clearTimeout(ageT);ageT=0;v120AgeLast=-1;if(pending){const r=$('#ageR');if(r){r.value=0;$('#ageV').textContent='fresh'}}if(etchAgeA){etchAgeA=0;etvDirty=true}if(ageSnap){snapPool.push(ageSnap);ageSnap=null;const r=$('#ageR');if(r){r.value=0;$('#ageV').textContent='fresh'}}}
+function ageDrop(){v121AgeMap=null;ageHold682={};const pending=!!ageT;clearTimeout(ageT);ageT=0;v120AgeLast=-1;if(pending){const r=$('#ageR');if(r){r.value=0;$('#ageV').textContent='fresh'}}if(etchAgeA){etchAgeA=0;etvDirty=true}if(ageSnap){snapPool.push(ageSnap);ageSnap=null;const r=$('#ageR');if(r){r.value=0;$('#ageV').textContent='fresh'}}}
 /* AGE THE WALL — real weathering, at full resolution (nothing blurred):
    · UV fade: pigments bleach at different rates — reds/pinks/purples go first, yellows next, blues and blacks hold
      longest (blacks drift to a brownish grey); the wall starts to show through thin colour
    · chalking: the paint surface erodes into crisp pinholes, worst at thin edges, so the wall speckles through
    · leaching: rain carries a little colour out of the bottom edges as fine 'tear' streaks
-   · grime: crisp dust speckle and dirty rain tracks running down the wall, heavier towards the ground
-   · the surface itself: glass gets a dusty film, water-spot rings and fine scratches; plastic yellows, chalks and
-     scuffs; concrete darkens with ground-in dirt */
+   · the wall itself, and paint flaking off it: 30a-weather.js */
 let _ar=1,AGS=12345;const AR=()=>(_ar=(Math.imul(_ar,1103515245)+12345)>>>0)/4294967296,ARs=(l,i)=>{_ar=(Math.imul(l+1,2654435761)^Math.imul(i+7,40503)^AGS)>>>0;AR();AR()};
 function ageHash(x,y){let h=Math.imul(x|0,374761393)^Math.imul(y|0,668265263);h=Math.imul(h^(h>>>13),1274126177);return((h^(h>>>16))>>>0)/4294967296}
 /* V121: patchy substrate-conditioned wear, no whole-tag cellular crack pattern. */
@@ -13071,17 +13146,22 @@ function v121AgeField(w,h,P){const key=[w,h,P,AGS].join('|');if(v121AgeMap&&v121
  return v121AgeMap={key,aw,ah,sc,a,b,c}}
 function v121MetalType(col,ty){if(typeof col==='string'){const kind=METAL[col.toLowerCase()];if(kind)return kind}return INK[ty]&&INK[ty].chrome?'chrome':null}
 let etchAgeA=0,v120AgeLast=-1;
-function v120AgeLabel(v){const days=v>0?Math.max(1,Math.round(365*Math.pow(v/100,1.55))):0;return !days?'fresh':days===1?'1 day':days<14?days+' days':days<56?Math.round(days/7)+' weeks':days<330?Math.round(days/30)+' months':'1 year'}
-function ageApply(v){v=clamp(v,0,100);const a=Math.pow(v/100,.93);v120AgeLast=v;if(etchAgeA!==a){etchAgeA=a;etvDirty=true}$('#ageV').textContent=v120AgeLabel(v);
+function v120AgeLabel(v){const days=v120AgeDays(v);return !days?'fresh':days===1?'1 day':days<14?days+' days':days<56?Math.round(days/7)+' weeks':days<340?Math.round(days/30)+' months':days<560?'1 year':Math.round(days/365)+' years'}
+function v120AgeDays(v){return v>0?Math.max(1,Math.round(1825*Math.pow(v/100,2.4))):0}
+function ageApply(v){v=clamp(v,0,100);const days=v120AgeDays(v),a=days?Math.min(1,Math.pow(days/365,.6)):0;v120AgeLast=v;if(etchAgeA!==a){etchAgeA=a;etvDirty=true}$('#ageV').textContent=v120AgeLabel(v);
  // Settle pending wet edges before the one source snapshot. Later slider
  // moves always re-render from this snapshot, never an already-aged frame.
- if(!ageSnap){if(a===0)return;if(ghostRet.t||bleedL.some(L=>L.slow))ghostFire(true);flushBleed(true,true);ageSnap=poolC(baked.c);AGS=(AR()*4294967295)>>>0}
- paintAge159(baked.x,ageSnap,a,null,inkG,colG);if(typeof DTX!=='undefined'){DTX.prev=null;DTX.dirty=false;DTX.box=null}dirty=true}
-function paintAge159(b,base159,a,mask159,inkG,colG){
+ if(!ageSnap){if(a===0)return;if(ghostRet.t||bleedL.some(L=>L.slow))ghostFire(true);flushBleed(true,true);ageSnap=poolC(baked.c);AGS=(AR()*4294967295)>>>0;ageHold682={}}
+ paintAge159(baked.x,ageSnap,days,null,inkG,colG);if(typeof DTX!=='undefined'){DTX.prev=null;DTX.dirty=false;DTX.box=null}dirty=true}
+/* days: how long it has been outside. The inks have done nearly all their fading after a year; the wall and flaking paint go on for five */
+var ageHold682={};
+function weatherKeep682(w,h){if(typeof coverC==='undefined'||!coverC||!coverOn||coverC.width!==w)return null;try{const ch=Math.min(coverC.height,h-coverYd),y0=Math.max(0,coverYd);if(ch<=0)return null;const a=coverC.getContext('2d').getImageData(0,0,w,ch).data,k=new Uint8Array(w*h).fill(255);for(let i=0,o=y0*w;i<w*ch;i++)k[o+i]=255-Math.round(a[i*4+3]*.72);return k}catch(_){return null}}
+function paintAge159(b,base159,days,mask159,inkG,colG,hold682=ageHold682){
+ const a=days>0?Math.min(1,Math.pow(days/365,.6)):0;
  const w=base159.width,h=base159.height,P=dpr;b.save();b.setTransform(1,0,0,1,0,0);b.globalCompositeOperation='copy';b.globalAlpha=1;b.drawImage(base159,0,0);b.globalCompositeOperation='source-over';
  if(a<=0){b.restore();;return}
  const sid=cur?cur.id:'',ap=v120Material(cur),UV=ap[1],RAIN=ap[2],DIRT=ap[3],FLAKE=ap[4],panes=cur?v216Pane(cur):[],weathered=/^(night|reddoor|gbox|rbox|unit|alley)$/.test(sid);let D,M,G;try{D=b.getImageData(0,0,w,h);M=mask159||idm.x.getImageData(0,0,w,h).data;G=bgPix(0,0,w,h)}catch(err){b.restore();if(mask159)throw err;return}
- let RZd=null;try{if(RZ&&RZ.width===w&&RZ.height===h)RZd=RZ.getContext('2d').getImageData(0,0,w,h).data}catch(_){}const d=D.data,edges=[],tops=[],IK=Object.keys(INK),CHALK=IK.map(k=>/^(alcpaint|water|oil|chrome|fluid|solid)$/.test(k)||(INK[k]&&(INK[k].solid||INK[k].chrome))?1:0),AF=v121AgeField(w,h,P),E=Math.max(1,Math.round(P*1.4)),E2=Math.max(E+1,Math.round(P*4.6));
+ let RZd=null;try{if(RZ&&RZ.width===w&&RZ.height===h)RZd=RZ.getContext('2d').getImageData(0,0,w,h).data}catch(_){}const d=D.data,edges=[],IK=Object.keys(INK),CHALK=IK.map(k=>/^(alcpaint|water|oil|chrome|fluid|solid)$/.test(k)||(INK[k]&&(INK[k].solid||INK[k].chrome))?1:0),AF=v121AgeField(w,h,P),E=Math.max(1,Math.round(P*1.4)),E2=Math.max(E+1,Math.round(P*4.6));
  let AM=null,amc=null;try{if(metalOn&&metal.c.width){amc=document.createElement('canvas');amc.width=AF.aw;amc.height=AF.ah;const z=amc.getContext('2d',{willReadFrequently:true});z.drawImage(metal.c,0,0,AF.aw,AF.ah);AM=z.getImageData(0,0,AF.aw,AF.ah).data}}catch(_){}finally{if(amc)freeC(amc)}
  const Aat=(x,y)=>x<0||y<0||x>=w||y>=h?255:M[(y*w+x)*4+3];
  const CMT=new Array(inkG.length);for(let i=0;i<CMT.length;i++)CMT[i]=v121MetalType(colG[i],IK[(inkG[i]||0)-1]);
@@ -13124,41 +13204,16 @@ function paintAge159(b,base159,a,mask159,inkG,colG){
     /* PINE ROSIN VARNISH: warm ageing, with subtle localized micro-crazing. */
     if(RZd&&RZd[q+3]>60&&a>.15){const ka=clamp((a-.15)/.85),cz=1-.13*ka*v121Smooth((detail-.74)*12)*v121Smooth((patch-.55)*4);r*=cz*(1-.035*ka);g*=cz*(1-.065*ka);bl*=cz*(1-.18*ka);}
     d[q]=r;d[q+1]=g;d[q+2]=bl;
-   if(x%Math.max(2,Math.round(2*P))===0&&y+2<h&&M[q+3+w*4*2]<8&&ia>150)edges.push(x,y);if(x%Math.max(3,Math.round(3*P))===0&&y>2&&M[q+3-w*4*2]<8&&ia>150)tops.push(x,y)}}
+   if(x%Math.max(2,Math.round(2*P))===0&&y+2<h&&M[q+3+w*4*2]<8&&ia>150)edges.push(x,y)}}
  b.putImageData(D,0,0);
  /* 3: leaching tears from the bottom edges of the letters */
  b.lineCap='round';for(let i=0;i<edges.length;i+=2){ARs(1,i);const x=edges[i],y=edges[i+1],ci=inkCell(x/P,y/P),ty=IK[(inkG[ci]||0)-1],dye=!!DYEINK[ty],met=!!CMT[ci],carry=dye?1:met?.23:.45;const lane=AF.c[Math.min(AF.ah-1,Math.floor(y*AF.sc))*AF.aw+Math.min(AF.aw-1,Math.floor(x*AF.sc))];
   if(sid==='sticker'||lane<.37||AR()>a*.16*RAIN*carry*(.5+lane))continue;
   const q=(y*w+x)*4,L=(4+AR()*AR()*48)*a*P*(dye?1:.49),wd=(.6+AR()*.88)*P;
   const g2=b.createLinearGradient(0,y,0,y+L);g2.addColorStop(0,`rgba(${d[q]},${d[q+1]},${d[q+2]},${((.07+AR()*.15)*carry).toFixed(2)})`);g2.addColorStop(1,`rgba(${d[q]},${d[q+1]},${d[q+2]},0)`);b.strokeStyle=g2;b.lineWidth=wd;b.beginPath();b.moveTo(x,y);b.quadraticCurveTo(x+(AR()-.5)*2*P,y+L*.5,x+(AR()-.5)*3*P,y+L);b.stroke()}
- /* 4: grime — dirty rain tracks down the wall, then fine dust speckle, heavier low down */
- const nT=sid==='sticker'?0:Math.round(26*a*RAIN*w/(400*P));for(let i=0;i<nT;i++){ARs(2,i);const x=AR()*w,y0=AR()*h*.8,L=(30+AR()*AR()*210)*P*a,g3=b.createLinearGradient(0,y0,0,y0+L),al=(.018+AR()*.08)*a;if(M[(Math.floor(y0)*w+Math.floor(x))*4+3]>25)continue;g3.addColorStop(0,'rgba(40,34,26,0)');g3.addColorStop(.25,`rgba(40,34,26,${al.toFixed(3)})`);g3.addColorStop(1,'rgba(40,34,26,0)');b.strokeStyle=g3;b.lineWidth=(.75+AR()*2.1)*P;b.beginPath();b.moveTo(x,y0);b.quadraticCurveTo(x+(AR()-.5)*3*P,y0+L*.55,x+(AR()-.5)*7*P,y0+L);b.stroke()}
- const sp=Math.round(w*h/(P*P)*.0018*a*DIRT);b.fillStyle='#2a251d';for(let i=0;i<sp;i++){ARs(3,i);const x=AR()*w,y=Math.pow(AR(),.61)*h;if(M[(Math.floor(y)*w+Math.floor(x))*4+3]>18)continue;b.globalAlpha=(.06+AR()*.23)*a*(.45+y/h);const r=(.3+AR()*AR()*1.4)*P;b.fillRect(x,y,r,r)}b.globalAlpha=1;
- {const g4=b.createLinearGradient(0,0,0,h);g4.addColorStop(0,'rgba(60,52,40,0)');g4.addColorStop(.55,`rgba(60,52,40,${(.05*a).toFixed(3)})`);g4.addColorStop(1,`rgba(60,52,40,${(.09*a*DIRT).toFixed(3)})`);b.globalCompositeOperation='multiply';b.fillStyle=g4;b.fillRect(0,0,w,h);b.globalCompositeOperation='source-over'}
- /* 4b: RAIN MARKS — rain sheets off ledges and cills and runs down from the top edges of the letters, carrying dirt:
-    long grey streaks hanging under every ledge, a wavy tide line where the wet front stopped, more in damp weather */
- {const wk=sid==='sticker'?0:RAIN;const L=typeof ledgeLive==='function'&&ledgeLive()?LDG():null;
-  if(L&&!L.sl){const y0=(L.y+(L.top||0)+(L.h||8))*P;for(let i=0,n=Math.round(35*a*wk*w/(400*P));i<n;i++){ARs(4,i);const x=AR()*w,ln=(15+AR()*AR()*220)*P*a,g=b.createLinearGradient(0,y0,0,y0+ln),al=(.05+AR()*.14)*a*wk;g.addColorStop(0,`rgba(55,48,38,${al.toFixed(3)})`);g.addColorStop(1,'rgba(55,48,38,0)');b.strokeStyle=g;b.lineWidth=(.6+AR()*2.4)*P;b.beginPath();b.moveTo(x,y0);b.lineTo(x+(AR()-.5)*2*P,y0+ln);b.stroke()}
-   for(let i=0,n=Math.round(9*a*wk*w/(400*P));i<n;i++){
-    ARs(8,i);const x=AR()*w,yy=y0+(16+AR()*48*a)*P,r=(12+64*AR())*P;
-    const g=b.createRadialGradient(x,yy,0,x,yy,r);
-    g.addColorStop(0,`rgba(70,60,46,${(.065*a*wk).toFixed(3)})`);g.addColorStop(1,'rgba(70,60,46,0)');
-    b.fillStyle=g;b.fillRect(x-r,yy-r,r*2,r*2)
-   }}
-  /* streaks down from the tops of letters: dirt the rain lifts off the paint edge */
-  for(let i=0;i<tops.length;i+=2){ARs(5,i);if(AR()>a*.027*wk)continue;const x=tops[i],y=tops[i+1],ln=(10+AR()*80)*a*P,g=b.createLinearGradient(0,y,0,y+ln);g.addColorStop(0,`rgba(60,52,40,${(.1+AR()*.12)*a*wk})`);g.addColorStop(1,'rgba(60,52,40,0)');b.strokeStyle=g;b.lineWidth=(.5+AR())*P;b.beginPath();b.moveTo(x,y);b.lineTo(x,y+ln);b.stroke()}}
-   /* 5: the surface itself */
-  if(ap[0]>.5&&RAIN>.4){/* weathered metal: old chips become small oxidation halos, based on the photo's sharp local wear */
-   const step=Math.max(2,Math.round(3*P));for(let y=step;y<h-step;y+=step)for(let x=step;x<w-step;x+=step){const rel=Math.abs(v120Relief(cur,x/P,y/P));if(rel<.42||ageHash(x,y)>a*a*.19*rel*RAIN)continue;const q=(y*w+x)*4;if(M[q+3]>12)continue;b.fillStyle='rgba(92,63,38,'+(.12*a*rel)+')';b.fillRect(x,y,Math.max(1,P),Math.max(1,P*.7));}
-  }
-  if(sid==='sticker'){/* paper: a restrained warm, matte finish, protected backing remains masked */
-   b.fillStyle='rgba(230,220,195,'+(.07*a)+')';b.fillRect(0,0,w,h);
-  }
- if(sid==='glass'){/* dust film: heavier low down where splash-back lands, and thick in the bottom corners */const gd=b.createLinearGradient(0,0,0,h);gd.addColorStop(0,`rgba(205,200,188,${(.05*a).toFixed(3)})`);gd.addColorStop(.6,`rgba(205,200,188,${(.1*a).toFixed(3)})`);gd.addColorStop(1,`rgba(196,188,170,${(.26*a).toFixed(3)})`);b.fillStyle=gd;b.fillRect(0,0,w,h);for(const cx of [0,w]){const rg=b.createRadialGradient(cx,h,0,cx,h,w*.45);rg.addColorStop(0,`rgba(150,140,120,${(.22*a).toFixed(3)})`);rg.addColorStop(1,'rgba(150,140,120,0)');b.fillStyle=rg;b.fillRect(0,0,w,h)}/* dried water spots */for(let i=0,n=Math.round(55*a);i<n;i++){ARs(6,i);const x=AR()*w,y=AR()*h,r=(1+AR()*AR()*4)*P,a0=AR()*TAU;b.strokeStyle=`rgba(225,222,212,${(.06+AR()*.1)*a})`;b.lineWidth=Math.max(.5,r*.22);b.beginPath();b.arc(x,y,r,a0,a0+TAU*(.45+AR()*.45));b.stroke()}}
- if(sid==='plastic'||sid==='wplastic'){b.globalCompositeOperation='multiply';{const gy=b.createLinearGradient(0,0,0,h);gy.addColorStop(0,`rgba(244,226,180,${(.7*a).toFixed(3)})`);gy.addColorStop(1,`rgba(248,238,212,${(.35*a).toFixed(3)})`);b.fillStyle=gy;b.fillRect(0,0,w,h)}/* yellows most where the sun hits: the top */b.globalCompositeOperation='source-over';b.fillStyle=`rgba(240,238,232,${(.07*a).toFixed(3)})`;b.fillRect(0,0,w,h)}
- if(sid==='stairs'){b.globalCompositeOperation='multiply';b.fillStyle=`rgba(150,138,120,${(.3*a).toFixed(3)})`;b.fillRect(0,0,w,h);b.globalCompositeOperation='source-over'}
- if(sid!=='stairs'&&sid!=='sticker'){/* fine scratches and scuffs */for(let i=0,n=Math.round(28*a);i<n;i++){ARs(7,i);const x=AR()*w,y=AR()*h,an=(AR()-.5)*.9+(AR()<.5?0:Math.PI/2)*(AR()<.25?1:0),L=(6+AR()*AR()*45)*P,dx=Math.cos(an)*L,dy=Math.sin(an)*L;
-  b.lineWidth=Math.max(.5,.5*P);b.strokeStyle=`rgba(255,255,255,${(.07+AR()*.12)*a})`;b.beginPath();b.moveTo(x,y);b.lineTo(x+dx,y+dy);b.stroke();b.strokeStyle=`rgba(0,0,0,${(.08+AR()*.1)*a})`;b.beginPath();b.moveTo(x+.7*P,y+.7*P);b.lineTo(x+dx+.7*P,y+dy+.7*P);b.stroke()}}
+ /* 4: THE WALL. Dirt, rain, rust, damp and flaking paint, worked out from the wall's own picture (weather682). Frames and other parts drawn over the wall only get a light film */
+ {const W2=b.getImageData(0,0,w,h),K=weatherKeep682(w,h),paint=(x,y)=>{const ii=(inkG[inkCell(x/P,y/P)]||0)-1;return ii>=0&&!DYEINK[IK[ii]]};
+  hold682.map=weather682(W2.data,G,M,w,h,P,{a:weatherAge682(days),mat:WEATHER682[sid]||WEATHER682.concrete,seed:AGS,paint,keep:K,map:hold682.map});b.putImageData(W2,0,0)}
    b.restore();}
 // Frozen, guide-free photograph. Camera and time never write to the wall.
 // Work in luminance before adding grain. Limit sharpening to the local range,
@@ -13691,7 +13746,7 @@ function camera159b(source,target,w,h,angle,flash,grain,scene){
 }
 (()=>{
  const $s=id=>$('#'+id+'159'),panel=$s('studio'),desk=$s('desk'),shot=$s('shot'),msg=$s('message'),save=$s('save');
- const ages=['Now','24 hours','1 month','6 months','1 year'],buttons=ages.map((_,i)=>$('#age'+i+'a')),inputs=['angle','flash','grain','sharp'].map($s);
+ const ages=['Now','1 month','6 months','1 year','5 years'],buttons=ages.map((_,i)=>$('#age'+i+'a')),inputs=['angle','flash','grain','sharp'].map($s);
  let session=null,raf=0,from159=null,vid159=null,mode159=false,settle226=0,held226=null;
  const press=(b,v)=>b.setAttribute('aria-pressed',String(v));
  function reveal159(show){
@@ -13728,8 +13783,7 @@ function camera159b(source,target,w,h,angle,flash,grain,scene){
     try{
      AGS=s.seed;_ar=s.seed;v121AgeMap=s.field;
      const c=document.createElement('canvas');c.width=s.base.width;c.height=s.base.height;
-     const amount=Math.pow([0,1,30,183,365][s.age]/365,.93/1.55);
-     paintAge159(c.getContext('2d',{willReadFrequently:true}),s.base,amount,s.mask,s.inks,s.cols);
+     paintAge159(c.getContext('2d',{willReadFrequently:true}),s.base,[0,30,183,365,1825][s.age],s.mask,s.inks,s.cols,s.hold682||(s.hold682={}));
      s.field=v121AgeMap;s.aged=c;s.index=s.age
     }finally{AGS=old;_ar=seq;v121AgeMap=field}
    }
