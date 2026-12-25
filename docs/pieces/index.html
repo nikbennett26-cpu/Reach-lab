@@ -664,8 +664,8 @@ function lampStep(dt){if(!surfLamp)return;if(!fit1){if(now<fitAt||calm.matches||
  fitT+=dt;while(fitI<fit1.length&&fitT>=fit1[fitI][0])fitT-=fit1[fitI++][0];const done=fitI>=fit1.length,to=done?1:fit1[fitI][1],was=lampS;/* the coating glows on for a moment, and it lights a little quicker than it dies */lampS+=(to-lampS)*(1-Math.exp(-dt/(to>lampS?.018:.030)));if(done&&lampS>.985){lampS=1;fit1=null;fitAt=now+14+Math.random()*26}if(lampS!==was)dirtyView=true}
 /* ---------- people walking by ----------
    Only on walls that name them (STREET), one at a time, and only while nobody is painting. The moment you touch the wall they fade. They are a picture over the wall, never part of it: nothing is redrawn for them, and they are not in saved pictures.
-   feet: where one foot is in each picture, and how far off the ground; the other one is half a stride behind (tools/walls/walker.py) */
-const FOLK=[{src:"walker.webp","w":252,"h":423,"n":40,"cols":8,"hip":117,"ground":417,"stride":320.0,"feet":[[197,0],[193,0],[189,0],[183,0],[175,0],[167,0],[159,0],[151,0],[143,0],[135,0],[127,0],[119,0],[111,0],[104,0],[95,0],[87,0],[79,0],[72,0],[65,0],[59,0],[54,0],[49,0],[45,0],[43,0],[42,0],[44,0],[50,0],[60,3],[73,6],[87,7],[102,6],[117,6],[133,7],[150,8],[166,10],[181,10],[193,7],[200,5],[203,3],[201,1]]}];
+   Lifted out of real walking clips (tools/walls/clipwalker.py), shadow and all. stride: dots moved in one round of pictures. k: her height against a man's */
+const FOLK=[{src:"walker-woman.webp",w:260,h:450,n:32,cols:8,hip:130,ground:428,stride:275,fps:30,k:.965}];
 /* y: the pavement in the wall's picture, from the shop's side to the kerb. k: how big a person is there */
 const STREET={shutter:{who:[0],y:[852,892],k:[.90,.95]}};
 let folk=null,folkAt=1e9,folkFor=null,folkImg=null,quiet=0;
@@ -675,13 +675,10 @@ function folkStep(dt){const w=STREET[doc.surf];if(folkFor!==doc.surf+doc.id){if(
  const X=doc.W/(surfSc[2]*surfPx.W),v=view,left=surfSc[0]*surfPx.W,right=left+surfSc[2]*surfPx.W;
  if(!folk){if(now<folkAt||now-quiet<4||openP||!$('shop').hidden||!$('ex').hidden||document.hidden)return;
   const p=FOLK[w.who[Math.floor(Math.random()*w.who.length)]];if(!folkImg){folkImg=new Image;folkImg.src=p.src;folkImg.decode().catch(()=>{folkAt=now+60;folkImg=null})}if(!folkImg?.naturalWidth)return;
-  const q=Math.random(),y=mix(w.y[0],w.y[1],q),k=mix(w.k[0],w.k[1],q);/* no use walking by where you aren't looking */const sy=(y-p.h*k*.5-surfSc[1]*surfPx.H)*X*v.s+v.y;if(sy<-innerHeight*.4||sy>innerHeight*1.3){folkAt=now+8;return}
-  const c=document.createElement('canvas');c.width=p.w+40;c.height=p.h+24;$('street').append(c);const dir=Math.random()<.5?1:-1;folk={p,c,g:c.getContext('2d'),y,k,dir,d:0,f:-1,sp:p.stride*k/(1.05+.12*Math.random()),x0:dir>0?left-p.w*k*.7:right+p.w*k*.7};$('street').style.visibility='visible'}
- const f=folk,p=f.p;f.d+=f.sp*Math.min(dt,.1);/* he moves on only when his picture changes, so a foot on the ground stays put to the dot. Moved in between, it trembled against the pavement */const st1=p.stride*f.k/p.n,x=f.x0+f.dir*Math.floor(f.d/st1)*st1;if(f.d>right-left+p.w*f.k*1.4){f.c.remove();f.c.width=f.c.height=0;folk=null;$('street').style.visibility='hidden';folkAt=now+30+Math.random()*50;return}
- const i=Math.floor(f.d/st1)%p.n;if(i!==f.f){f.f=i;const g=f.g;g.clearRect(0,0,f.c.width,f.c.height);
-  /* a grey day: a wide faint shadow under him, and a close dark one under each shoe that lets go as the foot lifts */
-  const sh=(x,y,a,b,o)=>{g.save();g.translate(x,y);g.scale(a,b);const r=g.createRadialGradient(0,0,0,0,0,1);r.addColorStop(0,`rgba(8,9,12,${o})`);r.addColorStop(.45,`rgba(8,9,12,${o*.55})`);r.addColorStop(1,'rgba(8,9,12,0)');g.fillStyle=r;g.fillRect(-1,-1,2,2);g.restore()};
-  sh(20+p.hip+8,p.ground+2,92,13,.30);for(const o of[0,p.n/2]){const[a,h]=p.feet[(i+o)%p.n],n=1/(1+h*.22);sh(20+a,p.ground+1,40+h,6+h*.2,.62*n)}
+  const q=Math.random(),y=mix(w.y[0],w.y[1],q),k=mix(w.k[0],w.k[1],q)*(p.k||1);/* no use walking by where you aren't looking */const sy=(y-p.h*k*.5-surfSc[1]*surfPx.H)*X*v.s+v.y;if(sy<-innerHeight*.4||sy>innerHeight*1.3){folkAt=now+8;return}
+  const c=document.createElement('canvas');c.width=p.w+40;c.height=p.h+24;$('street').append(c);const dir=Math.random()<.5?1:-1;folk={p,c,g:c.getContext('2d'),y,k,dir,d:0,f:-1,sp:p.stride*k*p.fps/p.n,x0:dir>0?left-p.w*k*.7:right+p.w*k*.7};$('street').style.visibility='visible'}
+ const f=folk,p=f.p;f.d+=f.sp*Math.min(dt,.1);/* he moves on only when his picture changes, so a foot on the ground stays put to the dot. Moved in between, it trembled against the pavement */const st1=p.stride*f.k/p.n,x=f.x0+f.dir*Math.round(Math.floor(f.d/st1+1e-6)*p.stride/p.n)*f.k;if(f.d>right-left+p.w*f.k*1.4){f.c.remove();f.c.width=f.c.height=0;folk=null;$('street').style.visibility='hidden';folkAt=now+30+Math.random()*50;return}
+ const i=Math.floor(f.d/st1+1e-6)%p.n;if(i!==f.f){f.f=i;const g=f.g;g.clearRect(0,0,f.c.width,f.c.height);
   g.drawImage(folkImg,(i%p.cols)*p.w,Math.floor(i/p.cols)*p.h,p.w,p.h,20,0,p.w,p.h)}
  const e=$('street').style;e.width=doc.W*v.s+'px';e.height=doc.H*v.s+'px';e.transform=`translate(${v.x}px,${v.y}px)`;
  const s=f.k*X*v.s,Y=((f.y-surfSc[1]*surfPx.H)*X)*v.s-p.ground*s,Q=(x-left)*X*v.s;f.c.style.transform=`translate(${Q-f.dir*(20+p.hip)*s}px,${Y}px) scale(${f.dir*s},${s})`}
