@@ -1,0 +1,13 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync,existsSync,readdirSync} from 'node:fs';
+const web=readFileSync('docs/app/index.html','utf8'),pad=readFileSync('docs/app/ipad.html','utf8'),app=readFileSync('index.html','utf8');
+test('the website sends a small page and every picture it names is there',()=>{for(const h of [web,pad]){assert.ok(h.length<2.8e6,'page is '+h.length);assert.ok(!/data:image\/(jpeg|png);base64,[A-Za-z0-9+\/]{50}/.test(h));const l=[...h.matchAll(/a\/([\w.-]+)\?v=[0-9a-f]{10}/g)].map(m=>m[1]);assert.ok(l.length>150);for(const f of l)assert.ok(existsSync('docs/app/a/'+f),f)}
+ const sw=readFileSync('docs/app/sw.js','utf8');for(const f of readdirSync('docs/app/a'))assert.ok(sw.includes('a/'+f+'?v='),f)});
+test('the Android app still carries everything inside its page',()=>{assert.ok(!/['"(]a\/[\w.-]+\?v=/.test(app));assert.ok(app.includes('const CARD743={};'));assert.ok(app.length>15e6)});
+test('no wall is shown, or can be written on, before its pictures are here',()=>{const f=readFileSync('src/js/05-photo-surfaces.js','utf8'),v=readFileSync('src/ipad/variants.json','utf8');assert.ok(!/im\.src=(PH|N|M)SRC/.test(f));assert.ok(!v.includes(' im.src=src'));
+ const ui=readFileSync('src/js/30-brew-lab-card.js','utf8');assert.equal(ui.match(/pickWall743\(/g).length,2);const b=readFileSync('src/js/32-boot.js','utf8');assert.match(b,/if\(!rlRestored&&/);assert.match(b,/stopImmediatePropagation/)});
+test('a picked wall waits for its pictures, and the last pick wins',async()=>{const src=readFileSync('src/js/05a-wall-fetch.js','utf8').replace('@@CARDS@@','{}'),said=[],went=[];
+ class Img{constructor(){this.l={}}addEventListener(t,f){this.l[t]=f}}
+ const T=new Function('innerWidth','innerHeight','matchMedia','screen','toast','goSurface','down','setTimeout','clearTimeout',src+';return{artSrc743,wallArt743,pickWall743}')(360,780,()=>({matches:true}),{width:360,height:780},m=>said.push(m),s=>went.push(s.id),false,()=>0,()=>{});
+ const a=new Img,m=new Img,b=new Img,w=new Img;T.artSrc743('x',a,'a/x?v=1');T.artSrc743('x',m,'a/m?v=1');T.artSrc743('xL',w,'a/w?v=1');T.artSrc743('y',b,'a/y?v=1');assert.equal(T.wallArt743('plain'),null);
+ T.pickWall743({id:'x'});assert.equal(w.src,undefined,'a phone skips the wide one');T.pickWall743({id:'y'});a.l.load();m.l.load();await 0;await 0;await 0;await 0;assert.deepEqual(went,[]);b.l.load();await new Promise(r=>setImmediate(r));assert.deepEqual(went,['y']);assert.equal(T.wallArt743('x'),null);
+ const e=new Img;T.artSrc743('z',e,'a/z?v=1');T.pickWall743({id:'z'});e.l.error();await new Promise(r=>setImmediate(r));assert.match(said.at(-1),/didn.t load/);assert.ok(T.wallArt743('z'),'can be tried again')});

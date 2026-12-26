@@ -680,3 +680,5 @@ body.inkbar .tools #sName .snm,html[data-ipad] body.inkbar .tools #sName .snm{fo
 .rpen.moving{z-index:2}.rpen.moving::before,.rpen.gone::before{opacity:.35}
 /* pictures used in several places are kept once here */
 #penSheet{--art-wall:url(@@DATAURI:image/jpeg:pen-wall.jpg@@);--art-pale:url(@@DATAURI:image/jpeg:pen-wall-pale.jpg@@);--art-shelf:url(@@DATAURI:image/jpeg:rack-shelf.jpg@@)}
+
+#artWait743{position:absolute;inset:0;z-index:5;display:grid;place-items:center;text-align:center;padding:30px;background:#1b1b1b;color:#cfcdc6;font:500 15px/1.4 'Barlow',sans-serif;touch-action:none}
