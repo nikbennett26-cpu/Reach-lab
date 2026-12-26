@@ -14,10 +14,16 @@ def shelves(n):# the eight shelves of cans of one render, top one first, and the
 P={n:shelves(n) for n in('w','k','m','tw','tk','tm','e')}
 # the light falls away from the strip, but this is where colours are picked: the lower shelves are helped a little, so the lowest still gets about two thirds of the light of the top one
 avg=[float((P['w'][r]-P['k'][r])[60:150].mean()) for r in range(1,9)];HELP=[min(1.6,max(1,(1-.045*r)*avg[0]/avg[r])) for r in range(8)];print('help',[round(h,2) for h in HELP])
+# only the coloured shoulders get more light on the lower shelves (7.99.747), never the cans, the shelves or the dark behind: brighter all over, black goes grey and white glares.
+# TOPS: each shelf's shoulders against those of the top one; from the third shelf down they get more, because the shelf above shades them
+TOPS=[max(1,(1+.055*r)*avg[0]/avg[r]/HELP[r]) for r in range(8)];print('tops',[round(h,2) for h in TOPS])
+# very dark paint is lifted a little, keeping its hue, or the last row is one black next to another. A pale paint is left alone
+def seen(c):
+    l=float(c@np.array([.114,.587,.299],f));g=max(0,.085-l)*.60;return c*(1+g/max(l,.012)*.8)+g*.25
 gold=lambda ci:(ci//10)%2==1# ten slots of black cans, ten of gold, and so on. canOf in the page knows the same rule
 def dye(cell,row,col,met,tk):
-    x=cell*S;s=slice(x,x+S);t='t' if tk else '';k,wh,m=(P[t+n][row+1][:,s] for n in 'kwm');c=lin(hexv(col)).astype(f);b=(wh-k).clip(0,2)
-    return (k+((m-k).clip(0,2).mean(2,keepdims=True)*.80+b.mean(2,keepdims=True)*.55)*c*1.25 if met else k+b*c*1.12)*HELP[row]
+    x=cell*S;s=slice(x,x+S);t='t' if tk else '';k,wh,m=(P[t+n][row+1][:,s] for n in 'kwm');c=lin(hexv(col)).astype(f);c=c if met else seen(c);b=(wh-k).clip(0,2)*TOPS[row]
+    return (k+((m-k).clip(0,2).mean(2,keepdims=True)*.80*TOPS[row]+b.mean(2,keepdims=True)*.55)*c*1.25 if met else k+b*c*1.12)*HELP[row]
 AR=lambda im,w,h:cv2.resize(im,(w,h),interpolation=cv2.INTER_AREA)
 def bay(cols,met,tk):# cols: list of columns, each eight colours
     out_=np.zeros((8*T,len(cols)*S,3),f)
