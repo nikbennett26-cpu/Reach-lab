@@ -1,4 +1,4 @@
-"""A painted brick wall under a fire escape, from the owner's picture (190139.png): cream brick with a dark red foot, boards and windows over it, an ice box and a rolling shutter.
+"""Only the cream brick and the red foot take paint: his word (774). A painted brick wall under a fire escape, from the owner's picture (190139.png): cream brick with a dark red foot, boards and windows over it, an ice box and a rolling shutter.
 python3 -I tools/walls/brick.py <picture> <folder>/painted_worn_brick_disp_4k.png docs/pieces
 Writes brick.webp, brick-map.webp (paintable, light and shade, reach, height), brick-glow.webp (green: the sun that falls through the fire escape and the trees), scan-brick.webp (each material's own surface), night-brick.webp and the button picture on the end of walls-23.webp.
 The bumps are Poly Haven's Painted Worn Brick (CC0, the owner sent it), laid course by course on the courses of his picture, so its joints fall on his. Sunlight is light and lies over the paint; the red foot, the white patch and the rust are colour."""
@@ -21,7 +21,7 @@ band=(yy>228)&(yy<284)&(xx>228)&(xx<1612);bh=cv2.morphologyEx(cv2.morphologyEx(l
 # joints are dark and level too: a cable is what hangs together over a long way
 n,lab,sts,_=cv2.connectedComponentsWithStats((wire>.35).astype(np.uint8),connectivity=8);keep=np.isin(lab,[i for i in range(1,n) if sts[i,2]>70]);wire*=G(cv2.dilate(keep.astype(np.uint8),K(5,3)),.6)
 leaf=cp(G(((g>b*1.45)&(xx<135)&(yy<64)).astype(f4),1.)*2.4,0,1)
-m=mx(side,win1,win2,wall,ice,pipe,gate)*(1-duct)*(1-esc)*(1-cool)*(1-cp(wire*1.2,0,1))*(1-leaf)
+m=wall*(1-duct)*(1-esc)*(1-cool)*(1-cp(wire*1.2,0,1))*(1-leaf)
 # ---- the sun through the fire escape and the trees, against the open shade next to it. Light, so it lies over the paint however thick
 C=cv2.morphologyEx(V,cv2.MORPH_CLOSE,K(7,5));C=cv2.bilateralFilter(cv2.medianBlur(C.astype(np.uint8),5).astype(f4),9,16,4)
 D=np.ones((H,W),f4);warm=st(r/np.maximum(b,1),1.10,1.19)
