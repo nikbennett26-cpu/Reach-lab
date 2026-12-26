@@ -3,6 +3,7 @@ python3 -I tools/walls/scan.py <folder>/concrete_wall_006 docs/pieces/scan-concr
                                  <folder>/concrete_wall_007 docs/pieces/scan-cast.webp clean
                                  <folder>/stone_wall_02 docs/pieces/scan-stone.webp blocks
                                  <folder>/rough_plaster_brick_04 docs/pieces/scan-plaster.webp plain 2580,3095,285     (a mark to take out: x,y,radius in the scan's own dots)
+                                 <folder>/concrete_block_wall docs/pieces/scan-block.webp grain
 Takes the height picture (<name>_disp_4k.png, 2 m across) and keeps one metre of it, without its bolt holes and form lines, joined so it repeats without a seam.
 Top half: how much paint each spot catches (pores little, high spots more). Bottom half: light and shade of the same bumps, lit from above."""
 import sys
@@ -12,7 +13,7 @@ h=cv2.imread(src+'_disp_4k.png',-1).astype(np.float32)/65535;h=h if h.ndim==2 el
 G=lambda a,s:cv2.GaussianBlur(a,(0,0),s)
 wrap=lambda a,m:cv2.copyMakeBorder(a,m,m,m,m,cv2.BORDER_WRAP)
 def lev(a,s):b=wrap(a,300);return G(b,s)[300:-300,300:-300]
-hp=h-lev(h,26)
+grain=len(sys.argv)>3 and sys.argv[3]=='grain';hp=h-lev(h,12 if grain else 26)
 # the calmest metre: no bolt holes, no big scars
 b=wrap((np.abs(h-lev(h,60))>.075).astype(np.uint8),0);t=np.vstack([np.hstack([b,b])]*2);I=cv2.integral(t);M=N+E;best=None
 for y in range(0,P,64):
@@ -22,10 +23,21 @@ for y in range(0,P,64):
 s,y,x=best;print('from',y,x,'scars',s)
 t=np.roll(hp,(-y,-x),(0,1))[:M,:M]
 # board lines go, whole or in pieces: the wall photo has joints of its own
-plain=len(sys.argv)>3 and sys.argv[3]=='plain'      # plaster has no board lines: looking for them there only leaves streaks
+plain=len(sys.argv)>3 and sys.argv[3]=='plain' or grain      # plaster has no board lines: looking for them there only leaves streaks
 if not plain:c=np.clip(t,-.02,.02);t=t-cv2.GaussianBlur(c,(0,0),sigmaX=34,sigmaY=1.3);c=np.clip(t,-.02,.02);t=t-cv2.GaussianBlur(c,(0,0),sigmaX=1.3,sigmaY=34)
 # with 'clean' at the end: board lines and scars that are left are patched with plain wall from beside them, or they would be spotted each time the metre comes round
-if len(sys.argv)>3:
+# 'grain': split stone with ledges and joints everywhere. Only its grit is wanted, so the metre is laid from many small bits off the calm parts of the stones, each used once, the joins faded so it stays as rough
+if grain:
+    S=192;H=S//2;L=np.sqrt(G(hp*hp,5));I2=cv2.integral((L>np.quantile(L,.80)).astype(np.float32));K=[]
+    for yy in range(0,P-S,64):
+        for xx in range(0,P-S,64):K.append((I2[yy+S,xx+S]-I2[yy,xx+S]-I2[yy+S,xx]+I2[yy,xx],yy,xx))
+    K.sort();n=(M//H+2)**2;K=K[:int(n*1.02)];R=np.random.default_rng(7);R.shuffle(K);print('bits',n,'worst',K and max(q[0] for q in K)/S/S)
+    wn=np.sin((np.arange(S,dtype=np.float32)+.5)/S*np.pi);wn=wn[:,None]*wn[None];t=np.zeros((M+2*S,M+2*S),np.float32);i=0
+    for yy in range(0,M+S,H):
+        for xx in range(0,M+S,H):
+            _,a,c=K[i%len(K)];i+=1;q=hp[a:a+S,c:c+S];q=q-q.mean();q=q/(q.std()**.6);t[yy:yy+S,xx:xx+S]+=(q[:,::-1] if R.random()<.5 else q)*wn
+    t=t[H:H+M,H:H+M];t=np.clip(t,-5*t.std(),4*t.std())
+elif len(sys.argv)>3:
     lp=t-G(t,9);long=cv2.blur((np.abs(cv2.blur(lp,(61,1)))>.22*lp.std()).astype(np.float32),(301,1));row=(cv2.dilate((long>.42).astype(np.uint8),np.ones((13,121),np.uint8)))
     if plain:row[:]=0
     e2=np.sqrt(G(t*t,11));scar=(e2>np.quantile(e2,.955)).astype(np.uint8);n,lab,st,_=cv2.connectedComponentsWithStats(scar);scar=np.isin(lab,[i for i in range(1,n) if st[i,4]>1500]).astype(np.uint8)
