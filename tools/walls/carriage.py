@@ -86,5 +86,5 @@ def inside():
 openp=im.copy();openp[Y0:Y1,0:X1]=np.clip(inside(),0,255)
 cv2.imwrite(out+'/carriage.webp',openp,[cv2.IMWRITE_WEBP_QUALITY,86])
 cv2.imwrite(out+'/carriage-map.webp',np.vstack([g3(u8(m)),g3(u8(np.clip(shade*.5,0,1))),g3(u8(np.clip(reach,.05,1))),g3(u8(np.clip(high,0,1)))]),[cv2.IMWRITE_WEBP_QUALITY,82])
-w=cv2.imread(out+'/walls.webp')
-if w.shape[1]==2160: cv2.imwrite(out+'/walls.webp',np.hstack([w,cv2.resize(im[180:855,130:1030],(240,180),interpolation=cv2.INTER_AREA)]),[cv2.IMWRITE_WEBP_QUALITY,84])
+w=cv2.imread(out+'/walls-21.webp')
+if w.shape[1]==2160: cv2.imwrite(out+'/walls-21.webp',np.hstack([w,cv2.resize(im[180:855,130:1030],(240,180),interpolation=cv2.INTER_AREA)]),[cv2.IMWRITE_WEBP_QUALITY,84])

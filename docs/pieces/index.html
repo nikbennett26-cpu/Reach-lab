@@ -455,25 +455,53 @@ float cloud(float th){return th*mix(1.,.50+1.*g1.b,.75*exp(-th*.9)*(1.-rL));}
 float spot(float a,float t,float k,float u){float w=.15*clamp(a*3.2,.22,1.),s=clamp(a+(.5-t)*5.2*a*(1.-a)*gQ,0.,1.),c=clamp((a-t)/w+min(.5,a/w)+u,0.,1.);return mix(s,c,k*gQ);}
 float drops(float th){float a=1.-exp(-th),u=.6*smoothstep(.90,.985,a),h=mix(gH,1.,.62*smoothstep(.25,1.9,th)),x=1.-(1.-spot(1.-exp(-th*(1.-h)),gT,Gk.x,u))*(1.-spot(1.-exp(-th*h),gT2,Gk.y,u));return mix(mix(x,clamp((a-.5)/.15+.5+u,0.,1.),gR),mix(a,clamp((a-.36)/.17+.5,0.,1.),rZ),rL);}`;
 /* one puff of spray: how much paint lands where */
-const P_ST=prog(`in vec2 q;in vec4 A;in vec4 B;uniform vec2 D;out vec2 l;out vec2 w;flat out vec4 a;flat out vec4 b;
-void main(){l=(q*2.-1.)*2.6;float c=cos(B.y),s=sin(B.y);vec2 e=l*A.z*vec2(1.,max(B.x,.13));w=A.xy+vec2(c*e.x-s*e.y,s*e.x+c*e.y);a=A;b=B;gl_Position=vec4(w/D*2.-1.,0,1);}`,
-HASH+`in vec2 l;in vec2 w;flat in vec4 a;flat in vec4 b;uniform vec4 C;uniform float R;uniform float Z;uniform float Sd;uniform float Ro;uniform vec2 Pf;out vec4 o;
+/* what lands is worked out by one program for every kind of puff. An iPad's chip can refuse a program outright, only when it is first drawn with ("No paint, code 0-0-1282-0", 767): then nothing lands and no fault shows. So there are three ways to do it. 0: all in one. 1: one small program for each kind (KD), the same dots. 2: the plainest there is. heal() finds the first that works and the device remembers it */
+const ST_V=`in vec2 q;in vec4 A;in vec4 B;uniform vec2 D;uniform float Kd,Ro;out vec2 l;out vec2 w;flat out vec4 a;flat out vec4 b;
+void main(){l=(q*2.-1.)*2.6;float c=cos(B.y),s=sin(B.y);vec2 e=l*A.z*vec2(1.,max(B.x,.13));w=A.xy+vec2(c*e.x-s*e.y,s*e.x+c*e.y);a=A;b=B;gl_Position=vec4(w/D*2.-1.,0,1);if(Kd>=0.){float k=Ro>0.?6.:B.w>1.5?floor(min(B.w,5.6)-.5):0.;if(abs(k-Kd)>.5)gl_Position=vec4(2,2,2,1);}}`,ST_F=HASH+`in vec2 l;in vec2 w;flat in vec4 a;flat in vec4 b;uniform vec4 C;uniform float R;uniform float Z;uniform float Sd;uniform float Ro;uniform vec2 Pf;out vec4 o;
 float rn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h3(vec3(i,1.)).x,h3(vec3(i+vec2(1,0),1.)).x,f.x),mix(h3(vec3(i+vec2(0,1),1.)).x,h3(vec3(i+vec2(1,1),1.)).x,f.x),f.y);}
 void main(){
 /* roller: solid while it is full, then paint only where the fleece still touches. The pattern belongs to the wall, so strips that overlap agree */
+
+#if KD<0||KD==6
 if(Ro>0.){vec2 p=abs(l);if(max(p.x,p.y)>1.2)discard;float n=.45*rn(w/(Ro*.62))+.33*rn(w/(Ro*.27)+31.)+.22*rn(w/(Ro*.13)+77.),dr=b.w;float ex=p.x+(rn(w/(Ro*.8)+13.)-.5)*.34*Ro/a.z,px1=1.3/a.z;
 float k=(1.-smoothstep(1.-px1-.10*Ro/a.z,1.+px1,ex))*(1.-smoothstep(.72,1.12,p.y)),th=mix(.12,.655,dr);k*=mix(.86+.28*n,.006+.994*smoothstep(th-.10,th+.10,n),smoothstep(0.,.35,dr));o=vec4(a.w*k);return;}
+#endif
+
+#if KD<0||KD==5
 if(b.w>5.5){float q=length(l);if(b.w<6.5){/* paint blown out along the wall: see blow */float A=1.1/a.z;o=vec4(a.w*(1.-smoothstep(1.-A,1.+A,q)));return;}
 /* the push itself, laid as a multiplier: how much of the paint stays. In streaks out from the middle, uneven, never a clean disc */if(q>1.05)discard;vec2 d=l/max(q,.001);float n=.62*rn(d*3.1+Sd+q*.9)+.38*rn(d*8.3+Sd*2.+q*.7);o=vec4(1.-a.w*exp(-pow(q/(.34+.46*n),2.8)*1.2)*(.45+1.1*n)*(1.-smoothstep(.75,1.05,q)));return;}
+#endif
+
+#if KD<0||KD==4
 if(b.w>4.5){/* one slice of a fat cap's cone. Denser towards its rim, so that slices laid along a line add up to an even wash with clean sides; on a curve the outside is softer and thinner */float q=length(l),so=floor(b.z*.001)*.01,tl=mod(b.z,1000.)/499.-1.,out1=clamp(l.y*tl,-1.,1.);if(q>1.7)discard;so*=1.+1.1*max(out1,0.)-.72*max(-out1,0.);float qq=min(q,.955),k=.318/sqrt(1.-qq*qq)*(1.-smoothstep(1.-so,1.+so,q))*mix(1.,3.1*exp(-1.75*(1.+l.y*sign(tl))),min(1.,abs(tl)*1.05));/* round a bend the paint packs into a crisp dark line on the inside and melts away to nothing outside */
 float q2=h3(vec3(floor(w)+vec2(floor(Sd)*7.,0.),2.)).x;k*=mix(1.,.25+2.6*q2*q2,min(.8,C.y*1.2));o=vec4(a.w*k);return;}
+#endif
+
+#if KD<0||KD==3
 if(b.w>3.5){/* the last blast of a fat cap flare, from the owner's photos: a soft ring as wide as the flare, pale inside with a dot in the middle, lighter on the side the hand was going */float t=atan(l.y,l.x),q=length(l)*(1.+.012*cos(t*3.+1.)+.012*sin(t*2.));if(q>2.)discard;float fd=mod(b.z,1000.)*.001,sd=floor(b.z*.001),n=rn(w/(a.z*.33)+sd),k=.80*smoothstep(.40,.80,q)*(1.-smoothstep(.76,1.18,q))+.20*(1.-smoothstep(.55,1.10,q))+.34*exp(-pow(q/.25,2.));float tb=sd*.05-1.;k*=mix(1.,1.85*exp(-.8*(1.+clamp(l.y*sign(tb),-1.,1.3))),min(1.,abs(tb)));/* on a bend the ring is shaded like the flare under it */k*=mix(1.,smoothstep(mix(.95,.42,clamp((fd-.66)*2.94,0.,1.)),mix(-.65,-.95,clamp((fd-.66)*2.94,0.,1.)),l.x),fd)*(.86+.28*n);k+=.05*exp(-q*q*1.2);
 float q1=h3(vec3(floor(w)+vec2(floor(Sd)*7.,0.),2.)).x;k*=mix(1.,.25+2.6*q1*q1,min(.8,C.y*1.3));o=vec4(a.w*k*(1.-smoothstep(1.4,2.,q)));return;}
+#endif
+
+#if KD<0||KD==2
 if(b.w>2.5){/* a breath of specks: see dust */float q=dot(l,l);if(q>6.)discard;o=vec4(a.w*exp(-q*1.5)*(.35+1.3*rn(w/(a.z*.42)+b.z)));return;}
+#endif
+
+#if KD<0||KD==1
 if(b.w>1.5){/* a drop: see fleck */float s=b.z*.37,t=atan(l.y,l.x),A=1.2/a.z,q=length(l*vec2(mix(1.,.62,smoothstep(-.2,1.,l.x*.6)*fract(s*7.1)),1.))/(1.+.15*sin(2.*t+s)+.10*sin(3.*t+s*1.7)+.06*sin(5.*t+s*2.9)),k=1.-smoothstep(1.-A,1.+A,q);for(float i=0.;i<3.;i++){vec3 h=h3(vec3(b.z,i,5.));vec2 c=vec2(cos(h.x*2.4-1.2),sin(h.x*2.4-1.2))*(1.35+h.y);float g=.05+.24*h.z*h.z;k=max(k,1.-smoothstep(g-A,g+A,length(l-c)));}o=vec4(a.w*k);return;}
+#endif
+
+#if KD<1
 float d=length(l),d0=d;if(d>2.6)discard;if(C.w>0.){vec2 q5=l*l*l*l*l;d=mix(d,pow(abs(q5.x)+abs(q5.y),.2)*1.06,C.w);}else if(C.w<0.){float t=atan(l.y,l.x);d*=1.+.05*sin(t*4.+.7)+.055*sin(t*9.+2.1)+.06*sin(t*15.+4.);}float g=exp(-pow(d,C.x)*1.35);if(Pf.x>0.)g=exp(-pow(d/Pf.x,C.x)*1.35)+.10*exp(-pow(d*.95,2.2)*1.4);if(Pf.y>0.)g*=mix(1.,.16+1.25*smoothstep(.42,.86,d),Pf.y);g=mix(g,exp(-pow(d*.86,1.9)*1.9),clamp(C.z*4.2-.03,.03,.42));float gy=C.y,RR=b.w<-.5?0.:b.w>.5?R*.22:R;if(RR>0.){/* held back: measured from the owner's close-up of a real fat cap. A smooth middle, a dark gap, then a thick dusty ring, a little squared off */
 float th=atan(l.y,l.x),q=d*(1.+.022*cos(th*4.+.5)+.03*sin(th*2.+1.));float core=exp(-pow(q/.34,2.8)),w0=q-.92,band=exp(-pow(abs(w0)/(w0<0.?.18:.36),2.))*(.60+.11*sin(th+.8));g=mix(g,core+band+.03*exp(-q*q),RR);gy=mix(C.y,clamp(band*1.5+.25-core,.02,.80),RR);}float hal=C.z*(exp(-d*1.9)+.30*exp(-d*.95))*(1.-smoothstep(1.7,2.6,d));
-float m=a.w*g*(1.-gy),e=a.w*(g*gy+hal);/* a dusty cap throws its paint in clumps. They belong to the line: made anew for every puff they evened out, and all caps came out alike. Small and sharp, never soft blotches: those looked like a sponge */float q0=h3(vec3(floor(w)+vec2(floor(Sd)*7.,0.),2.)).x;q0=.10+4.7*pow(q0,5.)+.22*rn(w/(Z*3.)+Sd);e*=mix(1.,q0,min(1.,gy*1.8))*.95;o=vec4((m+e)*(1.-smoothstep(1.55,2.5,d0)));/* the outer mist fades to nothing: held still it used to end in a hard circle */}`);
+float m=a.w*g*(1.-gy),e=a.w*(g*gy+hal);/* a dusty cap throws its paint in clumps. They belong to the line: made anew for every puff they evened out, and all caps came out alike. Small and sharp, never soft blotches: those looked like a sponge */float q0=h3(vec3(floor(w)+vec2(floor(Sd)*7.,0.),2.)).x;q0=.10+4.7*pow(q0,5.)+.22*rn(w/(Z*3.)+Sd);e*=mix(1.,q0,min(1.,gy*1.8))*.95;o=vec4((m+e)*(1.-smoothstep(1.55,2.5,d0)));/* the outer mist fades to nothing: held still it used to end in a hard circle */
+#endif
+}`,stGo=k=>prog(ST_V,'#define KD '+k+'\n'+ST_F),ST_S=`in vec2 l;in vec2 w;flat in vec4 a;flat in vec4 b;uniform vec4 C;uniform float Ro;out vec4 o;void main(){float q=length(l),k;if(Ro>0.)k=1.-smoothstep(.8,1.1,max(abs(l.x),abs(l.y)));else if(b.w>6.5){o=vec4(1.);return;}else if(b.w>5.5||b.w>1.5&&b.w<2.5)k=1.-smoothstep(.75,1.1,q);else if(b.w>4.5)k=.45*(1.-smoothstep(.8,1.2,q));else if(b.w>3.5)k=.6*smoothstep(.3,.8,q)*(1.-smoothstep(.8,1.2,q))+.2*exp(-q*q);else k=exp(-1.35*q*q*(q*q*.5+.5));o=vec4(a.w*k*(1.-smoothstep(1.5,2.4,q)));}`;
+const glW=(()=>{try{const w=JSON.parse(localStorage.pieces_gl||'{}');return{s:[0,1,2].includes(w.s)?w.s:0,c:[0,1,2,3].includes(w.c)?w.c:0,m:w.m===1?1:0}}catch{return{s:0,c:0,m:0}}})(),stP={};
+const stOf=k=>stP[k]??=k==='plain'?prog(ST_V,ST_S):stGo(k);
+/* draws n puffs from the start of b with the way that works here */
+function stDraw(b,n,set){const go=(P,k)=>{use(P,u=>{set?.(u);gl.uniform1f(u.Kd,k)});gl.bindVertexArray(vaI);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,n)};if(glW.s===0)return go(stOf(-1),-1);if(glW.s===2)return go(stOf('plain'),-1);
+ if(stRo)return go(stOf(6),6);const K=new Set;for(let i=0;i<n;i++){const w=b[i*8+7];K.add(w>1.5?Math.floor(Math.min(w,5.6)-.5):0)}for(const k of K)go(stOf(k),k)}
+let stRo=false;
 const QV=`in vec2 q;uniform vec4 M;uniform vec4 T;uniform vec4 U;uniform vec2 D;out vec2 v;out vec2 w;
 void main(){v=q;vec2 p=q*D;p=vec2(T.x*p.x+T.y*p.y,T.z*p.x+T.w*p.y)+U.xy;w=p/D;gl_Position=vec4(w*M.xy+M.zw,0,1);}`;
 /* put one layer (and the live stroke on it) on the wall */
@@ -505,14 +533,24 @@ vec2 cl2(vec2 p){vec2 q=p*D-Ca.xy;return vec2(Ca.z*q.x+Ca.w*q.y,-Ca.w*q.x+Ca.z*q
 float card(vec2 p){if(Cb.z<.5)return 1.;vec2 e=abs(cl2(p))-Cb.xy;return smoothstep(-1.2,1.2,max(e.x,e.y));}
 float wetq=0.;/* how wet the paint underneath is */uniform float Sp;/* how much of this line's edge is loose mist: little for a hard line close in, all of it from far off */
 float spk(float a,vec2 p,float under){float h=hs(floor(p*D)+vec2(17.3,5.1));return mix(a,clamp((a-h)*2.8+.5,0.,1.),.60*Sp*smoothstep(.45,.90,under)*(1.-.72*wetq)*smoothstep(.004,.05,a)*(1.-smoothstep(.95,.996,a)));}
-vec4 ink(sampler2D K,vec2 p,vec3 c){if(Dk>0.&&(Gs<.5||Dk<.999)){vec2 r=inDoor(p);if(isDoor(r)||Lf>.5&&onLeaf(leafQ(r,sD)))return vec4(0.);}float k=texture(K,p).r;wetq=0.;if(wetOn>.5){vec4 x=texture(X,p);if(x.a>.03){wetq=x.a;vec2 d=p*D/Z1;vec2 o=(vec2(vn(d*.045),vn(d*.045+31.))-.5)*7.+(vec2(vn(d*.16+5.),vn(d*.16+47.))-.5)*3.;o*=Z1*x.a;
+
+#ifndef CUT
+#define CUT 0
+#endif
+vec4 ink(sampler2D K,vec2 p,vec3 c){
+#if CUT>2
+return vec4(c,texture(K,p).r*.95*card(p));
+#else
+if(Dk>0.&&(Gs<.5||Dk<.999)){vec2 r=inDoor(p);if(isDoor(r)||Lf>.5&&onLeaf(leafQ(r,sD)))return vec4(0.);}float k=texture(K,p).r;wetq=0.;if(wetOn>.5){vec4 x=texture(X,p);if(x.a>.03){wetq=x.a;vec2 d=p*D/Z1;vec2 o=(vec2(vn(d*.045),vn(d*.045+31.))-.5)*7.+(vec2(vn(d*.16+5.),vn(d*.16+47.))-.5)*3.;o*=Z1*x.a;
 float f=.4*texture(K,p+o/D).r+.3*texture(K,p+(o*.45-vec2(0.,1.5*Z1*x.a))/D).r+.3*texture(K,p-(o*.5+vec2(0.,3.*Z1*x.a))/D).r;
 /* a solid pass covers wet paint, as real spray does. Only its thin soft edge picks the other colour up. It used to swap up to 80% of the new colour for the old one, in blocks, and an outline over a fresh fill came out dirty */
 k=mix(k,.5*k+.5*f,x.a);
 /* a mist on wet paint: the fine dots sink in and run together, so a fade between two wet colours is smooth. A solid pass keeps its own edge */
 float thin=x.a*exp(-.55*k);if(thin>.04){float g=0.;float t0=hs(p*D*3.7)*6.283;for(int i=0;i<TAPS;i++){float fi=float(i),a1=t0+fi*2.39996;g+=texture(K,p+vec2(cos(a1),sin(a1))*sqrt((fi+.5)/float(TAPS))*9.*Z1/D).r;}k=mix(k,g/float(TAPS),min(1.,thin*1.15));}
 c=mix(c,x.rgb/max(x.a,.01),x.a*.42*exp(-k*1.15));}}
-/* most of the soaking in is in the middle: the soft edge keeps its width, or a fat line comes out thin */if(Th<1.)k*=mix(1.,Th,k/(k+1.))*(.62+.76*(.6*vn(p*D/Z1*.028)+.4*vn(p*D/Z1*.11+9.)));if(MoK>0.){float q=texture(MoT,MoS.xy+p*MoS.zw).b;if(q>.01)k=mix(k,MoK*(1.-exp(-.9*k/MoK)),min(1.,q*1.1));}return vec4(c,k*.95*card(p));}
+/* most of the soaking in is in the middle: the soft edge keeps its width, or a fat line comes out thin */if(Th<1.)k*=mix(1.,Th,k/(k+1.))*(.62+.76*(.6*vn(p*D/Z1*.028)+.4*vn(p*D/Z1*.11+9.)));if(MoK>0.){float q=texture(MoT,MoS.xy+p*MoS.zw).b;if(q>.01)k=mix(k,MoK*(1.-exp(-.9*k/MoK)),min(1.,q*1.1));}return vec4(c,k*.95*card(p));
+#endif
+}
 /* two colours meeting. Mixed as plain numbers the middle goes dull and dirty; spray is tiny dots side by side, which the eye adds up as light. This is the light that was missing. Black and white keep their strength: a big step from dark to light gets little of it */
 vec3 lift2(vec4 t,vec3 c,float a){if(t.a<.02||a<.004||a>.996)return vec3(0.);vec3 u=min(t.rgb/t.a,vec3(1.));float A=a+t.a*(1.-a),q=a/A;vec3 m=mix(u,c,q),l=pow(mix(pow(u,vec3(2.2)),pow(c,vec3(2.2)),q),vec3(.4545));float d=abs(dot(u-c,vec3(.3,.59,.11)));/* only the colour's strong parts are lifted, or yellow into green goes pale */float lo=min(l.r,min(l.g,l.b)),hi=max(l.r,max(l.g,l.b));return max(l-m,vec3(0.))*(hi-lo>.02?(l-lo)/(hi-lo):vec3(1.))*A*mix(.85,.15,smoothstep(.30,.85,d));}
 `;
@@ -574,12 +612,23 @@ if(t.a<=0.){o=vec4(0.);return;}/* bare wall: most of the picture, nothing more t
 if(px.x>0.&&(t.a<.996||Gk.x>.05))grain(w*D/(Z1*6.4),steep);if(px.x>0.&&t.a<.996){rZ=1.-smoothstep(.50,.95,px.x*D.x);rL=thinRun(v2,px.x*D.x,t.a);}
 if(Gk.x>.02&&px.x*D.x<=.72&&t.a>.02&&cs>.004){vec2 j=(fract(g0.r*vec2(37.3,71.7))-.5)*mix(2.6,.7,smoothstep(.30,.60,cs));vec4 q=s1((floor(v2*D+j)+.5)/D);if(q.a>.2)t.rgb=mix(t.rgb,q.rgb/q.a*t.a,Gk.x*smoothstep(.2,.5,q.a)*smoothstep(.004,.03,cs)*(1.-.9*wetq));/* wet paint runs together: no specks of it */}
 mtl=0.;if(metal>.5&&t.a>.02)t.rgb=shine(t.rgb/t.a,t.a)*t.a;if(clip>.5){float a=texture(G,w).a;t*=a;}if(Mt.x>.5){t=onWall(t);}else if(px.x>0.&&t.a>.003)t*=drops(cloud(-log(1.-min(t.a,.9965))))/t.a;if(px.x>0.&&!gls)t.rgb*=1.+((g0.g-.5)*.5+(g1.g-.5)*.7)*Gk.x*(.012+.14*Mt.y)*(1.-.85*mtl);if(WG>0.)t=gloss(t);t.rgb=min(t.rgb,vec3(t.a))*dSh;/* water gives back about three quarters of the light, a touch greyer */if(Rf>0.){t.rgb=mix(t.rgb,vec3(dot(t.rgb,vec3(.30,.55,.15))),.10)*.76+vec3(.030,.029,.027)*t.a;t*=pud*.94;}o=t*op;}`);
-const P_CM=prog(QV,`in vec2 v;in vec2 w;uniform sampler2D K,Bf,Un,Lt;uniform float Lk,Du,Dr,Hz,Lp;uniform vec4 c;out vec4 o;
+/* CUT, for a chip that refuses the whole of it (see glW). 0: everything. 1: no lap marks. 2: no dust round a line either. 3: no wet mixing, moss or thirst */const cmGo=n=>prog(QV,`#define CUT ${n}
+in vec2 v;in vec2 w;uniform sampler2D K,Bf,Un,Lt;uniform float Lk,Du,Dr,Hz,Lp;uniform vec4 c;out vec4 o;
 #define TAPS 14
-`+INK+`/* the dust round a line (744, from the owner's photos): the can always throws it, but you only see it where paint and what is under it are far apart, light on dark or dark on light. White on black shows it most and widest. Un: what is under this line, a small picture taken as it starts. The line itself never changes */
+`+INK+`
+#if CUT<2
+/* the dust round a line (744, from the owner's photos): the can always throws it, but you only see it where paint and what is under it are far apart, light on dark or dark on light. White on black shows it most and widest. Un: what is under this line, a small picture taken as it starts. The line itself never changes */
 float dusty(float k){if(Du<=0.||k>2.5)return k;const vec3 Y=vec3(.30,.59,.11);float d=dot(c.rgb,Y)-dot(texture(Un,v).rgb,Y),g=smoothstep(.32,.78,abs(d))*(d>0.?1.:.60);/* a little overspray settles round every line, whatever the colours, thicker here and thinner there, so a line sits in the paint round it and never looks cut out (750) */if(Hz>0.){vec2 q=w*D/(Z1*6.4);g=max(g,Hz*(.45+1.1*smoothstep(.2,.8,.65*vn(q*.42+3.)+.35*vn(q*1.3+17.))));}if(g<.01)return k;/* how much line there is round about, nearer counting for more: that is the skirt, Dr wide */
 float z=0.,t0=hs(v*D*1.7+3.)*6.283;for(int i=0;i<16;i++){float f=(float(i)+.5)/16.,a=t0+float(i)*2.39996;z+=1.-exp(-1.5*texture(K,v+vec2(cos(a),sin(a))*f*Dr/D).r);}return k+Du*g*z/16.*exp(-1.6*k);}
-void main(){vec4 n=ink(K,v,c.rgb);n.a=dusty(n.a);if(Lp>0.){/* a lap mark: see lapUp */float q=texture(Lt,v).r;if(q>.01){vec2 z=w*D/(Z1*6.4);n.rgb*=1.-Lp*q*smoothstep(.2,.7,texture(Bf,v).a)*(.45+1.*(.65*vn(z*.32+9.)+.35*vn(z*1.3)))*(1.-exp(-1.6*n.a));}}float a=1.-exp(-n.a);o=vec4(n.rgb*a,a);if(Lk>=0.){vec4 t=texture(Bf,v);a=spk(a,v,t.a);o=vec4(n.rgb*a,a);vec3 z=lift2(t,n.rgb,a);if(Lk>.5)z/=max(.02,a+t.a*(1.-a));o.rgb+=z;}}`);
+#endif
+void main(){vec4 n=ink(K,v,c.rgb);
+#if CUT<2
+n.a=dusty(n.a);
+#endif
+#if CUT<1
+if(Lp>0.){/* a lap mark: see lapUp */float q=texture(Lt,v).r;if(q>.01){vec2 z=w*D/(Z1*6.4);n.rgb*=1.-Lp*q*smoothstep(.2,.7,texture(Bf,v).a)*(.45+1.*(.65*vn(z*.32+9.)+.35*vn(z*1.3)))*(1.-exp(-1.6*n.a));}}
+#endif
+float a=1.-exp(-n.a);o=vec4(n.rgb*a,a);if(Lk>=0.){vec4 t=texture(Bf,v);a=spk(a,v,t.a);o=vec4(n.rgb*a,a);vec3 z=lift2(t,n.rgb,a);if(Lk>.5)z/=max(.02,a+t.a*(1.-a));o.rgb+=z;}}`);let P_CM=cmGo(glW.c);
 /* one layer, small, for the picture of what is under a line (see dusty) */
 const P_UN=prog(QV,`in vec2 v;in vec2 w;uniform sampler2D L;uniform vec4 Sc;uniform vec2 D;uniform float op;out vec4 o;void main(){vec2 p=Sc.xy+v*Sc.zw,e=2./D*Sc.zw;o=op*.25*(texture(L,p+e)+texture(L,p-e)+texture(L,p+vec2(e.x,-e.y))+texture(L,p+vec2(-e.x,e.y)));}`);
 /* the cardboard: its own little sheet of paint. mode 0 keeps new overspray on it, mode 1 shows it on the wall */
@@ -618,7 +667,7 @@ for(const va of[vaQ,vaI]){gl.bindVertexArray(va);gl.bindBuffer(gl.ARRAY_BUFFER,q
 gl.bindBuffer(gl.ARRAY_BUFFER,inst);for(const i of[1,2]){gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,4,gl.FLOAT,false,32,(i-1)*16);gl.vertexAttribDivisor(i,1)}
 const texs=new Set();
 /* layers nothing has landed on yet (a piece starts with four): drawing them cost as much as a full one each, every frame */const blank=new WeakSet();
-const mk=(w,h,f16)=>{const t=gl.createTexture();gl.activeTexture(gl.TEXTURE7);gl.bindTexture(gl.TEXTURE_2D,t);const h16=f16&&HF;gl.texImage2D(gl.TEXTURE_2D,0,h16?gl.R16F:gl.RGBA8,w,h,0,h16?gl.RED:gl.RGBA,h16?gl.HALF_FLOAT:gl.UNSIGNED_BYTE,null);
+const mk=(w,h,f16)=>{const t=gl.createTexture();gl.activeTexture(gl.TEXTURE7);gl.bindTexture(gl.TEXTURE_2D,t);const h16=f16&&HF;if(glW.m)gl.texStorage2D(gl.TEXTURE_2D,1,h16?gl.R16F:gl.RGBA8,w,h);else gl.texImage2D(gl.TEXTURE_2D,0,h16?gl.R16F:gl.RGBA8,w,h,0,h16?gl.RED:gl.RGBA,h16?gl.HALF_FLOAT:gl.UNSIGNED_BYTE,null);
 for(const[k,v]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);
 const fb=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);gl.disable(gl.SCISSOR_TEST);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);const o={t,fb,w,h};gl.bindTexture(gl.TEXTURE_2D,null);texs.add(o);return o};
 const rm=o=>{if(o&&texs.delete(o)){gl.deleteTexture(o.t);gl.deleteFramebuffer(o.fb)}};
@@ -651,7 +700,7 @@ async function wallSet(){const d=doc,id=doc.surf,t=WALLS[id];if(!t)return;let w,
 /* what the wall is like at one spot: 0 where it's masked off, otherwise how well paint reaches */
 const wallAt=(x,y,g=isGls(L()))=>{if(!surfPx)return 1;if(doorS>0&&inDoorway(x,y))return g&&doorS===1?1:0;const q=surfPx,X=Math.floor((surfSc[0]+x/doc.W*surfSc[2])*q.W),Y=Math.floor((surfSc[1]+y/doc.H*surfSc[3])*q.H);if(X<0||Y<0||X>=q.W||Y>=q.H)return 0;const i=(Y*q.W+X)*4;return q.d[i]<110?0:Math.max(.05,q.d[i+2]/255)};
 const WALL={light:['#ffffff','#0a0a0b'],dark:['#3b3c3e','#0a0a0b']};let edge=[0,0,0];
-/* the lists of walls, by the kind of place (763). A wall that is in none of them comes last */const PLACES=[['Walls',['shutter','shops','gate','panel','tracks','beck','warehouse']],['Underground',['tunnel','carpark','water','culvert']],['Trains and van',['train','longtrain','sprinter','longsprinter','hopper','van']]];{const l=Object.keys(WALLS).filter(k=>!WALLS[k].hide&&!PLACES.some(p=>p[1].includes(k)));if(l.length)PLACES.push(['More',l])}const SHOWN=PLACES.flatMap(p=>p[1]);const wallBtn=(d,n,x)=>`<button ${d}><span style="--b:${x}"></span><b>${n}</b></button>`,wallPic=i=>`url(walls.webp);--x:${i*100/(Object.keys(WALLS).length-1)}%`;
+/* the lists of walls, by the kind of place (763). A wall that is in none of them comes last */const PLACES=[['Walls',['shutter','shops','gate','panel','tracks','beck','warehouse']],['Underground',['tunnel','carpark','water','culvert']],['Trains and van',['train','longtrain','sprinter','longsprinter','hopper','van']]];{const l=Object.keys(WALLS).filter(k=>!WALLS[k].hide&&!PLACES.some(p=>p[1].includes(k)));if(l.length)PLACES.push(['More',l])}const SHOWN=PLACES.flatMap(p=>p[1]);const wallBtn=(d,n,x)=>`<button ${d}><span style="--b:${x}"></span><b>${n}</b></button>`,wallPic=i=>`url(walls-21.webp);--x:${i*100/(Object.keys(WALLS).length-1)}%`;
 const placeList=PLACES.map(([n,l])=>`<h4>${n}</h4>`+l.map(k=>wallBtn(`data-s="${k}"`,WALLS[k].n,wallPic(Object.keys(WALLS).indexOf(k)))).join('')).join('');
 $('wseg').innerHTML='<h4>Plain</h4>'+wallBtn('data-d="1"','Dark grey','linear-gradient(#3b3c3e,#3b3c3e)')+wallBtn('data-d="0"','White','linear-gradient(#fff,#fff)')+placeList;
 $('rw').innerHTML=placeList;
@@ -718,15 +767,15 @@ ${SHD}
 void main(){vec2 d=(Lt.yz-w)*Cm;float r=length(d),sun=Lt.x<1.5?1.:0.;vec2 L=sun>.5?normalize(vec2(Sn.x,-Sn.y)):d/max(r,.01);float sh=sun>.5?shd(w,Sc,Cm):0.;float gr=sun>.5?1.:r/(r+16.),k=1.;
 if(On>0.){vec2 P=Sc.xy+w*Sc.zw;float in1=Dk>0.&&P.x>Do.x&&P.x<Do.z&&P.y>Do.y&&P.y<Do.w?0.:1.;in1*=texture(Mp,P).r;/* only where paint can land: a post's shadow ran on over the road */vec2 e=L*max(.24,length(px*Cm))/Cm;float h=ht(w),s=.7*(ht(w-e)-ht(w+e))+.5*(ht(w-e*2.7)-ht(w+e*2.7)),c=0.;for(int i=1;i<=6;i++)c=max(c,ht(w+e*float(i)*1.15)-h-.10*float(i));
 if(Sz.x>0.&&(Su.x<=0.||P.y>Sv.x&&P.y<Sv.y)){vec2 f=L*.10/Cm;s+=.85*Sz.x*(sf(w-f)-sf(w+f));}k=1.+On*in1*gr*(.42*clamp(s,-.8,.55)-.34*smoothstep(0.,.45,c));}
-vec3 col;if(sun>.5){if(Wl.w<.5)col=mix(vec3(.90,.95,1.06),vec3(1.055,1.015,.945),smoothstep(.62,1.02,k))*k;else{/* low sun is golden, high sun white; in the houses' shadow only the soft light of the sky is left */vec3 q=mix(vec3(1.075,1.035,.99),vec3(1.12,.99,.80),Wl.z);col=mix(mix(vec3(.88,.95,1.07),q,smoothstep(.62,1.02,k))*k,mix(vec3(.680,.664,.695),vec3(.602,.578,.612),Wl.z)/* a real blue shade turned yellow paint olive */*mix(1.,k,.3),sh);}}else{float z=r/44.;float q=1./pow(1.+z*z,1.5);col=(vec3(.30,.32,.36)+vec3(.80,.765,.69)*q)*mix(1.,k,.35+.65*smoothstep(0.,.5,q));}
+vec3 col;if(sun>.5){if(Wl.w<.5)col=mix(vec3(.90,.95,1.06),vec3(1.055,1.015,.945),smoothstep(.62,1.02,k))*k;else{/* low sun is golden, high sun white; in the houses' shadow only the soft light of the sky is left */vec3 q=mix(vec3(1.075,1.035,.99),vec3(1.12,.99,.80),Wl.z);col=mix(mix(vec3(.88,.95,1.07),q,smoothstep(.62,1.02,k))*k,mix(vec3(.680,.664,.695),vec3(.602,.578,.612),Wl.z)/* a real blue shade turned yellow paint olive */*mix(1.,k,.3),sh);}}else{float z=r/(Lt.x>2.3?44.:50.);float q=1./pow(1.+z*z,1.5);/* night: outside the beam there is next to nothing (767). A saved picture stays open enough to see the piece */if(Lt.x<2.3)q*=1.-smoothstep(70.,190.,r);col=(Lt.x>2.3?vec3(.30,.32,.36)+vec3(.80,.765,.69)*q:vec3(.016,.019,.026)+vec3(1.09,1.05,.96)*q)*mix(1.,k,.35+.65*smoothstep(0.,.5,q));}
 o=vec4(col*.5,1.);}`),
 b:prog(QV,`in vec2 v;in vec2 w;uniform sampler2D L,Wt,Mp;uniform vec4 Sc;uniform vec2 Cm;uniform vec3 Lt,Hp;uniform float WG,On,op,Mk;out vec4 o;${SHD}const vec3 MT[8]=vec3[8](${METAL.map(V3).join()});
 void main(){if(v.x<0.||v.y<0.||v.x>1.||v.y>1.)discard;vec4 t=texture(L,v);if(t.a<.1)discard;vec3 q=t.rgb/t.a;float m=0.;if(Mk>.5)for(int i=0;i<8;i++)m=max(m,1.-smoothstep(.011,.024,distance(q,MT[i])));float wt=WG>0.?texture(Wt,w).r*WG:0.;if(m+wt<.01)discard;
 vec2 d=(Hp.xy-w)*Cm,l=normalize(d+vec2(.001));float s=0.;if(On>0.){vec2 e=l*.24/Cm;s=texture(Mp,Sc.xy+(w-e)*Sc.zw).a-texture(Mp,Sc.xy+(w+e)*Sc.zw).a;}
 float r=length(d)-s*16.,z=max(r,0.);vec3 c=mix(vec3(1.),q/max(max(q.r,q.g),max(q.b,.01)),.6)*m*(.17*exp(-z*z/260.)+.09*exp(-z/30.))+vec3(1.,.985,.95)*wt*(1.-m)*(.34*exp(-z*z/70.)+.07*exp(-z*z/900.));
 o=vec4(c*(1.-.92*shd(w,Sc,Cm))*smoothstep(.3,.9,t.a)*op,0.);}`)};
-const ltOn=()=>doc.light&&!inkOff,ltAt=()=>{const t=torch??=(()=>{const c=[(innerWidth/2-view.x)/view.s,(innerHeight*.45-view.y)/view.s];return{x:cl(c[0],0,doc.W),y:cl(c[1],0,doc.H)}})();return[doc.light,t.x/doc.W,t.y/doc.H]};
-const ltU=(u,px)=>{const o=doc.light===1&&outNow(),t=doc.sun||0;gl.uniform3f(u.Sn,...(o?sunDir(t):[-.76,.65,.5]));gl.uniform4f(u.Wl,o?o[0]:0,o?o[1]:0,1-Math.sin(Math.PI*Math.min(1,t*.86+.14))**.7,o?o[2]?2:1:0);gl.uniform3f(u.Lt,...ltAt());gl.uniform4f(u.Sc,...surfSc);gl.uniform1f(u.On,surfMap?mat().lt??1:0);bind(5,surfMap||surf);gl.uniform1i(u.Mp,5);gl.uniform2f(u.Cm,doc.W/PXCM(),doc.H/PXCM())};
+const ltOn=()=>doc.light&&!inkOff,ltAt=()=>{const t=torch??=(()=>{const c=[(innerWidth/2-view.x)/view.s,(innerHeight*.45-view.y)/view.s];return{x:cl(c[0],0,doc.W),y:cl(c[1],0,doc.H)}})();/* never out of sight: slide the wall and the beam comes along, or you would look at a black screen */if(!still){const m=.16,f=(v,o,n)=>cl(v,(n*m-o)/view.s,(n*(1-m)-o)/view.s);t.x=f(t.x,view.x,innerWidth);t.y=f(t.y,view.y,innerHeight)}return[doc.light,t.x/doc.W,t.y/doc.H]};
+const ltU=(u,px)=>{const o=doc.light===1&&outNow(),t=doc.sun||0;gl.uniform3f(u.Sn,...(o?sunDir(t):[-.76,.65,.5]));gl.uniform4f(u.Wl,o?o[0]:0,o?o[1]:0,1-Math.sin(Math.PI*Math.min(1,t*.86+.14))**.7,o?o[2]?2:1:0);{const a=ltAt();gl.uniform3f(u.Lt,still&&a[0]===2?2.6:a[0],a[1],a[2])}gl.uniform4f(u.Sc,...surfSc);gl.uniform1f(u.On,surfMap?mat().lt??1:0);bind(5,surfMap||surf);gl.uniform1i(u.Mp,5);gl.uniform2f(u.Cm,doc.W/PXCM(),doc.H/PXCM())};
 /* the torch goes where the can goes, a little behind it */
 function torchStep(dt){if(doc?.light!==2||!st||st.done||st.er)return;ltAt();const k=1-Math.exp(-dt*9),x=st.x-torch.x,y=st.y-torch.y;torch.x+=x*k;torch.y+=y*k;if(Math.hypot(x,y)*view.s>.5)dirtyView=true}
 function ltShadow(l,i,M,px){if(l.ref||move&&i===act)return;const c=.17*PXCM(),dot=c*doc.W*px[0]>0?c/(px[0]*doc.W):0;if(dot<1.2)return;/* from far off it is thinner than a dot of the screen */let N;if(doc.light===1){const[a,b]=outNow()?sunDir(doc.sun||0):[-.76,.65],q=Math.hypot(a,b);N=[M[0],M[1],M[2]-a/q*c/doc.W*M[0],M[3]+b/q*c/doc.H*M[1]]}else{const[,x,y]=ltAt(),k=c/(48*PXCM());N=[M[0]*(1+k),M[1]*(1+k),M[2]-x*k*M[0],M[3]-y*k*M[1]]}ltS=.30;try{layerPass(l,i,N,px,0)}finally{ltS=0}}
@@ -762,7 +811,7 @@ function liveLay(){const l=L(),s=st,all=open?rect(open.r):[0,0,doc.W,doc.H],E=()
 function warmLay(v,M,px){const l=L();if(!l)return;const was=blank.has(l.tex);blank.delete(l.tex);gl.enable(gl.SCISSOR_TEST);gl.scissor(0,0,1,1);try{layerPass({...l,op:0,clip:false},act,M,px,0)}finally{gl.disable(gl.SCISSOR_TEST);if(was)blank.add(l.tex)}}
 function warmUp(){const small=f=>{const o=mk(4,4);target(o);try{f()}finally{gl.disable(gl.BLEND);gl.disable(gl.SCISSOR_TEST);rm(o);dirtyView=true}},S=[
  ()=>{warm=1;dirtyView=true},
- ()=>{target(strokeT);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);gl.bindBuffer(gl.ARRAY_BUFFER,inst);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-9e3,-9e3,1,0,1,0,0,0]),gl.STREAM_DRAW);use(P_ST);gl.bindVertexArray(vaI);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,1);gl.disable(gl.BLEND)},
+ ()=>{target(strokeT);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);gl.bindBuffer(gl.ARRAY_BUFFER,inst);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-9e3,-9e3,1,0,1,0,0,0]),gl.STREAM_DRAW);stRo=false;stDraw([0,0,0,0,0,0,0,0],1);gl.disable(gl.BLEND)},
  ()=>small(()=>{gl.bindBuffer(gl.ARRAY_BUFFER,inst);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-9e3,-9e3,1,0,1,0,0,0]),gl.STREAM_DRAW);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);use(P_AM,u=>gl.uniform4f(u.c,0,0,0,1));gl.bindVertexArray(vaI);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,1)}),
  ()=>small(()=>{gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);bind(0,strokeT);bind(4,wetTex);bind(3,before);use(P_CM,u=>{inkU(u);gl.uniform1i(u.K,0);gl.uniform1i(u.Bf,3);gl.uniform4f(u.c,0,0,0,1)});Q()}),
  ()=>small(()=>warmLay(1,[2,2,-1,-1],[.25,.25]))];
@@ -916,10 +965,15 @@ function draw(){if(stroking()){flush();liveLay()}target(null);gl.clearColor(...e
  litLayers(M,px,l=>l.vis);if(warm&&!stroking()){const v=warm;warm=0;warmLay(v,M,px)}poolPass(M,px,cv.width,cv.height);airDraw(M);if(card)cardDraw(M);if(ltOn())ltShade(M,px);gl.disable(gl.BLEND);cardUI()}
 /* flat render to pixels, for pictures and thumbnails */
 let still=false;
-function render(w,h,{wall=true,only=-1,tex=false,lit=false}={}){still=true;const o=mk(w,h),M=[2,2,-1,-1],px=[1/w,1/h];target(o);if(wall){gl.disable(gl.BLEND);bind(0,surf);bind(9,surfDoor||surfLamp||surf);use(P_WL,u=>{doorU(u);grainU(u,px);bind(5,surfMap||surf);gl.uniform1i(u.Mp,5);scanU(u,px,surfPx&&mat().scan,1);gl.uniform2f(u.Cm,doc.W/PXCM(),doc.H/PXCM());gl.uniform1f(u.Sk,surfPx?.010+.27*(mat().por||0):.014);gl.uniform1i(u.Dr,9);gl.uniform1i(u.W,0);gl.uniform4f(u.Sc,...surfSc);gl.uniform4f(u.M,...M);gl.uniform2f(u.px,...px)});Q()}
- if(lit&&ltOn())litLayers(M,px,l=>l.vis);else layers.forEach((l,i)=>(only<0?l.vis:i===only)&&layerPass(only<0?l:{...l,clip:false},i,M,px,0,only>=0));if(wall&&only<0)poolPass(M,px,w,h);if(lit&&ltOn())ltShade(M,px);still=false;gl.disable(gl.BLEND);if(tex)return o;
- const d=new Uint8ClampedArray(w*h*4);gl.bindFramebuffer(gl.FRAMEBUFFER,o.fb);gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(d.buffer));rm(o);
- if(!wall)for(let i=0;i<d.length;i+=4){const a=d[i+3];if(a&&a<255){const k=255/a;d[i]*=k;d[i+1]*=k;d[i+2]*=k}}return new ImageData(d,w,h)}
+function render(w,h,q={}){const{wall=true,tex=false}=q;let o=mk(w,h);target(o);renderDraw(w,h,q);if(tex&&!viaCv)return o;
+ let d=new Uint8ClampedArray(w*h*4);if(!viaCv){gl.bindFramebuffer(gl.FRAMEBUFFER,o.fb);gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(d.buffer));if(wall){let any=false;for(let i=3;i<d.length;i+=404)if(d[i]){any=true;break}if(!any)viaCv=true}}
+ /* a chip that will not draw on a hidden picture still draws on the screen: an empty studio on the owner's iPad (767). So the picture is drawn there and read back. Paint on its own is drawn over black and over white, and how much they differ says how solid it is */
+ if(viaCv){const W=cv.width,H=cv.height,read=c=>{target(null);gl.viewport(0,0,w,h);gl.clearColor(c,c,c,1);gl.clear(gl.COLOR_BUFFER_BIT);renderDraw(w,h,q);const a=new Uint8ClampedArray(w*h*4);gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(a.buffer));return a};cv.width=w;cv.height=h;try{d=read(0);if(wall)for(let i=3;i<d.length;i+=4)d[i]=255;else{const b=read(1);for(let i=0;i<d.length;i+=4)d[i+3]=255-Math.max(0,((b[i]-d[i])+(b[i+1]-d[i+1])+(b[i+2]-d[i+2]))/3)}}finally{cv.width=W;cv.height=H;dirtyView=true}
+  if(tex){bind(0,o);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(d.buffer));return o}}
+ rm(o);if(!wall)for(let i=0;i<d.length;i+=4){const a=d[i+3];if(a&&a<255){const k=255/a;d[i]*=k;d[i+1]*=k;d[i+2]*=k}}return new ImageData(d,w,h)}
+let viaCv=false;
+function renderDraw(w,h,{wall=true,only=-1,lit=false}){still=true;const M=[2,2,-1,-1],px=[1/w,1/h];if(wall){gl.disable(gl.BLEND);bind(0,surf);bind(9,surfDoor||surfLamp||surf);use(P_WL,u=>{doorU(u);grainU(u,px);bind(5,surfMap||surf);gl.uniform1i(u.Mp,5);scanU(u,px,surfPx&&mat().scan,1);gl.uniform2f(u.Cm,doc.W/PXCM(),doc.H/PXCM());gl.uniform1f(u.Sk,surfPx?.010+.27*(mat().por||0):.014);gl.uniform1i(u.Dr,9);gl.uniform1i(u.W,0);gl.uniform4f(u.Sc,...surfSc);gl.uniform4f(u.M,...M);gl.uniform2f(u.px,...px)});Q()}
+ if(lit&&ltOn())litLayers(M,px,l=>l.vis);else layers.forEach((l,i)=>(only<0?l.vis:i===only)&&layerPass(only<0?l:{...l,clip:false},i,M,px,0,only>=0));if(wall&&only<0)poolPass(M,px,w,h);if(lit&&ltOn())ltShade(M,px);still=false;gl.disable(gl.BLEND)}
 const toCanvas=(im,c=document.createElement('canvas'))=>{c.width=im.width;c.height=im.height;c.getContext('2d').putImageData(im,0,0);return c};
 
 /* ---------- undo: only the painted rectangle is kept, on the GPU ---------- */
@@ -960,7 +1014,7 @@ function brush(c,dist,press=1,px=PXCM(),fl=false){if(c.roll)return rollB(c,press
  const rate0=c.solid*1300*px/6.4/(1.6*r0);return{r,z:px/6.4,sp:mix(.10,1,cl((t-.26)/.42,0,1))*cl((11-c.edge)/7,.15,1),rate:rate0/(fl?k:Math.max(k,.55)/* a thin line close up must not flood */)**1.350/lp**.8*air,edge:Math.max(1.250,mix(c.edge*(.98+1.05*cl((.56-t)/.34,0,1)),1.5+.06*c.edge,far)+cl((.4-t)/.25,0,1)*.6)/* right back it is a soft cloud, whatever the cap */,grain:cl(c.grain+(.02+far*.24)*(c.mist??1),0,.95),halo:(c.halo*(1+far*2.6)+.003+.022*t*t+.07*far+near*.012)*mix(1,c.mist??1,1-far*.55),still:.40/c.solid,core:c.core||0,hol:c.hol||0,spat:c.spat||0,sq:c.sq||0,asp:c.asp||1,ring:(c.ring||0)*cl(press*1.300-.3,0,1)*cl((t-.22)/.34,0,1)/* close up it is one solid dot; it opens into a ring as you stand back */,rate0,air,hold:c.hold,spit:(c.spit||0)+near*.35}}
 const cssLine=()=>brush(cap(),S.dist,S.press);
 function flush(){if(!bn)return;const b=st.b;target(strokeT);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);gl.bindBuffer(gl.ARRAY_BUFFER,inst);gl.bufferData(gl.ARRAY_BUFFER,buf.subarray(0,bn*8),gl.STREAM_DRAW);
- use(P_ST,u=>{gl.uniform2f(u.Pf,b.core||0,b.hol||0);gl.uniform4f(u.C,b.edge,b.grain,b.halo,b.sq);gl.uniform1f(u.R,b.ring);gl.uniform1f(u.Ro,b.roll?b.px:0);gl.uniform1f(u.Sd,st.sd??=Math.random()*400);gl.uniform1f(u.Z,Math.max(1.5,cl(b.r/b.z*.014+.95,1,1.900)*b.z))});gl.bindVertexArray(vaI);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,bn);if(thinN){const n=thinN;thinN=0;gl.blendFunc(gl.ZERO,gl.SRC_COLOR);gl.bufferData(gl.ARRAY_BUFFER,thinB.subarray(0,n*8),gl.STREAM_DRAW);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,n)}gl.disable(gl.BLEND);bn=0;dirtyView=true}
+ const stU=u=>{gl.uniform2f(u.Pf,b.core||0,b.hol||0);gl.uniform4f(u.C,b.edge,b.grain,b.halo,b.sq);gl.uniform1f(u.R,b.ring);gl.uniform1f(u.Ro,b.roll?b.px:0);gl.uniform1f(u.Sd,st.sd??=Math.random()*400);gl.uniform1f(u.Z,Math.max(1.5,cl(b.r/b.z*.014+.95,1,1.900)*b.z))};stRo=!!b.roll;stDraw(buf,bn,stU);if(thinN){const n=thinN;thinN=0;gl.blendFunc(gl.ZERO,gl.SRC_COLOR);gl.bufferData(gl.ARRAY_BUFFER,thinB.subarray(0,n*8),gl.STREAM_DRAW);stDraw(thinB,n,stU)}gl.disable(gl.BLEND);bn=0;dirtyView=true}
 /* ---------- the blast of the can (749) ----------
    Right up to the wall the air pushes wet paint about. Held there or moved slowly, the spot floods, then the middle is blown thin and the paint runs out along the wall in legs, all round, uneven. Only with the can within 8 cm, only once a spot holds more than it can carry: a line drawn at an ordinary speed is never touched. Never in Flare, never a roller */
 const thinB=new Float32Array(8*64);let thinN=0;
@@ -1265,8 +1319,17 @@ for(const id in VS){const e=$(id),o=VS[id];let on=false;const set=v=>{const[r,h]
 /* one line sprayed by the real engine on a scrap surface. z = screen pixels per wall pixel */
 /* does the can leave any paint at all? Looked at once after a piece opens and each time a slider moves. If a device's chip can't add up paint in fine steps, the plain way is tried; if that fails too, a short code says what is wrong, so it can be put right (765) */
 let markSum=1,noPaint='';
-function paintCheck(){if(!doc||stroking()||running()||auto||gl.isContextLost())return;const f=()=>{testMark(CAPS[1],12,.85,120,40,1,[.1,.4,.8],false);return markSum>0};noPaint='';if(f())return;const e=gl.getError(),was=HF;if(HF){HF=false;settle();close();rm(strokeT);strokeT=mk(doc.W,doc.H,true);if(f()){toast('Paint is in a simpler mode on this device.',3500);return}}
- gl.bindFramebuffer(gl.FRAMEBUFFER,strokeT.fb);noPaint=`No paint, code ${was?1:0}-${gl.checkFramebufferStatus(gl.FRAMEBUFFER)-36053}-${e}-${gl.getError()}`;toast(noPaint+'. Please send us this code.',9000)}
+/* draws one dot with a program on a scrap and looks whether anything came out */
+function glTry(draw){while(gl.getError());const o=mk(8,8);let d=new Uint8Array(4);try{target(o);draw();const e=gl.getError();gl.disable(gl.BLEND);gl.bindFramebuffer(gl.FRAMEBUFFER,o.fb);gl.readPixels(4,4,1,1,gl.RGBA,gl.UNSIGNED_BYTE,d);return!e&&d[0]+d[1]+d[2]+d[3]>8}catch{return false}finally{gl.disable(gl.BLEND);rm(o)}}
+const stTry=k=>glTry(()=>{const b=new Float32Array([doc.W/2,doc.H/2,Math.max(doc.W,doc.H),1,1,0,k===6?1:0,k===6?1:k?k+1:0]);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);gl.bindBuffer(gl.ARRAY_BUFFER,inst);gl.bufferData(gl.ARRAY_BUFFER,b,gl.STREAM_DRAW);stRo=k===6;stDraw(b,1,u=>{gl.uniform4f(u.C,2,0,0,0);gl.uniform1f(u.Z,2);gl.uniform1f(u.Ro,k===6?4:0)});stRo=false});
+const cmTry=()=>{const k=mk(8,8);gl.clearColor(1,1,1,1);gl.clear(gl.COLOR_BUFFER_BIT);const e=mk(8,8),off=inkOff;inkOff=true;try{return glTry(()=>{bind(0,k);bind(4,wetTex);bind(3,e);use(P_CM,u=>{inkU(u);gl.uniform1i(u.K,0);gl.uniform1i(u.Bf,3);gl.uniform1f(u.Lk,0);gl.uniform4f(u.c,1,1,1,1)});Q()})}finally{inkOff=off;rm(k);rm(e)}};
+/* the plainest program there is, on a picture made each way; and a plain copy from one picture to another. Says in the code what kind of fault it is */
+let P_T=null;const tTry=m=>{const was=glW.m;glW.m=m;try{return glTry(()=>{use(P_T??=prog(QV,'in vec2 v;out vec4 o;void main(){o=vec4(1.);}'),u=>gl.uniform4f(u.M,2,2,-1,-1));Q()})}finally{glW.m=was}},bTry=()=>{while(gl.getError());const a=mk(4,4),b=mk(4,4),d=new Uint8Array(4);bind(0,a);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,4,4,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(64).fill(200));blit(a,b,0,0,4,4,0,0);gl.bindFramebuffer(gl.FRAMEBUFFER,b.fb);gl.readPixels(1,1,1,1,gl.RGBA,gl.UNSIGNED_BYTE,d);rm(a);rm(b);return d[0]>100&&!gl.getError()};
+/* the first way that works on this chip, for the spray and for laying a line. 9: none did */
+function heal(){let s=9,c=9;for(const n of[0,1,2]){glW.s=n;if((n===1?[0,6]:[0]).every(stTry)){s=n;break}}for(const n of[0,1,2,3]){try{if(n!==glW.c||!P_CM){glW.c=n;P_CM=cmGo(n)}}catch{continue}if(cmTry()){c=n;break}}
+ if(s<9&&c<9)try{localStorage.pieces_gl=JSON.stringify(glW)}catch{}return s+'-'+c}
+function paintCheck(){if(!doc||stroking()||running()||auto||gl.isContextLost())return;const f=()=>{testMark(CAPS[1],12,.85,120,40,1,[.1,.4,.8],false);return markSum>0},say=t=>toast('Your paint works again. Code '+t+'.',7000);const was=noPaint;noPaint='';while(gl.getError());if(f()){if(was)say('0');return}const e=gl.getError();if(!tTry(glW.m)&&tTry(1-glW.m)){/* pictures made the other way do work: start again with those, once */let once=true;try{once=!sessionStorage.pxgl;sessionStorage.pxgl='1';if(once)localStorage.pieces_gl=JSON.stringify({...glW,m:1-glW.m})}catch{once=false}if(once){settle();close();save().finally(()=>location.reload());return}}let h=heal();if(f())return say(h);if(HF){HF=false;settle();close();rm(strokeT);strokeT=mk(doc.W,doc.H,true);h='F'+heal();if(f())return say(h)}
+ gl.bindFramebuffer(gl.FRAMEBUFFER,strokeT.fb);const fs=gl.checkFramebufferStatus(gl.FRAMEBUFFER)-36053;noPaint=`No paint, code ${h}-${tTry(0)?1:0}${tTry(1)?1:0}${bTry()?1:0}-${fs}-${e}`;toast(noPaint+'. Restart the iPad or phone. If it stays, send us this code.',20000);/* the part of the system that prepares programs can fall over and get up again: look once or twice more *//* and with everything, not the plainest way it ended on */glW.s=0;if(glW.c){glW.c=0;try{P_CM=cmGo(0)}catch{}}if(HF0&&!HF){HF=true;rm(strokeT);strokeT=mk(doc.W,doc.H,true)}if(paintTry++<2)setTimeout(paintCheck,5000)}let paintTry=0;
 function testMark(c,dist,press,W,H,z,col,curve=true,load=1){settle();close();const sd=doc,ss=strokeT,sv=st;const lt=mk(W,H,true),flat=mk(W,H),out=mk(W,H);doc={...doc,W,H,cw:W/(PXCM0(sd)*z),surf:null};strokeT=lt;const dr=S.drips;S.drips=false;
  const b=brush(c,dist,press,PXCM0(sd)*z);st={b,er:false,c:col,spit:1};const n=Math.max(40,Math.ceil(W/Math.max(.8,b.r*(b.asp<1?.1:.2)))),t0=W*.76/(1300*z)*1.150;if(b.roll){st.load=load;let a=W*.10,e=H/2;for(let i=1;i<=40;i++){const x=W*(.10+.80*i/40);rollTo(st,a,e,x,H/2);a=x}}else{const am=curve?H*cl(.47-b.r*2.1/H,.04,.2):0,x0=Math.max(W*.12,Math.min(b.r*1.7,W*.22));for(let i=0;i<n;i++){const t=i/n,X=x0+(W-2*x0)*t,Y=H/2-Math.sin(t*6.3)*am;puff(X,Y,b.rate*(t0/n)*press*1.250,b.r,b.asp,b.asp<1?-S.ang*Math.PI/180:0);buf[(bn-1)*8+7]=1;if(b.spat)spatter(b,X,Y,(W-2*x0)/n)}}flush();
  target(flat);gl.disable(gl.BLEND);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);inkOff=true;bind(0,lt);bind(4,wetTex);use(P_CM,u=>{inkU(u);gl.uniform1i(u.K,0);gl.uniform1f(u.Lk,-1);gl.uniform4f(u.c,...col,1)});Q();
