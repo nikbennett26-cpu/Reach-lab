@@ -33,11 +33,20 @@ def lathe(prof,mats,seg=40):
     return me
 if k!='e':
     can=lathe([(0,.004,1),(R*.93,.004,1),(R*.985,.012,1),(R*.985,.030,1),(R*.965,.038,1),(R,.046,0),(R,.86,0),(R*.985,.90,0),(R*.93,.94,0),(R*.80,.978,0),(R*.66,1.0,0),(R*.62,1.004,1),(R*.62,1.022,1),(R*.56,1.026,1),(R*.40,1.018,1),(R*.30,1.03,1),(R*.30,1.045,3),(R*.33,1.047,3),(R*.33,1.125,3),(R*.29,1.137,3),(0,1.137,3)],[body,tin,lab,noz])
+    # one of each pair has its lid on: the tins the owner sent (Poly Haven Spray Paint Bottles, CC0; "I like these tins aswell (without the branding)"). Outline measured off that model, the body a
+    # quarter shorter so it fits the shelf. No label: plain colour, a metal rim at the foot and under the lid. The lidded one is the one that goes when a colour is in the bag
+    lid=mat('lid',body.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value[:3],.40,1 if k=='m' else 0);Q=.2165/.0328;zb=lambda z:z*Q*.79 if z<.1639 else .1639*Q*.79+(z-.1639)*Q*.91
+    cap=lathe([(q*Q,zb(z),m) for q,z,m in((0,.0004,1),(.0300,.0002,1),(.0321,.0004,1),(.0323,.0010,1),(.0323,.0030,1),(.0311,.0037,1),(.0318,.0047,0),(.0323,.0063,0),(.0323,.1622,0),(.0319,.1650,0),(.0312,.1668,1),(.0305,.1689,1),(.0300,.1692,1),(.0301,.1700,1),(.0312,.1697,4),(.0327,.1700,4),(.0328,.1712,4),(.0328,.2262,4),(.0326,.2271,4),(.0322,.2279,4),(.0315,.2285,4),(.0300,.2287,4),(0,.2287,4))],[body,tin,lab,noz,lid],48)
+    # the shelf above throws a round shadow on a lid, which made flat lids look pointed: each shelf's lids give back a little light of their own, as much as that shelf gets
+    caps=[]
+    for r in range(ROWS):
+        c=cap.copy();q=lid.copy();b=q.node_tree.nodes['Principled BSDF'];b.inputs['Emission Color'].default_value=(1,1,1,1);b.inputs['Emission Strength'].default_value=0 if k=='k' else .17/(1.0,1.41,1.92,2.48,3.03,3.56,3.95,4.12)[ROWS-1-r];c.materials[4]=q;caps.append(c)
     for r in range(ROWS):
         for i in range(-2,n+2):
             for j in(0,1):
                 x=(i+.5)*C+(-.245 if j==0 else .245);y=random.uniform(-.012,.02)
-                if not(taken and j==(1 if i%2 else 0)):o=bpy.data.objects.new('c',can);o.location=(x,y,r*Hc);sc.collection.objects.link(o)
+                L=j==(1 if i%2 else 0)
+                if not(taken and L):o=bpy.data.objects.new('c',caps[r] if L else can);o.location=(x,y,r*Hc);sc.collection.objects.link(o)
                 if not taken:q=bpy.data.objects.new('c',can);q.location=(x,.475,r*Hc);sc.collection.objects.link(q)
 # the strip: long, thin, a hand's width of white plastic. Everything else is only what bounces about the room and a little dusk through the window
 w=bpy.data.worlds.new('w');sc.world=w;w.use_nodes=True;w.node_tree.nodes['Background'].inputs[0].default_value=(.93,.97,1,1);w.node_tree.nodes['Background'].inputs[1].default_value=.075
