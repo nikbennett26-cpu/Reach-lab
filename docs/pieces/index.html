@@ -1012,7 +1012,11 @@ function draw(){if(stroking()){flush();liveLay()}target(null);gl.clearColor(...e
 let still=false;
 /* The owner's iPad (code F0-0-111-0-1282) sprays and lays paint, but refuses the one step that shows a layer on a picture out of sight: blank layer pictures, a black thumbnail and a false "No paint" (775). So there are three ways: out of sight; on the screen itself, at the size it has, a piece at a time, with the same drawing that shows the wall; and worked out here from the paint itself. Each is only used when the one before it fails */
 let hidBad=false,scrBad=false;const glErr=()=>{let e=0,k;for(let i=0;i<9&&(k=gl.getError());i++)e=k;return e};
-function render(w,h,q={}){const{wall=true,tex=false,only=-1}=q;let o=mk(w,h),d=null;
+/* a chip can also refuse without a word. So before a picture with the wall in it, one painted layer is drawn alone, small: paint that is there but doesn't show means this way is no good (776: the photo studio got the bare wall) */
+let hidOk=false,scrOk=false;function wayCheck(){const k=layers.findIndex(l=>l.vis&&!blank.has(l.tex));if(k<0)return;const w=48,h=Math.max(8,Math.round(48*doc.H/doc.W)),seen=d=>d.some((v,i)=>(i&3)===3&&v>2);if(!hidBad&&!viaCv&&hidOk||hidBad&&scrOk||scrBad)return;if(inkOf(layers[k],w,h).n<40)return;const q={wall:false,only:k};
+ if(!hidBad&&!viaCv){const o=mk(w,h),d=new Uint8Array(w*h*4);glErr();target(o);renderDraw(w,h,q);const e=glErr();gl.bindFramebuffer(gl.FRAMEBUFFER,o.fb);gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,d);rm(o);if(!e&&seen(d)){hidOk=true;return}hidBad=true}
+ if(seen(onScreen(w,h,q)))scrOk=true;else scrBad=true}
+function render(w,h,q={}){const{wall=true,tex=false,only=-1}=q;if(only<0)wayCheck();let o=mk(w,h),d=null;
  if(!hidBad&&!viaCv){glErr();target(o);renderDraw(w,h,q);if(glErr())hidBad=true;else{if(tex)return o;d=new Uint8ClampedArray(w*h*4);gl.bindFramebuffer(gl.FRAMEBUFFER,o.fb);gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(d.buffer));if(wall){let any=false;for(let i=3;i<d.length;i+=404)if(d[i]){any=true;break}if(!any)viaCv=true}}}
  if((hidBad||viaCv)&&!scrBad){d=onScreen(w,h,q);if(wall){let any=false;for(let i=0;i<d.length;i+=404)if(d[i]+d[i+1]+d[i+2]>12){any=true;break}if(!any)scrBad=true}else if(!d.some((v,i)=>(i&3)===3&&v)&&layers.some((l,i)=>(only<0?l.vis:i===only)&&!blank.has(l.tex)&&inkOf(l,24,24).n))scrBad=true}
  if((hidBad||viaCv)&&scrBad)d=byHand(w,h,q);
