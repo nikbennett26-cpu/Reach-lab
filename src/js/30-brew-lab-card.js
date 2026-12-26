@@ -394,7 +394,7 @@ function paintAge159(b,base159,days,mask159,inkG,colG,hold682=ageHold682){
  for(let y=0;y<h;y++){const row=y*w;for(let x=0;x<w;x++){const q=(row+x)*4;let ia=M[q+3];if(ia<8){/* preserve the antialiased edge; do not mistake a transparent blank pixel for paint */const df=Math.abs(d[q]-G[q])+Math.abs(d[q+1]-G[q+1])+Math.abs(d[q+2]-G[q+2]);if(!d[q+3]||df<24)continue;ia=-Math.min(140,df)}/* negative = fringe/haze: fades, but no pinholes */
    const fr=ia<0;if(fr)ia=-ia;let r=d[q],g=d[q+1],bl=d[q+2];const mx=Math.max(r,g,bl),mn=Math.min(r,g,bl),l=(mx+mn)/510,sat=mx?(mx-mn)/mx:0;
    let hue=0;if(mx!==mn){hue=mx===r?((g-bl)/(mx-mn))%6:mx===g?(bl-r)/(mx-mn)+2:(r-g)/(mx-mn)+4;hue=(hue*60+360)%360}
-   /* how fast this colour bleaches */const rate=sat<.12?(l<.25?.32:.2):(hue<20||hue>290)?1:hue<65?.62:hue<170?.45:.36;
+   /* how fast this colour bleaches */const rate=sat<.12?(l<.25?.20:.2):(hue<20||hue>290)?1.3:hue<65?.62:hue<170?.45:.36;
    const X=x/P,YP=y/P,ci=inkCell(X,YP),ii=(inkG[ci]||0)-1,ty0=IK[ii],
     ai=Math.min(AF.ah-1,Math.floor(y*AF.sc))*AF.aw+Math.min(AF.aw-1,Math.floor(x*AF.sc)),
     patch=AF.a[ai],detail=AF.b[ai],rain=AF.c[ai],dye=!!DYEINK[ty0],pane=panes.length>0&&panes.some(z=>X>=z[0]&&X<=z[2]&&YP>=z[1]&&YP<=z[3]),
@@ -404,7 +404,7 @@ function paintAge159(b,base159,days,mask159,inkG,colG,hold682=ageHold682){
     core=(Aat(x-E2,y)+Aat(x+E2,y)+Aat(x,y-E2)+Aat(x,y+E2))/1020,
     rim=Math.min(Aat(x-E,y),Aat(x+E,y),Aat(x,y-E),Aat(x,y+E))/255,
     edge=clamp(Math.max(1-ia/255,1-rim)),shield=v216FilmShield(ia/255,core,rel);
-   const f=Math.min(.76,a*rate*(.55+.45*sat)*kInk*exposure.sun*(1-.66*shield)),Y=.3*r+.59*g+.11*bl;
+   const f=Math.min(.84,a*rate*(.55+.45*sat)*kInk*exposure.sun*(1-.66*shield)),Y=.3*r+.59*g+.11*bl;
    r+=(Y-r)*f*.66;g+=(Y-g)*f*.66;bl+=(Y-bl)*f*.66;
    // Ageing reads as diminished film, not white paint added to a whole stroke.
    const wh=f*(dye?.019:mt?.055:.10);
@@ -439,7 +439,10 @@ function paintAge159(b,base159,days,mask159,inkG,colG,hold682=ageHold682){
  /* 4: THE WALL. Dirt, rain, rust, damp and flaking paint, worked out from the wall's own picture (weather682). Frames and other parts drawn over the wall only get a light film */
  {const W2=b.getImageData(0,0,w,h),K=weatherKeep682(w,h),paint=(x,y)=>{const ii=(inkG[inkCell(x/P,y/P)]||0)-1;return ii>=0&&!DYEINK[IK[ii]]};
   hold682.map=weather682(W2.data,G,M,w,h,P,{a:weatherAge682(days),mat:WEATHER682[sid]||WEATHER682.concrete,seed:AGS,paint,keep:K,map:hold682.map});b.putImageData(W2,0,0)}
+  /* and what grows over it (753) */{const S=WILD753[sid],g=wildAge753(days),im=leaves753();if(S&&g&&im){const ppc=Math.min(w,h)/72,cm=[w/ppc,h/ppc],items=hold682.grow753||(hold682.grow753=wildGrow753({id:sid,W:cm[0],H:cm[1],seed:AGS|1,zoom:1,top:()=>0,foot:()=>cm[1]}));wildDraw753(b,im,items,0,g,ppc,S.lu)}}
    b.restore();}
+/* the leaves, opened a little after the start so they are there when time is turned forward */
+let leafIm753=null;function leaves753(){if(!leafIm753){leafIm753=new Image();leafIm753.src='@@DATAURI:image/webp:leaves.webp@@'}return leafIm753.complete&&leafIm753.naturalWidth?leafIm753:null}setTimeout(leaves753,6000);
 // Frozen, guide-free photograph. Camera and time never write to the wall.
 // Work in luminance before adding grain. Limit sharpening to the local range,
 // leaving flat areas and single-pixel bright runs alone.
@@ -1015,7 +1018,7 @@ function camera159b(source,target,w,h,angle,flash,grain,scene){
 }
 (()=>{
  const $s=id=>$('#'+id+'159'),panel=$s('studio'),desk=$s('desk'),shot=$s('shot'),msg=$s('message'),save=$s('save');
- const ages=['Now','1 month','6 months','1 year','5 years'],buttons=ages.map((_,i)=>$('#age'+i+'a')),inputs=['angle','flash','grain','sharp'].map($s),more752=['wide','gold','street'].map($s);
+ const ages=['Now','1 day','1 week','1 month','6 months','1 year','5 years'],ageR753=$('#ageR159'),inputs=['angle','flash','grain','sharp'].map($s),more752=['wide','gold','street'].map($s);
  let session=null,raf=0,from159=null,vid159=null,mode159=false,settle226=0,held226=null;
  const press=(b,v)=>b.setAttribute('aria-pressed',String(v));
  function reveal159(show){
@@ -1040,7 +1043,7 @@ function camera159b(source,target,w,h,angle,flash,grain,scene){
   msg.textContent=flashReady619()&&!s.spot619?'Drag on the photo to move the flash':(s.mono166?'Black & white. ':'')+(s.age?'After '+ages[s.age]+'. ':'')+'Saves at '+w+' × '+h;shot.style.touchAction=flashReady619()?'none':'';
   $s('size').textContent='Size: '+(s.large?'large':'normal');press($s('size'),s.large);
   $s('size').setAttribute('aria-label',s.large?'Picture size: large. Tap for normal':'Picture size: normal. Tap for large');
-  buttons.forEach((b,i)=>press(b,i===s.age));
+  ageR753.value=s.age;$('#ageO159').textContent=ages[s.age];ageR753.setAttribute('aria-valuetext',ages[s.age]);
   ['degree','power','noise','detail'].forEach((id,i)=>$s(id).textContent=inputs[i].value+(i?'%':'°'));$s('realn').textContent=$s('real').value+'%';$s('widen').textContent=Math.round(50-.26*more752[0].value)+' mm';$s('goldn').textContent=more752[1].value+'%';$s('streetn').textContent=more752[2].value+'%'
  }
  function process(s,target,preview){
@@ -1052,7 +1055,7 @@ function camera159b(source,target,w,h,angle,flash,grain,scene){
     try{
      AGS=s.seed;_ar=s.seed;v121AgeMap=s.field;
      const c=document.createElement('canvas');c.width=s.base.width;c.height=s.base.height;
-     paintAge159(c.getContext('2d',{willReadFrequently:true}),s.base,[0,30,183,365,1825][s.age],s.mask,s.inks,s.cols,s.hold682||(s.hold682={}));
+     paintAge159(c.getContext('2d',{willReadFrequently:true}),s.base,[0,1,7,30,183,365,1825][s.age],s.mask,s.inks,s.cols,s.hold682||(s.hold682={}));
      s.field=v121AgeMap;s.aged=c;s.index=s.age
     }finally{AGS=old;_ar=seq;v121AgeMap=field}
    }
@@ -1369,7 +1372,7 @@ function camera159b(source,target,w,h,angle,flash,grain,scene){
  });
  save.addEventListener('click',()=>vid159?recStop159():mode159==='video'?recStart159():exportShot());
  $s('video').addEventListener('click',()=>{tab('video');queue(true)});
- buttons.forEach((b,i)=>b.addEventListener('click',()=>{session.age=i;queue()}));
+ /* one slider through the years: the label follows the finger, the picture a moment after it rests on a stop */let ageW753=0;ageR753.addEventListener('input',()=>{const s=session;if(!s||s.busy){return}s.next753=+ageR753.value;$('#ageO159').textContent=ages[s.next753];msg.textContent='Letting time pass…';save.disabled=true;clearTimeout(ageW753);ageW753=setTimeout(()=>{if(session!==s||vid159||s.finishing226)return;s.age=s.next753;queue()},170)});
  /* one light at a time: the sun is gone when the street lamp is on */
  more752[1].addEventListener('input',()=>{more752[2].value='0'});more752[2].addEventListener('input',()=>{more752[1].value='0'});
  for(const input of [...inputs,...more752,$s('real')]){

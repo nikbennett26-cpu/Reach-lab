@@ -71,13 +71,13 @@ try{
   assert(clean.tap==='save159'&&clean.save<=clean.h);
   await p.locator('#time159').tap();
   assert.equal(await p.locator('#years159').isVisible(),true);
-  await p.locator('#age1a').tap();
+  await p.evaluate(()=>{const e=document.querySelector('#ageR159');e.value=3;e.dispatchEvent(new Event('input',{bubbles:true}))});await p.waitForFunction(()=>!document.querySelector('#save159').disabled);
   await p.waitForFunction(()=>!document.querySelector('#save159').disabled);
-  assert.equal(await p.locator('#age1a').getAttribute('aria-pressed'),'true');
+  assert.equal(await p.locator('#ageO159').textContent(),'1 month');
   await p.locator('#lens159').tap();
   assert.equal(await p.locator('#adjustPanel159').isVisible(),true);
   await p.locator('#reset159').tap();assert.equal(await p.locator('#degree159').textContent(),'0°');
-  assert.equal(await p.locator('#age0a').getAttribute('aria-pressed'),'true');
+  assert.equal(await p.locator('#ageO159').textContent(),'Now');
   assert.equal(await p.locator('#real159').inputValue(),'60');
   await p.locator('#size159').tap();
   assert.equal(await p.locator('#size159').getAttribute('aria-pressed'),'true');

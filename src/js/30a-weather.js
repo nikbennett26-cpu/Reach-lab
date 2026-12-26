@@ -57,8 +57,8 @@ function weather682(d,G,M,w,h,P,o){
    if(flakes){
     /* paint: reds, pinks and purples go first, then yellow; blue, black and white last longest. It fades pale and chalky, and flakes off high spots and thin edges with a crisp broken edge */
     const mx=Math.max(r,g,b),mn=Math.min(r,g,b),sat=mx?(mx-mn)/mx:0;let hue=0;if(mx!==mn){hue=mx===r?((g-b)/(mx-mn))%6:mx===g?(b-r)/(mx-mn)+2:(r-g)/(mx-mn)+4;hue=(hue*60+360)%360}
-    const rate=typeof o.paint==='function'?0:sat<.12?.42:(hue<20||hue>285)?1:hue<65?.70:hue<170?.52:.46,fade=Math.min(.8,soft*rate*(.30+.55*SUN)*(.80+.40*cloud)),L=.3*r+.59*g+.11*b;
-    r+=(L-r)*fade*.62;g+=(L-g)*fade*.62;b+=(L-b)*fade*.62;const ch=fade*.20;r+=(222-r)*ch;g+=(218-g)*ch;b+=(210-b)*ch;
+    const rate=typeof o.paint==='function'?0:sat<.14?(mx<95?.14:.36):(hue<20||hue>285)?1+.25*(mx/255)*(1-sat)/* a pink has the least red in it to lose */:hue<65?.66:hue<170?.46:.40,E3=Math.max(3,Math.round(3*P)),thick=Math.min(M[(y*w+Math.max(0,x-E3))*4+3],M[(y*w+Math.min(w-1,x+E3))*4+3],M[(Math.max(0,y-E3)*w+x)*4+3],M[(Math.min(h-1,y+E3)*w+x)*4+3])/255,/* the middle of a full coat keeps its colour longer than a thin edge */fade=Math.min(.93,soft*rate*(.40+.88*SUN)*(.80+.40*cloud)*(1.12-.27*thick)),L=.3*r+.59*g+.11*b;
+    r+=(L-r)*fade*.70;g+=(L-g)*fade*.70;b+=(L-b)*fade*.70;/* chalk: the binder goes and the pigment lies loose, so it turns pale and dusty */const ch=fade*(.27+.10*(gritty-.5));r+=(222-r)*ch;g+=(218-g)*ch;b+=(210-b)*ch;
     /* turned and bent, or the chips line up in square steps */const bx=(noise682(vx/4.3,vy/4.7,sd+301)-.5)*3.4,by=(noise682(vx/4.9,vy/4.1,sd+331)-.5)*3.4,tx=vx*.81+vy*.59+bx,ty=vy*.81-vx*.59+by,n1=noise682(tx/14,ty/18,sd+201),n2=noise682(ty/5.6+vx*.05,tx/5.1,sd+233),n3=noise682(tx/1.9,ty/2.1,sd+263);
     const xa=Math.max(0,x-E2),xb=Math.min(w-1,x+E2),ya=Math.max(0,y-E2),yb=Math.min(h-1,y+E2),core=(M[(y*w+xa)*4+3]+M[(y*w+xb)*4+3]+M[(ya*w+x)*4+3]+M[(yb*w+x)*4+3])/1020;
     const cv=m.cav[Math.min(W*H-1,Math.floor(fy)*W+t)],risk=.50*n1+.34*n2+.22*n3+.16*(1-core)+.10*(1-pa)+.10*cv;

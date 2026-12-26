@@ -20,6 +20,6 @@ test('every wall on show in both apps has its own weather',()=>{
  for(const id of [...pieces.match(/const WALLS=\{.*/)[0].matchAll(/(?:^const WALLS=\{|\},)(\w+):\{/g)].map(m=>m[1]))assert(WEATHER682[id],id);
  for(const id of ['plastic','wplastic','gbox','rbox','unit','van','tunnel','tmap','tube','shop','reddoor','sticker'])assert(WEATHER682[id],id)});
 test('the painting studio has Fast forward with the shared weather, and no video button',()=>{
- assert(studio.includes('function weather682'));assert(studio.includes('time159')&&studio.includes('age4a'));assert(!/button type=\\"button\\" id=\\"video159/.test(studio))});
+ assert(studio.includes('function weather682'));assert(studio.includes('time159')&&studio.includes('ageR159'));assert(!/button type=\\"button\\" id=\\"video159/.test(studio))});
 test('mist melts into wet paint, and the finished line mixes like the live one',()=>{
  assert(/#define TAPS 4\n/.test(pieces)&&/#define TAPS 14\n/.test(pieces));assert.equal(pieces.split('lift2(t,n.rgb,a)').length,2);assert.equal(pieces.split('bind(3,before);use(P_CM').length,4)});
