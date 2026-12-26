@@ -606,8 +606,52 @@ function post188(t,w,h,amt,fl,mono,ang){fl=fl||0;
 function camera159(source,target,w,h,angle,flash,grain,scene){
  const amt=scene&&scene.real188||0;let src=source,sc=scene;
  if(amt>0&&scene){try{const o=depth188(source,scene,amt,w,h,flash);if(o.c){src=o.c;sc=o.sc}}catch(_){}}
- camera159b(src,target,w,h,angle,flash,grain,sc);
+ /* the lens bends the finished photo, so a flash he has dragged is put where it lands behind the lens (752) */
+ const wide=scene&&scene.wide752||0,L=wide?lens752(w,h,wide,scene.seed):null,held=sc&&sc.spot619;if(L&&held)sc.spot619=L.at(held[0],held[1]);
+ try{camera159b(src,target,w,h,angle,flash,grain,sc);
+  if(scene&&(scene.gold752||scene.street752))light752(target,w,h,scene.gold752||0,scene.gold752?0:scene.street752,flash,sc)
+ }finally{if(L&&held)sc.spot619=held}
+ if(L)bend752(target,w,h,wide,L);
  if(amt>0){try{post188(target,w,h,amt,flash,flash&&scene?.mono166,angle)}catch(_){}}}
+// A 24 MM LENS IN THE HAND (752). Worked out as rays: a phone held at chest height, tipped up a little and never quite level, in front of a flat wall.
+// On top of that the lens itself bows straight lines outwards. Zoomed just far enough that no empty corner shows. at(u,v): which spot of the straight picture a spot of the photo sees.
+function lens752(w,h,wide,seed=1){
+ const s=((Math.imul(seed||1,2654435761)>>>0)/4294967296)<.5?-1:1,D=Math.hypot(w,h)/2,T=.90*wide+.001,pitch=-.058*wide,roll=s*.0125*wide,yaw=-s*.030*wide,cr=Math.cos(roll),sr=Math.sin(roll),cp=Math.cos(pitch),sp=Math.sin(pitch),cy=Math.cos(yaw),sy=Math.sin(yaw),K=.085*wide;let z=1;
+ const ray=(x,y)=>{const q=(1+K*(x*x+y*y))/(1+K)*T,X=(x*cr-y*sr)*q,Y=(x*sr+y*cr)*q,Z=cp-Y*sp,Y1=Y*cp+sp,X1=X*cy+Z*sy,Z1=Z*cy-X*sy;return[X1/Z1/T,Y1/Z1/T]};
+ const [ox,oy]=ray(0,0),hx=w/2/D,hy=h/2/D;let mx=0;
+ for(let i=0;i<=40;i++)for(const [x,y] of [[-hx+2*hx*i/40,-hy],[-hx+2*hx*i/40,hy],[-hx,-hy+2*hy*i/40],[hx,-hy+2*hy*i/40]]){const p=ray(x,y);mx=Math.max(mx,Math.abs(p[0]-ox)/hx,Math.abs(p[1]-oy)/hy)}
+ z=.999/mx;
+ return {hx,hy,D,at:(u,v)=>{const p=ray((u*2-1)*hx,(v*2-1)*hy);return[.5+(p[0]-ox)*z/hx/2,.5+(p[1]-oy)*z/hy/2]}}
+}
+// The bent picture: darker and a touch softer towards the corners, with a hair of colour along hard edges out there, as a small wide lens gives.
+function bend752(target,w,h,wide,L){
+ const g=target.getContext('2d',{willReadFrequently:true}),im=g.getImageData(0,0,w,h),d=im.data,s=d.slice(),step=16,nx=Math.ceil(w/step)+1,ny=Math.ceil(h/step)+1,G=new Float32Array(nx*ny*2);
+ for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const p=L.at(i*step/(w-1),j*step/(h-1));G[(j*nx+i)*2]=p[0]*(w-1);G[(j*nx+i)*2+1]=p[1]*(h-1)}
+ const cx=(w-1)/2,cy=(h-1)/2,D2=cx*cx+cy*cy,F=.0011*wide;
+ for(let y=0,o=0;y<h;y++){const jy=y/step|0,b=y/step-jy;
+  for(let x=0;x<w;x++,o+=4){const jx=x/step|0,a=x/step-jx,i=(jy*nx+jx)*2,k=i+nx*2,w0=(1-a)*(1-b),w1=a*(1-b),w2=(1-a)*b,w3=a*b;
+   const X=G[i]*w0+G[i+2]*w1+G[k]*w2+G[k+2]*w3,Y=G[i+1]*w0+G[i+3]*w1+G[k+1]*w2+G[k+3]*w3,r2=((x-cx)*(x-cx)+(y-cy)*(y-cy))/D2,dim=1-wide*(.10*r2+.27*r2*r2);
+   for(let c=0;c<3;c++){const f=(1-c)*F*r2;let px=X+(X-cx)*f,py=Y+(Y-cy)*f;px=px<0?0:px>w-1.001?w-1.001:px;py=py<0?0:py>h-1.001?h-1.001:py;const xi=px|0,yi=py|0,q=px-xi,t=py-yi,m=(yi*w+xi)*4+c;d[o+c]=((s[m]*(1-q)+s[m+4]*q)*(1-t)+(s[m+w*4]*(1-q)+s[m+w*4+4]*q)*t)*dim}
+  }}
+ g.putImageData(im,0,0)
+}
+// THE LIGHT OF THE HOUR (752). gold: a low sun from one side, warm where it lands, blue in the shadows, a little haze round it. street: a sodium lamp above the wall at night.
+// Sodium light is nearly one colour: orange paint stays, red goes brown, blue and green go to dark greys. The flash is daylight, so where it lands the true colours come back.
+function light752(target,w,h,gold,street,flash,scene){
+ const g=target.getContext('2d',{willReadFrequently:true}),im=g.getImageData(0,0,w,h),d=im.data,lin=new Float32Array(256),back=new Uint8ClampedArray(4097),mono=!!scene?.mono166,spot=flash?scene?.spot619:null,A=w/h,F=Math.min(1,flash/.9),k=gold||street,side=((Math.imul(scene?.seed||1,2654435761)>>>0)/4294967296)<.5?-1:1;
+ for(let i=0;i<256;i++)lin[i]=toLin230(i/255);for(let i=0;i<4097;i++)back[i]=Math.round(255*toPic230(i/4096));
+ const M=Math.max(1,A),lx=.5+side*-.14;
+ for(let y=0,o=0;y<h;y++){const v=y/(h-1);for(let x=0;x<w;x++,o+=4){const u=x/(w-1),R=lin[d[o]],G=lin[d[o+1]],B=lin[d[o+2]];let r,e,b;
+  if(gold){const across=side<0?u:1-u,Y=.30*R+.59*G+.11*B,p=Math.sqrt(Y),lit=sm(clamp((p-.08)/.42))*(1-.50*across),fall=1.24-.60*across-.10*v,q=Math.hypot(across*A/M+.04,(v+.02)/M*1.0),haze=.105*Math.exp(-q*q/.16);
+   const kr=.72+.66*lit,kg=.70+.09*lit,kb=.86-.44*lit;r=R*kr*fall+haze;e=G*kg*fall+haze*.52;b=B*kb*fall+haze*.22}
+  else{const X=(u-lx)*A,yy=v+.30,q=X*X+yy*yy,near=Math.min(1.75,Math.pow(.60/(.24+q),1.35))*1.10,N=(.56*R+.42*G+.02*B),S=.27;/* what is left of the paint's own colour */
+   r=(N*(1-S)+R*S)*near*1.10+.0030;e=(N*(1-S)+G*S)*near*.37+.0020;b=(N*(1-S)+B*S)*near*.050+.0026}
+  let m=k;if(F){const f=F*Math.pow(flashBeam221(u,v,A,spot?spot[0]:.505,spot?spot[1]:.55),.85);m=k*(1-Math.min(1,f*1.12))}
+  r=R+(r-R)*m;e=G+(e-G)*m;b=B+(b-B)*m;
+  if(mono){r=e=b=.30*r+.60*e+.10*b}
+  d[o]=back[r>=1?4096:r*4096|0];d[o+1]=back[e>=1?4096:e*4096|0];d[o+2]=back[b>=1?4096:b*4096|0]}}
+ g.putImageData(im,0,0)
+}
 function flashBeam221(u,v,wh=.46,cu=.505,cv=.55){
  // Measured off the owner's two reference photos: a round pool of light just below the middle, still bright a quarter of the
  // picture's long side out, and all but gone at half of it. wh: the picture's width over its height.
@@ -971,7 +1015,7 @@ function camera159b(source,target,w,h,angle,flash,grain,scene){
 }
 (()=>{
  const $s=id=>$('#'+id+'159'),panel=$s('studio'),desk=$s('desk'),shot=$s('shot'),msg=$s('message'),save=$s('save');
- const ages=['Now','1 month','6 months','1 year','5 years'],buttons=ages.map((_,i)=>$('#age'+i+'a')),inputs=['angle','flash','grain','sharp'].map($s);
+ const ages=['Now','1 month','6 months','1 year','5 years'],buttons=ages.map((_,i)=>$('#age'+i+'a')),inputs=['angle','flash','grain','sharp'].map($s),more752=['wide','gold','street'].map($s);
  let session=null,raf=0,from159=null,vid159=null,mode159=false,settle226=0,held226=null;
  const press=(b,v)=>b.setAttribute('aria-pressed',String(v));
  function reveal159(show){
@@ -997,7 +1041,7 @@ function camera159b(source,target,w,h,angle,flash,grain,scene){
   $s('size').textContent='Size: '+(s.large?'large':'normal');press($s('size'),s.large);
   $s('size').setAttribute('aria-label',s.large?'Picture size: large. Tap for normal':'Picture size: normal. Tap for large');
   buttons.forEach((b,i)=>press(b,i===s.age));
-  ['degree','power','noise','detail'].forEach((id,i)=>$s(id).textContent=inputs[i].value+(i?'%':'°'));$s('realn').textContent=$s('real').value+'%'
+  ['degree','power','noise','detail'].forEach((id,i)=>$s(id).textContent=inputs[i].value+(i?'%':'°'));$s('realn').textContent=$s('real').value+'%';$s('widen').textContent=Math.round(50-.26*more752[0].value)+' mm';$s('goldn').textContent=more752[1].value+'%';$s('streetn').textContent=more752[2].value+'%'
  }
  function process(s,target,preview){
   if(s.index!==s.age){
@@ -1013,7 +1057,7 @@ function camera159b(source,target,w,h,angle,flash,grain,scene){
     }finally{AGS=old;_ar=seq;v121AgeMap=field}
    }
   }
-  s.sharp174=+inputs[3].value/100;s.real188=$s('camera').hidden?0:+$s('real').value/100;
+  s.sharp174=+inputs[3].value/100;s.real188=$s('camera').hidden?0:+$s('real').value/100;[s.wide752,s.gold752,s.street752]=more752.map(i=>$s('camera').hidden?0:+i.value/100);
   camera159(s.aged||s.base,target,...dims(s,preview),+inputs[0].value,+inputs[1].value/100,+inputs[2].value/100,s)
  }
  function stopPreview226(){
@@ -1043,7 +1087,7 @@ function camera159b(source,target,w,h,angle,flash,grain,scene){
    }catch(_){msg.textContent='Preview unavailable. Close and reopen to try again.'}
   })
  }
- function reset(){session.spot619=null;inputs.forEach(i=>i.value='0');inputs[3].value='62';$s('real').value='60';session.mono166=false;session.age=0;session.large=false;queue(true)}
+ function reset(){session.spot619=null;[...inputs,...more752].forEach(i=>i.value='0');inputs[3].value='62';$s('real').value='60';session.mono166=false;session.age=0;session.large=false;queue(true)}
  function open(lens){
   if(down||playOn||session)return;
   from159=document.activeElement;closeSheets();const guide=TRACE.on;
@@ -1103,7 +1147,7 @@ function camera159b(source,target,w,h,angle,flash,grain,scene){
  // thread where available. Keep just one frame in flight, not an image queue.
  function hdCamera227(v){
   if(typeof Worker==='undefined'||typeof OffscreenCanvas==='undefined'||typeof createImageBitmap!=='function')return;
-  const source=[clarity174,box188,light230,toLin230,toPic230,shade230,grid230,wall188,depth188,post188,camera159,flashBeam221,flashSpec221,
+  const source=[clarity174,box188,light230,toLin230,toPic230,shade230,grid230,wall188,depth188,post188,camera159,lens752,bend752,light752,flashBeam221,flashSpec221,
    glassRoom616,paintShade616,flashFilm617,filmGrain617,wetGlint617,flashDiffuse221,flashBlack224,flashReturn224,flashTracks222,flashWall225,flashSpot225,flashPlace619,flashLobe225,flashPeel225,camera159b].map(f=>f.toString()).join('\n')+'\nlet peel225=null,lut230=null,grain617=null;';
   const inks=Object.fromEntries(Object.keys(INK).map(k=>[k,{chrome:!!INK[k].chrome,gloss:!!INK[k].gloss}]));
   const js=`
@@ -1144,7 +1188,7 @@ function camera159b(source,target,w,h,angle,flash,grain,scene){
    const s=v.s;
    worker.postMessage({init:true,w:v.w,h:v.h,cfg:v.c,grid:GW,cell:C,
     scene:{p:s.p*v.w/s.base.width,surf225:s.surf225,wallSrc188:null,wall188:s.wall188||wall188(s)||null,panes165:s.panes165,relief164:s.relief164?{w:s.relief164.w,h:s.relief164.h,m:s.relief164.m}:null/* plain numbers only: the wall field also holds canvases, which a worker can't be sent */,flashRough221:s.flashRough221,
-    spot619:v.c.spot,mono166:v.c.mono,sharp174:v.c.sharp,real188:v.c.real}});
+    spot619:v.c.spot,mono166:v.c.mono,sharp174:v.c.sharp,real188:v.c.real,wide752:v.c.wide,gold752:v.c.gold,street752:v.c.street,seed:s.seed}});
   }catch(_){v.worker?.terminate();v.worker=null;if(url)URL.revokeObjectURL(url);v.workerUrl=null}
  }
  function sendHdFrame227(v){
@@ -1197,7 +1241,7 @@ function camera159b(source,target,w,h,angle,flash,grain,scene){
    v.mask=v.maskCtx.getImageData(0,0,sw,sh).data
   }catch(_){}
   wall188(s);const sc=Object.assign({},s,{base:null,p:s.p*sw/s.base.width,mask:v.mask,inks:inkG,
-   d188:null,track222:null,spot619:v.c.spot,mono166:v.c.mono,sharp174:v.c.sharp,real188:v.c.real});
+   d188:null,track222:null,spot619:v.c.spot,mono166:v.c.mono,sharp174:v.c.sharp,real188:v.c.real,wide752:v.c.wide,gold752:v.c.gold,street752:v.c.street});
   try{
    camera159(v.sample,v.camera,sw,sh,v.c.angle,v.c.flash,v.c.grain,sc);
    v.out.drawImage(v.camera,0,0,v.w,v.h)
@@ -1279,7 +1323,7 @@ function camera159b(source,target,w,h,angle,flash,grain,scene){
   const seq=recList().slice();
   if(!seq.length){msg.textContent='Nothing to record yet. Draw a tag on the wall first';return}
   if(!shot.captureStream||typeof MediaRecorder==='undefined'){msg.textContent='This browser can’t record video';return}
-  const look={spot:s.spot619||null,mono:s.mono166,sharp:+inputs[3].value/100,real:+$s('real').value/100,angle:+inputs[0].value,flash:+inputs[1].value/100,grain:+inputs[2].value/100};
+  const look={wide:+more752[0].value/100,gold:+more752[1].value/100,street:+more752[2].value/100,spot:s.spot619||null,mono:s.mono166,sharp:+inputs[3].value/100,real:+$s('real').value/100,angle:+inputs[0].value,flash:+inputs[1].value/100,grain:+inputs[2].value/100};
   captureVideo227(s,seq,look).then(clip=>{
    if(session!==s)return;
    if(!clip){queue(true);toast('Couldn’t finish recording');return}
@@ -1326,7 +1370,9 @@ function camera159b(source,target,w,h,angle,flash,grain,scene){
  save.addEventListener('click',()=>vid159?recStop159():mode159==='video'?recStart159():exportShot());
  $s('video').addEventListener('click',()=>{tab('video');queue(true)});
  buttons.forEach((b,i)=>b.addEventListener('click',()=>{session.age=i;queue()}));
- for(const input of [...inputs,$s('real')]){
+ /* one light at a time: the sun is gone when the street lamp is on */
+ more752[1].addEventListener('input',()=>{more752[2].value='0'});more752[2].addEventListener('input',()=>{more752[1].value='0'});
+ for(const input of [...inputs,...more752,$s('real')]){
   input.addEventListener('pointerdown',e=>{held226=e.pointerId;if(settle226){clearTimeout(settle226);settle226=0}});
   input.addEventListener('input',()=>queue(true))
  }
