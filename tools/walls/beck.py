@@ -25,7 +25,7 @@ rough=G(hp,.5)*.75+grit*.42+lump*.30                          # the photo's own 
 hole=cp(cp(-rough*.42-.22,0,1)+joint*.75,0,1);tip=cp(rough*.30-.10,0,.5)
 # the black streaks are dead moss: the darker, the more they drink, so paint stays thin there and they show through it
 wide=G(l,2.2);dead=cp((112-wide)/52,0,1);dead=dead*dead*(3-2*dead)*cp((1120*KY-yy)/40,0,1)
-hole=np.maximum(hole*(1-.35*dead),dead*cp(.84-(G(hp,.6)*.5+lump*.6+grit*.25)*.20,.42,1))
+hole=np.maximum(hole*(1-.35*dead),dead*cp(.42-(G(hp,.6)*.5+lump*.6+grit*.25)*.16,.10,.80))
 fine=cp(1+rough*.11,.62,1.35)*(1-.42*joint);shade=light*fine;reach=1-hole*.92;high=.5-G(hole,.6)*.46+tip*.60
 near=cp(G(cv2.dilate((m>.02).astype(np.float32),K(9)),1.5),0,1);shade=1+(shade-1)*near;reach=1+(reach-1)*near;high=.5+(high-.5)*near
 cv2.imwrite(out+'/beck.webp',im,[cv2.IMWRITE_WEBP_QUALITY,86])

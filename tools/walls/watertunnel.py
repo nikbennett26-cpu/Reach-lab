@@ -1,6 +1,6 @@
 """The tunnel over the water for the painting app, from the owner's picture (189765.png).
 python3 tools/walls/watertunnel.py <picture> docs/pieces
-Writes water.webp, water-map.webp (paintable, light and shade, reach, height), water-glow.webp (the daylight along the tunnel) and the button picture on the end of walls.webp."""
+Writes water.webp, water-map.webp (paintable, light and shade, reach, height), water-glow.webp (green: the daylight along the tunnel; blue: moss) and the button picture on the end of walls.webp."""
 import sys
 import cv2, numpy as np
 src,out=sys.argv[1:]
@@ -26,13 +26,13 @@ rng=np.random.default_rng(11);grit=G(rng.standard_normal((H,W)),.8);grit/=grit.s
 seal=np.zeros((H,W),np.float32)
 for x in(685,1337):seal=np.maximum(seal,cp((8.2-np.abs(xx-x))/2,0,1))        # the black strips between the slabs lie in a groove
 rough=G(hp,.5)*.70+grit*.38+lump*.28;tuft=G(hp,.6)*.9+lump*.5
-hole=cp(-rough*.38-.24,0,1);hole=np.maximum(hole*(1-moss),moss*cp(.86-tuft*.22,.45,1));hole=np.maximum(hole,seal*.35);tip=cp(rough*.28-.10,0,.5)*(1-seal)
+hole=cp(-rough*.38-.24,0,1);hole=np.maximum(hole*(1-moss),moss*cp(.44-tuft*.16,.10,.80));hole=np.maximum(hole,seal*.35);tip=cp(rough*.28-.10,0,.5)*(1-seal)
 fine=cp(1+rough*.10+moss*tuft*.13,.55,1.35)*(1-.50*seal);edge=1-.30*np.exp(-cp(yy-114,0,999)/5)
 shade=fine*edge;reach=1-hole*.95;high=.5-G(hole,.6)*.46+tip*.60
 near=cp(G(cv2.dilate((m>.02).astype(np.float32),K(9)),1.5),0,1);shade=1+(shade-1)*near;reach=1+(reach-1)*near;high=.5+(high-.5)*near
 cv2.imwrite(out+'/water.webp',im,[cv2.IMWRITE_WEBP_QUALITY,86])
 cv2.imwrite(out+'/water-map.webp',np.vstack([g3(m),g3(shade*.5),g3(cp(reach,.05,1)),g3(cp(high,0,1))]),[cv2.IMWRITE_WEBP_QUALITY,78])
-w2,h2=W//4,H//4;a=np.full((h2,w2,3),255,np.uint8);cv2.imwrite(out+'/water-glow.webp',np.vstack([cv2.resize(g3(lit*.5),(w2,h2),interpolation=cv2.INTER_AREA),a]),[cv2.IMWRITE_WEBP_QUALITY,95])
+w2,h2=W//2,H//2;a=np.full((h2,w2,3),255,np.uint8);cv2.imwrite(out+'/water-glow.webp',np.vstack([cv2.resize(cv2.merge([u8(moss),u8(lit*.5),u8(lit*.5)]),(w2,h2),interpolation=cv2.INTER_AREA),a]),[cv2.IMWRITE_WEBP_QUALITY,95])
 q=f.copy();q[...,2]=q[...,2]*(1-.6*moss)+255*.6*moss;q[...,0]=q[...,0]*(1-.3*m)+255*.3*m;cv2.imwrite('/tmp/tr/bq.png',np.vstack([q.astype(np.uint8),g3(lit*.5)]))
 t=cv2.imread(out+'/walls.webp')
 if t.shape[1] in(4320,4560):t=t[:,:4320];cv2.imwrite(out+'/walls.webp',np.hstack([t,cv2.resize(im[0:778,0:1037],(240,180),interpolation=cv2.INTER_AREA)]),[cv2.IMWRITE_WEBP_QUALITY,88])
