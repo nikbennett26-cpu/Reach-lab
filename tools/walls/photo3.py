@@ -1,6 +1,6 @@
 """Three walls for the painting app, from the owner's pictures (1448x1086): the wall by the tracks, the car park and the yellow gate.
 python3 tools/walls/photo3.py <tracks.png> <carpark.png> <gate.png> docs/pieces
-Each gets <id>.webp and <id>-map.webp (paintable, light and shade, reach, height), and a button picture on the end of walls.webp."""
+Each gets <id>.webp and <id>-map.webp (paintable, light and shade, reach, height), and a button picture on the end of walls-21.webp."""
 import sys
 import cv2, numpy as np
 *src,out=sys.argv[1:]
@@ -61,8 +61,8 @@ def gate(im):
     save('gate',im,m,light,2.2,rough=rust*.8-.35,gap=gap)
 ims=[cv2.imread(s) for s in src]
 for fn,im in zip((tracks,carpark,gate),ims): fn(im)
-w=cv2.imread(out+'/walls.webp')
+w=cv2.imread(out+'/walls-21.webp')
 if w.shape[1]==1440:
     for im,(y0,y1,cx) in zip(ims,((250,970,640),(190,910,724),(230,950,724))):
         c=im[y0:y1,cx-480:cx+480];w=np.hstack([w,cv2.resize(c,(240,180),interpolation=cv2.INTER_AREA)])
-    cv2.imwrite(out+'/walls.webp',w,[cv2.IMWRITE_WEBP_QUALITY,84])
+    cv2.imwrite(out+'/walls-21.webp',w,[cv2.IMWRITE_WEBP_QUALITY,84])
