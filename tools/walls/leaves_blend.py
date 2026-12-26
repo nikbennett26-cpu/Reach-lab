@@ -1,6 +1,6 @@
 """The plants for the wild walls, modelled and lit in Blender (7.99.753). Everything is made here, no photo and nobody's model.
    python3.11 tools/walls/leaves_blend.py out.png [samples] [dots to a unit]   then   python3 tools/walls/leaves.py out.png
-   One unit is 128 dots of the finished sheet (1024 x 768): two rows of 8 ivy leaves, a row of 8 tree leaves, a row of 8 weeds 3 units tall. Stalks at 64,12 of a cell, roots at 64,380."""
+   One unit is 128 dots of the finished sheet (1024 x 768): a row of 8 ivy leaves, a row of 8 creeper leaves (five leaflets, hanging), a row of 8 tree leaves, a row of 8 weeds 3 units tall. Stalks at 64,12 of a cell, roots at 64,380."""
 import bpy, sys, math, numpy as np
 out=sys.argv[1]; N=int(sys.argv[2]) if len(sys.argv)>2 else 48; DOT=int(sys.argv[3]) if len(sys.argv)>3 else 256
 bpy.ops.wm.read_factory_settings(use_empty=True); sc=bpy.context.scene
@@ -19,7 +19,7 @@ def mat(name,rough,thru,bump=0,bs=60,spec=.5):
     tr=n.new('ShaderNodeBsdfTranslucent'); mx=n.new('ShaderNodeMixShader'); mx.inputs[0].default_value=thru; g=n.new('ShaderNodeMixRGB'); g.blend_type='MULTIPLY'; g.inputs[0].default_value=1; g.inputs[2].default_value=(1.5,1.55,.55,1); t.links.new(a.outputs[0],g.inputs[1]); t.links.new(g.outputs[0],tr.inputs[0]); t.links.new(b.outputs[0],mx.inputs[1]); t.links.new(tr.outputs[0],mx.inputs[2]); t.links.new(mx.outputs[0],o.inputs[0])
     if bump: z=n.new('ShaderNodeTexNoise'); z.inputs['Scale'].default_value=bs; z.inputs['Detail'].default_value=5; q=n.new('ShaderNodeBump'); q.inputs['Strength'].default_value=bump; q.inputs['Distance'].default_value=.02; t.links.new(z.outputs[0],q.inputs['Height']); t.links.new(q.outputs[0],b.inputs['Normal'])
     return m
-IVY=mat('ivy',.34,.16,.25,55,.55); LEAF=mat('leaf',.50,.36,.30,70,.35); GRASS=mat('grass',.48,.34,.12,40,.35); STEM=mat('stem',.7,0,.6,45,.2)
+IVY=mat('ivy',.56,.24,.18,55,.30); LEAF=mat('leaf',.50,.36,.30,70,.35); GRASS=mat('grass',.48,.34,.12,40,.35); STEM=mat('stem',.7,0,.6,45,.2)
 def lin(c): c=np.asarray(c,float)/255; return np.where(c<=.04045,c/12.92,((c+.055)/1.055)**2.4)
 def mesh(V,F,C,m,smooth=True):
     me=bpy.data.meshes.new('m'); me.from_pydata([tuple(v) for v in V],[],[tuple(int(i) for i in f) for f in F]); me.update(); at=me.color_attributes.new('Col','FLOAT_COLOR','POINT'); at.data.foreach_set('color',np.concatenate([C,np.ones((len(C),1))],1).astype(np.float32).ravel())
@@ -48,7 +48,7 @@ def ivy(seed,young=False,red=False):   # tip along +Y (turned down when it is pl
             for sg in(-1,1): bx,by=ex*k,.02+(ey-.02)*k; a=math.atan2(ex,ey-.02)+sg*.80; d2,u2=segd(X,Y,bx,by,bx+math.sin(a)*.24*l*(1.2-k),by+math.cos(a)*.24*l*(1.2-k)); vein=np.maximum(vein,.55*np.exp(-(d2/(.0060*(1.1-.7*u2)))**2))
     Z=.085*np.sin(np.clip(near/.16,0,1)*np.pi*.62)-.012*vein+.020*wob(X,Y,9,r)-r.uniform(.05,.24)*np.hypot(X,(Y-.3)*.7)**2+r.uniform(-.06,.05)*X
     Z-=.05*q**6*r.uniform(.2,1)
-    b=np.array([[(28,58,24),(33,64,28),(26,50,26),(38,70,30)][seed%4],[(86,128,42),(98,136,50),(80,118,40),(92,130,46)][seed%4],[(92,60,34),(84,66,34),(98,52,36),(74,70,36)][seed%4]][2 if red else 1 if young else 0]); C=lin(b)[None]*(1+.24*wob(X,Y,14,r)+.14*wob(X,Y,31,r))[:,None]; pale=lin((156,172,112) if not young else (186,198,120)); v=np.clip(vein,0,1)[:,None]*.62; C=C*(1-v)+pale*v; C*=(1-.20*q[:,None]**8)
+    b=np.array([[(52,92,38),(60,102,42),(46,82,36),(68,110,44)][seed%4],[(86,128,42),(98,136,50),(80,118,40),(92,130,46)][seed%4],[(92,60,34),(84,66,34),(98,52,36),(74,70,36)][seed%4]][2 if red else 1 if young else 0]); C=lin(b)[None]*(1+.24*wob(X,Y,14,r)+.14*wob(X,Y,31,r))[:,None]; pale=lin((156,172,112) if not young else (186,198,120)); v=np.clip(vein,0,1)[:,None]*.62; C=C*(1-v)+pale*v; C*=(1-.20*q[:,None]**8)
     return np.stack([X,Y,Z],1),F,np.clip(C,.002,1),IVY
 def broad(seed,wide=.27,teeth=22,deep=.05,green=None):
     r=np.random.default_rng(seed); n=70; m=30; t=np.linspace(0,1,n); W=wide*np.sin(np.pi*np.clip(t,0,1)**.78)**.82*(1-.22*t)+.004; W=W*(1+deep*(((t*teeth)%1)-.5)*np.minimum(1,t*8)*np.minimum(1,(1-t)*8)); u=np.linspace(-1,1,m); X=(W[:,None]*u[None]); Y=(t[:,None]*np.ones(m)[None])-.012*np.abs(u)[None]; f=((Y-np.abs(X)*.72)*9.5); fr=f-np.floor(f); rid=np.abs(np.sin(np.pi*fr))
@@ -69,47 +69,44 @@ def cone(P,k,rad,col,m=LEAF,r=None,sz=.012):   # many small scales round a stalk
     mesh(np.array(V),F,np.clip(np.array(C),0,1),m,False)
 def cell(i,row): return np.array([i%8+.5,-(row+.094),0.])
 DOWN=rot('z',math.pi)
-for i in range(16):
-    r=np.random.default_rng(60+i); M=rot('z',r.uniform(-.16,.16))@rot('x',r.uniform(-.55,.40))@rot('y',r.uniform(-.55,.55))@DOWN; g=ivy(200+i,i in(12,13,15),i==14); p=cell(i,i//8); put(g,p,.75,M); tube([p+[0,-.01,0],p+[.004,.03,-.03],p+[.01,.07,-.07]],np.array([.010,.008,.007]),(112,104,62))
+for i in range(8):
+    r=np.random.default_rng(60+i); M=rot('z',r.uniform(-.16,.16))@rot('x',r.uniform(-.75,.45))@rot('y',r.uniform(-.75,.75))@DOWN; g=ivy(200+i,i>5); p=cell(i,0); put(g,p,.75,M); tube([p+[0,-.01,0],p+[.004,.03,-.03],p+[.01,.07,-.07]],np.array([.010,.008,.007]),(112,104,62))
+CR=[(74,122,44),(88,138,50),(62,106,42),(80,130,46),(70,116,42),(98,148,56),(122,164,66),(176,166,66)]   # the last two: a young one and a yellowing one
+for i in range(8):   # creeper: five toothed leaflets from one point, hanging like a hand
+    r=np.random.default_rng(700+i); p=cell(i,1); c=p+np.array([r.uniform(-.02,.02),-.13,0]); tube([p+[0,.06,-.04],p+[.005,-.03,0],c],np.array([.008,.009,.010]),(134,110,66))
+    for k,(t,l) in enumerate([(0,.68),(.58,.60),(-.58,.60),(1.18,.44),(-1.18,.44)]):
+        t+=r.uniform(-.13,.13); g=broad(int(r.integers(1e6))*8,r.uniform(.21,.25),11,.10,tuple(np.array(CR[i])*r.uniform(.88,1.10))); put(g,c+np.array([math.sin(t)*.02,-math.cos(t)*.02,-.012*k+.03]),l*r.uniform(.92,1.06),rot('z',t)@rot('x',r.uniform(-.75,.25))@rot('y',r.uniform(-.55,.55))@DOWN)
 for i in range(8):
     r=np.random.default_rng(90+i); M=rot('z',r.uniform(-.14,.14))@rot('x',r.uniform(-.5,.35))@rot('y',r.uniform(-.7,.7))@DOWN; p=cell(i,2); put(broad(300+i,r.uniform(.24,.31)),p,.82,M); tube([p+[0,-.02,0],p+[.0,.03,-.01],p+[.01,.075,-.03]],np.array([.011,.009,.008]),(110,112,58))
 G=[(74,112,40),(88,124,46),(62,98,38),(102,130,52),(80,108,36)]
-def nettle(root,h,r,s=1.,lean=0,green=(54,92,34)):
-    n=30; t=np.linspace(0,1,n); P=np.array(root)+np.stack([lean*t**1.8+.012*np.sin(t*9+s*7),h*t,.05*np.sin(t*4)],1); tube(P,.017*s*(1-.7*t),(92,106,54)); k=int(h/.235)
-    for j in range(k+1):
-        u=.10+.90*j/k; p=P[int(u*(n-1))]; big=s*(.44*(1-u)**.6*min(1,.55+u*2.2)+.11); base=j*math.pi/2+r.uniform(-.3,.3)
-        for e in (0,math.pi):
-            az=base+e; droop=.55+.35*r.random()-.7*u; g=broad(int(r.integers(1e6))*8,.30,13,.42,green if u<.85 else (88,122,46)); M=rot('y',-az)@rot('z',-math.pi/2-droop*.9)@rot('y',r.uniform(-.3,.3)); put(g,p+np.array([math.cos(az),0,math.sin(az)])*.03*s,big,M)
-        if u>.45 and j<k: 
-            for e in(.8,3.9): az=base+e; Q=[p+np.array([math.cos(az)*.10*v,-.06*v*v,math.sin(az)*.10*v]) for v in np.linspace(0,1,5)]; cone(Q,16,.012*s,(128,142,80),r=r,sz=.009)
+def stalk(P,r,big,wide,teeth,deep,cols,step,first=.08,w=.014,col=(104,112,62),tilt=.8):   # a stem with leaves in pairs, turned every way, so it reads as a bush and not as a drawing of one
+    n=len(P); t=np.linspace(0,1,n); tube(P,w*(1-.65*t),col); L=np.linalg.norm(np.diff(P,axis=0),axis=1).sum(); k=max(3,int(L/step)); T=np.gradient(P,axis=0)
+    for j in range(k):
+        u=first+(1-first)*(j+r.uniform(0,.6))/k; q=min(n-1,int(u*(n-1))); a=math.atan2(T[q][1],T[q][0]); z=big*(1.05-.62*u)*min(1,.55+u*3)
+        for sg in(-1,1):
+            if r.random()<.08: continue
+            t2=a-math.pi/2+sg*(1.05+r.uniform(-.35,.75)-.45*u); c=tuple(np.array(cols[int(r.integers(len(cols)))])*(1+.22*(u-.5))*r.uniform(.85,1.12)); put(broad(int(r.integers(1e6))*8,wide*r.uniform(.85,1.12),teeth,deep,c),P[q]+np.array([0,0,r.uniform(-.05,.09)]),z*r.uniform(.78,1.12),rot('z',t2)@rot('x',r.uniform(-tilt,tilt*.5))@rot('y',r.uniform(-tilt,tilt)))
+    put(broad(int(r.integers(1e6))*8,wide,teeth,deep,cols[-1]),P[-1],big*.42,rot('z',r.uniform(-.4,.4))@rot('x',r.uniform(-.5,.3)))
+def arch(X,Y,h,lean,z,r,n=26): t=np.linspace(0,1,n); return np.array([X+lean*.18,Y,z])+np.stack([lean*t**1.5+.014*np.sin(t*8+h*9),h*(t-.10*abs(lean)*t**3),.06*np.sin(t*4+h)],1)
 for i in range(8):
     r=np.random.default_rng(500+i); X=i+.5; Y=-(3+2.969); root=lambda s=.05:(X+r.normal()*s,Y,r.normal()*s)
-    if i in(0,1,3):
-        tall={0:2.55,1:1.75,3:2.35}[i]
-        for k in range({0:34,1:44,3:38}[i]): h=tall*r.uniform(.45,1)**.8; az=r.uniform(0,2*math.pi); room=.40/abs(math.cos(az)+1e-3)/h/.62; blade(root(),h*1.12,az,min(r.uniform(.05,.75),room),r.uniform(.011,.022),G[r.integers(5)],r,1.0 if r.random()<(.32 if i==3 else .10) else r.uniform(0,.25))
+    if i in(0,1):
+        tall=[2.35,1.45][i]
+        for k in range([46,70][i]): h=tall*r.uniform(.35,1); az=r.uniform(0,2*math.pi); room=.40/abs(math.cos(az)+1e-3)/h/.62; blade(root(.07),h*1.12,az,min(r.uniform(.15,1.0),room),r.uniform(.008,.017),G[r.integers(5)],r,1.0 if r.random()<.20 else r.uniform(0,.35))
     elif i==2:
-        for k in range(26): h=1.55*r.uniform(.4,1); az=r.uniform(0,6.28); blade(root(),h,az,min(r.uniform(.1,.8),.40/abs(math.cos(az)+1e-3)/h/.62),r.uniform(.011,.019),G[r.integers(5)],r,r.uniform(0,.5))
-        for k in range(9): h=2.72*r.uniform(.70,1); az=r.uniform(0,6.28); a=min(r.uniform(.02,.20),.36/abs(math.cos(az)+1e-3)/h/.62); P=blade(root(),h,az,a,.0055,(150,140,82),r,.5); cone(P[int(len(P)*.80):],70,.030,(176,150,96),r=r,sz=.013)
-    elif i==4: nettle((X,Y,0),2.50,r,1.,.10)
-    elif i==5:   # cow parsley: ferny at the foot, flat white heads on forked stalks
-        for k in range(22): h=.95*r.uniform(.4,1); az=r.uniform(0,6.28); P=blade(root(.03),h,az,min(.8,.42/abs(math.cos(az)+1e-3)/h/.62),.004,(76,112,42),r); 
-        for k in range(16):
-            az=r.uniform(0,6.28); h=r.uniform(.25,1.0); q=np.array([X+math.cos(az)*r.uniform(.08,.30),Y+h,math.sin(az)*.25]); 
-            for j in range(9): v=j/9; sg=1 if j%2 else -1; put(broad(int(r.integers(1e6))*8+1,.20,9,.5,(74,112,44)),q+np.array([math.cos(az)*v*.16,-.05*v,0]),.13*(1.1-v),rot('z',sg*(-1.2)+r.uniform(-.3,.3)-math.pi/2*0)@rot('x',r.uniform(-.6,.6)))
+        for k in range(40): h=1.30*r.uniform(.4,1); az=r.uniform(0,6.28); blade(root(.07),h,az,min(r.uniform(.2,1.),.40/abs(math.cos(az)+1e-3)/h/.62),r.uniform(.008,.015),G[r.integers(5)],r,r.uniform(0,.6))
+        for k in range(13): h=2.72*r.uniform(.60,1); az=r.uniform(0,6.28); a=min(r.uniform(.04,.34),.36/abs(math.cos(az)+1e-3)/h/.62); P=blade(root(.06),h,az,a,.0048,(158,146,92),r,.6); cone(P[int(len(P)*.82):],90,.026,(178,156,108),r=r,sz=.010)
+    elif i==3:   # sow thistle: ragged leaves at the foot, forked stalks, small yellow heads and a few gone to seed
+        for k in range(16): t2=r.uniform(-1.5,1.5); put(broad(int(r.integers(1e6))*8,.17,6,1.1,[(92,128,62),(80,116,56),(104,138,70)][k%3]),(X+t2*.06,Y+r.uniform(0,.28),r.uniform(-.1,.15)),min(.80,.46/abs(math.sin(t2)+1e-3))*r.uniform(.7,1),rot('z',-t2)@rot('x',r.uniform(-.6,.5))@rot('y',r.uniform(-.5,.5)))
         for k in range(5):
-            top=np.array([X+[-.30,-.12,.06,.22,.36][k]+r.uniform(-.03,.03),Y+[1.95,2.55,2.30,2.72,2.10][k],r.uniform(-.1,.1)]); P=[np.array([X,Y,0])*(1-v)**1+top*v+np.array([0,.10*math.sin(math.pi*v),0])-np.array([(top[0]-X)*.45*math.sin(math.pi*v),0,0]) for v in np.linspace(0,1,16)]; tube(P,np.linspace(.015,.006,16),(110,124,64))
-            for j in range(11):
-                a=j/11*6.28; R=.105 if j else 0; q=top+np.array([math.cos(a)*R,.075+.012*math.cos(a*2),math.sin(a)*R]); tube([top,(top+q)/2+[0,.004,0],q],np.array([.004,.003,.0025]),(120,134,72))
-                V=[];F=[];C=[]
-                for f in range(26): u=r.uniform(0,6.28); d=.034*math.sqrt(r.random()); c0=q+np.array([math.cos(u)*d,r.uniform(-.004,.010),math.sin(u)*d]); z=.0065; b=len(V); V+=[c0+[-z,0,0],c0+[0,z*.4,z],c0+[z,0,0],c0+[0,z*1.1,-z*.4]]; F+=[(b,b+1,b+2,b+3)]; C+=[lin((236,236,222))*r.uniform(.75,1)]*4
-                mesh(np.array(V),F,np.array(C),LEAF,False)
-    elif i==6:
-        for k,(dx,h,l) in enumerate([(-.10,1.95,-.16),(.02,2.35,.03),(.12,1.65,.20)]): nettle((X+dx,Y,-.12*k),h,r,.86,l,[(60,98,36),(52,88,34),(70,106,40)][k])
-    else:        # buddleia: thin arching woody stems, long grey-green leaves in pairs, purple cones at the ends
-        for k in range(6):
-            tx=[-.36,-.20,-.05,.12,.27,.38][k]; h=[1.75,2.25,2.62,2.45,2.05,1.55][k]; n=26; t=np.linspace(0,1,n); P=np.array([X,Y,0])+np.stack([tx*t**1.5,h*(t-.10*t**4),r.uniform(-.2,.2)*t],1); tube(P,.016*(1-.65*t),(118,98,70))
-            for j in range(9):
-                u=.16+.78*j/8; p=P[int(u*(n-1))]
-                for e in(0,math.pi): az=j*1.57+e+r.uniform(-.3,.3); put(broad(int(r.integers(1e6))*8,.13,30,.08,(82,106,66)),p,.38*(1.12-.55*u),rot('y',-az)@rot('z',-math.pi/2-.10+.55*u-r.uniform(0,.5)))
-            tip=P[-1]; Q=[tip+np.array([tx*.20*v,.34*v-.10*v*v,0]) for v in np.linspace(0,1,8)]; cone(Q,150,.036,(134,92,158) if k%3 else (120,84,96),r=r,sz=.012)
+            h=2.45*r.uniform(.60,1); P=arch(X,Y,h,(-.30,.24,-.10,.32,.06)[k],r.uniform(-.1,.1),r); stalk(P[:int(26*.8)],r,.34,.15,5,1.0,[(96,130,64),(84,118,58)],.30,.12,.013,(112,126,76))
+            for j in range(5):
+                q0=P[int(25*r.uniform(.72,.98))]; q=q0+np.array([r.uniform(-.15,.15),r.uniform(.05,.20),r.uniform(-.05,.05)]); q[0]=np.clip(q[0],X-.44,X+.44); tube([q0,(q0+q)/2+[0,.01,0],q],np.array([.006,.005,.005]),(112,126,76)); cone([q+np.array([0,.03*v,0]) for v in np.linspace(0,1,5)],26,.022,(92,112,62),r=r,sz=.010)
+                if j<3: cone([q+np.array([0,.03+.012*v,0]) for v in np.linspace(0,1,4)],60,.036,(232,196,44) if j<2 else (226,224,212),r=r,sz=.009)
+    elif i in(4,6):   # nettles, a whole patch
+        for k in range([12,14][i==6]): h=[1.85,1.25][i==6]*r.uniform(.5,1); stalk(arch(X+r.uniform(-.12,.12),Y,h,r.uniform(-.34,.34),r.uniform(-.35,.25),r),r,.30,.29,12,.45,[(66,106,42),(58,96,40),(78,118,48),(94,134,56)],.155,.06,.011)
+    else:        # two leafy bushes: a round one, and a buddleia with grey green leaves and a few faded heads
+        for k in range([16,14][i==7]):
+            h=[1.35,1.95][i==7]*r.uniform(.4,1); l=r.uniform(-.42,.42); P=arch(X,Y,h,l,r.uniform(-.35,.25),r); stalk(P,r,[.23,.30][i==7],[.32,.14][i==7],[16,26][i==7],[.05,.08][i==7],[[(74,114,42),(88,130,50),(64,102,40),(110,150,62)],[(92,118,72),(80,106,64),(104,130,80)]][i==7],[.115,.15][i==7],.10,.012,(116,98,72))
+            if i==7 and k%3==0: tip=P[-1]; cone([tip+np.array([l*.2*v,.30*v,0]) for v in np.linspace(0,1,8)],150,.030,(128,92,140) if k%2 else (126,100,84),r=r,sz=.010)
 sc.render.filepath=out; bpy.ops.render.render(write_still=True); print('done')
