@@ -101,7 +101,7 @@ function swatch(s){const im=phFor(s.id)||PHI[s.id],cache=thumbs140.get(s);if(cac
 const LOCK629='<svg class="lk" viewBox="0 0 12 14" aria-hidden="true"><path d="M3 6V4a3 3 0 0 1 6 0v2M1.5 6h9v7h-9z"/></svg>';
 /* the cards are only made when the list is open, and a picture not drawn yet is filled in a moment later, one at a time, so opening never waits */
 let cardRun634=0;
-function renderCards634(){const run=++cardRun634,todo=[],box=$('#surfs');box.innerHTML='';for(const s of SURF_UI){const b=document.createElement('button');b.className='sc';b.dataset.id=s.id;
+function renderCards634(){const run=++cardRun634,todo=[],box=$('#surfs');box.innerHTML='';let was=-1;for(const s of SURF_UI){const g=place763(s.id);if(g!==was){was=g;const h=document.createElement('h4');h.className='sg';h.textContent=PLACES763[g]?.[0]||'Your photos';box.append(h)}const b=document.createElement('button');b.className='sc';b.dataset.id=s.id;
  b.setAttribute('aria-pressed',s===cur);const n=document.createElement('span'),lk=surfLocked(s);n.className='sn';n.textContent=s.name;if(lk){b.classList.add('locked');b.setAttribute('aria-label',s.name+', locked');n.insertAdjacentHTML('beforeend',LOCK629)}const im=phFor(s.id)||PHI[s.id],had=thumbs140.get(s);if(had&&had.im===im&&had.tile===s.tile)b.append(had.c,n);else{const c=document.createElement('canvas');c.width=336;c.height=176;b.append(c,n);todo.push([s,c])}box.append(b)}
  const next=()=>{if(run!==cardRun634||!todo.length)return;const [s,c]=todo.shift();if(c.isConnected)c.replaceWith(swatch(s));setTimeout(next,0)};if(todo.length)setTimeout(next,0)}
 function renderSurfs(){if($('#surfSheet').classList.contains('open'))renderCards634();

@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const s=readFileSync(new URL('../docs/pieces/index.html',import.meta.url),'utf8'),cut=(a,b)=>s.slice(s.indexOf(a),s.indexOf(b,s.indexOf(a)));
+test('painting, runs and drying ask for patches, never for the whole wall',()=>{for(const[a,b]of[['function flush(){','/* ---------- the blast'],['function runDraw(){','function stopRuns'],['function liveLay(){','/* ---------- drawing only']])assert(!cut(a,b).includes('dirtyView=true'),a);assert(cut('function shineUp(){','/* where paint has just').includes('now;shB=null;if(c<0)return'));assert(s.includes('now-shineAt>.5)shineUp()'))});
+const mk=(o={})=>new Function('cl','PXCM','doc','cv','innerWidth','innerHeight','view','surfPx','surfGlow','surfSc','mat','PLAIN','b',cut('function patches(){','function warmLay(').replace('function patches(){','return(()=>{const sore=b;')+')()');
+const cl=(v,a,b)=>v<a?a:v>b?b:v,run=(sore,mt={},view={s:.5,x:0,y:0})=>mk()(cl,()=>10,{W:2000,H:1500},{width:2000,height:1500},1000,750,view,{H:1000,W:1300},{},[0,0,1,1],()=>mt,{},sore);
+test('a patch lies where the paint is, with room round it, and never off the screen',()=>{const[[x,y,w,h]]=run([[1000,600,1100,700]]);assert(x<=1000-40&&x+w>=1100+40);assert(y<=1500-700-40&&y+h>=1500-600+40);assert(w<320&&h<320);for(const r of run([[-50,-50,30,30]]))assert(r[0]>=0&&r[1]+r[3]<=1500);assert.equal(run([[100,100,200,200]],{},{s:.5,x:-5000,y:0}).length,0)});
+test('a puddle gets the mirrored patch too, and a curved roof is drawn up to its top',()=>{assert.equal(run([[1000,600,1100,700]],{pool:.8}).length,2);const[[,y,,h]]=run([[1000,300,1100,360]],{curve:[100,250]});assert(y+h>=1500-150)});
+test('an empty layer takes no memory, is not read back when saving, and gets its place when paint lands',()=>{assert(s.includes('const o=later(doc.W,doc.H);blank.add(o)'));assert(s.includes('if(blank.has(l.tex)){'));assert(s.includes('if(!o.t)real(o)'))});
+test('every wall that is shown is in the list once, by the kind of place',()=>{const P=JSON.parse(cut("const PLACES=[[","];{const l=").replace('const PLACES=','').replace(/'/g,'"')+']'),all=P.flatMap(p=>p[1]);assert.equal(new Set(all).size,all.length);assert(all.length===16);for(const k of all)assert(new RegExp('[{,/]'+k+':\\{').test(s),k)});

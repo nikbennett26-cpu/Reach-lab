@@ -659,6 +659,7 @@ body.inkbar .tools #sName .snm,html[data-ipad] body.inkbar .tools #sName .snm{fo
 .sc .sn{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:34px;padding:2px 6px 0;line-height:1.05}
 .sc .lk{flex:none;width:11px;height:13px;fill:none;stroke:currentColor;stroke-width:1.5;opacity:.75}
 .sc.locked{opacity:1}
+/* a quiet heading over each kind of place in the wall list (763) */.sg{grid-column:1/-1;margin:8px 4px -2px;font:600 15px/1.2 'Barlow Condensed',sans-serif;color:#a3a3a0}.sg:first-child{margin-top:0}
 /* THE CABINET (7.99.630): slotted steel racking. The shelf is a real folded one with a deep top, modelled in Blender (tools/bottles/shelf2.py, upright.py), and the posts run in front of it.
    A lamp hangs over the front: the wall is bright high up and dark in the corner above the shelf, and pens and bottles are mirrored in the steel they stand on. */
 #penSheet{--post:14px}
@@ -927,7 +928,7 @@ body:has(#studio159:not([hidden])) :is(#emptyCta,#gRing,#guide,#toast,#modeChip)
   <details class="mgrp"><summary>Sound</summary><div class="row"><button class="btn" id="snd" aria-pressed="true">Sound on</button><button class="btn" id="musBtn" aria-pressed="true">Music: on</button></div><div style="margin:2px 0 10px"><label class="lbl" for="musR">Music volume — <span id="musV">50%</span></label><input type="range" id="musR" min="0" max="100" value="50" style="width:100%"></div><p class="small" style="opacity:.7;margin:2px 0 10px">Beat by @Hashfinger</p></details>
   <details class="mgrp"><summary>App &amp; help</summary><div class="row"><button class="btn" id="coachBtn">Quick start</button><button class="btn" id="infoMore">How this pen reacts</button><button class="btn" id="fsBtn">Full screen</button><button class="btn" id="getAppBtn">Get the app</button><button class="btn" id="dlApp" hidden>Download app (HTML)</button><button class="btn" id="lagBtn" aria-pressed="false">Lag check: off</button></div><p class="small">Built on published fluid physics (thin-film flow, contact-line pinning, capillary and gravity spreading, drying), worked in real units and checked against real drip footage. Pens are modelled on real ones. Dry times are sped up, and surface values are estimates, not lab measurements.</p><p class="small" style="opacity:.6">Fonts: Barlow, Barlow Condensed, Archivo Black and Poppins, used under the SIL Open Font License 1.1.</p></details>
   <details class="mgrp"><summary>Tips</summary><div id="tipsBox"><div class="row" style="justify-content:space-between;align-items:center"><span class="lbl">Tips</span><button class="btn" id="tipsClear">Clear</button></div><ol id="tipsList" class="small" style="margin:0 0 12px;padding-left:20px;max-height:180px;overflow:auto;line-height:1.45"><li style="opacity:.6">Tips from your drawing show up here.</li></ol></div></details>
-  <div class="small" id="buildTag" style="width:100%;text-align:center;opacity:.6;margin-top:6px">Handstyle Studio · version 7.99.762</div>
+  <div class="small" id="buildTag" style="width:100%;text-align:center;opacity:.6;margin-top:6px">Handstyle Studio · version 7.99.763</div>
  <div hidden style="display:none!important"><button class="btn pri" id="dryNow">Dry the wall now</button><button class="btn pri" id="ff159">Fast forward</button><button class="btn pri" id="playRecShareBtn">Record video</button><button class="btn pri" id="playBtn">Replay tag</button><button class="btn" id="v125Photo">Import photo</button><input id="v125PhotoFile" type="file" accept="image/*" hidden><button class="btn" id="tagSave">Save tag recording</button><button class="btn" id="tagLoad">Play a tag recording</button></div></section>
 
  <section class="sheet" id="infoSheet" aria-label="Pen info"><div class="grab"></div>
@@ -1356,7 +1357,9 @@ function drawTileWallFX(x){if(!bands||!bands.length)return;
 
 /* Glass window is held back for now (sold later as an extra): hidden from the wall picker, nothing else about it changes. Remove 'glass' here to bring it back. */
 const HIDE_SURF=new Set(['glass','tile','stairs','passage'/* the tiled tunnel took its place */,'night'/* the owner took the hoarding off; kept so saved walls and recordings on it still open */]);/* tile & subway stairwell pulled from the wall picker for now — plain black/white plastic only */
-const SURF_UI=SURF.filter(s=>!HIDE_SURF.has(s.id));
+/* the wall list, by the kind of place (7.99.763), the two free ones first. A wall that is in none of them, such as your own photo, comes last */
+const PLACES763=[['Plain',['wplastic','plastic','sticker']],['Street',['shop','rbox','reddoor','gbox','unit','van']],['Underground',['tunnel','tmap','tube']]],place763=id=>{const i=PLACES763.findIndex(p=>p[1].includes(id));return i<0?9:i},rank763=id=>place763(id)*100+(PLACES763[place763(id)]?.[1].indexOf(id)??0);
+const SURF_UI=SURF.filter(s=>!HIDE_SURF.has(s.id)).sort((a,b)=>rank763(a.id)-rank763(b.id));
 /* ---------- canvases ---------- */
 const cv=$('#cv');let dctx=null;try{dctx=cv.getContext('2d',{desynchronized:true})}catch(_){}if(!dctx)dctx=cv.getContext('2d');
 /* iPad Safari keeps a dropped canvas's memory until it is resized to zero — free them explicitly */
@@ -12957,7 +12960,7 @@ function swatch(s){const im=phFor(s.id)||PHI[s.id],cache=thumbs140.get(s);if(cac
 const LOCK629='<svg class="lk" viewBox="0 0 12 14" aria-hidden="true"><path d="M3 6V4a3 3 0 0 1 6 0v2M1.5 6h9v7h-9z"/></svg>';
 /* the cards are only made when the list is open, and a picture not drawn yet is filled in a moment later, one at a time, so opening never waits */
 let cardRun634=0;
-function renderCards634(){const run=++cardRun634,todo=[],box=$('#surfs');box.innerHTML='';for(const s of SURF_UI){const b=document.createElement('button');b.className='sc';b.dataset.id=s.id;
+function renderCards634(){const run=++cardRun634,todo=[],box=$('#surfs');box.innerHTML='';let was=-1;for(const s of SURF_UI){const g=place763(s.id);if(g!==was){was=g;const h=document.createElement('h4');h.className='sg';h.textContent=PLACES763[g]?.[0]||'Your photos';box.append(h)}const b=document.createElement('button');b.className='sc';b.dataset.id=s.id;
  b.setAttribute('aria-pressed',s===cur);const n=document.createElement('span'),lk=surfLocked(s);n.className='sn';n.textContent=s.name;if(lk){b.classList.add('locked');b.setAttribute('aria-label',s.name+', locked');n.insertAdjacentHTML('beforeend',LOCK629)}const im=phFor(s.id)||PHI[s.id],had=thumbs140.get(s);if(had&&had.im===im&&had.tile===s.tile)b.append(had.c,n);else{const c=document.createElement('canvas');c.width=336;c.height=176;b.append(c,n);todo.push([s,c])}box.append(b)}
  const next=()=>{if(run!==cardRun634||!todo.length)return;const [s,c]=todo.shift();if(c.isConnected)c.replaceWith(swatch(s));setTimeout(next,0)};if(todo.length)setTimeout(next,0)}
 function renderSurfs(){if($('#surfSheet').classList.contains('open'))renderCards634();
