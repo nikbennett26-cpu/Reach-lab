@@ -1,11 +1,12 @@
 """Real wall surface from a measured scan (Poly Haven, CC0), laid under the paint.
 python3 -I tools/walls/scan.py <folder>/concrete_wall_006 docs/pieces/scan-concrete.webp
+                                 <folder>/concrete_wall_007 docs/pieces/scan-cast.webp clean
 Takes the height picture (<name>_disp_4k.png, 2 m across) and keeps one metre of it, without its bolt holes and form lines, joined so it repeats without a seam.
 Top half: how much paint each spot catches (pores little, high spots more). Bottom half: light and shade of the same bumps, lit from above."""
 import sys
 import cv2, numpy as np
-src,out=sys.argv[1:]
-h=cv2.imread(src+'_disp_4k.png',-1).astype(np.float32)/65535;P=4096;N=2048;E=256
+src,out=sys.argv[1:3]
+h=cv2.imread(src+'_disp_4k.png',-1).astype(np.float32)/65535;h=h if h.ndim==2 else h[...,0];P=4096;N=2048;E=256
 G=lambda a,s:cv2.GaussianBlur(a,(0,0),s)
 wrap=lambda a,m:cv2.copyMakeBorder(a,m,m,m,m,cv2.BORDER_WRAP)
 def lev(a,s):b=wrap(a,300);return G(b,s)[300:-300,300:-300]
@@ -20,6 +21,14 @@ s,y,x=best;print('from',y,x,'scars',s)
 t=np.roll(hp,(-y,-x),(0,1))[:M,:M]
 # board lines go, whole or in pieces: the wall photo has joints of its own
 c=np.clip(t,-.02,.02);t=t-cv2.GaussianBlur(c,(0,0),sigmaX=34,sigmaY=1.3);c=np.clip(t,-.02,.02);t=t-cv2.GaussianBlur(c,(0,0),sigmaX=1.3,sigmaY=34)
+# with 'clean' at the end: board lines and scars that are left are patched with plain wall from beside them, or they would be spotted each time the metre comes round
+if len(sys.argv)>3:
+    lp=t-G(t,9);long=cv2.blur((np.abs(cv2.blur(lp,(61,1)))>.22*lp.std()).astype(np.float32),(301,1));row=(cv2.dilate((long>.42).astype(np.uint8),np.ones((13,121),np.uint8)))
+    e2=np.sqrt(G(t*t,11));scar=(e2>np.quantile(e2,.955)).astype(np.uint8);n,lab,st,_=cv2.connectedComponentsWithStats(scar);scar=np.isin(lab,[i for i in range(1,n) if st[i,4]>1500]).astype(np.uint8)
+    m=G(cv2.dilate(np.maximum(row,scar),np.ones((25,25),np.uint8)).astype(np.float32),5);print('patched',m.mean())
+    for dy,dx in((67,431),(-83,-517),(151,-263),(-211,389),(301,719),(-397,-811)):
+        f=np.roll(t,(dy,dx),(0,1));fm=np.roll(m,(dy,dx),(0,1));use=m*(1-np.minimum(1,fm*3));t=t*(1-use)+f*use;m=m*(1-use)
+    print('left',m.mean())
 # as rough everywhere, or a patch would show each time it comes round again
 sd=np.sqrt(G(t*t,90));t=np.clip(t/(sd*.65+sd.mean()*.35),-4.5,3.5)
 # join the edges: the strip past the end is faded into the start
