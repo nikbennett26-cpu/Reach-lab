@@ -1,7 +1,7 @@
-# Dyes the shoulders of the cans from wirerack.py (white shelves with wire slots, black cans and gold cans) in the app's 488 colours, in the app's own order, and lays them on the shop's shelves.
+# Dyes the shoulders of the cans from wirerack.py (white shelves with wire slots, black cans and gold cans) in the app's 328 colours, in the app's own order (palette.py), and lays them on the shop's shelves.
 #   python rackmix.py <folder of renders> <folder of the tagging app's bottles as png, b_<name>_<height>.png> docs/pieces
-# bay0 to bay2: twenty columns each, bay3: the metallics. Nine shelves: the tagging app's pens and ink bottles on top, eight of cans under it.
-# taken0 to taken3: the same eight shelves with the front can gone from each slot, shown where a colour is in the bag.
+# bay0 and bay1: twenty columns each, bay3: the metallics. Nine shelves: the tagging app's pens and ink bottles on top, eight of cans under it.
+# taken0, taken1 and taken3: the same eight shelves with the front can gone from each slot, shown where a colour is in the bag.
 import sys,re,glob,random,cv2,numpy as np
 src,bot,out=sys.argv[1:4];f=np.float32;Q=cv2.IMWRITE_WEBP_QUALITY;rng=random.Random(8);nr=np.random.default_rng(2);root=__import__('os').path.abspath(sys.argv[0]).rsplit('/tools/',1)[0]
 page=open(out+'/index.html').read();PAL=re.search(r"PAL='([^']+)'",page)[1].split();MET=re.search(r"METAL='([^']+)'",page)[1].split()
@@ -15,12 +15,13 @@ P={n:shelves(n) for n in('w','k','m','tw','tk','tm','e')}
 # the light falls away from the strip, but this is where colours are picked: the lower shelves are helped a little, so the lowest still gets about two thirds of the light of the top one
 avg=[float((P['w'][r]-P['k'][r])[60:150].mean()) for r in range(1,9)];HELP=[min(1.6,max(1,(1-.045*r)*avg[0]/avg[r])) for r in range(8)];print('help',[round(h,2) for h in HELP])
 # only the coloured shoulders get more light on the lower shelves (7.99.747), never the cans, the shelves or the dark behind: brighter all over, black goes grey and white glares.
-# TOPS: each shelf's shoulders against those of the top one; from the third shelf down they get more, because the shelf above shades them
-TOPS=[max(1,(1+.055*r)*avg[0]/avg[r]/HELP[r]) for r in range(8)];print('tops',[round(h,2) for h in TOPS])
+# TOPS is set by measuring each shelf's front shoulders, so a can shows its paint as it is, a tenth lighter at the top and up to a third at the foot. With more than that (747) a dark red
+# looked like the bright red one shelf up: "some of the shades look the same" (748)
+SHOW=(1.08,1.10,1.12,1.15,1.18,1.22,1.28,1.36);lit=[float(np.mean([np.median((P['w'][r]-P['k'][r])[84:116,x*S+44:x*S+162]) for x in range(6)]))*1.12*HELP[r-1] for r in range(1,9)];TOPS=[SHOW[r]/lit[r] for r in range(8)];print('tops',[round(h,2) for h in TOPS])
 # very dark paint is lifted a little, keeping its hue, or the last row is one black next to another. A pale paint is left alone
 def seen(c):
-    l=float(c@np.array([.114,.587,.299],f));g=max(0,.085-l)*.60;return c*(1+g/max(l,.012)*.8)+g*.25
-gold=lambda ci:(ci//10)%2==1# ten slots of black cans, ten of gold, and so on. canOf in the page knows the same rule
+    l=float(c@np.array([.114,.587,.299],f));g=max(0,.060-l)*.42;return c*(1+g/max(l,.012)*.8)+g*.25
+gold=lambda ci:ci>=21# 21 columns of black cans, then 19 of gold ones. canOf in the page knows the same rule
 def dye(cell,row,col,met,tk):
     x=cell*S;s=slice(x,x+S);t='t' if tk else '';k,wh,m=(P[t+n][row+1][:,s] for n in 'kwm');c=lin(hexv(col)).astype(f);c=c if met else seen(c);b=(wh-k).clip(0,2)*TOPS[row]
     return (k+((m-k).clip(0,2).mean(2,keepdims=True)*.80*TOPS[row]+b.mean(2,keepdims=True)*.55)*c*1.25 if met else k+b*c*1.12)*HELP[row]
@@ -51,16 +52,17 @@ def topshelf(w):
 def post(im,x):# where two bays meet: a dark gap between two white shelf ends
     a,b=max(0,x-3),x+3;g=im[:,a:b];g[:]=np.where(g>.10,g*.10,g*.5)
 save=lambda n,im,q:cv2.imwrite(f'{out}/{n}.webp',(pic(cv2.GaussianBlur(im,(0,0),.01) if 0 else im).clip(0,1)*255+nr.normal(0,.7,im.shape)).clip(0,255).astype(np.uint8),[Q,q])
-cols=[(x,[PAL[y*60+x] for y in range(8)]) for x in range(60)];TOP=topshelf(61*S)
+cols=[(x,[PAL[y*40+x] for y in range(8)]) for x in range(40)];TOP=topshelf(41*S)
+SEAM=(0,10,21,30,40)# where the shelving is joined, one of them where the black cans end
 def half(im):return cv2.resize(im,(im.shape[1]//2,round(im.shape[0]/2)),interpolation=cv2.INTER_AREA)
-for b in range(4):
+for b in(0,1,3):
     cs=[(0,MET)] if b==3 else cols[b*20:b*20+20];tp=TOP[:,:S] if b==3 else TOP[:,S+b*20*S:S+(b+1)*20*S]
     for tk in(0,1):
         im=bay(cs,b==3,tk)
-        for x in range(0,len(cs)*S+1,10*S):post(im,min(x,im.shape[1]-4))
+        for x in((0,S) if b==3 else [(q-b*20)*S for q in SEAM if 0<=q-b*20<=20]):post(im,min(x,im.shape[1]-4))
         if not tk:
             t=tp.copy()
-            for x in range(0,len(cs)*S+1,10*S):post(t,min(x,t.shape[1]-4))
+            for x in((0,S) if b==3 else [(q-b*20)*S for q in SEAM if 0<=q-b*20<=20]):post(t,min(x,t.shape[1]-4))
             im=np.vstack([t,im])
         save(('taken' if tk else 'bay')+str(b),half(im),75)
 # the wooden counter, joined to its own mirror picture so it runs on for ever
