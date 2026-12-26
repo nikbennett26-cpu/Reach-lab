@@ -64,9 +64,10 @@ z1=cp(G(cv2.dilate((m>.02).astype(np.float32),np.ones((7,7),np.uint8)),.9),0,1);
 U=lambda a:np.clip(a*255+.5,0,255).astype(np.uint8);g3=lambda a:cv2.merge([U(a)]*3)
 cv2.imwrite(out+'/metro-map.webp',np.vstack([g3(m),g3(cp(shade*.5,0,1)),g3(cp(reach,.05,1)),g3(cp(high,0,1))]),[cv2.IMWRITE_WEBP_QUALITY,86])
 # --- the lamps inside, behind painted windows
-w2,h2=W//2,H//2;ins=np.dstack([G(np.where(glass>.5,im[...,c],0),9) for c in range(3)])/np.maximum(G(glass,9),.05)[...,None]*.56;al=np.maximum(glass,.24*np.exp(-cv2.distanceTransform((glass<.5).astype(np.uint8),cv2.DIST_L2,5)/6)*(m>.5));ins*=cp(al*3,0,1)[...,None];rs=lambda a:cv2.resize(a.astype(np.float32),(w2,h2),interpolation=cv2.INTER_AREA)
+lp=np.maximum(glass,pane)      # the door panes too: his photo showed them dead beside the big windows (774)
+w2,h2=W//2,H//2;ins=np.dstack([G(np.where(lp>.5,im[...,c],0),14) for c in range(3)])/np.maximum(G(lp,14),.05)[...,None]*1.05;al=np.maximum(lp,.24*np.exp(-cv2.distanceTransform((lp<.5).astype(np.uint8),cv2.DIST_L2,5)/6)*(m>.5));ins*=cp(al*3,0,1)[...,None];rs=lambda a:cv2.resize(a.astype(np.float32),(w2,h2),interpolation=cv2.INTER_AREA)
 cv2.imwrite(out+'/metro-glow.webp',np.vstack([rs(ins),g3(rs(al))]).clip(0,255).astype(np.uint8),[cv2.IMWRITE_WEBP_QUALITY,86])
 lit=np.maximum(glass,pane);lit=np.maximum(G(lit,.7),G(lit,9)*.14)*.92;cv2.imwrite(out+'/night-metro.webp',np.dstack([z,z,U(lit)]).astype(np.uint8),[cv2.IMWRITE_WEBP_QUALITY,88])
-t=cv2.imread(out+'/walls-23.webp')[:,:5040];cv2.imwrite(out+'/walls-23.webp',np.hstack([t,cv2.resize(im[150:690,2040:2760],(240,180),interpolation=cv2.INTER_AREA)]),[cv2.IMWRITE_WEBP_QUALITY,88])
+t=cv2.imread(out+'/walls-23.webp');t.shape[1]==5040 and cv2.imwrite(out+'/walls-23.webp',np.hstack([t,cv2.resize(im[150:690,2040:2760],(240,180),interpolation=cv2.INTER_AREA)]),[cv2.IMWRITE_WEBP_QUALITY,88])
 print('OFF',OFF,'leaf',lv[0].shape,'windows',WIN);cv2.imwrite('/tmp/tr/me.png',np.vstack([Q,cv2.merge([U(m)]*3).astype(np.float32)*.5+im*.5,g3(cp(shade*.5,0,1)),g3(high)]).clip(0,255))
 cv2.imwrite('/tmp/tr/med.png',cv2.resize(np.hstack([Q[235:625,280:550],np.hstack(lv)[...,:3][:, :236] if 0 else im[235:625,280:550],Q[235:625,1600:1870]]),None,fx=2.2,fy=2.2))
