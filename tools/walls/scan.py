@@ -1,6 +1,7 @@
 """Real wall surface from a measured scan (Poly Haven, CC0), laid under the paint.
 python3 -I tools/walls/scan.py <folder>/concrete_wall_006 docs/pieces/scan-concrete.webp
                                  <folder>/concrete_wall_007 docs/pieces/scan-cast.webp clean
+                                 <folder>/stone_wall_02 docs/pieces/scan-stone.webp blocks
 Takes the height picture (<name>_disp_4k.png, 2 m across) and keeps one metre of it, without its bolt holes and form lines, joined so it repeats without a seam.
 Top half: how much paint each spot catches (pores little, high spots more). Bottom half: light and shade of the same bumps, lit from above."""
 import sys
@@ -25,8 +26,10 @@ c=np.clip(t,-.02,.02);t=t-cv2.GaussianBlur(c,(0,0),sigmaX=34,sigmaY=1.3);c=np.cl
 if len(sys.argv)>3:
     lp=t-G(t,9);long=cv2.blur((np.abs(cv2.blur(lp,(61,1)))>.22*lp.std()).astype(np.float32),(301,1));row=(cv2.dilate((long>.42).astype(np.uint8),np.ones((13,121),np.uint8)))
     e2=np.sqrt(G(t*t,11));scar=(e2>np.quantile(e2,.955)).astype(np.uint8);n,lab,st,_=cv2.connectedComponentsWithStats(scar);scar=np.isin(lab,[i for i in range(1,n) if st[i,4]>1500]).astype(np.uint8)
+    if sys.argv[3]=='blocks':      # a wall of blocks: the mortar and the deep holes go too, only the faces of the stones stay
+        q=np.roll(h-lev(h,60),(-y,-x),(0,1))[:M,:M];q=(cv2.blur(q,(9,9))<-.028).astype(np.uint8);n,lab,st,_=cv2.connectedComponentsWithStats(q);scar=np.maximum(scar,np.isin(lab,[i for i in range(1,n) if st[i,4]>700]).astype(np.uint8))
     m=G(cv2.dilate(np.maximum(row,scar),np.ones((25,25),np.uint8)).astype(np.float32),5);print('patched',m.mean())
-    for dy,dx in((67,431),(-83,-517),(151,-263),(-211,389),(301,719),(-397,-811)):
+    for dy,dx in((67,431),(-83,-517),(151,-263),(-211,389),(301,719),(-397,-811),(521,97),(-613,-151),(733,611),(-877,-433),(1013,-907),(-1151,257)):
         f=np.roll(t,(dy,dx),(0,1));fm=np.roll(m,(dy,dx),(0,1));use=m*(1-np.minimum(1,fm*3));t=t*(1-use)+f*use;m=m*(1-use)
     print('left',m.mean())
 # as rough everywhere, or a patch would show each time it comes round again
