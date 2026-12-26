@@ -139,7 +139,7 @@ function sepFringe(s,ink){if(demo||!stroke||!ink||ink.etch||ink.chrome||ink.soli
 /* V63: thin light-pigment film, independent of nib wear and fluid simulation. */
 function lightFilmK(ink,s){if(!s||s.wet||!pen||solid530(pen)||pen.multi||ink.chrome||ink.comp!=='source-over'||!(ink===INK.oil||ink===INK.alcpaint||ink===INK.water))return 0;const c=curCol();if(typeof c!=='string'||!/^#[0-9a-f]{6}$/i.test(c))return 0;const rgb=hex(c),lo=Math.min(...rgb),hi=Math.max(...rgb),yellow=rgb[0]>145&&rgb[1]>125&&rgb[2]<Math.min(rgb[0],rgb[1])*.62,white=lo>165&&hi-lo<65&&!METAL[c.toLowerCase()];return yellow||white?clamp((.58-lum(s.mean))/.48):0}
 function silverFinishActive(){return !!(pen&&typeof color==='string'&&METAL[color.toLowerCase()]==='silver'&&!DYEINK[pen.ink]&&!INK[pen.ink].chrome&&!pen.multi)}
-const silverStops171=[[0,'#e5e9ed'],[.16,'#b5bdc5'],[.34,'#e3e7eb'],[.48,'#8e98a3'],[.66,'#c1c8cf'],[.85,'#dce1e6'],[1,'#a2aab3']];
+/* the dark steps are a tenth paler than they were, the bright ones unchanged (735) */const silverStops171=[[0,'#e5e9ed'],[.16,'#bfc6cd'],[.34,'#e3e7eb'],[.48,'#a7b0b9'],[.66,'#c8ced5'],[.85,'#dce1e6'],[1,'#b2b9c1']];
 const silverTables171=new WeakMap();
 function silverTable171(s){
  const ambient=s.mean||[170,170,170],cache=silverTables171.get(s);

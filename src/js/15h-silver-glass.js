@@ -29,8 +29,8 @@ function silverGlassFinish190(x,b,s,kind){
  // A soft pane-sized reflection, not the image behind the glass copied
  // into the ink, and not the hard horizon stripe in the chrome renderer.
  const g=x.createLinearGradient(0,gh*.12,gw*.46,gh*.86);
- const stops=oil?[[0,'#e1e8ed'],[.27,'#aab8c2'],[.45,'#cdd8de'],[.70,'#929ea8'],[1,'#c3cbd2']]:
-   [[0,'#d3dee6'],[.29,'#9daebb'],[.48,'#c0cdd5'],[.72,'#8d9ca8'],[1,'#afbfc8']];
+ const stops=oil?[[0,'#e1e8ed'],[.27,'#b6c2cb'],[.45,'#cdd8de'],[.70,'#a1acb5'],[1,'#c3cbd2']]:
+   [[0,'#d3dee6'],[.29,'#aab9c5'],[.48,'#c0cdd5'],[.72,'#9ba9b4'],[1,'#b6c5cd']];
  for(const [p,c] of stops)g.addColorStop(p,c);
  x.globalAlpha=oil?.73:.66;x.fillStyle=g;x.fillRect(X,Y,w,h);
  if(w*h<1450000){
