@@ -77,7 +77,8 @@ def restock(o,src,page,root,bottles):
         xs=(np.arange((x1-x0)*Z)+.5)/Z+x0;p=(x1-x0)/k;w=round(min(21.6,p*.87)*Z);h=round((C.h0+C.h1)/TP*55.6*Z);rng=np.random.default_rng(40+n)
         for r in range(rows):
             for c in range(k):
-                cx=(c+.5)*p+rng.normal(0,.35);x=round(cx*Z-w/2);y=round((BASE[r]-y0+.6)*Z-h*C.h0/(C.h0+C.h1));over(big,C.get(int(rng.integers(6))+6*((col+c)//10%2),r,PAL[r*60+col+c],0,w,h,HELP[r]*(.96+.08*rng.random())),x,y)
+                cx=(c+.5)*p+rng.normal(0,.35);x=round(cx*Z-w/2);y=round((BASE[r]-y0+.6)*Z-h*C.h0/(C.h0+C.h1));over(big,C.get(int(rng.integers(6))+6*((col+c)*40//60>=21),r,PAL[r*40+(col+c)*40//60]# sixty places for forty colours: every other one stands there twice
+                    ,0,w,h,HELP[r]*(.96+.08*rng.random())),x,y)
         for r in range(rows):# the wire front: a rail and a post beside every can
             g=float(np.percentile(prof[r],96))*.62;yb=round((BASE[r]-y0+.4)*Z);yt=yb-round(13.5*Z);big[yt-1:yt+2]=big[yt-1:yt+2]*.35+g*.65
             for c in range(k+1):xx=min(big.shape[1]-2,max(1,round(c*p*Z)));big[yt:yb,xx-1:xx+1]=big[yt:yb,xx-1:xx+1]*.45+g*.55
