@@ -1,4 +1,5 @@
 // Build or verify both standalone pages and the copies deployed by GitHub Pages.
+import { writeWeb, checkWeb } from './build-app-web.mjs';
 import { worker, writeWorker } from './build-sw.mjs';
 import { studio, writeStudio } from './build-studio.mjs';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -7,7 +8,7 @@ import { renderPages, root } from './render.mjs';
 
 const check = process.argv.includes('--check');
 for (const [name, html] of Object.entries(renderPages())) {
-  for (const path of [name, `docs/app/${name}`]) {
+  for (const path of [name]) {
     const file = join(root, path);
     if (check) {
       let current;
@@ -29,6 +30,8 @@ for (const [name, html] of Object.entries(renderPages())) {
     }
   }
 }
+
+if (check) { const bad = checkWeb(); if (bad.length) { console.error('docs/app is out of date (' + bad.slice(0, 4).join(', ') + '). Run: npm run build'); process.exitCode = 1; } else console.log('docs/app matches source'); } else writeWeb();
 
 // the painting app's photo studio is copied out of the same source
 if (process.argv.includes('--check')) {

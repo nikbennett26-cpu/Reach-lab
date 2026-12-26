@@ -33,7 +33,7 @@ addEventListener('pointerup',()=>{DTX.upT=performance.now();DTX.dirty=true},true
 /* GROOVES: the wall's own dark lines - the gaps and frame edges, panel joints, the cracks of old peeling paint and scratches - traced from
    the photo. When the paint dries it settles into them, so they read through the tag and it looks painted onto THIS door, not pasted on */
 const GRSRC={reddoor:'@@DATAURI:image/jpeg:groove-reddoor.jpg@@',reddoorL:'@@DATAURI:image/jpeg:groove-reddoor-l.jpg@@'},GRI={};
-for(const id in GRSRC){const im=new Image();im.onload=()=>{GRI[id]=im;DTX.relKey=''};im.src=GRSRC[id]}
+for(const id in GRSRC){const im=new Image();im.onload=()=>{GRI[id]=im;DTX.relKey=''};artSrc743(id,im,GRSRC[id])}
 function dtxRelief(w,h){const key=(cur&&cur.id)+'|'+w+'x'+h+'|'+grainV;if(DTX.relKey===key&&DTX.rel)return;
  const t=document.createElement('canvas');t.width=w;t.height=h;const tx=t.getContext('2d',{willReadFrequently:true});tx.drawImage(bg.c,0,0,w,h);const d=tx.getImageData(0,0,w,h).data;DTX.bgD=d;
  const L=new Float32Array(w*h);for(let i=0;i<w*h;i++)L[i]=d[i*4]*.3+d[i*4+1]*.59+d[i*4+2]*.11;

@@ -54,10 +54,10 @@ function brewRestore(txt){let o;try{o=JSON.parse(txt)}catch(_){toast('That file 
    so a tag saved on one phone replays at the same place and pace on any other screen. */
 function tagBlob(){const seq=recList().slice();if(!seq.length)return null;/* carry the brews it was written with, so it replays in the same inks on a phone that doesn't have them */const ids=new Set(seq.map(r=>r.fill).filter(Boolean)),brews=BOTTLES.filter(b=>ids.has(b.id)&&/^mix/.test(b.id));
  return new Blob([JSON.stringify({app:'reachlab',kind:'tag',v:1,saved:new Date().toISOString(),wall:cur&&cur.id,w:W,h:H,brews,seq})],{type:'application/json'})}
-function tagPlay(txt){let o;try{o=JSON.parse(txt)}catch(_){toast('That file isn\'t a Handstyle Studio tag');return}
+async function tagPlay(txt){let o;try{o=JSON.parse(txt)}catch(_){toast('That file isn\'t a Handstyle Studio tag');return}
  if(o&&o.kind==='brews'){brewRestore(txt);return}
  const seq=o&&Array.isArray(o.seq)?cleanSeq(o.seq):null;if(!seq||!seq.length){toast('That file isn\'t a Handstyle Studio tag');return}
- if(o.wall&&cur&&o.wall!==cur.id){const sf=SURF_UI.find(q=>q.id===o.wall);if(sf){try{goSurface(sf)}catch(_){}}}
+ if(o.wall&&cur&&o.wall!==cur.id){const sf=SURF_UI.find(q=>q.id===o.wall);if(sf){try{await wallArt743(sf.id);goSurface(sf)}catch(_){}}}
  setTimeout(()=>runPlaybackSeq(seq,Array.isArray(o.brews)?o.brews.map(cleanBrew).filter(Boolean):null),250)}
 (()=>{const q=id=>document.getElementById(id);
  q('tagSave')&&q('tagSave').addEventListener('click',async()=>{const b=tagBlob();if(!b){toast('Write a tag on this wall first');return}

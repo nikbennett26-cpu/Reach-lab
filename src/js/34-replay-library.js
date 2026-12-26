@@ -59,6 +59,7 @@ function rlLater(){clearTimeout(rlSaveT);rlSaveT=setTimeout(rlSaveNow,1200)}
 /* drying ink calls this again and again: it may put the save off, but not past a few seconds after the last touch */
 function rlAutoSave(){rlWallRev++;const now=performance.now(),due=rlWetSaved?1200:Math.max(200,Math.min(1200,rlTouch+3600-now));clearTimeout(rlSaveT);rlSaveT=setTimeout(rlSaveNow,due)}
 async function rlRestore(){
+ if(typeof artReady743!=='undefined'&&artReady743)await artReady743;/* the wall itself first (743) */
  const t=rlWallToken(),decoded=[];
  try{
   const st=await RLDB.get();

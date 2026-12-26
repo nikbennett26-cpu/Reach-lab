@@ -7,7 +7,7 @@ const TUNNELGREEN=[141,193,170]/* the tiles themselves, not the dark ceiling and
 /* how light a wall is, read from its photo the first time something asks: at start-up that was a dozen photos opened for the one on show */
 function photoMean634(s,im){let v=null;Object.defineProperty(s,'mean',{configurable:true,enumerable:true,set(n){v=n},get(){if(!v){const c=document.createElement('canvas');c.width=c.height=24;const x=c.getContext('2d');x.drawImage(im,0,0,24,24);const d=x.getImageData(0,0,24,24).data,m=[0,0,0];for(let i=0;i<d.length;i+=4){m[0]+=d[i];m[1]+=d[i+1];m[2]+=d[i+2]}v=m.map(q=>q/576)}return v}})}
 const PHI={};for(const id in PHSRC){const im=new Image();im.onload=()=>{PHI[id]=im;const s=SURF.find(q=>q.id===id);if(s){if(id==='van')s.mean=VANWHITE.slice();else if(id==='tunnel')s.mean=TUNNELGREEN.slice();else photoMean634(s,im);s.pats={}}
- if(typeof bands!=='undefined'&&bands.length&&(bands[0].s.id===id||bands[0].s.id+'L'===id)&&W){renderBg();if(!inkG.some(v=>v)){baked.x.save();baked.x.setTransform(1,0,0,1,0,0);baked.x.clearRect(0,0,baked.c.width,baked.c.height);baked.x.drawImage(bg.c,0,0);baked.x.restore();dirty=true}}try{geoT()}catch(_){}try{renderSurfs()}catch(_){}};im.src=PHSRC[id]||PHSRC[id.slice(0,-1)]/* the same photo both ways round is kept once */}
+ if(typeof bands!=='undefined'&&bands.length&&(bands[0].s.id===id||bands[0].s.id+'L'===id)&&W){renderBg();if(!inkG.some(v=>v)){baked.x.save();baked.x.setTransform(1,0,0,1,0,0);baked.x.clearRect(0,0,baked.c.width,baked.c.height);baked.x.drawImage(bg.c,0,0);baked.x.restore();dirty=true}}try{geoT()}catch(_){}try{renderSurfs()}catch(_){}};artSrc743(id,im,PHSRC[id]||PHSRC[id.slice(0,-1)])/* the same photo both ways round is kept once */}
 const CILL=822/1024,CILLD=56/1024;/* back edge of the stone cill (where it meets the frame) and the depth of its flat top, as fractions of the photo *//* glass window photo: top of the stone cill, as a fraction of the photo's height */
 function cillBase(H2=H){const b=ldgY!=null&&ldgY>H2*.45&&ldgY<H2-20?ldgY:Math.round(H2-Math.max(48,H2*.08));return b}
 /* where a surface photo is drawn: cover the wall in portrait, and in landscape keep natural aspect while framing the cill/stairs cleanly */
@@ -39,7 +39,7 @@ function drawNine(x,im,X,Y,W2,H2,n){/* 9-slice: the photo's frame corners and ed
  x.drawImage(im,0,0,L,T,X,Y,f,f);x.drawImage(im,iw-R0,0,R0,T,X+W2-f,Y,f,f);x.drawImage(im,0,ih-B0,L,B0,X,Y+H2-f,f,f);x.drawImage(im,iw-R0,ih-B0,R0,B0,X+W2-f,Y+H2-f,f,f);
  x.drawImage(im,L,0,cw,T,X+f,Y,dw,f);x.drawImage(im,L,ih-B0,cw,B0,X+f,Y+H2-f,dw,f);x.drawImage(im,0,T,L,ch,X,Y+f,f,dh);x.drawImage(im,iw-R0,T,R0,ch,X+W2-f,Y+f,f,dh)}
 /* lit signs behind the glass: where ink sits over them the light comes through it, coloured by the ink (dye glows, black paint blocks) */
-const NSRC={shopL:'@@DATAURI:image/png:neon-shop-l.png@@'},NEI={};for(const id in NSRC){const im=new Image();im.onload=()=>{NEI[id]=im;try{renderBg();dirty=true}catch(_){}};im.src=NSRC[id]}
+const NSRC={shopL:'@@DATAURI:image/png:neon-shop-l.png@@'},NEI={};for(const id in NSRC){const im=new Image();im.onload=()=>{NEI[id]=im;try{renderBg();dirty=true}catch(_){}};artSrc743(id,im,NSRC[id])}
 let neonOn=false,neonC=null,neonT=null,neonB=null,neonId='';
 function buildNeon(b){neonOn=false;const id=b.s.id,ni=NEI[PHI[id+'L']&&W>H?id+'L':id];if(!ni)return;if(!neonC)neonC=document.createElement('canvas');neonC.width=Math.round(W*dpr);neonC.height=Math.round(H*dpr);const x=neonC.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);drawPhoto(x,ni,b.x,b.y,b.w,b.h,id);neonOn=true;neonId=id;neonBox647=neonFind647();neonFor647=null}
 /* The sign covers under a quarter of the window, but its glow was worked out over the whole screen for every frame, which made any line lag on this wall (647).
@@ -80,6 +80,7 @@ function zoneSurf(s,x,y){if(s.id==='night'&&notice230(x,y))return s._notice230||
    Read once when the photo loads; strokes and runs look it up per point, nothing is estimated per frame.
    R = part (x20), G = light/shadow (128 = none). depth: how far each part stands out from the wall, in rough units */
 const GEO={reddoor:{src:'@@DATAURI:image/png:geo-reddoor.png@@',srcL:'@@DATAURI:image/png:geo-reddoor-l.png@@',depth:[0,.6,1,.55,.1,-.2,.85,.2,-.3],par:{x:-2,y:1.5}/* parallax: css px a stroke shifts per unit of depth */}},GEOD={};
+for(const id in GEO){artSrc743(id,new Image(),GEO[id].src);artSrc743(id+'L',new Image(),GEO[id].srcL)}
 /* read only when that wall is up */const geoAsked={};function geoAsk(k){if(geoAsked[k])return;geoAsked[k]=1;const id=GEO[k]?k:k.slice(0,-1),u=k===id?GEO[id].src:GEO[id].srcL;if(!u)return;const im=new Image();im.onload=()=>{try{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0);const p=x.getImageData(0,0,im.width,im.height).data,n=im.width*im.height,lab=new Uint8Array(n),sh=new Uint8Array(n);for(let i=0;i<n;i++){lab[i]=Math.round(p[i*4]/20);sh[i]=p[i*4+1]}GEOD[k]={w:im.width,h:im.height,lab,sh,im};_gK='';try{DTX.relKey=''}catch(_){}}catch(_){}};im.src=u}
 let _gK='',_gT=null;
 function geoT(){const b=bands&&bands[0];if(!b||!GEO[b.s.id])return null;const id=b.s.id,k=id+W+'x'+H;if(k===_gK)return _gT;const im=phFor(id),gk=PHI[id+'L']&&W>H?id+'L':id,G=GEOD[gk];if(im&&!G)geoAsk(gk);if(!im||!G)return null;_gK=k;const q=photoRect(id,im,b.w,b.h);_gT={G,cfg:GEO[id],ox:b.x+q.x,oy:b.y+q.y,sx:G.w/q.w,sy:G.h/q.h,q,b};return _gT}
@@ -145,7 +146,7 @@ function mkFor(id){
   MIM.night=c
  }
  return PHI[id+'L']&&W>H?MIM[id+'L']:MIM[id]}
-for(const id in MSRC){const im=new Image();im.onload=()=>{MIM[id]=im;try{if(bands&&bands[0]&&(bands[0].s.id===id||bands[0].s.id+'L'===id)){renderBg();dirty=true}}catch(_){}};im.src=MSRC[id]}
+for(const id in MSRC){const im=new Image();im.onload=()=>{MIM[id]=im;try{if(bands&&bands[0]&&(bands[0].s.id===id||bands[0].s.id+'L'===id)){renderBg();dirty=true}}catch(_){}};artSrc743(id,im,MSRC[id])}
 // Source photo coordinates. Cache visible fittings at layout time.
 // Each entry is left, top, right, bottom, corner radius in the original photo.
 const fittings173={
