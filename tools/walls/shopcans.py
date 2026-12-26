@@ -9,22 +9,19 @@ lin=lambda v:np.where(v<=.04045,v/12.92,((np.maximum(v,0)+.055)/1.055)**2.4).ast
 hexv=lambda c:np.array([int(c[i:i+2],16)/255 for i in(5,3,1)],f)
 PX=120;S1=1.03*PX;TP=1.495*np.cos(np.radians(5))*PX;RP=.228*PX# one cell, one shelf and half a can in the renders
 # half the width of a can at each height, in shares of its radius
-PROF=[(0,.94),(.012,.985),(.030,.985),(.046,1),(.86,1),(.90,.985),(.94,.93),(.978,.80),(1.0,.66),(1.022,.62),(1.026,.50),(1.03,.33),(1.125,.33),(1.137,.29),(1.142,0)]
-# the tins with their lids on (one of each pair since 7.99.742), as in racklight.py
-PROF2=[(0,.90),(.006,.935),(.02,.935),(.026,.91),(.035,.935),(.846,.935),(.862,.92),(.872,.90),(.884,.90),(.892,.95),(1.228,.95),(1.236,.93),(1.243,.90),(1.247,.80),(1.252,0)]
-band=lambda u:np.where(np.abs(u)<1.02,.50+.95*np.exp(-((u+.36)/.20)**2)+.34*np.exp(-((u-.56)/.10)**2)-.34*np.clip(np.abs(u),0,1)**6,.5)# what bare metal mirrors of the room, as in rackmix.py
+PROF=[(0,.94),(.012,.985),(.70,.985),(.705,1.02),(.722,1.02),(.730,.96),(.77,.95),(.84,.90),(.92,.79),(1.0,.62),(1.022,.60),(1.026,.50),(1.03,.33),(1.125,.33),(1.137,.29),(1.142,0)]
 class Cans:
     """one can at a time out of the renders in tools/shop/racklight.py, as it looks on its own shelf (0 the top one), dyed, with its outline"""
     def __init__(s,src):
         rd=lambda n:lin(cv2.imread(f'{src}/{n}.png',-1)[:,:,:3].astype(f)/65535);s.H=rd('e').shape[0]+6;low=lambda q:np.vstack([q,q[-1:].repeat(6,0)]);s.w,s.k,s.m,s.e=(low(rd(n)) for n in('w','k','m','e'))# the camera sits a hair too high: the lowest lip is cut by six dots
-        s.h0,s.h1=round(1.27*PX),round(.012*PX);h=s.h0+s.h1;s.x=round(RP)+3;z=(np.arange(h,0,-1)-s.h1-.5)/PX/np.cos(np.radians(5));xs=np.arange(-s.x,s.x)+.5;s.al=[]
-        for P in(PROF,PROF2):r=np.interp(z,[q[0] for q in P],[q[1] for q in P])*RP;r[z<0]=RP*np.sqrt(np.clip(1-(z[z<0]/.020)**2,0,1))*P[0][1];s.al.append(np.clip(r[:,None]-np.abs(xs)[None]+.5,0,1).astype(f))
+        s.h0,s.h1=round(1.27*PX),round(.012*PX);h=s.h0+s.h1;s.x=round(RP)+3;z=(np.arange(h,0,-1)-s.h1-.5)/PX/np.cos(np.radians(5));xs=np.arange(-s.x,s.x)+.5;P=PROF;r=np.interp(z,[q[0] for q in P],[q[1] for q in P])*RP;r[z<0]=RP*np.sqrt(np.clip(1-(z[z<0]/.020)**2,0,1))*P[0][1];s.al=np.clip(r[:,None]-np.abs(xs)[None]+.5,0,1).astype(f)
     def foot(s,row):return s.H-(8-row-1)*TP-.105*np.cos(np.radians(5))*PX-.062*np.sin(np.radians(5))*PX# where the cans of a shelf stand, in the renders
     def tile(s,im,row):b=s.H-(7-row)*TP;return im[max(0,round(b-TP)):round(b)]
     def get(s,i,row,col,met,w,h,gain=1.):
-        i%=12;cx=(i//2+.5)*S1+(-.245 if i%2==0 else .245)*PX;y=round(s.foot(row));x=round(cx);sl=(slice(y-s.h0,y+s.h1),slice(x-s.x,x+s.x));K,W,M=s.k[sl],s.w[sl],s.m[sl];a=s.al[i%2==i//2%2]# the lidded one stands left in one place, right in the next
-        if K.shape[1]<a.shape[1]:return s.get(i+2,row,col,met,w,h,gain)
-        c=lin(hexv(col));B=(W-K).clip(0,2);im=K+((M-K).clip(0,2).mean(2,keepdims=True)*.95+B.mean(2,keepdims=True)*.44)*band((np.arange(a.shape[1])+.5-s.x)/RP).astype(f)[None,:,None]*c*1.42 if met else K+B*c*1.16
+        i%=12;# 0 to 5 black cans, 6 to 11 gold ones
+        cx=(i//2+.5)*S1+(-.245 if i%2==0 else .245)*PX;y=round(s.foot(row));x=round(cx);sl=(slice(y-s.h0,y+s.h1),slice(x-s.x,x+s.x));K,W,M=s.k[sl],s.w[sl],s.m[sl];a=s.al
+        if K.shape[1]<a.shape[1]:return s.get(i+1 if i%6==0 else i-1,row,col,met,w,h,gain)
+        c=lin(hexv(col));B=(W-K).clip(0,2);im=K+((M-K).clip(0,2).mean(2,keepdims=True)*.80+B.mean(2,keepdims=True)*.55)*c*1.25 if met else K+B*c*1.16
         q=np.dstack([im*gain*a[...,None],a]);return cv2.resize(q,(w,h),interpolation=cv2.INTER_AREA if w<q.shape[1] else cv2.INTER_LINEAR)
 def over(dst,q,x,y,k=1.):# paste a can with its outline, whole pixels, clipped
     h,w=q.shape[:2];X0,Y0=max(0,x),max(0,y);X1,Y1=min(dst.shape[1],x+w),min(dst.shape[0],y+h)
@@ -39,7 +36,7 @@ def light(x,y):return .30+.74*ends(x,y).clip(0,1)
 BASE=[293+55.6*i for i in range(8)]# where each row stands
 BAYS=[(213,339,5,8),(412,456,2,8),(467,730,10,8),(737,945,8,8),(953,1203,10,8),(1230,1405,7,8),(1415,1632,9,6),(1640,1866,9,6)]# left, right, how many colours, how many rows show
 POSTS=((730,737,8),(945,953,8),(1405,1415,6),(1632,1640,6),(408,413,8),(456,467,8))
-HELP=(1.0,1.10,1.22,1.34,1.46,1.58,1.68,1.76)# the camera opens up a little for the lower shelves, as the eye does. The shadows on them stay
+HELP=(.95,.92,.89,.86,.83,.80,.77,.74)# further from the strip is darker. The light through the window reaches them all, so none needs help
 def shelfgain(x,y):return (.24+.80*ends(x,y).clip(0,1))
 def over4(new,x,y,q,Z=4):# paste something drawn Z times too big, in light
     hh,ww=int(np.ceil(q.shape[0]/Z))+6,int(np.ceil(q.shape[1]/Z))+6;X,Y=int(np.floor(x))-3,int(np.floor(y))-3
@@ -80,17 +77,20 @@ def restock(o,src,page,root,bottles):
         xs=(np.arange((x1-x0)*Z)+.5)/Z+x0;p=(x1-x0)/k;w=round(min(21.6,p*.87)*Z);h=round((C.h0+C.h1)/TP*55.6*Z);rng=np.random.default_rng(40+n)
         for r in range(rows):
             for c in range(k):
-                cx=(c+.5)*p+rng.normal(0,.35);x=round(cx*Z-w/2);y=round((BASE[r]-y0+.6)*Z-h*C.h0/(C.h0+C.h1));over(big,C.get(int(rng.integers(12)),r,PAL[r*60+col+c],0,w,h,HELP[r]*(.96+.08*rng.random())),x,y)
+                cx=(c+.5)*p+rng.normal(0,.35);x=round(cx*Z-w/2);y=round((BASE[r]-y0+.6)*Z-h*C.h0/(C.h0+C.h1));over(big,C.get(int(rng.integers(6))+6*((col+c)//10%2),r,PAL[r*60+col+c],0,w,h,HELP[r]*(.96+.08*rng.random())),x,y)
+        for r in range(rows):# the wire front: a rail and a post beside every can
+            g=float(np.percentile(prof[r],96))*.62;yb=round((BASE[r]-y0+.4)*Z);yt=yb-round(13.5*Z);big[yt-1:yt+2]=big[yt-1:yt+2]*.35+g*.65
+            for c in range(k+1):xx=min(big.shape[1]-2,max(1,round(c*p*Z)));big[yt:yb,xx-1:xx+1]=big[yt:yb,xx-1:xx+1]*.45+g*.55
         big*=shelfgain(xs[None,:],yy[:,None]).astype(f)[...,None]
         new[y0:y1,x0:x1]=pic(cv2.resize(big,(x1-x0,y1-y0),interpolation=cv2.INTER_AREA).clip(0,1))*255;col+=k
     for x0,x1,rows in POSTS:# the uprights between the bays
-        y0,y1=236,int(round(BASE[rows-1]+4.1)) if rows==8 else 546;yy=np.arange(y0,y1)+.5;r=np.clip((yy-BASE[0])/55.6,0,7);l=np.interp(r,range(8),[float(C.tile(C.e,q)[-9:-3].mean())*HELP[q] for q in range(8)]);b=np.interp(np.arange(x1-x0),[0,1.2,(x1-x0)*.5,x1-x0-1],[.35,1.25,.85,.5]);v=(l[:,None]*b[None])*shelfgain((x0+x1)/2,yy)[:,None];new[y0:y1,x0:x1]=pic((v[...,None]*np.array([1.02,1.0,.98],f)).clip(0,1).astype(f))*255
+        y0,y1=236,int(round(BASE[rows-1]+4.1)) if rows==8 else 546;yy=np.arange(y0,y1)+.5;r=np.clip((yy-BASE[0])/55.6,0,7);l=np.interp(r,range(8),[float(C.tile(C.e,q)[-9:-3].mean())*HELP[q] for q in range(8)]);b=np.interp(np.arange(x1-x0),[0,1.2,(x1-x0)*.5,x1-x0-1],[.06,.24,.17,.07]);v=(l[:,None]*b[None])*shelfgain((x0+x1)/2,yy)[:,None];new[y0:y1,x0:x1]=pic((v[...,None]*np.array([1.02,1.0,.98],f)).clip(0,1).astype(f))*255
     # metallics on the shelf along the side wall, seen at an angle
     YL,YR=(190,247,300,360,414,470,532,595,655),(232,277,326,371,422,468,521,575,628)
     for r in range(8):
         N=5;ww,hh=26*Z,56*Z;st=np.zeros((hh,N*ww,4),f)
         for i in range(N):
-            q=C.get(i*3+r,r,MET[r],1,round(ww*.86),round(hh*.875),HELP[r]*1.1);y=hh-q.shape[0]-3;x=i*ww+round(ww*.07);t=st[y:y+q.shape[0],x:x+q.shape[1]];t[:]=t*(1-q[...,3:])+q
+            q=C.get((i*3+r)%6,r,MET[r],1,round(ww*.86),round(hh*.875),HELP[r]*1.1);y=hh-q.shape[0]-3;x=i*ww+round(ww*.07);t=st[y:y+q.shape[0],x:x+q.shape[1]];t[:]=t*(1-q[...,3:])+q
         a=cv2.getPerspectiveTransform(np.array([(0,0),(N*ww,0),(N*ww,hh),(0,hh)],f),np.array([(82*Z,(YL[r]+4)*Z),(166*Z,(YR[r]+4)*Z),(166*Z,(YR[r+1]-1)*Z),(82*Z,(YL[r+1]-1)*Z)],f)-np.array([80*Z,180*Z],f))
         t=cv2.warpPerspective(st,a,(92*Z,490*Z),flags=cv2.INTER_AREA);t=cv2.resize(t,(92,490),interpolation=cv2.INTER_AREA)
         qd=np.array([(82,YL[r]+3 if r else 213),(167,YR[r]+3 if r else 213),(167,YR[r+1]-2),(82,YL[r+1]-2)],f);m=np.zeros((H,W),np.uint8);cv2.fillPoly(m,[np.round(qd*16).astype(np.int32)],255,cv2.LINE_AA,4);m=(m.astype(f)/255)[...,None];m[:213]=0;m[:,:81]=0
@@ -121,7 +121,7 @@ def restock(o,src,page,root,bottles):
     b=new[530:640,1840:1990].clip(0,255).astype(np.uint8);new[530:640,1840:1990]=cv2.inpaint(b,m[530:640,1840:1990],5,cv2.INPAINT_TELEA)
     for x,c in((1878,'#f0962a'),(1917,'#17181b'),(1955,'#20294f')):
         w,h=35,round(79*(C.h0+C.h1)/C.h0);sh=np.zeros((H,W),f);cv2.ellipse(sh,(x+2,627),(20,4),0,0,360,.75,-1);new*=(1-cv2.GaussianBlur(sh[560:660,x-40:x+40],(0,0),2.2)[...,None]) if 0 else 1;q=cv2.GaussianBlur(sh[600:640,x-40:x+40],(0,0),2.2)[...,None];new[600:640,x-40:x+40]*=1-q
-        over4(new,x-w/2,628-72,C.get(x%12,4,c,0,w*Z,h*Z,1.7))
+        over4(new,x-w/2,628-72,C.get(x%6+(6 if x==1917 else 0),4,c,0,w*Z,h*Z,1.7))
     new=keeper(new,root);return strip(front(new)).clip(0,255)
 def front(o):
     """the frame and the green tiles under the windows: the yellow glints of his lamps come off them. Whole tiles are laid over them from two tiles along, cut in the middle of a tile so no joint shows twice"""
