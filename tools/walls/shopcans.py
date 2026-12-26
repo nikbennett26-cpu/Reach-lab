@@ -10,17 +10,19 @@ hexv=lambda c:np.array([int(c[i:i+2],16)/255 for i in(5,3,1)],f)
 PX=120;S1=1.03*PX;TP=1.495*np.cos(np.radians(5))*PX;RP=.228*PX# one cell, one shelf and half a can in the renders
 # half the width of a can at each height, in shares of its radius
 PROF=[(0,.94),(.012,.985),(.030,.985),(.046,1),(.86,1),(.90,.985),(.94,.93),(.978,.80),(1.0,.66),(1.022,.62),(1.026,.50),(1.03,.33),(1.125,.33),(1.137,.29),(1.142,0)]
+# the tins with their lids on (one of each pair since 7.99.742), as in racklight.py
+PROF2=[(0,.90),(.006,.935),(.02,.935),(.026,.91),(.035,.935),(.846,.935),(.862,.92),(.872,.90),(.884,.90),(.892,.95),(1.228,.95),(1.236,.93),(1.243,.90),(1.247,.80),(1.252,0)]
 band=lambda u:np.where(np.abs(u)<1.02,.50+.95*np.exp(-((u+.36)/.20)**2)+.34*np.exp(-((u-.56)/.10)**2)-.34*np.clip(np.abs(u),0,1)**6,.5)# what bare metal mirrors of the room, as in rackmix.py
 class Cans:
     """one can at a time out of the renders in tools/shop/racklight.py, as it looks on its own shelf (0 the top one), dyed, with its outline"""
     def __init__(s,src):
         rd=lambda n:lin(cv2.imread(f'{src}/{n}.png',-1)[:,:,:3].astype(f)/65535);s.H=rd('e').shape[0]+6;low=lambda q:np.vstack([q,q[-1:].repeat(6,0)]);s.w,s.k,s.m,s.e=(low(rd(n)) for n in('w','k','m','e'))# the camera sits a hair too high: the lowest lip is cut by six dots
-        s.h0,s.h1=round(1.16*PX),round(.012*PX);h=s.h0+s.h1;s.x=round(RP)+3;z=(np.arange(h,0,-1)-s.h1-.5)/PX/np.cos(np.radians(5));r=np.interp(z,[q[0] for q in PROF],[q[1] for q in PROF])*RP;r[z<0]=RP*np.sqrt(np.clip(1-(z[z<0]/.020)**2,0,1))*.94
-        xs=np.arange(-s.x,s.x)+.5;s.a=np.clip(r[:,None]-np.abs(xs)[None]+.5,0,1).astype(f)
+        s.h0,s.h1=round(1.27*PX),round(.012*PX);h=s.h0+s.h1;s.x=round(RP)+3;z=(np.arange(h,0,-1)-s.h1-.5)/PX/np.cos(np.radians(5));xs=np.arange(-s.x,s.x)+.5;s.al=[]
+        for P in(PROF,PROF2):r=np.interp(z,[q[0] for q in P],[q[1] for q in P])*RP;r[z<0]=RP*np.sqrt(np.clip(1-(z[z<0]/.020)**2,0,1))*P[0][1];s.al.append(np.clip(r[:,None]-np.abs(xs)[None]+.5,0,1).astype(f))
     def foot(s,row):return s.H-(8-row-1)*TP-.105*np.cos(np.radians(5))*PX-.062*np.sin(np.radians(5))*PX# where the cans of a shelf stand, in the renders
     def tile(s,im,row):b=s.H-(7-row)*TP;return im[max(0,round(b-TP)):round(b)]
     def get(s,i,row,col,met,w,h,gain=1.):
-        i%=12;cx=(i//2+.5)*S1+(-.245 if i%2==0 else .245)*PX;y=round(s.foot(row));x=round(cx);sl=(slice(y-s.h0,y+s.h1),slice(x-s.x,x+s.x));K,W,M=s.k[sl],s.w[sl],s.m[sl];a=s.a
+        i%=12;cx=(i//2+.5)*S1+(-.245 if i%2==0 else .245)*PX;y=round(s.foot(row));x=round(cx);sl=(slice(y-s.h0,y+s.h1),slice(x-s.x,x+s.x));K,W,M=s.k[sl],s.w[sl],s.m[sl];a=s.al[i%2==i//2%2]# the lidded one stands left in one place, right in the next
         if K.shape[1]<a.shape[1]:return s.get(i+2,row,col,met,w,h,gain)
         c=lin(hexv(col));B=(W-K).clip(0,2);im=K+((M-K).clip(0,2).mean(2,keepdims=True)*.95+B.mean(2,keepdims=True)*.44)*band((np.arange(a.shape[1])+.5-s.x)/RP).astype(f)[None,:,None]*c*1.42 if met else K+B*c*1.16
         q=np.dstack([im*gain*a[...,None],a]);return cv2.resize(q,(w,h),interpolation=cv2.INTER_AREA if w<q.shape[1] else cv2.INTER_LINEAR)
@@ -88,7 +90,7 @@ def restock(o,src,page,root,bottles):
     for r in range(8):
         N=5;ww,hh=26*Z,56*Z;st=np.zeros((hh,N*ww,4),f)
         for i in range(N):
-            q=C.get(i*3+r,r,MET[r],1,round(ww*.86),round(hh*.80),HELP[r]*1.1);y=hh-q.shape[0]-3;x=i*ww+round(ww*.07);t=st[y:y+q.shape[0],x:x+q.shape[1]];t[:]=t*(1-q[...,3:])+q
+            q=C.get(i*3+r,r,MET[r],1,round(ww*.86),round(hh*.875),HELP[r]*1.1);y=hh-q.shape[0]-3;x=i*ww+round(ww*.07);t=st[y:y+q.shape[0],x:x+q.shape[1]];t[:]=t*(1-q[...,3:])+q
         a=cv2.getPerspectiveTransform(np.array([(0,0),(N*ww,0),(N*ww,hh),(0,hh)],f),np.array([(82*Z,(YL[r]+4)*Z),(166*Z,(YR[r]+4)*Z),(166*Z,(YR[r+1]-1)*Z),(82*Z,(YL[r+1]-1)*Z)],f)-np.array([80*Z,180*Z],f))
         t=cv2.warpPerspective(st,a,(92*Z,490*Z),flags=cv2.INTER_AREA);t=cv2.resize(t,(92,490),interpolation=cv2.INTER_AREA)
         qd=np.array([(82,YL[r]+3 if r else 213),(167,YR[r]+3 if r else 213),(167,YR[r+1]-2),(82,YL[r+1]-2)],f);m=np.zeros((H,W),np.uint8);cv2.fillPoly(m,[np.round(qd*16).astype(np.int32)],255,cv2.LINE_AA,4);m=(m.astype(f)/255)[...,None];m[:213]=0;m[:,:81]=0
@@ -118,7 +120,7 @@ def restock(o,src,page,root,bottles):
     for x in(1878,1917,1955):cv2.ellipse(m,(x,584),(20,34),0,0,360,255,-1);cv2.rectangle(m,(x-19,574),(x+19,626),255,-1)
     b=new[530:640,1840:1990].clip(0,255).astype(np.uint8);new[530:640,1840:1990]=cv2.inpaint(b,m[530:640,1840:1990],5,cv2.INPAINT_TELEA)
     for x,c in((1878,'#f0962a'),(1917,'#17181b'),(1955,'#20294f')):
-        w,h=35,round(72*(C.h0+C.h1)/C.h0);sh=np.zeros((H,W),f);cv2.ellipse(sh,(x+2,627),(20,4),0,0,360,.75,-1);new*=(1-cv2.GaussianBlur(sh[560:660,x-40:x+40],(0,0),2.2)[...,None]) if 0 else 1;q=cv2.GaussianBlur(sh[600:640,x-40:x+40],(0,0),2.2)[...,None];new[600:640,x-40:x+40]*=1-q
+        w,h=35,round(79*(C.h0+C.h1)/C.h0);sh=np.zeros((H,W),f);cv2.ellipse(sh,(x+2,627),(20,4),0,0,360,.75,-1);new*=(1-cv2.GaussianBlur(sh[560:660,x-40:x+40],(0,0),2.2)[...,None]) if 0 else 1;q=cv2.GaussianBlur(sh[600:640,x-40:x+40],(0,0),2.2)[...,None];new[600:640,x-40:x+40]*=1-q
         over4(new,x-w/2,628-72,C.get(x%12,4,c,0,w*Z,h*Z,1.7))
     new=keeper(new,root);return strip(front(new)).clip(0,255)
 def front(o):
