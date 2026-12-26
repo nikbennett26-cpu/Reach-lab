@@ -49,12 +49,14 @@ def carpark(im):
 def gate(im):
     H,W=im.shape[:2];f=im.astype(np.float32);b,g,r=f[...,0],f[...,1],f[...,2];l=f.mean(2);yy,xx=np.mgrid[0:H,0:W].astype(np.float32)
     m=box(H,W,41,325,1404,860,1.5)
-    for x in (475.5,930.5,1384.5): m*=1-box(H,W,x-10.5,582,x+10.5,635,1.5)
+    # the pull handles take paint too (the owner asked, 7.99.735): dark iron, so paint on them keeps their own shape in light and shade
+    hand=sum(box(H,W,x-8.6,584.5,x+8.6,632.5,1.2) for x in (475.5,930.5,1384.5))
     fl=(((r-g>70)&(b>g*.95)|(g>r*1.0)&(g-b>18)|(l<62))&(xx>1262)&(yy<378)).astype(np.uint8)
     fl=cv2.dilate(cv2.morphologyEx(fl,cv2.MORPH_CLOSE,np.ones((5,5),np.uint8)),np.ones((3,3),np.uint8));m*=1-np.clip(G(fl.astype(np.float32),.8)*1.4,0,1)
     gap=np.zeros((H,W),np.float32)
     for x in (495.8,950.8): gap=np.maximum(gap,np.exp(-((xx-x)/1.5)**2))
     row=G(np.median(f[...,2],1).reshape(-1,1).astype(np.float32),5);light=np.repeat(np.clip(row/row[560],.55,1.06),W,1)
+    light=light*(1-hand)+np.clip(.30+.62*(l/100),.34,1.22)*hand
     rust=np.clip((yy-790)/60,0,1)
     save('gate',im,m,light,2.2,rough=rust*.8-.35,gap=gap)
 ims=[cv2.imread(s) for s in src]

@@ -25,7 +25,7 @@ function wetGlow624(u,face,th,along){const f=Math.abs(face),at=Math.sign(face)*(
 function wetEdge624(u,th){const a=Math.abs(u);return sm(clamp((a-.76)/.12))*(1-sm(clamp((a-.93)/.09)))*sm(clamp((th-.45)/.4))}
 let grain624=null;
 function silverGrain624(){if(grain624)return grain624;const S=192,c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d'),im=x.createImageData(S,S),d=im.data;let s=90721;const rnd=()=>(s=(Math.imul(s,1664525)+1013904223)>>>0)/4294967296;
- const V=new Float32Array(S*S);for(let i=0;i<S*S;i++)V[i]=rnd();for(let y=0;y<S;y++)for(let i=0;i<S;i++){const v=(V[y*S+i]*2+V[y*S+(i+1)%S]+V[((y+1)%S)*S+i])/4,k=(v-.5)*2,z=(y*S+i)*4,b=k>0;d[z]=b?255:58;d[z+1]=b?255:64;d[z+2]=b?255:74;d[z+3]=255*(b?.62*Math.pow(k,1.3):.50*Math.pow(-k,1.2))}
+ const V=new Float32Array(S*S);for(let i=0;i<S*S;i++)V[i]=rnd();for(let y=0;y<S;y++)for(let i=0;i<S;i++){const v=(V[y*S+i]*2+V[y*S+(i+1)%S]+V[((y+1)%S)*S+i])/4,k=(v-.5)*2,z=(y*S+i)*4,b=k>0;d[z]=b?255:58;d[z+1]=b?255:64;d[z+2]=b?255:74;d[z+3]=255*(b?.62*Math.pow(k,1.3):.41*Math.pow(-k,1.2))}
  x.putImageData(im,0,0);return grain624=c}
 function paintFinish624(ink,s){
  const T=stroke&&stroke.body624;for(const L of bleedL)if(L.body624&&!(L.milk636&&milky636(s)/* two milky coats add up: crossings are whiter */)){const x=L.c.getContext('2d');x.save();x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='destination-out';x.drawImage(stk.c,-L.x,-L.y);x.restore()}/* a new line covers the old one's shine */
@@ -35,11 +35,11 @@ function paintFinish624(ink,s){
  const q=Math.min(D,1.5,Math.max(.5,15/r),Math.sqrt(2.6e5*D*D/(fw*fh))),w=Math.ceil(fw*q/D),h=Math.ceil(fh*q/D),kx=w/(fw/D),ky=h/(fh/D),M=bodyMap624(P,T.at,r,X/D,Y/D,w,h,kx,ky,q),{U,A,H,L}=M;
  const silver=silverFinishActive(),c=hex(curCol()),l=lum(c),seed=Math.imul(stroke.sid||1,2654435761)&0x7fffffff,soak=1-.75*clamp(s.absorb||0),wall=s.mean||[170,170,170],pale=l>.72&&Math.max(...c)-Math.min(...c)<70;
  /* rich: its colour where it is thick. lean: where it is pulled thin the wall starts to tell */
- const rich=silver?[250,252,253]:pale?[255,255,254]:l<.08?[2,2,4]:c.map(v=>v*.70),lean=silver?[96,105,117]:l<.08?[46,46,52]:c.map((v,i)=>v*.80+wall[i]*.20+(pale?-14:16));
+ const rich=silver?[250,252,253]:pale?[255,255,254]:l<.08?[2,2,4]:c.map(v=>v*.70),lean=silver?[124,132,143]/* with silverStops171 this leaves the dark greys a tenth paler than they were: the owner found the darker greys too strong (735) */:l<.08?[46,46,52]:c.map((v,i)=>v*.80+wall[i]*.20+(pale?-14:16));
  const mk=(a,b)=>{const o=document.createElement('canvas');o.width=a;o.height=b;return o},small=()=>{const o=mk(w,h),x=o.getContext('2d');return[o,x,x.createImageData(w,h)]},[ba,bx,bi]=small(),[wa,wx,wi]=small(),B=bi.data,G=wi.data,gloss=(silver?.55:pale?.0:l>.45?.42:.60)*soak,edge=(pale?.14:.27)*soak;
  for(let z=0,o=0;z<w*h;z++,o+=4){const u=U[z];if(u>5)continue;const t=A[z],th=H[z],lane=noise522(u*3.4+31,t/(r*8),seed)*.6+noise522(u*8.5+7,t/(r*14),seed+3)*.4,patch=noise522(t/(r*4.5),u*.8+5,seed+9);
   let k;if(silver)k=(lane-.5)*1.7+(patch-.5)*1.5+(L[z]*u)*.10;else k=(th-.55)*1.25+(patch-.5)*1.0+(lane-.5)*(1.5-1.1*th);
-  const C=k>0?rich:lean,a=Math.min(silver?.72:.62,Math.abs(k)*(silver?.85:pale&&k<0?.5:.72))*(1-.35*u*u);B[o]=C[0];B[o+1]=C[1];B[o+2]=C[2];B[o+3]=255*a;
+  const C=k>0?rich:lean,a=Math.min(silver?.72:.62,Math.abs(k)*(silver?k<0?.70:.85:pale&&k<0?.5:.72))*(1-.35*u*u);B[o]=C[0];B[o+1]=C[1];B[o+2]=C[2];B[o+3]=255*a;
   const along=noise522(t/(r*5.5),2,seed+17)*.75+noise522(t/(r*1.9),6,seed+21)*.25,g=gloss*wetGlow624(u,L[z],.35+.65*th,along),e=edge*wetEdge624(u,th)*(.35+.65*noise522(t/(r*3),u>0?3:9,seed+31));
   if(pale){G[o]=G[o+1]=118;G[o+2]=126;G[o+3]=255*e}else{G[o]=246;G[o+1]=249;G[o+2]=255;G[o+3]=255*Math.min(.6,g+e*(1-g))}}
  const lay=(img,ctx,im,after)=>{ctx.putImageData(im,0,0);const f=mk(fw,fh),x=f.getContext('2d');x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(img,0,0,fw,fh);freeC(img);if(after)after(x);x.globalCompositeOperation='destination-in';x.globalAlpha=1;x.drawImage(stk.c,X,Y,fw,fh,0,0,fw,fh);return f},now=performance.now();
