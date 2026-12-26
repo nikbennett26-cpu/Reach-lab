@@ -34,15 +34,16 @@ class Wall:
     def water(s,x0,x1,y,far,n=60,k=.5): k*=1.4; s.dirt(s.damp(x0,x1,y,far*.55),k*.62); s.dirt(s.runs(x0,x1,y,far,n,1.7),k)
     # rust: a dark core close under the bolt, paler and wider further down
     def rust(s,x,y,far,k=.6,w=3.):
-        k=min(.9,k*1.35); w*=1.2; a=s.runs(x-w,x+w,y,far,int(8+w*4),1.0); b=cv2.GaussianBlur(s.runs(x-w*1.2,x+w*1.2,y,far*.8,int(8+w*3),2.4),(0,0),1.6); s.dirt(b,k*.75,(.30,.55,.86)); s.dirt(a,k,(.16,.36,.68)); yy,xx=np.mgrid[0:s.h,0:s.w]; d=np.hypot((xx-x)*1.,(yy-y-1)*1.2); s.dirt(np.exp(-(d/(w*.9))**2)*(.6+.8*s.g),k,(.12,.26,.52))
+        k=min(.9,k*1.35); w*=1.2; a=s.runs(x-w*.35,x+w*.35,y,far,int(5+w*2),1.0); b=cv2.GaussianBlur(s.runs(x-w*.8,x+w*.8,y+2,far*.8,int(5+w*2),1.8),(0,0),1.8); s.dirt(b,k*.75,(.30,.55,.86)); s.dirt(a,k,(.18,.42,.74)); yy,xx=np.mgrid[0:s.h,0:s.w]; d=np.hypot((xx-x)*1.,(yy-y-1)*1.2); s.dirt(np.exp(-(d/(w*.9))**2)*(.6+.8*s.g),k,(.12,.26,.52))
     # a perch: chalky white with a darker middle, thrown on the wall and run down, old and half washed off
-    def pigeon(s,x,y,far,k=.6,n=5):
-        r=s.r; f=np.zeros((s.h,s.w),np.float32); core=f.copy()
+    def pigeon(s,x,y,far,k=.6,n=5):   # ragged splats that ran, no two alike and never a neat round dot
+        r=s.r; k=min(.95,k*1.5); f=np.zeros((s.h,s.w),np.float32); core=f.copy(); y0,x0=max(0,int(y-30)),max(0,int(x-90)); H,W=min(s.h-y0,int(far*1.6+70)),min(s.w-x0,180); Y,X=np.mgrid[0:H,0:W].astype(np.float32); X+=x0; Y+=y0
         for q in range(n):
-            px=x+r.normal()*13; py=y+abs(r.normal())*far*.12; l=far*r.uniform(.25,1)*(1 if q else 1.); f=np.maximum(f,s.runs(px-1.6,px+1.6,py,l,int(r.integers(5,10)),r.uniform(1.5,2.6)))
-            z=r.uniform(2.6,5.6); e=np.zeros_like(f); cv2.ellipse(e,(int(px*8),int(py*8)),(int(z*8),int(z*r.uniform(1.3,2.4)*8)),r.uniform(-14,14),0,360,1.,-1,cv2.LINE_AA,3); f=np.maximum(f,cv2.GaussianBlur(e,(0,0),.8)); e*=0; cv2.ellipse(e,(int(px*8),int((py+z*.5)*8)),(int(z*3.2),int(z*5)),0,0,360,1.,-1,cv2.LINE_AA,3); core=np.maximum(core,cv2.GaussianBlur(e,(0,0),1.))
-            for t in range(int(r.integers(2,6))): a=r.normal()*9; b=abs(r.normal())*far*.22; cv2.ellipse(f,(int((px+a)*8),int((py+b)*8)),(int(r.uniform(.5,1.3)*8),int(r.uniform(.7,2.4)*8)),0,0,360,float(r.uniform(.4,.9)),-1,cv2.LINE_AA,3)
-        old=.55+.75*sm(.30,.62,s.g); k=min(.95,k*1.55); halo=np.clip(cv2.GaussianBlur(f,(0,0),2.6)*1.5-f,0,1); s.dirt(halo*old,k*.42,(.52,.60,.60)); s.lay(f*old,k,(.86,.93,.93)); s.dirt(core*old,k*.8,(.26,.36,.37))
+            px=x+r.normal()*17; py=y+abs(r.normal())*far*.16; a=noise(H,W,11,r,4)-.5; c=noise(H,W,5,r,3)-.5; z=r.uniform(2.4,5.2)*(1 if q%2 else .7); ty=np.where(Y>py,r.uniform(1.7,3.4),.8); d=np.hypot((X-px)*r.uniform(.8,1.25)+(Y-py)*r.uniform(-.25,.25),(Y-py)/ty)/z
+            e=sm(1.12,.78,d+a*1.9+c*.7)*(.55+.9*np.clip(c+.5,0,1)); f[y0:y0+H,x0:x0+W]=np.maximum(f[y0:y0+H,x0:x0+W],e); ox,oy=r.normal()*z*.35,z*r.uniform(.2,1.1); core[y0:y0+H,x0:x0+W]=np.maximum(core[y0:y0+H,x0:x0+W],e*sm(.62,.1,np.hypot(X-px-ox,(Y-py-oy)/1.7)/z+a*1.6)*r.uniform(.15,.8))
+            for t in range(int(r.integers(1,4))): o=px+r.normal()*z*.45; f=np.maximum(f,s.runs(o-.8,o+.8,py+z*.4,far*r.uniform(.15,1),int(r.integers(3,8)),r.uniform(.9,2.1))*r.uniform(.6,1))
+            for t in range(int(r.integers(2,7))): g=r.uniform(.5,1.5); u,v=int(px+r.normal()*11),int(py+abs(r.normal())*far*.25); cv2.line(f,(u*8,v*8),(int((u+r.normal()*.7)*8),int((v+g*r.uniform(1,5))*8)),float(r.uniform(.3,.8)),1,cv2.LINE_AA,3)
+        old=.45+.85*sm(.30,.66,s.g); f=np.clip(f,0,1)*old; halo=np.clip(cv2.GaussianBlur(f,(0,0),2.4)*1.4-f,0,1); s.dirt(halo,k*.34,(.52,.60,.60)); s.lay(f,k,(.86,.93,.93)); s.dirt(core*old,k*.55,(.36,.46,.47))
     # where a bill was pasted up and torn off: the brushed glue gone yellow and holding dust, its edge, and a few scraps of the paper
     def poster(s,x,y,w,h,k=.5,tilt=0.,scraps=.5,paper=(.76,.83,.85)):
         r=s.r; p=26; H,W=h+2*p,w+2*p; Y,X=np.mgrid[0:H,0:W].astype(np.float32); X-=p; Y-=p; n1=noise(H,W,34,r,5); n2=noise(H,W,7,r,3); nb=noise(H,W,90,r,3)
