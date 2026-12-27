@@ -1,6 +1,6 @@
 """The box culvert for the painting app, from the owner's picture (189904.png): a concrete storm water tunnel lit by nothing but a head torch.
 python3 tools/walls/culvert.py <picture> docs/pieces
-Writes culvert.webp, culvert-map.webp (paintable, light and shade, reach, height), culvert-glow.webp (green: the torch's light) and the button picture on the end of walls-23.webp."""
+Writes culvert.webp, culvert-map.webp (paintable, light and shade, reach, height), culvert-glow.webp (green: the torch's light) and the button picture on the end of walls-24.webp."""
 import sys
 import cv2, numpy as np
 src,out=sys.argv[1:];cp=np.clip;K=lambda n:np.ones((n,n),np.uint8);G=lambda a,s,t=0:cv2.GaussianBlur(a.astype(np.float32),(0,0),s,sigmaY=t or s)
@@ -25,6 +25,6 @@ near=cp(G(cv2.dilate((m>.02).astype(np.float32),K(9)),1.5),0,1);shade=1+(shade-1
 cv2.imwrite(out+'/culvert.webp',im,[cv2.IMWRITE_WEBP_QUALITY,88])
 cv2.imwrite(out+'/culvert-map.webp',np.vstack([g3(m),g3(shade*.5),g3(cp(reach,.05,1)),g3(cp(high,0,1))]),[cv2.IMWRITE_WEBP_QUALITY,80])
 w2,h2=W//2,H//2;cv2.imwrite(out+'/culvert-glow.webp',np.vstack([cv2.resize(cv2.merge([u8(lit*0),u8(lit*.5),u8(lit*.5)]),(w2,h2),interpolation=cv2.INTER_AREA),np.full((h2,w2,3),255,np.uint8)]),[cv2.IMWRITE_WEBP_QUALITY,95])
-t=cv2.imread(out+'/walls-23.webp')
-if t.shape[1] in(4560,4800):t=t[:,:4560];cv2.imwrite(out+'/walls-23.webp',np.hstack([t,cv2.resize(im[130:850,130:1090],(240,180),interpolation=cv2.INTER_AREA)]),[cv2.IMWRITE_WEBP_QUALITY,88])
+t=cv2.imread(out+'/walls-24.webp')
+if t.shape[1] in(4560,4800):t=t[:,:4560];cv2.imwrite(out+'/walls-24.webp',np.hstack([t,cv2.resize(im[130:850,130:1090],(240,180),interpolation=cv2.INTER_AREA)]),[cv2.IMWRITE_WEBP_QUALITY,88])
 cv2.imwrite('/tmp/tr/cul.png',np.hstack([np.vstack([im,g3(lit*.5)]),np.vstack([g3(shade*.5),g3(high)])]))

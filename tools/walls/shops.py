@@ -1,6 +1,6 @@
 """Two old shops in a row, from the owner's picture (190045.png): painted boards, painted steel, two rolling shutters and a door, iron gratings and stone.
 python3 -I tools/walls/shops.py <picture> docs/pieces
-Writes shops.webp, shops-map.webp (paintable, light and shade, reach, height), scan-shops.webp (each material's own surface) and the button picture on the end of walls-23.webp.
+Writes shops.webp, shops-map.webp (paintable, light and shade, reach, height), scan-shops.webp (each material's own surface) and the button picture on the end of walls-24.webp.
 Pink and turquoise are colour, never light: only real shadows, grooves and slats go into the light map, or a fill would come out striped.
 scan-shops.webp covers the whole wall once instead of repeating: a wall has one close-up surface, and this one needs five. Steel, rust and stone are the measured ones already in docs/pieces; the boards' brush marks are made here."""
 import sys
@@ -76,5 +76,5 @@ C+=.55-C.mean();L+=.5-L.mean();print('catch',C.mean(),C.std(),'light',L.mean(),L
 cv2.imwrite(out+'/scan-shops.webp',np.vstack([u8(C),u8(L)]),[cv2.IMWRITE_WEBP_QUALITY,46])
 q=f.copy();q[...,1]=q[...,1]*(1-.45*(1-m))+0;q[...,2]=q[...,2]*(m)+255*(1-m)
 cv2.imwrite('/tmp/tr/sh.png',np.vstack([np.hstack([q.astype(np.uint8),g3(s*.5)]),np.hstack([g3(re),g3(hi)])]))
-t=cv2.imread(out+'/walls-23.webp')
-if t.shape[1] in(4800,5040):t=t[:,:4800];cv2.imwrite(out+'/walls-23.webp',np.hstack([t,cv2.resize(im[0:1086],(240,180),interpolation=cv2.INTER_AREA)]),[cv2.IMWRITE_WEBP_QUALITY,88])
+t=cv2.imread(out+'/walls-24.webp')
+if t.shape[1] in(4800,5040):t=t[:,:4800];cv2.imwrite(out+'/walls-24.webp',np.hstack([t,cv2.resize(im[0:1086],(240,180),interpolation=cv2.INTER_AREA)]),[cv2.IMWRITE_WEBP_QUALITY,88])
