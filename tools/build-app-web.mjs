@@ -5,6 +5,18 @@ import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 import { renderWeb, root } from './render.mjs';
 const dir = join(root, 'docs/app');
+/* what search engines and shared links show for the tagging app. The iPad page points at the same address, so the two are not listed twice */
+const HEAD = `<title>Graffiti Tag App: Practise Your Handstyle | Handstyle Studio</title>
+<meta name="description" content="Write graffiti tags with markers, squeezers and ink that drips and stains like the real thing, on walls, glass and shutters. In your browser. Free to start.">
+<link rel="canonical" href="https://handstylestudio.com/app/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Handstyle Studio">
+<meta property="og:url" content="https://handstylestudio.com/app/">
+<meta property="og:title" content="Graffiti Tag App: Practise Your Handstyle | Handstyle Studio">
+<meta property="og:description" content="Write graffiti tags with markers, squeezers and ink that drips and stains like the real thing, on walls, glass and shutters. In your browser. Free to start.">
+<meta property="og:image" content="https://handstylestudio.com/img/share.jpg">
+<meta name="twitter:card" content="summary_large_image">`;
+const forSearch = p => { const n = p.split(/<title>[^<]*<\/title>/).length - 1; if (n !== 1) throw Error('expected one <title>, found ' + n); return p.replace(/<title>[^<]*<\/title>/, () => HEAD); };
 const worker = files => {
   const list = [...files].map(([f, b]) => `a/${f}?v=${createHash('sha1').update(b).digest('hex').slice(0, 10)}`).sort();
   return `/* MADE BY tools/build-app-web.mjs. Do not edit. */
@@ -20,7 +32,7 @@ self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET'||!r.url.
 };
 /* everything this makes: path inside docs/app, and its contents */
 export function webFiles() {
-  const { pages, files } = renderWeb(), out = new Map(Object.entries(pages));
+  const { pages, files } = renderWeb(), out = new Map(Object.entries(pages).map(([f, p]) => [f, f.endsWith('.html') ? forSearch(p) : p]));
   for (const [f, b] of files) out.set('a/' + f, b);
   out.set('sw.js', worker(files));
   return out;
