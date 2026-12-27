@@ -9,7 +9,7 @@ LIT={'gate':[(769,165,826,229,1),(1114,154,1141,190,.7)],'panel':[(711,2,808,54,
  'sprinter':[(1064,298,1290,484,.85),(1356,298,1460,484,.85)],
  'longsprinter':[(a,146,b,228,.85) for a,b in((571,673),(705,810),(838,936),(961,1061),(1088,1184),(1210,1306),(1331,1430),(1452,1545),(1567,1660),(1684,1780),(1800,1890))],'beck':[],'hopper':[],'van':[]}
 for k,L in LIT.items():
-    im=cv2.imread(D+k+'.webp');H,W=im.shape[:2];lit=np.zeros((H,W),np.float32);sky=lit.copy();star=lit.copy()
+    im=cv2.imread(D+k+'.webp');im=cv2.resize(im,(2172,517),interpolation=cv2.INTER_AREA) if im.shape[1]>2172 else im;H,W=im.shape[:2];lit=np.zeros((H,W),np.float32);sky=lit.copy();star=lit.copy()
     for a,b,c,d,v in L:lit[b:d,a:c]=v
     lit=np.maximum(G(lit,.7),G(lit,9)*.16)                                   # a little spills round the frame
     s=cv2.imread(D+f'sky-{k}.webp') if k not in('panel','shutter') else None
