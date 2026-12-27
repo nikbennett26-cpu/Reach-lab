@@ -8,7 +8,8 @@ Where paint can land it is run together over a few dots, so no grain of the wall
 (windows, sky, leaves, road) it is exact. KEEP: things of ours that his night picture does not have."""
 import sys,cv2,numpy as np,os
 P=os.path.join(os.path.dirname(__file__),'../../docs/pieces/')
-FINE={'shops':1.4}  # the sun's hard shadows in the day picture have to go, so it is run together less
+FINE={'shops':1.4,'brick':.9}  # the sun's hard shadows in the day picture have to go, so it is run together less
+LOW={'gate':.7,'shops':.7}  # strongly coloured walls say little about the other colours: there the light never strays far from the overall brightness
 KEEP={'shutter':[(1134,560,1166,680)]}
 def main(k,f):
     d=cv2.imread(P+k+'.webp')[:,:,:3];h,w=d.shape[:2];n=cv2.imread(f)[:,:,:3]
@@ -23,7 +24,7 @@ def main(k,f):
     exact=np.clip(N/D,0,2)
     s=soft.astype(np.float32);B=lambda i,q:cv2.GaussianBlur(i,(0,0),q)
     q=FINE.get(k,5);run=np.dstack([(B(N[...,i]*s,q)+1e-3)/(B(D[...,i]*s,q)+1e-3) for i in range(3)])
-    lum=((B(N.sum(2)*s,q)+1e-3)/(B(D.sum(2)*s,q)+1e-3))[...,None];run=np.clip(run,.70*lum,1.7*lum)  # a yellow wall says little about blue: without this white paint came out yellow on it
+    lum=((B(N.sum(2)*s,q)+1e-3)/(B(D.sum(2)*s,q)+1e-3))[...,None];run=np.clip(run,LOW.get(k,.3)*lum,1.7*lum)  # a yellow wall says little about blue: without this white paint came out yellow on it
     x=B(cv2.erode(s,np.ones((3,3))),1.)[...,None]*s[...,None]
     r=np.clip(run*x+exact*(1-x),0,2)
     cv2.imwrite(P+f'dark-{k}.webp',np.clip(np.sqrt(r/2)*255+.5,0,255).astype(np.uint8),[cv2.IMWRITE_WEBP_QUALITY,90])
