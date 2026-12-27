@@ -32,4 +32,4 @@ In-app purchases: Yes (one-time unlock)
 Content rating: answer the questionnaire. No violence, no user content shared in-app. One in-app purchase (one-time unlock, no subscription).
 Data safety: no data collected or shared.
 Privacy policy URL: https://handstylestudio.com/privacy.html
-Graphics: play-icon-512.png (512x512), feature-graphic.png (1024x500), shot0-5.png (1080x1920 phone screenshots, old: they show the 5 mm pen). New tablet screenshots (10-inch, landscape, about 2560x1600) to be made from real walls.
+Graphics: play-icon-512.png (512x512), feature-graphic.png (1024x500), shot0-7.png (1080x1920 phone), tablet1-4.png (1600x2560, portrait, for both tablet sizes). Preview video: play-video-wide.mp4 goes on YouTube and its link in Play Console (not kept in git).
