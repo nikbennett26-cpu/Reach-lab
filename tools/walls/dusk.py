@@ -8,7 +8,7 @@ Where paint can land it is run together over a few dots, so no grain of the wall
 (windows, sky, leaves, road) it is exact. KEEP: things of ours that his night picture does not have."""
 import sys,cv2,numpy as np,os
 P=os.path.join(os.path.dirname(__file__),'../../docs/pieces/')
-FINE={'shops':1.4,'brick':.9,'tracks':16}  # the sun's hard shadows in the day picture have to go, so it is run together less. Tracks more: its day and night pictures have slightly different stains, and those must not lie on the paint as light
+FINE={'shops':1.4,'brick':.9,'tracks':16,'luton':14}  # the sun's hard shadows in the day picture have to go, so it is run together less. Tracks more: its day and night pictures have slightly different stains, and those must not lie on the paint as light
 LOW={'gate':.7,'shops':.7}  # strongly coloured walls say little about the other colours: there the light never strays far from the overall brightness
 KEEP={'shutter':[(1134,560,1166,680)]}
 def main(k,f):
@@ -21,13 +21,13 @@ def main(k,f):
     D=d.astype(np.float32)+2;N=n.astype(np.float32)+.6
     m=cv2.imread(P+k+'-map.webp',cv2.IMREAD_GRAYSCALE)[:h];soft=(m>=110)
     for a,b,c,e in KEEP.get(k,[]):soft[b:e,a:c]=True
-    exact=np.clip(N/D,0,2)
+    exact=N/D;exact=exact/np.maximum(exact.max(2,keepdims=True)/2,1)  # right under a lamp it is more than twice as light: the three colours stop together, or red brick turns green
     s=soft.astype(np.float32);B=lambda i,q:cv2.GaussianBlur(i,(0,0),q)
     q=FINE.get(k,5);run=np.dstack([(B(N[...,i]*s,q)+1e-3)/(B(D[...,i]*s,q)+1e-3) for i in range(3)])
     lum=((B(N.sum(2)*s,q)+1e-3)/(B(D.sum(2)*s,q)+1e-3))[...,None];run=np.clip(run,LOW.get(k,.3)*lum,1.7*lum)  # a yellow wall says little about blue: without this white paint came out yellow on it
     x=B(cv2.erode(s,np.ones((3,3))),1.)[...,None]*s[...,None]
     r=np.clip(run*x+exact*(1-x),0,2)
-    cv2.imwrite(P+f'dark-{k}.webp',np.clip(np.sqrt(r/2)*255+.5,0,255).astype(np.uint8),[cv2.IMWRITE_WEBP_QUALITY,90])
+    cv2.imwrite(P+f'dark-{k}.webp',np.clip(np.sqrt(r/2)*255+.5,0,255).astype(np.uint8),[cv2.IMWRITE_WEBP_QUALITY,94 if k=='luton' else 90])
     o=cv2.imread(P+f'dark-{k}.webp').astype(np.float32)/255;t=np.clip(d.astype(np.float32)*2*o*o,0,255);print('size',os.path.getsize(P+f'dark-{k}.webp')//1024,'KB, off by',round(float(abs(t-n).mean()),1),'of 255')
     return t
 if __name__=='__main__':

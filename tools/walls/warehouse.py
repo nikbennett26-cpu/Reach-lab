@@ -1,6 +1,6 @@
 """The empty warehouse for the painting app, from the owner's picture (189731.jpg).
 python3 tools/walls/warehouse.py <picture> docs/pieces
-Writes warehouse.webp, warehouse-map.webp (paintable, light and shade, reach, height), warehouse-glow.webp (where the puddle mirrors, and how strongly) and the button picture on the end of walls-23.webp."""
+Writes warehouse.webp, warehouse-map.webp (paintable, light and shade, reach, height), warehouse-glow.webp (where the puddle mirrors, and how strongly) and the button picture on the end of walls-24.webp."""
 import sys
 import cv2, numpy as np
 src,out=sys.argv[1:]
@@ -35,5 +35,5 @@ O1=cv2.resize(O,(W,H),interpolation=cv2.INTER_AREA).mean(2);w*=1-cp(G(cv2.dilate
 p=cp(square(cv2.resize(G(w,1.3),(O.shape[1],O.shape[0]),interpolation=cv2.INTER_LINEAR)),0,1)
 a=np.full((H,W),255,np.uint8);cv2.imwrite(out+'/warehouse-glow.webp',cv2.resize(np.vstack([g3(p),cv2.merge([a]*3)]),(W//2,H),interpolation=cv2.INTER_AREA),[cv2.IMWRITE_WEBP_QUALITY,84])
 q=im.copy().astype(np.float32);q[...,2]=q[...,2]*(1-.5*p)+255*.5*p;q[...,1]=q[...,1]*(1-.4*m)+255*.4*m;cv2.imwrite('/tmp/tr/hq.png',np.hstack([q.astype(np.uint8),cv2.cvtColor(u8(cp(shade*.5,0,1)),cv2.COLOR_GRAY2BGR)]))
-t=cv2.imread(out+'/walls-23.webp')
-if t.shape[1] in(3600,3840):t=t[:,:3600];cv2.imwrite(out+'/walls-23.webp',np.hstack([t,cv2.resize(im[215:1055,150:1270],(240,180),interpolation=cv2.INTER_AREA)]),[cv2.IMWRITE_WEBP_QUALITY,86])
+t=cv2.imread(out+'/walls-24.webp')
+if t.shape[1] in(3600,3840):t=t[:,:3600];cv2.imwrite(out+'/walls-24.webp',np.hstack([t,cv2.resize(im[215:1055,150:1270],(240,180),interpolation=cv2.INTER_AREA)]),[cv2.IMWRITE_WEBP_QUALITY,86])

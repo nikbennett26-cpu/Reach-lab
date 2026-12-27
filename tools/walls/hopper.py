@@ -1,6 +1,6 @@
 """The freight hopper wagon for the painting app, from the owner's picture (189734.png, 1448x1086).
 python3 tools/walls/hopper.py <picture> docs/pieces
-Writes hopper.webp, hopper-map.webp (paintable, light and shade, reach, height) and the button picture on the end of walls-23.webp."""
+Writes hopper.webp, hopper-map.webp (paintable, light and shade, reach, height) and the button picture on the end of walls-24.webp."""
 import sys
 import cv2, numpy as np
 src,out=sys.argv[1:]
@@ -27,5 +27,5 @@ near=cp(G(cv2.dilate((m>.02).astype(np.float32),np.ones((9,9),np.uint8)),1.5),0,
 cv2.imwrite(out+'/hopper.webp',im,[cv2.IMWRITE_WEBP_QUALITY,86])
 cv2.imwrite(out+'/hopper-map.webp',np.vstack([g3(m),g3(shade*.5),g3(cp(reach,.05,1)),g3(cp(high,0,1))]),[cv2.IMWRITE_WEBP_QUALITY,84])
 q=im.astype(np.float32);q[...,1]=q[...,1]*(1-.45*m)+255*.45*m;cv2.imwrite('/tmp/tr/hq.png',np.hstack([q.astype(np.uint8)[440:780],cv2.cvtColor(u8(cp(shade*.5,0,1)),cv2.COLOR_GRAY2BGR)[440:780]]))
-w=cv2.imread(out+'/walls-23.webp')
-if w.shape[1] in(3840,4080):cv2.imwrite(out+'/walls-23.webp',np.hstack([w[:,:3840],cv2.resize(im[330:960,0:840],(240,180),interpolation=cv2.INTER_AREA)]),[cv2.IMWRITE_WEBP_QUALITY,86])
+w=cv2.imread(out+'/walls-24.webp')
+if w.shape[1] in(3840,4080):cv2.imwrite(out+'/walls-24.webp',np.hstack([w[:,:3840],cv2.resize(im[330:960,0:840],(240,180),interpolation=cv2.INTER_AREA)]),[cv2.IMWRITE_WEBP_QUALITY,86])

@@ -1,6 +1,6 @@
 """Only the cream brick and the red foot take paint: his word (774). A painted brick wall under a fire escape, from the owner's picture (190139.png): cream brick with a dark red foot, boards and windows over it, an ice box and a rolling shutter.
 python3 -I tools/walls/brick.py <picture> <folder>/painted_worn_brick_disp_4k.png docs/pieces
-Writes brick.webp, brick-map.webp (paintable, light and shade, reach, height), brick-glow.webp (green: the sun that falls through the fire escape and the trees), scan-brick.webp (each material's own surface), night-brick.webp and the button picture on the end of walls-23.webp.
+Writes brick.webp, brick-map.webp (paintable, light and shade, reach, height), brick-glow.webp (green: the sun that falls through the fire escape and the trees), scan-brick.webp (each material's own surface), night-brick.webp and the button picture on the end of walls-24.webp.
 The bumps are Poly Haven's Painted Worn Brick (CC0, the owner sent it), laid course by course on the courses of his picture, so its joints fall on his. Sunlight is light and lies over the paint; the red foot, the white patch and the rust are colour."""
 import sys
 import cv2, numpy as np
@@ -91,5 +91,5 @@ def tile(name,k=1.,dx=0,dy=0):
 C_,L_=np.full((N,N),.56,f4),np.full((N,N),.5,f4)
 for a,(c,e) in((wall,(bc,bl)),(slats,tile('shutter')),(np.maximum(post,ice),tile('metal',1,.3,.2))):w=cp(up(a),0,1);C_=C_*(1-w)+c*w;L_=L_*(1-w)+e*w
 w=up(wall)>.5;print('catch',C_[w].mean(),C_[w].std(),'light',L_[w].mean(),L_[w].std());cv2.imwrite(out+'/scan-brick.webp',np.vstack([u8(C_),u8(L_)]),[cv2.IMWRITE_WEBP_QUALITY,50])
-t=cv2.imread(out+'/walls-23.webp')[:,:5280];cv2.imwrite(out+'/walls-23.webp',np.hstack([t,cv2.resize(im[140:830,500:1420],(240,180),interpolation=cv2.INTER_AREA)]),[cv2.IMWRITE_WEBP_QUALITY,88])
+t=cv2.imread(out+'/walls-24.webp')[:,:5280];cv2.imwrite(out+'/walls-24.webp',np.hstack([t,cv2.resize(im[140:830,500:1420],(240,180),interpolation=cv2.INTER_AREA)]),[cv2.IMWRITE_WEBP_QUALITY,88])
 q=f.copy();q[...,1]*=.4+.6*m;q[...,2]=q[...,2]*m+255*(1-m);cv2.imwrite('/tmp/tr/bk.png',np.vstack([np.hstack([q,g3(cp(s,0,1.2)*.5)]),np.hstack([g3(lit*.5),g3(hi)])]));cv2.imwrite('/tmp/tr/bk2.png',np.hstack([u8(C_[1300:1900,900:1700]),u8(L_[1300:1900,900:1700])]))
