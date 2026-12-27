@@ -1,0 +1,7 @@
+/* films tags being written */
+import fs from 'node:fs';import {spawn} from 'node:child_process';import {openTag,setup,go,settle,start,TAG} from './tk.mjs';
+const H=TAG.handstyle.slice(0,7),S=TAG.handstyle.slice(7),hs=(x,y,k,o)=>[...H.map(s=>({pts:s.map(a=>[x+a[0]*k,y+a[1]*k]),...o})),...S.map(s=>({pts:s.map(a=>[x-6+(a[0]-446)*k,y+258*k+a[1]*k]),...o}))];
+const V={gbox:['gbox','eptm05','std-paint-white',150,1.1],unit:['unit','eptm05','std-alcohol-red',170,1.15],tube:['tube','eptm05','std-black-vio',150,1.15],reddoor:['reddoor','eptroller3','std-oil-silver',150,1.1],unity:['unit','eptm05','std-oil-yellow',165,1.1],shop:['shop','eptm05','std-oil-yellow',200,1.1]};
+for(const n of process.argv.slice(2)){const [w,pen,ink,y,sat]=V[n],p=await openTag({w:360,h:640,dpr:3});await setup(p,w,pen,ink);let f=0;const T=Date.now(),ff=spawn('ffmpeg',['-v','error','-y','-f','image2pipe','-framerate','30','-c:v','mjpeg','-i','-','-c:v','libx264','-crf','16','-preset','veryfast','-pix_fmt','yuv420p',`s-${n}.tmp.mp4`]);
+const shot=async()=>{const b=await p.screenshot({type:'jpeg',quality:92});f++;if(!ff.stdin.write(b))await new Promise(r=>ff.stdin.once('drain',r))};
+await start(p);for(let i=0;i<8;i++)await shot();await go(p,hs(23,y-22,.7,{sp:9.5,sat}),shot,4);await settle(p,300,shot,6);ff.stdin.end();await new Promise(r=>ff.on('close',r));fs.renameSync(`s-${n}.tmp.mp4`,`s-${n}.mp4`);await p.screenshot({path:`g-${n}.png`});console.log(n,f,Math.round((Date.now()-T)/1000),p.er.slice(0,3));await p.done()}process.exit()
