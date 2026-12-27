@@ -1,9 +1,12 @@
 """The owner's new purple and blue train (189709.png, 2172x724, on green), whole, with a cab at each end and one door each side.
 python3 tools/walls/sprinter.py <picture.png> <old purple carriage 189633.png> docs/pieces
 Makes: pass-a.webp (the train cut out, to pass by on Tracks), longsprinter* (the whole car) and sprinter* (its left end, close up) with maps and doors.
+With the owner's sharper picture of the same train (190164.webp, 6144x2048, on his own background) as a fourth argument only the whole car and the passing train are made anew:
+python3 tools/walls/sprinter.py <picture.png> <old purple carriage 189633.png> docs/pieces <190164.webp>
+It lies dot for dot over the first one, so every number below still holds: the photo and doors are cut from it at 4096 across, the map stays 2172 across, and paint on old pieces stays where it was.
 The company's logo, web address and small print are taken off. Sky, trees and rails come from the owner's own older picture."""
 import sys,cv2,numpy as np
-src,old,out=sys.argv[1:];im=cv2.imread(src).astype(np.float32);H,W=im.shape[:2];O=cv2.imread(old).astype(np.float32);rng=np.random.default_rng(5)
+src,old,out=sys.argv[1:4];new=sys.argv[4] if len(sys.argv)>4 else None;im=cv2.imread(src).astype(np.float32);H,W=im.shape[:2];O=cv2.imread(old).astype(np.float32);rng=np.random.default_rng(5)
 yy,xx=np.mgrid[0:H,0:W].astype(np.float32);G=lambda a,s:cv2.GaussianBlur(a.astype(np.float32),(0,0),s);cp=np.clip
 # --- cut out
 b,g,r=im[...,0],im[...,1],im[...,2];ex=g-np.maximum(b,r);inside=((yy>222)&(yy<456)&(xx>97)&(xx<2086))
@@ -25,6 +28,8 @@ T=T*(1-a)+bay*a
 def low(a):return (yy>456)&(yy<a)&(xx>96)&(xx<2088)
 under=G((low(566)).astype(np.float32),3)*.80;halo=G(np.pad(al,60)[60:-60,60:-60],7)*.34;A=1-(1-al)*(1-np.maximum(under,halo));C=T*(al/np.maximum(A,1e-3))[...,None]
 C=np.where(al[...,None]>.985,T,C);X0,X1,Y0,Y1=18,2156,148,604
+HI=None
+if new:exec(open(__file__.replace('sprinter.py','sprinter_new.py')).read())
 cv2.imwrite(out+'/pass-a.webp',np.dstack([C,A*255])[Y0:Y1,X0:X1].clip(0,255).astype(np.uint8),[cv2.IMWRITE_WEBP_QUALITY,88])
 # --- both doors as wide as each other (94), so one doorway does for both
 mapx=xx.copy()
@@ -42,6 +47,7 @@ al2=al.copy();P=B*(1-al2[...,None])+T*al2[...,None]
 j=((np.abs(xx-35)<7)|(np.abs(xx-2138)<7))&(yy>206)&(yy<470);P[j]=P[j]*(1-al2[j][...,None])*.0+P[j]*al2[j][...,None]+np.array([15,15,16],np.float32)*(1-al2[j][...,None])
 for x0,x1,f in((0,36,2103),(2137,W,35)):
     w=x1-x0;q=T[:,f:f+w];qa=al[:,f:f+w,None];P[:,x0:x1]=P[:,x0:x1]*(1-qa)+q*qa
+if HI is not None:P=cv2.resize(HI,(W,H),interpolation=cv2.INTER_AREA)
 # --- inside the doorway: this train's own lobby, after the owner's photo of one with its door open: pale lilac lining, black rubber, the same single door across from it
 def inside(ww,hh,s,flip):
     k=4;W_,H_=94*k*2,int(94*k*2*hh/ww);u=W_/94.;C=np.zeros((H_,W_,3),np.float32);yv,xv=np.mgrid[0:H_,0:W_]/u;hc=H_/u
@@ -51,7 +57,7 @@ def inside(ww,hh,s,flip):
     put(-5,-5,99,9,(120,116,114));put(0,9,94,10,(48,46,46))                      # the panel over the door
     put(14,16,80,hc-15,(42,40,40),1.5);put(16.5,18.5,77.5,hc-16,(150,142,140),1.);put(16.5,18.5,18.2,hc-16,(196,188,184),.5);put(76.4,18.5,77.5,hc-16,(104,98,98),.5)  # the far door
     put(26,34,68,122,(38,36,36),7);x0,y0,x1,y1=[int(q*u) for q in(28,36,66,120)]
-    g=cv2.resize(O[2:60,900:926],(x1-x0,y1-y0),interpolation=cv2.INTER_CUBIC).astype(np.float32);g=g*.80+18;m=np.zeros((H_,W_),np.uint8);cv2.rectangle(m,(x0+int(5*u),y0),(x1-int(5*u),y1),255,-1);cv2.rectangle(m,(x0,y0+int(5*u)),(x1,y1-int(5*u)),255,-1)
+    g=cv2.resize(O[2:60,900:926] if HI is None else HI[650:850,0:88],(x1-x0,y1-y0),interpolation=cv2.INTER_CUBIC).astype(np.float32);g=g*(.80 if HI is None else .95)+18;m=np.zeros((H_,W_),np.uint8);cv2.rectangle(m,(x0+int(5*u),y0),(x1-int(5*u),y1),255,-1);cv2.rectangle(m,(x0,y0+int(5*u)),(x1,y1-int(5*u)),255,-1)
     for a,b in((x0+int(5*u),y0+int(5*u)),(x1-int(5*u),y0+int(5*u)),(x0+int(5*u),y1-int(5*u)),(x1-int(5*u),y1-int(5*u))):cv2.circle(m,(a,b),int(5*u),255,-1)
     mm=(cv2.GaussianBlur(m,(0,0),1.2)/255.)[...,None];gg_=C.copy();gg_[y0:y1,x0:x1]=g;C[:]=C*(1-mm)+gg_*mm
     put(29,138,65,140,(112,106,104),1);put(29,136.8,65,138,(202,194,190),.6)      # its pull
@@ -61,7 +67,7 @@ def inside(ww,hh,s,flip):
     C*=1+(cv2.GaussianBlur(rng.normal(0,1,(H_,W_)),(0,0),1.6)*.035)[...,None]
     C=cv2.GaussianBlur(C,(0,0),u*.28);N=cv2.resize(C,(ww,hh),interpolation=cv2.INTER_AREA);return (N[:,::-1] if flip else N).copy()
 # --- its shape, in picture dots
-def make(nm,x0,y0,w,h,s):
+def make(nm,x0,y0,w,h,s,hs=0):
     OW,OH=int(round(w*s)),int(round(h*s));M=np.float32([[1/s,0,x0+.5/s-.5],[0,1/s,y0+.5/s-.5]]);warp=lambda a,i=cv2.INTER_CUBIC:cv2.warpAffine(a.astype(np.float32),M,(OW,OH),flags=i|cv2.WARP_INVERSE_MAP,borderMode=cv2.BORDER_REPLICATE)
     I=warp(P);
     if s>1.3:I=I+(I-np.dstack([G(I[...,c],1.9) for c in range(3)]))*.75+G(rng.normal(0,1,(OH,OW)),.8)[...,None]*4.2          # a close-up: a little crisper, with the grain of a photo
@@ -91,6 +97,10 @@ def make(nm,x0,y0,w,h,s):
     high=.5-g(hole,.5)*.35+tip*.55-.18*g(gap,.5)-.10*g(door,.7)+.10*g(seal,.5)-.10*g(glass,.7)+.14*g(lip,.5)
     z1=cp(g(cv2.dilate((m>.02).astype(np.float32),np.ones((7,7),np.uint8)),.8),0,1);shade=1+(shade-1)*z1;reach=1+(reach-1)*z1;high=.5+(high-.5)*z1
     U=lambda a:np.clip(a*255+.5,0,255).astype(np.uint8);g3=lambda a:cv2.merge([U(a)]*3)
+    mp=[g3(m),g3(np.clip(shade*.5,0,1)),g3(np.clip(reach,.05,1)),g3(np.clip(high,0,1))]
+    if hs:                                                                  # the photo and its doors, sharper than the map
+        s=hs;OW,OH=int(round(w*s)),int(round(h*s));q=HI.shape[1]/W;M=np.float32([[q/s,0,(x0+.5/s)*q-.5],[0,q/s,(y0+.5/s)*q-.5]]);I=cv2.warpAffine(cv2.GaussianBlur(HI,(0,0),.42*q/s),M,(OW,OH),flags=cv2.INTER_CUBIC|cv2.WARP_INVERSE_MAP,borderMode=cv2.BORDER_REPLICATE)
+        v,u=np.mgrid[0:OH,0:OW].astype(np.float32);X=u/s+x0;Y=v/s+y0
     # doors: one leaf at each doorway, and the inside of the train behind it
     Q=I.copy();lv=[]
     for n_,(a,pn) in enumerate(((193,(201.9,253,271.4,346)),(1906,(1921,252,1985,346)))):
@@ -98,9 +108,10 @@ def make(nm,x0,y0,w,h,s):
         if X_1>OW or X_0<0:continue
         L=I[Y_0:Y_1,X_0:X_1].copy();gl=box(pn[0]+2,pn[1]+2,pn[2]-2,pn[3]-2,1.,9)[Y_0:Y_1,X_0:X_1];sat=cp((np.abs(L-L.mean(2,keepdims=True)).max(2)-22)/20,0,1);pale=cp((L.min(2)-105)/40,0,1);lv.append(np.dstack([L,255*(1-gl*.40*(1-np.maximum(sat,pale)))]))
         hh,ww=Y_1-Y_0,X_1-X_0;N=inside(ww,hh,s,n_);yv,xv=np.mgrid[0:hh,0:ww]/s;e=np.minimum(xv,(ww-1)/s-xv);N=N*((1-.80*np.exp(-(e/3.4)**2))*(1-.66*np.exp(-yv/6.))*(1-.35*np.exp(-((hh-1)/s-yv)/2.4)))[...,None];k_=int(round(2*s));Q[Y_0-k_:Y_0,X_0:X_1]=Q[Y_0-k_:Y_0,X_0:X_1]*.18+3;Q[Y_0-k_:Y_1,X_0-k_:X_0]=Q[Y_0-k_:Y_1,X_0-k_:X_0]*.18+3;Q[Y_0-k_:Y_1,X_1:X_1+k_]=Q[Y_0-k_:Y_1,X_1:X_1+k_]*.18+3;Q[Y_0:Y_1,X_0:X_1]=N*.80;print(nm,'door',X_0,X_1,Y_0,Y_1)
-    cv2.imwrite(f'{out}/{nm}-doors.webp',np.hstack(lv).clip(0,255).astype(np.uint8),[cv2.IMWRITE_WEBP_QUALITY,92]);cv2.imwrite(f'{out}/{nm}.webp',Q.clip(0,255).astype(np.uint8),[cv2.IMWRITE_WEBP_QUALITY,90])
-    cv2.imwrite(f'{out}/{nm}-map.webp',np.vstack([g3(m),g3(np.clip(shade*.5,0,1)),g3(np.clip(reach,.05,1)),g3(np.clip(high,0,1))]),[cv2.IMWRITE_WEBP_QUALITY,86])
+    cv2.imwrite(f'{out}/{nm}-doors.webp',np.hstack(lv).clip(0,255).astype(np.uint8),[cv2.IMWRITE_WEBP_QUALITY,92]);cv2.imwrite(f'{out}/{nm}.webp',Q.clip(0,255).astype(np.uint8),[cv2.IMWRITE_WEBP_QUALITY,86 if hs else 90])
+    cv2.imwrite(f'{out}/{nm}-map.webp',np.vstack(mp),[cv2.IMWRITE_WEBP_QUALITY,86])
     cv2.imwrite(f'/tmp/tr/{nm}.png',I.clip(0,255));print(nm,OW,OH,'yellow box',((147-x0)*s,(375-y0)*s),((2019-x0)*s,(371-y0)*s),'roof',(177-y0)*s,(200-y0)*s)
     return m,shade,high
 PANES=[(104,244,160,342,12),(201.9,253,271.4,346,9),(313,252,376,347,11),(1921,252,1985,346,9),(2019,253,2071,344,9)]+[(a,252,b,347,6) for a,b in((563,675),(697,809),(830,934),(954,1062),(1083,1187),(1207,1310),(1331,1432),(1451,1549),(1567,1664),(1684,1783),(1800,1894))]
-make('longsprinter',0,112,2172,517,1.);make('sprinter',82,124,660,495,1448/660)
+make('longsprinter',0,112,2172,517,1.,4096/2172 if new else 0)
+if not new:make('sprinter',82,124,660,495,1448/660)

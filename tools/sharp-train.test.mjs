@@ -1,0 +1,4 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';
+const at=p=>new URL('../'+p,import.meta.url),s=readFileSync(at('docs/pieces/index.html'),'utf8'),size=f=>{const b=readFileSync(at('docs/pieces/'+f)),o=b.indexOf('VP8 ')+14;return[b.readUInt16LE(o)&0x3fff,b.readUInt16LE(o+2)&0x3fff]};
+test('the purple whole car has a sharper photo, on the same map as before',()=>{const[p,h]=size('longsprinter.webp'),[m,n]=size('longsprinter-map.webp');assert.equal(p,4096);assert.deepEqual([m,n],[2172,517*4]);assert(Math.abs(p/h-m/(n/4))<.01)});
+test('a wall is as big as its map, and its photo is read by its own size',()=>{assert(s.includes('W=m.naturalWidth,H=m.naturalHeight/4'));assert(s.includes('surf=put(w.a,w.PW,w.PH)'));assert(s.includes('*q.PW+Math.min(q.PW-1'))});
