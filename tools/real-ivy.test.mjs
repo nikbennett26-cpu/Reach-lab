@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import vm from 'node:vm';
+const at=f=>new URL('../'+f,import.meta.url),w={window:{}};vm.runInNewContext(readFileSync(at('docs/pieces/wild.js'),'utf8'),w);const H=w.window.HSWild;
+const grow=(id,seed)=>H.grow({id,W:267,H:200,seed,top:()=>20,foot:()=>170});
+const size=f=>{const b=readFileSync(at(f)),k=b.toString('latin1',12,16);if(k==='VP8X')return[1+b.readUIntLE(24,3),1+b.readUIntLE(27,3)];if(k==='VP8L'){const n=b.readUInt32LE(21);return[(n&16383)+1,(n>>14&16383)+1]}return[b.readUInt16LE(26)&16383,b.readUInt16LE(28)&16383]};
+test('both leaf sheets have the extra row with the dead leaves, the small one half the size',()=>{assert.deepEqual(size('docs/pieces/leaves.webp'),[2048,1792]);assert.deepEqual(size('src/assets/leaves.webp'),[1024,896])});
+test('dead leaves stay the odd one out among the green',()=>{for(const id of ['brick','tracks','gate','beck'])for(const seed of [5,77,901]){const a=grow(id,seed).filter(p=>p.k===0&&p.f!==1.3),dead=a.filter(p=>p.c>=48&&p.c<=53).length;assert(dead/a.length<.12,id+' '+seed+' '+dead+'/'+a.length)}});
+test('some shoots climb, die off and leave their roots on the wall, never in the first year',()=>{let scars=0,gone=0;for(const id of ['brick','tracks','gate'])for(let q=1;q<20;q++)for(const p of grow(id,q*7919)){if(p.k===3)scars++;if(p.e){gone++;assert(p.e>H.age(365),id+' goes at '+p.e)}}assert(scars>0&&gone>0,scars+' '+gone)});

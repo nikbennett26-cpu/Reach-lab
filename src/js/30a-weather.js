@@ -61,7 +61,7 @@ function weather682(d,G,M,w,h,P,o){
     r+=(L-r)*fade*.70;g+=(L-g)*fade*.70;b+=(L-b)*fade*.70;/* chalk: the binder goes and the pigment lies loose, so it turns pale and dusty */const ch=fade*(.27+.10*(gritty-.5));r+=(222-r)*ch;g+=(218-g)*ch;b+=(210-b)*ch;
     /* turned and bent, or the chips line up in square steps */const bx=(noise682(vx/4.3,vy/4.7,sd+301)-.5)*3.4,by=(noise682(vx/4.9,vy/4.1,sd+331)-.5)*3.4,tx=vx*.81+vy*.59+bx,ty=vy*.81-vx*.59+by,n1=noise682(tx/14,ty/18,sd+201),n2=noise682(ty/5.6+vx*.05,tx/5.1,sd+233),n3=noise682(tx/1.9,ty/2.1,sd+263);
     const xa=Math.max(0,x-E2),xb=Math.min(w-1,x+E2),ya=Math.max(0,y-E2),yb=Math.min(h-1,y+E2),core=(M[(y*w+xa)*4+3]+M[(y*w+xb)*4+3]+M[(ya*w+x)*4+3]+M[(yb*w+x)*4+3])/1020;
-    const cv=m.cav[Math.min(W*H-1,Math.floor(fy)*W+t)],risk=.50*n1+.34*n2+.22*n3+.16*(1-core)+.10*(1-pa)+.10*cv;
+    const cv=m.cav[Math.min(W*H-1,Math.floor(fy)*W+t)],risk=.50*n1+.34*n2+.22*n3+.16*(1-core)+.10*(1-pa)+.19*cv/* old paint lifts first along joints and edges, as on the owner's black doors (784) */;
     const e1=.036/Math.max(.5,P);film=step682(flakeAt-e1,flakeAt+e1,risk);const thin=fade*.16*(.4+.6*n2)+late*.10*n3;film=1-(1-film*.94)*(1-thin);film*=Math.min(1,pa*1.4)
    }else if(pa<=.02){const L=.3*r+.59*g+.11*b;r+=(L*1.02+3-r)*wf;g+=(L*1.01+3-g)*wf;b+=(L+2-b)*wf}
    if(film>0){r+=(gr-r)*film;g+=(gg-g)*film;b+=(gb-b)*film}
