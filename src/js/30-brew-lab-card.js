@@ -1018,7 +1018,7 @@ function camera159b(source,target,w,h,angle,flash,grain,scene){
 }
 (()=>{
  const $s=id=>$('#'+id+'159'),panel=$s('studio'),desk=$s('desk'),shot=$s('shot'),msg=$s('message'),save=$s('save');
- const ages=['Now','1 day','1 week','1 month','6 months','1 year','5 years'],ageR753=$('#ageR159'),inputs=['angle','flash','grain','sharp'].map($s),more752=['wide','gold','street'].map($s);
+ const ages=['Now','1 week','1 month','6 months','1 year','2 years','3 years','4 years','5 years'],ageR753=$('#ageR159'),inputs=['angle','flash','grain','sharp'].map($s),more752=['wide','gold','street'].map($s);
  let session=null,raf=0,from159=null,vid159=null,mode159=false,settle226=0,held226=null;
  const press=(b,v)=>b.setAttribute('aria-pressed',String(v));
  function reveal159(show){
@@ -1055,7 +1055,7 @@ function camera159b(source,target,w,h,angle,flash,grain,scene){
     try{
      AGS=s.seed;_ar=s.seed;v121AgeMap=s.field;
      const c=document.createElement('canvas');c.width=s.base.width;c.height=s.base.height;
-     paintAge159(c.getContext('2d',{willReadFrequently:true}),s.base,[0,1,7,30,183,365,1825][s.age],s.mask,s.inks,s.cols,s.hold682||(s.hold682={}));
+     paintAge159(c.getContext('2d',{willReadFrequently:true}),s.base,[0,7,30,183,365,730,1095,1460,1825][s.age],s.mask,s.inks,s.cols,s.hold682||(s.hold682={}));
      s.field=v121AgeMap;s.aged=c;s.index=s.age
     }finally{AGS=old;_ar=seq;v121AgeMap=field}
    }
