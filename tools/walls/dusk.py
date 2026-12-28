@@ -12,7 +12,7 @@ FINE={'shops':1.4,'brick':.9,'tracks':16,'luton':14}  # the sun's hard shadows i
 LOW={'gate':.7,'shops':.7}  # strongly coloured walls say little about the other colours: there the light never strays far from the overall brightness
 KEEP={'shutter':[(1134,560,1166,680)]}
 def main(k,f):
-    d=cv2.imread(P+k+'.webp')[:,:,:3];h,w=d.shape[:2];n=cv2.imread(f)[:,:,:3]
+    m0=cv2.imread(P+k+"-map.webp",0);d=cv2.resize(cv2.imread(P+k+".webp")[:,:,:3],(m0.shape[1],m0.shape[0]//4),interpolation=cv2.INTER_AREA);h,w=d.shape[:2];n=cv2.imread(f)[:,:,:3]
     if n.shape!=d.shape:n=cv2.resize(n,(w,h),interpolation=cv2.INTER_AREA)
     def g(i):
         i=cv2.GaussianBlur(cv2.cvtColor(i,cv2.COLOR_BGR2GRAY),(0,0),1.2);return cv2.normalize(np.hypot(cv2.Sobel(i,5,1,0),cv2.Sobel(i,5,0,1))**.5,None,0,1,cv2.NORM_MINMAX,cv2.CV_32F)
