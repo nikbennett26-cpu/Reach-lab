@@ -1873,7 +1873,7 @@ const FAR={panel:.197,gate:.21,beck:.245},THINGS={
  warehouse:[[0,.107,1,.121,'h',.5],[.36,.16,.525,.19,'p',.8],[.915,.30,.945,.65,'g',1],[.955,.20,1,.65,'g',1],[.05,.80,1,.93,'w',.22]],
  water:[[0,.92,1,1,'w',1]],culvert:[[.15,.84,.90,.92,'w',.6]],beck:[[0,.775,1,1,'w',1]]};
 /* the same, on this piece's part of the picture */
-const thingsHere=()=>(THINGS[doc.surf]||[]).map(([a,b,c,d,k,s])=>[(a-surfSc[0])/surfSc[2],(b-surfSc[1])/surfSc[3],(c-surfSc[0])/surfSc[2],(d-surfSc[1])/surfSc[3],k,s]).filter(r=>r[2]>0&&r[0]<1&&r[3]>0&&r[1]<1);
+const thingsHere=()=>[...(doc.surf==='panel'?RIBS.panel.map(x=>[x/1448-.0011,.20,x/1448+.0011,.694,'r',.62])/* the clear strips between the panels */:[]),...(THINGS[doc.surf]||[])].map(([a,b,c,d,k,s])=>[(a-surfSc[0])/surfSc[2],(b-surfSc[1])/surfSc[3],(c-surfSc[0])/surfSc[2],(d-surfSc[1])/surfSc[3],k,s]).filter(r=>r[2]>0&&r[0]<1&&r[3]>0&&r[1]<1);
 async function studio(){panel(null);settle();close();toast('Setting up the camera');await new Promise(r=>setTimeout(r,60));
  try{await(studioJs??=new Promise((y,n)=>{const s=document.createElement('script');s.src='studio.js';s.onload=y;s.onerror=()=>{studioJs=null;s.remove();n()};document.head.append(s)}));
   const k=Math.min(1,Math.sqrt(4.2e6/(doc.W*doc.H))),w=Math.round(doc.W*k),h=Math.round(doc.H*k),ls=layers.map(l=>l.vis);let wall,litWall=null;const on=ltOn();
