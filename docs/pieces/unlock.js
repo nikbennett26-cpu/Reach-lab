@@ -12,7 +12,7 @@ const U=window.HSUnlock={say(){},changed(){},on:()=>get('rlPro')==='1',link:()=>
  set(on){if(on===U.on())return;put('rlPro',on?'1':null);U.changed()},
  async redeem(str){str=String(str||'').trim().replace(/^.*[?&]unlock=/,'').replace(/[&#].*$/,'');const r=await check(str);
   if(r==='nocrypto')U.say('Codes need a secure page. Open the app from its web link.');else if(r==='revoked')U.say('That code has been switched off.');else if(r==='bad')U.say('That code is not right. Check it and try again.');
-  else{put('rlCode',r);U.set(true);U.say('Both apps unlocked. Thank you!');return true}return false},
+  else{put('rlCode',r);put('rlBuyCode',str)/* a device unlocked by a link can hand it on too (805) */;U.set(true);U.say('Both apps unlocked. Thank you!');return true}return false},
  buy(){const B=window.RLBilling;try{if(B&&B.price&&B.price()){B.buy();return}}catch{U.say('Could not start the purchase.');return}
   const url=STRIPE_LINK+'?client_reference_id='+ref();let w=null;try{w=window.open(url,'_blank')}catch{}if(!w)location.href=url},
  restore(){try{window.RLBilling.restore()}catch{U.say('Could not check for a purchase.')}}};
@@ -23,7 +23,7 @@ async function check(str){try{const b=bytes(str);if(!b)return'bad';if(!crypto?.s
 const saved=()=>{try{const r=JSON.parse(get('rlBuyRef')||'null');return r&&Date.now()-r.t<2*864e5?r:null}catch{return null}};
 function ref(){let r=saved();if(!r){r={id:Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join(''),t:Date.now()};put('rlBuyRef',JSON.stringify(r))}return r.id}
 let busy=false;async function paid(){const r=saved();if(busy||U.on()||!r)return;busy=true;try{for(let k=0;k<6&&!document.hidden;k++){const q=await fetch(UNLOCK_API+'/ref?ref='+encodeURIComponent(r.id)).catch(()=>null),j=q?await q.json().catch(()=>({})):{};
- if(q&&q.ok&&j.code){put('rlBuyCode',j.code);if(await U.redeem(j.code))put('rlBuyRef',null);return}if(q&&q.status===400)return;await new Promise(f=>setTimeout(f,4000))}}finally{busy=false}}
+ if(q&&q.ok&&j.code){put('rlBuyCode',j.code);if(await U.redeem(j.code)){put('rlBuyRef',null);U.paid?.()}return}if(q&&q.status===400)return;await new Promise(f=>setTimeout(f,4000))}}finally{busy=false}}
 /* unlocked in the tagging app in another tab, or while this page was away */
 let was=U.on();const look=()=>{if(U.on()!==was){was=U.on();U.changed()}};addEventListener('storage',look);addEventListener('pageshow',look);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){look();setTimeout(paid,800)}});setTimeout(paid,2500);
