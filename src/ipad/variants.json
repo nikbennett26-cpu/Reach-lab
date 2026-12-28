@@ -1,7 +1,7 @@
 [
   {
     "name": "force iPad mode",
-    "find": "if(/iPad/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1))document.documentElement.setAttribute('data-ipad','')\n",
+    "find": "if(/iPad/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1))document.documentElement.setAttribute('data-ipad','')\n/* an Android tablet gets the wide version, on the website and in the app alike (811). Tablets often ask for the desktop page, and then only Linux and a finger give them away. Folding phones stay on the phone version: opened out they are nearly square */\nif(/^http/.test(location.protocol)&&(/Android/.test(navigator.userAgent)||/Linux/.test(navigator.userAgent)&&navigator.maxTouchPoints>0&&matchMedia('(pointer:coarse)').matches)&&Math.min(screen.width,screen.height)>=600&&Math.max(screen.width,screen.height)>=920){window.HSWide=1;location.replace('ipad.html'+location.search+location.hash)}\n",
     "replace": "document.documentElement.setAttribute('data-ipad','')\n"
   },
   {

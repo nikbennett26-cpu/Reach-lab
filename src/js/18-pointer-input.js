@@ -108,7 +108,7 @@ function wrongDeviceOrientation180(mode=deviceLayout180()){
 {const mode=deviceLayout180(),isIpad=mode==='ipad',rn=document.getElementById('rotNote');
  if(rn&&mode){
   const title=rn.querySelector('b'),copy=rn.querySelector('span'),icon=rn.querySelector('svg');
-  if(isIpad){title.textContent='Turn your iPad sideways';copy.textContent='Handstyle Studio uses a landscape canvas on iPad.';icon.style.transform='none'}
+  if(isIpad){const its=/Android|Linux/.test(navigator.userAgent)?'tablet':'iPad';title.textContent='Turn your '+its+' sideways';copy.textContent='Handstyle Studio uses a landscape canvas on '+(its==='iPad'?its:'tablets')+'.';icon.style.transform='none'}
   const chk=()=>{
    const block=wrongDeviceOrientation180(mode);
    if(block&&rn.hidden)try{resetPointerState()}catch(_){}
