@@ -489,7 +489,7 @@ const POOL822=[.965,.945,.910,.875,.835,.770,.690,.590,.480,.390,.325,.280,.245,
 function pool822(q){const x=q*50,i=Math.min(16,x|0),f=Math.min(1,x-i);return POOL822[i]+(POOL822[i+1]-POOL822[i])*f}
 // HIS PIECE IN HIS PHOTO (823). The owner put ours beside his flash photo: the piece was dim and its black outline had gone blue. How bright each thing is there, read off his photo every twentieth of the picture's length out from
 // the burst. PAINT823: pale paint, against how it looks by day. STRIP823: clear strips and posts, seen from the side: dim right at the burst, brightest a third of the way out, still bright past the middle.
-const PAINT823=[1.24,1.20,1.14,1.07,1.02,.98,.92,.84,.74,.66,.60,.54,.46,.37,.29,.23,.19,.16,.14,.12,.11],STRIP823=[.16,.22,.40,.66,.86,.93,.94,.93,.91,.88,.83,.79,.74,.60,.43,.30,.22,.17,.14,.12,.11];
+const PAINT823=[1.24,1.20,1.14,1.07,1.02,.97,.89,.79,.68,.58,.49,.39,.29,.21,.16,.13,.11,.10,.09,.08,.08],STRIP823=[.16,.22,.40,.66,.86,.93,.94,.93,.91,.88,.83,.78,.70,.54,.37,.25,.18,.14,.12,.10,.09];
 function step823(T,q){const x=q*20,i=Math.min(T.length-2,x|0),f=Math.min(1,x-i);return T[i]+(T[i+1]-T[i])*f}
 // DUST IN THE FLASH (822). The owner: "pick up dust speck reflecting off the flash in dusty spots like warehouse and water tunnels and culvert box". Dust hanging right in front of the lens lights up and is far out of
 // focus: soft pale discs, most of them tiny, a few bigger and very faint, more of them near the flash. Never hard bright dots: those read as glitter.
@@ -734,6 +734,7 @@ function camera159b(source,target,w,h,angle,flash,grain,scene){
       for(let c=0;c<3;c++){let t=own[c];t=(t+(y-t)*Math.min(.96,Math.max(g+.28*dark,.92*plain)))*e*(c===0?1.025:c===1?.985:.905);t=t>.80?.80+.17*(1-Math.exp(-(t-.80)/.17)):t;t*=1-.45*dark;
        if(scene.ribbed819&&thing&&(thing[4]==='r'||thing[4]==='v'))t+=(step823(STRIP823,q)*(c===0?1.02:c===1?.985:.92)-t)*(thing[4]==='r'?.82:.40)*(1-.55*dark);/* the strips still catch the light through the paint */
        tri[c]+=(t-tri[c])*Math.min(1,film617*1.5)*ink}}}
+    if(night819){/* the lens itself lets less light into the corners of the frame, wherever the burst is (825) */const X=(x/(w-1)-.5)*w,Y=(y/(h-1)-.5)*h,f=1-film617*.74*(1-.85*Math.exp(-Math.pow(q819/.20,2)))/* not at the burst itself */*sm(clamp((Math.sqrt((X*X+Y*Y)/(w*w+h*h))*2-.42)/.56));tri[0]*=f;tri[1]*=f;tri[2]*=f}
     if(night819){/* the black of film, everywhere: his corners are 36, 35, 16 */const b=film617*Math.max(0,1-(.3*tri[0]+.59*tri[1]+.11*tri[2])*2.6);tri[0]+=.066*b;tri[1]+=.064*b;tri[2]+=.030*b;tri[2]*=1-.18*b}
     /* the glare of the flash itself lies over everything, strips, posts and paint: white in the middle, gone a hand's width out */if(night819){const X=(u0-hx)*w/L819,Y=(v0-hy)*h/L819/(scene.ribbed819?1.7:1.1),q=Math.sqrt(X*X+Y*Y),G=film617*Math.min(1,.80*Math.exp(-Math.pow(q/.016,1.5))+.30*Math.exp(-Math.pow(q/.050,1.6))+.07*Math.exp(-Math.pow(q/.12,1.5)))*(1-.35*ink);tri[0]+=(1-tri[0])*G;tri[1]+=(.975-tri[1])*G*(tri[1]<.975?1:0);tri[2]+=(.94-tri[2])*G*(tri[2]<.94?1:0)}
     const l=.3*tri[0]+.59*tri[1]+.11*tri[2],gn=film617*rough819*(.30+.70*4*l*(1-l)),A=((y/gs|0)&255)*256,B=(x/gs|0)&255,n0=grit[A+B],n1=grit[(((y/gs|0)+91)&255)*256+((B+37)&255)];
