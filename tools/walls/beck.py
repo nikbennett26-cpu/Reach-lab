@@ -1,6 +1,6 @@
 """The wall along the beck for the painting app, from the owner's picture (189759.jpg).
 python3 tools/walls/beck.py <picture> docs/pieces
-Writes beck.webp, beck-map.webp (paintable, light and shade, reach, height), beck-glow.webp (red: where the water mirrors, and how strongly; green: dead moss) and the button picture on the end of walls-25.webp."""
+Writes beck.webp, beck-map.webp (paintable, light and shade, reach, height), beck-glow.webp (red: where the water mirrors, and how strongly; green: dead moss) and the button picture on the end of walls-26.webp."""
 import sys
 import cv2, numpy as np
 src,out=sys.argv[1:]
@@ -35,5 +35,5 @@ w=cp((yy-1286*KY)/5,0,1);far=cp((yy-1286*KY)/(H-1286*KY),0,1);wl=G(l,.8);rip=(wl
 p=w*(.62-.34*far)*(.30+.70*cp(.5-rip*2.2,0,1))*(1-cp((wl-95)/50,0,1))
 a=np.full((H,W),255,np.uint8);cv2.imwrite(out+'/beck-glow.webp',cv2.resize(np.vstack([cv2.merge([u8(dead),u8(dead),u8(p)]),cv2.merge([a]*3)]),(W//2,H),interpolation=cv2.INTER_AREA),[cv2.IMWRITE_WEBP_QUALITY,84])
 q=f.copy();q[...,0]=q[...,0]*(1-.7*dead)+255*.7*dead;q[...,1]=q[...,1]*(1-.4*m)+255*.4*m;q[...,2]=q[...,2]*(1-p)+255*p;cv2.imwrite('/tmp/tr/bq.png',np.hstack([q.astype(np.uint8),g3(cp(reach,0,1))]))
-t=cv2.imread(out+'/walls-25.webp')
-if t.shape[1] in(4080,4320):t=t[:,:4080];cv2.imwrite(out+'/walls-25.webp',np.hstack([t,cv2.resize(im[215:1055,150:1270],(240,180),interpolation=cv2.INTER_AREA)]),[cv2.IMWRITE_WEBP_QUALITY,88])
+t=cv2.imread(out+'/walls-26.webp')
+if t.shape[1] in(4080,4320):t=t[:,:4080];cv2.imwrite(out+'/walls-26.webp',np.hstack([t,cv2.resize(im[215:1055,150:1270],(240,180),interpolation=cv2.INTER_AREA)]),[cv2.IMWRITE_WEBP_QUALITY,88])
