@@ -2,7 +2,7 @@
    open({base, wall, mask, keep, weather, surf, rough, p}): base a canvas, wall {w,h,data}, mask the paint alone (RGBA, same size as base), keep where the weather can reach, weather the wall's name in WEATHER682. */
 const host=document.createElement('div');host.innerHTML=STUDIO_HTML;while(host.firstChild)document.body.append(host.firstChild);
 const $s=id=>document.getElementById(id+'159'),panel=$s('studio'),desk=$s('desk'),shot=$s('shot'),msg=$s('message'),save=$s('save'),inputs=['angle','flash','grain','sharp'].map($s),more=['wide','gold','street'].map($s);
-const AGES=['Now','1 day','1 week','1 month','6 months','1 year','5 years'],DAYS=[0,1,7,30,183,365,1825],ageR=$s('ageR'),leaf=new Image();leaf.src='leaves.webp';let session=null,raf=0,settle=0,held=null,from=null;
+const AGES=['Now','1 week','1 month','6 months','1 year','2 years','3 years','4 years','5 years'],DAYS=[0,7,30,183,365,730,1095,1460,1825],ageR=$s('ageR'),leaf=new Image();leaf.src='leaves.webp';let session=null,raf=0,settle=0,held=null,from=null;
 const press=(b,v)=>b.setAttribute('aria-pressed',String(v));
 function reveal(show){desk.hidden=!show;shot.setAttribute('aria-expanded',String(show));shot.setAttribute('aria-label',(show?'Hide':'Show')+' editing controls')}
 function dims(s,preview){const {width:w,height:h}=s.base,k=preview?Math.min(1,(preview==='draft'?540:1320)/Math.max(w,h)):s.large?Math.max(1,Math.min(2,4096/Math.max(w,h),Math.sqrt(10000000/(w*h)))):1;return[Math.round(w*k),Math.round(h*k)]}
@@ -18,7 +18,7 @@ function tab(years){press($s('time'),years);press($s('lens'),!years);$s('years')
 function process(s,target,preview){outside(s);s.sharp174=+inputs[3].value/100;s.real188=+$s('real').value/100;[s.wide752,s.gold752,s.street752]=more.map(i=>+i.value/100);camera159(s.aged||s.base,target,...dims(s,preview),+inputs[0].value,+inputs[1].value/100,+inputs[2].value/100,s)}
 function stop(){if(raf)cancelAnimationFrame(raf);raf=0;if(settle)clearTimeout(settle);settle=0}
 function later(s){if(settle)clearTimeout(settle);settle=setTimeout(()=>{settle=0;if(session===s&&held===null&&!s.busy)queue()},235)}
-function queue(draft=false){const s=session;if(!s)return;info(s);stop();save.disabled=true;const slow=s.index!==s.age;if(slow)msg.textContent='Building preview…';
+function queue(draft=false){const s=session;if(!s)return;s.ready=null;info(s);stop();save.disabled=true;const slow=s.index!==s.age;if(slow)msg.textContent='Building preview…';
  const run=()=>{raf=0;if(session!==s)return;try{process(s,shot,draft?'draft':true);s.draft=draft;info(s);save.disabled=!!s.busy;if(draft&&held===null)later(s)}catch(_){msg.textContent='Preview unavailable. Close and reopen to try again.'}};
  raf=requestAnimationFrame(slow?()=>{raf=requestAnimationFrame(run)}:run)}
 function reset(){session.spot619=null;[...inputs,...more].forEach(i=>i.value='0');inputs[3].value='62';$s('real').value='60';session.mono166=false;session.large=false;session.age=0;queue(true)}
@@ -27,18 +27,22 @@ function open(o){if(session)return;from=document.activeElement;const b=o.base;
  const fl=$s('tools').querySelector('[data-t=flash]');fl.style.display=o.surf==='tube'?'none':'';if(o.surf==='tube'&&fl.getAttribute('aria-pressed')==='true')$s('tools').querySelector('[data-t=angle]').click();/* no flash on the train: the owner's choice */
  panel.hidden=false;reveal(true);tab(false);reset();$s('exit').focus()}
 function close(){stop();held=null;const s=session;if(!s)return;session=null;freeC(s.base);if(s.aged)freeC(s.aged);if(s.d188&&s.d188.c)freeC(s.d188.c);shot.width=shot.height=1;panel.hidden=true;from?.focus?.();from=null}
-async function keep(){const s=session;if(!s||s.busy||save.disabled)return;stop();s.busy=true;save.disabled=true;msg.textContent='Preparing your photo…';await new Promise(r=>setTimeout(r,40));
- const c=document.createElement('canvas'),name='Handstyle-'+(s.mono166?'BW-':'')+'piece-'+(s.age?AGES[s.age].replace(' ','-')+'-':'')+Date.now()+'.png';let url='';
+/* where a picture goes (818): inside the Android app through the app itself, on an iPhone or iPad through the share list (that is where Save Image is), everywhere else straight to the downloads. Android's share list has no way to save, so it is never used there. It only says saved when it is */
+const apple=/iP(hone|ad|od)/.test(navigator.userAgent)||navigator.maxTouchPoints>1&&/Mac/.test(navigator.platform||'');
+async function hand(s,f){const say=t=>{if(session===s)msg.textContent=t};
+ if(window.HSKeep){say('Saving to your phone…');say(await window.HSKeep(f,f.name));return}
+ if(apple&&navigator.canShare?.({files:[f]})){say('Choose Save Image');try{s.ready=null;await navigator.share({files:[f]});say('Done');return}catch(e){if(e.name==='AbortError'){say('Not saved. Tap Save photo to try again');return}if(e.name==='NotAllowedError'){/* making it took so long that the tap no longer counts: the next one hands it over at once */s.ready=f;say('Your photo is ready. Tap Save photo once more');return}}}
+ const url=URL.createObjectURL(f),a=document.createElement('a');a.href=url;a.download=f.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);say('Saved to your downloads')}
+async function keep(){const s=session;if(!s||s.busy||save.disabled)return;if(s.ready)return hand(s,s.ready);stop();s.busy=true;save.disabled=true;msg.textContent='Preparing your photo…';await new Promise(r=>setTimeout(r,40));
+ const c=document.createElement('canvas'),name='Handstyle-'+(s.mono166?'BW-':'')+'piece-'+(s.age?AGES[s.age].replace(' ','-')+'-':'')+Date.now()+'.png';let file=null;
  try{process(s,c,false);const blob=await new Promise(r=>c.toBlob(r,'image/png'));if(session!==s)return;if(!blob)throw Error();
-  const f=new File([blob],name,{type:'image/png'});let sent=false;
-  if(!window.AndroidBridge&&navigator.canShare?.({files:[f]}))try{await navigator.share({files:[f]});sent=true}catch(e){if(e.name==='AbortError')sent=true}
-  if(!sent){url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),60000)}
-  if(session===s)msg.textContent='Saved at '+c.width+' × '+c.height}
+  file=new File([blob],name,{type:'image/png'})}
  catch(_){if(session===s)msg.textContent='Could not save. Try the normal size.'}
- finally{freeC(c);s.busy=false;if(session===s){save.disabled=false;if(s.draft)raf=requestAnimationFrame(()=>{raf=0;if(session!==s)return;try{process(s,shot,true);s.draft=false}catch(_){}})}}}
+ finally{freeC(c);s.busy=false;if(session===s){save.disabled=false;if(s.draft)raf=requestAnimationFrame(()=>{raf=0;if(session!==s)return;try{process(s,shot,true);s.draft=false}catch(_){}})}}
+ /* handed over with the button free again: a share list that never answers must not lock the studio */if(file&&session===s)await hand(s,file)}
 $s('tools').addEventListener('click',e=>{const b=e.target.closest('button[data-t]');if(!b)return;for(const x of $s('tools').children)press(x,x===b);for(const l of $s('adjustPanel').querySelectorAll('label'))l.classList.toggle('on',!!l.querySelector('#'+b.dataset.t+'159'))});
 let ageW=0;ageR.addEventListener('input',()=>{const s=session;if(!s||s.busy)return;const n=+ageR.value;$s('ageO').textContent=AGES[n];msg.textContent='Letting time pass…';save.disabled=true;clearTimeout(ageW);ageW=setTimeout(()=>{if(session!==s)return;s.age=n;queue()},170)});$s('time').addEventListener('click',()=>tab(true));$s('lens').addEventListener('click',()=>tab(false));
-$s('exit').addEventListener('click',close);$s('reset').addEventListener('click',reset);$s('size').addEventListener('click',()=>{session.large=!session.large;info(session)});save.addEventListener('click',keep);
+$s('exit').addEventListener('click',close);$s('reset').addEventListener('click',reset);$s('size').addEventListener('click',()=>{session.large=!session.large;session.ready=null;info(session)});save.addEventListener('click',keep);
 for(const m of ['mono','colour'])$s(m).addEventListener('click',()=>{if(!session||session.mono166===(m==='mono'))return;session.mono166=m==='mono';queue()});
 more[1].addEventListener('input',()=>{more[2].value='0'});more[2].addEventListener('input',()=>{more[1].value='0'});/* one light at a time */
 for(const i of [...inputs,...more,$s('real')]){i.addEventListener('pointerdown',e=>{held=e.pointerId;if(settle){clearTimeout(settle);settle=0}});i.addEventListener('input',()=>queue(true))}
