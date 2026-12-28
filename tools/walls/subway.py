@@ -1,6 +1,6 @@
 """An underground platform seen across the track, from the owner's picture (190324.png): cream wall tiles with a green band, two tube lights, green steel columns in front.
 python3 -I tools/walls/subway.py <picture> docs/pieces
-Writes subway.webp, subway-map.webp (paintable, light and shade, reach, height), subway-glow.webp (green: the light of the tubes along the wall), subway-off.webp (the strip round the left light, switched off), scan-subway.webp (the tiles close up, once over the whole wall) and the button picture on the end of walls-25.webp.
+Writes subway.webp, subway-map.webp (paintable, light and shade, reach, height), subway-glow.webp (green: the light of the tubes along the wall), subway-off.webp (the strip round the left light, switched off), scan-subway.webp (the tiles close up, once over the whole wall) and the button picture on the end of walls-26.webp.
 His picture is square and level already. Tiles and joints are traced from it; green band, rust and the dark plinth are colour, not shade. Close up each tile is one of the measured tiles of the old Tunnel (scan-tiles.webp, Poly Haven, CC0)."""
 import sys
 import cv2, numpy as np
@@ -69,7 +69,7 @@ Li=Li-.075*J2-.08*d;C=C-.14*J2                                                  
 t=cv2.imread(out+'/scan-stone.webp',0).astype(f4)/255;q=t.shape[1];Xn,Yn=np.meshgrid(np.arange(N,dtype=f4),np.arange(N,dtype=f4));X=(Xn*266.7/N/100)%1*(q-1);Yc=(Yn*200/N/100)%1*(q-1);pw=im_(plinth)
 C=C*(1-pw)+cv2.remap(t[:q],X,Yc,cv2.INTER_LINEAR)*pw;Li=Li*(1-pw)+cv2.remap(t[q:],X,Yc,cv2.INTER_LINEAR)*pw;print('light',Li[inn].mean(),Li[inn].std(),'catch',C[inn].mean(),C[inn].std())
 cv2.imwrite(out+'/scan-subway.webp',np.vstack([u8(C),u8(Li)]),[Q,52])
-w=cv2.imread(out+'/walls-25.webp')[:,:5760];cv2.imwrite(out+'/walls-25.webp',np.hstack([w,cv2.resize(im[170:890,250:1210],(240,180),interpolation=cv2.INTER_AREA)]),[Q,88])
+w=cv2.imread(out+'/walls-26.webp')[:,:5760];cv2.imwrite(out+'/walls-26.webp',np.hstack([w,cv2.resize(im[170:890,250:1210],(240,180),interpolation=cv2.INTER_AREA)]),[Q,88])
 if len(sys.argv)>3:
     P=sys.argv[3];q=im.copy();q[:,X0:X1]=cp(o[:,X0:X1],0,255).astype(np.uint8);cv2.imwrite(P+'/off.png',q[:560,:700]);cv2.imwrite(P+'/map.png',np.vstack([np.hstack([g3(cp(s,0,1.2)*.5)[150:820,60:760],g3(hi)[150:820,60:760]]),np.hstack([g3(lit*.8)[150:820,60:760],g3(m)[150:820,60:760]])]))
     cv2.imwrite(P+'/scan.png',np.hstack([u8(C[1000:1500,1000:1700]),u8(Li[1000:1500,1000:1700])]))

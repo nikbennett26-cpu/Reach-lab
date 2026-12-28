@@ -1,6 +1,6 @@
 """The tunnel over the water for the painting app, from the owner's picture (189765.png).
 python3 tools/walls/watertunnel.py <picture> docs/pieces
-Writes water.webp, water-map.webp (paintable, light and shade, reach, height), water-glow.webp (green: the daylight along the tunnel; blue: moss) and the button picture on the end of walls-25.webp."""
+Writes water.webp, water-map.webp (paintable, light and shade, reach, height), water-glow.webp (green: the daylight along the tunnel; blue: moss) and the button picture on the end of walls-26.webp."""
 import sys
 import cv2, numpy as np
 src,out=sys.argv[1:]
@@ -34,5 +34,5 @@ cv2.imwrite(out+'/water.webp',im,[cv2.IMWRITE_WEBP_QUALITY,86])
 cv2.imwrite(out+'/water-map.webp',np.vstack([g3(m),g3(shade*.5),g3(cp(reach,.05,1)),g3(cp(high,0,1))]),[cv2.IMWRITE_WEBP_QUALITY,78])
 w2,h2=W//2,H//2;a=np.full((h2,w2,3),255,np.uint8);cv2.imwrite(out+'/water-glow.webp',np.vstack([cv2.resize(cv2.merge([u8(moss),u8(lit*.5),u8(lit*.5)]),(w2,h2),interpolation=cv2.INTER_AREA),a]),[cv2.IMWRITE_WEBP_QUALITY,95])
 q=f.copy();q[...,2]=q[...,2]*(1-.6*moss)+255*.6*moss;q[...,0]=q[...,0]*(1-.3*m)+255*.3*m;cv2.imwrite('/tmp/tr/bq.png',np.vstack([q.astype(np.uint8),g3(lit*.5)]))
-t=cv2.imread(out+'/walls-25.webp')
-if t.shape[1] in(4320,4560):t=t[:,:4320];cv2.imwrite(out+'/walls-25.webp',np.hstack([t,cv2.resize(im[0:778,0:1037],(240,180),interpolation=cv2.INTER_AREA)]),[cv2.IMWRITE_WEBP_QUALITY,88])
+t=cv2.imread(out+'/walls-26.webp')
+if t.shape[1] in(4320,4560):t=t[:,:4320];cv2.imwrite(out+'/walls-26.webp',np.hstack([t,cv2.resize(im[0:778,0:1037],(240,180),interpolation=cv2.INTER_AREA)]),[cv2.IMWRITE_WEBP_QUALITY,88])

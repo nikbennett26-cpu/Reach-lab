@@ -1,6 +1,6 @@
 """Roadside sound barrier for the painting app, from the owner's picture.
 python3 tools/walls/panel.py <picture 1448x1086> docs/pieces
-Writes panel.webp, panel-map.webp (paintable, light and shade, reach, height), panel-glow.webp (daylight behind) and adds the button picture to walls-25.webp.
+Writes panel.webp, panel-map.webp (paintable, light and shade, reach, height), panel-glow.webp (daylight behind) and adds the button picture to walls-26.webp.
 Prints the joints, in picture pixels, for RIBS in docs/pieces/index.html."""
 import sys
 import cv2, numpy as np
@@ -48,8 +48,8 @@ soft=cv2.GaussianBlur(clean,(0,0),5).astype(np.float32)
 soft=soft*(1-.45*jt[...,None])+255*.45*jt[...,None]
 ga=mask*(1-post)*(1-.6*side)
 cv2.imwrite(out+'/panel-glow.webp',np.vstack([np.clip(soft,0,255).astype(np.uint8),g3(u8(ga))]),[cv2.IMWRITE_WEBP_QUALITY,82])
-w=cv2.imread(out+'/walls-25.webp')
+w=cv2.imread(out+'/walls-26.webp')
 if w.shape[1]==1200:
     b=cv2.resize(im[90:810,:],(int(1448*180/720),180),interpolation=cv2.INTER_AREA);x=(b.shape[1]-240)//2
-    cv2.imwrite(out+'/walls-25.webp',np.hstack([w,b[:,x:x+240]]),[cv2.IMWRITE_WEBP_QUALITY,84])
+    cv2.imwrite(out+'/walls-26.webp',np.hstack([w,b[:,x:x+240]]),[cv2.IMWRITE_WEBP_QUALITY,84])
 print(len(R),'['+','.join(f'{a:.1f}' for a,k in R)+']','lean',max(abs(k) for a,k in R)*530)
