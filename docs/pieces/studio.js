@@ -487,6 +487,10 @@ function wetGlint617(dx,dy,gx,gy,rough){
 // r: [left, top, right, bottom, kind, how strong], in parts of the picture. dx, dy: from the flash's own spot. lum, fine: how light the photo is there, and its grain.
 const POOL822=[.965,.945,.910,.875,.835,.770,.690,.590,.480,.390,.325,.280,.245,.215,.192,.172,.156,.142];
 function pool822(q){const x=q*50,i=Math.min(16,x|0),f=Math.min(1,x-i);return POOL822[i]+(POOL822[i+1]-POOL822[i])*f}
+// HIS PIECE IN HIS PHOTO (823). The owner put ours beside his flash photo: the piece was dim and its black outline had gone blue. How bright each thing is there, read off his photo every twentieth of the picture's length out from
+// the burst. PAINT823: pale paint, against how it looks by day. STRIP823: clear strips and posts, seen from the side: dim right at the burst, brightest a third of the way out, still bright past the middle.
+const PAINT823=[1.24,1.20,1.14,1.07,1.02,.98,.92,.84,.74,.66,.60,.54,.46,.37,.29,.23,.19,.16,.14,.12,.11],STRIP823=[.16,.22,.40,.66,.86,.93,.94,.93,.91,.88,.83,.79,.74,.60,.43,.30,.22,.17,.14,.12,.11];
+function step823(T,q){const x=q*20,i=Math.min(T.length-2,x|0),f=Math.min(1,x-i);return T[i]+(T[i+1]-T[i])*f}
 // DUST IN THE FLASH (822). The owner: "pick up dust speck reflecting off the flash in dusty spots like warehouse and water tunnels and culvert box". Dust hanging right in front of the lens lights up and is far out of
 // focus: soft pale discs, most of them tiny, a few bigger and very faint, more of them near the flash. Never hard bright dots: those read as glitter.
 function dust822(g,w,h,much,flash,seed,cu,cv){
@@ -691,7 +695,7 @@ function camera159b(source,target,w,h,angle,flash,grain,scene){
     // Preserve the difference after the flash shoulder, not before it.
     groove=flash*ink*ink*white*Math.min(.235,t*.0145)*(.68+.32*beam);
    }
-   if(mono){
+   if(mono&&!night819){
     // Panchromatic channel mix with a gentle yellow-filter bias.
     const base=(.325*rgb[0]+.585*rgb[1]+.09*rgb[2])/255;
     const lit=flash?flashDiffuse221(base,flash,beam,paneHere&&!paper225,ink,shade230v,gain230,false,lit616,shade616*flash)+detail*.4:base;
@@ -699,7 +703,6 @@ function camera159b(source,target,w,h,angle,flash,grain,scene){
     const mid=4*exp*(1-exp);
     const tone=exp+(.105+.105*flash)*mid*(exp-.5);
     const grey=255*(1-(1-Math.min(1,tone+wet617*(1-tone)))*(1-fog617))+noise*(.22+.78*mid)+(grit?film617*rough819*grit[((y/gs|0)&255)*256+((x/gs|0)&255)]*62*(.35+.65*mid):0);
-    if(night819){const L=Math.max(w,h),q=Math.hypot((u0-hx)*w/L,(v0-hy)*h/L);p[i]=p[i+1]=p[i+2]=grey*(1-film617*.90*sm(clamp((q-.30)/.55)));continue}
     p[i]=p[i+1]=p[i+2]=grey;
     continue
    }
@@ -711,20 +714,29 @@ function camera159b(source,target,w,h,angle,flash,grain,scene){
    }
    if(film617){
     for(let c=0;c<3;c++){let v=p[i+c]/255;v+=(1-v)*wet617;tri[c]=v+(1-v)*fog617*(1-.42*ink)*(c===2?.93:1)}
-    if(ink>.4){// See-through ink: the flash goes in, off the wall and back out, so dark dye shows its colour again. Black has none to show.
+    if(ink>.4&&!things/* spray paint is not see-through: this turned a navy black outline blue (823) */){// See-through ink: the flash goes in, off the wall and back out, so dark dye shows its colour again. Black has none to show.
      const mx=Math.max(tri[0],tri[1],tri[2]),mn=Math.min(tri[0],tri[1],tri[2]),tint=Math.max(0,Math.min(1,((mx-mn)/(mx+.02)-.18)/.30));
      if(tint>0&&mx<.6){const b=1+film617*ink*tint*1.0*(1-mx/.6);tri[0]*=b;tri[1]*=b*(1-.12*tint);tri[2]*=b*(1-.12*tint)}
     }
     flashFilm617(tri,film617,ink,pale617);
     if(night819){const g=.30*tri[0]+.59*tri[1]+.11*tri[2],k=film617*(1-ink)*(scene.ribbed819?bare819?.38:.72:.12)/* only the bluish panels go grey: a pink shop stays pink */;tri[0]+=(g*1.02-tri[0])*k;tri[1]+=(g-tri[1])*k;tri[2]+=(g*.93-tri[2])*k;if(strip819)for(let c=0;c<3;c++)tri[c]*=1-.62*strip819*film617}
     /* THE POOL (822), measured in the owner's photo: near white in the middle, half gone by a sixth of the picture, dark by a quarter. The panels of the Roadside wall follow his numbers; other walls the same shape, softer. A piece keeps more light, so it reads to its far end */
-    if(night819){const X=(u0-hx)*w/L819,Y=(v0-hy)*h/L819,Q=scene.ribbed819?Math.sqrt(X*X*(1.15+(X>0?-1:1)*Math.max(-.40,Math.min(.40,(.5-hx)*1.2)))+Y*Y*.84)/* taller than wide, and further along the side the piece is on */:Math.sqrt(X*X+Y*Y);if(scene.ribbed819&&!bare819){const g=pool822(Q)*(1+Math.max(-.25,Math.min(.25,delta*.9))),k=film617*(1-ink)*(1-.80*strip819);tri[0]+=(Math.min(1,g*1.01)-tri[0])*k;tri[1]+=(g*.975-tri[1])*k;tri[2]+=(g*.905-tri[2])*k}
+    if(night819){const Y=(v0-hy)*h/L819,X0=(u0-hx)*w/L819,X=scene.ribbed819?X0-.075*Math.max(-1,Math.min(1,(.5-hx)*3))*Math.min(1,(X0*X0+Y*Y)/.024)/* the wide part of the pool lies a little towards the middle of the picture */:X0,Q=scene.ribbed819?Math.sqrt(X*X*(.92+(X>0?-1:1)*Math.max(-.40,Math.min(.40,(.5-hx)*1.2)))*(X>0===hx<.5?1:1.35)+Y*Y*.84)/* taller than wide, and further along the side the piece is on */:Math.sqrt(X*X+Y*Y);if(scene.ribbed819&&!bare819){const g=pool822(Q)*(1+((X0>0)===(hx<.5)?.20*Math.min(1,Q/.12):0))*(1+Math.max(-.25,Math.min(.25,delta*.9))),k=film617*(1-ink)*(1-.80*strip819);tri[0]+=(Math.min(1,g*1.01)-tri[0])*k;tri[1]+=(g*.975-tri[1])*k;tri[2]+=(g*.905-tri[2])*k}
      const c8=scene.ribbed819,long8=thing&&thing[4]!=='w'&&thing[4]!=='g',a8=long8?.62:c8&&!bare819?1:c8?.44:.38,f8=ink*(.42+.58*Math.exp(-Math.pow(Q/.70,2)))+(1-ink)*(a8+(1-a8)*Math.exp(-Math.pow(Q/(long8?.52:.23),1.7))),m8=1-film617*(1-f8);tri[0]*=m8;tri[1]*=m8;tri[2]*=m8}
     /* at night there is nothing but the flash: the corners fall away into the dark (819) */if(things){const L=Math.max(w,h),q=Math.hypot((u0-hx)*w/L,(v0-hy)*h/L),f=1-film617*(night819?.90*sm(clamp((q-.30)/.55)):.34*sm(clamp((q-.26)/.40)));tri[0]*=f;tri[1]*=f;tri[2]*=f;if(night819){/* film never prints pure black: warm in the darks, cream in the lights, red never below green */const z=film617*(1-f)*.45;tri[0]=tri[0]*(1+.05*film617*(1-Math.min(1,tri[0])))+.098*z;tri[1]=tri[1]*(1-.01*film617)+.092*z;tri[2]=tri[2]*(1-.09*film617*(1-Math.min(1,tri[1])))+.050*z}}
-    if(night819){/* the black of film, everywhere: his corners are 36, 35, 16 */const b=film617*Math.max(0,1-(.3*tri[0]+.59*tri[1]+.11*tri[2])*2.6);tri[0]+=.066*b;tri[1]+=.063*b;tri[2]+=.037*b}
+    if(night819){const X=(u0-hx)*w/L819,Y=(v0-hy)*h/L819,q=Math.sqrt(X*X+Y*Y*.64),c0=hx+(.5-hx)*.70/* a long rail and the ground shine where the lens looks along them, nearer the middle of the picture than the burst */;
+     if(scene.ribbed819&&thing&&thing[4]==='b'){const ty=(v0-thing[1])/(thing[3]-thing[1]),D=(u0-c0)*w/L819,G=Math.exp(-Math.pow(Math.abs(D)/((D>0)===(c0>hx)?.40:.27),2.4)),ln=Math.exp(-Math.pow((ty-.26)/.05,2))+Math.exp(-Math.pow((ty-.60)/.05,2))+.8*Math.exp(-Math.pow((ty-.90)/.05,2)),e=(.13+.74*G)*Math.max(.55,Math.min(1.25,.94+delta*1.8))+.26*ln*Math.exp(-Math.pow(q/.42,2))*(1-G*.75);for(let c=0;c<3;c++)tri[c]+=(Math.min(.95,e*(c===0?1.02:c===1?.975:.84))-tri[c])*film617*(1-ink)}
+     else if(scene.ribbed819&&thing&&(thing[4]==='r'||thing[4]==='v')){const side=sm(clamp((Math.abs(X)-.05)/.13)),away=(X>0)===(hx<.5)?1:1-.62*side,e=thing[4]==='v'?Math.max(.42*Math.exp(-q/.45),step823(STRIP823,q)*(.45+.55*side)*away*.95)*(.70+.45*lum):step823(STRIP823,q)*(.30+.70*side)*away,k=film617*(1-ink)*(thing[4]==='r'?.80:.85);for(let c=0;c<3;c++)tri[c]+=(e*(c===0?1.01:c===1?.97:.89)-tri[c])*k}
+     else if(bare819&&!leafy&&scene.ribbed819&&v0>.66){const D=(u0-c0-.03)*w/L819,road=sm(clamp((v0-.835)/.06)),G=(.10+.52*Math.exp(-Math.pow(D/.27,2)))*(1-.62*road);for(let c=0;c<3;c++)tri[c]+=(Math.min(.8,Math.pow(rgb[c]/255,1.12)*G*(c===0?1.16-.12*road:c===1?.89:.54+.14*road)*(1+3*delta))-tri[c])*film617*(1-ink)}
+     if(ink>.02){/* the piece itself: its own colour in the light of the flash, blacks staying black */
+      const a=rgb[0]/255,b=rgb[1]/255,d=rgb[2]/255,y=.3*a+.59*b+.11*d,e=step823(PAINT823,q)*(scene.ribbed819?1:1-.54*sm(clamp((q-.16)/.45)))/* the other walls go dark sooner, and the piece with them, or it looks lit from inside */,dark=1-sm(clamp((y-.10)/.22)),far=1-Math.exp(-Math.pow(q/.50,3)),g=.18+.55*dark+.30*(1-dark)*far;
+      for(let c=0;c<3;c++){let t=rgb[c]/255;t=(t+(y-t)*Math.min(.85,g))*e*(c===0?1.01:c===1?.985:.925);t=t>.80?.80+.17*(1-Math.exp(-(t-.80)/.17)):t;t*=1-.45*dark;
+       if(scene.ribbed819&&thing&&(thing[4]==='r'||thing[4]==='v'))t+=(step823(STRIP823,q)*(c===0?1.02:c===1?.985:.92)-t)*(thing[4]==='r'?.82:.40)*(1-.55*dark);/* the strips still catch the light through the paint */
+       tri[c]+=(t-tri[c])*film617*ink}}}
+    if(night819){/* the black of film, everywhere: his corners are 36, 35, 16 */const b=film617*Math.max(0,1-(.3*tri[0]+.59*tri[1]+.11*tri[2])*2.6);tri[0]+=.066*b;tri[1]+=.064*b;tri[2]+=.030*b;tri[2]*=1-.18*b}
     /* the glare of the flash itself lies over everything, strips, posts and paint: white in the middle, gone a hand's width out */if(night819){const X=(u0-hx)*w/L819,Y=(v0-hy)*h/L819/(scene.ribbed819?1.7:1.1),q=Math.sqrt(X*X+Y*Y),G=film617*Math.min(1,.80*Math.exp(-Math.pow(q/.016,1.5))+.30*Math.exp(-Math.pow(q/.050,1.6))+.07*Math.exp(-Math.pow(q/.12,1.5)))*(1-.35*ink);tri[0]+=(1-tri[0])*G;tri[1]+=(.975-tri[1])*G*(tri[1]<.975?1:0);tri[2]+=(.94-tri[2])*G*(tri[2]<.94?1:0)}
     const l=.3*tri[0]+.59*tri[1]+.11*tri[2],gn=film617*rough819*(.30+.70*4*l*(1-l)),A=((y/gs|0)&255)*256,B=(x/gs|0)&255,n0=grit[A+B],n1=grit[(((y/gs|0)+91)&255)*256+((B+37)&255)];
-    p[i]=255*tri[0]+gn*(40*n0+13*n1);p[i+1]=255*tri[1]+gn*43*n0;p[i+2]=255*tri[2]+gn*(38*n0-15*n1)
+    p[i]=255*tri[0]+gn*(40*n0+13*n1);p[i+1]=255*tri[1]+gn*43*n0;p[i+2]=255*tri[2]+gn*(38*n0-15*n1);if(mono)p[i]=p[i+1]=p[i+2]=.325*p[i]+.585*p[i+1]+.09*p[i+2]
    }
   }
  }
@@ -748,10 +760,10 @@ function camera159b(source,target,w,h,angle,flash,grain,scene){
   small.width=blur.width=1;
   if(scene?.dusty822)dust822(g,w,h,scene.dusty822,flash*flash,(scene.seed||1)^0x5bd1,at619?at619[0]:.505,at619?at619[1]:.55);
   // Dust and hairs on the print: a handful, always small.
-  const F=flash*flash*.6;let q=(scene?.seed>>>0)||7301;const rn=()=>{q=(Math.imul(q,1664525)+1013904223)>>>0;return q/4294967296};
+  const night823=scene?.night819?1:0,F=flash*flash*(night823?.95:.6);let q=(scene?.seed>>>0)||7301;const rn=()=>{q=(Math.imul(q,1664525)+1013904223)>>>0;return q/4294967296};
   if(F>.2){
    const U=Math.min(w,h)/600;g.save();g.lineCap='round';
-   for(let k=0;k<22;k++){g.fillStyle=`rgba(255,248,228,${(F*(.35+.5*rn())).toFixed(2)})`;g.beginPath();g.ellipse(rn()*w,rn()*h,U*(.5+1.1*rn()*rn()),U*(.4+.7*rn()),rn()*3,0,6.3);g.fill()}
+   for(let k=0;k<(night823?46:22);k++){g.fillStyle=`rgba(255,248,228,${(F*(.35+.5*rn())).toFixed(2)})`;g.beginPath();g.ellipse(rn()*w,rn()*h,U*(.5+1.1*rn()*rn()),U*(.4+.7*rn()),rn()*3,0,6.3);g.fill()}
    for(let k=0;k<5;k++){const x=rn()*w,y=rn()*h,a=rn()*6.3,L=U*(8+34*rn()*rn());g.strokeStyle=`rgba(255,246,222,${(F*(.18+.32*rn())).toFixed(2)})`;g.lineWidth=U*(.5+.5*rn());g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+Math.cos(a)*L*.5+U*6*(rn()-.5),y+Math.sin(a)*L*.5+U*6*(rn()-.5),x+Math.cos(a)*L,y+Math.sin(a)*L);g.stroke()}
    g.restore()
   }
@@ -779,7 +791,10 @@ function relight(s,x,w,h){const c=x.getImageData(0,0,w,h),A=c.data,g=v=>v.getCon
  x.putImageData(c,0,0)}
 /* a flash is daylight: where it lands the true colours come back out of the dark */
 function flashed(s){const f=+inputs[1].value/90,b=s.aged||s.base,d=s.agedDay||s.day;if(!d||f<.05)return b;const w=b.width,h=b.height,[u,v]=s.spot619||[.505,.55],k=[b===s.base?0:s.index,f,u,v].join();if(s.mixK===k)return s.mix;const t=document.createElement('canvas'),m=s.mix||(s.mix=document.createElement('canvas')),L=Math.max(w,h),a=(t.width=w,t.height=h,t.getContext('2d')),g=a.createRadialGradient(u*w,v*h,0,u*w,v*h,L*.56);
- for(let i=0;i<=10;i++)g.addColorStop(i/10,`rgba(0,0,0,${(Math.min(1,f)*Math.exp(-Math.pow(i*.056/.30,2.6))).toFixed(3)})`);a.fillStyle=g;a.fillRect(0,0,w,h);if(s.far819>0){a.globalCompositeOperation='destination-out';a.fillStyle='rgba(0,0,0,.88)';a.fillRect(0,0,w,s.far819*h)}/* it doesn't reach the houses behind */a.globalCompositeOperation='source-in';a.drawImage(d,0,0);m.width=w;m.height=h;const x=m.getContext('2d',{willReadFrequently:true});x.drawImage(b,0,0);x.drawImage(t,0,0);freeC(t);if(s.d188?.c)freeC(s.d188.c);s.d188=null;s.track222=null;s.mixK=k;return m}
+ for(let i=0;i<=10;i++)g.addColorStop(i/10,`rgba(0,0,0,${(Math.min(1,f)*Math.exp(-Math.pow(i*.056/.30,2.6))).toFixed(3)})`);a.fillStyle=g;a.fillRect(0,0,w,h);if(s.far819>0){a.globalCompositeOperation='destination-out';a.fillStyle='rgba(0,0,0,.88)';a.fillRect(0,0,w,s.far819*h)}/* it doesn't reach the houses behind */a.globalCompositeOperation='source-in';a.drawImage(d,0,0);m.width=w;m.height=h;const x=m.getContext('2d',{willReadFrequently:true});x.drawImage(b,0,0);x.drawImage(t,0,0);
+ if(s.night819&&s.mask?.length===w*h*4){/* at night the piece keeps its true colours much further out: the camera itself works out how dark it is there (823) */const T=a;T.setTransform(1,0,0,1,0,0);T.globalCompositeOperation='copy';if(!s.mask823){const c=s.mask823=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').putImageData(new ImageData(s.mask,w,h),0,0)}T.drawImage(s.mask823,0,0);T.globalCompositeOperation='source-in';T.drawImage(d,0,0);x.globalAlpha=Math.min(1,f);x.drawImage(t,0,0);
+  if(s.ribbed819){/* and so does the ground in front */T.globalCompositeOperation='copy';T.drawImage(d,0,0);x.beginPath();x.rect(0,h*.70,w,h*.30);x.clip();x.drawImage(t,0,0)}}
+ freeC(t);if(s.d188?.c)freeC(s.d188.c);s.d188=null;s.track222=null;s.mixK=k;return m}
 function outside(s){if(s.index===s.age)return;if(s.aged)freeC(s.aged);if(s.agedDay)freeC(s.agedDay);s.aged=s.agedDay=s.cover819=null;s.index=0;if(s.age){const c=document.createElement('canvas'),w=c.width=s.base.width,h=c.height=s.base.height,x=c.getContext('2d',{willReadFrequently:true});x.drawImage(s.day||s.base,0,0);const D=x.getImageData(0,0,w,h);
   s.map682=weather682(D.data,s.bare.data,s.mask,w,h,s.p,{a:weatherAge682(DAYS[s.age]),mat:WEATHER682[s.weather]||WEATHER682.concrete,seed:s.seed,paint:1,keep:s.keep,map:s.map682});x.putImageData(D,0,0);/* what grows over it: always green, over the wall and the piece */const g=wildAge753(DAYS[s.age]);if(s.wild&&g&&leaf.naturalWidth)wildDraw753(x,leaf,s.wild.items,s.wild.g0,Math.max(g,s.wild.g0),w/s.wild.W,s.wild.lu);/* where leaves hang in front: no metal shines through them in the flash (819) */s.cover819=null;if(s.wild&&g&&s.near819.length){const E=x.getImageData(0,0,w,h).data,B=D.data,C=s.cover819=new Uint8Array(w*h);for(let i=0,j=0;i<C.length;i++,j+=4)C[i]=Math.abs(E[j]-B[j])+Math.abs(E[j+1]-B[j+1])+Math.abs(E[j+2]-B[j+2])>34?1:0}if(s.day){const d=document.createElement('canvas');d.width=w;d.height=h;d.getContext('2d',{willReadFrequently:true}).drawImage(c,0,0);s.agedDay=d;relight(s,x,w,h)}s.aged=c}s.index=s.age}
 function tab(years){press($s('time'),years);press($s('lens'),!years);$s('years').hidden=!years;$s('camera').hidden=years}
@@ -794,7 +809,7 @@ function open(o){if(session)return;from=document.activeElement;const b=o.base;
  session={surf225:o.surf,wallSrc188:o.litWall||o.wall,lit819:!!o.day,day:o.day||null,near819:o.near||[],size819:[b.width,b.height],far819:o.far||0,night819:!!o.night,ribbed819:!!o.ribbed,dusty822:o.dusty||0,bare:o.wall/* the camera lets go of its own */,base:b,panes165:[],relief164:null,flashRough221:o.rough,p:o.p,mask:o.mask,keep:o.keep,weather:o.weather,wild:o.wild,age:0,index:0,inks:[1],seed:((b.width*65537)^b.height^91827)>>>0};
  const fl=$s('tools').querySelector('[data-t=flash]');fl.style.display=o.surf==='tube'?'none':'';if(o.surf==='tube'&&fl.getAttribute('aria-pressed')==='true')$s('tools').querySelector('[data-t=angle]').click();/* no flash on the train: the owner's choice */
  panel.hidden=false;reveal(true);tab(false);reset();$s('exit').focus()}
-function close(){stop();held=null;const s=session;if(!s)return;session=null;for(const c of [s.base,s.day,s.aged,s.agedDay,s.mix])if(c)freeC(c);if(s.d188&&s.d188.c)freeC(s.d188.c);shot.width=shot.height=1;panel.hidden=true;from?.focus?.();from=null}
+function close(){stop();held=null;const s=session;if(!s)return;session=null;for(const c of [s.base,s.day,s.aged,s.agedDay,s.mix,s.mask823])if(c)freeC(c);if(s.d188&&s.d188.c)freeC(s.d188.c);shot.width=shot.height=1;panel.hidden=true;from?.focus?.();from=null}
 /* where a picture goes (818): inside the Android app through the app itself, on an iPhone or iPad through the share list (that is where Save Image is), everywhere else straight to the downloads. Android's share list has no way to save, so it is never used there. It only says saved when it is */
 const apple=/iP(hone|ad|od)/.test(navigator.userAgent)||navigator.maxTouchPoints>1&&/Mac/.test(navigator.platform||'');
 async function hand(s,f){const say=t=>{if(session===s)msg.textContent=t};
