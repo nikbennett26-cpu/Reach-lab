@@ -1061,13 +1061,15 @@ function camera159b(source,target,w,h,angle,flash,grain,scene){
   const z=blur.getContext('2d');z.imageSmoothingQuality='high';z.drawImage(small,0,0,blur.width,blur.height);
   g.save();g.globalCompositeOperation='screen';g.globalAlpha=.17*flash;g.drawImage(blur,0,0,w,h);g.restore();
   small.width=blur.width=1;
-  if(scene?.dusty822)dust822(g,w,h,scene.dusty822,flash*flash,(scene.seed||1)^0x5bd1,at619?at619[0]:.505,at619?at619[1]:.55);
+  // The Dust slider (826): 30 is the dust a place has by itself (more in the Warehouse and the tunnels), 0 is a clean photo, and past 30 it hangs in the air anywhere.
+  const dust826=scene?.dust826??1,extra826=Math.max(0,dust826-1),air826=(scene?.dusty822||0)*dust826+1.05*extra826,glow826=flash*flash+(flash-flash*flash)*Math.min(1,extra826);
+  if(air826>.02)dust822(g,w,h,air826,glow826,(scene.seed||1)^0x5bd1,at619?at619[0]:.505,at619?at619[1]:.55);
   // Dust and hairs on the print: a handful, always small.
-  const night823=scene?.night819?1:0,F=flash*flash*(night823?.95:.6);let q=(scene?.seed>>>0)||7301;const rn=()=>{q=(Math.imul(q,1664525)+1013904223)>>>0;return q/4294967296};
-  if(F>.2){
+  const night823=scene?.night819?1:0,F=glow826*(night823?.95:.6);let q=(scene?.seed>>>0)||7301;const rn=()=>{q=(Math.imul(q,1664525)+1013904223)>>>0;return q/4294967296};
+  if(dust826>.02&&F>(extra826?.03:.2)){
    const U=Math.min(w,h)/600;g.save();g.lineCap='round';
-   for(let k=0;k<(night823?46:22);k++){g.fillStyle=`rgba(255,248,228,${(F*(.35+.5*rn())).toFixed(2)})`;g.beginPath();g.ellipse(rn()*w,rn()*h,U*(.5+1.1*rn()*rn()),U*(.4+.7*rn()),rn()*3,0,6.3);g.fill()}
-   for(let k=0;k<5;k++){const x=rn()*w,y=rn()*h,a=rn()*6.3,L=U*(8+34*rn()*rn());g.strokeStyle=`rgba(255,246,222,${(F*(.18+.32*rn())).toFixed(2)})`;g.lineWidth=U*(.5+.5*rn());g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+Math.cos(a)*L*.5+U*6*(rn()-.5),y+Math.sin(a)*L*.5+U*6*(rn()-.5),x+Math.cos(a)*L,y+Math.sin(a)*L);g.stroke()}
+   for(let k=0;k<Math.round((night823?46:22)*dust826);k++){g.fillStyle=`rgba(255,248,228,${(F*(.35+.5*rn())).toFixed(2)})`;g.beginPath();g.ellipse(rn()*w,rn()*h,U*(.5+1.1*rn()*rn()),U*(.4+.7*rn()),rn()*3,0,6.3);g.fill()}
+   q=((scene?.seed>>>0)||7301)^0x2f6e;for(let k=0;k<Math.round(5*Math.min(2,dust826));k++){const x=rn()*w,y=rn()*h,a=rn()*6.3,L=U*(8+34*rn()*rn());g.strokeStyle=`rgba(255,246,222,${(F*(.18+.32*rn())).toFixed(2)})`;g.lineWidth=U*(.5+.5*rn());g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+Math.cos(a)*L*.5+U*6*(rn()-.5),y+Math.sin(a)*L*.5+U*6*(rn()-.5),x+Math.cos(a)*L,y+Math.sin(a)*L);g.stroke()}
    g.restore()
   }
  }
@@ -1100,7 +1102,7 @@ function camera159b(source,target,w,h,angle,flash,grain,scene){
   $s('size').textContent='Size: '+(s.large?'large':'normal');press($s('size'),s.large);
   $s('size').setAttribute('aria-label',s.large?'Picture size: large. Tap for normal':'Picture size: normal. Tap for large');
   ageR753.value=s.age;$('#ageO159').textContent=ages[s.age];ageR753.setAttribute('aria-valuetext',ages[s.age]);
-  ['degree','power','noise','detail'].forEach((id,i)=>$s(id).textContent=inputs[i].value+(i?'%':'°'));$s('realn').textContent=$s('real').value+'%';$s('widen').textContent=Math.round(50-.26*more752[0].value)+' mm';$s('goldn').textContent=more752[1].value+'%';$s('streetn').textContent=more752[2].value+'%'
+  ['degree','power','noise','detail'].forEach((id,i)=>$s(id).textContent=inputs[i].value+(i?'%':'°'));$s('realn').textContent=$s('real').value+'%';$s('widen').textContent=Math.round(50-.26*more752[0].value)+' mm';$s('goldn').textContent=more752[1].value+'%';$s('streetn').textContent=more752[2].value+'%';$s('dustn').textContent=$s('dust').value+'%';$s('dust').disabled=+inputs[1].value<5/* dust only shows in the flash */
  }
  function process(s,target,preview){
   if(s.index!==s.age){
@@ -1116,7 +1118,7 @@ function camera159b(source,target,w,h,angle,flash,grain,scene){
     }finally{AGS=old;_ar=seq;v121AgeMap=field}
    }
   }
-  s.sharp174=+inputs[3].value/100;s.real188=$s('camera').hidden?0:+$s('real').value/100;[s.wide752,s.gold752,s.street752]=more752.map(i=>$s('camera').hidden?0:+i.value/100);
+  s.sharp174=+inputs[3].value/100;s.real188=$s('camera').hidden?0:+$s('real').value/100;s.dust826=+$s('dust').value/30;[s.wide752,s.gold752,s.street752]=more752.map(i=>$s('camera').hidden?0:+i.value/100);
   camera159(s.aged||s.base,target,...dims(s,preview),+inputs[0].value,+inputs[1].value/100,+inputs[2].value/100,s)
  }
  function stopPreview226(){
@@ -1146,7 +1148,7 @@ function camera159b(source,target,w,h,angle,flash,grain,scene){
    }catch(_){msg.textContent='Preview unavailable. Close and reopen to try again.'}
   })
  }
- function reset(){session.spot619=null;[...inputs,...more752].forEach(i=>i.value='0');inputs[3].value='62';$s('real').value='60';session.mono166=false;session.age=0;session.large=false;queue(true)}
+ function reset(){session.spot619=null;[...inputs,...more752].forEach(i=>i.value='0');inputs[3].value='62';$s('real').value='60';$s('dust').value='30';session.mono166=false;session.age=0;session.large=false;queue(true)}
  function open(lens){
   if(down||playOn||session)return;
   from159=document.activeElement;closeSheets();const guide=TRACE.on;
@@ -1247,7 +1249,7 @@ function camera159b(source,target,w,h,angle,flash,grain,scene){
    const s=v.s;
    worker.postMessage({init:true,w:v.w,h:v.h,cfg:v.c,grid:GW,cell:C,
     scene:{p:s.p*v.w/s.base.width,surf225:s.surf225,wallSrc188:null,wall188:s.wall188||wall188(s)||null,panes165:s.panes165,relief164:s.relief164?{w:s.relief164.w,h:s.relief164.h,m:s.relief164.m}:null/* plain numbers only: the wall field also holds canvases, which a worker can't be sent */,flashRough221:s.flashRough221,
-    spot619:v.c.spot,mono166:v.c.mono,sharp174:v.c.sharp,real188:v.c.real,wide752:v.c.wide,gold752:v.c.gold,street752:v.c.street,seed:s.seed}});
+    spot619:v.c.spot,mono166:v.c.mono,sharp174:v.c.sharp,real188:v.c.real,wide752:v.c.wide,gold752:v.c.gold,street752:v.c.street,dust826:v.c.dust,seed:s.seed}});
   }catch(_){v.worker?.terminate();v.worker=null;if(url)URL.revokeObjectURL(url);v.workerUrl=null}
  }
  function sendHdFrame227(v){
@@ -1300,7 +1302,7 @@ function camera159b(source,target,w,h,angle,flash,grain,scene){
    v.mask=v.maskCtx.getImageData(0,0,sw,sh).data
   }catch(_){}
   wall188(s);const sc=Object.assign({},s,{base:null,p:s.p*sw/s.base.width,mask:v.mask,inks:inkG,
-   d188:null,track222:null,spot619:v.c.spot,mono166:v.c.mono,sharp174:v.c.sharp,real188:v.c.real,wide752:v.c.wide,gold752:v.c.gold,street752:v.c.street});
+   d188:null,track222:null,spot619:v.c.spot,mono166:v.c.mono,sharp174:v.c.sharp,real188:v.c.real,wide752:v.c.wide,gold752:v.c.gold,street752:v.c.street,dust826:v.c.dust});
   try{
    camera159(v.sample,v.camera,sw,sh,v.c.angle,v.c.flash,v.c.grain,sc);
    v.out.drawImage(v.camera,0,0,v.w,v.h)
@@ -1382,7 +1384,7 @@ function camera159b(source,target,w,h,angle,flash,grain,scene){
   const seq=recList().slice();
   if(!seq.length){msg.textContent='Nothing to record yet. Draw a tag on the wall first';return}
   if(!shot.captureStream||typeof MediaRecorder==='undefined'){msg.textContent='This browser can’t record video';return}
-  const look={wide:+more752[0].value/100,gold:+more752[1].value/100,street:+more752[2].value/100,spot:s.spot619||null,mono:s.mono166,sharp:+inputs[3].value/100,real:+$s('real').value/100,angle:+inputs[0].value,flash:+inputs[1].value/100,grain:+inputs[2].value/100};
+  const look={wide:+more752[0].value/100,gold:+more752[1].value/100,street:+more752[2].value/100,dust:+$s('dust').value/30,spot:s.spot619||null,mono:s.mono166,sharp:+inputs[3].value/100,real:+$s('real').value/100,angle:+inputs[0].value,flash:+inputs[1].value/100,grain:+inputs[2].value/100};
   captureVideo227(s,seq,look).then(clip=>{
    if(session!==s)return;
    if(!clip){queue(true);toast('Couldn’t finish recording');return}
@@ -1419,7 +1421,7 @@ function camera159b(source,target,w,h,angle,flash,grain,scene){
  $s('lens').addEventListener('click',()=>{tab(true);queue(true)});
  $s('tools').addEventListener('click',e=>{const b=e.target.closest('button[data-t]');if(!b)return;
   for(const x of $s('tools').children)press(x,x===b);
-  for(const l of $s('adjustPanel').querySelectorAll('label'))l.classList.toggle('on',!!l.querySelector('#'+b.dataset.t+'159'))});
+  for(const l of $s('adjustPanel').querySelectorAll('label'))l.classList.toggle('on',l.dataset.with===b.dataset.t||!!l.querySelector('#'+b.dataset.t+'159'))});
  $s('exit').addEventListener('click',close);$s('reset').addEventListener('click',reset);
  $s('size').addEventListener('click',()=>{session.large=!session.large;info(session)});
  for(const mode of ['mono','colour'])$s(mode).addEventListener('click',()=>{
@@ -1431,7 +1433,7 @@ function camera159b(source,target,w,h,angle,flash,grain,scene){
  /* one slider through the years: the label follows the finger, the picture a moment after it rests on a stop */let ageW753=0;ageR753.addEventListener('input',()=>{const s=session;if(!s||s.busy){return}s.next753=+ageR753.value;$('#ageO159').textContent=ages[s.next753];msg.textContent='Letting time pass…';save.disabled=true;clearTimeout(ageW753);ageW753=setTimeout(()=>{if(session!==s||vid159||s.finishing226)return;s.age=s.next753;queue()},170)});
  /* one light at a time: the sun is gone when the street lamp is on */
  more752[1].addEventListener('input',()=>{more752[2].value='0'});more752[2].addEventListener('input',()=>{more752[1].value='0'});
- for(const input of [...inputs,...more752,$s('real')]){
+ for(const input of [...inputs,...more752,$s('real'),$s('dust')]){
   input.addEventListener('pointerdown',e=>{held226=e.pointerId;if(settle226){clearTimeout(settle226);settle226=0}});
   input.addEventListener('input',()=>queue(true))
  }

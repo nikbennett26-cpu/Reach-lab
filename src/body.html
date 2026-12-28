@@ -107,6 +107,7 @@ body:has(#studio159:not([hidden])) :is(#emptyCta,#gRing,#guide,#toast,#modeChip)
 #tools159 button[aria-pressed=true] i{border-color:#fff;background:#2a2b2d}
 #tools159 .ico{width:24px;height:24px}
 #adjustPanel159 label:not(.on){display:none}
+#adjustPanel159 label:has(input:disabled){opacity:.45}
 #message159{grid-area:info;align-self:center;justify-self:start;color:#babdbe;font-size:11px;font-variant-numeric:tabular-nums;line-height:1.15;min-height:13px;overflow-wrap:anywhere}
 #studio159:has(#desk159[hidden]){grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"head" "stage" "foot"}
 @media(orientation:landscape) and (min-width:640px),(min-width:950px){
@@ -139,6 +140,7 @@ body:has(#studio159:not([hidden])) :is(#emptyCta,#gRing,#guide,#toast,#modeChip)
      <label class="on">Perspective<input id="angle159" type="range" min="-30" max="30" value="0"><output id="degree159" aria-hidden="true"></output></label>
      <label>Wide angle<input id="wide159" type="range" min="0" max="100" value="0"><output id="widen159" aria-hidden="true">50 mm</output></label>
      <label>Flash<input id="flash159" type="range" min="0" max="100" value="0"><output id="power159" aria-hidden="true"></output></label>
+     <label data-with="flash">Dust<input id="dust159" type="range" min="0" max="100" value="30"><output id="dustn159" aria-hidden="true">30%</output></label>
      <label>Golden hour<input id="gold159" type="range" min="0" max="100" value="0"><output id="goldn159" aria-hidden="true">0%</output></label>
      <label>Street light<input id="street159" type="range" min="0" max="100" value="0"><output id="streetn159" aria-hidden="true">0%</output></label>
      <label>Sharpness<input id="sharp159" type="range" min="0" max="100" value="62"><output id="detail159" aria-hidden="true"></output></label>
