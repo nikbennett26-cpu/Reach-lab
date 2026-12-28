@@ -1859,14 +1859,29 @@ let exB,exU;const picImg=u=>new Promise((r,j)=>{const m=new Image;m.onload=()=>r
 async function shot(){settle();close();toast('Making your picture');await new Promise(r=>setTimeout(r,30));const c=toCanvas(render(doc.W,doc.H,{wall:true,lit:true}));exB=await new Promise(r=>c.toBlob(r,'image/png'));if(exU)URL.revokeObjectURL(exU);exU=URL.createObjectURL(exB);$('ex').querySelector('img').src=exU;$('exT').hidden=!(WALLS[doc.surf]?.wide&&WALLS[doc.surf].doors&&!WALLS[doc.surf].cab);$('ex').hidden=false;$('toast').style.opacity=0}
 /* PHOTO STUDIO: the tagging app's camera (studio.js, made by tools/build-studio.mjs), loaded the first time it is asked for. It gets a finished picture of the piece, the bare wall, and the paint on its own */
 const SHINE={brick:'unit',metro:'tube',shops:'unit',tunnel:'tunnel',subway:'tunnel',shutter:'unit',lorry:'van',van:'van',luton:'van',train:'tube',panel:'plastic',gate:'gbox',carriage:'tube',longtrain:'tube',longcarriage:'tube',sprinter:'tube',longsprinter:'tube',hopper:'tube'};let studioJs=null;
+/* what the flash meets in each wall's picture beside the wall itself (819), in parts of the picture: left, top, right, bottom, kind, how strong. b crash barrier, h and v rounded rails and tubes lying or standing, s slats, p flat metal, g glass, w water. FAR: above this line everything is a street away, out of the flash's reach. A new wall needs a line here */
+const FAR={panel:.197,gate:.21,beck:.245},THINGS={
+ panel:[[.245,.197,.257,.694,'v',.9],[.495,.197,.506,.694,'v',.9],[.747,.197,.758,.694,'v',.9],[0,.694,1,.757,'b',1.25],[.095,.757,.110,.838,'v',.8],[.514,.757,.529,.838,'v',.8],[.942,.757,.958,.838,'v',.8]],
+ gate:[[.322,.537,.333,.582,'p',1.2],[.637,.537,.648,.582,'p',1.2],[.951,.537,.962,.582,'p',1.2]],
+ brick:[[.008,.07,.05,.30,'v',1.1],[.02,.265,.11,.345,'h',1.1],[.405,.095,.465,.165,'p',.7],[0,.60,.09,.87,'p',.8],[.968,.37,1,.86,'s',.8],[.607,.160,1,.188,'h',.5],[.155,0,.245,.18,'g',1],[.395,0,.48,.09,'g',1],[.64,0,.73,.155,'g',1],[.91,0,.99,.155,'g',1]],
+ shops:[[.325,.32,.485,.88,'s',.24],[.555,.32,.715,.88,'s',.24],[.74,.32,1,.725,'s',.24],[.04,.75,.30,.87,'p',.25],[.75,.75,1,.87,'p',.25]],
+ subway:[[.035,.04,.060,.80,'v',.16],[.940,.04,.965,.80,'v',.16],[.07,.075,.90,.090,'h',.5],[0,.960,1,.974,'h',1.1]],
+ shutter:[[.055,.325,.785,.72,'s',.32],[.81,.365,.91,.70,'p',.35],[.81,.70,.91,.74,'p',.9],[.965,.33,1,.74,'s',.3],[.016,.20,.026,.74,'v',.3],[.05,.04,.125,.17,'g',1],[.14,.04,.265,.17,'g',1],[.28,.04,.415,.17,'g',1],[.43,.04,.565,.17,'g',1],[.575,.04,.70,.17,'g',1],[.71,.04,.84,.17,'g',1],[.85,.04,.96,.17,'g',1]],
+ luton:[[.060,.268,.700,.283,'h',.9],[.060,.692,.700,.705,'h',.9],[.050,.27,.062,.70,'v',.9],[.692,.28,.701,.70,'v',.8],[.86,.36,.97,.58,'s',.5],[.725,.48,.785,.59,'g',1],[.795,.50,.835,.59,'g',1],[.932,.665,.962,.70,'p',1.4],[.087,0,.097,.26,'v',.5],[.575,0,.592,.20,'v',.5],[.215,.03,.300,.21,'g',1],[.44,.03,.525,.21,'g',1],[.665,.03,.745,.11,'g',1],[.895,.03,.975,.21,'g',1]],
+ tracks:[[0,.855,1,.869,'h',1.2],[0,.962,1,.976,'h',1.2]],
+ carpark:[[0,.137,1,.153,'h',.8],[.493,.04,.506,.17,'v',.7]],
+ warehouse:[[0,.107,1,.121,'h',.5],[.36,.16,.525,.19,'p',.8],[.915,.30,.945,.65,'g',1],[.955,.20,1,.65,'g',1],[.05,.80,1,.93,'w',.22]],
+ water:[[0,.92,1,1,'w',1]],culvert:[[.15,.84,.90,.92,'w',.6]],beck:[[0,.775,1,1,'w',1]]};
+/* the same, on this piece's part of the picture */
+const thingsHere=()=>(THINGS[doc.surf]||[]).map(([a,b,c,d,k,s])=>[(a-surfSc[0])/surfSc[2],(b-surfSc[1])/surfSc[3],(c-surfSc[0])/surfSc[2],(d-surfSc[1])/surfSc[3],k,s]).filter(r=>r[2]>0&&r[0]<1&&r[3]>0&&r[1]<1);
 async function studio(){panel(null);settle();close();toast('Setting up the camera');await new Promise(r=>setTimeout(r,60));
  try{await(studioJs??=new Promise((y,n)=>{const s=document.createElement('script');s.src='studio.js';s.onload=y;s.onerror=()=>{studioJs=null;s.remove();n()};document.head.append(s)}));
-  const k=Math.min(1,Math.sqrt(4.2e6/(doc.W*doc.H))),w=Math.round(doc.W*k),h=Math.round(doc.H*k),ls=layers.map(l=>l.vis);let wall;
-  try{layers.forEach(l=>l.vis=false);wall=render(w,h,{wall:true})}finally{layers.forEach((l,i)=>l.vis=ls[i])}
-  const base=toCanvas(render(w,h,{wall:true})),mask=render(w,h,{wall:false});dirtyView=true;
+  const k=Math.min(1,Math.sqrt(4.2e6/(doc.W*doc.H))),w=Math.round(doc.W*k),h=Math.round(doc.H*k),ls=layers.map(l=>l.vis);let wall,litWall=null;const on=ltOn();
+  try{layers.forEach(l=>l.vis=false);wall=render(w,h,{wall:true});if(on)litWall=render(w,h,{wall:true,lit:true})}finally{layers.forEach((l,i)=>l.vis=ls[i])}
+  /* with Sun, Torch or Night on he sees the piece in that light here too (819), and the daylight picture comes along for the ageing and the flash */const day=toCanvas(render(w,h,{wall:true})),base=on?toCanvas(render(w,h,{wall:true,lit:true})):day,mask=render(w,h,{wall:false});dirtyView=true;
   /* where the weather can reach: all of the wall that takes paint, a light film on the rest, nothing inside open doors */
   let keep=null;if(surfPx){keep=new Uint8Array(w*h);const q=surfPx;for(let y=0,i=0;y<h;y++){const Y=Math.min(q.H-1,Math.floor((surfSc[1]+(y+.5)/h*surfSc[3])*q.H))*q.W;for(let x=0;x<w;x++,i++)keep[i]=46+Math.round(.82*q.d[(Y+Math.min(q.W-1,Math.floor((surfSc[0]+(x+.5)/w*surfSc[2])*q.W)))*4])}if(doorS>0)for(let y=0,i=0;y<h;y++)for(let x=0;x<w;x++,i++)if(inDoorway((x+.5)/w*doc.W,(y+.5)/h*doc.H))keep[i]=0}
-  HSStudio.open({base,wall:{w,h,data:wall.data},mask:mask.data,keep,weather:doc.surf||(doc.dark?'concrete':'wplastic'),surf:doc.surf?SHINE[doc.surf]||'concrete':doc.dark?'concrete':'wplastic',rough:cl(.30+mat().por,0,1),p:Math.min(w,h)/400,wild:wildHere()&&surfPx?{items:wildAll(),g0:0,W:doc.W/PXCM(),lu:HSWild.W[doc.surf].lu}:null});$('ex').hidden=true;$('toast').style.opacity=0
+  HSStudio.open({base,near:surfPx?thingsHere():[],far:surfPx&&FAR[doc.surf]?cl((FAR[doc.surf]-surfSc[1])/surfSc[3],0,1):0,night:on&&doc.light!==1,...(on?{day,litWall:{w,h,data:litWall.data}}:{}),wall:{w,h,data:wall.data},mask:mask.data,keep,weather:doc.surf||(doc.dark?'concrete':'wplastic'),surf:doc.surf?SHINE[doc.surf]||'concrete':doc.dark?'concrete':'wplastic',rough:cl(.30+mat().por,0,1),p:Math.min(w,h)/400,wild:wildHere()&&surfPx?{items:wildAll(),g0:0,W:doc.W/PXCM(),lu:HSWild.W[doc.surf].lu}:null});$('ex').hidden=true;$('toast').style.opacity=0
  }catch{toast('The photo studio wouldn’t open. Try again.')}}
 $('bStudio').onclick=$('exP').onclick=studio;
 $('bSave').onclick=()=>{panel(null);shot()};$('exX').onclick=()=>$('ex').hidden=true;
