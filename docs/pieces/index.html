@@ -1861,7 +1861,7 @@ async function shot(){settle();close();toast('Making your picture');await new Pr
 const SHINE={brick:'unit',metro:'tube',shops:'unit',tunnel:'tunnel',subway:'tunnel',shutter:'unit',lorry:'van',van:'van',luton:'van',train:'tube',panel:'plastic',gate:'gbox',carriage:'tube',longtrain:'tube',longcarriage:'tube',sprinter:'tube',longsprinter:'tube',hopper:'tube'};let studioJs=null;
 /* what the flash meets in each wall's picture beside the wall itself (819), in parts of the picture: left, top, right, bottom, kind, how strong. b crash barrier, h and v rounded rails and tubes lying or standing, s slats, p flat metal, g glass, w water. FAR: above this line everything is a street away, out of the flash's reach. A new wall needs a line here */
 /* where the air is full of dust: a flash picks it up (822) */const DUSTAIR={warehouse:1,water:.75,culvert:1,under:.45};
-const FAR={panel:.197,gate:.21,beck:.245},THINGS={
+const FAR={panel:.197,gate:.21,beck:.245,hopper:.425},THINGS={
  panel:[[.245,.197,.257,.694,'v',.9],[.495,.197,.506,.694,'v',.9],[.747,.197,.758,.694,'v',.9],[0,.694,1,.757,'b',1.25],[.095,.757,.110,.838,'v',.8],[.514,.757,.529,.838,'v',.8],[.942,.757,.958,.838,'v',.8]],
  gate:[[.322,.537,.333,.582,'p',1.2],[.637,.537,.648,.582,'p',1.2],[.951,.537,.962,.582,'p',1.2]],
  brick:[[.008,.07,.05,.30,'v',1.1],[.02,.265,.11,.345,'h',1.1],[.405,.095,.465,.165,'p',.7],[0,.60,.09,.87,'p',.8],[.968,.37,1,.86,'s',.8],[.607,.160,1,.188,'h',.5],[.155,0,.245,.18,'g',1],[.395,0,.48,.09,'g',1],[.64,0,.73,.155,'g',1],[.91,0,.99,.155,'g',1]],
