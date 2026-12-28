@@ -26,5 +26,5 @@ def cut(src,id,slats):
     cv2.imwrite(f'{out}/{id}.webp',im,[cv2.IMWRITE_WEBP_QUALITY,88])
     cv2.imwrite(f'{out}/{id}-map.webp',np.vstack([g3(u8(a)) for a in (m,np.clip(shade*.5,0,1),np.clip(reach,.05,1),np.clip(high,0,1))]),[cv2.IMWRITE_WEBP_QUALITY,82]);return im
 s=cut('van-l','van',False);cut('van','van-tall',True)
-w=cv2.imread(out+'/walls-24.webp')
-if w.shape[1]==2400: cv2.imwrite(out+'/walls-24.webp',np.hstack([w,cv2.resize(s[60:1046,66:1380],(240,180),interpolation=cv2.INTER_AREA)]),[cv2.IMWRITE_WEBP_QUALITY,86])
+w=cv2.imread(out+'/walls-25.webp')
+if w.shape[1]==2400: cv2.imwrite(out+'/walls-25.webp',np.hstack([w,cv2.resize(s[60:1046,66:1380],(240,180),interpolation=cv2.INTER_AREA)]),[cv2.IMWRITE_WEBP_QUALITY,86])
