@@ -227,7 +227,7 @@ function wall188(sc){
   const i=y*lw+x;for(let k=0;k<3;k++){V[k][i]=t[k]/Math.max(1,c);mean[k]+=V[k][i]/(lw*lh)}
   Y[i]=.2126*V[0][i]+.7152*V[1][i]+.0722*V[2][i]
  }
- const E=shade230(Y,lw,lh),veil=new Float32Array(lw*lh);
+ const E=sc.lit819?new Float32Array(lw*lh).fill(1)/* the sun, torch or night of the painting app is already on the paint */:shade230(Y,lw,lh),veil=new Float32Array(lw*lh);
  // Stray light inside the lens: a wide, weak copy of the scene laid over everything.
  const total=Math.max(.002,.2126*mean[0]+.7152*mean[1]+.0722*mean[2]);
  box188(Y,lw,lh,9);box188(Y,lw,lh,9);for(let i=0;i<lw*lh;i++)veil[i]=.8*Y[i]/total+.2;
@@ -244,7 +244,7 @@ function depth188(src,sc,amt,w,h,flash=0){
  for(let y=0,i=0;y<h;y++){const oy=((y*ky+.5)|0)*sw;for(let x=0;x<w;x++,i++){const m=M[(oy+((x*kx+.5)|0))*4+3];A[i]=m;MW[i*4+3]=m}}
  const mx=map?(map.w-1)/(w-1):0,my=map?(map.h-1)/(h-1):0,k=Math.min(1,amt*1.35),row=w*4,rim=.86*Math.min(1,.25+Math.min(w,h)/700);
  const {lin,out:pic}=light230(),P=sc.p||1,VEIL=.0065,grey=map?.2126*map.mean[0]+.7152*map.mean[1]+.0722*map.mean[2]:0,fall=sc.surf225==='night'?.4:.8,/* the night wall already lights its ink */
-  dusk=map?1-(1-flash)*(1-Math.max(.70,Math.min(1,Math.pow(grey/.10,.30)))):1;/* in a dim street, paint is dim too, until the flash fires */
+  dusk=map&&!sc.lit819?1-(1-flash)*(1-Math.max(.70,Math.min(1,Math.pow(grey/.10,.30)))):1;/* in a dim street, paint is dim too, until the flash fires */
  const wave=[[w,5.1,.4],[h,7.7,.9],[w,2.6,2.1],[h,4.1,.2]].map(([n,f,o])=>Float32Array.from({length:n},(_,i)=>Math.sin(i/n*f+o)));
  const shine=[.5,...Object.keys(INK).map(ty=>INK[ty]?.chrome?.2:INK[ty]?.gloss?1:/oil|paint|fluid/.test(ty)?.92:DYEINK[ty]?.7:.55)];
  for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){
@@ -295,7 +295,7 @@ function post188(t,w,h,amt,fl,mono,ang){fl=fl||0;
   let R=s1[i],G=s1[i+1],B=s1[i+2];if(!mono&&r2>.12){R=bil(x+vx*ca*rm,y+vy*ca*rm,0);B=bil(x-vx*ca*rm,y-vy*ca*rm,2)}
   const vg=fl?1:(1-.38*amt*r2*(1+r2*.4))*fall*dim[x];R*=vg;G*=vg;B*=vg;
   /* gentle S-curve, then sensor noise: more in the shadows, a little colour noise */
-  const l=(R*.3+G*.59+B*.11)/255,sg=(2.4+7*(1-l)*(1-l))*amt,u=rnd(),nn=(u-.5)*sg*2.2,s=.1*amt*l*(1-l)*(l-.5)*255;
+  const l=(R*.3+G*.59+B*.11)/255,sg=(2.4+7*(1-l)*(1-l))*amt,u=rnd(),nn=(u-.5)*sg*(fl?.8:2.2)/* the flash has its own film grain, the two together were far too much (819) */,s=.1*amt*l*(1-l)*(l-.5)*255;
   p[i]=R+s+nn;p[i+1]=G+s+nn*(mono?1:.9);p[i+2]=B+s+nn*(mono?1:1.1)}}
  g.putImageData(im,0,0);
  if(fl)return; // Direct flash already has tightly bounded optical scatter.
@@ -482,6 +482,18 @@ function wetGlint617(dx,dy,gx,gy,rough){
  const f=-(gx*dx+gy*dy)/(Math.sqrt(s*(dx*dx+dy*dy))+1e-6);// 1: that side faces the flash square on, 0: edge on
  return f<=.1?0:Math.min(1,s*140)*Math.min(1,(f-.1)*1.9)/q
 }
+// WHAT ELSE IS IN THE PICTURE (819). The owner: "Flash should interact with materials in the frame for example reflect off the metal barrier and frame work". Things beside the wall
+// throw the flash back by their own shape: a rounded rail or tube in one long line where it faces the camera, slats off their edges, a flat sheet in a soft patch, glass in a small hard burst, water in broken glints.
+// r: [left, top, right, bottom, kind, how strong], in parts of the picture. dx, dy: from the flash's own spot. lum, fine: how light the photo is there, and its grain.
+function metal819(r,u,v,dx,dy,lum,delta,fine){
+ const k=r[4],x=.40*dx,y=.40*dy,tx=(u-r[0])/(r[2]-r[0]),ty=(v-r[1])/(r[3]-r[1]),L=(a,b,ax,ay)=>{const q=1+(a*a)/(ax*ax)+(b*b)/(ay*ay);return 1/(q*q)},rub=Math.max(.35,1+fine*.022);
+ const e=k==='b'?L(x,y-.46*Math.sin(ty*9.42+.35),.23,.075)+.30*L(x,y,.16,.30)
+  :k==='h'?L(x,y-(ty-.5)*1.7,.24,.11):k==='v'?L(x-(tx-.5)*1.7,y,.11,.24)
+  :k==='s'?L(x,y,.17,.26)*Math.max(0,Math.min(1.6,.35+fine*.075))
+  :k==='g'?L(x,y,.020,.020)*1.3+.10*L(x,y,.07,.07):k==='w'?L(x,y,.13,.34)*Math.max(0,Math.min(1.7,(delta-.015)*11))
+  :L(x+fine*.0012,y,.085,.085);
+ return r[5]*e*(k==='g'||k==='w'?1:rub*(.50+.75*lum))
+}
 let peel225=null;
 function flashPeel225(){
  if(peel225)return peel225;
@@ -538,6 +550,7 @@ function camera159b(source,target,w,h,angle,flash,grain,scene){
  let gain230=1.3,pale617=0;if(meter){let t=0;for(const v of meter)t+=v;pale617=flash*flash*Math.max(0,Math.min(1,(t/meter.length-.50)/.22));/* a white wall throws light back at itself, so its edges stay lighter */gain230=Math.max(.95,1.55-.75*t/meter.length)*(1+flash*flash*Math.max(.15,.95-1.25*t/meter.length))}
  const room616=flash&&mask?glassRoom616(scene?.surf225):null,cast616=room616?paintShade616(mask,sw,sh,room616[3]):null,offX=room616?(room616[0]-.10*Math.sin(theta)*room616[0]/.06)*Math.min(1,sh/sw*.75):0,offY=room616?room616[1]*sw/sh:0;
  const onPane617=scene?.surf225==='shop'||scene?.surf225==='glass',/* paint behind the window's frame is in the ink map but can't be seen */film617=flash?flash*flash:0,grit=film617?filmGrain617():null,gs=film617?Math.max(1,w/760):1,tri=[0,0,0],bump617=film617&&mask?paintShade616(mask,sw,sh,sw>sh?.0024:.0046,Math.min(sw,sw>sh?1320:900)):null;
+ const things=flash&&scene?.near819||null,[bw,bh]=scene?.size819||[sw,sh]/* these two maps have the size of the whole picture, not of the preview */,keep819=things&&scene.keep?.length===bw*bh?scene.keep:null,cover819=things&&scene.cover819?.length===bw*bh?scene.cover819:null,far819=things?scene.far819||0:0,night819=things&&scene.night819?1:0,rough819=.20+1.1*(grain||0);/* the grain of the film: a touch, and as much more as the Grain slider asks for */
  let seed=384915;
  for(let x=0;x<w;x++){
   const u=x/cx-1,scale=fit/(1+k*fit*u),sx=cx*(1+u*scale),ix=Math.max(0,Math.min(w-2,Math.floor(sx))),fx=sx-ix;
@@ -597,7 +610,10 @@ function camera159b(source,target,w,h,angle,flash,grain,scene){
      glint=Math.max(glint,flash*(1-ink)**2*feather*(1-r2/.008)*(.63*core+.12*halo)*(pane[6]??1)*scatter);
     }
    }}
-   const beam=flash?Math.pow(flashBeam221(x/(w-1),y/(h-1),w/h,at619?at619[0]:.505,at619?at619[1]:.55),1-.5*pale617):0;
+   const beam=flash?Math.pow(flashBeam221(x/(w-1),y/(h-1),w/h,at619?at619[0]:.505,at619?at619[1]:.55),1-.5*pale617)*(far819&&v0<far819?.10+.90*Math.max(0,1-(far819-v0)*160):1)/* a flash doesn't reach the houses behind */:0;
+   let thing=null;if(things)for(const r of things)if(u0>=r[0]&&u0<=r[2]&&v0>=r[1]&&v0<=r[3])thing=r;
+   const at819=keep819||cover819?Math.min(bh-1,Math.round(v0*(bh-1)))*bw+Math.min(bw-1,Math.round(u0*(bw-1))):0,leafy=cover819&&cover819[at819];if(leafy)thing=null;
+   const bare819=thing||leafy||keep819&&keep819[at819]<118;/* not the wall: grass, road and trees have no shine */
    let shade616=0,lit616=0;
    if(cast616&&(paneHere||paper225)&&ink<.99){
     const X=(u0-offX)*(cast616.w-1),Y=(v0-offY)*(cast616.h-1);
@@ -619,8 +635,8 @@ function camera159b(source,target,w,h,angle,flash,grain,scene){
       soft=c=>(peel[(y0+x0)*2+c]*(1-fa)+peel[(y0+x1)*2+c]*fa)*(1-fb)+(peel[(y1+x0)*2+c]*(1-fa)+peel[(y1+x1)*2+c]*fa)*fb*(1-.55*film617);
      // Wired glass is cast, so it is lumpy: it gathers a broad, broken share of the
      // burst from the wall beside it. Flat window glass only mirrors the lamp itself.
-     const clear=paneHere||allGlass225,m=wired225?[.050,.80,.036]:paneHere&&!allGlass225?[.034,1,.006]:clear?pane225:mat225;
-     let nx=soft(0)*m[2],ny=soft(1)*m[2],smear=0;
+     const clear=paneHere||allGlass225,m=bare819?[.22,.05,.02]:wired225?[.050,.80,.036]:paneHere&&!allGlass225?[.034,1,.006]:clear?pane225:mat225;
+     const pl=things?.30:1;let nx=soft(0)*m[2]*pl,ny=soft(1)*m[2]*pl,smear=0;
      if(clear){
       // Clean glass gives a small hard burst. Old finger marks and wiping light up
       // faintly round it, in long slanting streaks.
@@ -639,6 +655,7 @@ function camera159b(source,target,w,h,angle,flash,grain,scene){
      hot=1-Math.exp(-4.2*flash*fade*(bare*(1-ink)+coat*ink));
     }
    }
+   if(thing){const dx=(u0-hx)*wide225,dy=(v0-hy)*tall,f=wm?wm.fine[Math.min(wm.h-1,(v0*wm.h)|0)*wm.w+Math.min(wm.w-1,(u0*wm.w)|0)]:0;hot=Math.max(hot,1-Math.exp(-3.4*flash*metal819(thing,u0,v0,dx,dy,lum,delta,f)*(1-.62*ink)))}
    let wet617=0;
    if(bump617&&ink>.35&&gloss&&(paneHere||!onPane617)){
     const X=Math.max(1,Math.min(bump617.w-2,u0*(bump617.w-1)+.5|0)),Y=Math.max(1,Math.min(bump617.h-2,v0*(bump617.h-1)+.5|0)),z=Y*bump617.w+X,m=bump617.m,dx=(u0-hx)*wide225,dy=(v0-hy)*tall,rr=dx*dx+dy*dy,
@@ -665,7 +682,8 @@ function camera159b(source,target,w,h,angle,flash,grain,scene){
     const exp=Math.max(0,Math.min(1,lit+(1-lit)*Math.min(.985,1-(1-Math.min(.96,glint+spec))*(1-hot))-groove));
     const mid=4*exp*(1-exp);
     const tone=exp+(.105+.105*flash)*mid*(exp-.5);
-    const grey=255*(1-(1-Math.min(1,tone+wet617*(1-tone)))*(1-fog617))+noise*(.22+.78*mid)+(grit?film617*grit[((y/gs|0)&255)*256+((x/gs|0)&255)]*62*(.35+.65*mid):0);
+    const grey=255*(1-(1-Math.min(1,tone+wet617*(1-tone)))*(1-fog617))+noise*(.22+.78*mid)+(grit?film617*rough819*grit[((y/gs|0)&255)*256+((x/gs|0)&255)]*62*(.35+.65*mid):0);
+    if(night819){const L=Math.max(w,h),q=Math.hypot((u0-hx)*w/L,(v0-hy)*h/L);p[i]=p[i+1]=p[i+2]=grey*(1-film617*.94*sm(clamp((q-.20)/.36)));continue}
     p[i]=p[i+1]=p[i+2]=grey;
     continue
    }
@@ -682,7 +700,8 @@ function camera159b(source,target,w,h,angle,flash,grain,scene){
      if(tint>0&&mx<.6){const b=1+film617*ink*tint*1.0*(1-mx/.6);tri[0]*=b;tri[1]*=b*(1-.12*tint);tri[2]*=b*(1-.12*tint)}
     }
     flashFilm617(tri,film617,ink,pale617);
-    const l=.3*tri[0]+.59*tri[1]+.11*tri[2],gn=film617*(.30+.70*4*l*(1-l)),A=((y/gs|0)&255)*256,B=(x/gs|0)&255,n0=grit[A+B],n1=grit[(((y/gs|0)+91)&255)*256+((B+37)&255)];
+    /* at night there is nothing but the flash: the corners fall away into the dark (819) */if(things){const L=Math.max(w,h),q=Math.hypot((u0-hx)*w/L,(v0-hy)*h/L),f=1-film617*(night819?.94*sm(clamp((q-.20)/.36)):.34*sm(clamp((q-.26)/.40)));tri[0]*=f;tri[1]*=f;tri[2]*=f}
+    const l=.3*tri[0]+.59*tri[1]+.11*tri[2],gn=film617*rough819*(.30+.70*4*l*(1-l)),A=((y/gs|0)&255)*256,B=(x/gs|0)&255,n0=grit[A+B],n1=grit[(((y/gs|0)+91)&255)*256+((B+37)&255)];
     p[i]=255*tri[0]+gn*(40*n0+13*n1);p[i+1]=255*tri[1]+gn*43*n0;p[i+2]=255*tri[2]+gn*(38*n0-15*n1)
    }
   }
@@ -706,7 +725,7 @@ function camera159b(source,target,w,h,angle,flash,grain,scene){
   g.save();g.globalCompositeOperation='screen';g.globalAlpha=.17*flash;g.drawImage(blur,0,0,w,h);g.restore();
   small.width=blur.width=1;
   // Dust and hairs on the print: a handful, always small.
-  const F=flash*flash;let q=(scene?.seed>>>0)||7301;const rn=()=>{q=(Math.imul(q,1664525)+1013904223)>>>0;return q/4294967296};
+  const F=flash*flash*.6;let q=(scene?.seed>>>0)||7301;const rn=()=>{q=(Math.imul(q,1664525)+1013904223)>>>0;return q/4294967296};
   if(F>.2){
    const U=Math.min(w,h)/600;g.save();g.lineCap='round';
    for(let k=0;k<22;k++){g.fillStyle=`rgba(255,248,228,${(F*(.35+.5*rn())).toFixed(2)})`;g.beginPath();g.ellipse(rn()*w,rn()*h,U*(.5+1.1*rn()*rn()),U*(.4+.7*rn()),rn()*3,0,6.3);g.fill()}
@@ -722,17 +741,26 @@ const $s=id=>document.getElementById(id+'159'),panel=$s('studio'),desk=$s('desk'
 const AGES=['Now','1 week','1 month','6 months','1 year','2 years','3 years','4 years','5 years'],DAYS=[0,7,30,183,365,730,1095,1460,1825],ageR=$s('ageR'),leaf=new Image();leaf.src='leaves.webp';let session=null,raf=0,settle=0,held=null,from=null;
 const press=(b,v)=>b.setAttribute('aria-pressed',String(v));
 function reveal(show){desk.hidden=!show;shot.setAttribute('aria-expanded',String(show));shot.setAttribute('aria-label',(show?'Hide':'Show')+' editing controls')}
-function dims(s,preview){const {width:w,height:h}=s.base,k=preview?Math.min(1,(preview==='draft'?540:1320)/Math.max(w,h)):s.large?Math.max(1,Math.min(2,4096/Math.max(w,h),Math.sqrt(10000000/(w*h)))):1;return[Math.round(w*k),Math.round(h*k)]}
+function dims(s,preview){const {width:w,height:h}=s.base,k=preview?Math.min(1,(preview==='draft'?540:1320)/Math.max(w,h)):s.large?Math.max(1,Math.min(2,4096/Math.max(w,h),Math.sqrt(10000000/(w*h)))):s.fit||1;return[Math.round(w*k),Math.round(h*k)]}
 const flashReady=()=>!!session&&+inputs[1].value>4;
 function info(s){const [w,h]=dims(s,false);press($s('mono'),s.mono166);press($s('colour'),!s.mono166);ageR.value=s.age;$s('ageO').textContent=AGES[s.age];ageR.setAttribute('aria-valuetext',AGES[s.age]);
  msg.textContent=flashReady()&&!s.spot619?'Drag on the photo to move the flash':(s.mono166?'Black & white. ':'')+(s.age?'After '+AGES[s.age]+'. ':'')+'Saves at '+w+' × '+h;shot.style.touchAction=flashReady()?'none':'';
  $s('size').textContent='Size: '+(s.large?'large':'normal');press($s('size'),s.large);$s('size').setAttribute('aria-label',s.large?'Picture size: large. Tap for normal':'Picture size: normal. Tap for large');
  ['degree','power','noise','detail'].forEach((id,i)=>$s(id).textContent=inputs[i].value+(i?'%':'°'));$s('realn').textContent=$s('real').value+'%';$s('widen').textContent=Math.round(50-.26*more[0].value)+' mm';$s('goldn').textContent=more[1].value+'%';$s('streetn').textContent=more[2].value+'%'}
 /* the piece after months or years outside: a copy, made once for each step. The piece itself is never touched */
-function outside(s){if(s.index===s.age)return;if(s.aged)freeC(s.aged);s.aged=null;s.index=0;if(s.age){const c=document.createElement('canvas'),w=c.width=s.base.width,h=c.height=s.base.height,x=c.getContext('2d',{willReadFrequently:true});x.drawImage(s.base,0,0);const D=x.getImageData(0,0,w,h);
-  s.map682=weather682(D.data,s.bare.data,s.mask,w,h,s.p,{a:weatherAge682(DAYS[s.age]),mat:WEATHER682[s.weather]||WEATHER682.concrete,seed:s.seed,paint:1,keep:s.keep,map:s.map682});x.putImageData(D,0,0);/* what grows over it: always green, over the wall and the piece */const g=wildAge753(DAYS[s.age]);if(s.wild&&g&&leaf.naturalWidth)wildDraw753(x,leaf,s.wild.items,s.wild.g0,Math.max(g,s.wild.g0),w/s.wild.W,s.wild.lu);s.aged=c}s.index=s.age}
+/* THE LIGHT HE PICKED (819): with Sun, Torch or Night on, the picture comes in twice, as it is lit and in plain daylight (day). Time passes on the daylight one, or fresh leaves and rust would glow in the dark, and then gets the same light, worked out in squares: how much of each colour is left there */
+function relight(s,x,w,h){const c=x.getImageData(0,0,w,h),A=c.data,g=v=>v.getContext('2d',{willReadFrequently:true}).getImageData(0,0,w,h).data,D=g(s.day),N=g(s.base),q=Math.max(6,Math.round(Math.min(w,h)/110)),lw=Math.ceil(w/q)+1,lh=Math.ceil(h/q)+1,R=new Float32Array(lw*lh*3);
+ for(let j=0;j<lh;j++)for(let i=0;i<lw;i++){const a=[0,0,0],b=[0,0,0];let n=0;for(let y=Math.max(0,(j-1)*q);y<Math.min(h,(j+1)*q);y+=2)for(let X=Math.max(0,(i-1)*q);X<Math.min(w,(i+1)*q);X+=2){const o=(y*w+X)*4;n++;for(let k=0;k<3;k++){a[k]+=N[o+k];b[k]+=D[o+k]}}n=n||1;const all=(a[0]+a[1]+a[2]+18*n)/(b[0]+b[1]+b[2]+18*n);for(let k=0;k<3;k++)R[(j*lw+i)*3+k]=clamp((a[k]+14*n)/(b[k]+14*n),all*.72,all*1.38)/* never far from how bright it is there, or a yellow wall would dye the leaves */}
+ for(let y=0,o=0;y<h;y++){const v=y/q,j=v|0,f=v-j;for(let X=0;X<w;X++,o+=4){const d=Math.abs(A[o]-D[o])+Math.abs(A[o+1]-D[o+1])+Math.abs(A[o+2]-D[o+2]);if(!d){A[o]=N[o];A[o+1]=N[o+1];A[o+2]=N[o+2];continue}const u=X/q,i=u|0,e=u-i,t=(j*lw+i)*3,k=Math.min(1,d/150);
+  for(let c=0;c<3;c++){const r=(R[t+c]*(1-e)+R[t+3+c]*e)*(1-f)+(R[t+lw*3+c]*(1-e)+R[t+lw*3+3+c]*e)*f;A[o+c]=A[o+c]*r*k+(N[o+c]+(A[o+c]-D[o+c])*r)*(1-k)}}}
+ x.putImageData(c,0,0)}
+/* a flash is daylight: where it lands the true colours come back out of the dark */
+function flashed(s){const f=+inputs[1].value/90,b=s.aged||s.base,d=s.agedDay||s.day;if(!d||f<.05)return b;const w=b.width,h=b.height,[u,v]=s.spot619||[.505,.55],k=[b===s.base?0:s.index,f,u,v].join();if(s.mixK===k)return s.mix;const t=document.createElement('canvas'),m=s.mix||(s.mix=document.createElement('canvas')),L=Math.max(w,h),a=(t.width=w,t.height=h,t.getContext('2d')),g=a.createRadialGradient(u*w,v*h,0,u*w,v*h,L*.56);
+ for(let i=0;i<=10;i++)g.addColorStop(i/10,`rgba(0,0,0,${(Math.min(1,f)*Math.exp(-Math.pow(i*.056/.30,2.6))).toFixed(3)})`);a.fillStyle=g;a.fillRect(0,0,w,h);if(s.far819>0){a.globalCompositeOperation='destination-out';a.fillStyle='rgba(0,0,0,.88)';a.fillRect(0,0,w,s.far819*h)}/* it doesn't reach the houses behind */a.globalCompositeOperation='source-in';a.drawImage(d,0,0);m.width=w;m.height=h;const x=m.getContext('2d',{willReadFrequently:true});x.drawImage(b,0,0);x.drawImage(t,0,0);freeC(t);if(s.d188?.c)freeC(s.d188.c);s.d188=null;s.track222=null;s.mixK=k;return m}
+function outside(s){if(s.index===s.age)return;if(s.aged)freeC(s.aged);if(s.agedDay)freeC(s.agedDay);s.aged=s.agedDay=s.cover819=null;s.index=0;if(s.age){const c=document.createElement('canvas'),w=c.width=s.base.width,h=c.height=s.base.height,x=c.getContext('2d',{willReadFrequently:true});x.drawImage(s.day||s.base,0,0);const D=x.getImageData(0,0,w,h);
+  s.map682=weather682(D.data,s.bare.data,s.mask,w,h,s.p,{a:weatherAge682(DAYS[s.age]),mat:WEATHER682[s.weather]||WEATHER682.concrete,seed:s.seed,paint:1,keep:s.keep,map:s.map682});x.putImageData(D,0,0);/* what grows over it: always green, over the wall and the piece */const g=wildAge753(DAYS[s.age]);if(s.wild&&g&&leaf.naturalWidth)wildDraw753(x,leaf,s.wild.items,s.wild.g0,Math.max(g,s.wild.g0),w/s.wild.W,s.wild.lu);/* where leaves hang in front: no metal shines through them in the flash (819) */s.cover819=null;if(s.wild&&g&&s.near819.length){const E=x.getImageData(0,0,w,h).data,B=D.data,C=s.cover819=new Uint8Array(w*h);for(let i=0,j=0;i<C.length;i++,j+=4)C[i]=Math.abs(E[j]-B[j])+Math.abs(E[j+1]-B[j+1])+Math.abs(E[j+2]-B[j+2])>34?1:0}if(s.day){const d=document.createElement('canvas');d.width=w;d.height=h;d.getContext('2d',{willReadFrequently:true}).drawImage(c,0,0);s.agedDay=d;relight(s,x,w,h)}s.aged=c}s.index=s.age}
 function tab(years){press($s('time'),years);press($s('lens'),!years);$s('years').hidden=!years;$s('camera').hidden=years}
-function process(s,target,preview){outside(s);s.sharp174=+inputs[3].value/100;s.real188=+$s('real').value/100;[s.wide752,s.gold752,s.street752]=more.map(i=>+i.value/100);camera159(s.aged||s.base,target,...dims(s,preview),+inputs[0].value,+inputs[1].value/100,+inputs[2].value/100,s)}
+function process(s,target,preview){outside(s);s.sharp174=+inputs[3].value/100;s.real188=+$s('real').value/100;[s.wide752,s.gold752,s.street752]=more.map(i=>+i.value/100);camera159(flashed(s),target,...dims(s,preview),+inputs[0].value,+inputs[1].value/100,+inputs[2].value/100,s)}
 function stop(){if(raf)cancelAnimationFrame(raf);raf=0;if(settle)clearTimeout(settle);settle=0}
 function later(s){if(settle)clearTimeout(settle);settle=setTimeout(()=>{settle=0;if(session===s&&held===null&&!s.busy)queue()},235)}
 function queue(draft=false){const s=session;if(!s)return;s.ready=null;info(s);stop();save.disabled=true;const slow=s.index!==s.age;if(slow)msg.textContent='Building preview…';
@@ -740,10 +768,10 @@ function queue(draft=false){const s=session;if(!s)return;s.ready=null;info(s);st
  raf=requestAnimationFrame(slow?()=>{raf=requestAnimationFrame(run)}:run)}
 function reset(){session.spot619=null;[...inputs,...more].forEach(i=>i.value='0');inputs[3].value='62';$s('real').value='60';session.mono166=false;session.large=false;session.age=0;queue(true)}
 function open(o){if(session)return;from=document.activeElement;const b=o.base;
- session={surf225:o.surf,wallSrc188:o.wall,bare:o.wall/* the camera lets go of its own */,base:b,panes165:[],relief164:null,flashRough221:o.rough,p:o.p,mask:o.mask,keep:o.keep,weather:o.weather,wild:o.wild,age:0,index:0,inks:[1],seed:((b.width*65537)^b.height^91827)>>>0};
+ session={surf225:o.surf,wallSrc188:o.litWall||o.wall,lit819:!!o.day,day:o.day||null,near819:o.near||[],size819:[b.width,b.height],far819:o.far||0,night819:!!o.night,bare:o.wall/* the camera lets go of its own */,base:b,panes165:[],relief164:null,flashRough221:o.rough,p:o.p,mask:o.mask,keep:o.keep,weather:o.weather,wild:o.wild,age:0,index:0,inks:[1],seed:((b.width*65537)^b.height^91827)>>>0};
  const fl=$s('tools').querySelector('[data-t=flash]');fl.style.display=o.surf==='tube'?'none':'';if(o.surf==='tube'&&fl.getAttribute('aria-pressed')==='true')$s('tools').querySelector('[data-t=angle]').click();/* no flash on the train: the owner's choice */
  panel.hidden=false;reveal(true);tab(false);reset();$s('exit').focus()}
-function close(){stop();held=null;const s=session;if(!s)return;session=null;freeC(s.base);if(s.aged)freeC(s.aged);if(s.d188&&s.d188.c)freeC(s.d188.c);shot.width=shot.height=1;panel.hidden=true;from?.focus?.();from=null}
+function close(){stop();held=null;const s=session;if(!s)return;session=null;for(const c of [s.base,s.day,s.aged,s.agedDay,s.mix])if(c)freeC(c);if(s.d188&&s.d188.c)freeC(s.d188.c);shot.width=shot.height=1;panel.hidden=true;from?.focus?.();from=null}
 /* where a picture goes (818): inside the Android app through the app itself, on an iPhone or iPad through the share list (that is where Save Image is), everywhere else straight to the downloads. Android's share list has no way to save, so it is never used there. It only says saved when it is */
 const apple=/iP(hone|ad|od)/.test(navigator.userAgent)||navigator.maxTouchPoints>1&&/Mac/.test(navigator.platform||'');
 async function hand(s,f){const say=t=>{if(session===s)msg.textContent=t};
@@ -752,7 +780,7 @@ async function hand(s,f){const say=t=>{if(session===s)msg.textContent=t};
  const url=URL.createObjectURL(f),a=document.createElement('a');a.href=url;a.download=f.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);say('Saved to your downloads')}
 async function keep(){const s=session;if(!s||s.busy||save.disabled)return;if(s.ready)return hand(s,s.ready);stop();s.busy=true;save.disabled=true;msg.textContent='Preparing your photo…';await new Promise(r=>setTimeout(r,40));
  const c=document.createElement('canvas'),name='Handstyle-'+(s.mono166?'BW-':'')+'piece-'+(s.age?AGES[s.age].replace(' ','-')+'-':'')+Date.now()+'.png';let file=null;
- try{process(s,c,false);const blob=await new Promise(r=>c.toBlob(r,'image/png'));if(session!==s)return;if(!blob)throw Error();
+ try{/* a phone short of memory can refuse the full size: then a little smaller, rather than nothing (819) */let blob=null;const large=s.large;for(const k of [1,.75,.5]){try{s.fit=k;process(s,c,false);blob=await new Promise(r=>c.toBlob(r,'image/png'))}catch(_){blob=null}finally{s.fit=1}if(session!==s)return;if(blob)break;s.large=false;msg.textContent='Trying a smaller size…';await new Promise(r=>setTimeout(r,60))}s.large=large;if(!blob)throw Error();
   file=new File([blob],name,{type:'image/png'})}
  catch(_){if(session===s)msg.textContent='Could not save. Try the normal size.'}
  finally{freeC(c);s.busy=false;if(session===s){save.disabled=false;if(s.draft)raf=requestAnimationFrame(()=>{raf=0;if(session!==s)return;try{process(s,shot,true);s.draft=false}catch(_){}})}}

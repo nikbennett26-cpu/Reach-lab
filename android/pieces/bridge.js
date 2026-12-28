@@ -4,26 +4,26 @@
  const el=id=>document.getElementById(id);let sayT=0;const toast=m=>{const t=el('toast');if(!t)return;t.textContent=m;t.style.opacity=1;clearTimeout(sayT);sayT=setTimeout(()=>{t.style.opacity=0},3200)};
  let busy=false;
  const b64=b=>new Promise((y,n)=>{const r=new FileReader();r.onload=()=>y(String(r.result).split(',')[1]||'');r.onerror=n;r.readAsDataURL(b)});
- async function keepPicture(url,name,say=toast){
+ /* a file over to the phone in pieces. The app's bridge comes in two kinds (819): the newer one gives every file a job number and reports back later, the older one (the test app's) answers "1", takes the pieces without a number and answers at once. Asking the older one the newer way fails on every picture */
+ async function native(blob,name,share){
+  const B=window.AndroidBridge,id=String(B.begin(name,blob.type||'image/png')||''),old=id==='1';if(!id)return[false,'Couldn’t start saving on this phone'];
+  for(let o=0;o<blob.size;o+=786432){const p=await b64(blob.slice(o,o+786432));if(!(old?B.append(p):B.append(id,p))){try{old?B.cancel():B.cancel(id)}catch(_){}return[false,'Saving failed. Your phone may be full']}}
+  if(old){const r=String(B.finish(!!share)||'0');return[r[0]==='1',r.slice(1)]}
+  return new Promise(y=>{const t=setTimeout(()=>y(share?[true,'']:[false,'Check your Gallery for the picture']),share?20000:180000);window.__rlSaveDone=(a,m)=>{clearTimeout(t);window.__rlSaveDone=null;y([!!a,String(m||'')])};B.finish(id,!!share)})}
+ async function keepPicture(blob,name,say=toast){
   const B=window.AndroidBridge;if(!B||!B.begin){say('This version can’t save pictures. Update the app and try again');return}if(busy){say('Still saving the last one. Try again in a moment');return}busy=true;
-  try{
-   say('Saving to phone');const blob=await (await fetch(url)).blob(),file=name.replace(/(\.\w+)$/,'-'+Date.now()+'$1'),id=String(B.begin(file,blob.type||'image/png')||'');
-   if(!id){say('Couldn’t start saving on this phone');return}
-   for(let o=0;o<blob.size;o+=786432)if(!B.append(id,await b64(blob.slice(o,o+786432)))){try{B.cancel(id)}catch(_){}say('Saving failed. Your phone may be full');return}
-   const [ok,msg]=await new Promise(y=>{const t=setTimeout(()=>y([false,'Check your Gallery for the picture']),180000);window.__rlSaveDone=(a,m)=>{clearTimeout(t);window.__rlSaveDone=null;y([!!a,String(m||'')])};B.finish(id,false)});
+  try{say('Saving to phone');if(typeof blob==='string')blob=await (await fetch(blob)).blob();const [ok,msg]=await native(blob,name.replace(/(\.\w+)$/,'-'+Date.now()+'$1'),false);
    say(msg?msg.replace(/\//g,' › '):ok?'Saved to phone':'Couldn’t save the picture')
   }catch(_){say('Couldn’t save the picture')}finally{busy=false}
  }
  /* the photo studio lies over everything, the messages too, so it is told the outcome and shows it itself (818) */
- window.HSKeep=async(f,name)=>{let last='Couldn’t save the picture';const u=URL.createObjectURL(f);try{await keepPicture(u,name,m=>{last=m})}finally{URL.revokeObjectURL(u)}return last};
+ window.HSKeep=async(f,name)=>{let last='Couldn’t save the picture';await keepPicture(f,name,m=>{last=m});return last};
  const click=HTMLAnchorElement.prototype.click;
  HTMLAnchorElement.prototype.click=function(){if(window.AndroidBridge&&this.hasAttribute('download')&&/^(blob|data):/.test(this.href))keepPicture(this.href,this.download||'piece.png');else click.call(this)};
 
  /* a train goes to the phone's own share list, and one opened from a messenger is read out of the app (TrainFile.java) */
  const B=window.AndroidBridge,T=window.HSTrainFile;
- if(B&&B.begin)window.HSSend=async f=>{if(busy)return;busy=true;try{const id=String(B.begin(f.name,f.type)||'');if(!id)throw 0;
-  for(let o=0;o<f.size;o+=786432)if(!B.append(id,await b64(f.slice(o,o+786432)))){B.cancel(id);throw 0}
-  const ok=await new Promise(y=>{const t=setTimeout(()=>y(true),20000);window.__rlSaveDone=a=>{clearTimeout(t);window.__rlSaveDone=null;y(!!a)};B.finish(id,true)});if(!ok)throw 0}catch(_){toast('Couldn’t open the share list')}finally{busy=false}};
+ if(B&&B.begin)window.HSSend=async f=>{if(busy)return;busy=true;try{const [ok]=await native(f,f.name,true);if(!ok)throw 0}catch(_){toast('Couldn’t open the share list')}finally{busy=false}};
  const waiting=async()=>{const n=T?T.size():0;if(!n)return false;const p=[];try{for(let o=0;o<n;){const s=atob(T.read(o));if(!s.length)throw 0;p.push(Uint8Array.from(s,c=>c.charCodeAt(0)));o+=s.length}}catch(_){toast('That file wouldn’t open. Try it again');return true}T.done();await window.HSTrainIn(new File(p,'train.pdf'));return true};
  window.HSTrainCome=window.HSTrainWait=async()=>{const i=el('intro');if(i)i.hidden=true;if(!await waiting())toast('That file wouldn’t open. Try it again')};
 
