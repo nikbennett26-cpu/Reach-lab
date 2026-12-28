@@ -805,6 +805,7 @@ body:has(#studio159:not([hidden])) :is(#emptyCta,#gRing,#guide,#toast,#modeChip)
 #tools159 button[aria-pressed=true] i{border-color:#fff;background:#2a2b2d}
 #tools159 .ico{width:24px;height:24px}
 #adjustPanel159 label:not(.on){display:none}
+#adjustPanel159 label:has(input:disabled){opacity:.45}
 #message159{grid-area:info;align-self:center;justify-self:start;color:#babdbe;font-size:11px;font-variant-numeric:tabular-nums;line-height:1.15;min-height:13px;overflow-wrap:anywhere}
 #studio159:has(#desk159[hidden]){grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"head" "stage" "foot"}
 @media(orientation:landscape) and (min-width:640px),(min-width:950px){
@@ -837,6 +838,7 @@ body:has(#studio159:not([hidden])) :is(#emptyCta,#gRing,#guide,#toast,#modeChip)
      <label class="on">Perspective<input id="angle159" type="range" min="-30" max="30" value="0"><output id="degree159" aria-hidden="true"></output></label>
      <label>Wide angle<input id="wide159" type="range" min="0" max="100" value="0"><output id="widen159" aria-hidden="true">50 mm</output></label>
      <label>Flash<input id="flash159" type="range" min="0" max="100" value="0"><output id="power159" aria-hidden="true"></output></label>
+     <label data-with="flash">Dust<input id="dust159" type="range" min="0" max="100" value="30"><output id="dustn159" aria-hidden="true">30%</output></label>
      <label>Golden hour<input id="gold159" type="range" min="0" max="100" value="0"><output id="goldn159" aria-hidden="true">0%</output></label>
      <label>Street light<input id="street159" type="range" min="0" max="100" value="0"><output id="streetn159" aria-hidden="true">0%</output></label>
      <label>Sharpness<input id="sharp159" type="range" min="0" max="100" value="62"><output id="detail159" aria-hidden="true"></output></label>
@@ -928,7 +930,7 @@ body:has(#studio159:not([hidden])) :is(#emptyCta,#gRing,#guide,#toast,#modeChip)
   <details class="mgrp"><summary>Sound</summary><div class="row"><button class="btn" id="snd" aria-pressed="true">Sound on</button><button class="btn" id="musBtn" aria-pressed="true">Music: on</button></div><div style="margin:2px 0 10px"><label class="lbl" for="musR">Music volume — <span id="musV">50%</span></label><input type="range" id="musR" min="0" max="100" value="50" style="width:100%"></div><p class="small" style="opacity:.7;margin:2px 0 10px">Beat by @Hashfinger</p></details>
   <details class="mgrp"><summary>App &amp; help</summary><div class="row"><button class="btn" id="coachBtn">Quick start</button><button class="btn" id="infoMore">How this pen reacts</button><button class="btn" id="fsBtn">Full screen</button><button class="btn" id="getAppBtn">Get the app</button><button class="btn" id="keepBtn" hidden>My unlock link</button><button class="btn" id="dlApp" hidden>Download app (HTML)</button><button class="btn" id="lagBtn" aria-pressed="false">Lag check: off</button></div><p class="small">Built on published fluid physics (thin-film flow, contact-line pinning, capillary and gravity spreading, drying), worked in real units and checked against real drip footage. Pens are modelled on real ones. Dry times are sped up, and surface values are estimates, not lab measurements.</p><p class="small" style="opacity:.6">Fonts: Barlow, Barlow Condensed, Archivo Black and Poppins, used under the SIL Open Font License 1.1.</p></details>
   <details class="mgrp"><summary>Tips</summary><div id="tipsBox"><div class="row" style="justify-content:space-between;align-items:center"><span class="lbl">Tips</span><button class="btn" id="tipsClear">Clear</button></div><ol id="tipsList" class="small" style="margin:0 0 12px;padding-left:20px;max-height:180px;overflow:auto;line-height:1.45"><li style="opacity:.6">Tips from your drawing show up here.</li></ol></div></details>
-  <div class="small" id="buildTag" style="width:100%;text-align:center;opacity:.6;margin-top:6px">Handstyle Studio · version 7.99.825</div>
+  <div class="small" id="buildTag" style="width:100%;text-align:center;opacity:.6;margin-top:6px">Handstyle Studio · version 7.99.826</div>
  <div hidden style="display:none!important"><button class="btn pri" id="dryNow">Dry the wall now</button><button class="btn pri" id="ff159">Fast forward</button><button class="btn pri" id="playRecShareBtn">Record video</button><button class="btn pri" id="playBtn">Replay tag</button><button class="btn" id="v125Photo">Import photo</button><input id="v125PhotoFile" type="file" accept="image/*" hidden><button class="btn" id="tagSave">Save tag recording</button><button class="btn" id="tagLoad">Play a tag recording</button></div></section>
 
  <section class="sheet" id="infoSheet" aria-label="Pen info"><div class="grab"></div>
@@ -13987,13 +13989,15 @@ function camera159b(source,target,w,h,angle,flash,grain,scene){
   const z=blur.getContext('2d');z.imageSmoothingQuality='high';z.drawImage(small,0,0,blur.width,blur.height);
   g.save();g.globalCompositeOperation='screen';g.globalAlpha=.17*flash;g.drawImage(blur,0,0,w,h);g.restore();
   small.width=blur.width=1;
-  if(scene?.dusty822)dust822(g,w,h,scene.dusty822,flash*flash,(scene.seed||1)^0x5bd1,at619?at619[0]:.505,at619?at619[1]:.55);
+  // The Dust slider (826): 30 is the dust a place has by itself (more in the Warehouse and the tunnels), 0 is a clean photo, and past 30 it hangs in the air anywhere.
+  const dust826=scene?.dust826??1,extra826=Math.max(0,dust826-1),air826=(scene?.dusty822||0)*dust826+1.05*extra826,glow826=flash*flash+(flash-flash*flash)*Math.min(1,extra826);
+  if(air826>.02)dust822(g,w,h,air826,glow826,(scene.seed||1)^0x5bd1,at619?at619[0]:.505,at619?at619[1]:.55);
   // Dust and hairs on the print: a handful, always small.
-  const night823=scene?.night819?1:0,F=flash*flash*(night823?.95:.6);let q=(scene?.seed>>>0)||7301;const rn=()=>{q=(Math.imul(q,1664525)+1013904223)>>>0;return q/4294967296};
-  if(F>.2){
+  const night823=scene?.night819?1:0,F=glow826*(night823?.95:.6);let q=(scene?.seed>>>0)||7301;const rn=()=>{q=(Math.imul(q,1664525)+1013904223)>>>0;return q/4294967296};
+  if(dust826>.02&&F>(extra826?.03:.2)){
    const U=Math.min(w,h)/600;g.save();g.lineCap='round';
-   for(let k=0;k<(night823?46:22);k++){g.fillStyle=`rgba(255,248,228,${(F*(.35+.5*rn())).toFixed(2)})`;g.beginPath();g.ellipse(rn()*w,rn()*h,U*(.5+1.1*rn()*rn()),U*(.4+.7*rn()),rn()*3,0,6.3);g.fill()}
-   for(let k=0;k<5;k++){const x=rn()*w,y=rn()*h,a=rn()*6.3,L=U*(8+34*rn()*rn());g.strokeStyle=`rgba(255,246,222,${(F*(.18+.32*rn())).toFixed(2)})`;g.lineWidth=U*(.5+.5*rn());g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+Math.cos(a)*L*.5+U*6*(rn()-.5),y+Math.sin(a)*L*.5+U*6*(rn()-.5),x+Math.cos(a)*L,y+Math.sin(a)*L);g.stroke()}
+   for(let k=0;k<Math.round((night823?46:22)*dust826);k++){g.fillStyle=`rgba(255,248,228,${(F*(.35+.5*rn())).toFixed(2)})`;g.beginPath();g.ellipse(rn()*w,rn()*h,U*(.5+1.1*rn()*rn()),U*(.4+.7*rn()),rn()*3,0,6.3);g.fill()}
+   q=((scene?.seed>>>0)||7301)^0x2f6e;for(let k=0;k<Math.round(5*Math.min(2,dust826));k++){const x=rn()*w,y=rn()*h,a=rn()*6.3,L=U*(8+34*rn()*rn());g.strokeStyle=`rgba(255,246,222,${(F*(.18+.32*rn())).toFixed(2)})`;g.lineWidth=U*(.5+.5*rn());g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+Math.cos(a)*L*.5+U*6*(rn()-.5),y+Math.sin(a)*L*.5+U*6*(rn()-.5),x+Math.cos(a)*L,y+Math.sin(a)*L);g.stroke()}
    g.restore()
   }
  }
@@ -14026,7 +14030,7 @@ function camera159b(source,target,w,h,angle,flash,grain,scene){
   $s('size').textContent='Size: '+(s.large?'large':'normal');press($s('size'),s.large);
   $s('size').setAttribute('aria-label',s.large?'Picture size: large. Tap for normal':'Picture size: normal. Tap for large');
   ageR753.value=s.age;$('#ageO159').textContent=ages[s.age];ageR753.setAttribute('aria-valuetext',ages[s.age]);
-  ['degree','power','noise','detail'].forEach((id,i)=>$s(id).textContent=inputs[i].value+(i?'%':'°'));$s('realn').textContent=$s('real').value+'%';$s('widen').textContent=Math.round(50-.26*more752[0].value)+' mm';$s('goldn').textContent=more752[1].value+'%';$s('streetn').textContent=more752[2].value+'%'
+  ['degree','power','noise','detail'].forEach((id,i)=>$s(id).textContent=inputs[i].value+(i?'%':'°'));$s('realn').textContent=$s('real').value+'%';$s('widen').textContent=Math.round(50-.26*more752[0].value)+' mm';$s('goldn').textContent=more752[1].value+'%';$s('streetn').textContent=more752[2].value+'%';$s('dustn').textContent=$s('dust').value+'%';$s('dust').disabled=+inputs[1].value<5/* dust only shows in the flash */
  }
  function process(s,target,preview){
   if(s.index!==s.age){
@@ -14042,7 +14046,7 @@ function camera159b(source,target,w,h,angle,flash,grain,scene){
     }finally{AGS=old;_ar=seq;v121AgeMap=field}
    }
   }
-  s.sharp174=+inputs[3].value/100;s.real188=$s('camera').hidden?0:+$s('real').value/100;[s.wide752,s.gold752,s.street752]=more752.map(i=>$s('camera').hidden?0:+i.value/100);
+  s.sharp174=+inputs[3].value/100;s.real188=$s('camera').hidden?0:+$s('real').value/100;s.dust826=+$s('dust').value/30;[s.wide752,s.gold752,s.street752]=more752.map(i=>$s('camera').hidden?0:+i.value/100);
   camera159(s.aged||s.base,target,...dims(s,preview),+inputs[0].value,+inputs[1].value/100,+inputs[2].value/100,s)
  }
  function stopPreview226(){
@@ -14072,7 +14076,7 @@ function camera159b(source,target,w,h,angle,flash,grain,scene){
    }catch(_){msg.textContent='Preview unavailable. Close and reopen to try again.'}
   })
  }
- function reset(){session.spot619=null;[...inputs,...more752].forEach(i=>i.value='0');inputs[3].value='62';$s('real').value='60';session.mono166=false;session.age=0;session.large=false;queue(true)}
+ function reset(){session.spot619=null;[...inputs,...more752].forEach(i=>i.value='0');inputs[3].value='62';$s('real').value='60';$s('dust').value='30';session.mono166=false;session.age=0;session.large=false;queue(true)}
  function open(lens){
   if(down||playOn||session)return;
   from159=document.activeElement;closeSheets();const guide=TRACE.on;
@@ -14173,7 +14177,7 @@ function camera159b(source,target,w,h,angle,flash,grain,scene){
    const s=v.s;
    worker.postMessage({init:true,w:v.w,h:v.h,cfg:v.c,grid:GW,cell:C,
     scene:{p:s.p*v.w/s.base.width,surf225:s.surf225,wallSrc188:null,wall188:s.wall188||wall188(s)||null,panes165:s.panes165,relief164:s.relief164?{w:s.relief164.w,h:s.relief164.h,m:s.relief164.m}:null/* plain numbers only: the wall field also holds canvases, which a worker can't be sent */,flashRough221:s.flashRough221,
-    spot619:v.c.spot,mono166:v.c.mono,sharp174:v.c.sharp,real188:v.c.real,wide752:v.c.wide,gold752:v.c.gold,street752:v.c.street,seed:s.seed}});
+    spot619:v.c.spot,mono166:v.c.mono,sharp174:v.c.sharp,real188:v.c.real,wide752:v.c.wide,gold752:v.c.gold,street752:v.c.street,dust826:v.c.dust,seed:s.seed}});
   }catch(_){v.worker?.terminate();v.worker=null;if(url)URL.revokeObjectURL(url);v.workerUrl=null}
  }
  function sendHdFrame227(v){
@@ -14226,7 +14230,7 @@ function camera159b(source,target,w,h,angle,flash,grain,scene){
    v.mask=v.maskCtx.getImageData(0,0,sw,sh).data
   }catch(_){}
   wall188(s);const sc=Object.assign({},s,{base:null,p:s.p*sw/s.base.width,mask:v.mask,inks:inkG,
-   d188:null,track222:null,spot619:v.c.spot,mono166:v.c.mono,sharp174:v.c.sharp,real188:v.c.real,wide752:v.c.wide,gold752:v.c.gold,street752:v.c.street});
+   d188:null,track222:null,spot619:v.c.spot,mono166:v.c.mono,sharp174:v.c.sharp,real188:v.c.real,wide752:v.c.wide,gold752:v.c.gold,street752:v.c.street,dust826:v.c.dust});
   try{
    camera159(v.sample,v.camera,sw,sh,v.c.angle,v.c.flash,v.c.grain,sc);
    v.out.drawImage(v.camera,0,0,v.w,v.h)
@@ -14308,7 +14312,7 @@ function camera159b(source,target,w,h,angle,flash,grain,scene){
   const seq=recList().slice();
   if(!seq.length){msg.textContent='Nothing to record yet. Draw a tag on the wall first';return}
   if(!shot.captureStream||typeof MediaRecorder==='undefined'){msg.textContent='This browser can’t record video';return}
-  const look={wide:+more752[0].value/100,gold:+more752[1].value/100,street:+more752[2].value/100,spot:s.spot619||null,mono:s.mono166,sharp:+inputs[3].value/100,real:+$s('real').value/100,angle:+inputs[0].value,flash:+inputs[1].value/100,grain:+inputs[2].value/100};
+  const look={wide:+more752[0].value/100,gold:+more752[1].value/100,street:+more752[2].value/100,dust:+$s('dust').value/30,spot:s.spot619||null,mono:s.mono166,sharp:+inputs[3].value/100,real:+$s('real').value/100,angle:+inputs[0].value,flash:+inputs[1].value/100,grain:+inputs[2].value/100};
   captureVideo227(s,seq,look).then(clip=>{
    if(session!==s)return;
    if(!clip){queue(true);toast('Couldn’t finish recording');return}
@@ -14345,7 +14349,7 @@ function camera159b(source,target,w,h,angle,flash,grain,scene){
  $s('lens').addEventListener('click',()=>{tab(true);queue(true)});
  $s('tools').addEventListener('click',e=>{const b=e.target.closest('button[data-t]');if(!b)return;
   for(const x of $s('tools').children)press(x,x===b);
-  for(const l of $s('adjustPanel').querySelectorAll('label'))l.classList.toggle('on',!!l.querySelector('#'+b.dataset.t+'159'))});
+  for(const l of $s('adjustPanel').querySelectorAll('label'))l.classList.toggle('on',l.dataset.with===b.dataset.t||!!l.querySelector('#'+b.dataset.t+'159'))});
  $s('exit').addEventListener('click',close);$s('reset').addEventListener('click',reset);
  $s('size').addEventListener('click',()=>{session.large=!session.large;info(session)});
  for(const mode of ['mono','colour'])$s(mode).addEventListener('click',()=>{
@@ -14357,7 +14361,7 @@ function camera159b(source,target,w,h,angle,flash,grain,scene){
  /* one slider through the years: the label follows the finger, the picture a moment after it rests on a stop */let ageW753=0;ageR753.addEventListener('input',()=>{const s=session;if(!s||s.busy){return}s.next753=+ageR753.value;$('#ageO159').textContent=ages[s.next753];msg.textContent='Letting time pass…';save.disabled=true;clearTimeout(ageW753);ageW753=setTimeout(()=>{if(session!==s||vid159||s.finishing226)return;s.age=s.next753;queue()},170)});
  /* one light at a time: the sun is gone when the street lamp is on */
  more752[1].addEventListener('input',()=>{more752[2].value='0'});more752[2].addEventListener('input',()=>{more752[1].value='0'});
- for(const input of [...inputs,...more752,$s('real')]){
+ for(const input of [...inputs,...more752,$s('real'),$s('dust')]){
   input.addEventListener('pointerdown',e=>{held226=e.pointerId;if(settle226){clearTimeout(settle226);settle226=0}});
   input.addEventListener('input',()=>queue(true))
  }
