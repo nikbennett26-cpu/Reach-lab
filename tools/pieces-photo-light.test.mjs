@@ -36,6 +36,6 @@ test('only photo capture permits remaining wet shine in static lit render; the s
  assert.match(page,/wet=shineAny&&l\.id===shineL&&\(!still\|\|photoStill\)/);
  assert.match(page,/function renderDraw\(w,h,\{wall=true,only=-1,lit=false,at=null,photo=false\}\)\{still=true;photoStill=photo;try\{/);
  assert.match(page,/finally\{still=photoStill=false;gl\.disable\(gl\.BLEND\)\}\}/);
- assert.match(page,/base=on\?toCanvas\(render\(w,h,\{wall:true,lit:true,photo:true\}\)\):day,mask=render\(w,h,\{wall:false\}\)/);
+ assert.match(page,/base=on\?toCanvas\(capture\(\{wall:true,lit:true,photo:true\}\)\):day,mask=capture\(\{wall:false\}\)/);
  assert.match(page,/async function shot\(\).*render\(doc\.W,doc\.H,\{wall:true,lit:true\}\)/);
 });
