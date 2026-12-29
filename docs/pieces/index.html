@@ -467,7 +467,7 @@ function pigmentFor(id,m,glass,c,metal,weakness){
  const joint=glass||metal?0:tile?.77:id==='brick'?.44:pore*.25;
  const slick=glass?1:tile?.87:cl((m.gloss||0)*1.54+.08-pore*.4,0,.86);
  const dark=1-cl(Math.max(...c)/.33,0,1),white=cl((Math.min(...c)-.66)/.32,0,1);
- const opacity=metal?1.14:1+.095*dark+.055*white-.14*weakness;
+ const opacity=metal?1.14:1+.30*dark+.09*white-.14*weakness;
  return {pore,joint,slick,opacity,metal,glass}
 }
 const spraySurface=(m,glass=false)=>{if(glass)return{dust:.74,spread:.86};if(m===PLAIN)return{dust:1,spread:1};const q=cl((m.por||0)*1.6+(m.scan?.[0]==='brick'?.20:0),0,1);return{dust:mix(.90,1.40,q),spread:mix(.93,1.18,q)}};
@@ -556,7 +556,8 @@ if(b.w>5.5){float q=length(l);if(b.w<6.5){/* paint blown out along the wall: see
 if(b.w>4.5){/* one slice of a fat cap's cone. Denser towards its rim, so that slices laid along a line add up to an even wash with clean sides; on a curve the outside is softer and thinner */float q=length(l),so=floor(b.z*.001)*.01,tl=mod(b.z,1000.)/499.-1.,out1=clamp(l.y*tl,-1.,1.);if(q>1.7)discard;so*=1.+1.1*max(out1,0.)-.72*max(-out1,0.);float qq=min(q,.955),k=.318/sqrt(1.-qq*qq)*(1.-smoothstep(1.-so,1.+so,q))*mix(1.,3.1*exp(-1.75*(1.+l.y*sign(tl))),min(1.,abs(tl)*1.05));/* round a bend the paint packs into a crisp dark line on the inside and melts away to nothing outside */
 if(FatProfile<0.)k=mix(k,.64*(1.-smoothstep(.45,1.18,q)),.38);
 float q2=h3(vec3(floor(w)+vec2(floor(Sd)*7.,0.),2.)).x;float fillCore=1.-smoothstep(.45,1.,q);
- k*=1.+fillCore*(.14+.095*sin(l.y*12.+Sd));
+ float bands=rn(vec2(l.y*4.1+Sd,w.x/(Z*13.)+w.y/(Z*29.)))*2.-1.;float patches=rn(w/(Z*8.)+Sd)*2.-1.;
+ k*=1.+fillCore*(.12+.17*bands+.17*patches);
  k*=mix(1.,.25+2.6*q2*q2,min(.8,C.y*1.2)*(1.-.45*fillCore));o=vec4(a.w*k);return;}
 #endif
 
@@ -589,10 +590,11 @@ g=mix(g,core+band+.03*exp(-q*q),RR);gy=mix(C.y,clamp(band*1.5+.25-core,.02,.80),
 if(b.w>.5&&b.w<1.5&&b.z<0.){
  float speed=clamp(-b.z-1.,0.,1.),wide=smoothstep(6.,24.,a.z/Z);
  float body=1.-smoothstep(.38,1.06,d),crossJet=l.y+.06*sin(.071*Sd+.0017*(a.x+a.y)/Z);
- float bands=sin(11.*crossJet+Sd)*.11+sin(19.*crossJet+.31*Sd)*.055;
- g*=1.+body*(.07+wide*(.16+bands*(1.+.45*speed)));
+ float bands=(rn(vec2(crossJet*5.+Sd,(w.x+w.y*.37)/(Z*18.)))-.5)*.34;
+ float variationPatch=(rn(w/(Z*7.)+Sd)-.5)*.25;
+ g*=1.+body*(.07+variationPatch+wide*(.16+bands*(1.+.45*speed)));
  gy*=1.-body*(.35+.24*wide);
- hal*=mix(.58,1.05,wide)*(1.-.42*speed*clamp(l.x,-1.,1.));
+ hal*=mix(.58,1.05,wide)*(1.-.42*speed*clamp(l.x,-1.,1.))*(1.+variationPatch);
 }
 float m=a.w*g*(1.-gy),e=a.w*(g*gy+hal);/* a dusty cap throws its paint in clumps. They belong to the line: made anew for every puff they evened out, and all caps came out alike. Small and sharp, never soft blotches: those looked like a sponge */float q0=h3(vec3(floor(w)+vec2(floor(Sd)*7.,0.),2.)).x;q0=.10+4.7*pow(q0,5.)+.22*rn(w/(Z*3.)+Sd);e*=mix(1.,q0,min(1.,gy*1.8))*.95;o=vec4((m+e)*(1.-smoothstep(1.55,2.5,d0)));/* the outer mist fades to nothing: held still it used to end in a hard circle */
 #endif
@@ -676,6 +678,9 @@ if(spray){
  float loss=absorb*(.43/(1.+.23*k));
  k*=mix(surfaceDust,Substrate.w*(1.+.065*slick),body)*(1.-loss);
  // A light deposit on porous material loses some chroma. A dense fill restores it.
+ float whiteInk=smoothstep(.66,.96,min(c.r,min(c.g,c.b)));
+ float deposit=vn(p*D/Z1*.065+vec2(19.,31.));
+ k*=1.+whiteInk*(1.-smoothstep(1.1,3.5,k))*(deposit-.5)*.18;
  float muted=absorb*.135/(1.+k*k);
  c=mix(c,vec3(dot(c,vec3(.30,.59,.11))),muted);
 }if(MoK>0.){float q=texture(MoT,MoS.xy+p*MoS.zw).b;if(q>.01)k=mix(k,MoK*(1.-exp(-(spray?1.:.9)*k/MoK)),min(1.,q*1.1));}return vec4(c,k*.95*card(p));
@@ -718,17 +723,20 @@ vec4 onWall(vec4 t){vec4 m=texture(Mp,Sc.xy+w*Sc.zw);/* the shop front: flat gla
  float value=dot(pigment,vec3(.30,.59,.11));
  float coat=gls?0.:(1.-mtl)*(1.-rL)*smoothstep(.22,1.65,th);
  float darkInk=1.-smoothstep(.10,.46,value);
- th*=1.+coat*(.15+.32*darkInk);
+ th*=1.+coat*(.15+.55*darkInk);
 /* the photo is finer than the map (803), so under paint every joint was a soft band and small cracks were gone, as if the paint were a sticker. Where the map says there is shape, the photo says exactly where: the map's soft edge goes and the photo's sharp one takes its place. The map never has stains or lettering in it, so those stay out. A first coat doesn't get down into a crack, more paint closes it (804). Fd: how much, 0 from further off or with a small photo */
 if(Fd>0.&&!gls&&(Dk<0.||Rs>.5||!isDoor(inDoor(w)))){vec2 P=Sc.xy+w*Sc.zw,e=1.6/vec2(textureSize(Mp,0)),f=vec2(e.x,-e.y);const vec3 Y=vec3(.30,.59,.11);vec4 n=vec4(texture(Mp,P+e).g,texture(Mp,P-e).g,texture(Mp,P+f).g,texture(Mp,P-f).g);float b=.5*max(max(n.x+n.z,n.x+n.w),max(n.y+n.z,n.y+n.w)),lo=min(m.g,min(min(n.x,n.y),min(n.z,n.w))),k=smoothstep(.05,.17,(max(m.g,b)-lo)/max(b,.1))*Fd*(1.-.6*rL);/* b: the brighter side of a joint, in the map and at the same places in the photo */if(k>0.){vec4 z=vec4(dot(texture(W,P+e).rgb,Y),dot(texture(W,P-e).rgb,Y),dot(texture(W,P+f).rgb,Y),dot(texture(W,P-f).rgb,Y));float q=(dot(texture(W,P).rgb,Y)+.02)/(.5*max(max(z.x+z.z,z.x+z.w),max(z.y+z.z,z.y+z.w))+.02);q=max(q,m.g/max(b,.1)*mix(.70,1.,smoothstep(.34,.46,m.g)));/* only where the map has a hollow: beside a shiny rivet it drew black dots */m.g=mix(m.g,b*clamp(q,.35,1.18),k);th*=1.-k*.75*(1.-smoothstep(.50,.90,q))*exp(-th*.40);}}
 float hi=smoothstep(-.35,.45,m.a*2.-1.);float t0=th;/* chrome hides whatever it goes over in one coat */th*=1.+1.6*mtl;vec2 sf=vec2(.5);bool sc1=Sz.x>0.&&!gls&&(Rs<.5||isDoor(inDoor(w)));/* on the shop front only the slats have it */if(sc1){vec2 v=Sc.xy+w*Sc.zw;if(Su.x<=0.)sf=textureLod(Sf,w*D/(Z1*640.),Sz.y).rg;else if(v.y>Sv.x&&v.y<Sv.y)sf=textureLod(Sf,v*Su.xy+Su.zw,Sz.y).rg;}float reach=mix(m.b,1.,.30)*mix(1.,.10+1.250*hi,Mt.w*(.35+.65*exp(-th*.55)));
+ vec2 wallUV=Sc.xy+w*Sc.zw;
+ float rail=Gw>4.5?max(1.-smoothstep(.0005,.0028,abs(wallUV.x-.5415)),1.-smoothstep(.0005,.0028,abs(wallUV.x-.5525)))*smoothstep(.405,.421,wallUV.y)*(1.-smoothstep(.761,.77,wallUV.y)):0.;
+ reach*=1.-rail*.66*exp(-th*.29);
  // A filled valley still casts a shadow. Never bridge the hard paint mask or a deep open seam.
  float covered=coat*smoothstep(.05,.52,m.b);
- th*=mix(reach,max(reach,.95),covered*.65*smoothstep(.4,2.85,t0));if(Mt.y>0.){vec2 f=w*D/Z1;float n=sc1?sf.r*1.87:.12+1.750*smoothstep(.22,.72,.6*vn(f*.55)+.4*vn(f*1.7+9.));th*=mix(1.,max(n,smoothstep(1.2,4.2,th)*.95),Mt.y);}/* a good second coat closes the pits */th=mix(th,t0,.75*rL);/* a run fills what it runs over */float ds=0.;if(Rp>0.){ds=texture(Gl,Sc.xy+w*Sc.zw).g;}/* dead moss dulls a thin coat (ds) */
+ th*=mix(reach,max(reach,.98),covered*.84*smoothstep(.4,2.85,t0));if(Mt.y>0.){vec2 f=w*D/Z1;float n=sc1?sf.r*1.87:.12+1.750*smoothstep(.22,.72,.6*vn(f*.55)+.4*vn(f*1.7+9.));th*=mix(1.,max(n,smoothstep(1.2,4.2,th)*.95),Mt.y);}/* a good second coat closes the pits */th=mix(th,t0,.75*rL);/* a run fills what it runs over */float ds=0.;if(Rp>0.){ds=texture(Gl,Sc.xy+w*Sc.zw).g;}/* dead moss dulls a thin coat (ds) */
 gQ=smoothstep(.22,.70,m.b)*smoothstep(.10,.36,m.g);/* down in a dark groove it is a dull film, not specks */float a=drops(th);vec3 c=t.rgb/t.a*(1.-ds*.62*exp(-th*.8));// Reserve the very brightest values for highlights rather than diffuse white.
  float ivory=smoothstep(.68,.99,min(pigment.r,min(pigment.g,pigment.b)))*(1.-mtl);
  c*=1.-.088*ivory;
- float s=m.g*2.;if(s<1.)s=.18+.82*s;/* measured on every wall: the map made deep grooves far darker than they are in the photo, so a painted shutter had black stripes */s=mix(s,max(s,.50),rL);/* a run lies in a groove as a line, it isn't cut up by it */if(Fl<1.){float k=pool(Sc.xy+w*Sc.zw);s=mix(s,min(s,1.),(1.-Fl)*smoothstep(.12,.30,k));c*=1.-k*(1.-Fl);}if(sc1){float e=1.+(sf.g-.5)*.58*Sz.x*(1.-.55*rL)*(1.+.7*mtl);c*=min(e,max(1.,1./max(.01,max(c.r,max(c.g,c.b)))));}/* measured bumps, so they show through solid paint too, as they do on a real wall. Quiet: any stronger and the paint looks embossed. Never brighter than the colour can go, or pale specks show *//* light on a ridge brightens paint a little, it never bleaches it: on the shutter pink slats came out white */rdg=smoothstep(.10,.60,s-1.);s=mix(s,1.,(s<1.?.32:.34)*mtl);/* every bump and scratch stands out in chrome, crisper than in any other paint (843), its hollows still never go black */float s2=s>1.?1.+mix(.30,.18,Mt.w)*(1.-exp(-(s-1.)*2.)):s;c*=mix(1.,min(mix(s2,s,mtl),mix(9.,1.12,mtl)),(.92-.95*Mt.y*(1.-exp(-th*.7)))+.50*mtl);/* solid paint hides the stains of a rough wall, and keeps its light and shade */c+=mix((s2-1.)*Mt.z*mix(.8,.26,darkInk*coat),smoothstep(1.10,1.90,s)*.26,mtl)*vec3(.97,1.,1.);{vec3 z=max(c-.78,vec3(0.));c=mix(c,min(c,vec3(.78))+.18*(1.-exp(-z/.18)),mtl);}/* a slat's edge is bright silver, never flat white */
+ float s=m.g*2.;if(s<1.)s=.18+.82*s;/* measured on every wall: the map made deep grooves far darker than they are in the photo, so a painted shutter had black stripes */s=mix(s,max(s,.50),rL);/* a run lies in a groove as a line, it isn't cut up by it */if(Fl<1.){float k=pool(Sc.xy+w*Sc.zw);s=mix(s,min(s,1.),(1.-Fl)*smoothstep(.12,.30,k));c*=1.-k*(1.-Fl);}if(sc1){float e=1.+(sf.g-.5)*.58*Sz.x*(1.-.55*rL)*(1.+.7*mtl);c*=min(e,max(1.,1./max(.01,max(c.r,max(c.g,c.b)))));}/* measured bumps, so they show through solid paint too, as they do on a real wall. Quiet: any stronger and the paint looks embossed. Never brighter than the colour can go, or pale specks show *//* light on a ridge brightens paint a little, it never bleaches it: on the shutter pink slats came out white */rdg=smoothstep(.10,.60,s-1.);s=mix(s,1.,(s<1.?.32:.34)*mtl);/* every bump and scratch stands out in chrome, crisper than in any other paint (843), its hollows still never go black */float s2=s>1.?1.+mix(.30,.18,Mt.w)*(1.-exp(-(s-1.)*2.)):s;c*=mix(1.,min(mix(s2,s,mtl),mix(9.,1.12,mtl)),(.92-.95*Mt.y*(1.-exp(-th*.7)))+.50*mtl);/* solid paint hides the stains of a rough wall, and keeps its light and shade */c+=mix((s2-1.)*Mt.z*mix(.8,.13,darkInk*coat),smoothstep(1.10,1.90,s)*.26,mtl)*vec3(.97,1.,1.);{vec3 z=max(c-.78,vec3(0.));c=mix(c,min(c,vec3(.78))+.18*(1.-exp(-z/.18)),mtl);}/* a slat's edge is bright silver, never flat white */
 /* the sky lies along the shoulder of a bend, and it goes dark again at the very top */
 if(bend>0.){float g=exp(-pow((bend-.60)/.17,2.));c=mix(c,vec3(.80,.87,.94),.26*g*(1.-Mt.y));c*=1.-(Cx<0.?.05:.45)*smoothstep(.80,1.,bend);}/* Cx just under 0: a top sheet that lies open to the sky (hopper), so no dark edge */
 /* painted glass: the lights inside come through the paint and carry its colour. Thin paint glows, thick paint blocks it. A little spills onto the panel round the frame */
@@ -1651,77 +1659,64 @@ if(u.Th)gl.uniform1f(u.Th,!inkOff&&st&&!st.er&&!st.auto/* Fill does its coats in
 /* the light the metallics catch: it follows your view and your hand */
 let lampX=.5;const lampAt=()=>.3+lampX*.55-(view.x+view.y*.4)/innerWidth*.5,shiny=()=>doc.used.some(c=>METAL.includes(c));
 function moveMat(){const c=Math.cos(move.r)*move.k,s=Math.sin(move.r)*move.k,f=move.f,cx=move.cx,cy=move.cy;const a=c*f,b=-s,d=s*f,e=c;return[a,b,d,e,cx+move.x-a*cx-b*cy,cy+move.y-d*cx-e*cy]}
-// Half-scale signed RGB differences from the unpainted photograph, stored around 128.
-// Overlay after compositing so light travels across paint without resampling the 6K wall.
+// Midnight: independent, non-repeating events on the original photograph.
+// The street signal cycle uses physical seconds. A small isolated road reflection
+// changes colour while the permanent green streetlamp and lit window remain intact.
 let rainScene=null,rainP=null;
-const rainFS=`in vec2 w;uniform sampler2D Clip;uniform vec4 Sc;out vec4 o;
+function midnightSignal(t){
+ const cycle=((t%72)+72)%72;
+ if(cycle<29)return [1.,.16,.075];
+ if(cycle<31)return [1.,.63,.12];
+ if(cycle<66)return [.12,1.,.29];
+ if(cycle<69)return [1.,.63,.12];
+ return [1.,.16,.075]
+}
+const rainFS=`in vec2 w;uniform sampler2D Photo;uniform vec4 Sc;uniform vec3 Signal;uniform vec4 Event;uniform float Clock;out vec4 o;
 void main(){
- vec3 d=(texture(Clip,Sc.xy+w*Sc.zw).rgb-vec3(128./255.))*.5;
- d=sign(d)*max(abs(d)-.003,vec3(0.));
- float shadow=max(0.,-min(d.r,min(d.g,d.b)));
- o=vec4(max(d,vec3(0.)),min(.72,shadow*2.85));
+ vec2 p=Sc.xy+w*Sc.zw;
+ vec3 src=texture(Photo,p).rgb;
+ float Y=dot(src,vec3(.2126,.7152,.0722));
+ // The small golden reflection, broken by the existing wet asphalt texture.
+ float shape=exp(-pow((p.x-.416)/.020,2.))*smoothstep(.791,.813,p.y)*(1.-smoothstep(.865,.903,p.y));
+ float gold=smoothstep(.015,.12,src.r-src.b)*smoothstep(.45,.92,src.r/max(src.g,.015));
+ float ripple=.82+.18*sin(p.y*680.+p.x*90.+Clock*1.7);
+ float reflection=shape*gold*ripple*.83;
+ vec3 colour=Signal*(Y*.84+.018);
+ // Independent car light sweeps softly across shutters and road, not the entire scene.
+ float x=Event.x,car=Event.y;
+ float wall=exp(-pow((p.x-x)/.25,2.)-pow((p.y-.69)/.26,2.));
+ float road=exp(-pow((p.x-x)/.16,2.)-pow((p.y-.855)/.073,2.))*smoothstep(.79,.83,p.y);
+ vec3 pass=vec3(1.,.89,.66)*car*(wall*.045+road*.09)*(.45+.65*Y);
+ // The light from the TV stays inside the warm upper window.
+ float pane=smoothstep(.337,.354,p.x)*(1.-smoothstep(.423,.437,p.x))*smoothstep(.25,.263,p.y)*(1.-smoothstep(.343,.354,p.y));
+ vec3 tv=vec3(.62,.78,1.)*pane*Event.z*(.12+.65*Y);
+ o=vec4(colour*reflection+pass+tv,reflection);
 }`;
-function rainPause(r){
- r.v.pause();
- if(r.pass){try{r.pass.s.stop()}catch{}r.pass=null}
-}
-function rainDrop(){
- const r=rainScene;if(!r)return;
- rainScene=null;rainPause(r);r.v.removeAttribute('src');r.v.load();
- if(r.t)gl.deleteTexture(r.t);
- dirtyView=true
-}
-function rainStart(r){
- if(r.pending||r.bad)return;
- r.pending=true;
- r.v.play().catch(()=>{r.blocked=true}).finally(()=>{r.pending=false})
-}
-document.addEventListener('pointerdown',()=>{
- const r=rainScene;if(r?.blocked&&!wingRest()){r.blocked=false;rainStart(r)}
-},true);
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&rainScene)rainPause(rainScene)});
+function rainDrop(){if(!rainScene)return;const r=rainScene;rainScene=null;if(r.pass)try{r.pass.s.stop()}catch{}dirtyView=true}
 function rainStep(){
  if(doc.surf!=='midnight'||!surfPx||calm.matches){rainDrop();return}
- if(wingRest()||!$('gal').hidden){if(rainScene)rainPause(rainScene);return}
- if(!rainScene){
-  const v=document.createElement('video');
-  v.muted=true;v.defaultMuted=true;v.playsInline=true;v.loop=true;
-  const r=rainScene={v,at:-1,stamp:-1};v.onerror=()=>{r.bad=true;dirtyView=true};
-  v.src='midnight-motion.mp4';rainStart(r);return
+ if(wingRest()||!$('gal').hidden)return;
+ if(!rainScene)rainScene={start:now-ambR(0,65),next:now+ambR(7,18),tvAt:now,tv:0,target:0,stamp:-1,dir:1,car:0,x:0};
+ const r=rainScene;
+ if(now-r.stamp<(stroking()||small?.10:.055))return;
+ r.stamp=now;
+ if(now>=r.tvAt){r.tvAt=now+ambR(.8,4.8);r.target=ambR(.007,.055)*(Math.random()<.18?.18:1)}
+ r.tv=mix(r.tv,r.target,.19);
+ if(now>=r.next){r.startCar=now;r.duration=ambR(6.3,9.2);r.dir=Math.random()<.5?-1:1;r.next=now+r.duration+ambGap(19,52);
+  if(hr?.k==='midnight'&&hr.bits&&S.room&&ac?.state==='running'){
+   const pan=hearSide(-r.dir*.65),a=hearPlay(hr.bits,.14,0,0,Math.min(hr.bits.duration,r.duration),pan);
+   if(a){r.pass=a;if(pan){pan.pan.linearRampToValueAtTime(r.dir*.65,ac.currentTime+Math.min(hr.bits.duration,r.duration));a.s.onended=()=>{hr?.all.delete(a.s);try{a.g.disconnect();pan.disconnect()}catch{}}}}
+  }
  }
- const r=rainScene,v=r.v;
- if(r.bad||r.blocked)return;
- if(v.paused){rainStart(r);return}
- if(v.readyState<2)return;
- const t=v.currentTime;
- if(t<r.at)r.played=false;
- if(!r.played&&t>=1.5&&t<3.5&&hr?.k==='midnight'&&hr.bits&&S.room&&ac.state==='running'){
-  r.played=true;r.pass=hearPlay(hr.bits,.19,0,t-1.5)
- }
- r.at=t;
- const frame=Math.floor(t*25);
- if(frame===r.frame||now-r.stamp<(stroking()||small?.077:.031))return;
- r.frame=frame;r.stamp=now;r.fresh=true;dirtyView=true
+ const t=r.startCar==null?-1:(now-r.startCar)/r.duration;
+ r.car=t>=0&&t<1?Math.sin(t*Math.PI)**2:0;r.x=.5+r.dir*(Math.max(0,t)-.5)*1.65;
+ r.signal=midnightSignal(now-r.start);dirtyView=true
 }
 function rainDraw(M){
- const r=rainScene;if(!r||r.bad||doc.surf!=='midnight'||!surfPx||(!r.fresh&&!r.t))return;
- try{
-  if(!rainP)rainP=prog(QV,rainFS);
-  const first=!r.t;
-  if(first)r.t=gl.createTexture();
-  bind(7,r);
-  if(first){
-   for(const k of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE);
-   for(const k of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,k,gl.LINEAR);
-  }
-  if(r.fresh){
-   if(first)gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,r.v);
-   else gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,gl.RGBA,gl.UNSIGNED_BYTE,r.v);
-   r.fresh=false
-  }
-  use(rainP,u=>{gl.uniform1i(u.Clip,7);gl.uniform4f(u.Sc,...surfSc);gl.uniform4f(u.M,...M)});
-  gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.ONE,gl.ONE_MINUS_SRC_ALPHA,gl.ZERO,gl.ONE);Q()
- }catch{r.bad=true;rainPause(r)}finally{gl.disable(gl.BLEND)}
+ const r=rainScene;if(!r?.signal||doc.surf!=='midnight'||!surfPx)return;
+ rainP??=prog(QV,rainFS);bind(0,surf);
+ use(rainP,u=>{gl.uniform1i(u.Photo,0);gl.uniform4f(u.Sc,...surfSc);gl.uniform4f(u.M,...M);gl.uniform3f(u.Signal,...r.signal);gl.uniform4f(u.Event,r.x,r.car,r.tv,0);gl.uniform1f(u.Clock,now%1000)});
+ gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.ONE,gl.ONE_MINUS_SRC_ALPHA,gl.ZERO,gl.ONE);Q();gl.disable(gl.BLEND)
 }
 
 function draw(){if(stroking()){flush();liveLay()}target(null);gl.clearColor(...edge,1);gl.clear(gl.COLOR_BUFFER_BIT);
@@ -1760,7 +1755,7 @@ function byHand(w,h,{wall=true,only=-1}){const d=new Uint8ClampedArray(w*h*4),q=
  layers.forEach((l,n)=>{if(only<0?!l.vis:n!==only)return;const a=inkOf(l,w,h);if(!a.n)return;const op=only<0?l.op:1;for(let i=0,k=0;i<w*h;i++,k+=4){let z=a.d[k+3]/255;if(z<.004)continue;let s=1;if(q){const j=at[i];if(surfDoor&&!shut&&inDoorway((i%w+.5)/w*doc.W,(Math.floor(i/w)+.5)/h*doc.H))continue;s=q.d[j+1]/127.5;if(s<1)s=.18+.82*s;z*=q.d[j]/255}z*=op;const g=op*(q?q.d[at[i]]/255:1),b=1-z;d[k]=d[k]*b+a.d[k]*s*g;d[k+1]=d[k+1]*b+a.d[k+1]*s*g;d[k+2]=d[k+2]*b+a.d[k+2]*s*g;d[k+3]=d[k+3]*b+z*255}});return d}
 let viaCv=false;
 function renderDraw(w,h,{wall=true,only=-1,lit=false,at=null,photo=false}){still=true;photoStill=photo;try{const M=at?[2*w/at[2],2*h/at[3],-1-2*at[0]/at[2],-1-2*at[1]/at[3]]:[2,2,-1,-1],px=[1/w,1/h];if(wall){gl.disable(gl.BLEND);bind(0,nightWall());bind(9,surfDoor||surfLamp||surf);use(P_WL,u=>{doorU(u);shutterDetailU(u);grainU(u,px);bind(5,surfMap||surf);gl.uniform1i(u.Mp,5);scanU(u,px,surfPx&&mat().scan,1);gl.uniform2f(u.Cm,doc.W/PXCM(),doc.H/PXCM());gl.uniform1f(u.Sk,surfPx?.010+.27*(mat().por||0):.014);gl.uniform1i(u.Dr,9);gl.uniform1i(u.W,0);gl.uniform4f(u.Sc,...surfSc);gl.uniform4f(u.M,...M);gl.uniform2f(u.px,...px)});Q()}
- if(lit&&ltOn())litLayers(M,px,l=>l.vis);else layers.forEach((l,i)=>(only<0?l.vis:i===only)&&layerPass(only<0?l:{...l,clip:false},i,M,px,0,only>=0));if(wall&&only<0)poolPass(M,px,at?at[2]:w,at?at[3]:h);if(lit&&ltOn())ltShade(M,px)}finally{still=photoStill=false;gl.disable(gl.BLEND)}}
+ if(lit&&ltOn())litLayers(M,px,l=>l.vis);else layers.forEach((l,i)=>(only<0?l.vis:i===only)&&layerPass(only<0?l:{...l,clip:false},i,M,px,0,only>=0));if(wall&&only<0)poolPass(M,px,at?at[2]:w,at?at[3]:h);if(lit&&ltOn())ltShade(M,px);if(wall&&only<0)rainDraw(M)}finally{still=photoStill=false;gl.disable(gl.BLEND)}}
 const toCanvas=(im,c=document.createElement('canvas'))=>{c.width=im.width;c.height=im.height;c.getContext('2d').putImageData(im,0,0);return c};
 
 /* ---------- undo: only the painted rectangle is kept, on the GPU ---------- */
@@ -2096,7 +2091,7 @@ function endStroke(cancel){const s=st;if(!s||s.done)return;if(!cancel){feedStrok
 
 /* ---------- loop ---------- */
 let now=0,last=0;
-function tick(t){requestAnimationFrame(tick);if(!doc||gl.isContextLost()||!$('gal').hidden){if(rainScene)rainPause(rainScene);rollerStop(true);last=t;return}const dt=Math.min(.05,(t-last)/1000||0);slowStep(t-last);last=t;now=t/1000;
+function tick(t){requestAnimationFrame(tick);if(!doc||gl.isContextLost()||!$('gal').hidden){if(rainScene)rainDrop();rollerStop(true);last=t;return}const dt=Math.min(.05,(t-last)/1000||0);slowStep(t-last);last=t;now=t/1000;
  rainStep();if(glide)glideStep(dt);doorStep(dt);lampStep(dt);airStep(dt);torchStep(dt);sunStep(dt);folkStep(dt);passStep(dt);wingStep(dt);ambStep(dt);uvStep(dt);mwStep(dt);motesStep(dt);fxStep(dt);ratStep(dt);hearStep(dt);musicStep();bagStep(dt);roadStep(dt);stepBlue();shutterDetailStep(dt);if(auto)autoStep();else if(stroking()){feedStroke();flareBar();hiss(st?S.press*1.2*(st.pen?st.press:1):0)}
  if(stroking()&&st?.b?.roll||rollerVoice||rollerMotion)rollerStep();
  if(drips.length){runDrips(dt);if(!running()&&!stroking()&&open){close();touchSave();thumbsLater()}}
@@ -2465,7 +2460,7 @@ function hiss(f){
 /* ---------- the sound of a place (835) ----------
    The owner, of sounds that belong to a surface: "Yes I think it might add to the immersion". Quiet, under the can. Files made by tools/sounds/subway.py; the train and the station air are out of two real recordings he picked (836). They are fetched after the wall is up, only for the wall on show, and let go with it. A phone gives no sound before the first touch, so it fades in from there; it stops with the page out of sight. Surroundings in More turns it off.
    room: goes round a stretch of `len` seconds. rest, up: how many seconds the air of the place lies nearly still and how many it is up (`hearAir`). amb: his recording of a platform, one of its two far trains now and then (`FARTRAIN`), nothing between. train: heard `lead` seconds before it is seen. bits: small things, one every 3 s of the file. hum: the tube (American mains: 120), which buzzes and ticks when it stutters. cars: tyres on a wet road, round `clen` seconds: `hearCars` makes every vehicle of the motorway out of it, where it is in the picture. park: `hearPark` and `hearCar`, a car with squealing tyres */
-const HEAR={midnight:{room:'midnight-room.mp3',len:35,vol:.16,roomCut:[3900,4900],rest:[12,27],up:[13,25],bits:'midnight-car.mp3',singleCave:true},subway:{room:'snd-subway.mp3',len:16,vol:.11,rest:[14,38],up:[7,17],amb:'snd-subway-amb.mp3',avol:.15,train:'snd-subway-train.mp3',lead:4,tvol:.285,bits:'snd-subway-bits.mp3',bvol:.20,bell:1,hum:120},motorway:{room:'snd-motorway.mp3',len:24,vol:.12,rest:[9,24],up:[14,34],cars:'snd-motorway-car.mp3',clen:6,cvol:.64},carpark:{room:'snd-carpark.mp3',len:10,vol:.085,rest:[20,55],up:[6,15],bits:'snd-carpark-bits.mp3',bvol:.235,hum:100,park:1},
+const HEAR={midnight:{room:'midnight-room.mp3',len:35,vol:.16,roomCut:[3900,4900],rest:[12,27],up:[13,25],bits:'midnight-car.mp3',tv:'midnight-tv.mp3',singleCave:true},subway:{room:'snd-subway.mp3',len:16,vol:.11,rest:[14,38],up:[7,17],amb:'snd-subway-amb.mp3',avol:.15,train:'snd-subway-train.mp3',lead:4,tvol:.285,bits:'snd-subway-bits.mp3',bvol:.20,bell:1,hum:120},motorway:{room:'snd-motorway.mp3',len:24,vol:.12,rest:[9,24],up:[14,34],cars:'snd-motorway-car.mp3',clen:6,cvol:.64},carpark:{room:'snd-carpark.mp3',len:10,vol:.085,rest:[20,55],up:[6,15],bits:'snd-carpark-bits.mp3',bvol:.235,hum:100,park:1},
  /* 841, out of the same recordings: other platforms, wet places underground, and walls with a road near by that is out of the picture */
  longtrain:{room:'snd-subway.mp3',len:16,vol:.10,rest:[14,38],up:[7,17],amb:'snd-subway-amb.mp3',avol:.15,bits:'snd-subway-bits.mp3',bvol:.20,bell:1},metro:{room:'snd-metro-mechanical.mp3',len:24,vol:.10,rest:[24,60],up:[10,25],mechanical:1},
  water:{room:'snd-carpark.mp3',len:10,vol:.06,rest:[16,40],up:[8,18],bits:'snd-subway-bits.mp3',bvol:.30,drip:[2.5,11]},culvert:{room:'snd-carpark.mp3',len:10,vol:.020,roomCut:[360,740]/* enclosed air, not the car park hiss */,rest:[20,50],up:[6,14],singleCave:1},warehouse:{room:'snd-carpark.mp3',len:10,vol:.05,rest:[20,55],up:[6,15],bits:'snd-subway-bits.mp3',bvol:.36,drip:[6,16],leak:1},
@@ -2650,11 +2645,11 @@ function hearPark(H,A){if(now<H.bell||fx?.come||fx?.car)return;H.bell=now+ambGap
 function hearStep(dt){const A=hearScene(),want=A&&S.room&&surfPx&&ac&&ac.state==='running'&&!document.hidden;if(hr&&(!want||hr.k!==doc.surf))hearOff();if(!want)return;
  if(!hr){const g=ac.createGain();g.gain.value=0;g.connect(ac.destination);hr={k:doc.surf,g,all:new Set,bit:now+ambGap(16,38),bell:now+ambGap(30,65),far:now+ambGap(30,70),step:0,last:lampS,v:-1};const H=hr;
   /* hum and buzz are made here: one saw, two narrow bands of it */if(A.hum){const o=ac.createOscillator(),b=ac.createBiquadFilter(),c=ac.createBiquadFilter();o.type='sawtooth';o.frequency.value=A.hum;b.type=c.type='bandpass';b.frequency.value=A.hum*4;b.Q.value=.9;c.frequency.value=2100;c.Q.value=.7;H.hum=ac.createGain();H.buzz=ac.createGain();H.hum.gain.value=.005;H.buzz.gain.value=0;const P=ac.createStereoPanner?.();o.connect(b).connect(H.hum);o.connect(c).connect(H.buzz);if(P){P.pan.value=-.5;H.hum.connect(P);H.buzz.connect(P);P.connect(g)}else{H.hum.connect(g);H.buzz.connect(g)}o.start();H.all.add(o)}
-  (async()=>{const b=await hearGet(A.room);if(hr!==H)return;{const s=ac.createBufferSource(),q=ac.createGain(),f=ac.createBiquadFilter();q.gain.value=0;f.type='lowpass';f.Q.value=.2;f.frequency.value=A.roomCut?A.roomCut[0]:4000;s.buffer=b;s.loop=true;s.loopStart=.2;s.loopEnd=.2+A.len;s.connect(f).connect(q).connect(g);s.start(0,.2+Math.random()*A.len);H.all.add(s);/* up first, so the place says where you are */H.air={g:q,f,up:false,at:now,next:0,v:0,top:0}}if(hr!==H)return;if(A.cars){H.road=await hearGet(A.cars);return}if(A.bits)H.bits=await hearGet(A.bits);if(hr===H&&A.train)H.train=await hearGet(A.train);if(hr===H&&A.amb){const m=await hearGet(A.amb);if(hr===H)H.amb=m}})().catch(()=>{})}
+  (async()=>{const b=await hearGet(A.room);if(hr!==H)return;{const s=ac.createBufferSource(),q=ac.createGain(),f=ac.createBiquadFilter();q.gain.value=0;f.type='lowpass';f.Q.value=.2;f.frequency.value=A.roomCut?A.roomCut[0]:4000;s.buffer=b;s.loop=true;s.loopStart=.2;s.loopEnd=.2+A.len;s.connect(f).connect(q).connect(g);s.start(0,.2+Math.random()*A.len);H.all.add(s);/* up first, so the place says where you are */H.air={g:q,f,up:false,at:now,next:0,v:0,top:0}}if(hr!==H)return;if(A.cars){H.road=await hearGet(A.cars);return}if(A.bits)H.bits=await hearGet(A.bits);if(hr===H&&A.tv){H.tv=await hearGet(A.tv);H.tvAt=now+ambR(1,7)}if(hr===H&&A.train)H.train=await hearGet(A.train);if(hr===H&&A.amb){const m=await hearGet(A.amb);if(hr===H)H.amb=m}})().catch(()=>{})}
  const H=hr,busy=stroking(),v=openP||!$('shop').hidden||!$('ex').hidden?.45:1;if(H.air&&H.wasNight!==doc.light){H.wasNight=doc.light;H.air.next=0}
  if(v!==H.v){H.v=v;H.g.gain.setTargetAtTime(v,ac.currentTime,H.t?.3:1.1);H.t=1}
   /* the tired tube */const park=A.park&&fx?.T;if(H.buzz&&(surfLamp||park)){const l=park?Math.min(...park):lampS;if(l!==H.last||H.bz){const bad=(park?fx.fit:fit1)?1:0;H.bz=bad;const t=ac.currentTime;H.hum.gain.setTargetAtTime(.0015+.0035*l,t,.02);H.buzz.gain.setTargetAtTime(bad*(.0035+.011*Math.min(l,1)*(.6+.4*Math.random())),t,.012);if(H.bits&&!park&&(l>.5)!==(H.last>.5))hearPlay(H.bits,A.bvol*(l>.5?1:.5),0,l>.5?12:15,.5);H.last=l}}
- hearAir(H,A);if(A.place)remoteTick(H,A,busy);if(H.road)A.pass?hearPasses(H,A,busy):hearCars(H,A);
+ hearAir(H,A);if(H.tv&&now>H.tvAt){const l=Math.min(H.tv.duration,ambR(4,8)),p=hearSide(-.23);H.tvAt=now+l+ambGap(6,25);const a=hearPlay(H.tv,0,0,ambR(0,Math.max(0,H.tv.duration-l)),l,p);if(a){const t=ac.currentTime;a.g.gain.linearRampToValueAtTime(.12,t+.85);a.g.gain.setValueAtTime(.12,t+l-.8);a.g.gain.linearRampToValueAtTime(0,t+l);if(p)a.s.addEventListener('ended',()=>p.disconnect())}}if(A.place)remoteTick(H,A,busy);if(H.road)A.pass?hearPasses(H,A,busy):hearCars(H,A);
  if(busy&&!A.park)hearCut();
  if(A.singleCave||!H.bits)return;
  if(A.park){hearPark(H,A);return}
@@ -3048,11 +3043,120 @@ const FAR={midnight:.196,panel:.197,gate:.21,beck:.245,hopper:.425,motorway:.36}
  water:[[0,.92,1,1,'w',1]],culvert:[[.15,.84,.90,.92,'w',.6]],beck:[[0,.775,1,1,'w',1]]};
 /* the same, on this piece's part of the picture */
 const thingsHere=()=>[...(doc.surf==='panel'?RIBS.panel.map(x=>[x/1448-.0011,.20,x/1448+.0011,.694,'r',.62])/* the clear strips between the panels */:[]),...(THINGS[doc.surf]||[])].map(([a,b,c,d,k,s])=>[(a-surfSc[0])/surfSc[2],(b-surfSc[1])/surfSc[3],(c-surfSc[0])/surfSc[2],(d-surfSc[1])/surfSc[3],k,s]).filter(r=>r[2]>0&&r[0]<1&&r[3]>0&&r[1]<1);
+// Photo Studio uses a 2 x 2 document footprint on larger work per output pixel. Coordinates refer to the
+// whole scene, so an odd document dimension is re-rasterised rather than cropped.
+// Direct Save, draft thumbnails and layer storage keep their existing resolution.
+function captureSize(W,H){
+ const bin=Math.max(W,H)>=1800&&Math.min(W,H)>=2?2:1;
+ return {w:Math.max(1,Math.round(W/bin)),h:Math.max(1,Math.round(H/bin)),bin};
+}
+// sRGB transfer functions, with the forward curve tabulated to 16-bit linear precision.
+let captureCurves=null;
+function cameraCurves(){
+ if(captureCurves)return captureCurves;
+ const light=new Float32Array(256),display=new Uint8ClampedArray(65536);
+ for(let i=0;i<256;i++){
+  const v=i/255;
+  light[i]=65535*(v<=.04045?v/12.92:((v+.055)/1.055)**2.4);
+ }
+ for(let i=0;i<=65535;i++){
+  const v=i/65535;
+  display[i]=255*(v<=.0031308?12.92*v:1.055*v**(1/2.4)-.055);
+ }
+ return captureCurves={light,display};
+}
+function integratePhoto(im,mask){
+ const W=im.width,H=im.height,w=W/2,h=H/2,src=im.data,dst=new Uint8ClampedArray(w*h*4);
+ const {light,display}=cameraCurves(),stride=W*4;
+ for(let y=0,j=0;y<H;y+=2){
+  for(let i=y*stride,end=i+stride;i<end;i+=8,j+=4){
+   const k=i+stride;
+   if(mask){
+    // Paint-only readback is straight RGBA. Weight by coverage before averaging
+    // so clear pixels cannot create a dark fringe around an outline.
+    const a=src[i+3],b=src[i+7],c=src[k+3],d=src[k+7],sum=a+b+c+d;
+    if(!sum)continue;
+    dst[j+3]=sum*.25;
+    if(sum<1020){
+     for(let ch=0;ch<3;ch++){
+      const p=i+ch,q=k+ch;
+      dst[j+ch]=display[Math.round((a*light[src[p]]+b*light[src[p+4]]+c*light[src[q]]+d*light[src[q+4]])/sum)];
+     }
+     continue
+    }
+   }
+   for(let ch=0;ch<3;ch++){
+    const p=i+ch,q=k+ch;
+    dst[j+ch]=display[Math.round(.25*(light[src[p]]+light[src[p+4]]+light[src[q]]+light[src[q+4]]))];
+   }
+   dst[j+3]=255;
+  }
+ }
+ return new ImageData(dst,w,h)
+}
+
+/* Photo Studio only. Re-evaluate the scene at twice document density.
+   Resolve premultiplied sRGB to straight ImageData in linear light. */
+let photoResolve;
+const resolveFS=`uniform highp sampler2D Source;
+uniform int Side;
+out vec4 o;
+vec3 decodeRGB(vec3 x){
+ return mix(x/12.92,pow((x+.055)/1.055,vec3(2.4)),greaterThan(x,vec3(.04045)));
+}
+vec3 encodeRGB(vec3 x){
+ return mix(12.92*x,1.055*pow(x,vec3(1./2.4))-.055,greaterThan(x,vec3(.0031308)));
+}
+void main(){
+ ivec2 start=ivec2(gl_FragCoord.xy)*Side;
+ vec4 sum=vec4(0.);
+ for(int y=0;y<Side;y++)for(int x=0;x<Side;x++){
+  vec4 s=texelFetch(Source,start+ivec2(x,y),0);
+  if(s.a>0.)sum+=vec4(decodeRGB(min(s.rgb/s.a,vec3(1.)))*s.a,s.a);
+ }
+ o=sum.a>0.?vec4(encodeRGB(sum.rgb/sum.a),sum.a/float(Side*Side)):vec4(0.);
+}`;
+function sampleScene(w,h,side,q){
+ const W=Math.min(w,512),H=Math.min(h,384);
+ let src,dst;
+ glErr();
+ try{
+  photoResolve??=prog(QV,resolveFS);
+  src=mk(W*side,H*side);dst=mk(W,H);
+  for(const fb of [src,dst]){
+   target(fb);
+   if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE||glErr())throw Error('Photo tile unavailable');
+  }
+  const pixels=new Uint8ClampedArray(w*h*4),tile=new Uint8Array(W*H*4);
+  for(let y=0;y<h;y+=H)for(let x=0;x<w;x+=W){
+   const n=Math.min(W,w-x),m=Math.min(H,h-y);
+   target(src);gl.viewport(0,0,n*side,m*side);gl.disable(gl.BLEND);
+   gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
+   renderDraw(w*side,h*side,{...q,at:[x*side,y*side,n*side,m*side]});
+   target(dst);gl.viewport(0,0,n,m);bind(0,src);
+   use(photoResolve,u=>{gl.uniform1i(u.Source,0);gl.uniform1i(u.Side,side)});Q();
+   gl.readPixels(0,0,n,m,gl.RGBA,gl.UNSIGNED_BYTE,tile);
+   if(glErr()||(q.wall!==false&&!tile[3]))throw Error('Photo tile read failed');
+   for(let j=0;j<m;j++)pixels.set(tile.subarray(j*n*4,(j+1)*n*4),((y+j)*w+x)*4);
+  }
+  return new ImageData(pixels,w,h);
+ }finally{gl.disable(gl.BLEND);target(null);rm(src);rm(dst)}
+}
 async function studio(){panel(null);settle();close();toast('Setting up the camera');await new Promise(r=>setTimeout(r,60));
  try{await(studioJs??=new Promise((y,n)=>{const s=document.createElement('script');s.src='studio.js';s.onload=y;s.onerror=()=>{studioJs=null;s.remove();n()};document.head.append(s)}));
-  const k=Math.min(1,Math.sqrt(4.2e6/(doc.W*doc.H))),w=Math.round(doc.W*k),h=Math.round(doc.H*k),ls=layers.map(l=>l.vis);let wall,litWall=null;const on=ltOn();
-  try{layers.forEach(l=>l.vis=false);wall=render(w,h,{wall:true});if(on)litWall=render(w,h,{wall:true,lit:true})}finally{layers.forEach((l,i)=>l.vis=ls[i])}
-  /* with Sun, Torch or Night on he sees the piece in that light here too (819), and the daylight picture comes along for the ageing and the flash */const day=toCanvas(render(w,h,{wall:true})),base=on?toCanvas(render(w,h,{wall:true,lit:true,photo:true})):day,mask=render(w,h,{wall:false});dirtyView=true;await uvInto(base);
+  const {w,h,bin}=captureSize(doc.W,doc.H),ls=layers.map(l=>l.vis);
+  let high=!small;
+  if(high)wayCheck();
+  const capture=q=>{
+   if(high&&!hidBad&&!viaCv&&!scrBad&&!gl.isContextLost()){
+    try{return sampleScene(w,h,bin*2,q)}
+    catch(err){high=false;console.warn('Using standard photo capture',err)}
+   }
+   const frame=render(w*bin,h*bin,q);
+   return bin===2?integratePhoto(frame,q.wall===false):frame;
+  };let wall,litWall=null;const on=ltOn();
+  try{layers.forEach(l=>l.vis=false);wall=capture({wall:true});if(on)litWall=capture({wall:true,lit:true})}finally{layers.forEach((l,i)=>l.vis=ls[i])}
+  /* with Sun, Torch or Night on he sees the piece in that light here too (819), and the daylight picture comes along for the ageing and the flash */const day=toCanvas(capture({wall:true,photo:true})),base=on?toCanvas(capture({wall:true,lit:true,photo:true})):day,mask=capture({wall:false});dirtyView=true;await uvInto(base);
   /* where the weather can reach: all of the wall that takes paint, a light film on the rest, nothing inside open doors */
   let keep=null;if(surfPx){keep=new Uint8Array(w*h);const q=surfPx;for(let y=0,i=0;y<h;y++){const Y=Math.min(q.H-1,Math.floor((surfSc[1]+(y+.5)/h*surfSc[3])*q.H))*q.W;for(let x=0;x<w;x++,i++)keep[i]=46+Math.round(.82*q.d[(Y+Math.min(q.W-1,Math.floor((surfSc[0]+(x+.5)/w*surfSc[2])*q.W)))*4])}if(doorS>0)for(let y=0,i=0;y<h;y++)for(let x=0;x<w;x++,i++)if(inDoorway((x+.5)/w*doc.W,(y+.5)/h*doc.H))keep[i]=0}
   HSStudio.open({base,near:surfPx?thingsHere():[],far:surfPx&&FAR[doc.surf]?cl((FAR[doc.surf]-surfSc[1])/surfSc[3],0,1):0,night:on&&doc.light!==1||doc.surf==='culvert'/* no daylight ever gets in there */,ribbed:doc.surf==='panel',dusty:DUSTAIR[doc.surf]||0,sign:await signHere(w,h),...(on?{day,litWall:{w,h,data:litWall.data}}:{}),wall:{w,h,data:wall.data},mask:mask.data,keep,weather:doc.surf||(doc.dark?'concrete':'wplastic'),surf:doc.surf?SHINE[doc.surf]||'concrete':doc.dark?'concrete':'wplastic',rough:cl(.30+mat().por,0,1),p:Math.min(w,h)/400,wild:wildHere()&&surfPx?{items:wildAll(),g0:0,W:doc.W/PXCM(),lu:HSWild.W[doc.surf].lu}:null});$('ex').hidden=true;$('toast').style.opacity=0

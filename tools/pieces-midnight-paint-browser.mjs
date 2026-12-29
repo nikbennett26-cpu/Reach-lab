@@ -8,9 +8,11 @@ const raw=readFileSync(resolve(root,'pieces/index.html'),'utf8'),marker='\n}\n</
 const hook=`
 window.__midnightTest={
  prepare(){create(0,'midnight');doc.bag=['#111111','#ffffff','#1277c8'];$('intro').hidden=true;$('shop').hidden=true;Object.assign(S,{room:false,music:false,snd:false,drips:false,cap:'superfat'});S.cap=cap().id;ui();},
- state(){const q=surfPx,at=(x,y)=>q?wallAt((x-surfSc[0])/surfSc[2]*doc.W,(y-surfSc[1])/surfSc[3]*doc.H):null;return {surface:doc.surf,photo:q?[q.PW,q.PH]:null,field:q?.field?{w:q.field.w,h:q.field.h,soft:q.field.soft,texture:!!photoTex}:null,cap:S.cap,caps:CAPS.map(c=>c.id),mask:[at(.37,.59),at(.72,.59),at(.49,.92),at(.49,.2)],history:hist.length,open:!!open,err:gl.getError(),video:rainScene?{bad:!!rainScene.bad,ready:rainScene.v.readyState,t:rainScene.v.currentTime,texture:!!rainScene.t,paused:rainScene.v.paused,can:rainScene.v.canPlayType('video/mp4; codecs="avc1.42E01E"')}:null}},
+ state(){const q=surfPx,at=(x,y)=>q?wallAt((x-surfSc[0])/surfSc[2]*doc.W,(y-surfSc[1])/surfSc[3]*doc.H):null;return {surface:doc.surf,photo:q?[q.PW,q.PH]:null,field:q?.field?{w:q.field.w,h:q.field.h,soft:q.field.soft,texture:!!photoTex}:null,cap:S.cap,caps:CAPS.map(c=>c.id),mask:[at(.37,.59),at(.72,.59),at(.49,.92),at(.49,.2)],history:hist.length,open:!!open,err:gl.getError(),motion:rainScene?{signal:rainScene.signal,car:rainScene.car,tv:rainScene.tv,program:!!rainP}:null}},
  use(id,dist,col){S.cap=id;S.dist=dist;S.press=.86;S.col=col;ui();},
  settle(){settle();close()},
+ compareSignal(){const r=rainScene;rainScene={...r,car:0,tv:0,signal:midnightSignal(12),x:.5};const a=render(420,315,{wall:true});rainScene.signal=midnightSignal(45);const b=render(420,315,{wall:true});rainScene=r;dirtyView=true;let changed=0,off=0;for(let j=0;j<315;j++)for(let i=0;i<420;i++){const k=(j*420+i)*4,v=Math.abs(a.data[k]-b.data[k])+Math.abs(a.data[k+1]-b.data[k+1])+Math.abs(a.data[k+2]-b.data[k+2]);if(v>4){changed++;if(j<245)off++}}return {changed,off,err:gl.getError()}},
+ capture(){let capture=sampleScene(520,391,4,{wall:true,photo:true}),small=sampleScene(520,391,2,{wall:false});let n=0;for(let i=3;i<small.data.length;i+=4)if(small.data[i]>5)n++;return {w:capture.width,h:capture.height,alpha:capture.data[3],paint:n,err:gl.getError()}},
  comparePhoto(){const t=photoTex,a=render(240,180,{wall:true,lit:true});photoTex=null;let b;try{b=render(240,180,{wall:true,lit:true})}finally{photoTex=t;dirtyView=true}let n=0,sum=0;for(let i=0;i<a.data.length;i+=4){let v=0;for(let j=0;j<3;j++)v+=Math.abs(a.data[i+j]-b.data[i+j]);if(v>3)n++;sum+=v}return {n,sum,err:gl.getError()}},
 };
 `;
@@ -29,7 +31,7 @@ try{for(const [w,h] of [[412,850],[1080,810]]){
   await p.evaluate(x=>window.__midnightTest.use(...x),[id,dist,col]);const y=h*(.51+i*.045),x=w*.31;
   await p.mouse.move(x,y);await p.mouse.down();for(let j=1;j<=10;j++)await p.mouse.move(x+w*.036*j,y+Math.sin(j)*4);await p.mouse.up();await p.evaluate(()=>window.__midnightTest.settle());let z=await read();assert.ok(z.history>a.history,JSON.stringify({id,a,z}));assert.equal(z.err,0);a=z;
  }
- await p.waitForTimeout(1000);const comparison=await p.evaluate(()=>window.__midnightTest.comparePhoto());assert.ok(comparison.n>10&&comparison.sum>100,JSON.stringify(comparison));assert.equal(comparison.err,0);let z=await read();z.photoComparison=comparison;assert.deepEqual(errors,[]);console.log(w,h,JSON.stringify(z));
+ await p.waitForTimeout(1000);const comparison=await p.evaluate(()=>window.__midnightTest.comparePhoto());assert.ok(comparison.n>10&&comparison.sum>100,JSON.stringify(comparison));assert.equal(comparison.err,0);let z=await read();z.photoComparison=comparison;z.reflection=await p.evaluate(()=>window.__midnightTest.compareSignal());console.log('reflection',z.reflection);assert.ok(z.reflection.changed>0&&z.reflection.off===0&&z.reflection.err===0,JSON.stringify(z.reflection));z.capture=await p.evaluate(()=>window.__midnightTest.capture());assert.ok(z.capture.w===520&&z.capture.h===391&&z.capture.alpha===255&&z.capture.paint>0&&z.capture.err===0,JSON.stringify(z.capture));assert.deepEqual(errors,[]);console.log(w,h,JSON.stringify(z));
  if(process.env.PREVIEW)await p.screenshot({path:process.env.PREVIEW+'-'+w+'.png'});
  await ctx.close()
 }}finally{await b.close();srv.close()}
