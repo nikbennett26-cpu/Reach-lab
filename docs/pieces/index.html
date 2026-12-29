@@ -719,7 +719,7 @@ const hex=a=>'#'+a.map(v=>Math.round(cl(v,0,255)).toString(16).padStart(2,'0')).
 let doc=null,layers=[],act=0,strokeT,before,surf,view={s:1,x:0,y:0},fit=1,dirtyView=true,lid=1;
 const L=()=>layers[act];
 const freshTex=()=>{const o=mk(doc.W,doc.H);blank.add(o);return o},newLayer=(n,t)=>({id:doc.id+'-'+(lid++)+'-'+Math.random().toString(36).slice(2,6),n,tex:t||freshTex(),op:1,vis:true,lock:false,clip:false,dirty:true});
-function setup(meta){for(const o of[...texs])rm(o);hist.length=redo.length=0;drips.length=0;st=null;open=null;
+function setup(meta){canRoomOff();for(const o of[...texs])rm(o);hist.length=redo.length=0;drips.length=0;st=null;open=null;
  {const o='#080605',i=meta.bag?.indexOf(o);if(i>=0)meta.bag.includes(TAR)?meta.bag.splice(i,1):meta.bag[i]=TAR;if(S.col===o)S.col=TAR}/* the tar was black for an hour (809) */doc=meta;strokeT=mk(doc.W,doc.H,true);before=mk(doc.W,doc.H);liveT=mk(doc.W,doc.H);surf=mk(1,1);surfMap=surfGlow=surfDoor=surfLamp=null;surfPx=null;surfSc=[0,0,1,1];
  GW=Math.ceil(doc.W/8);GH=Math.ceil(doc.H/8);film=new Float32Array(GW*GH);filmT=new Float32Array(GW*GH);WC=new Float32Array(GW*GH*3);WA=new Float32Array(GW*GH);WF=new Uint8Array(GW*GH);WT=new Float32Array(GW*GH);wetTex=mk(GW,GH);undT=mk(GW,GH);sealT=mk(GW,GH);sealOn=false;lapT=mk(GW,GH);lapAny=false;shineTex=mk(GW,GH);shineAny=false;card=null;for(const k in clogs)delete clogs[k];layers=[];act=0}
 /* the wall picture and its map, once loaded, are kept for the session */
@@ -768,7 +768,7 @@ $('wseg').innerHTML='<h4>Plain</h4>'+wallBtn('data-d="1"','Dark grey','linear-gr
 $('rw').innerHTML=placeList;
 let wallSaid=false;const resetWalls=()=>{drips.length=0;WA.fill(0);film.fill(0);laid=null},TIP={brick:'Painted brick under a fire escape: lines dip into every joint, and the sun falls across your colours.',metro:'The whole metro car, cab and all. Slide along it with two fingers. Tap a green button to open the doors.',shops:'Two old shops: smooth boards, slatted shutters, iron gratings and stone. Paint steps over every edge, and falls through the gaps in the gratings.',van:'The side of the van on wide pieces, the back shutter on tall ones. Lines step over the slats and drips run long.',luton:'The whole van, parked in the street. The side, the nose and the cab take paint, the glass doesn\u2019t. Slide along it with two fingers. Try Night under Light.',tunnel:'Glossy tiles: lines jog from tile to tile, drips run far, and grout takes a few coats.',under:'Thirsty concrete under the road. The three piers stand out, so a line steps on and off them. The sun falls through the gaps above, across your colours too. Try Night under Light.',motorway:'Smooth painted panels: one coat covers and runs go far. Your colours glow above the two lamps and go dim at the corners.',subway:'Glazed tiles on the far platform: lines jog from tile to tile, drips run far, and the joints take a few coats. The columns, lights and floor stay clean.',concrete:'Thirsty concrete: it dries fast, barely drips and needs a second coat. Paint skips the pits and joints.',shutter:'Tap the small green button to roll the shutter up. Paint the shutter, or the shop window behind it.',lorry:'Riveted panels: lines step over the seams and rivets. Drips run long.',train:'Tap the silver button to open and shut the doors. Paint the glass and the light glows through.',panel:'Clear roadside panels: daylight comes through thin paint. Chrome and solid coats block it, and some drips follow the joints.',tracks:'Old concrete by the tracks: it drinks the paint, dries fast and shows its holes and cracks. The plants, girders and rails stay clean.',carpark:'Underground wall: the lamps light your paint from above, so it glows under them and fades between.',gate:'Smooth old doors: drips run long, the gaps stay dark and the rusty foot takes an extra coat. The flowers stay clean.',carriage:'Tap the brass plate to open and shut the doors. The panels, glass and doors all take paint.',longtrain:'One whole carriage. Slide along it with two fingers. Tap a silver button to open the doors.',longcarriage:'One whole carriage. Slide along it with two fingers. Tap a brass plate to open the doors.',sprinter:'Tap the yellow box to open and shut the door. The panels, glass, door and roof all take paint.',longsprinter:'The whole train. Slide along it with two fingers. Tap a yellow box to open the doors.',warehouse:'Painted blocks: the joints, cracks and broken plaster show through. The puddle mirrors the lower half of the wall.',hopper:'Freight steel: the side, the curved top and the strip along the foot all take paint. The wheel, fittings and frame stay clean.',beck:'Rough, thirsty concrete: it needs a few coats before it goes solid. The water gives back a faint, broken reflection.',water:'Bright at the opening, darker further in, and your colours go with the light. Moss drinks the paint and keeps coming through.',culvert:'Lit by your head torch: colours are bright in the beam and sink into the dark either side of it.'},wallTip=()=>toast(TIP[doc.surf]+(PHONE&&doc.W>doc.H*1.1&&!/lide along/.test(TIP[doc.surf])?' Slide along it with two fingers.':''),4500);
 const wallCol=()=>WALLS[doc.surf]?.c||WALL[doc.dark?'dark':'light'][0];
-function wallTone(){const w=wallCol(),e=WALL.dark[1];document.documentElement.style.setProperty('--wall',w);for(const b of $('wseg').querySelectorAll('button')){const on=b.dataset.s?b.dataset.s===doc.surf:!doc.surf&&!!+b.dataset.d===!!doc.dark;b.classList.toggle('on',on);b.ariaPressed=on}edge=rgb(e);surf=mk(1,1);surfMap=surfGlow=surfDoor=surfLamp=surfPx=null;surfSc=[0,0,1,1];target(surf);gl.clearColor(...rgb(w),1);gl.clear(gl.COLOR_BUFFER_BIT);gc();if(doc.surf)wallSet();torch=null;if(doc.light&&(NONIGHT.includes(doc.surf)||doc.light===1&&NOSUN.includes(doc.surf)))doc.light=0;lightUI();dirtyView=true}
+function wallTone(){canRoomOff();const w=wallCol(),e=WALL.dark[1];document.documentElement.style.setProperty('--wall',w);for(const b of $('wseg').querySelectorAll('button')){const on=b.dataset.s?b.dataset.s===doc.surf:!doc.surf&&!!+b.dataset.d===!!doc.dark;b.classList.toggle('on',on);b.ariaPressed=on}edge=rgb(e);surf=mk(1,1);surfMap=surfGlow=surfDoor=surfLamp=surfPx=null;surfSc=[0,0,1,1];target(surf);gl.clearColor(...rgb(w),1);gl.clear(gl.COLOR_BUFFER_BIT);gc();if(doc.surf)wallSet();torch=null;if(doc.light&&(NONIGHT.includes(doc.surf)||doc.light===1&&NOSUN.includes(doc.surf)))doc.light=0;lightUI();dirtyView=true}
 /* the clear part of the screen between the tools */
 function space(){return{x:0,y:0,w:innerWidth,h:innerHeight}}
 /* the part of it no tool is floating on */
@@ -1010,13 +1010,29 @@ const P_AM=prog(`in vec2 q;in vec4 A;in vec4 B;uniform vec2 D;uniform vec4 M;out
 `in vec2 l;flat in vec3 k;uniform vec4 c;out vec4 o;float dh(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}float dn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(dh(i),dh(i+vec2(1,0)),f.x),mix(dh(i+vec2(0,1)),dh(i+vec2(1,1)),f.x),f.y);}void main(){float d=dot(l,l);if(k.y<.5){float C=cos(k.z),S=sin(k.z);vec2 q=vec2(C*l.x-S*l.y,(S*l.x+C*l.y)*(1.25+.9*fract(k.z*5.3)));d=dot(q,q)*(1.+.35*sin(atan(q.y,q.x)*3.+k.z*9.));}/* a flying speck is never a neat round dot */if(d>1.)discard;float a;if(k.y>.5){/* a puff of dust: a ragged little cloud, powder all through it and no edge you could point at */vec2 q=l*2.1+k.z*7.;float n=.60*dn(q)+.40*dn(q*2.3+4.),g=.5*dn(mat2(.8,.6,-.6,.8)*gl_FragCoord.xy*.41+k.z*3.)+.5*dh(floor(gl_FragCoord.xy*.5)+k.z);a=k.x*(1.-d)*(1.-d)*smoothstep(.12,.85,n+.30*(1.-d))*1.45*(.62+.76*g);}else a=k.x*(1.-d)*(1.-d*.6);o=vec4(c.rgb*a,a);}`);
 /* the measure of the mist: a centimetre of wall, but never under 9 points of the screen. On a phone a real centimetre is 2 points, so every speck stayed under the finger ("can't see any") */
 const airU=()=>Math.max(PXCM(),9/view.s);
+/* Outdoor breeze: an occasional little breeze carries only the suspended, finest aerosol
+   sideways while it is in the air. It never changes a rim, cap, wet film, settled overspray,
+   filled layer or saved picture. A separate random clock leaves the paint's own chance alone.
+   The motorway is open air, while the open-sided underpass is comparatively sheltered. */
+let airWind=null,airWindFor=null,airWindQ=(Date.now()&0x7fffffff)||1;
+const airWindR=()=>{airWindQ=(Math.imul(airWindQ,1664525)+1013904223)&0x7fffffff;return airWindQ/0x7fffffff};
+const airWindExposure=()=>doc?.surf==='motorway'?1.06:doc?.surf==='under'?.38:outNow()?1:0;
+function airBreeze(t){
+ const exposure=airWindExposure();if(!exposure||!surfPx||calm.matches||document.hidden){airWind=null;airWindFor=null;return 0}
+ if(airWindFor!==doc){airWindFor=doc;airWind=null}
+ const w=airWind??={next:t+6+8*airWindR(),start:-1,dur:1,dir:1,power:0};
+ if(w.start>=0&&t>=w.start+w.dur){w.start=-1;w.next=t+19+31*airWindR()}
+ if(w.start<0&&t>=w.next){if(t>w.next+7){/* no gust from a long-closed menu or a different drawing session */w.next=t+4+12*airWindR();return 0}w.start=t;w.dur=2.8+1.8*airWindR();w.power=3.2+1.5*airWindR();w.dir=airWindR()<.5?-1:1}
+ if(w.start<0)return 0;const q=cl((t-w.start)/w.dur,0,1),env=Math.sin(Math.PI*q)**2;
+ return w.dir*w.power*env*exposure;
+}
 function airPuff(s,x,y,dt,r){if(calm.matches||!(dt>0))return;const u=airU(),x0=s.ax??x,y0=s.ay??y,far=cl((S.dist-3)/27,0,1),R=Math.max(r,.4*u),k=airK*Math.min(1.5,.35+S.press)*(cap().os??1)*.85/* filling in goes over the same place again and again, and the clouds piled up until they hid the piece (773): less the longer a line goes on */*mix(1,.56,cl(((s.at=(s.at||0)+dt)-.8)/2.5,0,1));s.ax=x;s.ay=y;airC=s.c;
  const hx=cl((x-x0)/dt,-90*u,90*u)*.10,hy=cl((y-y0)/dt,-90*u,90*u)*.10;
  s.aq=(s.aq||0)+dt*k*mix(60,85,far)*cl(.7+.3*R/u,.7,1.6);s.ab=(s.ab||0)+dt*k*mix(62,84,far);
  const put=b=>{if(air.length>=390)return;const t=airR(),a=airR()*6.2832,z=R*(b?.2+.5*airR():.5+.8*airR()),v=(b?4+13*airR():10+38*airR()**1.5)*u;air.push({x:mix(x0,x,t)+Math.cos(a)*z,y:mix(y0,y,t)+Math.sin(a)*z,vx:Math.cos(a)*v+hx,vy:Math.sin(a)*v+hy,t:0,n:b?.55+.6*airR():.5+1.2*airR()**1.4,r:b?R*.35+u*(.7+3.4*airR()**1.6):u*(.05+.05*airR()**3),a:b?(.078+.034*far)*(.6+.8*airR()):.24+.16*airR(),b,p:airR()*6.28})};
  while(s.aq>1){s.aq--;put(0)}while(s.ab>1){s.ab--;put(1)}}
-function airStep(dt){if(!air.length)return;/* a device that is struggling gets less of it */if(dt>.034)airK=Math.max(.5,airK-.04);else if(dt<.022)airK=Math.min(1,airK+.01);const u=airU(),e=Math.exp(-dt*4.5);
- for(const p of air){p.t+=dt;p.vx*=e;p.vy*=e;const w=(p.b?1.4:3.2)*u;p.x+=(p.vx+Math.sin(p.p+p.t*3.1+p.y/u*.35)*w)*dt;p.y+=(p.vy+Math.cos(p.p*1.7+p.t*2.6+p.x/u*.35)*w*.7+(p.b?.6:2.4)*u)*dt}
+function airStep(dt){if(!air.length)return;/* a device that is struggling gets less of it */if(dt>.034)airK=Math.max(.5,airK-.04);else if(dt<.022)airK=Math.min(1,airK+.01);const u=airU(),e=Math.exp(-dt*4.5),breeze=airBreeze(now)*u;
+ for(const p of air){p.t+=dt;p.vx*=e;p.vy*=e;const w=(p.b?1.4:3.2)*u;p.x+=(p.vx+Math.sin(p.p+p.t*3.1+p.y/u*.35)*w)*dt;p.y+=(p.vy+Math.cos(p.p*1.7+p.t*2.6+p.x/u*.35)*w*.7+(p.b?.6:2.4)*u)*dt;if(breeze)p.x+=breeze*(p.b?1:.63)*cl(p.t/.20,0,1)*dt}
  air=air.filter(p=>p.t<p.n);dirtyView=true}
 function airDraw(M){if(!air.length)return;const dot=.8/view.s/* never smaller than the eye can catch on a sharp screen */;let n=0;for(const b of[1,0])for(const p of air){if(p.b!==b)continue;const q=p.t/p.n,f=Math.min(1,q*7)*(1-q)**(p.b?1.3:.8),r=p.b?p.r*(1+1.1*q):p.r,z=Math.max(r,dot);airB.set([p.x,p.y,z,p.a*f*(p.b?1:Math.max(.35,Math.min(1,r/z))),1,0,0,0],n*8);airB[n*8+4]=p.b;airB[n*8+5]=p.p;n++}
  gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.bindBuffer(gl.ARRAY_BUFFER,inst);gl.bufferData(gl.ARRAY_BUFFER,airB.subarray(0,n*8),gl.STREAM_DRAW);use(P_AM,u=>{gl.uniform4f(u.M,...M);gl.uniform4f(u.c,...airC,1)});gl.bindVertexArray(vaI);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,n);gl.disable(gl.BLEND)}
@@ -1596,12 +1612,13 @@ function flare(){const s=st,b=s.b;if(!(S.flare||b.fl)||s.er||b.asp<1&&!b.fl)retu
 function endStroke(cancel){const s=st;if(!s||s.done)return;if(!cancel){feedStroke();s.end=1;if(Math.hypot(s.x-s.mx,s.y-s.my)>.5||!s.len)lay(s.mx,s.my,s.px,s.py,s.x,s.y,s.len?0:.05);flare();if(!s.er&&S.drips)toFoot(s);flush();if(!s.er)clogs[tin()]={v:s.clog>.12?s.clog:0,t:secs()};
   const l=L(),r=rect(open.r);if(r[2]>0&&r[3]>0){glsL=isGls(l);inkLay(l.tex,l,s,r);if(card&&!s.er)cardKeep(s)}l.dirty=true}
  else{drips.length=0;blit(before,L().tex,0,0,doc.W,doc.H,0,0);open=null}
- s.done=true;bn=0;dirtyView=true;flareBar();hiss(0);if(!running())close();btns();touchSave()}
+ s.done=true;bn=0;dirtyView=true;flareBar();rollerStop(true);hiss(0);if(!running())close();btns();touchSave()}
 
 /* ---------- loop ---------- */
 let now=0,last=0;
-function tick(t){requestAnimationFrame(tick);if(!doc||gl.isContextLost()||!$('gal').hidden){last=t;return}const dt=Math.min(.05,(t-last)/1000||0);slowStep(t-last);last=t;now=t/1000;
+function tick(t){requestAnimationFrame(tick);if(!doc||gl.isContextLost()||!$('gal').hidden){rollerStop(true);last=t;return}const dt=Math.min(.05,(t-last)/1000||0);slowStep(t-last);last=t;now=t/1000;
  if(glide)glideStep(dt);doorStep(dt);lampStep(dt);airStep(dt);torchStep(dt);sunStep(dt);folkStep(dt);passStep(dt);wingStep(dt);ambStep(dt);uvStep(dt);mwStep(dt);motesStep(dt);fxStep(dt);ratStep(dt);hearStep(dt);bagStep(dt);roadStep(dt);stepBlue();shutterDetailStep(dt);if(auto)autoStep();else if(stroking()){feedStroke();flareBar();hiss(st?S.press*1.2*(st.pen?st.press:1):0)}
+ if(stroking()&&st?.b?.roll||rollerVoice||rollerMotion)rollerStep();
  if(drips.length){runDrips(dt);if(!running()&&!stroking()&&open){close();touchSave();thumbsLater()}}
  if(shineAny&&now-shineAt>(stroking()?.05:.14))shineUp();
  if(dirtyView){dirtyView=false;draw()}}
@@ -1680,8 +1697,105 @@ function setPick(v){pick=v;$('bPick').classList.toggle('on',v);if(!v)keep()}
 
 /* ---------- can sound ---------- */
 let ac,ng,nf;
+/* Local early spray reflections: outdoor walls retain their unaltered dry sound.
+   One lazy, bounded multi-tap path per enclosed scene. No feedback/reverb tail loop,
+   and no new nodes on individual stroke dabs or ordinary sample crossfades.
+   Independent of Surroundings: these are reflections of the tool, not added ambience. */
+const CAN_ROOMS={
+ under:{cut:3900,taps:[[.043,.095],[.091,.070],[.157,.040],[.231,.023]]},
+ carpark:{cut:4200,taps:[[.029,.115],[.067,.090],[.117,.060],[.184,.037],[.269,.019]]},
+ warehouse:{cut:3700,taps:[[.044,.110],[.098,.078],[.172,.055],[.281,.033],[.389,.018]]},
+ subway:{cut:4600,taps:[[.034,.11],[.084,.077],[.151,.051],[.247,.030]]},
+ tunnel:{cut:4400,taps:[[.041,.11],[.092,.075],[.161,.048],[.258,.027]]},
+ water:{cut:3300,taps:[[.051,.106],[.109,.075],[.190,.050],[.302,.028],[.416,.014]]},
+ culvert:{cut:3500,taps:[[.025,.11],[.060,.084],[.116,.052],[.220,.033],[.348,.018]]}
+};
+let canRoom=null;
+function canRoomOff(){
+ const r=canRoom;if(!r)return;canRoom=null;
+ if(ng)try{ng.disconnect(r.f)}catch{}
+ for(const n of r.nodes)try{n.disconnect()}catch{}
+}
+function canRoomSend(n){
+ const k=doc?.surf,profile=CAN_ROOMS[k];if(canRoom&&canRoom.k!==k)canRoomOff();
+ if(!profile||!ac||!S.snd||document.hidden)return;
+ if(!canRoom){
+  const f=ac.createBiquadFilter(),h=ac.createBiquadFilter(),out=ac.createGain(),nodes=[f,h,out];
+  f.type='lowpass';f.frequency.value=profile.cut;f.Q.value=.35;h.type='highpass';h.frequency.value=240;h.Q.value=.4;
+  f.connect(h);out.gain.value=.78;out.connect(ac.destination);
+  profile.taps.forEach(([delay,amount],i)=>{
+   const d=ac.createDelay(.5),g=ac.createGain(),pan=ac.createStereoPanner?.();d.delayTime.value=delay;g.gain.value=amount;h.connect(d).connect(g);
+   if(pan){pan.pan.value=(i%2?1:-1)*(.14+i*.035);g.connect(pan).connect(out);nodes.push(pan)}else g.connect(out);
+   nodes.push(d,g);
+  });
+  canRoom={k,f,out,nodes,sent:new WeakSet()};
+ }
+ if(!canRoom.sent.has(n)){n.connect(canRoom.f);canRoom.sent.add(n)}
+}
 /* Recorded close-range can acoustics. Nothing here changes the painting engine:
    pressure, cap dimensions and the existing visible clog gate drive the sound. */
+
+/* Actual moving paint roller: authentic sleeve recordings with a quiet wet texture.
+   Each loop is faded by the travelled painted distance and the existing nap-load value,
+   never by a finger merely resting on the wall. Separate from spray, room and can EQ. */
+const rollerFiles={brick:'snd-roller-brick.mp3',concrete:'snd-roller-concrete.mp3',metal:'snd-roller-metal.mp3'};
+const rollerSurfaces={brick:'brick',shops:'brick',shutter:'metal',gate:'metal',lorry:'metal',van:'metal',luton:'metal',train:'metal',carriage:'metal',sprinter:'metal',longtrain:'metal',longcarriage:'metal',longsprinter:'metal',metro:'metal',hopper:'metal',panel:'metal',motorway:'metal',subway:'metal',tunnel:'metal'};
+const rollerClass=()=>rollerSurfaces[doc?.surf]||'concrete';
+const rollerProfile={brick:{g:1.08,fc:6300},concrete:{g:.96,fc:5100},metal:{g:.84,fc:3800}};
+const rollerBuffers={},rollerWait={},rollerRetry={};
+let rollerVoice=null,rollerMotion=null;
+function rollerPrep(k){
+ if(rollerBuffers[k])return Promise.resolve(rollerBuffers[k]);
+ if((rollerRetry[k]||0)>performance.now())return Promise.resolve(null);
+ if(!rollerWait[k])rollerWait[k]=hearGet(rollerFiles[k]).then(b=>rollerBuffers[k]=b).catch(()=>{rollerRetry[k]=performance.now()+5000;return null}).finally(()=>delete rollerWait[k]);
+ return rollerWait[k]
+}
+function rollerPreload(){if(S.snd)for(const k of Object.keys(rollerFiles))rollerPrep(k)}
+/* Only selecting a roller asks for these three short recordings; ordinary spray sessions
+   do not load them. The first pen-down also retries a missed prefetch. */
+addEventListener('click',e=>{const b=e.target.closest?.('#rack [data-c]');if(b&&['roll','rollm'].includes(b.dataset.c))rollerPreload()},true);
+addEventListener('load',()=>{if(cap().roll)setTimeout(rollerPreload,1500)},{once:true});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)rollerStop(true)});
+function rollerStop(reset=false){
+ if(reset)rollerMotion=null;
+ const v=rollerVoice;if(!v)return;rollerVoice=null;
+ const t=ac.currentTime;
+ try{v.g.gain.cancelScheduledValues(t);v.g.gain.setTargetAtTime(0,t,.012);v.n.stop(t+.075)}catch{}
+}
+function rollerStart(k,rate){
+ const b=rollerBuffers[k];if(!b){rollerPrep(k);return null}
+ if(!ac||ac.state!=='running')return null;
+ const n=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain(),t=ac.currentTime;
+ n.buffer=b;n.loop=true;n.loopStart=.04;n.loopEnd=b.duration-.04;n.playbackRate.value=rate;
+ f.type='lowpass';f.Q.value=.35;f.frequency.value=rollerProfile[k].fc;g.gain.value=0;
+ n.connect(f).connect(g).connect(ac.destination);
+ n.onended=()=>{try{n.disconnect();f.disconnect();g.disconnect()}catch{}};
+ try{n.start(t,.04+Math.random()*Math.max(0,b.duration-.10))}catch{n.disconnect();f.disconnect();g.disconnect();return null}
+ return rollerVoice={n,f,g,k,at:-1e6}
+}
+function rollerStep(){
+ const s=st;
+ if(!stroking()||!s?.b?.roll||s.er||auto||!S.snd||document.hidden||wingRest()||!ac||ac.state!=='running'){rollerStop(true);return}
+ const k=rollerClass(),T=performance.now();
+ if(!rollerBuffers[k])rollerPrep(k);
+ let m=rollerMotion;
+ if(!m||m.s!==s)m=rollerMotion={s,len:0,t:T-17,v:0,last:-1e6};
+ const d=Math.max(0,(s.len||0)-m.len)/Math.max(.01,s.b.px),dt=cl((T-m.t)/1000,.007,.080);m.len=s.len||0;m.t=T;
+ /* s.mT is only touched by genuinely moving input in feedStroke; a held brush catch-up,
+    end-of-stroke tap, erased patch or masked doorway may not play paint sound. */
+ const move=d>.014&&T-(s.mT??-1e6)<82&&s.rh!=null&&wallAt(s.x,s.y);
+ if(move){m.last=T;const v=cl(d/dt,0,175);m.v+=(v-m.v)*(1-Math.exp(-dt/.036))}
+ else m.v*=Math.exp(-dt/.048);
+ if(T-m.last>92||m.v<1.2||!wallAt(s.x,s.y)){rollerStop();return}
+ const q=cl(m.v/88,0,1),load=cl(s.load??1,0,1),p=rollerProfile[k],rate=.72+.53*q**.55;
+ if(rollerVoice&&rollerVoice.k!==k)rollerStop();
+ const v=rollerVoice||rollerStart(k,rate);if(!v)return;
+ const t=ac.currentTime;if(t-v.at<.03)return;v.at=t;
+ const gain=p.g*(.060+.250*q**.68)*(.68+.32*load)*(s.b.roll.hi>=20?1:.86);
+ const fc=cl(p.fc*(.74+.23*q+.28*(1-load)),1050,7600);
+ v.g.gain.setTargetAtTime(gain,t,.028);v.f.frequency.setTargetAtTime(fc,t,.04);v.n.playbackRate.setTargetAtTime(rate,t,.055)
+}
+
 const canFxFiles={spray:'snd-can-spray-loop.mp3',sprayAlt:'snd-can-spray-alt-loop.mp3',sprayThird:'snd-can-spray-third-loop.mp3',sprayFat:'snd-can-spray-fat-loop.mp3',sprayMega:'snd-can-spray-mega-loop.mp3',shake:'snd-can-shake.mp3',gestureSoft:'snd-can-gesture-soft.mp3',gestureTick:'snd-can-gesture-tick.mp3',gestureRoll:'snd-can-gesture-roll.mp3',gestureFirm:'snd-can-gesture-firm.mp3',gestureTurn:'snd-can-gesture-turn.mp3',cap:'snd-can-cap.mp3',sputter:'snd-can-sputter.mp3'},canFxBuf={},canFxWait={};
 function canFxPrep(k){
  if(canFxBuf[k])return Promise.resolve(canFxBuf[k]);
@@ -1692,7 +1806,7 @@ function canFxPreload(){if(S.snd)for(const k of Object.keys(canFxFiles))canFxPre
 function canFxHit(k,v,rate=1){
  const b=canFxBuf[k];if(!ac||!S.snd||document.hidden)return false;
  if(!b){canFxPrep(k);return false}
- const n=ac.createBufferSource(),g=ac.createGain();n.buffer=b;n.playbackRate.value=rate;g.gain.value=v;n.connect(g).connect(ac.destination);
+ const n=ac.createBufferSource(),g=ac.createGain();n.buffer=b;n.playbackRate.value=rate;g.gain.value=v;n.connect(g).connect(ac.destination);if(k==='sputter')canRoomSend(g);
  n.onended=()=>{try{n.disconnect();g.disconnect()}catch{}};n.start(ac.currentTime);return true;
 }
 let canJet=null,canJetActive=false,canJetAt=-1e6,canJetNext=0,canJetGate=1,canSpitAt=-1e6;
@@ -1734,7 +1848,7 @@ function canJetStart(p){
  if(!key||!canFxBuf[key]){if(regular)for(const k of canRegularKeys)canFxPrep(k);else canFxPrep(key);return}
  const f=ac.createBiquadFilter(),eq=ac.createBiquadFilter(),g=ac.createGain(),t=ac.currentTime;
  f.type='lowpass';f.Q.value=.4;eq.type='highshelf';eq.frequency.value=5600;eq.gain.value=-3;g.gain.value=0;
- f.connect(eq).connect(g).connect(ac.destination);
+ f.connect(eq).connect(g).connect(ac.destination);canRoomSend(g);
  const j={f,eq,g,regular,voice:null,tail:null,stopping:false,nextAt:t+4+Math.random()*4};
  try{j.voice=canJetVoice(j,key,t,p,1);j.n=j.voice.n;j.key=key;canJet=j}catch{try{f.disconnect();eq.disconnect();g.disconnect()}catch{}}
 }
@@ -1760,7 +1874,7 @@ function wakeAudio(){if(!S.snd&&!S.room)return;try{if(!ac){/* it lies over his o
 function hiss(f){
  if(cap().roll&&!auto)f=0;$('cw').classList.toggle('press',!!f);if(!ac||!ng)return;
  const t=ac.currentTime,active=!!f&&S.snd&&!document.hidden&&!cap().roll&&(!stroking()||!st.er);
- if(!active){canJetActive=false;canJetStop();ng.gain.setTargetAtTime(0,t,.026);return}
+ if(!active){canJetActive=false;canJetStop();ng.gain.setTargetAtTime(0,t,.026);if(!S.snd||document.hidden)canRoomOff();return}
  if(!canJetActive){canJetActive=true;canJetAt=-1e6;canJetGate=1;canJetNext=t;canSpitAt=-1e6;canJetStart(cl(f/1.2,0,1))}
  /* The existing stroke calls this per frame; update audible targets at most ~33/s. */
  if(t-canJetAt<.03)return;canJetAt=t;
@@ -1778,7 +1892,7 @@ function hiss(f){
   if(cg>.25&&gated<.52&&t-canSpitAt>.16){canSpitAt=t;canFxHit('sputter',.081+.054*cg,.94+Math.random()*.12)}
  }else{
   /* Cold cache or offline: preserve the immediate synthesized fallback for this stroke. */
-  ng.gain.setTargetAtTime(cl(f*.063,.011,.099)*flow,t,.026);nf.frequency.setTargetAtTime(cl(6900-cap().hi*190-S.dist*30-(1-p)*1150-cg*950,1600,7200),t,.03);
+  canRoomSend(ng);ng.gain.setTargetAtTime(cl(f*.063,.011,.099)*flow,t,.026);nf.frequency.setTargetAtTime(cl(6900-cap().hi*190-S.dist*30-(1-p)*1150-cg*950,1600,7200),t,.03);
  }
 }
 /* ---------- the sound of a place (835) ----------
@@ -2113,7 +2227,7 @@ $('flz').oninput=e=>{S.flz=+e.target.value;e.target.parentNode.lastElementChild.
 function moreUI(){$('flz').value=S.flz;$('flz').parentNode.lastElementChild.textContent=S.flz+'%';$('steady').value=S.steady;$('steady').parentNode.lastElementChild.textContent=S.steady+'%';for(const[i,k]of TOG){$(i).classList.toggle('on',S[k]);$(i).ariaPressed=S[k]}}
 $('ang').oninput=e=>{S.ang=+e.target.value;e.target.parentNode.lastElementChild.textContent=S.ang+'°';keep();angUI();spinDraw()};$('ang').onchange=()=>capUI();
 $('steady').oninput=e=>{S.steady=+e.target.value;e.target.parentNode.lastElementChild.textContent=S.steady+'%';keep()};
-for(const[i,k]of TOG)$(i).onclick=()=>{S[k]=!S[k];keep();moreUI();clogUI();if(k==='snd'&&S.snd)rattle();if(k==='room')wakeAudio()};
+for(const[i,k]of TOG)$(i).onclick=()=>{S[k]=!S[k];keep();moreUI();clogUI();if(k==='snd'){if(S.snd)rattle();else hiss(0)}if(k==='room')wakeAudio()};
 /* your bag, inside the app */
 function colUI(){const g=$('bagp');g.innerHTML='';for(const c of doc.bag){const b=document.createElement('button');b.ariaLabel='Use colour '+c;b.className=c===S.col?'on':'';canInto(b,c);b.onclick=()=>{S.col=c;erase=false;keep();rattle();ui();panel(null)};g.append(b)}}
 /* ---------- the paint shop ---------- */
