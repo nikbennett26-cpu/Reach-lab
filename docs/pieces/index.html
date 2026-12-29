@@ -1108,19 +1108,61 @@ function folkStep(dt){const w=STREET[doc.surf];if(folkFor!==doc.surf+doc.id){if(
  const e=$('street').style;e.width=doc.W*v.s+'px';e.height=doc.H*v.s+'px';e.transform=`translate(${v.x}px,${v.y}px)`;
  const s=f.k*X*v.s,Y=((f.y-surfSc[1]*surfPx.H)*X)*v.s-p.ground*s,Q=(x-left)*X*v.s;f.c.style.transform=`translate(${Q-f.dir*p.hip*s}px,${Y}px) scale(${f.dir*s},${s})`}
 /* a train going by on Tracks, from the owner's clip: the same size, height and speed as in it. Like the people, it is a picture over the wall: it only comes while nobody paints, and it is gone the moment the wall is touched */
+/* Headlights of the same passing train: light arrives ahead of its body. The glow
+   follows the existing sound/visual clock in either direction, not a new event.
+   The subway is permanently enclosed; Trackside gets the effect only at night.
+   One idle-only multiplicative pass picks up existing photographic surface and paint
+   detail. It does not change the wall image, paint layer, or exported artwork. */
+const trainLightAllowed=(scene,night)=>scene==='subway'||scene==='tracks'&&night;
+const trainLightEase=t=>{t=cl(t,0,1);return t*t*(3-2*t)};
+function trainLightFrame(scene,night,f,span){
+ if(!trainLightAllowed(scene,night)||!f)return null;
+ const underground=scene==='subway',lead=Math.max(.1,f.lead||0);
+ let a,x,w;if(f.wait>0){const t=cl(1-f.wait/lead,0,1),e=trainLightEase(t);a=e;x=-.06+.81*e;w=.23+.23*e}
+ else{const t=cl(f.d/Math.max(1,span),0,1);a=1-trainLightEase(t/.52);x=.75+.48*t;w=.46-.13*t}
+ return a>.001?{a,x,w,dir:f.dir,underground}:null;
+}
+let trainLight=null,trainLightP=null,trainLightBad=false;
+function trainLightSet(f,span){const v=wingRest()||calm.matches||stroking()||move||card?null:trainLightFrame(doc.surf,doc.light===2,f,span);if(v||trainLight)dirtyView=true;trainLight=v}
+function trainLightClear(){if(trainLight){trainLight=null;dirtyView=true}}
+const TRAIN_LIGHT_SHADER=`in vec2 w;uniform vec4 Sc,Tl;uniform float Underground;out vec4 o;
+float gauss(float v,float c,float d){float n=(v-c)/d;return exp(-n*n);}
+float band(float v,float lo,float hi,float feather){return smoothstep(lo-feather,lo,v)*(1.-smoothstep(hi,hi+feather,v));}
+void main(){vec2 P=Sc.xy+w*Sc.zw;float X=Tl.z>0.?P.x:1.-P.x;
+ float beam=gauss(X,Tl.x,Tl.w),broad=gauss(X,Tl.x-.17,Tl.w*1.28);
+ float y=P.y,area=0.;vec3 tint;
+ if(Underground>.5){
+  // The platform edge, two steel rails, and the two green pillars on the station photo.
+  float bed=band(y,.865,.995,.018),rails=gauss(y,.888,.009)+gauss(y,.969,.007);
+  float tactile=band(y,.807,.839,.012),pillar=(band(P.x,0.,.053,.012)+band(P.x,.948,1.,.012))*band(y,.145,.817,.025);
+  float height=gauss(y,.64,.28),tile=band(y,.30,.724,.04);
+  // Oblique beam sweeps the lower pillars and grazes their polished riveted edges.
+  float edges=gauss(P.x,.046,.008)+gauss(P.x,.954,.008);
+  area=(.44*bed+.43*rails+.22*tactile)*beam+pillar*(.23+.42*height)*max(beam,.25*broad)+.12*edges*height*broad+.105*tile*broad;
+  tint=vec3(.96,1.,.99);
+ }else{
+  // Night trackside: rail crowns and sleepers catch the beam, with a little wall spill.
+  float gravel=band(y,.845,.995,.022),rails=gauss(y,.865,.008)+gauss(y,.969,.008);
+  float wall=gauss(y,.784,.12)*band(y,.55,.846,.035);
+  area=(.49*gravel+.48*rails)*beam+.23*wall*broad;
+  tint=vec3(1.,.95,.84);
+ }
+ o=vec4(tint*clamp(Tl.y*area,0.,.98),0.);
+}`;
+function trainLightDraw(M){if(!trainLight||trainLightBad)return;const L=trainLight;try{if(!trainLightP)trainLightP=prog(QV,TRAIN_LIGHT_SHADER);gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.DST_COLOR,gl.ONE,gl.ZERO,gl.ONE);use(trainLightP,u=>{gl.uniform4f(u.M,...M);gl.uniform4f(u.Sc,...surfSc);gl.uniform4f(u.Tl,L.x,L.a,L.dir,L.w);gl.uniform1f(u.Underground,L.underground?1:0)});Q()}catch(e){trainLightBad=true;console.warn('train lights',e)}finally{gl.disable(gl.BLEND)}}
 const PASS={tracks:{x:18,y0:148,src:'pass-a.webp',w:2138,h:456,k:1.9608,y:177.8,v:1500/* the clip's own is 1148: the owner wanted it a bit quicker */},/* the train on the near track of the Subway, lifted out of his clip (tools/walls/subway_train.py): four cars alike, as in it, and as quick. Its panes are see-through, so the wall and whatever is painted on it show through them. gap: seconds between two trains; ends: how much of the dark gap is left off at both ends */
  subway:{src:'subway-train.webp',w:2154,h:652,k:1/.6,y:0,v:8348,cars:4,gap:[70,60],ends:12}};
 /* passCo: the paint for the next train. undefined: not looked for yet */
 let pass=null,passSrc,passCo,passAt=1e9,passFor=null,passIm=null,passGet=0;
-const passOut=()=>{if(!pass)return;const cs=pass.cs;pass=null;hearCut();for(const c of cs)c.style.opacity=0;setTimeout(()=>{for(const c of cs){c.remove();c.width=c.height=0}if(!pass&&!folk)$('street').style.visibility='hidden'},200);passAt=now+passGap()},passGap=()=>{const g=PASS[doc.surf]?.gap;return g?g[0]+g[1]*Math.random():300};
+const passOut=()=>{trainLightClear();if(!pass)return;const cs=pass.cs;pass=null;hearCut();for(const c of cs)c.style.opacity=0;setTimeout(()=>{for(const c of cs){c.remove();c.width=c.height=0}if(!pass&&!folk)$('street').style.visibility='hidden'},200);passAt=now+passGap()},passGap=()=>{const g=PASS[doc.surf]?.gap;return g?g[0]+g[1]*Math.random():300};
 function passStep(dt){const p=PASS[doc.surf];const nt=doc.light===2,pk=doc.surf+doc.id+nt;if(passFor!==pk){passOut();passFor=pk;if(!p||passSrc!==p.src){passIm?.close?.();passIm=null;passSrc=p?.src}passAt=p?now+8+Math.random()*5:1e9}if(!p||!surfPx||calm.matches){passOut();return}
  if(stroking()||move||card){quiet=now;passOut();return}
  const X=doc.W/(surfSc[2]*surfPx.W),v=view,left=surfSc[0]*surfPx.W,right=left+surfSc[2]*surfPx.W,C=p.w*p.k,L=C*(p.cars||1);
  if(!pass){if(now<passAt||now-quiet<4||openP||!$('shop').hidden||!$('ex').hidden||document.hidden)return;
   if(!passIm||passCo===undefined){if(now>passGet){passGet=now+60;(async()=>{const src=p.src,co=p.cars?null:await coatPic().catch(()=>null);if(passIm){passCo=co;passGet=0;return}const a=await fetch(p.src);if(!a.ok)return;const b=await a.blob();if(passSrc!==src)return;if(window.createImageBitmap)passIm=await createImageBitmap(b);else{const im=new Image,u=URL.createObjectURL(b);im.src=u;await im.decode();URL.revokeObjectURL(u);passIm=im}passCo=co;passGet=0})().catch(()=>{})}return}
-  /* never more than two cars are in the picture at once, so two are enough: each is moved on to the next place */const cs=[];for(let i=p.cars?2:1;i--;){const c=document.createElement('canvas');c.width=p.w;c.height=p.h;const g=c.getContext('2d');g.drawImage(passIm,0,0);if(passCo){g.globalCompositeOperation='source-atop';g.drawImage(passCo.c,passCo.x-p.x,passCo.y-p.y0);passCo.c.width=passCo.c.height=0}passCo=undefined;if(nt&&!TUBES[doc.surf]){/* at night it is as dark as the wall it goes past (790) */g.globalCompositeOperation='source-atop';g.fillStyle='rgba(5,8,15,.42)';g.fillRect(0,0,p.w,p.h)}if(p.cars)c.style.visibility='hidden';$('street').append(c);cs.push(c)}pass={cs,d:0,dir:Math.random()<.5?1:-1,wait:p.cars&&surfLamp?1.5:0,lit:0};/* with its sound on it is heard coming first (835) */{const q=hearTrain(pass.dir);if(q){pass.wait=q;pass.snd=ac.currentTime+q}}$('street').style.visibility='visible'}
- const f=pass;/* the sound's own clock moves it then, or a slow device shows it late */if(f.snd)f.wait=f.snd-ac.currentTime;if(f.wait>0){if(!f.snd)f.wait-=dt;/* the tired light stutters just before a train comes in, as in his clip */if(!f.lit&&f.wait<1.5&&p.cars&&surfLamp){f.lit=1;if(!fit1){fit1=FITS[1];fitI=0;fitT=0}}return}f.d=f.snd?-f.wait*p.v:f.d+p.v*Math.min(dt,.05);if(f.d>right-left+L){for(const c of f.cs){c.remove();c.width=c.height=0}pass=null;$('street').style.visibility='hidden';passAt=now+passGap()/* on Tracks every five minutes, his choice */;return}
- const x=f.dir>0?left-L+f.d:right-f.d,e=$('street').style;e.width=doc.W*v.s+'px';e.height=doc.H*v.s+'px';e.transform=`translate(${v.x}px,${v.y}px)`;const s=p.k*X*v.s,Y=(p.y-surfSc[1]*surfPx.H)*X*v.s,put1=(c,x)=>c.style.transform=`translate(${(x-left)*X*v.s}px,${Y}px) scale(${s})`;if(!p.cars)return put1(f.cs[0],x);
+  /* never more than two cars are in the picture at once, so two are enough: each is moved on to the next place */const cs=[];for(let i=p.cars?2:1;i--;){const c=document.createElement('canvas');c.width=p.w;c.height=p.h;const g=c.getContext('2d');g.drawImage(passIm,0,0);if(passCo){g.globalCompositeOperation='source-atop';g.drawImage(passCo.c,passCo.x-p.x,passCo.y-p.y0);passCo.c.width=passCo.c.height=0}passCo=undefined;if(nt&&!TUBES[doc.surf]){/* at night it is as dark as the wall it goes past (790) */g.globalCompositeOperation='source-atop';g.fillStyle='rgba(5,8,15,.42)';g.fillRect(0,0,p.w,p.h)}c.style.visibility='hidden';$('street').append(c);cs.push(c)}pass={cs,d:0,dir:Math.random()<.5?1:-1,wait:p.cars?2.8:nt?3.6:0,lit:0};/* with its sound on it is heard coming first (835) */{const q=hearTrain(pass.dir);if(q){pass.wait=q;pass.snd=ac.currentTime+q}}pass.lead=pass.wait;$('street').style.visibility='visible'}
+ const f=pass;/* the sound's own clock moves it then, or a slow device shows it late */if(f.snd)f.wait=f.snd-ac.currentTime;if(f.wait>0){trainLightSet(f,surfPx.W);if(!f.snd)f.wait-=dt;/* the tired light stutters just before a train comes in, as in his clip */if(!f.lit&&f.wait<1.5&&p.cars&&surfLamp){f.lit=1;if(!fit1){fit1=FITS[1];fitI=0;fitT=0}}return}f.d=f.snd?-f.wait*p.v:f.d+p.v*Math.min(dt,.05);trainLightSet(f,surfPx.W);if(f.d>right-left+L){trainLightClear();for(const c of f.cs){c.remove();c.width=c.height=0}pass=null;$('street').style.visibility='hidden';passAt=now+passGap()/* on Tracks every five minutes, his choice */;return}
+ const x=f.dir>0?left-L+f.d:right-f.d,e=$('street').style;e.width=doc.W*v.s+'px';e.height=doc.H*v.s+'px';e.transform=`translate(${v.x}px,${v.y}px)`;const s=p.k*X*v.s,Y=(p.y-surfSc[1]*surfPx.H)*X*v.s,put1=(c,x)=>c.style.transform=`translate(${(x-left)*X*v.s}px,${Y}px) scale(${s})`;if(!p.cars){f.cs[0].style.visibility='visible';return put1(f.cs[0],x)}
  const on=[0,0];for(let j=0;j<p.cars;j++){const a=x+j*C;if(a<right&&a+C>left){const c=f.cs[j%2];on[j%2]=1;put1(c,a);c.style.clipPath=j===0?`inset(0 0 0 ${p.ends}px)`:j===p.cars-1?`inset(0 ${p.ends}px 0 0)`:''}}f.cs.forEach((c,i)=>c.style.visibility=on[i]?'visible':'hidden')}
 /* ---------- wings (761) ----------
    Now and then the shadow of a bird glides over a wall out of doors, and a moth or two flutter round a lamp. Like the people they are a picture over the wall: nothing is redrawn for them, they are not in saved pictures, they make no sound, and none come when the device asks for less movement.
@@ -1317,7 +1359,7 @@ function moveMat(){const c=Math.cos(move.r)*move.k,s=Math.sin(move.r)*move.k,f=m
 function draw(){if(stroking()){flush();liveLay()}target(null);gl.clearColor(...edge,1);gl.clear(gl.COLOR_BUFFER_BIT);
  const w=innerWidth,h=innerHeight,sx=doc.W*view.s/w*2,sy=doc.H*view.s/h*2,M=[sx,-sy,view.x/w*2-1,1-view.y/h*2],dp=cv.width/w,px=[1/(doc.W*view.s*dp),1/(doc.H*view.s*dp)];
  gl.disable(gl.BLEND);bind(0,nightWall());bind(9,surfDoor||surfLamp||surf);use(P_WL,u=>{doorU(u);shutterDetailU(u);grainU(u,px);bind(5,surfMap||surf);gl.uniform1i(u.Mp,5);scanU(u,px,surfPx&&mat().scan,1);gl.uniform2f(u.Cm,doc.W/PXCM(),doc.H/PXCM());gl.uniform1f(u.Sk,surfPx?.010+.27*(mat().por||0):.014);gl.uniform1i(u.Dr,9);gl.uniform1i(u.W,0);gl.uniform4f(u.Sc,...surfSc);gl.uniform4f(u.M,...M);gl.uniform2f(u.px,...px)});Q();
- litLayers(M,px,l=>l.vis);if(warm&&!stroking()){const v=warm;warm=0;warmLay(v,M,px)}poolPass(M,px,cv.width,cv.height);airDraw(M);if(card)cardDraw(M);if(ltOn())ltShade(M,px);gl.disable(gl.BLEND);if(fx?.on)fxDraw(M);cardUI()}
+ litLayers(M,px,l=>l.vis);if(warm&&!stroking()){const v=warm;warm=0;warmLay(v,M,px)}poolPass(M,px,cv.width,cv.height);airDraw(M);if(card)cardDraw(M);if(ltOn())ltShade(M,px);gl.disable(gl.BLEND);if(fx?.on)fxDraw(M);if(trainLight)trainLightDraw(M);cardUI()}
 /* flat render to pixels, for pictures and thumbnails */
 let still=false;
 /* The owner's iPad (code F0-0-111-0-1282) sprays and lays paint, but refuses the one step that shows a layer on a picture out of sight: blank layer pictures, a black thumbnail and a false "No paint" (775). So there are three ways: out of sight; on the screen itself, at the size it has, a piece at a time, with the same drawing that shows the wall; and worked out here from the paint itself. Each is only used when the one before it fails */
