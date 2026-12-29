@@ -1,0 +1,28 @@
+Recorded can sounds for Pieces — CC0 1.0 Universal (creativecommons.org/publicdomain/zero/1.0/)
+snd-can-sputter.mp3: Spraying a spray paint can by wolfdoctor — https://freesound.org/people/wolfdoctor/sounds/555112/
+snd-can-shake.mp3: Spray Paint Shake Seven.wav by cbakos — user-supplied MP3, isolated excerpt — https://freesound.org/people/cbakos/sounds/200377/ (CC0); also https://pixabay.com/id/sound-effects/film-efek-khusus-spray-paint-shake-seven-87908/
+snd-can-cap.mp3: Spray Paint Cap Off 3.wav by cbakos — https://freesound.org/people/cbakos/sounds/200373/
+All sources explicitly CC0; excerpts trimmed / filtered / gain-adjusted; sustained spray constructed from two actual recorded passes with a seam crossfade and padded loop boundary. No music or unrelated samples.
+
+SOURCE CREDITS (all CC0 1.0 Universal; attribution not required, included for provenance)
+Glass bottle rolling 4 — giddster — https://freesound.org/people/giddster/sounds/805565/
+empty glass bottle short roll 1 — FOSSarts — https://freesound.org/people/FOSSarts/sounds/762357/
+empty glass bottle short roll 2 — FOSSarts — https://freesound.org/people/FOSSarts/sounds/762358/
+MetalBucket.MP3 — rabban625 — https://freesound.org/people/rabban625/sounds/436461/
+Banging Metal Lid — wolfdoctor — https://freesound.org/people/wolfdoctor/sounds/520074/
+looking_in_bushes.wav — vibe_crc — https://freesound.org/people/vibe_crc/sounds/59315/
+Rustling foliage.WAV — DDT197 — https://freesound.org/people/DDT197/sounds/445788/
+License: https://creativecommons.org/publicdomain/zero/1.0/
+
+Replacement rack handling: Paint in spray.wav by lukebadluck, user-supplied MP3, recorded handling excerpts (pickup candidate 90.51–90.99s; put-back candidate 18.26–18.61s), CC0: https://freesound.org/people/lukebadluck/sounds/339120/ (Pixabay mirror 23612).
+
+Latest cap audio (supersedes earlier regular spray source):
+Pieces V3 cap audio — the four user-supplied original files were edited into sustained, seamless actual recording loops (trimmed, gain-matched, filtered and crossfaded). Original downloads are not redistributed as standalone sound libraries.
+snd-can-spray-loop.mp3 (regular, skinny, standard; original in-spray ball rattle retained) — spraypaint graffiti by STERREDEVRESSE (Freesound), via Pixabay, 28 June 2022; https://pixabay.com/sound-effects/film-special-effects-spraypaint-graffiti-53823/ — matching original, same title/artist/duration 1:08.127, a graffiti spraypaint-can recorded on Zoom H2N, CC0 1.0 https://freesound.org/people/STERREDEVRESSE/sounds/468748/
+snd-can-spray-alt-loop.mp3 (alternate regular) — spray can shaking and spraying by DaPuzzyWisard (Freesound), via Pixabay, 18 July 2022; https://pixabay.com/sound-effects/film-special-effects-spray-can-shaking-and-spraying-66933/ — Pixabay Content License https://pixabay.com/service/license-summary/ (adaptation into new works permitted; do not redistribute standalone original; original Freesound page not independently verified). Only sustained spray excerpts are included, not the separate handling/shake recording.
+snd-can-spray-fat-loop.mp3 (fat caps) — Spray credited to husky70 (Freesound), via Pixabay, 8 September 2022; https://pixabay.com/sound-effects/film-special-effects-spray-106486/ — matching original Spray.wav, same artist, source duration 5.294 seconds, CC0 1.0 https://freesound.org/people/husky70/sounds/157292/
+snd-can-spray-mega-loop.mp3 (fattest Mega cap) — Aerosol spray credited to C-V (Freesound), via Pixabay, 12 June 2022; https://pixabay.com/sound-effects/film-special-effects-aerosol-spray-40281/ — matching original Aerosol spray.wav, same artist and duration/three sprays, CC0 1.0 https://freesound.org/people/C-V/sounds/516815/
+V2 user-approved snd-can-shake.mp3 retained unchanged, including in-paint quick-colour shake. Existing cap click, sputter, room and rack files are unchanged.
+Pieces V4 gesture sound variations: five short edits from the supplied file freesound_community-spray-can-noise-23896.mp3, credited to STERREDEVRESSE (Freesound). Source Pixabay: https://pixabay.com/sound-effects/film-special-effects-spray-can-noise-23896/ (Pixabay Content License). Matching original by same title/author/duration, actual graffiti spray can ball moving, recorded on Zoom H4N, CC0 1.0: https://freesound.org/people/STERREDEVRESSE/sounds/468747/
+The exact 1:08 mark is chiefly faint room rumble; use nearby audible natural ball rolls/impacts, cut at 65.080–65.350, 66.780–67.103, 69.981–70.283, 71.087–71.225 and 71.612–71.935 seconds. High/low-pass filtering, short fades, peak-matched. No fabricated sound layer. User's V2 quick colour shake recording remains unchanged.
+snd-can-spray-third-loop.mp3 — the previously supplied Spray by Tiovanlley (Pixabay) https://pixabay.com/sound-effects/film-special-effects-spray-226141/, Pixabay Content License https://pixabay.com/service/license-summary/ — modified 2.55–6.78 s sustained excerpt into a gain-matched, crossfaded/padded loop integrated only inside this simulator. The 53823, 66933, fat and Mega recordings retain the V3 source credits and are not replaced.
