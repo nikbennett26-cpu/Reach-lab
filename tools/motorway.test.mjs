@@ -1,0 +1,7 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync,existsSync} from 'node:fs';
+const at=p=>new URL('../'+p,import.meta.url),s=readFileSync(at('docs/pieces/index.html'),'utf8');
+const size=f=>{const b=readFileSync(at('docs/pieces/'+f));const k=b.toString('latin1',12,16);if(k==='VP8X')return[1+b.readUIntLE(24,3),1+b.readUIntLE(27,3)];return[b.readUInt16LE(26)&16383,b.readUInt16LE(28)&16383]};
+test('the motorway sign is on the list with all its pictures',()=>{assert.match(s,/PLACES=\[\['Walls',\[[^\]]*'motorway'/);for(const f of['motorway','motorway-map','motorway-glow'])assert(existsSync(at('docs/pieces/'+f+'.webp')),f)});
+test('its photo is much finer than its map, for zooming, and both have the same shape as a new piece',()=>{const[a,b]=size('motorway.webp'),[c,d]=size('motorway-map.webp');assert(a/c>2.3&&a<=4096);assert(Math.abs(a/b-c/(d/4))<.002);const w=s.match(/motorway:\{[^{}]*?hi:(\d+),a:([\d.]+)[^{}]*?cw:(\d+)/).slice(1).map(Number);assert(Math.abs(w[1]-a/b)<.002);assert(Math.abs(w[2]/w[0]-a/b)<.006)});
+test('it is always night there, so there is nothing to pick under Light, and the flash leaves its lamps on',()=>{assert.match(s,/NONIGHT=\[[^\]]*'motorway'/);assert.doesNotMatch(s,/night:on&&[^,]*doc\.surf==='motorway'/)});
+test('only this wall is higher than the others',()=>{assert.equal([...s.match(/^const WALLS=[\s\S]*?;$/m)[0].matchAll(/[{,]hi:\d/g)].length,1);assert(s.includes('ch=sf?WALLS[sf].hi||200'))});

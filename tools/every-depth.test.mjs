@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 const s=readFileSync(new URL('../docs/pieces/index.html',import.meta.url),'utf8');
 const i=s.indexOf('function laySteps('),laySteps=new Function(s.slice(i,s.indexOf("/* ---------- a device that can't keep up (804)",i))+'return laySteps')();
 const one=k=>{const W=s.slice(s.indexOf('const WALLS={')),a=W.search(new RegExp('[ {,/]'+k+':\\{'));let i=W.indexOf('{',a+k.length),n=0;const b=i;do{const c=W[i];if(c=="'")i=W.indexOf("'",i+1);else if(W.startsWith('/*',i))i=W.indexOf('*/',i)+1;else if(c=='{')n++;else if(c=='}')n--;i++}while(n);return W.slice(b,i)};
-const DEEP=['shutter','shops','water','luton','under','brick','gate','panel','subway','culvert','hopper','metro','longtrain','longsprinter'],FLAT=['tracks','beck','warehouse','carpark'];
+const DEEP=['shutter','shops','water','luton','under','brick','gate','panel','subway','culvert','hopper','metro','longtrain','longsprinter'],FLAT=['tracks','beck','warehouse','carpark','motorway'];
 test('every wall that is not one flat plane says how far its parts stand out',()=>{for(const k of DEEP)assert.match(one(k),/deep:\[\[/,k);for(const k of FLAT)assert.doesNotMatch(one(k),/deep:/,k)});
 test('steps out and back are both kept, the rest stays at nought, corners are round',()=>{const W=100,H=60,a=new Uint8ClampedArray(W*2*H*2*4).fill(255),d=new Uint8Array(W*H*4).fill(128),base=laySteps({cw:100,edge:1,deep:[[10,10,30,50,5],[50,10,90,50,-3,10]]},a,W*2,H*2,d,W,H);
  const cm=(x,y)=>(255-a[(y*2*W*2+x*2)*4+3])/10-base;assert.equal(base,3);assert(Math.abs(cm(20,30)-5)<.06);assert(Math.abs(cm(70,30)+3)<.06);assert(Math.abs(cm(3,3))<.06);assert(Math.abs(cm(50,10))<.06,'the corner is round');

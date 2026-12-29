@@ -80,9 +80,9 @@ pm=cv2.resize(cv2.dilate(puddle_mask(H,W),np.ones((5,5))),(still.shape[1],still.
 def even(q):   # the stray lamps left holes in what the puddle catches: evened out along it
     a=pm[...,0];n_=cv2.GaussianBlur(np.median(q,2)*a,(0,0),sigmaX=34,sigmaY=3)/np.maximum(cv2.GaussianBlur(a,(0,0),sigmaX=34,sigmaY=3),.02);c=(q*pm).sum((0,1))/np.maximum(np.median(q,2)[...,None]*pm,0).sum();return q*(1-pm)+(np.minimum(n_,.9)[...,None]*c)*pm
 wq=even(wq);rq=even(rq);car=np.vstack([pic(wq),pic(rq)]);cv2.imwrite(P+'luton-road.webp',np.vstack([lamp,car]),[cv2.IMWRITE_WEBP_QUALITY,90])
-s=cv2.imread(P+'walls-26.webp')
-if s is None:s=cv2.imread(P+'walls-26.webp')
-cv2.imwrite(P+'walls-26.webp',np.hstack([s[:,:5520],cv2.resize(im[250:950,40:973],(240,180),interpolation=cv2.INTER_AREA)]),[cv2.IMWRITE_WEBP_QUALITY,86])
+s=cv2.imread(P+'walls-27.webp')
+if s is None:s=cv2.imread(P+'walls-27.webp')
+cv2.imwrite(P+'walls-27.webp',np.hstack([s[:,:5520],cv2.resize(im[250:950,40:973],(240,180),interpolation=cv2.INTER_AREA)]),[cv2.IMWRITE_WEBP_QUALITY,86])
 if pv:
     cv2.imwrite(pv+'/lu5.png',cv2.resize(np.vstack([im[800:1086,1000:],n[800:1086,1000:]]),None,fx=2.6,fy=2.6,interpolation=cv2.INTER_CUBIC))
     cv2.imwrite(pv+'/lu4.png',np.hstack([cv2.resize((im*(.25+.75*m[...,None])).astype(np.uint8)[285:885,990:1420],None,fx=2,fy=2),cv2.resize(g3(u8(np.clip(shade*.5,0,1)*m))[285:885,990:1420],None,fx=2,fy=2)]));cv2.imwrite(pv+'/lu1.png',np.vstack([im,t.astype(np.uint8)]));cv2.imwrite(pv+'/lu2.png',np.hstack([lamp,car[:h],car[h:]]));cv2.imwrite(pv+'/lu3.png',np.vstack([np.hstack([im[780:1080,300:820],n[780:1080,300:820]]),np.hstack([im[600:900,928:],n[600:900,928:]])]))
