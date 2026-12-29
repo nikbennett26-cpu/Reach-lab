@@ -39,3 +39,9 @@ Warehouse pigeon ambience — three edited real recordings, CC0 1.0 (https://cre
 warehouse-pigeon-coo-a.mp3 and warehouse-pigeon-coo-b.mp3: "pigeon walking and cooing.wav" — recorded male pigeon Bell indoors, https://freesound.org/people/5ro4/sounds/701282/; excerpts 1.56–5.30s and 19.68–25.35s.
 warehouse-pigeon-wings.mp3: "pigeons flying wings noise.wav" — short flights of different pigeons indoors, https://freesound.org/people/5ro4/sounds/701283/; 0–3.76s excerpt.
 All three: source public HQ previews verified CC0; softened, filtered, and short finite roof reflections added; no music.
+
+snd-metro-mechanical.mp3 — “Air vent (looped)” by lfyaudio (Freesound ID 848969), https://freesound.org/people/lfyaudio/sounds/848969/ — Creative Commons Zero (CC0 1.0 Universal), https://creativecommons.org/publicdomain/zero/1.0/. Real industrial ventilation recording, mono, band-limited, level-reduced, cropped and crossfaded for an unobtrusive 24-second mechanical loop. Not a live Brussels location recording.
+
+snd-can-colour-shake.mp3 — longer 0.61s contiguous excerpt (0.73–1.34s) from the owner-supplied, previously approved “Spray Paint Shake Seven.wav” by cbakos, CC0 1.0 https://freesound.org/people/cbakos/sounds/200377/ (user provided Pixabay 87908). Gentle band-limiting, short edge fades; preserves the real ball movement. Used only for actual new-colour toolbar taps; original manual gestures and rack sounds retained.
+
+beat.mp3 — Beat by @Hashfinger. Identical, unmodified recording already supplied in Handstyle Studio at src/assets/beat.mp3 and docs/app/a/beat.mp3. Used under the owner's request, credited in Pieces Sound settings. No outside download or musical reconstruction.
