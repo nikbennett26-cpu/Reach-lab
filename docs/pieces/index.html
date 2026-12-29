@@ -832,9 +832,20 @@ function create(k=0,sf=null){const s=space(),a=sf?wideOf(sf):k===1?7/3:k===2?.7:
 let atHome=true,glide=null;
 /* on a phone a wall just picked shows whole for a moment, then comes closer to paint on. A touch stops it where it is (795) */
 function showAll(){if(calm.matches)return;const b={...view};view=whole();if(b.s>view.s*1.05)glide={a:{...view},b,k:-1,d:.65};dirtyView=true}
-function home(){glide=null;const s=space(),c=clear();view=whole();
- /* a real wall starts filling the screen, or on a phone at least the space between the bars; pinch out to see all of it */
- const full=s.h/doc.H,wide=s.w/doc.W,z=Math.max(full,wide);if(doc.surf&&z>fit*1.002){const small=innerWidth<=820,ok=z<=fit*(small?2:1.300);let k=ok?z:small||WALLS[doc.surf].wide?Math.max(fit,c.h/doc.H):fit;const q=ok?s:c,f=doc.W>doc.H&&WALLS[doc.surf]?.vl||WALLS[doc.surf]?.v||WALLS[doc.surf]?.f||[.5,.5];const nr=small&&WALLS[doc.surf].near;if(nr)k*=nr[0];if(k>fit*1.002){const h=doc.H*k;view={s:k,x:cl(s.w/2-(nr?nr[1]:f[0])*doc.W*k,s.w-doc.W*k,0),y:q.y+cl(q.h/2-f[1]*h,q.h-h,0)}}}dirtyView=true;atHome=true}
+/* Cover the viewport with the actual piece, not a stretched background or a
+   separate painted copy. Controls float over it. Whole() is still the pinch-out
+   destination, so every part of a long train and every edge remains paintable. */
+function coverView(s,d,f=[.5,.5],closer=1){
+ const k=Math.max(s.w/d.W,s.h/d.H)*Math.max(1,closer),w=d.W*k,h=d.H*k;
+ return{s:k,x:s.x+cl(s.w/2-f[0]*w,s.w-w,0),y:s.y+cl(s.h/2-f[1]*h,s.h-h,0)}
+}
+function home(){glide=null;const s=space(),c=clear(),def=WALLS[doc.surf];view=whole();
+ const f=doc.W>doc.H&&def?.vl||def?.v||def?.f||[.5,.5],nr=innerWidth<=820&&def?.near;
+ /* Keep the special close-up on the motorway sign if it was already closer
+    than cover; don't add another zoom on top of its established framing. */
+ const z=Math.max(s.w/doc.W,s.h/doc.H),near=nr?Math.max(1,Math.max(fit,c.h/doc.H)*nr[0]/z):1;
+ view=coverView(s,doc,[nr?nr[1]:f[0],f[1]],near);dirtyView=true;atHome=true
+}
 /* the two handles ride on the card */
 const cardAt=(lx,ly)=>{const c=Math.cos(card.r),s=Math.sin(card.r);return[(card.x+c*lx-s*ly)*view.s+view.x,(card.y+s*lx+c*ly)*view.s+view.y]};
 function cardUI(){const on=!!card&&!move;for(const[i,a]of[['hM',0],['hR',.74]]){const e=$(i);e.hidden=!on||stroking();if(on){const[x,y]=cardAt(card.w*a,card.h*(a?-.1:.1));e.style.transform=`translate(${x}px,${y}px)`}}$('bCard').classList.toggle('on',!!card);$('bCard').ariaPressed=!!card;toolMode()}
