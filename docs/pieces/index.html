@@ -1232,12 +1232,12 @@ function ambStep(dt){const k=doc.surf+doc.id;if(ambFor!==k){ambFor=k;$('ambC')?.
  M.t+=dt;M.f+=dt;const busy=stroking()||move||!!card,on=!busy&&now-quiet>.7;if(busy)quiet=now;if(M.on!==on){M.on=on;M.c.style.opacity=on?1:0}
  if(M.f<1/30)return;const d=Math.min(.06,M.f);M.f=0;
  /* the tubes: never still, never a flash */for(const q of M.tubes){q.t+=d;const w=.42+.26*Math.sin(q.t*1.3)+.16*Math.sin(q.t*3.1+1)+.10*Math.sin(q.t*7.7+2);if(Math.abs(w-q.v)>.015){q.v=w;q.i.style.opacity=cl(w,0,.95).toFixed(3)}}
- if(!on){if(M.snd&&!M.sweep){M.snd=0;M.swAt=ambR(24,50)}return}const c=M.c,g=M.g,W=innerWidth,H=innerHeight;if(c.width!==W||c.height!==H){c.width=W;c.height=H}g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,W,H);const Z=doc.W*v.s/surfSc[2]/DOOR.W,X=x=>doorPx(x,0)[0],Y=y=>doorPx(0,y)[1],day=doc.light===2?.8:1;
+ if(!on)return;const c=M.c,g=M.g,W=innerWidth,H=innerHeight;if(c.width!==W||c.height!==H){c.width=W;c.height=H}g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,W,H);const Z=doc.W*v.s/surfSc[2]/DOOR.W,X=x=>doorPx(x,0)[0],Y=y=>doorPx(0,y)[1],day=doc.light===2?.8:1;
  const open=doorS,shift=(DOOR.x1-DOOR.x0)*.525*cl((open-.15)/.85,0,1),leaves=()=>{for(const f of[0,...DOOR.four]){const w=(DOOR.x1-DOOR.x0)/2;for(const i of[0,1]){const x=DOOR.x0+f+i*w+(i?shift:-shift);g.rect(X(x),Y(DOOR.y0),w*Z,(DOOR.y1-DOOR.y0)*Z)}}};
  /* the lights inside */if(!M.fl&&(M.flAt-=d)<0){const n=Math.random()<.35?1:2,ds=[];let t=0;for(let i=0;i<n;i++){ds.push([t,t+ambR(.07,.16),ambR(.28,.5)]);t+=ambR(.42,.60)}M.fl={t:0,ds,end:t,at:Math.random()<.5?null:Math.floor(Math.random()*5)}}
  if(M.fl){const F=M.fl;F.t+=d;let a=0;for(const[p,q,k]of F.ds)a=Math.max(a,F.t<p?0:F.t<q?k*Math.min(1,(F.t-p)/.03):k*Math.exp(-(F.t-q)/.11));if(F.t>F.end+.6){M.fl=null;M.flAt=ambR(8,14)}else if(a>.01){g.save();if(open>0){g.beginPath();g.rect(0,0,W,H);leaves();g.clip('evenodd')}g.beginPath();const r=4*Z;A.win.forEach((q,i)=>{if(F.at==null||i===F.at||i===F.at+1){g.moveTo(X(q[0])+r,Y(q[1]));g.rect(X(q[0]),Y(q[1]),(q[2]-q[0])*Z,(q[3]-q[1])*Z)}});if(F.at==null)for(const f of[0,...DOOR.four]){if(open>0)g.rect(X(DOOR.x0+f),Y(DOOR.y0),(DOOR.x1-DOOR.x0)*Z,(DOOR.y1-DOOR.y0)*Z);else for(const q of A.pane)g.rect(X(q[0]+f),Y(q[1]),(q[2]-q[0])*Z,(q[3]-q[1])*Z)}g.fillStyle=`rgba(10,6,3,${a})`;g.fill();g.restore()}}
- /* a train on the other track throws its window light along the steel */if(!M.sweep&&!M.snd&&M.swAt<21&&(hr?.amb||!(S.room&&ac?.state==='running'))/* its file may still be on the way */){M.snd=1;const q=hearNext();if(q)M.swAt=q-1.8}if(!M.sweep&&(M.swAt-=d)<0)M.sweep={t:0,dir:Math.random()<.5?1:-1,T:ambR(3.2,4.2),w:Array.from({length:5},(_,i)=>[i*ambR(420,520),ambR(120,190),ambR(.55,1)])};
- if(M.sweep){const S=M.sweep;S.t+=d;const run=DOOR.W+3200,head=S.t/S.T*run-300;if(S.t>S.T){M.sweep=null;M.snd=0;M.swAt=ambR(55,115)}else{g.save();g.beginPath();A.side.forEach((p,i)=>g[i?'lineTo':'moveTo'](X(p[0]),Y(p[1])));g.closePath();for(const q of A.win)g.rect(X(q[0]),Y(q[1]),(q[2]-q[0])*Z,(q[3]-q[1])*Z);g.clip('evenodd');for(const[o,w,k]of S.w){let x=head-o;if(S.dir<0)x=DOOR.W-x;if(x<-260||x>DOOR.W+260)continue;const lean=70*S.dir,G=g.createLinearGradient(X(x-w),0,X(x+w),0),al=.20*k*day;G.addColorStop(0,'rgba(215,236,238,0)');G.addColorStop(.35,`rgba(215,236,238,${al*.55})`);G.addColorStop(.5,`rgba(228,244,244,${al})`);G.addColorStop(.65,`rgba(215,236,238,${al*.55})`);G.addColorStop(1,'rgba(215,236,238,0)');g.save();g.transform(1,0,-lean/403,1,lean*Z*Y(412)/(403*Z),0);g.fillStyle=G;g.fillRect(X(x-w),Y(205),2*w*Z,415*Z);g.restore()}g.restore()}}
+ /* Window light wanders across the parked carriage, independently of the quiet mechanical room bed. */if(!M.sweep&&(M.swAt-=d)<0)M.sweep={t:0,dir:Math.random()<.5?1:-1,T:ambR(3.2,4.2),w:Array.from({length:5},(_,i)=>[i*ambR(420,520),ambR(120,190),ambR(.55,1)])};
+ if(M.sweep){const S=M.sweep;S.t+=d;const run=DOOR.W+3200,head=S.t/S.T*run-300;if(S.t>S.T){M.sweep=null;M.swAt=ambR(55,115)}else{g.save();g.beginPath();A.side.forEach((p,i)=>g[i?'lineTo':'moveTo'](X(p[0]),Y(p[1])));g.closePath();for(const q of A.win)g.rect(X(q[0]),Y(q[1]),(q[2]-q[0])*Z,(q[3]-q[1])*Z);g.clip('evenodd');for(const[o,w,k]of S.w){let x=head-o;if(S.dir<0)x=DOOR.W-x;if(x<-260||x>DOOR.W+260)continue;const lean=70*S.dir,G=g.createLinearGradient(X(x-w),0,X(x+w),0),al=.20*k*day;G.addColorStop(0,'rgba(215,236,238,0)');G.addColorStop(.35,`rgba(215,236,238,${al*.55})`);G.addColorStop(.5,`rgba(228,244,244,${al})`);G.addColorStop(.65,`rgba(215,236,238,${al*.55})`);G.addColorStop(1,'rgba(215,236,238,0)');g.save();g.transform(1,0,-lean/403,1,lean*Z*Y(412)/(403*Z),0);g.fillStyle=G;g.fillRect(X(x-w),Y(205),2*w*Z,415*Z);g.restore()}g.restore()}}
  /* a drop from the ceiling, and its splash between the rails */if((M.dropAt-=d)<0){M.dropAt=ambR(2.5,7);M.drops.push({x:ambR(40,DOOR.W-40),y:ambR(...A.roof),e:ambR(...A.rail),v:0})}
  g.lineCap='round';M.drops=M.drops.filter(q=>{q.v+=1420*d;q.y+=q.v*d;if(q.y>=q.e){for(let i=0;i<6;i++){const a=ambR(-1.25,1.25);M.spl.push({x:q.x,y:q.e,e:q.e+2,vx:Math.sin(a)*ambR(30,95),vy:-Math.cos(a)*ambR(70,165),t:0})}M.spl.push({ring:1,x:q.x,y:q.e,t:0});return false}g.strokeStyle='rgba(190,238,245,.55)';g.lineWidth=Math.max(.8,1.5*Z);g.beginPath();g.moveTo(X(q.x),Y(q.y));g.lineTo(X(q.x),Y(q.y-Math.min(26,q.v*.02)));g.stroke();return true});
  M.spl=M.spl.filter(q=>{q.t+=d;if(q.ring){const k=q.t/.38;if(k>1)return false;g.strokeStyle=`rgba(170,225,235,${.42*(1-k)})`;g.lineWidth=Math.max(.6,1*Z);g.beginPath();g.ellipse(X(q.x),Y(q.y),(3+13*k)*Z,(1+3.4*k)*Z,0,0,6.3);g.stroke();return true}q.vy+=900*d;q.x+=q.vx*d;q.y+=q.vy*d;if(q.y>q.e||q.t>.6)return false;g.fillStyle='rgba(200,240,246,.6)';const r=Math.max(.6,1.1*Z);g.fillRect(X(q.x)-r/2,Y(q.y)-r/2,r,r);return true});
@@ -1838,7 +1838,7 @@ function rollerStep(){
  v.g.gain.setTargetAtTime(gain,t,.028);v.f.frequency.setTargetAtTime(fc,t,.04);v.n.playbackRate.setTargetAtTime(rate,t,.055)
 }
 
-const canFxFiles={spray:'snd-can-spray-loop.mp3',sprayAlt:'snd-can-spray-alt-loop.mp3',sprayThird:'snd-can-spray-third-loop.mp3',sprayFat:'snd-can-spray-fat-loop.mp3',sprayMega:'snd-can-spray-mega-loop.mp3',shake:'snd-can-shake.mp3',gestureSoft:'snd-can-gesture-soft.mp3',gestureTick:'snd-can-gesture-tick.mp3',gestureRoll:'snd-can-gesture-roll.mp3',gestureFirm:'snd-can-gesture-firm.mp3',gestureTurn:'snd-can-gesture-turn.mp3',cap:'snd-can-cap.mp3',sputter:'snd-can-sputter.mp3'},canFxBuf={},canFxWait={};
+const canFxFiles={spray:'snd-can-spray-loop.mp3',sprayAlt:'snd-can-spray-alt-loop.mp3',sprayThird:'snd-can-spray-third-loop.mp3',sprayFat:'snd-can-spray-fat-loop.mp3',sprayMega:'snd-can-spray-mega-loop.mp3',shake:'snd-can-shake.mp3',colourShake:'snd-can-colour-shake.mp3',gestureSoft:'snd-can-gesture-soft.mp3',gestureTick:'snd-can-gesture-tick.mp3',gestureRoll:'snd-can-gesture-roll.mp3',gestureFirm:'snd-can-gesture-firm.mp3',gestureTurn:'snd-can-gesture-turn.mp3',cap:'snd-can-cap.mp3',sputter:'snd-can-sputter.mp3'},canFxBuf={},canFxWait={};
 function canFxPrep(k){
  if(canFxBuf[k])return Promise.resolve(canFxBuf[k]);
  if(!canFxWait[k])canFxWait[k]=hearGet(canFxFiles[k]).then(b=>canFxBuf[k]=b).catch(()=>null).finally(()=>delete canFxWait[k]);
@@ -1869,46 +1869,41 @@ function canPickRegular(avoid=''){
  }
  return canRegularLast=canRegularBag.pop();
 }
-/* A pair of input volumes is used only at an ordinary-cap handover. Both sources
-   feed the same pressure/clog filter and gain; never allocate nodes on normal dabs. */
-const canFadeIn=Float32Array.from({length:32},(_,i)=>Math.sin(i/31*Math.PI/2)),canFadeOut=Float32Array.from({length:32},(_,i)=>Math.cos(i/31*Math.PI/2));
-function canJetVoice(j,key,t,p,level){
- const b=canFxBuf[key],n=ac.createBufferSource(),v=ac.createGain(),rateMul=j.regular?.985+Math.random()*.03:1;
- n.buffer=b;n.loop=true;
- /* The clips have copied padding; loop the interior to retain the real seamless waveform. */
- n.loopStart=.04;n.loopEnd=b.duration-.04;v.gain.value=level;n.playbackRate.value=(.89+.11*p)*rateMul;
- n.connect(v).connect(j.f);
- const voice={n,v,key,rateMul,ended:false};
- n.onended=()=>{voice.ended=true;try{n.disconnect();v.disconnect()}catch{}
-  if(j.tail===voice)j.tail=null;
-  if(j.stopping&&j.voice?.ended&&!j.tail)try{j.f.disconnect();j.eq.disconnect();j.g.disconnect()}catch{}
- };
- n.start(t,.04+Math.random()*Math.max(0,b.duration-.10));return voice;
+/* A real can retains its sound through a whole tag, including lift-offs and long
+   fills. Reserve new recordings for a different colour/cap/piece or 30 s idle.
+   Keep the chosen recording, pitch and loop phase across strokes; pressure/clog
+   still update the gain/filter/rate. No in-stroke source replacement. */
+let canSession=null,canSessionPiece=null;const canSessions=new Map();
+const CAN_IDLE=30000;
+function canSessionFor(){
+ const group=canJetKey(),regular=group==='spray',now=performance.now(),id=doc?.id,c=cap().id,col=S.col;
+ if(canSessionPiece!==id){canSessions.clear();canSessionPiece=id}
+ const identity=JSON.stringify([c,col,group]);for(const [k,s] of canSessions)if(now-s.last>=CAN_IDLE)canSessions.delete(k);
+ const old=canSessions.get(identity);if(old&&canFxBuf[old.key]){old.last=now;return canSession=old}
+ const key=regular?canPickRegular():group;if(!key||!canFxBuf[key]){if(regular)for(const k of canRegularKeys)canFxPrep(k);else canFxPrep(key);return null}
+ const b=canFxBuf[key],span=b.duration-.08;
+ const fresh={id,cap:c,col,group,key,regular,last:now,span,phase:Math.random()*Math.max(.001,span),rateMul:regular?.985+Math.random()*.03:1};canSessions.set(identity,fresh);return canSession=fresh;
+}
+function canJetPhase(j,t){
+ const s=j.session;
+ s.phase=(s.phase+Math.max(0,t-j.phaseAt)*j.n.playbackRate.value)%s.span;j.phaseAt=t;
 }
 function canJetStart(p){
- const group=canJetKey(),regular=group==='spray',key=regular?canPickRegular():group;
- if(!key||!canFxBuf[key]){if(regular)for(const k of canRegularKeys)canFxPrep(k);else canFxPrep(key);return}
- const f=ac.createBiquadFilter(),eq=ac.createBiquadFilter(),g=ac.createGain(),t=ac.currentTime;
+ const session=canSessionFor();if(!session)return;
+ const {key,rateMul}=session,b=canFxBuf[key],n=ac.createBufferSource(),f=ac.createBiquadFilter(),eq=ac.createBiquadFilter(),g=ac.createGain(),t=ac.currentTime;
+ n.buffer=b;n.loop=true;
+ /* The clips have copied padding; loop the interior to retain the seamless waveform. */
+ n.loopStart=.04;n.loopEnd=b.duration-.04;n.playbackRate.value=(.89+.11*p)*rateMul;
  f.type='lowpass';f.Q.value=.4;eq.type='highshelf';eq.frequency.value=5600;eq.gain.value=-3;g.gain.value=0;
- f.connect(eq).connect(g).connect(ac.destination);canRoomSend(g);
- const j={f,eq,g,regular,voice:null,tail:null,stopping:false,nextAt:t+4+Math.random()*4};
- try{j.voice=canJetVoice(j,key,t,p,1);j.n=j.voice.n;j.key=key;canJet=j}catch{try{f.disconnect();eq.disconnect();g.disconnect()}catch{}}
-}
-function canJetSwap(t,p){
- const j=canJet;if(!j?.regular||j.tail||t<j.nextAt)return;
- j.nextAt=t+4+Math.random()*4;const key=canPickRegular(j.key);if(!key)return;
- /* Only a fresh ready recording can replace the current sound. Equal-power 150 ms
-    fades keep ordinary filling fluid without restarting or changing paint physics. */
- const fade=.15,old=j.voice;
- let v;try{v=canJetVoice(j,key,t,p,0)}catch{return}
- v.v.gain.setValueCurveAtTime(canFadeIn,t,fade);
- old.v.gain.cancelScheduledValues(t);old.v.gain.setValueCurveAtTime(canFadeOut,t,fade);
- j.tail=old;j.voice=v;j.n=v.n;j.key=key;try{old.n.stop(t+fade+.02)}catch{}
+ n.connect(f).connect(eq).connect(g).connect(ac.destination);canRoomSend(g);
+ const j={n,f,eq,g,key,session,phaseAt:t};
+ n.onended=()=>{try{n.disconnect();f.disconnect();eq.disconnect();g.disconnect()}catch{}};
+ try{n.start(t,.04+session.phase);canJet=j}catch{try{n.disconnect();f.disconnect();eq.disconnect();g.disconnect()}catch{}}
 }
 function canJetStop(){
- if(!canJet)return;const j=canJet,t=ac.currentTime;canJet=null;j.stopping=true;
+ if(!canJet)return;const j=canJet,t=ac.currentTime;canJet=null;canJetPhase(j,t);j.session.last=performance.now();
  j.g.gain.cancelScheduledValues(t);j.g.gain.setTargetAtTime(0,t,.012);
- for(const v of[j.voice,j.tail])if(v&&!v.ended)try{v.n.stop(t+.07)}catch{}
+ try{j.n.stop(t+.07)}catch{}
 }
 addEventListener('load',()=>setTimeout(canFxPreload,1800),{once:true});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&ac)hiss(0)});
@@ -1916,7 +1911,7 @@ function wakeAudio(){if(!S.snd&&!S.room)return;try{if(!ac){/* it lies over his o
 function hiss(f){
  if(cap().roll&&!auto)f=0;$('cw').classList.toggle('press',!!f);if(!ac||!ng)return;
  const t=ac.currentTime,active=!!f&&S.snd&&!document.hidden&&!cap().roll&&(!stroking()||!st.er);
- if(!active){canJetActive=false;canJetStop();ng.gain.setTargetAtTime(0,t,.026);if(!S.snd||document.hidden)canRoomOff();return}
+ if(!active){canJetActive=false;canJetStop();ng.gain.setTargetAtTime(0,t,.026);if(!S.snd||document.hidden){canRoomOff();canColourShakeOff()}return}
  if(!canJetActive){canJetActive=true;canJetAt=-1e6;canJetGate=1;canJetNext=t;canSpitAt=-1e6;canJetStart(cl(f/1.2,0,1))}
  /* The existing stroke calls this per frame; update audible targets at most ~33/s. */
  if(t-canJetAt<.03)return;canJetAt=t;
@@ -1928,9 +1923,9 @@ function hiss(f){
  const hi=cap().hi,thin=hi<=3.1?820:0,fc=cl(8500-hi*125+thin-S.dist*28-(1-p)*2800-cg*1900,1800,9100);
  if(canJet){
   ng.gain.setTargetAtTime(0,t,.012);
-  canJetSwap(t,p);
+  canJetPhase(canJet,t);canJet.session.last=performance.now();
   canJet.g.gain.setTargetAtTime((.022+.180*p**.76)*(1-cg*.16)*flow,t,cg>.12||low>.25?.010:.029);
-  canJet.f.frequency.setTargetAtTime(fc,t,.025);const v=canJet.voice,tail=canJet.tail;v.n.playbackRate.setTargetAtTime((.89+.11*p)*v.rateMul,t,.05);if(tail&&!tail.ended)tail.n.playbackRate.setTargetAtTime((.89+.11*p)*tail.rateMul,t,.05);
+  canJet.f.frequency.setTargetAtTime(fc,t,.025);canJet.n.playbackRate.setTargetAtTime((.89+.11*p)*canJet.session.rateMul,t,.05);
   if(cg>.25&&gated<.52&&t-canSpitAt>.16){canSpitAt=t;canFxHit('sputter',.081+.054*cg,.94+Math.random()*.12)}
  }else{
   /* Cold cache or offline: preserve the immediate synthesized fallback for this stroke. */
@@ -1942,7 +1937,7 @@ function hiss(f){
    room: goes round a stretch of `len` seconds. rest, up: how many seconds the air of the place lies nearly still and how many it is up (`hearAir`). amb: his recording of a platform, one of its two far trains now and then (`FARTRAIN`), nothing between. train: heard `lead` seconds before it is seen. bits: small things, one every 3 s of the file. hum: the tube (American mains: 120), which buzzes and ticks when it stutters. cars: tyres on a wet road, round `clen` seconds: `hearCars` makes every vehicle of the motorway out of it, where it is in the picture. park: `hearPark` and `hearCar`, a car with squealing tyres */
 const HEAR={subway:{room:'snd-subway.mp3',len:16,vol:.11,rest:[14,38],up:[7,17],amb:'snd-subway-amb.mp3',avol:.15,train:'snd-subway-train.mp3',lead:4,tvol:.44,bits:'snd-subway-bits.mp3',bvol:.20,bell:1,hum:120},motorway:{room:'snd-motorway.mp3',len:24,vol:.12,rest:[9,24],up:[14,34],cars:'snd-motorway-car.mp3',clen:6,cvol:.85},carpark:{room:'snd-carpark.mp3',len:10,vol:.085,rest:[20,55],up:[6,15],bits:'snd-carpark-bits.mp3',bvol:.32,hum:100,park:1},
  /* 841, out of the same recordings: other platforms, wet places underground, and walls with a road near by that is out of the picture */
- longtrain:{room:'snd-subway.mp3',len:16,vol:.10,rest:[14,38],up:[7,17],amb:'snd-subway-amb.mp3',avol:.15,bits:'snd-subway-bits.mp3',bvol:.20,bell:1},metro:{room:'snd-subway.mp3',len:16,vol:.10,rest:[14,38],up:[7,17],amb:'snd-subway-amb.mp3',avol:.17,bits:'snd-subway-bits.mp3',bvol:.20,bell:1},
+ longtrain:{room:'snd-subway.mp3',len:16,vol:.10,rest:[14,38],up:[7,17],amb:'snd-subway-amb.mp3',avol:.15,bits:'snd-subway-bits.mp3',bvol:.20,bell:1},metro:{room:'snd-metro-mechanical.mp3',len:24,vol:.10,rest:[24,60],up:[10,25],mechanical:1},
  water:{room:'snd-carpark.mp3',len:10,vol:.06,rest:[16,40],up:[8,18],bits:'snd-subway-bits.mp3',bvol:.30,drip:[2.5,11]},culvert:{room:'snd-carpark.mp3',len:10,vol:.05,rest:[20,50],up:[6,14],bits:'snd-subway-bits.mp3',bvol:.34,drip:[1.8,8]},warehouse:{room:'snd-carpark.mp3',len:10,vol:.05,rest:[20,55],up:[6,15],bits:'snd-subway-bits.mp3',bvol:.36,drip:[6,16],leak:1},
  panel:{room:'snd-motorway.mp3',len:24,vol:.06,rest:[12,34],up:[14,30],cars:'snd-motorway-car.mp3',clen:6,cvol:.62,pass:{b:5,v:[17,24],up:[3,10],rest:[16,40]}},under:{room:'snd-motorway.mp3',len:24,vol:.07,rest:[14,36],up:[10,22],cars:'snd-motorway-car.mp3',clen:6,cvol:.5,pass:{b:6,v:[11,15],up:[7,18],rest:[20,45]}},luton:{room:'snd-motorway.mp3',len:24,vol:.05,rest:[18,45],up:[8,18],cars:'snd-motorway-car.mp3',clen:6,cvol:.42,pass:{b:5,v:[8,12],up:[14,32],rest:[30,70]}}};
 /* Cumulative previous sound pack: only add rooms that the latest 840 did not already have.
@@ -2020,7 +2015,7 @@ const fields={
  shutter:[['street',23,43]],shops:[['lane',16,44]],luton:[['street',24,57]],
  panel:[['calls dove',24,54],['air',18,42]],gate:[['dove calls',22,46],['air',24,60]],
  tracks:[['air',20,51]],hopper:[['rolling brake',19,54]],
- metro:[['vent',17,39],['tile',33,82]],longtrain:[['relay',20,51]],
+ longtrain:[['relay',20,51]],
  longsprinter:[['calls dove',18,45],['air',20,48],['far',54,121]]
 };
 const lateFields={
@@ -2086,9 +2081,9 @@ function hearOff(){const H=hr;if(!H)return;stopRemote(H);stopBlue(H);hr=null;con
 const hearGet=async f=>{const a=await fetch(f);if(!a.ok)throw 0;const b=await a.arrayBuffer();/* the recordings hold nothing over 12,000: opened at 24,000 a second they take half the memory */try{return await new OfflineAudioContext(2,1,24000).decodeAudioData(b.slice(0))}catch{return ac.decodeAudioData(b)}};
 function hearPlay(b,v,at=0,off=0,len,to){const H=hr;if(!H||!b)return null;const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;g.gain.value=v;s.connect(g).connect(to||H.g);s.start(ac.currentTime+at,off,len??b.duration-off);H.all.add(s);s.onended=()=>{hr?.all.delete(s);try{g.disconnect()}catch{}};return{s,g}}
 /* no place is evenly loud (840). The owner: "they wouldn't be consistent noise all the time. Or it would be quieter and noise pick up at times". The air lies nearly still, picks up, plays about a little and sinks back; what is quiet is also duller. The motorway's goes with its traffic */
-function hearAir(H,A){const a=H.air;if(!a)return;const t=ac.currentTime,tide=H.k==='motorway'&&mw&&!wingRest()?mw.tide:null/* the road stands still behind an open panel, the sound does not */,to=(v,q)=>{a.v=v;a.g.gain.setTargetAtTime(A.vol*v*(A.place&&doc.light===2?.62:1),t,q);a.f.frequency.setTargetAtTime(1100+8100*Math.min(1,v)**1.4,t,q)};
- if(tide?tide.up!==a.up:now>a.at){a.up=tide?tide.up:!a.up;a.at=now+(a.up||tide?ambR(...a.up?A.up:A.rest):ambGap(...A.rest));a.top=a.up?ambR(.55,1.1):ambR(.24,.38);a.next=now+ambR(4,8);to(a.top,a.up?ambR(1.3,3):ambR(2.5,4.5))}
- else if(now>a.next){a.next=now+ambR(2,6);to(a.top*ambR(.7,1.15),ambR(.8,2))}}
+function hearAir(H,A){const a=H.air;if(!a)return;const t=ac.currentTime,tide=H.k==='motorway'&&mw&&!wingRest()?mw.tide:null/* the road stands still behind an open panel, the sound does not */,to=(v,q)=>{a.v=v;a.g.gain.setTargetAtTime(A.vol*v*(A.place&&doc.light===2?.62:1),t,q);a.f.frequency.setTargetAtTime(A.mechanical?2100+600*v:1100+8100*Math.min(1,v)**1.4,t,q)};
+ if(tide?tide.up!==a.up:now>a.at){a.up=tide?tide.up:!a.up;a.at=now+(a.up||tide?ambR(...a.up?A.up:A.rest):ambGap(...A.rest));a.top=A.mechanical?(a.up?ambR(.76,1):ambR(.50,.65)):a.up?ambR(.55,1.1):ambR(.24,.38);a.next=now+ambR(4,8);to(a.top,a.up?ambR(1.3,3):ambR(2.5,4.5))}
+ else if(now>a.next){a.next=now+ambR(2,6);to(a.top*(A.mechanical?ambR(.94,1.06):ambR(.7,1.15)),A.mechanical?ambR(3,5):ambR(.8,2))}}
 const FARTRAIN=[[1,25,10.5],[37,35,18.5]];
 /* a train on another line: heard now and then, from nothing to nothing */
 function hearFarTrain(H,A,go){if(!H.amb||H.k==='metro'&&!go||!go&&now<H.far||H.tr||!go&&H.remote||H.blue||H.fr?.end>now)return 0;if(go)stopRemote(H);H.far=now+ambGap(70,170);const[o,l,top]=FARTRAIN[Math.random()*2|0],n=hearPlay(H.amb,0,0,o,l),t=ac.currentTime;if(!n)return 0;const v=A.avol*ambR(.5,1);n.g.gain.setValueAtTime(0,t);n.g.gain.linearRampToValueAtTime(v,t+l*.38);n.g.gain.setValueAtTime(v,t+l*.55);n.g.gain.linearRampToValueAtTime(0,t+l-.1);H.fr=n;n.end=now+l;H.bit=Math.max(H.bit,n.end+ambR(8,19));H.bell=Math.max(H.bell,n.end+ambR(10,24));return top}
@@ -2139,15 +2134,31 @@ document.addEventListener('pointerup',()=>{if(hearScene()&&S.room&&ac?.state!=='
 document.addEventListener('visibilitychange',()=>{if(!ac)return;if(document.hidden)ac.suspend?.();else if(S.snd||S.room)ac.resume?.()});
 function tick1(fs,v,t0=0){wakeAudio();if(!ac||!S.snd)return;const t=ac.currentTime+.005+t0;for(const f of fs){const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f*(.96+Math.random()*.08);g.gain.setValueAtTime(v*(2600/f),t);g.gain.exponentialRampToValueAtTime(1e-4,t+.045);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.05)}}
 let canShakeAt=-1e6;
-const ball=(v=.28)=>{if(cap().roll||!S.snd)return;const t=performance.now();if(t-canShakeAt<85)return;canShakeAt=t;wakeAudio();
+const ball=(v=.28)=>{if(cap().roll||!S.snd)return;const t=performance.now();if(t-canShakeAt<85||t<canColourShakeUntil)return;canShakeAt=t;wakeAudio();
  if(!canFxHit('shake',v,.92+Math.random()*.16)){tick1([2100,3370,5200],.034);tick1([2300,3600],.014,.035)}
 },click=()=>{wakeAudio();if(!canFxHit('cap',.26,.96+Math.random()*.08)){tick1([950,1900,4300],.022);tick1([1300,5200],.016,.03)}};
-/* Only manual can movement uses the new recorded ball-roll variations. The short
-   V2 shake remains on the new-colour quick pick. No additional gesture or delayed sound. */
+/* The toolbar gets the longer, contiguous recording of the owner's preferred
+   real shake. The existing brief shake and manual gesture clips stay unchanged. */
+let canColourShake=null,canColourShakeUntil=-1e6;
+function canColourShakeOff(){
+ const q=canColourShake;if(!q||!ac)return;canColourShake=null;canColourShakeUntil=performance.now()+60;
+ const t=ac.currentTime;q.g.gain.setTargetAtTime(0,t,.012);try{q.n.stop(t+.06)}catch{}
+}
+function colourShake(){
+ if(cap().roll||!S.snd||document.hidden)return;
+ const now=performance.now();if(now<canColourShakeUntil||now<canGestureUntil||now-canShakeAt<185)return;
+ wakeAudio();if(ac?.state!=='running')return;
+ let b=canFxBuf.colourShake;if(!b){canFxPrep('colourShake');b=canFxBuf.shake;if(!b){canFxPrep('shake');return}}
+ const n=ac.createBufferSource(),g=ac.createGain(),rate=.97+Math.random()*.06;n.buffer=b;n.playbackRate.value=rate;g.gain.value=b===canFxBuf.colourShake?.27:.23;n.connect(g).connect(ac.destination);
+ const q={n,g};canColourShake=q;canColourShakeUntil=now+b.duration*1000/rate;canShakeAt=now;
+ n.onended=()=>{if(canColourShake===q)canColourShake=null;try{n.disconnect();g.disconnect()}catch{}};
+ try{n.start(ac.currentTime)}catch{n.onended()}
+}
+/* Only manual can movement uses the existing recorded ball-roll variations. */
 let canGestureUntil=-1e6,canGestureLast='';
 function canGesture(speed=.65,tip=false){
  if(cap().roll||!S.snd||document.hidden)return;
- const now=performance.now();if(now<canGestureUntil||now-canShakeAt<185)return;wakeAudio();if(ac?.state!=='running')return;
+ const now=performance.now();if(now<canGestureUntil||now<canColourShakeUntil||now-canShakeAt<185)return;wakeAudio();if(ac?.state!=='running')return;
  const soft=['gestureSoft','gestureTick'],firm=['gestureRoll','gestureFirm','gestureTurn'];
  const pool=tip?['gestureTurn','gestureRoll']:speed<.55?soft:firm;
  const loaded=pool.filter(k=>canFxBuf[k]&&k!==canGestureLast);
@@ -2197,7 +2208,7 @@ function canOf(col){if(canC[col])return canC[col];const c=document.createElement
 const lidC={};let lidPx=null;Promise.all([0,1].map(i=>{const m=new Image;m.src=$('lid'+i).textContent.trim();return m.decode().then(()=>{const c=document.createElement('canvas');c.width=c.height=132;const x=c.getContext('2d');x.drawImage(m,0,0,132,132);return x.getImageData(0,0,132,132).data})})).then(a=>{lidPx=a;lidK='';if(doc)lidUI()}).catch(()=>{});
 function lidOf(col){if(lidC[col])return lidC[col];const c=document.createElement('canvas');c.width=c.height=132;if(!lidPx)return c;const[w,k]=lidPx,o=new ImageData(132,132),d=o.data,p=rgb(col);for(let i=0;i<d.length;i+=4){for(let j=0;j<3;j++)d[i+j]=k[i+j]+Math.max(0,w[i+j]-k[i+j])*p[j]*1.400;d[i+3]=w[i+3]}c.getContext('2d').putImageData(o,0,0);return lidC[col]=c}
 let lidK='';
-function lidUI(){const k=doc.bag.join()+S.col+!!lidPx;if(k===lidK)return;const same=lidK.startsWith(doc.bag.join()+'#');lidK=k;const l=$('lidl');if(!same||l.children.length!==doc.bag.length){l.innerHTML='';for(const c of doc.bag){const b=document.createElement('button'),v=document.createElement('canvas');b.dataset.c=c;b.ariaLabel='Use colour '+c;v.width=v.height=132;v.getContext('2d').drawImage(lidOf(c),0,0);b.append(v);b.onclick=()=>{if(performance.now()-dropped<400)return/* it was dragged onto the wall, not tapped */;const changed=c!==S.col;S.col=c;erase=false;keep();if(changed)ball(.23);ui()};l.append(b)}}
+function lidUI(){const k=doc.bag.join()+S.col+!!lidPx;if(k===lidK)return;const same=lidK.startsWith(doc.bag.join()+'#');lidK=k;const l=$('lidl');if(!same||l.children.length!==doc.bag.length){l.innerHTML='';for(const c of doc.bag){const b=document.createElement('button'),v=document.createElement('canvas');b.dataset.c=c;b.ariaLabel='Use colour '+c;v.width=v.height=132;v.getContext('2d').drawImage(lidOf(c),0,0);b.append(v);b.onclick=()=>{if(performance.now()-dropped<400)return/* it was dragged onto the wall, not tapped */;const changed=c!==S.col;S.col=c;erase=false;keep();if(changed)colourShake();ui()};l.append(b)}}
  for(const b of l.children){const on=b.dataset.c===S.col;b.classList.toggle('on',on);b.ariaPressed=on;if(on){const x=b.offsetLeft-l.offsetLeft;if(x<l.scrollLeft+20||x+66>l.scrollLeft+l.clientWidth)l.scrollLeft=x-l.clientWidth/2+23}}}
 /* the light on the shelf is the paint itself, lifted a little when the paint is very dark */
 const lightOf=c=>{const p=rgb(c),l=p[0]*.3+p[1]*.59+p[2]*.11,k=Math.max(0,.34-l);return hex(p.map(v=>(v+k*1.100)*255))};
