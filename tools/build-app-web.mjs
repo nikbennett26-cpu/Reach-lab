@@ -6,16 +6,23 @@ import { join } from 'node:path';
 import { renderWeb, root } from './render.mjs';
 const dir = join(root, 'docs/app');
 /* what search engines and shared links show for the tagging app. The iPad page points at the same address, so the two are not listed twice */
-const HEAD = `<title>Graffiti Tag App: Practise Your Handstyle | Handstyle Studio</title>
-<meta name="description" content="Write graffiti tags with markers, squeezers and ink that drips and stains like the real thing, on walls, glass and shutters. In your browser. Free to start.">
+const HEAD = `<title>Graffiti Tag App &amp; Marker Simulator | Handstyle Studio</title>
+<meta name="description" content="Practise your graffiti handstyle with realistic markers, squeezers and wet ink on virtual walls, glass and shutters. Free to start in your browser.">
 <link rel="canonical" href="https://handstylestudio.com/app/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Handstyle Studio">
 <meta property="og:url" content="https://handstylestudio.com/app/">
-<meta property="og:title" content="Graffiti Tag App: Practise Your Handstyle | Handstyle Studio">
-<meta property="og:description" content="Write graffiti tags with markers, squeezers and ink that drips and stains like the real thing, on walls, glass and shutters. In your browser. Free to start.">
+<meta property="og:title" content="Graffiti Tag App &amp; Marker Simulator | Handstyle Studio">
+<meta property="og:description" content="Practise your graffiti handstyle with realistic markers, squeezers and wet ink on virtual walls, glass and shutters. Free to start in your browser.">
 <meta property="og:image" content="https://handstylestudio.com/img/share.jpg">
-<meta name="twitter:card" content="summary_large_image">`;
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Handstyle Studio logo painted in white on dark metal">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Graffiti Tag App &amp; Marker Simulator | Handstyle Studio">
+<meta name="twitter:description" content="Practise your graffiti handstyle with realistic markers, squeezers and wet ink on virtual walls, glass and shutters. Free to start in your browser.">
+<meta name="twitter:image" content="https://handstylestudio.com/img/share.jpg">
+<meta name="twitter:image:alt" content="Handstyle Studio logo painted in white on dark metal">`;
 const forSearch = p => { const n = p.split(/<title>[^<]*<\/title>/).length - 1; if (n !== 1) throw Error('expected one <title>, found ' + n); return p.replace(/<title>[^<]*<\/title>/, () => HEAD); };
 const worker = files => {
   const list = [...files].map(([f, b]) => `a/${f}?v=${createHash('sha1').update(b).digest('hex').slice(0, 10)}`).sort();

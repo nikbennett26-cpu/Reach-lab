@@ -2,20 +2,27 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Spray Paint App: Paint Graffiti Pieces | Handstyle Studio</title>
-<meta name="description" content="Paint graffiti pieces with spray cans, real cap sizes and rollers on trains, shutters and brick walls. Drips, overspray and chrome, in your browser. Free to start.">
+<title>Graffiti Spray Paint Simulator | Handstyle Studio Pieces</title>
+<meta name="description" content="Paint graffiti pieces with spray cans, skinny and fat caps, drips and overspray on virtual trains, shutters and brick walls. Free to start in your browser.">
 <link rel="canonical" href="https://handstylestudio.com/pieces/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Handstyle Studio">
 <meta property="og:url" content="https://handstylestudio.com/pieces/">
-<meta property="og:title" content="Spray Paint App: Paint Graffiti Pieces | Handstyle Studio">
-<meta property="og:description" content="Paint graffiti pieces with spray cans, real cap sizes and rollers on trains, shutters and brick walls. Drips, overspray and chrome, in your browser. Free to start.">
+<meta property="og:title" content="Graffiti Spray Paint Simulator | Handstyle Studio Pieces">
+<meta property="og:description" content="Paint graffiti pieces with spray cans, skinny and fat caps, drips and overspray on virtual trains, shutters and brick walls. Free to start in your browser.">
 <meta property="og:image" content="https://handstylestudio.com/img/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Handstyle Studio logo painted in white on dark metal">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Graffiti Spray Paint Simulator | Handstyle Studio Pieces">
+<meta name="twitter:description" content="Paint graffiti pieces with spray cans, skinny and fat caps, drips and overspray on virtual trains, shutters and brick walls. Free to start in your browser.">
+<meta name="twitter:image" content="https://handstylestudio.com/img/share.jpg">
+<meta name="twitter:image:alt" content="Handstyle Studio logo painted in white on dark metal">
 
 <link rel="manifest" href="../app/manifest.webmanifest">
 <link rel="icon" href="../img/icon-192.png">
-<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="apple-touch-icon" href="../img/icon-192.png">
 <meta name="apple-mobile-web-app-title" content="Handstyle Studio">
 <script>/* one icon for both apps. An iPad saves the page you were on, so a fresh start from the home screen goes to the menu first */try{if((navigator.standalone||matchMedia("(display-mode:standalone),(display-mode:fullscreen)").matches)&&!document.fullscreenElement&&!sessionStorage.getItem("hsIn")&&!document.referrer&&!/androidplatform/.test(location.host)){sessionStorage.setItem("hsIn","1");location.replace("../")}}catch(_){}</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
@@ -924,13 +931,27 @@ function shutterDetailStep(dt){
 /* ---------- the street at night (792) ----------
    From the owner's clip of the van: now and then the street lamp dips, and a car goes by: its white lights slide over the van and the wet road, then its red ones. luton-road.webp, measured from the clip: what is left with the lamp out, where a car's white lights catch, and its red ones. It is part of the night's own light (`Rv` in ltGo), so black paint stays black and white paint flares. A sheet over the wall that lightens what is under it looked right in Chrome and covered the whole wall in Safari's engine: don't try that again. The wall is only redrawn while a light moves. In no saved picture, gone while somebody paints, none with reduced motion. Never more than three dips in a second. No sound */
 const ROAD={luton:'luton-road.webp',/* the cool lamp on the middle pier, and a car behind you (802) */under:'under-road.webp'},/* the lamp's dips as they are in the clip: when (seconds), how far (1 is out) */DIPS=[[[0,0],[.10,.36],[.20,.18],[.28,.24],[.39,.92],[.60,.14],[.95,.20],[1.25,0]],[[0,0],[.16,.40],[.32,0]],[[0,0],[.14,.96],[.30,.14],[.50,.58],[.62,.56],[.78,.14],[1.10,.22],[1.40,0]]];
+/* A visual road pass follows the same clock as the tyres. A scene without
+   surroundings can still have its existing silent light movement. */
+const roadSoundClock=c=>c&&S.room&&hr?.passClock===c&&ac?.state==='running'?ac.currentTime:null;
+const roadSoundBusy=()=>S.room&&hr?.k===doc.surf&&(hr.remote||hr.pending||hr.blue||now<hr.passUntil||ac?.currentTime<hr.pauseUntil);
+const roadLightX=(t,T)=>-.40+t/T*1.02;
 let road=null,roadFor='';const roadOut=()=>{if(!road)return;if(road.tex)gl.deleteTexture(road.tex.t);if(road.on)dirtyView=true;road=null};
 function roadStep(dt){const A=ROAD[doc.surf],k=doc.surf+doc.id+doc.light;if(roadFor!==k){roadFor=k;roadOut()}if(!A||doc.light!==2||!surfPx||calm.matches||!NIGHTS[doc.surf]){roadOut();return}
  if(!road){const R=road={tex:null,q:0,dipAt:ambGap(9,22),carAt:ambGap(16,36),dip:null,car:null,on:false,v:[0,-9,-9,0]},im=new Image;im.onload=()=>{if(road!==R)return;const t=gl.createTexture();gl.activeTexture(gl.TEXTURE7);gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,gl.RGBA,gl.UNSIGNED_BYTE,im);for(const[k,v]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);R.tex={t}};im.src=A}
  const R=road;if(!R.tex)return;const busy=stroking()||move||!!card,rest=wingRest();if(busy)quiet=now;R.q=rest?0:cl(R.q+dt/(busy||now-quiet<.7?-.18:.5),0,1);if(!R.q&&(R.dip||R.car||R.come)){R.dip=R.car=R.come=null;R.dipAt=ambGap(12,26);R.carAt=ambGap(18,40)}
- if(R.q===1&&!hr?.blue){if(!R.dip&&(R.dipAt-=dt)<0){R.dip={t:0,p:DIPS[Math.random()*3|0]};R.dipAt=ambGap(12,32)}if(!R.car&&!R.come&&(R.carAt-=dt)<0){R.carAt=ambGap(24,56);/* heard first (841): its lights cross as it goes by behind you */R.come={t:Math.max(0,hearPass(1)-(doc.surf==='under'?1.8:1.3))}}if(R.come&&(R.come.t-=dt)<=0){R.come=null;R.car={t:0,T:ambR(.92,1.2)*(doc.surf==='under'?1.6:1),gap:ambR(1.08,1.3)}}}
+ if(R.q===1&&!hr?.blue){
+  if(!R.dip&&!R.car&&!R.come&&(R.carAt-=dt)<0){
+   if(roadSoundBusy())R.carAt=ambR(4,9);
+   else{const T=ambR(.92,1.2)*(doc.surf==='under'?1.6:1),lead=T*.90/1.02,heard=hearPass(1),clock=heard?hr?.passClock:null;
+    R.come={t:heard?Math.max(0,heard-lead):0,clock,at:clock?clock.peak-lead:0,T,gap:ambR(1.08,1.3)};
+    R.carAt=ambGap(24,56)}
+  }
+  if(!R.dip&&!R.car&&!R.come&&(R.dipAt-=dt)<0){R.dip={t:0,p:DIPS[Math.random()*3|0]};R.dipAt=ambGap(12,32)}
+  if(R.come){const C=R.come,t=roadSoundClock(C.clock);if(t!==null)C.t=C.at-t;else C.t-=dt;if(C.t<=0){R.car={t:Math.max(0,-C.t),T:C.T,gap:C.gap,clock:C.clock,at:C.at};R.come=null}}
+ }
  let v=0;if(R.dip){const D=R.dip,p=D.p;D.t+=dt;for(let i=1;i<p.length;i++)if(D.t<p[i][0]){const[a,b]=p[i-1],[c,d]=p[i];v=mix(b,d,(D.t-a)/(c-a));break}if(D.t>=p[p.length-1][0])R.dip=null}
- let a=-9,b=-9;if(R.car){const C=R.car,x=t=>-.40+t/C.T*1.02;C.t+=dt;a=x(C.t);b=x(C.t-C.gap);if(b>1.45)R.car=null}
+ let a=-9,b=-9;if(R.car){const C=R.car,t=roadSoundClock(C.clock);C.t=t!==null?Math.max(0,t-C.at):C.t+dt;a=roadLightX(C.t,C.T);b=roadLightX(C.t-C.gap,C.T);if(b>1.45){R.car=null;a=b=-9}}
  const on=v>0||a>-9;R.v=[v*R.q*.94,a,b,R.q];if(on||R.on)dirtyView=true;R.on=on}
 /* ---------- a drip in the warehouse, headlights in the car park (801) ----------
    Two small programs of their own, made the first time they are wanted. Both work on the finished screen: it is copied, and laid back changed. So the photo, the paint and the paint's reflection all move or light up together, and the programs that show the paint are not touched. If a device refuses one, nothing happens and the wall stays as it is. The wall is only redrawn while something moves. Gone while somebody paints, never in saved pictures, none with reduced motion. No sound */
@@ -1590,6 +1611,14 @@ function startStroke(x,y,pen,t){windowLayer(x,y);const l=L();if(!l.vis){toast(`$
  target(strokeT);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);if(S.fl&&!erase&&!b.roll){/* Flare works off the picked cap: its width, edge, dust, drops and sputter */const c=cap();st.b={...b,fl:true,sp:.85,rg:c.ring||0,sq:0,h0:b.halo*.6,e0:b.edge,g0:Math.max(.01,b.grain),mst:c.mist??1,low:c.low,opn:(c.hi/c.lo/3.13)**.6,den:cl((c.solid/3.6)**.85,.6,1.9)*b.air**.7}}if(!erase&&!b.roll&&!st.b.fl){underTake();/* dust: a little with the can right up to the wall, more from further back, and wider for a wide cap */const u=PXCM(),t=cl((S.dist-3)/12,0,1);const o=cap().os??1,q=Math.min(1,o/1.4);const sm=spraySurface(mat(),isGls(l));st.dr=Math.min(4.4*u,(mix(.9,2.3,t)*u+b.r*.8)*mix(.7,1.4,q)*sm.spread);st.un=mix(.7,1.9,t)*(o?mix(.42,1.3,q)*sm.dust:.12);st.hz=.36*o*sm.dust/* the cap decides: the sharpest stay sharp, the dusty ones throw it everywhere */}st.surfDust=spraySurface(mat(),isGls(l)).dust;st.fog=erase||b.roll||st.b.fl||S.col===TAR?0:(cap().fog||0)*mix(.45,1.2,cl((S.dist-3)/14,0,1))*cl(.35+S.press*.8,0,1)*st.surfDust;st.tar=!erase&&!b.roll&&S.col===TAR;if(st.tar&&!st.b.fl){st.un*=.35;st.hz*=.35}sealOn=false;st.sink=mat().sink||(!b.roll&&!isGls(l)?mat().spraySink:0);if(!erase&&!st.tar&&!st.b.fl&&surfMap&&st.sink&&!METAL.includes(S.col)/* chrome hides the wall in one */)sealTake();st.wk=erase||st.b.fl?0:weak(st.c)*(b.roll?.55:1)/* emulsion has more body */;if(st.wk>0&&b.roll)underTake();lapAny=false;if(b.roll&&!erase)lapUp(st.c);st.live=true;st.wet=!st.tar&&wetUp(st.c);if(b.roll&&!erase&&S.wet)st.wet=!!(st.rmix=mixUp(st.c));if(erase)laid=null;if(!erase&&shineL!==l.id){shineL=l.id;laid=null;if(shineAny)WA.fill(0)}shineAny=true;st.clog=erase?0:clogOf();st.v0=[[x,y,t]];return true}
 /* v: points of the screen a second, measured against the size of the screen as flares are */
 const quick=v=>{const t=cl(Math.log(Math.max(.01,v*fScale())/.32)/Math.log(5.5),0,1);return 1-.48*t*t*(3-2*t)};
+/* Width follows the smoothly changing hand speed; deposited paint follows mostly
+   the actual time over this short section. Otherwise a quick pass after a slow
+   crossing carries the old heavy dose, and slowing for the next fill undercoats
+   it. Keep the existing 40..5200 speed limits and the catch-up/lift behaviour. */
+function movingDose(len,dt,v,catching=false){
+ const old=Math.max(len/Math.max(v||1500,40),len/5200);
+ return dt>0&&!catching?mix(old,cl(dt,len/5200,len/40),.72):old;
+}
 const flow=()=>{const s=st,p=s.pen?.25+.9*(1-Math.exp(-4*s.press)):1/* a light Pencil touch still gives a solid line, and leaning on it doesn't flood the wall */;let f=S.press*1.200*p;if(s.b.spit){if(Math.random()<.12)s.spit=Math.random()<.35?1.900:.5+Math.random()*.7;f*=mix(1,s.spit,s.b.spit)}return f};
 function lay(x0,y0,cx,cy,x1,y1,dt){const s=st,b=s.b,len=Math.hypot(cx-x0,cy-y0)+Math.hypot(x1-cx,y1-cy);
  if(b.roll){/* wait until it has moved a little, so it knows which way it is rolling */if(s.rh==null){s.r0??=[x0,y0];const d=Math.hypot(x1-s.r0[0],y1-s.r0[1]);if(d<1.4*b.px){if(s.end){s.rh=Math.PI/2;rollTo(s,x1,y1-b.px,x1,y1+b.px)}return}rollTo(s,...s.r0,x1,y1)}else{const n=cl(Math.ceil(len/(4*b.px)),1,8);let a=x0,c=y0;for(let i=1;i<=n;i++){const t=i/n,k=1-t,x=k*k*x0+2*k*t*cx+t*t*x1,y=k*k*y0+2*k*t*cy+t*t*y1;rollTo(s,a,c,x,y);a=x;c=y}}s.len+=len;return}if(s.live&&!s.er&&!s.auto&&!inkOff){const R=swing()?fSize(s.F||0)[1]:b.r;airPuff(s,x1,y1,dt,R);}
@@ -1599,7 +1628,7 @@ function lay(x0,y0,cx,cy,x1,y1,dt){const s=st,b=s.b,len=Math.hypot(cx-x0,cy-y0)+
   fLay(x0,y0,cx,cy,x1,y1,F0,s.F,s.cu,1);if(b.rg){if(s.zf>.05)rims(s,x0,y0,cx,cy,x1,y1,F0,s.F);(s.tr??=[]).push([x0,y0,x1,y1,s.F,s.cu,len]);if(s.tr.length>160)s.tr.splice(0,60);turnRing(s,x1,y1,len,s.F);cornerRing(s,x1,y1,len)}if(b.spat)spatter({r:fSize(s.F)[1],spat:b.spat*.8},x1,y1,len);s.len+=len;return}if(b.fl&&b.rg&&len<=.5){s.hs=(s.hs||0)+dt;if(s.hs<((s.tl||0)>.2?.35:.13))return/* drawing a slow flare, the hand rests now and then: no ring for that */;/* the can stops at the wide end: its ring builds up on the spot */const a=((s.pk||0)>.2?.6:1.5)*dt/.28*cl(b.den,.7,1.3)*(.35+.75*S.press);const on=(s.pk||0)>.2;if(!on&&b.ring<.35){/* close to the wall a dot is solid */}else{if(on)s.F=s.pk;s.hb=(s.hb||0)+a;const R=on?fSize(s.F)[1]:b.r*.95/* a dot */,o=(R-fSize(0)[0])*(s.cu||0)*.85;blast(x1+Math.sin(s.h||0)*o,y1-Math.cos(s.h||0)*o,R,s.h||0,on?a:a*1.6,0);return}}if(len>.5)s.up=mix(s.up??Math.abs(y1-y0)/len,Math.abs(y1-y0)/len,1-Math.exp(-len/(b.r*.8)));const scr=cl((.46/view.s)**.8,.3,2.600),f=flow(),r=b.r*(s.pen?mix(Math.min(.62,cap().low),1.06,cl(s.press*1.400,0,1))/* light is thin, firm is the cap's full width */:1);
  const ti=cl((s.tilt-1.05)/.45,0,1)/* past 60 degrees over: an ordinary writing hand leans up to about 50 */,asp=b.asp<1?b.asp:1/(1+ti*.9),ang=b.asp<1?-S.ang*Math.PI/180:s.az;let rr=b.asp<1?r:r*(1+ti*.55);
  if(len>.5&&dt>0){const v=cl(len/dt,40,9000);s.v=s.v?mix(s.v,v,1-Math.exp(-dt/(s.pen?.12:.07))):v}const ox=b.asp<1?0:Math.cos(s.az)*ti*r*.7,oy=b.asp<1?0:Math.sin(s.az)*ti*r*.7;/* the quicker the hand, the thinner the line (783): full width at an ordinary writing pace, about half that at a real rush. The same paint goes on the narrower line, so it stays solid. A slow line is as before, and so are its runs */
- if(len>.5&&dt>0)s.sf=mix(s.sf??1,quick(s.v*view.s),1-Math.exp(-dt/.07));const sf=s.sf??1;rr*=sf;const amt=b.rate/sf**.8*scr*f*(len>.5?Math.max(len/Math.max(s.v||1500,40),len/5200):dt*mix(1,b.still,b.ring||0)),sp=Math.max(.8,(b.asp<1?r*.1:r*.2)),n=Math.max(1,Math.ceil(len/sp));const cg=s.clog>.12;const rA=s.rr0??rr,fA=s.f0??f;s.rr0=rr;s.f0=f;let gl0=0;for(let i=1;i<=n;i++){const t=(i-.5)/n,u=1-t;if(cg){s.gd=(s.gd||0)-sp/r;if(s.gd<0){s.gd=.5+Math.random()*3.5;s.gate=Math.random()<s.clog*.7?.02:.5+Math.random()*1.300}gl0=mix(1,s.gate,Math.min(1,s.clog*1.5))}let j=Math.max(b.spit,(s.clog||0)*.9)*r*.7;puff(ox+u*u*x0+2*u*t*cx+t*t*x1+(Math.random()-.5)*j,oy+u*u*y0+2*u*t*cy+t*t*y1+(Math.random()-.5)*j,amt/n*(s.pen&&!b.spit?mix(fA,f,t)/Math.max(f,1e-4):1)*(cg?gl0:1),mix(rA,rr,t),asp,ang);if(len>.5)buf[(bn-1)*8+7]=1/* moving */}if(cg){const u=PXCM();if(Math.random()<s.clog*.55){const a=Math.random()*6.283;const g=a+(Math.random()-.5)*.7,q=r*(.75+Math.random()**1.6*1.500);Math.random()<.88?dust(x1+Math.cos(g)*q,y1+Math.sin(g)*q,u,.10):fleck(x1+Math.cos(g)*q,y1+Math.sin(g)*q,u*(.10+.045*Math.random()),g)}s.clog=Math.max(0,s.clog-len/u*.012-Math.max(dt,0)*.32)}if(b.spat&&len>.5)spatter(b,x1,y1,len);if(s.fog&&len>.5&&!s.er)fogOn(s,x0,y0,cx,cy,x1,y1,len,r);if(b.ring>.2&&len>.5&&!s.er)turnRing(s,x1,y1,len,-1);if(s.live&&!s.er&&!inkOff&&dt>0)blow(s,x1,y1,amt,amt/scr*(len>.5?Math.min(1,scr):1)/* zoomed in, a careful hand crosses few centimetres a second: that is not holding still */*(b.asp<1?.5:1),len,dt,r);s.len+=len}
+ if(len>.5&&dt>0)s.sf=mix(s.sf??1,quick(s.v*view.s),1-Math.exp(-dt/.07));const sf=s.sf??1;rr*=sf;const amt=b.rate/sf**.8*scr*f*(len>.5?(s.er||b.fl?Math.max(len/Math.max(s.v||1500,40),len/5200):movingDose(len,dt,s.v,s.cat)):dt*mix(1,b.still,b.ring||0)),sp=Math.max(.8,(b.asp<1?r*.1:r*.2)),n=Math.max(1,Math.ceil(len/sp));const cg=s.clog>.12;const rA=s.rr0??rr,fA=s.f0??f;s.rr0=rr;s.f0=f;let gl0=0;for(let i=1;i<=n;i++){const t=(i-.5)/n,u=1-t;if(cg){s.gd=(s.gd||0)-sp/r;if(s.gd<0){s.gd=.5+Math.random()*3.5;s.gate=Math.random()<s.clog*.7?.02:.5+Math.random()*1.300}gl0=mix(1,s.gate,Math.min(1,s.clog*1.5))}let j=Math.max(b.spit,(s.clog||0)*.9)*r*.7;puff(ox+u*u*x0+2*u*t*cx+t*t*x1+(Math.random()-.5)*j,oy+u*u*y0+2*u*t*cy+t*t*y1+(Math.random()-.5)*j,amt/n*(s.pen&&!b.spit?mix(fA,f,t)/Math.max(f,1e-4):1)*(cg?gl0:1),mix(rA,rr,t),asp,ang);if(len>.5)buf[(bn-1)*8+7]=1/* moving */}if(cg){const u=PXCM();if(Math.random()<s.clog*.55){const a=Math.random()*6.283;const g=a+(Math.random()-.5)*.7,q=r*(.75+Math.random()**1.6*1.500);Math.random()<.88?dust(x1+Math.cos(g)*q,y1+Math.sin(g)*q,u,.10):fleck(x1+Math.cos(g)*q,y1+Math.sin(g)*q,u*(.10+.045*Math.random()),g)}s.clog=Math.max(0,s.clog-len/u*.012-Math.max(dt,0)*.32)}if(b.spat&&len>.5)spatter(b,x1,y1,len);if(s.fog&&len>.5&&!s.er)fogOn(s,x0,y0,cx,cy,x1,y1,len,r);if(b.ring>.2&&len>.5&&!s.er)turnRing(s,x1,y1,len,-1);if(s.live&&!s.er&&!inkOff&&dt>0)blow(s,x1,y1,amt,amt/scr*(len>.5?Math.min(1,scr):1)/* zoomed in, a careful hand crosses few centimetres a second: that is not holding still */*(b.asp<1?.5:1),len,dt,r);s.len+=len}
 /* Flare mode. Slow is close to the wall: thin and solid. Fast swings the can away: wide and misty.
    On a curve the paint spreads to the outside, so the inside edge stays sharp. With a Pencil the pressure doesn't change the width (a light touch used to open the line, so thin lines needed a hard push); laying it right over opens it. */
 const swing=()=>st&&!st.er&&!!st.b.fl;
@@ -2124,13 +2153,16 @@ function remoteTick(H,A,busy){
   stopRemote(H);stopBlue(H);H.late=late;H.sceneId=doc.id;H.pauseUntil=0;H.token=(H.token||0)+1;H.pending=false;
   H.cache=Object.create(null);scenePlan(H,plan,t);
  }
- if(busy||wingRest()||H.pending||H.blue||H.remote||t<H.pauseUntil||H.passUntil>now||H.fr?.end>now||(A.place==='tracks'&&(pass||H.tr)))return;
+ /* Don't unload a backlog of overdue sounds the moment the brush lifts or a
+    menu closes. Leave real breathing space before the next distant incident. */
+ if(busy||wingRest()){H.resumeAt=t+3.2;return}
+ if(t<H.resumeAt||H.pending||H.blue||H.remote||t<H.pauseUntil||H.passUntil>now||H.fr?.end>now||(A.place==='tracks'&&(pass||H.tr)))return;
  const slot=H.schedule.find(s=>s.due<=t&&(!s.names.some(n=>emergency(n)||n==='underGlass')||!road?.car&&!road?.come&&!road?.dip));if(!slot)return;
  let name=slot.names[Math.random()*slot.names.length|0];if(name===slot.last&&slot.names.length>1&&Math.random()<.72)name=slot.names.find(n=>n!==name);
  slot.last=name;slot.due=t+ambGap(slot.lo,slot.hi);H.pending=true;
  const token=H.token,f=selectedFile(name),job=H.cache[f]?Promise.resolve(H.cache[f]):hearGet(f);
  job.then(b=>{
-  if(hr!==H||token!==H.token||ac.state!=='running'||document.hidden||!S.room||wingRest()||stroking()||(doc.light===2)!==late||doc.id!==H.sceneId)return;
+  if(hr!==H||token!==H.token||ac.state!=='running'||document.hidden||!S.room||wingRest()||stroking()||(doc.light===2)!==late||doc.id!==H.sceneId||ac.currentTime<H.resumeAt)return;
   if(A.place==='tracks'&&(pass||H.tr)||H.remote||H.blue||H.passUntil>now||H.fr?.end>now||name==='underGlass'&&(road?.car||road?.come||road?.dip))return;
   // Keep at most two short distant clips buffered on the active location; beds are separate.
   const keys=Object.keys(H.cache);if(keys.length>=2&&!H.cache[f])delete H.cache[keys[0]];H.cache[f]=b;
@@ -2165,11 +2197,12 @@ function hearCars(H,A){const t=ac.currentTime,V=H.cars??=new Map,on=mw&&!calm.ma
  for(const c of on){const[d,x]=hearFar(c);let n=V.get(c);if(!n){if(d>85||V.size>6)continue;const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain(),p=ac.createStereoPanner?.();s.buffer=H.road;s.loop=true;s.loopStart=.2;s.loopEnd=.2+A.clen;f.type='lowpass';f.Q.value=.3;g.gain.value=0;s.connect(f).connect(g);if(p){g.connect(p);p.connect(H.g)}else g.connect(H.g);s.start(0,.2+Math.random()*A.clen);H.all.add(s);s.onended=()=>{hr?.all.delete(s);try{g.disconnect();p?.disconnect()}catch{}};V.set(c,n={s,f,g,p,r:c.k===4?.86:ambR(.95,1.07)})}
   const v=A.cvol*(c.k===4?1.15:1)/(1+(d/7)**1.6)*cl((100-d)/30,0,1);n.g.gain.setTargetAtTime(v,t,.05);n.f.frequency.setTargetAtTime(cl(11500/(1+(d/22)**1.2),700,11000)*(c.k===4?.8:1),t,.05);n.s.playbackRate.setTargetAtTime(n.r/(1+c.v*c.z/d/343),t,.05);n.p?.pan.setTargetAtTime(cl(x/d,-1,1)*.75,t,.05)}}
 /* a car going by behind you (841): the same tyres and the same law of distance as the motorway's, laid out in one go. Says how long until it is right behind you, 0 without sound */
-function hearPass(dir=Math.random()<.5?1:-1,lead=0){const H=hr,A=H&&HEAR[H.k],P=A?.pass;if(!P||!H.road||ac.state!=='running')return 0;const v=ambR(...P.v),T=58/v,n=80,t=ac.currentTime+.03,s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain(),p=ac.createStereoPanner?.(),q=ambR(.9,1.06),k=A.cvol*ambR(.7,1.05),G=new Float32Array(n),C=new Float32Array(n),R=new Float32Array(n),X=new Float32Array(n);
+function hearPass(dir=Math.random()<.5?1:-1,lead=0){const H=hr,A=H&&HEAR[H.k],P=A?.pass;if(!P||!H.road||ac.state!=='running'||roadSoundBusy())return 0;const v=ambR(...P.v),T=58/v,n=80,t=ac.currentTime+.03,s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain(),p=ac.createStereoPanner?.(),q=ambR(.9,1.06),k=A.cvol*ambR(.7,1.05),G=new Float32Array(n),C=new Float32Array(n),R=new Float32Array(n),X=new Float32Array(n);
  for(let i=0;i<n;i++){const z=v*T*(2*i/(n-1)-1),d=Math.hypot(z,P.b,1.6);G[i]=k/(1+(d/7)**1.6)*cl((v*T-Math.abs(z))/16,0,1);C[i]=cl(11500/(1+(d/22)**1.2),700,11000);R[i]=q/(1+v*z/d/343);X[i]=cl(dir*z/d,-1,1)*.7}
- s.buffer=H.road;s.loop=true;s.loopStart=.2;s.loopEnd=.2+A.clen;f.type='lowpass';f.Q.value=.3;g.gain.value=0;g.gain.setValueCurveAtTime(G,t,2*T);f.frequency.setValueCurveAtTime(C,t,2*T);s.playbackRate.setValueCurveAtTime(R,t,2*T);s.connect(f).connect(g);if(p){p.pan.setValueCurveAtTime(X,t,2*T);g.connect(p);p.connect(H.g)}else g.connect(H.g);s.start(t,.2+Math.random()*A.clen);s.stop(t+2*T+.05);H.all.add(s);s.onended=()=>{hr?.all.delete(s);try{g.disconnect();p?.disconnect()}catch{}};H.passUntil=now+2*T;H.pass=now+T+ambGap(...P[H.air?.up?'up':'rest']);return T}
+ s.buffer=H.road;s.loop=true;s.loopStart=.2;s.loopEnd=.2+A.clen;f.type='lowpass';f.Q.value=.3;g.gain.value=0;g.gain.setValueCurveAtTime(G,t,2*T);f.frequency.setValueCurveAtTime(C,t,2*T);s.playbackRate.setValueCurveAtTime(R,t,2*T);s.connect(f).connect(g);if(p){p.pan.setValueCurveAtTime(X,t,2*T);g.connect(p);p.connect(H.g)}else g.connect(H.g);s.start(t,.2+Math.random()*A.clen);s.stop(t+2*T+.05);H.all.add(s);s.onended=()=>{hr?.all.delete(s);try{g.disconnect();p?.disconnect()}catch{}};H.passClock={start:t,peak:t+T,end:t+2*T+.05};H.passUntil=now+2*T+.05;
+ H.pauseUntil=Math.max(H.pauseUntil||0,H.passClock.end+ambR(5,10));H.pass=now+T+ambGap(...P[H.air?.up?'up':'rest']);return T}
 /* at night the cars of the picture are the ones you hear: the others only come while he paints and the picture keeps still */
-function hearPasses(H,A,busy){H.pass??=now+ambR(2,7);if(now<H.pass)return;if(H.blue||H.remote){H.pass=now+ambR(4,9);return}if(road&&!busy){H.pass=now+2;return}hearPass()}
+function hearPasses(H,A,busy){H.pass??=now+ambR(2,7);if(now<H.pass)return;if(roadSoundBusy()){H.pass=now+ambR(4,9);return}if(road&&(!busy||road.car||road.come)){H.pass=now+2;return}hearPass()}
 /* a drop lands: with its rings where you see them */
 function hearDrip(x=ambR(-.8,.8),v=ambR(.35,.9)){const H=hr,A=H&&HEAR[H.k];if(!A?.drip||!H.bits||ac.state!=='running')return;const n=hearPlay(H.bits,A.bvol*v,0,(Math.random()<.65?0:1)*3,2.6,hearSide(x*.6));if(n)n.s.playbackRate.value=ambR(.84,1.16)}
 /* the car park (839), out of the owner's recording. The car whose headlights sweep the wall is heard first: it comes round behind you, and its tyres squeal as the lights turn in. Says when the lights may come (the sound's own clock), 0 without sound. Now and then only its engine */
