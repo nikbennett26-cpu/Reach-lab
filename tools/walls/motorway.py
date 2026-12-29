@@ -28,7 +28,7 @@ L=np.where(white,sm,0)+np.where(isb,up(sm,fb),0)+np.where(grey&~white,up(sm,fg),
 def run(s):return (G(L*w,s)+1e-3)/(G(w,s)+1e-3*1)
 n6=G(w,11);lit=run(11);far=run(22);t=st(n6,.04,.3);lit=(lit*t+far*(1-t));lit=G(lit,5)/232
 for x in(494,1068.5):lit+=.30*np.exp(-(((xx-x)/46)**2+((yy-(640-Y0))/34)**2))
-lit=cp(lit,.30,1.5);lit=np.where(lit<1,lit**.68,lit)  # fresh paint is a little cleaner than the old sign, and yellow must not go olive in the corners
+near0=cp(lit,.2,1.0)*232;lit=cp(lit,.30,1.5);lit=np.where(lit<1,lit**.68,lit)  # fresh paint is a little cleaner than the old sign, and yellow must not go olive in the corners
 lit=np.where(sign>.02,lit,np.clip(lit,.3,1))
 # ---- shape: joints and rivets
 s=np.ones((H,W),f4);j=np.zeros((H,W),f4)
@@ -47,6 +47,9 @@ reach=cp(1-.62*(j/.5),.05,1);high=.5+near*(.10*rv-.36*(j/.5))
 cv2.imwrite(P+'motorway-map.webp',np.vstack([g3(m),g3(cp(s*.5,0,1)),g3(reach),g3(cp(high,0,1))]),[Q,92])
 cv2.imwrite(P+'motorway-glow.webp',np.vstack([cv2.merge([u8(lit*0),u8(lit*.5),u8(lit*0)]),np.full((H,W,3),255,np.uint8)]),[Q,94])
 print('rivets',nr,'light',[round(float(lit[int(y-Y0),x]),2) for x,y in((130,400),(494,600),(780,600),(780,400),(1300,350),(1068,620),(1400,600))])
-t0=cv2.imread(P+'walls-26.webp');t0=t0 if t0 is not None else cv2.imread(P+'walls-27.webp')[:,:6240];cv2.imwrite(P+'walls-27.webp',np.hstack([t0,cv2.resize(im[95:635,700:1420],(240,180),interpolation=cv2.INTER_AREA)]),[Q,88])
+t0=cv2.imread(P+'walls-26.webp') if os.path.exists(P+'walls-26.webp') else None;t0=t0 if t0 is not None else cv2.imread(P+'walls-27.webp')[:,:6240];cv2.imwrite(P+'walls-27.webp',np.hstack([t0,cv2.resize(im[95:635,700:1420],(240,180),interpolation=cv2.INTER_AREA)]),[Q,88])
+# ---- the reflective sheeting (830): the white letters, arrows, numbers and borders, for the flash of the photo studio
+big2=cv2.resize(a,(2048,1396),interpolation=cv2.INTER_AREA).astype(f4);r2=lambda i:cv2.resize(i.astype(f4),(2048,1396));sm2=big2.mean(2);near2=r2(near0);sat2=(big2.max(2)-big2.min(2))/np.maximum(big2.max(2),1)
+wh=np.clip((sm2/np.maximum(near2,1)-.70)/.14,0,1)*np.clip((.42-sat2)/.12,0,1)*r2(m);wh[:int((270-Y0)*2048/W)]=0;cv2.imwrite(P+'motorway-white.webp',u8(wh),[Q,92])
 if pv:
     q=D.copy();q[...,1]*=.45+.55*m;q[...,2]=q[...,2]*m+255*(1-m);z=np.full((H,W,3),235,f4)*(s*cp(lit,0,1.08)*m)[...,None]+D*(1-m)[...,None];cv2.imwrite(pv+'/mwa.png',np.vstack([im[120:600],cp(z,0,255).astype(np.uint8)[120:600],cp(q,0,255).astype(np.uint8)[120:600]]))
