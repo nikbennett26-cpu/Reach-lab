@@ -58,7 +58,7 @@ print('amber',np.round(am,3),'lamp',np.round(co,3))
 # a car behind you: its lights on the road, the pavement and the foot of the wall, dying away upwards. Nothing on the ceiling
 road=cp(1-(yy-760)/240,.25,1)*(yy>=760)+(yy<760)*np.exp(-((760-yy)/170)**2)*.85;side=1+.55*(F[5]+F[7])-.30*F[2];car=.46*road*side*st(yy,250,420);car=(np.array([.86,.96,1.],f4)*car[...,None])/(E*.75+.10)
 rs=lambda a:cv2.resize(G(a,2),(384,256),interpolation=cv2.INTER_AREA);car=cp(rs(car),0,2.6);cv2.imwrite(P+'under-road.webp',np.vstack([u8(rs(out)),u8(car/(1+car)),np.zeros((256,384,3),np.uint8)]),[Q,90])
-t0=cv2.imread(P+'walls-25.webp');t0=t0 if t0 is not None else cv2.imread(P+'walls-26.webp')[:,:6000];cv2.imwrite(P+'walls-26.webp',np.hstack([t0,cv2.resize(im[215:875,560:1440],(240,180),interpolation=cv2.INTER_AREA)]),[Q,88])
+t0=cv2.imread(P+'walls-25.webp');t0=t0 if t0 is not None else cv2.imread(P+'walls-27.webp')[:,:6000];cv2.imwrite(P+'walls-27.webp',np.hstack([t0,cv2.resize(im[215:875,560:1440],(240,180),interpolation=cv2.INTER_AREA)]),[Q,88])
 if pv:
     q=D.copy();q[...,1]*=.45+.55*m;q[...,2]=q[...,2]*m+255*(1-m);cv2.imwrite(pv+'/m.png',q);white=np.full((H,W,3),225,f4)*(s*g*m)[...,None]+D*(1-m)[...,None]
     cv2.imwrite(pv+'/map.png',np.vstack([np.hstack([im,cp(white,0,255).astype(np.uint8)]),np.hstack([t.astype(np.uint8),cp(white*r,0,255).astype(np.uint8)])]));cv2.imwrite(pv+'/road.png',np.hstack([cv2.resize(cv2.resize(out,(W,H))*t,(768,512)),cv2.resize(cp(t*(1+cv2.resize(car,(W,H))),0,255),(768,512))]))
