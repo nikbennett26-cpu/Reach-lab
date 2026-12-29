@@ -133,7 +133,7 @@ body.clean #top,body.clean #rail,body.clean #bar,body.clean #ledge,body.clean .h
 @keyframes up{from{transform:translateY(60%);opacity:0}}
 .panel::-webkit-scrollbar{display:none}
 .grab{display:block;width:100%;height:32px;margin:0;position:relative;touch-action:none;cursor:grab}.grab::before{content:"";position:absolute;left:50%;top:12px;width:44px;height:5px;margin-left:-22px;border-radius:3px;background:#ffffff38}
-.panel p{margin:8px 0 0;color:var(--mut)}
+.panel p{margin:8px 0 0;font-size:14px;line-height:1.4;color:var(--mut)}
 .row{display:flex;align-items:center;gap:10px}.sp{justify-content:space-between}
 .btn{min-height:48px;padding:0 18px;border-radius:13px;font:600 17px/1 var(--cond);text-transform:uppercase;letter-spacing:.03em;white-space:nowrap;background:var(--tile);box-shadow:inset 0 0 0 1px #ffffff1f;transition:transform .1s,background .15s}
 .btn:active{transform:scale(.97)}.btn.on{background:var(--ink);color:#0a0a0b;box-shadow:none}.btn.q{background:none;box-shadow:none;color:#cfccc4}
@@ -151,10 +151,10 @@ label.sl output{text-align:right;color:var(--mut)}
 .sw::after{content:"";flex:none;width:48px;height:29px;border-radius:15px;background:radial-gradient(circle at 14.5px 50%,#c9c6be 0 10.5px,transparent 11px),#ffffff24;transition:background .15s}
 .sw.on::after{background:radial-gradient(circle at 33.5px 50%,#0a0a0b 0 10.5px,transparent 11px),var(--ink)}
 .sw:disabled{opacity:.35}
-.go{display:flex;align-items:center;gap:14px;width:100%;min-height:54px;text-align:left;border-top:1px solid var(--line);text-decoration:none}.go svg{color:var(--mut)}
+.go{display:flex;align-items:center;gap:14px;width:100%;min-height:48px;text-align:left;border-top:1px solid var(--line);text-decoration:none}.go svg{color:var(--mut)}
 details{border-top:1px solid var(--line)}details:last-of-type{border-bottom:1px solid var(--line)}
-summary{list-style:none;display:flex;justify-content:space-between;align-items:center;min-height:56px;font:600 20px/1 var(--cond);text-transform:uppercase;letter-spacing:.02em}summary::-webkit-details-marker{display:none}
-summary::after{content:"+";font-size:24px;color:var(--mut)}details[open]>summary::after{content:"–"}details>div{padding-bottom:12px}details .go:first-child,details .sw:first-child{border-top:0}
+summary{list-style:none;display:flex;justify-content:space-between;align-items:center;min-height:48px;font:700 17px/1 var(--cond);text-transform:uppercase;letter-spacing:.03em}summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-size:20px;color:var(--mut)}details[open]>summary::after{content:"–"}details>div{padding-bottom:12px}details .go:first-child,details .sw:first-child{border-top:0}
 #pMore h2{margin-bottom:12px}#tapTip{margin:0 0 14px}
 .seg{display:flex;gap:4px;background:#ffffff0f;border-radius:14px;padding:4px}.seg button{flex:1 0 auto;min-height:42px;padding:0 15px;font:600 16px/1 var(--cond);text-transform:uppercase;letter-spacing:.03em;border-radius:11px;color:var(--mut);white-space:nowrap}.seg .on{background:#3a3a3c;color:#fff;box-shadow:inset 0 0 0 1.5px #fff}
 input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;background:none;margin:0;touch-action:none}
@@ -166,13 +166,13 @@ input[type=range]::-moz-range-thumb{width:9px;height:26px;border:0;border-radius
 /* wall cards */
 .walls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:16px}
 /* a quiet heading over each kind of place */.walls h4{grid-column:1/-1;margin:10px 2px -3px;font:600 15px/1.2 var(--cond);color:#a3a3a0}.walls h4:first-child{margin-top:0}
-.walls button{padding:6px 6px 0;border-radius:17px;text-align:left;background:#1b1b1c;box-shadow:inset 0 0 0 1px #ffffff1a;font:600 17px/1 var(--cond);text-transform:uppercase;letter-spacing:.02em}
+.walls button{padding:6px 6px 0;border-radius:17px;text-align:left;background:#1b1b1c;box-shadow:inset 0 0 0 1px #ffffff1a;font:700 16px/1 var(--cond);text-transform:uppercase;letter-spacing:.02em}
 .walls span{display:block;width:100%;aspect-ratio:3/2;border-radius:12px;margin-bottom:0;background:var(--b) var(--x,0) 40%/2700% auto}
 .walls b{display:flex;align-items:center;min-height:42px;padding:0 6px;font:inherit}
 .walls .on{box-shadow:inset 0 0 0 2px #fff,0 0 14px #fff4}.walls button:active{background:#262627}
-#lrow{margin:2px 0 12px;align-items:center}#lseg .i{display:inline-block;width:17px;height:17px;margin:-4px 5px -2px 0;vertical-align:middle}#lrow h3{font-size:18px;color:var(--mut)}#pNew h3{font-size:19px;margin:24px 0 0;color:var(--mut)}
+#lrow{margin:12px 0 12px;align-items:center}#lseg .i{display:inline-block;width:17px;height:17px;margin:-4px 5px -2px 0;vertical-align:middle}#lrow h3{font-size:18px;color:var(--mut)}#pNew h3{font-size:19px;margin:24px 0 0;color:var(--mut)}
 #fmts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px}
-#fmts button{height:138px;padding-bottom:13px;border-radius:17px;background:#1b1b1c;box-shadow:inset 0 0 0 1px #ffffff1a;display:grid;justify-items:center;align-content:end;gap:13px;font:600 17px/1 var(--cond);text-transform:uppercase;letter-spacing:.02em}
+#fmts button{grid-template-columns:minmax(0,1fr);height:138px;padding-bottom:13px;border-radius:17px;background:#1b1b1c;box-shadow:inset 0 0 0 1px #ffffff1a;display:grid;justify-items:center;align-content:end;gap:13px;font:600 17px/1 var(--cond);text-transform:uppercase;letter-spacing:.02em}
 #fmts span{display:block;background:#4a4a4c;border-radius:4px;max-width:86%}
 
 #fcol{display:grid;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:8px;margin-top:16px;justify-items:center}#fcol button{width:56px;height:56px;border-radius:50%;display:grid;place-items:center}#fcol button:active{transform:scale(.9)}#fcol canvas{width:48px;height:48px}
@@ -272,7 +272,7 @@ input[type=range]::-moz-range-thumb{width:9px;height:26px;border:0;border-radius
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .lock b::after,#rack .lock span::before{content:"";display:inline-block;flex:none;width:10px;height:12px;margin-left:5px;vertical-align:-1px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 14' fill='none' stroke='%23000' stroke-width='1.5'%3E%3Cpath d='M3 6V4a3 3 0 0 1 6 0v2M1.5 6h9v7h-9z'/%3E%3C/svg%3E") 50%/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 14' fill='none' stroke='%23000' stroke-width='1.5'%3E%3Cpath d='M3 6V4a3 3 0 0 1 6 0v2M1.5 6h9v7h-9z'/%3E%3C/svg%3E") 50%/contain no-repeat}
 #pHome ol{margin:14px 0;padding-left:22px;line-height:1.5;display:grid;gap:8px}#pHome li svg{display:inline-block;width:19px;height:19px;vertical-align:-3px}
-#pPay ul{margin:12px 0 0;padding-left:20px;line-height:1.6}#pPay .acts{margin-top:14px;display:flex;flex-wrap:wrap;gap:8px}#pPay .code,#pKeep .code{display:flex;gap:8px;margin-top:12px}#pPay input,#pKeep input{flex:1;min-width:0;min-height:44px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:#0b0b0c;color:var(--ink);font:inherit;font-size:16px}
+/* the unlock screen is the same one as the tagging app's (src/body.html, .paylist): words, ticks and buttons. Change both together (844) */#pPay ul{list-style:none;margin:10px 0 14px;padding:0;font-size:17px;line-height:1.5}#pPay li{display:flex;gap:10px;align-items:flex-start;margin:0 0 8px}#pPay li::before{content:"✓";flex:none;width:22px;height:22px;display:grid;place-items:center;border-radius:50%;background:rgba(52,210,106,.16);color:#34d26a;font-size:13px;font-weight:700;margin-top:1px}#pPay p{font-size:13px}#pPay .acts{margin-top:12px;padding:0;border:0;display:flex;flex-wrap:wrap;gap:8px}#pPay .acts .btn,#pPay .code .btn{display:block;min-height:44px;padding:0 14px;font:600 15px/1 var(--cond);color:var(--ink);background:#1a1a1a;box-shadow:inset 0 0 0 1px #ffffff17}#pPay .acts #payBuy{flex:1 0 100%;min-height:56px;border-radius:16px;font-size:18px;color:#f6f5f0;background:none;box-shadow:inset 0 0 0 1.5px #ffffffbf}#pPay .code,#pKeep .code{display:flex;gap:8px;margin-top:12px}#pPay input,#pKeep input{flex:1;min-width:0;min-height:44px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:#0b0b0c;color:var(--ink);font:inherit;font-size:16px}
 #rack .lock span::before{position:absolute;top:auto;bottom:calc(100% + 2px);left:50%;margin:0 0 0 14px;opacity:.9}#goFull{grid-column:1/-1}#away{margin:12px 0 10px;display:grid;grid-template-columns:1fr 1fr;gap:8px}#away .btn{height:46px;min-height:46px;margin:0;padding:0 14px;border:1px solid rgba(255,255,255,.12);border-radius:13px;background:linear-gradient(#272728,#1f1f20);box-shadow:none;color:#f2f0ea;font:600 15px/1 'Barlow Condensed',sans-serif;letter-spacing:.03em;text-transform:uppercase}#pPay .btn,#pKeep .btn{min-height:44px;font-size:15px}
 /* the bars wait until the piece is loaded, so empty sliders and shelves never flash up. They show by themselves after 4 s whatever happens */
 .boot::after{content:'Opening your piece';position:fixed;inset:0;display:grid;place-items:center;font:500 15px/1.4 system-ui,sans-serif;color:#8d8a84;pointer-events:none;animation:bootSay .4s .5s both}@keyframes bootSay{from{opacity:0}to{opacity:1}}.boot #top,.boot #bar,.boot #rail{animation:bootIn 0s 4s both}@keyframes bootIn{from{visibility:hidden}to{visibility:visible}}
@@ -280,14 +280,14 @@ input[type=range]::-moz-range-thumb{width:9px;height:26px;border:0;border-radius
    Both sliders run horizontally; the tablet dock snaps to either bottom corner. */
 :root{--bar-h:112px}
 #top>div{background:#121213dd;border:1px solid #ffffff18;border-radius:13px;padding:2px;box-shadow:0 2px 10px #0005}
-#top .t{width:46px;height:44px;gap:3px}#top .t::after{content:attr(data-l);font-size:10px;letter-spacing:.025em}
+#top .t{width:48px;height:44px;gap:3px}#top .t::after{content:attr(data-l);font-size:11.5px;letter-spacing:.01em}
 #top .t svg{width:19px;height:19px}#top #bStudio{width:72px}
 #top #bLay{position:relative}#top #bLay[data-layer]::before{content:attr(data-layer);position:absolute;top:1px;right:3px;font:600 10px Barlow,sans-serif;background:#d94b23;color:white;border-radius:8px;min-width:15px;padding:1px 3px;line-height:1.15}
 #bar{height:var(--bar-h);left:calc(8px + var(--sl));right:calc(8px + var(--sr));bottom:calc(8px + var(--sb));transform:none;max-width:none;padding:5px 9px;display:grid;grid-template-columns:48px minmax(0,1fr) 48px;grid-template-rows:46px 46px;gap:6px 8px;background:#171719e9;border:1px solid #ffffff20;border-radius:17px;box-shadow:0 4px 18px #0005;overflow:visible}
 #lids{grid-area:1/1/2/3;align-self:center;min-width:0;margin:0;gap:1px}
 #lidl{flex:1 1 0;min-width:0;max-width:none;padding:1px 0;gap:2px}
 #lidl button{width:43px;height:43px}#lidl canvas{width:33px;height:33px}#lidl .on canvas{width:36px;height:36px}
-#lidl .on{box-shadow:inset 0 0 0 2px #ff6c39,0 0 0 1px #fff8}
+#lidl .on{box-shadow:inset 0 0 0 2px #f2f0ea}/* whatever is picked has a white ring, in both apps (844) */
 #bar #bAdd{width:44px;height:44px;flex:none}
 #chip{grid-area:2/1;height:46px;padding:0;justify-content:center;border-radius:10px;background:#ffffff0a;border:1px solid #ffffff12}
 #chip .cp{width:43px;transform:translateY(-5px)}#chip span{display:none}
@@ -357,7 +357,8 @@ input[type=range]::-moz-range-thumb{width:9px;height:26px;border:0;border-radius
 <section class="panel" id="pMore" hidden><h2>Settings</h2>
 <div id="away"><button class="btn" id="bMenu">Main menu</button><button class="btn" id="goTagging">Go Tagging</button><button class="btn" id="goFull" hidden>Full screen</button></div><button class="go" id="bPay">Unlock everything</button><button class="go" id="bKeep" hidden>My unlock link</button>
 <p id="tapTip">Tap with two fingers to undo, three to redo.</p>
-<details open><summary>Trace and tools</summary><div><button class="go" id="bSave"><svg class="i"><use href="#s-save"/></svg>Finish and save picture</button><button class="go" id="bPhoto"><svg class="i"><use href="#s-photo"/></svg>Trace a sketch or photo</button><button class="go" id="bHide"><svg class="i"><use href="#s-hide"/></svg>Hide the tools</button></div></details>
+<details open><summary>Save &amp; export</summary><div><button class="go" id="bSave"><svg class="i"><use href="#s-save"/></svg>Finish and save picture</button></div></details>
+<details><summary>Trace &amp; tools</summary><div><button class="go" id="bPhoto"><svg class="i"><use href="#s-photo"/></svg>Trace a sketch or photo</button><button class="go" id="bHide"><svg class="i"><use href="#s-hide"/></svg>Hide the tools</button></div></details>
 <details><summary>How it paints</summary><div><label class="sl"><span>Steady hand</span><input type="range" id="steady" min="0" max="100"><output></output></label><label class="sl"><span>Flare size</span><input type="range" id="flz" min="0" max="100"><output></output></label><button class="sw" id="bPen"><span>Pencil only<small>Fingers and palms can’t paint</small></span></button><button class="sw" id="bDrip">Drips</button><button class="sw" id="bWet"><span>Wet paint<small>Bleeds if you go over it too soon</small></span></button><button class="sw" id="bClog"><span>Clogging<small>Caps that sit start to spit</small></span></button><button class="sw" id="bFlare"><span>End flicks<small>Fan out when you flick off the wall</small></span></button></div></details>
 <details><summary>Sound</summary><div><button class="sw" id="bSnd">Can sound</button><button class="sw" id="bRoom">Surroundings</button><button class="sw" id="bMusic">Music</button><label class="sl"><span>Music volume</span><input type="range" id="musicVol" min="0" max="100" step="1"><output></output></label><p style="font-size:12px;opacity:.7;margin:8px 0">Beat by @Hashfinger</p></div></details>
 </section>
@@ -368,9 +369,9 @@ input[type=range]::-moz-range-thumb{width:9px;height:26px;border:0;border-radius
 <div class="code"><input id="keepLink" readonly aria-label="Your unlock link"><button class="btn" id="keepCopy">Copy link</button></div>
 <p>For the home screen app, paste it into Settings, Unlock everything, where it asks for a code.</p></section>
 <section class="panel" id="pPay" hidden><h2>Unlock Handstyle Studio</h2><p id="payWhy"></p>
-<ul><li>Every wall in both apps</li><li>The mini and big paint rollers</li><li>Every pen, ink and colour for tagging</li></ul>
-<p>One payment for both apps. No subscription.</p>
-<div class="acts"><button class="btn on" id="payBuy">Unlock</button><button class="btn" id="payRestore" hidden>Restore purchase</button><button class="btn q" id="payNo">Not now</button></div>
+<ul><li>Every wall in both apps</li><li>Every pen, ink and colour</li><li>Both paint rollers</li></ul>
+<p>One payment for both apps. No subscription. Yours for good.</p>
+<div class="acts"><button class="btn" id="payBuy">Unlock</button><button class="btn" id="payRestore" hidden>Restore purchase</button><button class="btn" id="payNo">Not now</button></div>
 <div class="code"><input id="payCode" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Have an unlock code?" aria-label="Unlock code"><button class="btn" id="payCodeGo">Use code</button></div>
 <p>Free for good: the dark grey and white walls, and every spray cap.<br>Paid and still locked, or lost your link? <a href="mailto:irlab.uk@gmail.com?subject=Handstyle%20Studio" style="color:inherit">irlab.uk@gmail.com</a></p></section>
 <section class="panel" id="pLay" hidden><div class="row sp"><h2>Layers</h2><button class="btn" id="lAdd">Add</button></div><div id="ll"></div>

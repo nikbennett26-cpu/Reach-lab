@@ -674,7 +674,8 @@ body.inkbar .tools #sName .snm,html[data-ipad] body.inkbar .tools #sName .snm{fo
 .surf{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .sc{display:flex;flex-direction:column;align-items:stretch;gap:0;min-height:0;padding:5px;border-radius:16px}
 .sc canvas{width:100%;height:auto;aspect-ratio:336/176;border-radius:11px}
-.sc .sn{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:34px;padding:2px 6px 0;line-height:1.05}
+.mrow{display:block;width:100%;min-height:48px;padding:0;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font:400 15px/1.2 Barlow,sans-serif;text-align:left;cursor:pointer}.mrow[hidden]{display:none}
+.sc .sn{display:flex;align-items:center;justify-content:flex-start;gap:7px;min-height:34px;padding:2px 6px 0;line-height:1.05}
 .sc .lk{flex:none;width:11px;height:13px;fill:none;stroke:currentColor;stroke-width:1.5;opacity:.75}
 .sc.locked{opacity:1}
 /* a quiet heading over each kind of place in the wall list (763) */.sg{grid-column:1/-1;margin:8px 4px -2px;font:600 15px/1.2 'Barlow Condensed',sans-serif;color:#a3a3a0}.sg:first-child{margin-top:0}
@@ -897,7 +898,7 @@ body:has(#studio159:not([hidden])) :is(#emptyCta,#gRing,#guide,#toast,#modeChip)
  <section class="sheet" id="paySheet" aria-label="Unlock Handstyle Studio"><div class="grab"></div>
   <h2>Unlock Handstyle Studio</h2>
   <p class="small" id="payWhy"></p>
-  <ul class="paylist"><li>Every pen, ink and colour</li><li>Every surface in both apps</li><li>Paint rollers for painting</li></ul>
+  <ul class="paylist"><li>Every wall in both apps</li><li>Every pen, ink and colour</li><li>Both paint rollers</li></ul>
   <p class="small">One payment for both apps. No subscription. Yours for good.</p>
   <div class="row"><button class="btn pri" id="payBuy">Unlock</button></div>
   <div class="row"><button class="btn" id="payRestore">Restore purchase</button><button class="btn" id="payNo">Not now</button></div>
@@ -941,14 +942,15 @@ body:has(#studio159:not([hidden])) :is(#emptyCta,#gRing,#guide,#toast,#modeChip)
  <section class="sheet" id="moreSheet" aria-label="Settings"><div class="grab"></div>
   <h2>Settings</h2>
   <div class="row" id="away"><button class="btn" id="goMenu">Main menu</button><button class="btn" id="goPaint" hidden>Go Painting</button><button class="btn" id="goFull" hidden>Full screen</button></div>
+  <button class="mrow" id="unlockBtn" hidden>Unlock everything</button><button class="mrow" id="keepBtn" hidden>My unlock link</button>
   <details class="mgrp"><summary>Wall</summary><div class="row"><button class="btn" id="wetOpt" aria-pressed="false">Wet surface: off</button><button class="btn" id="ledgeBtn" aria-pressed="true">Ledge: on</button><button class="btn" id="lightBtn" aria-pressed="true">Reflections: on</button><button class="btn" id="seamsBtn" aria-pressed="true">Seams: on</button><button class="btn" id="upright" aria-pressed="true">Drips: on</button></div><div style="margin:-4px 0 10px"><div style="width:100%"><label class="lbl" for="ageR">Age wall &amp; tag <span aria-hidden="true">·</span> <span id="ageV">fresh</span></label><input type="range" id="ageR" min="0" max="100" value="0" style="width:100%" aria-describedby="ageHelp216"><p class="small" id="ageHelp216" style="margin:3px 0 0">Slide back to Fresh to undo the weathering before drawing again.</p></div></div><div style="margin:0 0 10px"><label class="lbl" for="v125Lamp">Reflection direction</label><input type="range" id="v125Lamp" min="-100" max="100" value="0" style="width:100%"></div></details>
   <details class="mgrp"><summary>Touch &amp; feel</summary><div class="row"><button class="btn" id="penOnly" aria-pressed="false">Pencil only: off</button><button class="btn" id="handBtn" aria-pressed="false">Left-handed: off</button><button class="btn" id="v125Haptic" aria-pressed="false">Haptics: off</button><button class="btn" id="calBtn">Calibrate touch</button></div></details>
   <details class="mgrp"><summary>Practice</summary><div class="row"><button class="btn pri" id="traceWall">Trace this tag</button></div><div id="traceAWrap" style="margin:-4px 0 10px"><label class="lbl" for="traceA">Guide strength — <span id="traceAV">35%</span></label><input type="range" id="traceA" min="5" max="80" value="35" style="width:100%" disabled></div></details>
   <details class="mgrp"><summary>Save &amp; export</summary><div class="row"><button class="btn" id="wallShare">Share wall</button><button class="btn" id="v125Export">Save artwork</button><button class="btn pri" id="photo159">Photo studio</button><button class="btn" id="brewSave" hidden>Back up brews</button><button class="btn" id="brewLoad" hidden>Load brews</button><input type="file" id="brewFile" accept="application/json,.json" hidden><input type="file" id="tagFile" accept="application/json,.json" hidden></div></details>
   <details class="mgrp"><summary>Sound</summary><div class="row"><button class="btn" id="snd" aria-pressed="true">Sound on</button><button class="btn" id="musBtn" aria-pressed="true">Music: on</button></div><div style="margin:2px 0 10px"><label class="lbl" for="musR">Music volume — <span id="musV">50%</span></label><input type="range" id="musR" min="0" max="100" value="50" style="width:100%"></div><p class="small" style="opacity:.7;margin:2px 0 10px">Beat by @Hashfinger</p></details>
-  <details class="mgrp"><summary>App &amp; help</summary><div class="row"><button class="btn" id="coachBtn">Quick start</button><button class="btn" id="infoMore">How this pen reacts</button><button class="btn" id="fsBtn">Full screen</button><button class="btn" id="getAppBtn">Get the app</button><button class="btn" id="keepBtn" hidden>My unlock link</button><button class="btn" id="dlApp" hidden>Download app (HTML)</button><button class="btn" id="lagBtn" aria-pressed="false">Lag check: off</button></div><p class="small">Built on published fluid physics (thin-film flow, contact-line pinning, capillary and gravity spreading, drying), worked in real units and checked against real drip footage. Pens are modelled on real ones. Dry times are sped up, and surface values are estimates, not lab measurements.</p><p class="small" style="opacity:.6">Fonts: Barlow, Barlow Condensed, Archivo Black and Poppins, used under the SIL Open Font License 1.1.</p></details>
+  <details class="mgrp"><summary>App &amp; help</summary><div class="row"><button class="btn" id="coachBtn">Quick start</button><button class="btn" id="infoMore">How this pen reacts</button><button class="btn" id="fsBtn">Full screen</button><button class="btn" id="getAppBtn">Get the app</button><button class="btn" id="dlApp" hidden>Download app (HTML)</button><button class="btn" id="lagBtn" aria-pressed="false">Lag check: off</button></div><p class="small">Built on published fluid physics (thin-film flow, contact-line pinning, capillary and gravity spreading, drying), worked in real units and checked against real drip footage. Pens are modelled on real ones. Dry times are sped up, and surface values are estimates, not lab measurements.</p><p class="small" style="opacity:.6">Fonts: Barlow, Barlow Condensed, Archivo Black and Poppins, used under the SIL Open Font License 1.1.</p></details>
   <details class="mgrp"><summary>Tips</summary><div id="tipsBox"><div class="row" style="justify-content:space-between;align-items:center"><span class="lbl">Tips</span><button class="btn" id="tipsClear">Clear</button></div><ol id="tipsList" class="small" style="margin:0 0 12px;padding-left:20px;max-height:180px;overflow:auto;line-height:1.45"><li style="opacity:.6">Tips from your drawing show up here.</li></ol></div></details>
-  <div class="small" id="buildTag" style="width:100%;text-align:center;opacity:.6;margin-top:6px">Handstyle Studio · version 7.99.843</div>
+  <div class="small" id="buildTag" style="width:100%;text-align:center;opacity:.6;margin-top:6px">Handstyle Studio · version 7.99.844</div>
  <div hidden style="display:none!important"><button class="btn pri" id="dryNow">Dry the wall now</button><button class="btn pri" id="ff159">Fast forward</button><button class="btn pri" id="playRecShareBtn">Record video</button><button class="btn pri" id="playBtn">Replay tag</button><button class="btn" id="v125Photo">Import photo</button><input id="v125PhotoFile" type="file" accept="image/*" hidden><button class="btn" id="tagSave">Save tag recording</button><button class="btn" id="tagLoad">Play a tag recording</button></div></section>
 
  <section class="sheet" id="infoSheet" aria-label="Pen info"><div class="grab"></div>
@@ -12734,7 +12736,7 @@ function freePenId(id){return id==='otr4001e'||id==='eptroller3'||id==='bpm85'||
 function freeSurfId(id){return id==='plastic'||id==='wplastic'||/^localphoto[1-3]$/.test(id)}
 function penLocked(p){return !proOn()&&!freePenId(p.id)}
 function surfLocked(s){return !proOn()&&!freeSurfId(s.id)}
-function proSet(on){try{on?localStorage.setItem('rlPro','1'):localStorage.removeItem('rlPro')}catch(_){}
+function proSet(on){try{on?localStorage.setItem('rlPro','1'):localStorage.removeItem('rlPro')}catch(_){}setTimeout(()=>keepSay805(),0);
  if(!on){/* locked again: fall back to the free pen and wall */if(!freePenId(pen.id)){pen=PENS.find(p=>p.id==='eptroller3')||pen;color=pen.colors[0]}if(!freeSurfId(cur.id)){const w=SURF_UI.find(s=>s.id==='wplastic');if(w)goSurface(w)}}
  if(on)ensureChrome();try{renderRack();renderSurfs();renderFill();renderColors();renderTop();renderReact();save()}catch(_){}}
 let _std=false;
@@ -12753,7 +12755,7 @@ function ensureChrome(){}
 function ensureShiftInk(){/* the dark-to-neon colour-change ink is withdrawn: drop its bottle, and empty any pen still holding it back to plain black */try{for(let i=BOTTLES.length-1;i>=0;i--)if(BOTTLES[i].id==='std-alcohol-shift')BOTTLES.splice(i,1);const K=BOTTLES.find(b=>b.id==='std-black');for(const p of PENS)if(p.fill==='std-alcohol-shift'||p.dryCol){p.dryCol=null;p.shift=0;if(K&&p.fill==='std-alcohol-shift'){p.fill=K.id;p.ink=K.ink;p.colors=K.colors.slice();p.inkLabel=K.label}}}catch(_){}}
 /* a ready-made chrome paint for Pro: silver flake in a paint base, mixed like a Brew Lab batch (K-60 / mercury chrome style) */
 let _chr=false;
-function showPay(why){const w=$('#payWhy');if(w)w.textContent=why||'';const pr=payPrice();$('#payBuy').textContent=pr?'Unlock for '+pr:'Unlock';closeSheets();openSheet('paySheet')}
+function showPay(why){$('#payRestore').hidden=!window.RLBilling;/* only Google Play can restore */const w=$('#payWhy');if(w)w.textContent=why||'';const pr=payPrice();$('#payBuy').textContent=pr?'Unlock for '+pr:'Unlock';closeSheets();openSheet('paySheet')}
 function payBuy(){const B=window.RLBilling;if(!B||!(B.price&&B.price())){payStripe();return}try{B.buy()}catch(_){toast('Could not start the purchase.')}}
 function payRestore(){const B=window.RLBilling;if(!B){toast('Restoring is not available in this build.');return}try{B.restore()}catch(_){toast('Could not check for a purchase.')}}
 /* called by the Android app */
@@ -12784,7 +12786,7 @@ function buyRef(){try{let r=JSON.parse(localStorage.getItem('rlBuyRef')||'null')
 function payStripe(){if(!stripeReady()){toast('Buying opens soon.');return}const ref=buyRef(),url=STRIPE_LINK+(ref?'?client_reference_id='+ref:'');try{const w=window.open(url,'_blank');if(!w)location.href=url}catch(_){location.href=url}}
 /* the link was shown once, after paying, and could never be found again (7.99.805). Buyers have it in More now */
 const keptCode805=()=>{try{return localStorage.getItem('rlBuyCode')||''}catch(_){return ''}};{const b=$('#keepBtn');if(b)b.addEventListener('click',()=>{closeSheets();showMyCode(keptCode805(),true)})}
-function keepSay805(){const b=$('#keepBtn');if(b)b.hidden=!proOn()||!keptCode805()}setTimeout(keepSay805,0);addEventListener('pageshow',()=>keepSay805());
+function keepSay805(){const b=$('#keepBtn');if(b)b.hidden=!proOn()||!keptCode805();const u=$('#unlockBtn');if(u)u.hidden=proOn()}{const u=$('#unlockBtn');if(u)u.addEventListener('click',()=>showPay(''))}setTimeout(keepSay805,0);addEventListener('pageshow',()=>keepSay805());
 let refBusy=false;
 async function checkBuyRef(){if(refBusy||proOn())return;let r;try{r=JSON.parse(localStorage.getItem('rlBuyRef')||'null')}catch(_){}if(!r||!stripeReady())return;if(Date.now()-r.t>2*864e5){try{localStorage.removeItem('rlBuyRef')}catch(_){}return}
  refBusy=true;try{for(let k=0;k<6&&!document.hidden;k++){const q=await fetch(UNLOCK_API.replace(/\/$/,'')+'/ref?ref='+encodeURIComponent(r.id)).catch(()=>null);const j=q?await q.json().catch(()=>({})):{};
