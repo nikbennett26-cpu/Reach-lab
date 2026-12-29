@@ -34,3 +34,8 @@ Verified CC0 source page and downloaded public HQ preview: https://cdn.freesound
 2. "painting_1.aif" by ssalo. https://freesound.org/people/ssalo/sounds/482891/
 Verified CC0 source page and downloaded public HQ preview: https://cdn.freesound.org/previews/482/482891_4023776-hq.mp3
 Three custom edited loops combine the real roller with a low-level wet-brush texture, selecting only active moving portions, soft filtering/levelling and crossfading into circular loops. Different source segments/filtering create brick, concrete and smooth metal/tiles characteristics; none are separate direct recordings of those exact materials. In-app speed, load, roller width, surface and contact alter gain/pitch/lowpass only. No music.
+
+Warehouse pigeon ambience — three edited real recordings, CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/), credited voluntarily to 5ro4 (Alva Majo).
+warehouse-pigeon-coo-a.mp3 and warehouse-pigeon-coo-b.mp3: "pigeon walking and cooing.wav" — recorded male pigeon Bell indoors, https://freesound.org/people/5ro4/sounds/701282/; excerpts 1.56–5.30s and 19.68–25.35s.
+warehouse-pigeon-wings.mp3: "pigeons flying wings noise.wav" — short flights of different pigeons indoors, https://freesound.org/people/5ro4/sounds/701283/; 0–3.76s excerpt.
+All three: source public HQ previews verified CC0; softened, filtered, and short finite roof reflections added; no music.

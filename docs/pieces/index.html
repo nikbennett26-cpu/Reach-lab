@@ -1092,22 +1092,6 @@ let folk=null,folkAt=1e9,folkFor=null,folkPick=null,quiet=0;
 const folkBag=new Map(),folkDrop=keep=>{for(const[k,q]of folkBag)if(!keep.includes(k)){folkBag.delete(k);q.gone=1;q.im?.close?.();q.im=null}};
 const folkSheet=(p,n)=>{const k=p.src+n+'.webp';let q=folkBag.get(k);if(!q){q={im:null};folkBag.set(k,q);const put=im=>{if(q.gone)im.close?.();else q.im=im};(async()=>{const a=await fetch(k);if(!a.ok)throw 0;const b=await a.blob();if(window.createImageBitmap)put(await createImageBitmap(b));else{const im=new Image,u=URL.createObjectURL(b);im.src=u;await im.decode();URL.revokeObjectURL(u);put(im)}})().catch(()=>{q.bad=1})}return q};
 const folkOut=()=>{if(!folk||folk.gone)return;folk.gone=1;const c=folk.c;c.style.opacity=0;setTimeout(()=>{c.remove();c.width=c.height=0;if(!folk)$('street').style.visibility='hidden'},200);folk=null;folkDrop([]);folkAt=now+22+Math.random()*30};
-function folkStep(dt){const w=STREET[doc.surf];if(folkFor!==doc.surf+doc.id){if(folk)folkOut();folkFor=doc.surf+doc.id;folkPick=null;folkDrop([]);folkAt=w?now+7+Math.random()*4:1e9}if(!w||!surfPx||calm.matches||doc.light===2/* her pictures are in daylight: at night she glowed */){if(folk)folkOut();return}
- if(stroking()||move||card){quiet=now;if(folk)folkOut();return}
- const X=doc.W/(surfSc[2]*surfPx.W),v=view,left=surfSc[0]*surfPx.W,right=left+surfSc[2]*surfPx.W;
- if(!folk){if(now<folkAt||now-quiet<4||openP||!$('shop').hidden||!$('ex').hidden||document.hidden)return;
-  if(!folkPick){const p=FOLK[w.who[Math.floor(Math.random()*w.who.length)]],q=Math.random(),k=mix(w.k[0],w.k[1],q)*(p.k||1),need=(right-left+2*(w.e||.5)*p.w*k)/(p.move*p.res*k);folkPick={p,k,y:mix(w.y[0],w.y[1],q),i0:Math.floor(Math.random()*Math.max(0,p.n-1-need))}}
-  const {p,k,y,i0}=folkPick;/* no use walking by where you aren't looking */const sy=(y-p.h*k*.5-surfSc[1]*surfPx.H)*X*v.s+v.y;if(sy<-innerHeight*.4||sy>innerHeight*1.3){folkAt=now+8;return}
-  const s0=Math.floor(i0/p.per),a=folkSheet(p,s0),b=folkSheet(p,Math.min(s0+1,Math.ceil(p.n/p.per)-1));if(a.bad||b.bad){folkPick=null;folkDrop([]);folkAt=now+60;return}if(!a.im||!b.im)return;folkPick=null;
-  const c=document.createElement('canvas');c.width=p.w;c.height=p.h;$('street').append(c);const dir=Math.random()<.5?1:-1;folk={p,c,g:c.getContext('2d'),y,k,dir,i0,t:0,f:-1,sp:p.fps,x0:dir>0?left-p.w*k*(w.e||.5):right+p.w*k*(w.e||.5)};$('street').style.visibility='visible'}
- const f=folk,p=f.p,go=i=>Math.floor(i*p.move+.5),t=Math.min(f.t+f.sp*Math.min(dt,.1),p.n-1-f.i0),i=f.i0+Math.floor(t+1e-6),n=Math.floor(i/p.per),q=folkSheet(p,n);/* her sheet isn't here yet: she waits, rather than jump */if(q.im)f.t=t;
- /* she moves on only when her picture changes, by just what she moved in the clip, so a foot on the ground stays put to the dot */const I=q.im?i:Math.max(f.f,f.i0),D=(go(I)-go(f.i0))*p.res*f.k,x=f.x0+f.dir*D;
- if(q.bad||D>right-left+p.w*f.k||I>=p.n-1){f.c.remove();f.c.width=f.c.height=0;folk=null;folkDrop([]);$('street').style.visibility='hidden';folkAt=now+30+Math.random()*50;return}
- if(q.im&&i!==f.f){f.f=i;const g=f.g,j=i%p.per;g.clearRect(0,0,p.w,p.h);g.drawImage(q.im,j%p.cols*p.w,Math.floor(j/p.cols)*p.h,p.w,p.h,0,0,p.w,p.h);
-  const m=Math.min(n+1,Math.ceil(p.n/p.per)-1);folkDrop([p.src+n+'.webp',p.src+m+'.webp']);folkSheet(p,m)}
- const e=$('street').style;e.width=doc.W*v.s+'px';e.height=doc.H*v.s+'px';e.transform=`translate(${v.x}px,${v.y}px)`;
- const s=f.k*X*v.s,Y=((f.y-surfSc[1]*surfPx.H)*X)*v.s-p.ground*s,Q=(x-left)*X*v.s;f.c.style.transform=`translate(${Q-f.dir*p.hip*s}px,${Y}px) scale(${f.dir*s},${s})`}
-/* a train going by on Tracks, from the owner's clip: the same size, height and speed as in it. Like the people, it is a picture over the wall: it only comes while nobody paints, and it is gone the moment the wall is touched */
 /* Headlights of the same passing train: light arrives ahead of its body. The glow
    follows the existing sound/visual clock in either direction, not a new event.
    The subway is permanently enclosed; Trackside gets the effect only at night.
@@ -1150,6 +1134,22 @@ void main(){vec2 P=Sc.xy+w*Sc.zw;float X=Tl.z>0.?P.x:1.-P.x;
  o=vec4(tint*clamp(Tl.y*area,0.,.98),0.);
 }`;
 function trainLightDraw(M){if(!trainLight||trainLightBad)return;const L=trainLight;try{if(!trainLightP)trainLightP=prog(QV,TRAIN_LIGHT_SHADER);gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.DST_COLOR,gl.ONE,gl.ZERO,gl.ONE);use(trainLightP,u=>{gl.uniform4f(u.M,...M);gl.uniform4f(u.Sc,...surfSc);gl.uniform4f(u.Tl,L.x,L.a,L.dir,L.w);gl.uniform1f(u.Underground,L.underground?1:0)});Q()}catch(e){trainLightBad=true;console.warn('train lights',e)}finally{gl.disable(gl.BLEND)}}
+function folkStep(dt){const w=STREET[doc.surf];if(folkFor!==doc.surf+doc.id){if(folk)folkOut();folkFor=doc.surf+doc.id;folkPick=null;folkDrop([]);folkAt=w?now+7+Math.random()*4:1e9}if(!w||!surfPx||calm.matches||doc.light===2/* her pictures are in daylight: at night she glowed */){if(folk)folkOut();return}
+ if(stroking()||move||card){quiet=now;if(folk)folkOut();return}
+ const X=doc.W/(surfSc[2]*surfPx.W),v=view,left=surfSc[0]*surfPx.W,right=left+surfSc[2]*surfPx.W;
+ if(!folk){if(now<folkAt||now-quiet<4||openP||!$('shop').hidden||!$('ex').hidden||document.hidden)return;
+  if(!folkPick){const p=FOLK[w.who[Math.floor(Math.random()*w.who.length)]],q=Math.random(),k=mix(w.k[0],w.k[1],q)*(p.k||1),need=(right-left+2*(w.e||.5)*p.w*k)/(p.move*p.res*k);folkPick={p,k,y:mix(w.y[0],w.y[1],q),i0:Math.floor(Math.random()*Math.max(0,p.n-1-need))}}
+  const {p,k,y,i0}=folkPick;/* no use walking by where you aren't looking */const sy=(y-p.h*k*.5-surfSc[1]*surfPx.H)*X*v.s+v.y;if(sy<-innerHeight*.4||sy>innerHeight*1.3){folkAt=now+8;return}
+  const s0=Math.floor(i0/p.per),a=folkSheet(p,s0),b=folkSheet(p,Math.min(s0+1,Math.ceil(p.n/p.per)-1));if(a.bad||b.bad){folkPick=null;folkDrop([]);folkAt=now+60;return}if(!a.im||!b.im)return;folkPick=null;
+  const c=document.createElement('canvas');c.width=p.w;c.height=p.h;$('street').append(c);const dir=Math.random()<.5?1:-1;folk={p,c,g:c.getContext('2d'),y,k,dir,i0,t:0,f:-1,sp:p.fps,x0:dir>0?left-p.w*k*(w.e||.5):right+p.w*k*(w.e||.5)};$('street').style.visibility='visible'}
+ const f=folk,p=f.p,go=i=>Math.floor(i*p.move+.5),t=Math.min(f.t+f.sp*Math.min(dt,.1),p.n-1-f.i0),i=f.i0+Math.floor(t+1e-6),n=Math.floor(i/p.per),q=folkSheet(p,n);/* her sheet isn't here yet: she waits, rather than jump */if(q.im)f.t=t;
+ /* she moves on only when her picture changes, by just what she moved in the clip, so a foot on the ground stays put to the dot */const I=q.im?i:Math.max(f.f,f.i0),D=(go(I)-go(f.i0))*p.res*f.k,x=f.x0+f.dir*D;
+ if(q.bad||D>right-left+p.w*f.k||I>=p.n-1){f.c.remove();f.c.width=f.c.height=0;folk=null;folkDrop([]);$('street').style.visibility='hidden';folkAt=now+30+Math.random()*50;return}
+ if(q.im&&i!==f.f){f.f=i;const g=f.g,j=i%p.per;g.clearRect(0,0,p.w,p.h);g.drawImage(q.im,j%p.cols*p.w,Math.floor(j/p.cols)*p.h,p.w,p.h,0,0,p.w,p.h);
+  const m=Math.min(n+1,Math.ceil(p.n/p.per)-1);folkDrop([p.src+n+'.webp',p.src+m+'.webp']);folkSheet(p,m)}
+ const e=$('street').style;e.width=doc.W*v.s+'px';e.height=doc.H*v.s+'px';e.transform=`translate(${v.x}px,${v.y}px)`;
+ const s=f.k*X*v.s,Y=((f.y-surfSc[1]*surfPx.H)*X)*v.s-p.ground*s,Q=(x-left)*X*v.s;f.c.style.transform=`translate(${Q-f.dir*p.hip*s}px,${Y}px) scale(${f.dir*s},${s})`}
+/* a train going by on Tracks, from the owner's clip: the same size, height and speed as in it. Like the people, it is a picture over the wall: it only comes while nobody paints, and it is gone the moment the wall is touched */
 const PASS={tracks:{x:18,y0:148,src:'pass-a.webp',w:2138,h:456,k:1.9608,y:177.8,v:1500/* the clip's own is 1148: the owner wanted it a bit quicker */},/* the train on the near track of the Subway, lifted out of his clip (tools/walls/subway_train.py): four cars alike, as in it, and as quick. Its panes are see-through, so the wall and whatever is painted on it show through them. gap: seconds between two trains; ends: how much of the dark gap is left off at both ends */
  subway:{src:'subway-train.webp',w:2154,h:652,k:1/.6,y:0,v:8348,cars:4,gap:[70,60],ends:12}};
 /* passCo: the paint for the next train. undefined: not looked for yet */
@@ -2014,7 +2014,7 @@ function startBlue(H,b,van,f){
 }
 
 const fields={
- warehouse:[['gust',16,39],['debris tap',21,48]],
+ warehouse:[['pigeonCooA pigeonCooB pigeonWings',35,78],['gust',16,39],['debris tap',21,48]],
  beck:[['dove calls',12,31]],water:[['gutter',17,45]],culvert:[['cave',30,66]],
  under:[['pier',18,37]],brick:[['siren',67,154],['street',18,49]],
  shutter:[['street',23,43]],shops:[['lane',16,44]],luton:[['street',24,57]],
@@ -2033,11 +2033,14 @@ const lateFields={
  shops:[['street',38,75],['tap',79,146]],
  tracks:[['tracksFoliage',38,94],['fox',89,203],['air',36,91]],
  beck:[['air',48,100]],
- warehouse:[['gust',30,66],['debris tap',44,92]],
+ warehouse:[['pigeonCooA pigeonCooB pigeonWings',74,156],['gust',30,66],['debris tap',44,92]],
  hopper:[['rolling brake',39,91]],
  under:[['pier',31,61],['underGlass',68,142]]
 };
+/* Real pigeons high in the warehouse roof, heard only in this place. The
+   remote scheduler chooses among two coos and one wing sound, with long lulls. */
 const nightFiles={
+ pigeonCooA:'warehouse-pigeon-coo-a.mp3',pigeonCooB:'warehouse-pigeon-coo-b.mp3',pigeonWings:'warehouse-pigeon-wings.mp3',
  shutterMetal:'v6-shutter-metal-lid.mp3',shutterGlass:'v6-shutter-glass-roll.mp3',
  lutonMetal:'v6-luton-distant-metal.mp3',lutonGlass:'v6-luton-glass-roll.mp3',
  tracksFoliage:'v6-tracks-foliage.mp3',underGlass:'v6-luton-glass-roll.mp3',fox:'v5-fox.mp3',policeUK:'v5-police.mp3',ambulance:'v4-ambulance.mp3'
@@ -2071,7 +2074,7 @@ function remoteTick(H,A,busy){
   // Keep at most two short distant clips buffered on the active location; beds are separate.
   const keys=Object.keys(H.cache);if(keys.length>=2&&!H.cache[f])delete H.cache[keys[0]];H.cache[f]=b;
   if(emergency(name)&&late){if(road?.car||road?.come||road?.dip)return;slot.due=ac.currentTime+b.duration+ambGap(slot.lo,slot.hi);startBlue(H,b,name==='ambulance',f);return}
-  const levels={shutterMetal:.12,shutterGlass:.14,lutonMetal:.12,lutonGlass:.11,tracksFoliage:.13,underGlass:.075,fox:.06};
+  const levels={shutterMetal:.12,shutterGlass:.14,lutonMetal:.12,lutonGlass:.11,tracksFoliage:.13,underGlass:.075,fox:.06,pigeonCooA:late?.078:.14,pigeonCooB:late?.078:.14,pigeonWings:late?.075:.105};
   const p=hearSide((Math.random()<.5?-1:1)*ambR(.28,.66)),n=hearPlay(b,(levels[name]??(late?.055:.085))*(LIFT[f]||1)*ambR(.68,1.07),0,0,b.duration,p);
   if(!n){p?.disconnect();return}H.remote=n;n.s.playbackRate.value=ambR(.94,1.05);
   n.s.addEventListener('ended',()=>{if(H.remote===n)H.remote=null;try{p?.disconnect()}catch{}});
