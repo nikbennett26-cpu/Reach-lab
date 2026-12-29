@@ -643,7 +643,8 @@ body.inkbar .tools #sName .snm,html[data-ipad] body.inkbar .tools #sName .snm{fo
 .surf{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .sc{display:flex;flex-direction:column;align-items:stretch;gap:0;min-height:0;padding:5px;border-radius:16px}
 .sc canvas{width:100%;height:auto;aspect-ratio:336/176;border-radius:11px}
-.sc .sn{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:34px;padding:2px 6px 0;line-height:1.05}
+.mrow{display:block;width:100%;min-height:48px;padding:0;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font:400 15px/1.2 Barlow,sans-serif;text-align:left;cursor:pointer}.mrow[hidden]{display:none}
+.sc .sn{display:flex;align-items:center;justify-content:flex-start;gap:7px;min-height:34px;padding:2px 6px 0;line-height:1.05}
 .sc .lk{flex:none;width:11px;height:13px;fill:none;stroke:currentColor;stroke-width:1.5;opacity:.75}
 .sc.locked{opacity:1}
 /* a quiet heading over each kind of place in the wall list (763) */.sg{grid-column:1/-1;margin:8px 4px -2px;font:600 15px/1.2 'Barlow Condensed',sans-serif;color:#a3a3a0}.sg:first-child{margin-top:0}

@@ -7,7 +7,7 @@ function freePenId(id){return id==='otr4001e'||id==='eptroller3'||id==='bpm85'||
 function freeSurfId(id){return id==='plastic'||id==='wplastic'||/^localphoto[1-3]$/.test(id)}
 function penLocked(p){return !proOn()&&!freePenId(p.id)}
 function surfLocked(s){return !proOn()&&!freeSurfId(s.id)}
-function proSet(on){try{on?localStorage.setItem('rlPro','1'):localStorage.removeItem('rlPro')}catch(_){}
+function proSet(on){try{on?localStorage.setItem('rlPro','1'):localStorage.removeItem('rlPro')}catch(_){}setTimeout(()=>keepSay805(),0);
  if(!on){/* locked again: fall back to the free pen and wall */if(!freePenId(pen.id)){pen=PENS.find(p=>p.id==='eptroller3')||pen;color=pen.colors[0]}if(!freeSurfId(cur.id)){const w=SURF_UI.find(s=>s.id==='wplastic');if(w)goSurface(w)}}
  if(on)ensureChrome();try{renderRack();renderSurfs();renderFill();renderColors();renderTop();renderReact();save()}catch(_){}}
 let _std=false;
@@ -26,7 +26,7 @@ function ensureChrome(){}
 function ensureShiftInk(){/* the dark-to-neon colour-change ink is withdrawn: drop its bottle, and empty any pen still holding it back to plain black */try{for(let i=BOTTLES.length-1;i>=0;i--)if(BOTTLES[i].id==='std-alcohol-shift')BOTTLES.splice(i,1);const K=BOTTLES.find(b=>b.id==='std-black');for(const p of PENS)if(p.fill==='std-alcohol-shift'||p.dryCol){p.dryCol=null;p.shift=0;if(K&&p.fill==='std-alcohol-shift'){p.fill=K.id;p.ink=K.ink;p.colors=K.colors.slice();p.inkLabel=K.label}}}catch(_){}}
 /* a ready-made chrome paint for Pro: silver flake in a paint base, mixed like a Brew Lab batch (K-60 / mercury chrome style) */
 let _chr=false;
-function showPay(why){const w=$('#payWhy');if(w)w.textContent=why||'';const pr=payPrice();$('#payBuy').textContent=pr?'Unlock for '+pr:'Unlock';closeSheets();openSheet('paySheet')}
+function showPay(why){$('#payRestore').hidden=!window.RLBilling;/* only Google Play can restore */const w=$('#payWhy');if(w)w.textContent=why||'';const pr=payPrice();$('#payBuy').textContent=pr?'Unlock for '+pr:'Unlock';closeSheets();openSheet('paySheet')}
 function payBuy(){const B=window.RLBilling;if(!B||!(B.price&&B.price())){payStripe();return}try{B.buy()}catch(_){toast('Could not start the purchase.')}}
 function payRestore(){const B=window.RLBilling;if(!B){toast('Restoring is not available in this build.');return}try{B.restore()}catch(_){toast('Could not check for a purchase.')}}
 /* called by the Android app */
@@ -57,7 +57,7 @@ function buyRef(){try{let r=JSON.parse(localStorage.getItem('rlBuyRef')||'null')
 function payStripe(){if(!stripeReady()){toast('Buying opens soon.');return}const ref=buyRef(),url=STRIPE_LINK+(ref?'?client_reference_id='+ref:'');try{const w=window.open(url,'_blank');if(!w)location.href=url}catch(_){location.href=url}}
 /* the link was shown once, after paying, and could never be found again (7.99.805). Buyers have it in More now */
 const keptCode805=()=>{try{return localStorage.getItem('rlBuyCode')||''}catch(_){return ''}};{const b=$('#keepBtn');if(b)b.addEventListener('click',()=>{closeSheets();showMyCode(keptCode805(),true)})}
-function keepSay805(){const b=$('#keepBtn');if(b)b.hidden=!proOn()||!keptCode805()}setTimeout(keepSay805,0);addEventListener('pageshow',()=>keepSay805());
+function keepSay805(){const b=$('#keepBtn');if(b)b.hidden=!proOn()||!keptCode805();const u=$('#unlockBtn');if(u)u.hidden=proOn()}{const u=$('#unlockBtn');if(u)u.addEventListener('click',()=>showPay(''))}setTimeout(keepSay805,0);addEventListener('pageshow',()=>keepSay805());
 let refBusy=false;
 async function checkBuyRef(){if(refBusy||proOn())return;let r;try{r=JSON.parse(localStorage.getItem('rlBuyRef')||'null')}catch(_){}if(!r||!stripeReady())return;if(Date.now()-r.t>2*864e5){try{localStorage.removeItem('rlBuyRef')}catch(_){}return}
  refBusy=true;try{for(let k=0;k<6&&!document.hidden;k++){const q=await fetch(UNLOCK_API.replace(/\/$/,'')+'/ref?ref='+encodeURIComponent(r.id)).catch(()=>null);const j=q?await q.json().catch(()=>({})):{};
