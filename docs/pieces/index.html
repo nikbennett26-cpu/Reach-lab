@@ -460,6 +460,16 @@ const RIBS={midnight:[782,800],panel:[5.8,26.2,47.3,69.3,91.3,113.2,135.0,156.4,
 const SEALS={water:[[685.5,5.4],[1337.5,5.4]]},inSeal=x=>{const l=surfPx&&SEALS[doc.surf];if(!l)return null;const k=doc.W/(surfSc[2]*surfPx.W),p=surfSc[0]*surfPx.W+x/k;for(const[c,h]of l)if(Math.abs(p-c)<h){let b=null;for(const r of RIBS[doc.surf])if(b===null||Math.abs(r-p)<Math.abs(b-p))b=r;return(b-surfSc[0]*surfPx.W)*k}return null};
 const PLAIN={run:1,dry:55,soak:1,por:0,gloss:0,grip:1},mat=()=>WALLS[doc.surf]||PLAIN;
 /* Fine mist settles differently on a surface: glass is smooth and sheds more droplets, porous masonry captures more of the diffuse fringe. The cap's own shape, core, width, paint flow and fizz are unchanged. Calculated only when a stroke starts. */
+// Visible paint beneath this stroke seals the substrate. Never store an extra history of coats.
+function pigmentFor(id,m,glass,c,metal,weakness){
+ const tile=id==='tunnel'||id==='subway';
+ const pore=glass||metal?0:tile?.045:cl((m.por||0)*1.9+((m.soak||1)-1)*.23,0,.96);
+ const joint=glass||metal?0:tile?.77:id==='brick'?.44:pore*.25;
+ const slick=glass?1:tile?.87:cl((m.gloss||0)*1.54+.08-pore*.4,0,.86);
+ const dark=1-cl(Math.max(...c)/.33,0,1),white=cl((Math.min(...c)-.66)/.32,0,1);
+ const opacity=metal?1.14:1+.095*dark+.055*white-.14*weakness;
+ return {pore,joint,slick,opacity,metal,glass}
+}
 const spraySurface=(m,glass=false)=>{if(glass)return{dust:.74,spread:.86};if(m===PLAIN)return{dust:1,spread:1};const q=cl((m.por||0)*1.6+(m.scan?.[0]==='brick'?.20:0),0,1);return{dust:mix(.90,1.40,q),spread:mix(.93,1.18,q)}};
 const FORMATS=['This screen','Long wall','Tall wall'];
 /* caps.webp: every cap side by side, in CAPS order. cap-<id>.webp: one cap at 24 turns, 6 across and 4 down.
@@ -609,6 +619,11 @@ uniform vec4 Do,Dc;uniform float Dk,Rs,Lf;
 uniform float Gs;
 /* Th: how much of the paint a thirsty wall leaves on top (1 all of it). The rest soaks in, more in some patches than others, so it takes a few coats */
 uniform float Th;
+uniform vec4 Substrate; // porosity, joint absorption, smoothness, pigment coverage
+uniform vec4 SurfaceUV;
+uniform sampler2D Bare, Relief;
+uniform float HasSeal;
+float surfaceDust=1.;
 /* MoK: most paint one pass can leave on moss, dead or green (0: none here). It drinks as each coat lands, so a coat is a coat: about three of spray or two of roller paint. MoT, blue: where the moss is. MoS: where the wall's picture lies */
 uniform float MoK;uniform sampler2D MoT;uniform vec4 MoS;
 /* D2: a second pair further along, this many doorways to the right (whole carriages have two). It works just like the first */
@@ -632,14 +647,38 @@ vec4 ink(sampler2D K,vec2 p,vec3 c){
 #if CUT>2
 return vec4(c,texture(K,p).r*.95*card(p));
 #else
-if(Dk>0.&&(Gs<.5||Dk<.999)){vec2 r=inDoor(p);if(isDoor(r)||Lf>.5&&onLeaf(leafQ(r,sD)))return vec4(0.);}float k=texture(K,p).r;wetq=0.;if(wetOn>.01){vec4 x=texture(X,p);if(Rx<.5)x*=wetOn;/* how much fresh paint takes it in: a mist from far off sinks in, a line close to the wall keeps its crisp edge. Its edge went soft there, like ink on paper (806) */if(Rx>.5){if(x.a>.01)c=mix(c,x.rgb/x.a,x.a);}else if(x.a>.03){wetq=x.a;vec2 d=p*D/Z1;vec2 o=(vec2(vn(d*.045),vn(d*.045+31.))-.5)*7.+(vec2(vn(d*.16+5.),vn(d*.16+47.))-.5)*3.;o*=Z1*x.a;
+if(Dk>0.&&(Gs<.5||Dk<.999)){vec2 r=inDoor(p);if(isDoor(r)||Lf>.5&&onLeaf(leafQ(r,sD)))return vec4(0.);}float k=texture(K,p).r;wetq=0.;
+float bare=1.,absorb=0.,slick=0.;
+bool spray=Substrate.w>0.&&(k>.0||wetOn>.01);
+if(spray){
+ if(HasSeal>.5){
+  bare=texture(Bare,p).b;
+  vec4 face=texture(Relief,SurfaceUV.xy+p*SurfaceUV.zw);
+  float valley=1.-smoothstep(.32,.91,min(face.b,.32+face.a));
+  // The field is fixed to the wall. Filled pores do not move or reappear at lift-off.
+  float variation=.75+.50*vn((SurfaceUV.xy+p*SurfaceUV.zw)*vec2(textureSize(Relief,0))*.038);
+  absorb=clamp((Substrate.x*variation+Substrate.y*valley)*bare,0.,1.);
+ }
+ slick=mix(Substrate.z,.74,1.-bare)*(1.-.48*absorb);
+ surfaceDust=mix(1.-.24*slick,1.17,absorb);
+}
+if(wetOn>.01){vec4 x=texture(X,p);if(Rx<.5)x*=min(1.,wetOn*(1.+.19*slick-.22*absorb));/* how much fresh paint takes it in: a mist from far off sinks in, a line close to the wall keeps its crisp edge. Its edge went soft there, like ink on paper (806) */if(Rx>.5){if(x.a>.01)c=mix(c,x.rgb/x.a,x.a);}else if(x.a>.03){wetq=x.a;vec2 d=p*D/Z1;vec2 o=(vec2(vn(d*.045),vn(d*.045+31.))-.5)*7.+(vec2(vn(d*.16+5.),vn(d*.16+47.))-.5)*3.;o*=Z1*x.a;
 /* never much more than lies here: a solid line is so thick that its share spilled out, and white over fresh black came out three times as wide (783) */float Mk=.2+2.5*k;float f=.4*min(Mk,texture(K,p+o/D).r)+.3*min(Mk,texture(K,p+(o*.45-vec2(0.,1.5*Z1*x.a))/D).r)+.3*min(Mk,texture(K,p-(o*.5+vec2(0.,3.*Z1*x.a))/D).r);
 /* a solid pass covers wet paint, as real spray does. Only its thin soft edge picks the other colour up. It used to swap up to 80% of the new colour for the old one, in blocks, and an outline over a fresh fill came out dirty */
 k=mix(k,.5*k+.5*f,x.a);
 /* a mist on wet paint: the fine dots sink in and run together, so a fade between two wet colours is smooth. A solid pass keeps its own edge */
 float thin=x.a*exp(-.55*k);if(thin>.04){float g=0.;float t0=hs(p*D*3.7)*6.283;for(int i=0;i<TAPS;i++){float fi=float(i),a1=t0+fi*2.39996;g+=min(Mk,texture(K,p+vec2(cos(a1),sin(a1))*sqrt((fi+.5)/float(TAPS))*9.*Z1/D).r);}k=mix(k,g/float(TAPS),min(1.,thin*1.15));}
-c=mix(c,x.rgb/max(x.a,.01),x.a*.42*exp(-k*1.15));}}
-/* most of the soaking in is in the middle: the soft edge keeps its width, or a fat line comes out thin */if(Th<1.)k*=mix(1.,Th,k/(k+1.))*(.62+.76*(.6*vn(p*D/Z1*.028)+.4*vn(p*D/Z1*.11+9.)));if(MoK>0.){float q=texture(MoT,MoS.xy+p*MoS.zw).b;if(q>.01)k=mix(k,MoK*(1.-exp(-.9*k/MoK)),min(1.,q*1.1));}return vec4(c,k*.95*card(p));
+c=mix(c,x.rgb/max(x.a,.01),x.a*(.42+.085*slick)*exp(-k*(1.15+.38*slick)));}}
+/* most of the soaking in is in the middle: the soft edge keeps its width, or a fat line comes out thin */if(Th<1.)k*=mix(1.,mix(1.,Th,bare),k/(k+1.))*mix(1.,.62+.76*(.6*vn(p*D/Z1*.028)+.4*vn(p*D/Z1*.11+9.)),bare);
+if(spray){
+ // A finite pigment loss, so returning over a line also covers it within one stroke.
+ float body=smoothstep(.085,.82,k);
+ float loss=absorb*(.43/(1.+.23*k));
+ k*=mix(surfaceDust,Substrate.w*(1.+.065*slick),body)*(1.-loss);
+ // A light deposit on porous material loses some chroma. A dense fill restores it.
+ float muted=absorb*.135/(1.+k*k);
+ c=mix(c,vec3(dot(c,vec3(.30,.59,.11))),muted);
+}if(MoK>0.){float q=texture(MoT,MoS.xy+p*MoS.zw).b;if(q>.01)k=mix(k,MoK*(1.-exp(-(spray?1.:.9)*k/MoK)),min(1.,q*1.1));}return vec4(c,k*.95*card(p));
 #endif
 }
 /* two colours meeting. Mixed as plain numbers the middle goes dull and dirty; spray is tiny dots side by side, which the eye adds up as light. This is the light that was missing. Black and white keep their strength: a big step from dark to light gets little of it */
@@ -753,7 +792,7 @@ in vec2 v;in vec2 w;uniform sampler2D K,Bf,Un,Lt;uniform float Lk,Du,Dr,Hz,Lp,Wk
 #if CUT<2
 /* the dust round a line (744, from the owner's photos): the can always throws it, but you only see it where paint and what is under it are far apart, light on dark or dark on light. White on black shows it most and widest. Un: what is under this line, a small picture taken as it starts. The line itself never changes */
 float dusty(float k){if(Du<=0.||k>2.5)return k;const vec3 Y=vec3(.30,.59,.11);float d=dot(c.rgb,Y)-dot(texture(Un,v).rgb,Y),g=smoothstep(.32,.78,abs(d))*(d>0.?1.:.60);/* a little overspray settles round every line, whatever the colours, thicker here and thinner there, so a line sits in the paint round it and never looks cut out (750) */if(Hz>0.){vec2 q=w*D/(Z1*6.4);g=max(g,Hz*(.45+1.1*smoothstep(.2,.8,.65*vn(q*.42+3.)+.35*vn(q*1.3+17.))));}if(g<.01)return k;/* how much line there is round about, nearer counting for more: that is the skirt, Dr wide */
-float z=0.,t0=hs(v*D*1.7+3.)*6.283;for(int i=0;i<16;i++){float f=(float(i)+.5)/16.,a=t0+float(i)*2.39996;/* overspray takes time to settle: a quick, sure hand leaves a clean line, a slow one a dusty one (the owner, 783) */z+=1.-exp(-.17*texture(K,v+vec2(cos(a),sin(a))*f*Dr/D).r);}return k+Du*g*z/16.*exp(-1.6*k);}
+float z=0.,t0=hs(v*D*1.7+3.)*6.283;for(int i=0;i<16;i++){float f=(float(i)+.5)/16.,a=t0+float(i)*2.39996;/* overspray takes time to settle: a quick, sure hand leaves a clean line, a slow one a dusty one (the owner, 783) */z+=1.-exp(-.17*texture(K,v+vec2(cos(a),sin(a))*f*Dr/D).r);}return k+Du*surfaceDust*g*z/16.*exp(-1.6*k);}
 #endif
 void main(){vec4 n=ink(K,v,c.rgb);
 #if CUT<2
@@ -1247,7 +1286,7 @@ function airDraw(M){if(!air.length)return;const dot=.8/view.s/* never smaller th
 let liveT=null,liveR=null,undT=null,sealT=null,sealOn=false;
 function underTake(){target(undT);const w=rgb(wallCol());gl.clearColor(...w,1);gl.clear(gl.COLOR_BUFFER_BIT);const put=(o,op,sc)=>{bind(0,o);use(P_UN,u=>{gl.uniform1i(u.L,0);gl.uniform4f(u.Sc,...sc);gl.uniform1f(u.op,op)});Q()};if(surfMap)put(surf,1,surfSc);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);layers.forEach((l,i)=>i<=act&&l.vis&&!l.ref&&!blank.has(l.tex)&&put(l.tex,l.op,[0,0,1,1]));gl.disable(gl.BLEND)}
 /* bare concrete drinks the first coat (808): `sink` in WALLS is the most one coat can leave on top. sealT, blue: where the wall is still bare. Paint that is there already has sealed it, so the second coat sits on top and an outline over a fill is as solid as ever. Same sums in the shader as for the moss (MoK), nothing new for the chip to do */
-function sealTake(){target(sealT);gl.clearColor(0,0,1,1);gl.clear(gl.COLOR_BUFFER_BIT);gl.enable(gl.BLEND);gl.blendFunc(gl.ZERO,gl.ONE_MINUS_SRC_ALPHA);layers.forEach((l,i)=>{if(i>act||!l.vis||l.ref||blank.has(l.tex))return;bind(0,l.tex);use(P_UN,u=>{gl.uniform1i(u.L,0);gl.uniform4f(u.Sc,0,0,1,1);gl.uniform1f(u.op,1)});Q()});gl.disable(gl.BLEND);const f=mat().sealed;if(f){const y=cl(Math.round((f-surfSc[1])/surfSc[3]*GH),0,GH);gl.enable(gl.SCISSOR_TEST);gl.scissor(0,y,GW,GH-y);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.disable(gl.SCISSOR_TEST)}sealOn=true}
+function sealTake(){target(sealT);gl.clearColor(0,0,1,1);gl.clear(gl.COLOR_BUFFER_BIT);gl.enable(gl.BLEND);gl.blendFunc(gl.ZERO,gl.ONE_MINUS_SRC_ALPHA);layers.forEach((l,i)=>{if(i>act||!l.vis||!l.op||l.ref||isGls(l)!==isGls(L())||blank.has(l.tex))return;bind(0,l.tex);use(P_UN,u=>{gl.uniform1i(u.L,0);gl.uniform4f(u.Sc,0,0,1,1);gl.uniform1f(u.op,l.op)});Q()});gl.disable(gl.BLEND);const f=mat().sealed;if(f){const y=cl(Math.round((f-surfSc[1])/surfSc[3]*GH),0,GH);gl.enable(gl.SCISSOR_TEST);gl.scissor(0,y,GW,GH-y);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.disable(gl.SCISSOR_TEST)}sealOn=true}
 function inkLay(o,l,s,r){if(s.rmix?.dirty){s.rmix.dirty=false;bind(4,wetTex);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,GW,GH,gl.RGBA,gl.UNSIGNED_BYTE,mixSoft(s.rmix))}target(o);gl.enable(gl.SCISSOR_TEST);gl.scissor(...r);gl.enable(gl.BLEND);if(s.er)gl.blendFunc(gl.ZERO,gl.ONE_MINUS_SRC_ALPHA);else if(l.lock)gl.blendFuncSeparate(gl.DST_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ZERO,gl.ONE);else gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);bind(0,strokeT);bind(4,wetTex);bind(3,before);use(P_CM,u=>{inkU(u);gl.uniform1i(u.K,0);gl.uniform1i(u.Bf,3);gl.uniform1f(u.Lk,s.er?-1:l.lock?1:0);gl.uniform4f(u.c,...s.c,1)});Q();gl.disable(gl.BLEND);gl.disable(gl.SCISSOR_TEST);}
 function liveLay(){const l=L(),s=st,all=open?rect(open.r):[0,0,doc.W,doc.H],E=()=>[1e9,1e9,-1,-1];if(!l)return;let r=all;
  if(!liveR||running()||!open){blit(l.tex,liveT,0,0,doc.W,doc.H,0,0)}else{if(liveR[2]<0)return;/* mist sinks into wet paint near by, so a little more than where it landed */const p=22*PXCM()/6.4,q=rect([liveR[0]-p,liveR[1]-p,liveR[2]+p,liveR[3]+p]),x=Math.max(q[0],all[0]),y=Math.max(q[1],all[1]);r=[x,y,Math.min(q[0]+q[2],all[0]+all[2])-x,Math.min(q[1]+q[3],all[1]+all[3])-y];if(r[2]>0&&r[3]>0)blit(l.tex,liveT,r[0],r[1],r[2],r[3],r[0],r[1])}
@@ -1602,7 +1641,13 @@ function mothRest(g,S){g.moveTo(0,-S*.52);for(const s of[1,-1]){g.moveTo(0,-S*.5
 /* the tar (809): "a coversall tar for outlining chrome pieces". Bitumen: a very dark brown, not black (810). One coat covers anything, bare concrete and moss too (nothing soaks in), it never picks up the wet chrome under it, throws little dust on the silver round it, and keeps a wet black gloss long after chrome has gone off. How it runs is as any other paint. With a roller it is just black */
 const TAR='#24160d',TARC=[36/255,22/255,13/255],isTar=(a,z=0)=>Math.abs(a[z]-TARC[0])+Math.abs(a[z+1]-TARC[1])+Math.abs(a[z+2]-TARC[2])<.016;
 const weak=c=>{const a=Math.max(...c),b=Math.min(...c),d=a-b;if(d<.05||c[2]!==b)return 0;const h=c[0]>=c[1]?60*(c[1]-b)/d:120-60*(c[0]-b)/d,q=(a,b,v)=>{v=cl((v-a)/(b-a),0,1);return v*v*(3-2*v)};return q(12,24,h)*(1-q(62,76,h))*q(.55,.85,d/a)*q(.62,.85,a)};
-let inkOff=false;const inkU=(u,wx=4)=>{doorU(u);if(u.Lp){const q=!inkOff&&st?.b?.roll&&!st.er&&lapAny;gl.uniform1f(u.Lp,q?.155:0);gl.uniform1i(u.Lt,12);bind(12,lapT)}if(u.Du){const q=!inkOff&&st?.un;gl.uniform1f(u.Du,q?st.un:0);gl.uniform1f(u.Hz,q?st.hz:0);gl.uniform1f(u.Dr,st?.dr||0)}if(u.Un){gl.uniform1i(u.Un,10);bind(10,undT)}if(u.Th)gl.uniform1f(u.Th,!inkOff&&st&&!st.er&&!st.auto/* Fill does its coats in one go */&&surfMap&&!st.tar?Math.max(mat().drink||1,st.b?.roll?.85:0)/* a roller brings far more paint */:1);if(u.Wk)gl.uniform1f(u.Wk,!inkOff&&st&&!st.er&&!st.auto?st.wk||0:0);if(u.Rx)gl.uniform1f(u.Rx,!inkOff&&st?.rmix?1:0);if(u.MoK){const q=!inkOff&&st&&!st.er&&!st.auto&&surfMap&&surfGlow&&mat().moss&&!st.tar,e=!q&&!inkOff&&sealOn&&st;gl.uniform1f(u.MoK,q?(st.b?.roll?4.4:2.05):e?(st.sink??mat().sink)*(st.b?.roll?1.35:1):0);gl.uniform1i(u.MoT,6);gl.uniform4f(u.MoS,...(e?[0,0,1,1]:surfSc));bind(6,e?sealT:surfGlow||surf)}gl.uniform1f(u.Sp,st?.b?.sp??.5);gl.uniform1i(u.X,wx);gl.uniform1f(u.wetOn,!inkOff&&st&&st.wet&&!st.er?mix(.16,1,cl(((st.b?.sp??.5)-.25)/.6,0,1))*(1-.35*thirst(mat())):0);gl.uniform1f(u.Z1,PXCM()/6.4);const k=card&&!inkOff;gl.uniform4f(u.Ca,...(k?[card.x,card.y,Math.cos(card.r),Math.sin(card.r)]:[0,0,1,0]));gl.uniform3f(u.Cb,...(k?[card.w,card.h,1]:[1,1,0]))};
+let inkOff=false;const inkU=(u,wx=4)=>{doorU(u);if(u.Lp){const q=!inkOff&&st?.b?.roll&&!st.er&&lapAny;gl.uniform1f(u.Lp,q?.155:0);gl.uniform1i(u.Lt,12);bind(12,lapT)}if(u.Du){const q=!inkOff&&st?.un;gl.uniform1f(u.Du,q?st.un:0);gl.uniform1f(u.Hz,q?st.hz:0);gl.uniform1f(u.Dr,st?.dr||0)}if(u.Un){gl.uniform1i(u.Un,10);bind(10,undT)}if(u.Substrate){
+ const h=!inkOff&&surfMap&&st&&!st.er&&!st.auto&&st.medium;
+ if(h)gl.uniform4f(u.Substrate,h.pore,h.joint,h.slick,h.opacity);else gl.uniform4f(u.Substrate,0,0,0,0);
+ gl.uniform4f(u.SurfaceUV,...surfSc);gl.uniform1f(u.HasSeal,h&&sealOn?1:0);
+ bind(5,surfMap||surf);gl.uniform1i(u.Relief,5);bind(7,sealT);gl.uniform1i(u.Bare,7);
+}
+if(u.Th)gl.uniform1f(u.Th,!inkOff&&st&&!st.er&&!st.auto/* Fill does its coats in one go */&&surfMap&&!st.tar?Math.max(mat().drink||1,st.b?.roll?.85:0)/* a roller brings far more paint */:1);if(u.Wk)gl.uniform1f(u.Wk,!inkOff&&st&&!st.er&&!st.auto?st.wk||0:0);if(u.Rx)gl.uniform1f(u.Rx,!inkOff&&st?.rmix?1:0);if(u.MoK){const q=!inkOff&&st&&!st.er&&!st.auto&&surfMap&&surfGlow&&mat().moss&&!st.tar,e=!q&&!inkOff&&sealOn&&st&&st.sink&&!st.auto;gl.uniform1f(u.MoK,q?(st.b?.roll?4.4:2.05):e?(st.sink??mat().sink)*(st.b?.roll?1.35:1):0);gl.uniform1i(u.MoT,6);gl.uniform4f(u.MoS,...(e?[0,0,1,1]:surfSc));bind(6,e?sealT:surfGlow||surf)}gl.uniform1f(u.Sp,st?.b?.sp??.5);gl.uniform1i(u.X,wx);gl.uniform1f(u.wetOn,!inkOff&&st&&st.wet&&!st.er?mix(.16,1,cl(((st.b?.sp??.5)-.25)/.6,0,1))*(1-.35*thirst(mat())):0);gl.uniform1f(u.Z1,PXCM()/6.4);const k=card&&!inkOff;gl.uniform4f(u.Ca,...(k?[card.x,card.y,Math.cos(card.r),Math.sin(card.r)]:[0,0,1,0]));gl.uniform3f(u.Cb,...(k?[card.w,card.h,1]:[1,1,0]))};
 /* the light the metallics catch: it follows your view and your hand */
 let lampX=.5;const lampAt=()=>.3+lampX*.55-(view.x+view.y*.4)/innerWidth*.5,shiny=()=>doc.used.some(c=>METAL.includes(c));
 function moveMat(){const c=Math.cos(move.r)*move.k,s=Math.sin(move.r)*move.k,f=move.f,cx=move.cx,cy=move.cy;const a=c*f,b=-s,d=s*f,e=c;return[a,b,d,e,cx+move.x-a*cx-b*cy,cy+move.y-d*cx-e*cy]}
@@ -1847,12 +1892,14 @@ const TRAIL=Math.fround(.4),PILE={f:null,w:null};
 function piled(k,i,j){if(!surfPx)return 0;if(PILE.w!==surfPx||PILE.d!==doc){PILE.w=surfPx;PILE.d=doc;PILE.f=new Float32Array(GW*GH).fill(-1)}const v=PILE.f[k];if(v>=0)return v;const q=surfPx,X=Math.floor((surfSc[0]+(i*8+4)/doc.W*surfSc[2])*q.W),Y=Math.floor((surfSc[1]+(j*8+4)/doc.H*surfSc[3])*q.H);if(X<2||Y<2||X>q.W-3||Y>q.H-3)return PILE.f[k]=0;const o=(Y*q.W+X)*4+3,r=q.W*8;return PILE.f[k]=cl((Math.max(Math.abs(q.d[o-r]-q.d[o+r]),Math.abs(q.d[o-8]-q.d[o+8]))-18)/70,0,1)}
 /* spray is touch dry in seconds, not in half a minute: "dries Matt quicker" (807). How long it shines goes by the wall: about 3 s on bare concrete, up to 11 on tiles and steel. A run is thicker and takes twice as long. How long it can still mix with the next colour is another clock (dry) */
 const mattIn=()=>cl(mat().dry*.16*(1-Math.min(.42,(mat().por||0)*.9)),3,11),freshFor=()=>cl(mat().dry*.034*(1-Math.min(.38,(mat().por||0)*.85)),.8,2.3);
-function shineUp(){const n=GW*GH,T0=mattIn(),F0=freshFor();if(!shineD||shineD.length!==n*4)shineD=new Uint8Array(n*4);let any=false;for(let k=0;k<n;k++){let v=0,g=0;if(WA[k]>.02&&!WF[k]){const tr=isTar(WC,k*3),T=tr?T0*5+14:T0,F=tr?F0*3:F0,t=now-WT[k],w=Math.min(1,WA[k]*1.25);if(t<F*1.4){const a=cl(t/F/(.7+.5*WA[k]),0,1);g=Math.min(1,WA[k]*2.2)*(1-a*a*(3-2*a))*255}if(WA[k]===TRAIL){const a=t/(T*2);if(a<1)v=w*(1-a*a*(3-2*a))*255}else if(t<T*2){/* the thin edge of a line goes matt first, then it goes in patches, and where paint has gathered it stays wet longest (769) */const i=k%GW,j=(k-i)/GW,p=Math.sin(i*.31+Math.sin(j*.23)*2.1)*Math.sin(j*.37+Math.sin(i*.17)*1.7),a=t/(T*(.50+.62*WA[k]+.22*p+.45*piled(k,i,j)));if(a<1)v=w*(1-a*a*(3-2*a))*255}if(tr)g=Math.max(g,v*.62)/* the tar goes on mirroring the light */;if(v>2||g>2)any=true}shineD[k*4]=v;shineD[k*4+1]=g}
+function shineUp(){const n=GW*GH,glass=rolled()&&layers.some(l=>l.id===shineL&&isGls(l)),
+ porous=glass?0:thirst(mat()),finish=glass?1.34:1+.17*(mat().gloss||0)-.09*porous,
+ T0=mattIn()*finish,F0=freshFor()*finish;if(!shineD||shineD.length!==n*4)shineD=new Uint8Array(n*4);let any=false;for(let k=0;k<n;k++){let v=0,g=0;if(WA[k]>.02&&!WF[k]){const tr=isTar(WC,k*3),retention=1+porous*(.32*Math.min(1,WA[k]*1.4)-.16),T=tr?T0*5+14:T0*retention,F=tr?F0*3:F0*retention,t=now-WT[k],w=Math.min(1,WA[k]*1.25);if(t<F*1.4){const a=cl(t/F/(.7+.5*WA[k]),0,1);g=Math.min(1,WA[k]*2.2)*(1-a*a*(3-2*a))*255}if(WA[k]===TRAIL){const a=t/(T*2);if(a<1)v=w*(1-a*a*(3-2*a))*255}else if(t<T*2){/* the thin edge of a line goes matt first, then it goes in patches, and where paint has gathered it stays wet longest (769) */const i=k%GW,j=(k-i)/GW,p=Math.sin(i*.31+Math.sin(j*.23)*2.1)*Math.sin(j*.37+Math.sin(i*.17)*1.7),a=t/(T*(.50+.62*WA[k]+.22*p+.45*piled(k,i,j)));if(a<1)v=w*(1-a*a*(3-2*a))*255}if(tr)g=Math.max(g,v*.62)/* the tar goes on mirroring the light */;if(v>2||g>2)any=true}shineD[k*4]=v;shineD[k*4+1]=g}
  bind(8,shineTex);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,GW,GH,gl.RGBA,gl.UNSIGNED_BYTE,shineD);shineAny=any;shineAt=now;dirtyView=true}
-let WC,WA,WT,wetTex;const dry=a=>cl(1.15-a/mat().dry,0,1);
+let WC,WA,WT,wetTex;const dry=a=>cl(1.15-a/(mat().dry*(st?.medium?.glass?1.34:1)),0,1);
 /* rubbing out takes the wet paint away too, so the next colour doesn't pick up what's gone */
 function unwet(x,y,amt,r,asp,ang){const ca=Math.cos(ang),sa=Math.sin(ang),R=r+6;for(let j=Math.max(0,Math.floor((y-R)/8));j<GH&&j*8<=y+R;j++)for(let i=Math.max(0,Math.floor((x-R)/8));i<GW&&i*8<=x+R;i++){const k=j*GW+i;if(!(WA[k]>0||film[k]>0))continue;const X=i*8+4,Y=j*8+4,dx=X-x,dy=Y-y,d=Math.hypot((ca*dx+sa*dy)/(r+4),(-sa*dx+ca*dy)/(r*asp+4));if(d>1||card&&onCard(X,Y))continue;const left=Math.exp(-amt*Math.exp(-1.35*d**st.b.edge));WA[k]*=left;film[k]*=left;filmRecoat[k]*=left;if(film[k]<.006)filmRecoat[k]=0}}
-function wetUp(c){if(!S.wet||erase)return false;const n=GW*GH,d=new Uint8Array(n*4);let any=false;for(let k=0;k<n;k++){let a=WA[k];if(a<.05)continue;a*=dry((now-WT[k])/1.8);/* it stays tacky, and still takes a fade, for a while after a second coat would sit on top */if(a<.05)continue;const z=k*3;a*=cl((Math.abs(WC[z]-c[0])+Math.abs(WC[z+1]-c[1])+Math.abs(WC[z+2]-c[2]))*1.8-.08,0,1);if(a<.05)continue;any=true;const q=k*4,v=a*255;d[q]=WC[z]*v;d[q+1]=WC[z+1]*v;d[q+2]=WC[z+2]*v;d[q+3]=v}if(any){bind(4,wetTex);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,GW,GH,gl.RGBA,gl.UNSIGNED_BYTE,d)}return any}
+function wetUp(c,opacity=1){if(!S.wet||erase)return false;const n=GW*GH,d=new Uint8Array(n*4);let any=false;for(let k=0;k<n;k++){let a=WA[k];if(a<.05)continue;a*=opacity*dry((now-WT[k])/1.8);/* it stays tacky, and still takes a fade, for a while after a second coat would sit on top */if(a<.05)continue;const z=k*3;a*=cl((Math.abs(WC[z]-c[0])+Math.abs(WC[z+1]-c[1])+Math.abs(WC[z+2]-c[2]))*1.8-.08,0,1);if(a<.05)continue;any=true;const q=k*4,v=a*255;d[q]=WC[z]*v;d[q+1]=WC[z+1]*v;d[q+2]=WC[z+2]*v;d[q+3]=v}if(any){bind(4,wetTex);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,GW,GH,gl.RGBA,gl.UNSIGNED_BYTE,d)}return any}
 /* clogging: a cap that has sprayed and then sat gets dried paint in it. Tip the can upside down to blow it clear */
 /* every tin has its own cap (7.99.688). The clog used to follow the cap from tin to tin, so a fresh one spat round blobs along a whole line */
 const clogs={},secs=()=>performance.now()/1000,tin=()=>S.cap+S.col,clogOf=()=>{const c=clogs[tin()];return c&&S.clog&&!cap().roll?cl(c.v+Math.max(0,secs()-c.t-420)/600,0,.8):0};
@@ -1950,7 +1997,16 @@ function startStroke(x,y,pen,t){windowLayer(x,y);const l=L();if(!l.vis){toast(`$
  if(drips.some(d=>d.l!==l))stopRuns();if(filmLayer!==l.id){film.fill(0);filmRecoat.fill(0);filmLayer=l.id;}if(doc.surf&&(!wallSaid||!doorSaid)&&!wallAt(x,y))setTimeout(()=>{if(stroking()&&inDoorway(x,y)){if(!doorSaid){doorSaid=true;toast(DOOR.open||`The doors are open. Tap the ${DOOR.say} beside them to shut them, then paint across.`,4200)}}else if(stroking()&&!wallSaid){wallSaid=true;toast('That part’s masked off, so paint won’t land there.',3200)}},200)/* not for a two-finger undo */;passOut();begin();const b=brush(cap(),S.dist,S.press,PXCM(),S.fl&&!erase);
  st={b,er:erase,c:rgb(S.col),x,y,fx:x,fy:y,px:x,py:y,mx:x,my:y,t,et:t,press:1,tilt:0,az:0,pen,q:[],len:0,t0:now,acc:0,spit:1};
  if(!erase&&!doc.used.includes(S.col)){doc.used.unshift(S.col);doc.used.length=Math.min(doc.used.length,24)}
- target(strokeT);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);if(S.fl&&!erase&&!b.roll){/* Flare works off the picked cap: its width, edge, dust, drops and sputter */const c=cap();st.b={...b,fl:true,sp:.85,rg:c.ring||0,sq:0,h0:b.halo*.6,e0:b.edge,g0:Math.max(.01,b.grain),mst:c.mist??1,low:c.low,opn:(c.hi/c.lo/3.13)**.6*(c.profile<0?.94:1),den:cl((c.solid/3.6)**.85,.6,1.9)*b.air**.7}}if(!erase&&!b.roll&&!st.b.fl){underTake();/* dust: a little with the can right up to the wall, more from further back, and wider for a wide cap */const u=PXCM(),t=cl((S.dist-3)/12,0,1);const o=cap().os??1,q=Math.min(1,o/1.4);const sm=spraySurface(mat(),isGls(l));st.dr=Math.min(4.4*u,(mix(.9,2.3,t)*u+b.r*.8)*mix(.7,1.4,q)*sm.spread);st.un=mix(.7,1.9,t)*(o?mix(.42,1.3,q)*sm.dust:.12);st.hz=.36*o*sm.dust/* the cap decides: the sharpest stay sharp, the dusty ones throw it everywhere */}st.surfDust=spraySurface(mat(),isGls(l)).dust;st.fog=erase||b.roll||st.b.fl||S.col===TAR?0:(cap().fog||0)*mix(.45,1.2,cl((S.dist-3)/14,0,1))*cl(.35+S.press*.8,0,1)*st.surfDust;st.tar=!erase&&!b.roll&&S.col===TAR;if(st.tar&&!st.b.fl){st.un*=.35;st.hz*=.35}sealOn=false;st.sink=mat().sink||(!b.roll&&!isGls(l)?mat().spraySink:0);if(!erase&&!st.tar&&!st.b.fl&&surfMap&&st.sink&&!METAL.includes(S.col)/* chrome hides the wall in one */)sealTake();st.wk=erase||st.b.fl?0:weak(st.c)*(b.roll?.55:1)/* emulsion has more body */;if(st.wk>0&&b.roll)underTake();lapAny=false;if(b.roll&&!erase)lapUp(st.c);st.live=true;st.wet=!st.tar&&wetUp(st.c);if(b.roll&&!erase&&S.wet)st.wet=!!(st.rmix=mixUp(st.c));if(erase)laid=null;if(!erase&&shineL!==l.id){shineL=l.id;laid=null;if(shineAny)WA.fill(0)}shineAny=true;st.clog=erase?0:clogOf();st.v0=[[x,y,t]];return true}
+ target(strokeT);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);if(S.fl&&!erase&&!b.roll){/* Flare works off the picked cap: its width, edge, dust, drops and sputter */const c=cap();st.b={...b,fl:true,sp:.85,rg:c.ring||0,sq:0,h0:b.halo*.6,e0:b.edge,g0:Math.max(.01,b.grain),mst:c.mist??1,low:c.low,opn:(c.hi/c.lo/3.13)**.6*(c.profile<0?.94:1),den:cl((c.solid/3.6)**.85,.6,1.9)*b.air**.7}}if(!erase&&!b.roll&&!st.b.fl){underTake();/* dust: a little with the can right up to the wall, more from further back, and wider for a wide cap */const u=PXCM(),t=cl((S.dist-3)/12,0,1);const o=cap().os??1,q=Math.min(1,o/1.4);const sm=spraySurface(mat(),isGls(l));st.dr=Math.min(4.4*u,(mix(.9,2.3,t)*u+b.r*.8)*mix(.7,1.4,q)*sm.spread);st.un=mix(.7,1.9,t)*(o?mix(.42,1.3,q)*sm.dust:.12);st.hz=.36*o*sm.dust/* the cap decides: the sharpest stay sharp, the dusty ones throw it everywhere */}st.surfDust=spraySurface(mat(),isGls(l)).dust;st.fog=erase||b.roll||st.b.fl||S.col===TAR?0:(cap().fog||0)*mix(.45,1.2,cl((S.dist-3)/14,0,1))*cl(.35+S.press*.8,0,1)*st.surfDust;st.tar=!erase&&!b.roll&&S.col===TAR;if(st.tar&&!st.b.fl){st.un*=.35;st.hz*=.35}sealOn=false;st.sink=mat().sink||(!b.roll&&!isGls(l)?mat().spraySink:0);
+ if(!erase&&!b.roll&&!st.tar&&surfMap){
+  st.medium=pigmentFor(doc.surf,mat(),isGls(l),st.c,METAL.includes(S.col),weak(st.c));
+  if(st.medium.metal||st.medium.glass||st.b.fl)st.sink=0; /* flares use the new gradual pigment loss, not the old hard sink cap */
+ }
+ if(!erase&&!st.tar&&surfMap&&(st.sink||st.medium&&(st.medium.pore>.12||st.medium.joint>.12)))sealTake();
+ st.wk=erase||st.b.fl?0:weak(st.c)*(b.roll?.55:1)/* emulsion has more body */;if(st.wk>0&&b.roll)underTake();lapAny=false;if(b.roll&&!erase)lapUp(st.c);st.live=true;
+ // Never pick up wet colour from hidden paint, a layer above, or the glass behind a shutter.
+ const previous=shineL===l.id?l:layers.slice(0,act).find(z=>z.id===shineL);
+ st.wet=!st.tar&&!!previous&&previous.vis&&!previous.ref&&isGls(previous)===isGls(l)&&wetUp(st.c,previous.op);if(b.roll&&!erase&&S.wet&&previous?.vis&&!previous.ref&&previous.op>0&&isGls(previous)===isGls(l))st.wet=!!(st.rmix=mixUp(st.c));if(erase)laid=null;if(!erase&&shineL!==l.id){shineL=l.id;laid=null;if(shineAny)WA.fill(0)}shineAny=true;st.clog=erase?0:clogOf();st.v0=[[x,y,t]];return true}
 /* v: points of the screen a second, measured against the size of the screen as flares are */
 const quick=v=>{const t=cl(Math.log(Math.max(.01,v*fScale())/.32)/Math.log(5.5),0,1);return 1-.48*t*t*(3-2*t)};
 /* Width follows the smoothly changing hand speed; deposited paint follows mostly
