@@ -17,13 +17,23 @@ function flowNow(e){
 }
 function flowNow0(e){
  if(pen.valve)return pen.flow;
- if(pen.squeeze){const sk=stroke&&stroke.sunk&&performance.now()-stroke.sunk<750?.28:1,sat=pen.sat??0,satK=clamp(.14+sat*.86,.14,1),extra=Math.max(0,sat-1)*.9;if(e&&e.pointerType==='pen'&&e.pressure>0)return (clamp(.62+pressSlow*.5)*satK+extra)*lifeF()*sk;/* the smoothed pressure, blended along the line: the raw reading jumps from one Pencil sample to the next and beaded fast lines */return (Math.min(1,.85+(performance.now()-downT)/120)*satK+extra)*lifeF()*sk}
+ if(pen.squeeze){const sk=stroke&&stroke.sunk&&performance.now()-stroke.sunk<750?.28:1,sat=pen.sat??0,satK=clamp(.14+sat*.86,.14,1),extra=Math.max(0,sat-1)*.9;if(e&&e.pointerType==='pen')return (clamp(.62+pressSlow*.5)*satK+extra)*lifeF()*sk;/* the smoothed pressure, blended along the line: the raw reading jumps from one Pencil sample to the next and beaded fast lines */return (Math.min(1,.85+(performance.now()-downT)/120)*satK+extra)*lifeF()*sk}
  return lifeF()*(lastPT==='pen'&&down?.7+.6*pressNow:1)/* stylus: pressing a felt nib harder pushes more ink */}
 const DYEINK={alcohol:1,stain:1,bleed:1,flow:1,future:1};let tipCtx=null,saidMush=0,saidSunk=0,saidRev=0;
 let leanSet=0,leanSen=0,leanNow=0;
 let curScale=1,tipScale=1,flickStarve=0,pressNow=.35,pressSlow=.35,pBase=0,saidPress=0,saidSolv=0;
-/* Apple Pencil: a normal grip already sits 30-55 deg off upright. Only a deliberate extra lean past that counts as leaning the nib. */
-function readLean(e){let l=-1;if(e.pointerType==='pen'){let tl=-1;if(typeof e.altitudeAngle==='number'&&e.altitudeAngle>0&&e.altitudeAngle<Math.PI/2+.01)tl=90-e.altitudeAngle*180/Math.PI;else if(e.tiltX||e.tiltY){const tx=Math.tan((e.tiltX||0)*Math.PI/180),ty=Math.tan((e.tiltY||0)*Math.PI/180);tl=Math.atan(Math.hypot(tx,ty))*180/Math.PI}if(tl>=0)l=clamp((tl-55)/25)}if(l>=0)leanSen=e.type==='pointerdown'?l:leanSen*.7+l*.3;leanNow=Math.max(leanSet,leanSen)}
+/* Optional device calibration, not new ink physics. Both endpoints and the default pressure curve are preserved.
+   Values are local to Tagging; the paint app has its own calibration for the spray trigger. */
+function stylusCalPressure(p,response=0){p=clamp(p);return response===0?p:Math.pow(p,Math.pow(1.7,-clamp(response,-100,100)/100))}
+function stylusCalTilt(a,response=100){return response===100?a:clamp(a*Math.sqrt(clamp(response,0,150)/100),0,Math.PI/2)}
+function stylusReadTilt(e){if(Number.isFinite(e.altitudeAngle)&&e.altitudeAngle>0&&e.altitudeAngle<=Math.PI/2+.01)return clamp(Math.PI/2-e.altitudeAngle,0,Math.PI/2);if(e.tiltX||e.tiltY||e.altitudeAngle==null&&Number.isFinite(e.tiltX)&&Number.isFinite(e.tiltY)){const tx=Math.tan((e.tiltX||0)*Math.PI/180),ty=Math.tan((e.tiltY||0)*Math.PI/180);return Math.atan(Math.hypot(tx,ty))}return NaN}
+let stylusResp=0,stylusTilt=100;try{const q=JSON.parse(localStorage.getItem('rlStylusCal')||'null');if(q){if(Number.isFinite(q.pressure))stylusResp=clamp(q.pressure,-100,100);if(Number.isFinite(q.tilt))stylusTilt=clamp(q.tilt,0,150)}}catch(_){}
+function stylusCalUI(){const p=$('#stylusResp'),t=$('#stylusTilt');if(!p||!t)return;p.value=stylusResp;t.value=stylusTilt;$('#stylusRespV').textContent=stylusResp===0?'Natural':stylusResp>0?'Light +'+stylusResp:'Firm '+Math.abs(stylusResp);$('#stylusTiltV').textContent=stylusTilt===0?'Off':stylusTilt===100?'Natural':stylusTilt+'%'}
+function stylusCalSave(){try{localStorage.setItem('rlStylusCal',JSON.stringify({pressure:stylusResp,tilt:stylusTilt}))}catch(_){}stylusCalUI()}
+{const p=$('#stylusResp'),t=$('#stylusTilt'),r=$('#stylusReset');if(p&&t&&r){p.addEventListener('input',()=>{stylusResp=+p.value;stylusCalSave()});t.addEventListener('input',()=>{stylusTilt=+t.value;stylusCalSave()});r.addEventListener('click',()=>{stylusResp=0;stylusTilt=100;stylusCalSave()});stylusCalUI()}}
+/* Apple Pencil and S Pen: a normal grip already sits 30-55 deg off upright. Only a deliberate extra lean counts.
+   A missing tilt sample within a stroke keeps its last reading; a new stroke or finger never inherits the previous stylus lean. */
+function readLean(e,fallback){let l=-1;if(e.pointerType==='pen'){let a=stylusReadTilt(e);if(!Number.isFinite(a)&&fallback)a=stylusReadTilt(fallback);if(stylusTilt===0)l=0;else if(Number.isFinite(a))l=clamp((stylusCalTilt(a,stylusTilt)*180/Math.PI-55)/25);else if(e.type==='pointerdown')l=0}else l=0;if(l>=0)leanSen=e.type==='pointerdown'||e.pointerType!=='pen'?l:leanSen*.7+l*.3;leanNow=Math.max(leanSet,leanSen)}
 // Pencil force to nib pressure. Light and everyday force keep the old curve;
 // from there it eases on to full force instead of stopping at 65%.
 function pencilPress516(f){
@@ -44,8 +54,8 @@ function pencilPress230(f){
 }
 // 0 for a firm press, 1 for a full one: the last bit of squash in a soft nib.
 function hardPress516(){return lastPT==='pen'&&(!playOn||pen._hardPress516===1)?clamp((pressSlow-.86)/.14):0}
-let lastPT='pen',hs45PressureT=0;function readPress(e,sampleTime158){if(!e)return;const prevPT=lastPT;lastPT=e.pointerType||lastPT;readLean(e);const t=lastPT==='pen'&&Number.isFinite(sampleTime158)?sampleTime158:Number.isFinite(e.timeStamp)&&e.timeStamp>0?e.timeStamp:performance.now(),fresh=e.type==='pointerdown'||prevPT!==lastPT||!hs45PressureT||t-hs45PressureT>180,dt=Math.max(1,Math.min(50,t-hs45PressureT));hs45PressureT=t;let p=-1;
- if(lastPT==='pen'&&e.pressure>0)p=(PAD_PENCIL230?pencilPress230:pencilPress516)(e.pressure);
+let lastPT='pen',hs45PressureT=0;function readPress(e,sampleTime158,fallback){if(!e)return;const prevPT=lastPT;lastPT=e.pointerType||lastPT;readLean(e,fallback);const t=lastPT==='pen'&&Number.isFinite(sampleTime158)?sampleTime158:Number.isFinite(e.timeStamp)&&e.timeStamp>0?e.timeStamp:performance.now(),fresh=e.type==='pointerdown'||prevPT!==lastPT||!hs45PressureT||t-hs45PressureT>180,dt=Math.max(1,Math.min(50,t-hs45PressureT));hs45PressureT=t;let p=-1;
+ if(lastPT==='pen'){const raw=Number.isFinite(e.pressure)&&e.pressure>0?e.pressure:fallback?.pressure;if(Number.isFinite(raw)&&raw>0)p=stylusCalPressure((PAD_PENCIL230?pencilPress230:pencilPress516)(raw),stylusResp);else if((e.type==='pointerdown'||prevPT!=='pen')&&e.type!=='pointerup'&&e.type!=='pointercancel')p=stylusCalPressure(.35,stylusResp)}
  else if(lastPT==='touch'){const sz=((e.width||0)+(e.height||0))/2;
  if(sz>2){if(!pBase||sz<pBase)pBase=sz;else pBase+=(sz-pBase)*.0008;p=clamp((sz/pBase-1)/.42)*.82+.18}if(e.pressure>0&&e.pressure!==.5&&e.pressure!==1)p=Math.max(p,e.pressure);
  if(p<0)p=.35;/* devices without usable contact-area or force data get a neutral touch, not the previous pen's pressure */

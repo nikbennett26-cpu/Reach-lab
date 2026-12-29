@@ -356,10 +356,10 @@ input[type=range]::-moz-range-thumb{width:9px;height:26px;border:0;border-radius
 <section class="panel" id="pWall" hidden><h2>Surfaces</h2><p id="wnow"></p><div class="row sp" id="lrow"><h3>Light</h3><div class="seg" id="lseg"><button data-l="0">Natural</button><button data-l="1">Sun</button><button data-l="2">Torch</button></div></div><div id="wseg" class="walls"></div></section>
 <section class="panel" id="pMore" hidden><h2>Settings</h2>
 <div id="away"><button class="btn" id="bMenu">Main menu</button><button class="btn" id="goTagging">Go Tagging</button><button class="btn" id="goFull" hidden>Full screen</button></div><button class="go" id="bPay">Unlock everything</button><button class="go" id="bKeep" hidden>My unlock link</button>
-<p id="tapTip">Tap with two fingers to undo, three to redo.</p>
+<p id="tapTip">Tap with two fingers to undo, three to redo, four to hide or show tools.</p>
 <details open><summary>Save &amp; export</summary><div><button class="go" id="bSave"><svg class="i"><use href="#s-save"/></svg>Finish and save picture</button></div></details>
 <details><summary>Trace &amp; tools</summary><div><button class="go" id="bPhoto"><svg class="i"><use href="#s-photo"/></svg>Trace a sketch or photo</button><button class="go" id="bHide"><svg class="i"><use href="#s-hide"/></svg>Hide the tools</button></div></details>
-<details><summary>How it paints</summary><div><label class="sl"><span>Steady hand</span><input type="range" id="steady" min="0" max="100"><output></output></label><label class="sl"><span>Flare size</span><input type="range" id="flz" min="0" max="100"><output></output></label><button class="sw" id="bPen"><span>Pencil only<small>Fingers and palms can’t paint</small></span></button><button class="sw" id="bDrip">Drips</button><button class="sw" id="bWet"><span>Wet paint<small>Bleeds if you go over it too soon</small></span></button><button class="sw" id="bClog"><span>Clogging<small>Caps that sit start to spit</small></span></button><button class="sw" id="bFlare"><span>End flicks<small>Fan out when you flick off the wall</small></span></button></div></details>
+<details><summary>How it paints</summary><div><label class="sl"><span>Steady hand</span><input type="range" id="steady" min="0" max="100"><output></output></label><label class="sl"><span>Flare size</span><input type="range" id="flz" min="0" max="100"><output></output></label><button class="sw" id="bPen"><span>Pencil only<small>Fingers and palms can’t paint</small></span></button><label class="sl"><span>Stylus force<small style="display:block;color:var(--mut)">Firm ← → Light</small></span><input type="range" id="stylusResp" min="-100" max="100" step="10" value="0"><output>Natural</output></label><label class="sl"><span>Stylus tilt<small style="display:block;color:var(--mut)">0 turns sensor tilt off</small></span><input type="range" id="stylusTilt" min="0" max="150" step="10" value="100"><output>Natural</output></label><button class="btn" id="stylusReset" type="button" style="width:100%;margin:4px 0 10px">Reset stylus response</button><button class="sw" id="bDrip">Drips</button><button class="sw" id="bWet"><span>Wet paint<small>Bleeds if you go over it too soon</small></span></button><button class="sw" id="bClog"><span>Clogging<small>Caps that sit start to spit</small></span></button><button class="sw" id="bFlare"><span>End flicks<small>Fan out when you flick off the wall</small></span></button></div></details>
 <details><summary>Sound</summary><div><button class="sw" id="bSnd">Can sound</button><button class="sw" id="bRoom">Surroundings</button><button class="sw" id="bMusic">Music</button><label class="sl"><span>Music volume</span><input type="range" id="musicVol" min="0" max="100" step="1"><output></output></label><p style="font-size:12px;opacity:.7;margin:8px 0">Beat by @Hashfinger</p></div></details>
 </section>
 <section class="panel" id="pHome" hidden><h2>Full screen on iPad</h2><p>Open it from your home screen. It fills the screen and swiping down won’t shrink it.</p>
@@ -465,9 +465,9 @@ const FORMATS=['This screen','Long wall','Tall wall'];
 const capBG=(e,c)=>{if(c.roll){e.style.backgroundImage=`url(cap-${c.id}.webp)`;e.style.backgroundSize='100% 100%';e.style.backgroundPosition='0 0'}else if(c.k==='slot'){const i=Math.round(S.ang/15)%12;e.style.backgroundImage=`url(cap-${c.id}.webp)`;e.style.backgroundSize='600% 200%';e.style.backgroundPosition=`${i%6*20}% ${(i/6|0)*100}%`}else{e.style.backgroundImage='';e.style.backgroundSize=SHEET.length*100+'% 100%';e.style.backgroundPosition=`${SHEET.indexOf(c.id)/(SHEET.length-1)*100}% 0`}};
 
 /* ---------- settings ---------- */
-const S=Object.assign({cap:'skinny',col:'#1277c8',dist:12,press:.85,steady:50,ang:35,fillm:'streak',fl:false,flz:60,drips:true,wet:true,clog:true,flare:true,music:true,musicVol:25,snd:true,room:true,pen:null},(()=>{try{return JSON.parse(localStorage.pieces_set3||'{}')}catch{return{}}})());
+const S=Object.assign({cap:'skinny',col:'#1277c8',dist:12,press:.85,steady:50,ang:35,fillm:'streak',fl:false,flz:60,drips:true,wet:true,clog:true,flare:true,music:true,musicVol:25,snd:true,room:true,pen:null,stylusResp:0,stylusTilt:100},(()=>{try{return JSON.parse(localStorage.pieces_set3||'{}')}catch{return{}}})());
 /* a setting that went bad (kept as null) left no paint on the wall and an empty preview line, through every update, because it is kept on the device ("Still no paint landing", 765). Anything that is not a sensible number goes back to its start */
-const SOUND={dist:[3,40,12],press:[.15,1,.85],steady:[0,100,50],ang:[-360,360,35],flz:[0,1000,60]},sound=()=>{for(const k in SOUND){const[a,b,d]=SOUND[k];if(typeof S[k]!=='number'||!(S[k]>=a&&S[k]<=b))S[k]=d}if(!/^#[0-9a-f]{6}$/i.test(S.col))S.col='#1277c8'};sound();
+const SOUND={dist:[3,40,12],press:[.15,1,.85],steady:[0,100,50],ang:[-360,360,35],flz:[0,1000,60],stylusResp:[-100,100,0],stylusTilt:[0,150,100]},sound=()=>{for(const k in SOUND){const[a,b,d]=SOUND[k];if(typeof S[k]!=='number'||!(S[k]>=a&&S[k]<=b))S[k]=d}if(!/^#[0-9a-f]{6}$/i.test(S.col))S.col='#1277c8'};sound();
 const keep=()=>{try{localStorage.pieces_set3=JSON.stringify(S)}catch{}};
 /* the caps were swapped for the owner's chart: anyone who had an old one picked gets the nearest */
 const OLDCAP={super:'super',opaque:'banana',outline:'pro',slimfat:'ny',orange:'ny',pocketfat:'fat',round:'ny',softfat:'soft',hybrid:'ny',blaze:'fat',square:'superfat',wide:'superfat',ultra:'mega',fatslot:'slot'};
@@ -1840,21 +1840,32 @@ const penFirst=()=>{if(S.pen==null){S.pen=true;keep();moreUI()}};
 /* a finger that really tries to paint gets told why nothing happens, once */
 const sayPen=()=>{if(penSaid)return;penSaid=true;toast('Only the Pencil paints, so your palm can rest. Use two fingers to move the wall. To paint with a finger, turn Pencil only off in More.',5200)};
 const D=(x,y)=>[(x-view.x)/view.s,(y-view.y)/view.s];
-/* A batch of Pencil points can come without pressure or tilt on the ones in between. Those used to count as hardly pressed or lying flat, and the line came out beaded: they take the batch's own values */
-const batch=e=>{const c=e.getCoalescedEvents?.(),m=ev2(e);if(!c||!c.length)return[m];const a=c.map(ev2);if(e.pointerType==='pen')a.forEach((q,i)=>{q.a=m.a;q.z=m.z;if(!c[i].pressure)q.p=m.p});return a};
-const ev2=e=>{const[x,y]=D(e.clientX,e.clientY);let a=0,z=0;if(e.pointerType==='pen'){if(e.altitudeAngle!=null&&(e.altitudeAngle>.02||e.tiltX||e.tiltY)){a=Math.PI/2-e.altitudeAngle;z=e.azimuthAngle||0}else if(e.altitudeAngle===0&&!e.tiltX&&!e.tiltY)a=NaN/* not told */;else{const X=Math.tan((e.tiltX||0)*Math.PI/180),Y=Math.tan((e.tiltY||0)*Math.PI/180);a=Math.atan(Math.hypot(X,Y));z=Math.atan2(Y,X)}}return{x,y,t:e.timeStamp,p:e.pointerType==='pen'?e.pressure||.05:1,a,z}};
+/* Optional pressure/tilt calibration. Neutral settings retain the previous force and the
+   distinction between cap pressure, tilt width, and a speed-driven flare. Touch/mouse never use it. */
+function stylusCalPressure(p,response=0){p=cl(p,0,1);return response===0?p:Math.pow(p,Math.pow(1.7,-cl(response,-100,100)/100))}
+function stylusCalTilt(a,response=100){return response===100?a:cl(a*Math.sqrt(cl(response,0,150)/100),0,Math.PI/2)}
+function stylusReadTilt(e){if(Number.isFinite(e.altitudeAngle)&&e.altitudeAngle>0&&e.altitudeAngle<=Math.PI/2+.01)return[cl(Math.PI/2-e.altitudeAngle,0,Math.PI/2),Number.isFinite(e.azimuthAngle)?e.azimuthAngle:0];if(e.tiltX||e.tiltY||e.altitudeAngle==null&&Number.isFinite(e.tiltX)&&Number.isFinite(e.tiltY)){const X=Math.tan((e.tiltX||0)*Math.PI/180),Y=Math.tan((e.tiltY||0)*Math.PI/180);return[Math.atan(Math.hypot(X,Y)),Math.atan2(Y,X)]}return[NaN,0]}
+const stylusHasForce=e=>Number.isFinite(e.pressure)&&e.pressure>0;
+const ev2=e=>{const[x,y]=D(e.clientX,e.clientY);let a=0,z=0,p=1;if(e.pointerType==='pen'){[a,z]=stylusReadTilt(e);if(S.stylusTilt===0)a=0;else if(Number.isFinite(a))a=stylusCalTilt(a,S.stylusTilt);p=stylusHasForce(e)?stylusCalPressure(e.pressure,S.stylusResp):NaN}return{x,y,t:e.timeStamp,p,a,z}};
+/* Preserve each reported force/tilt sample; only fill in missing metadata. Old Safari
+   can omit force and angle from some coalesced points. Never insert a false flat or dry point. */
+const batch=e=>{const c=e.getCoalescedEvents?.(),m=ev2(e),a=c&&c.length?c.map(ev2):[m];if(e.pointerType==='pen'){const last=st&&st.q.at(-1),p=Number.isFinite(m.p)?m.p:(last?.p??st?.press??stylusCalPressure(.35,S.stylusResp));a.forEach(q=>{if(!Number.isFinite(q.p))q.p=p;if(!Number.isFinite(q.a)&&Number.isFinite(m.a)){q.a=m.a;q.z=m.z}})}return a};
 cv.addEventListener('pointerdown',e=>{e.preventDefault();if(auto||peek||!layers.length)return;const q=isPalm(e);if(q&&(penDown||move||openP||pick||bigTouch(e,HAND)))return;glide=null;try{cv.setPointerCapture(e.pointerId)}catch{}wakeAudio();
  if(openP){panel(null);swallow=e.pointerId;return}toolMenu(false);shelf(false);
  if(e.pointerType==='pen'){penFirst();if(stroking()&&!st.pen)endStroke(true);cardBack();pts.clear();pinch=tap=lone=doorTap=null}
+ /* A late second touch must not erase an intentional finger stroke. */
+ if(e.pointerType==='touch'&&pts.size&&stroking()&&!st.pen&&(e.timeStamp-(tap?.t??e.timeStamp)>280||tap&&!tap.ok)){tap=null;return}
  pts.set(e.pointerId,{x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,ty:e.pointerType,t0:e.timeStamp,q});
  if(q){tap=lone=doorTap=null;if(pts.size>1&&!stroking())gest();return}
  if(pick){pickAt(e.clientX,e.clientY);return}
  if(pts.size>1)doorTap=null;else if(!move&&!e.button&&onDoorBtn(e.clientX,e.clientY)){doorTap=e.pointerId;return}/* the train's own door button: a press works the doors, it doesn't paint */
  if(move||e.button===1||e.button===2){gest();return}
- if(e.pointerType==='touch'){if(pts.size===1)tap={t:e.timeStamp,n:1,ok:true,v:{...view}};else if(tap)tap.n=Math.max(tap.n,pts.size);
-  if(pts.size>1){if(stroking()&&!st.pen){if(now-st.t0<.3&&st.len*view.s<40)endStroke(true);else{endStroke();tap=null}}if(!cardGrab())gest();return}
+ if(e.pointerType==='touch'){if(pts.size===1)tap={t:e.timeStamp,n:1,ok:true,v:{...view},home:atHome};else if(tap){if(tap.released||e.timeStamp-tap.t>280)tap.ok=false;tap.n=Math.max(tap.n,pts.size)}
+  if(pts.size>1){if(stroking()&&!st.pen){if(now-st.t0<.3&&st.len*view.s<40)endStroke(true);else{endStroke();tap=null}}
+   if(pts.size>2){pinch=null;cg=null;return} /* third/fourth finger cannot start a stroke or drag the wall */
+   if(cardGrab()){tap=null;return}gest();return}
   if(S.pen){if(cardGrab())return;lone=e.pointerId;return}}
- const p=ev2(e);if(startStroke(p.x,p.y,e.pointerType==='pen',e.timeStamp)){st.pid=e.pointerId;st.press=p.p;st.tilt=p.a||0;st.az=p.z;st.et=st.lt=e.timeStamp;st.rx=performance.now()}});
+ const p=ev2(e);if(startStroke(p.x,p.y,e.pointerType==='pen',e.timeStamp)){st.pid=e.pointerId;st.press=Number.isFinite(p.p)?p.p:stylusCalPressure(.35,S.stylusResp);st.tilt=p.a||0;st.az=p.z;st.et=st.lt=e.timeStamp;st.rx=performance.now()}});
 cv.addEventListener('pointermove',e=>{lampX+=(e.clientX/innerWidth-lampX)*.25;if(doc&&!dirtyView&&shiny())dirtyView=true;if(e.pointerType!=='touch')ringAt(e);if(swallow===e.pointerId)return;const p=pts.get(e.pointerId);if(!p)return;p.x=e.clientX;p.y=e.clientY;if(Math.hypot(p.x-p.x0,p.y-p.y0)>14&&tap)tap.ok=false;
  if(p.ty==='touch'&&S.pen&&!pinch?.go&&bigTouch(e)){tap=lone=null;p.q=true;if(bigTouch(e,HAND)){pts.delete(e.pointerId);pinch=null;return}}/* a hand settling down spreads out after it lands */
  if(lone===e.pointerId&&pts.size===1&&!penNear(700)&&Math.hypot(p.x-p.x0,p.y-p.y0)>60){lone=null;sayPen()}
@@ -1863,9 +1874,20 @@ cv.addEventListener('pointermove',e=>{lampX+=(e.clientX/innerWidth-lampX)*.25;if
  if(cg){cardSlide();return}if(pinch)onGest()});
 const up=e=>{if(swallow===e.pointerId){swallow=null;return}const dp=pts.get(e.pointerId);if(!pts.delete(e.pointerId))return;if(cg){if(pts.size)cardGrab2();else cg=null}if(doorTap===e.pointerId){doorTap=null;if(e.type==='pointerup'&&Math.hypot(e.clientX-dp.x0,e.clientY-dp.y0)<22&&!(S.pen&&dp.ty==='touch'&&e.timeStamp-dp.t0>450))doors();return}if(pick){setPick(false);return}
  if(stroking()&&st.pid===e.pointerId){if(e.type==='pointerup'){const p=ev2(e),q=st.q.slice(-1)[0]||st;if(Math.hypot(q.x-p.x,q.y-p.y)>.5){p.p=q.p??st.press;takeIn(st,[p],e.timeStamp)}}endStroke()}
- const tapped=tap&&tap.ok&&!pts.size&&e.timeStamp-tap.t<320;if(tap&&!pts.size){if(tap.ok&&e.timeStamp-tap.t<320&&!move){if(tap.n>1&&tap.v){view=tap.v;glide=null;dirtyView=true}if(tap.n===2)undo();else if(tap.n===3)redoIt()}tap=null}
- const was=pinch&&!move&&(pinch.go||!S.pen);pts.size&&pinch&&(move||!S.pen||pts.size>1)?gest():pinch=null;if(was&&!pinch&&!tapped)letGo()};
-cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);cv.addEventListener('contextmenu',e=>e.preventDefault());cv.addEventListener('pointerleave',()=>$('ring').hidden=true);
+ if(tap){tap.released=true;if(e.type!=='pointerup'||Math.hypot(e.clientX-dp.x0,e.clientY-dp.y0)>14)tap.ok=false}
+ const tapped=tap&&tap.ok&&!pts.size&&tap.n>=2&&tap.n<=4&&e.timeStamp-tap.t<450&&!move;
+ if(tap&&!pts.size){if(tapped){view=tap.v;atHome=tap.home;glide=null;dirtyView=true;if(tap.n===2)undo();else if(tap.n===3)redoIt();else if(tap.n===4)clean(!document.body.classList.contains('clean'))}tap=null}
+ const was=pinch&&!move&&pinch.go;
+ if(pinch&&pts.size&&(move||dp.ty!=='touch'||pts.size===2))gest();else pinch=null;
+ if(was&&!pinch&&!tapped&&e.type==='pointerup')letGo();
+ if(!pts.size){lone=null;gv={x:0,y:0,t:0}}
+};
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+cv.addEventListener('lostpointercapture',e=>{if(pts.has(e.pointerId)||swallow===e.pointerId)up(e)});
+/* Missing releases (app switch, browser cancellation) must not leave a fake finger on the wall. */
+function clearGestures(){if(stroking())endStroke();pts.clear();pinch=tap=lone=doorTap=cg=swallow=null;gv={x:0,y:0,t:0};glide=null}
+addEventListener('blur',clearGestures);addEventListener('orientationchange',clearGestures);
+cv.addEventListener('contextmenu',e=>e.preventDefault());cv.addEventListener('pointerleave',()=>$('ring').hidden=true);
 /* A Pencil tip always slides a hair as it lands. Safari reads that as a drag and drops the tap, so Pencil taps are worked out here:
    lands and lifts on the same button = a tap. Sliding further scrolls the shelf or panel it is on. */
 {let p=null,did=null,at=0;const SC='#rack,#lidl,#rk,#bag,.panel,#gal,#cars';
@@ -1880,10 +1902,14 @@ cv.addEventListener('wheel',e=>{e.preventDefault();glide=null;atHome=false;if(e.
 const zoom=(x,y,k)=>{const s=cl(view.s*k,fit*.6,Math.max(6,fit*12));k=s/view.s;view.x=x-(x-view.x)*k;view.y=y-(y-view.y)*k;view.s=s;clampView();dirtyView=true};
 const two=()=>{const a=[...pts.values()].slice(0,2);if(a.length<2)return{x:a[0].x,y:a[0].y,d:0,r:0};return{x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2,d:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y),r:Math.atan2(a[1].y-a[0].y,a[1].x-a[0].x)}};
 let pinchFrom=1;function gest(){if(!pinch)pinchFrom=view.s;pinch={...two(),n:pts.size,m:move&&{...move}}}
-function onGest(){atHome=false;const g=two();if(pinch.n!==pts.size)return gest();if(move){const m=pinch.m;move.x=m.x+(g.x-pinch.x)/view.s;move.y=m.y+(g.y-pinch.y)/view.s;if(g.d){move.k=cl(m.k*g.d/Math.max(20,pinch.d),.05,12);move.r=m.r+g.r-pinch.r}dirtyView=true;return}
- if(S.pen&&!pinch.go){const c=Math.hypot(g.x-pinch.x,g.y-pinch.y),d=Math.abs(g.d-pinch.d),a=[...pts.values()].slice(0,2);
-  if(a.some(p=>p.q)?penDown||a.some(p=>Math.hypot(p.x-p.x0,p.y-p.y0)<8)||!(d>22||c>30&&!penNear(1200)):c<6&&d<7)return;tap=tap&&!a.some(p=>p.q)?tap:null;pinch={...g,n:pts.size,go:1};return}/* two knuckles resting are not a pinch */
- const n=performance.now(),dt=Math.max(4,n-gv.t),k=Math.min(1,dt/45);gv=dt>120?{x:0,y:0,t:n}:{x:gv.x+((g.x-pinch.x)/dt-gv.x)*k,y:gv.y+((g.y-pinch.y)/dt-gv.y)*k,t:n};
+function onGest(){const g=two();if(pinch.n!==pts.size)return gest();if(move){atHome=false;const m=pinch.m;move.x=m.x+(g.x-pinch.x)/view.s;move.y=m.y+(g.y-pinch.y)/view.s;if(g.d){move.k=cl(m.k*g.d/Math.max(20,pinch.d),.05,12);move.r=m.r+g.r-pinch.r}dirtyView=true;return}
+ const a=[...pts.values()].slice(0,2),touch=a.every(p=>p.ty==='touch');
+ if(touch&&a.length!==2)return;
+ if(!pinch.go){const c=Math.hypot(g.x-pinch.x,g.y-pinch.y),d=Math.abs(g.d-pinch.d);
+  if(touch&&(a.some(p=>p.q)?penDown||a.some(p=>Math.hypot(p.x-p.x0,p.y-p.y0)<8)||!(d>22||c>30&&!penNear(1200)):c<6&&d<7))return;
+  if(tap)tap.ok=false;pinch.go=1;gv={x:0,y:0,t:performance.now()}
+ }/* two resting fingers never move a wall; apply the full first intentional pinch */
+ atHome=false;const n=performance.now(),dt=Math.max(4,n-gv.t),k=Math.min(1,dt/45);gv=dt>120?{x:0,y:0,t:n}:{x:gv.x+((g.x-pinch.x)/dt-gv.x)*k,y:gv.y+((g.y-pinch.y)/dt-gv.y)*k,t:n};
  view.x+=g.x-pinch.x;view.y+=g.y-pinch.y;if(g.d&&pinch.d)zoom(g.x,g.y,g.d/pinch.d);clampView();dirtyView=true;pinch={...g,n:pts.size,go:pinch.go}}
 /* Letting go: the wall runs on a little and stops softly. Pinched right out, it settles with the whole wall in view, so no button is needed for that */
 let gv={x:0,y:0,t:0};
@@ -2516,7 +2542,11 @@ function capUI(){const c=cap(),p=$('pCap');spinSet(c);p.querySelector('h2').text
  const key=c.id+(c.asp?S.ang:'');if(key!==mkKey){mkKey=key;const z=(c.roll?74:19+58*Math.sqrt(c.hi/25))/(c.hi*PXCM0(doc));/* a fatter cap shows a fatter line */$('mk').innerHTML=(c.roll?['Fresh','Half used','Running dry','Light press']:['Close up','Normal','Stood back','Light press']).map(t=>`<div><canvas></canvas>${t}</div>`).join('');[[4,.9],[12,.9],[36,.9],[12,.25]].forEach(([d,pr],i)=>{const m=testMark(c,d,pr,480,200,z,[.06,.06,.07],true,c.roll?[1,.36,.14,1][i]:1);const k=$('mk').children[i].firstChild;k.width=480;k.height=200;k.getContext('2d').drawImage(m,0,0)})}
  $('angL').hidden=!c.asp;const g=(id,v,s)=>{$(id).value=v;$(id).parentNode.lastElementChild.textContent=v+s};g('ang',S.ang,'°');}
 $('flz').oninput=e=>{S.flz=+e.target.value;e.target.parentNode.lastElementChild.textContent=S.flz+'%';keep()};
-function moreUI(){$('musicVol').value=musicVolume();$('musicVol').parentNode.lastElementChild.textContent=musicVolume()+'%';$('flz').value=S.flz;$('flz').parentNode.lastElementChild.textContent=S.flz+'%';$('steady').value=S.steady;$('steady').parentNode.lastElementChild.textContent=S.steady+'%';for(const[i,k]of TOG){$(i).classList.toggle('on',S[k]);$(i).ariaPressed=S[k]}}
+function stylusCalUI(){const p=$('stylusResp'),t=$('stylusTilt'),r=S.stylusResp,u=S.stylusTilt;p.value=r;t.value=u;p.parentNode.lastElementChild.textContent=r===0?'Natural':r>0?'Light +'+r:'Firm '+Math.abs(r);t.parentNode.lastElementChild.textContent=u===0?'Off':u===100?'Natural':u+'%'}
+$('stylusResp').oninput=e=>{S.stylusResp=+e.target.value;keep();stylusCalUI()};
+$('stylusTilt').oninput=e=>{S.stylusTilt=+e.target.value;keep();stylusCalUI()};
+$('stylusReset').onclick=()=>{S.stylusResp=0;S.stylusTilt=100;keep();stylusCalUI()};
+function moreUI(){stylusCalUI();$('musicVol').value=musicVolume();$('musicVol').parentNode.lastElementChild.textContent=musicVolume()+'%';$('flz').value=S.flz;$('flz').parentNode.lastElementChild.textContent=S.flz+'%';$('steady').value=S.steady;$('steady').parentNode.lastElementChild.textContent=S.steady+'%';for(const[i,k]of TOG){$(i).classList.toggle('on',S[k]);$(i).ariaPressed=S[k]}}
 $('ang').oninput=e=>{S.ang=+e.target.value;e.target.parentNode.lastElementChild.textContent=S.ang+'°';keep();angUI();spinDraw()};$('ang').onchange=()=>capUI();
 $('steady').oninput=e=>{S.steady=+e.target.value;e.target.parentNode.lastElementChild.textContent=S.steady+'%';keep()};
 $('musicVol').oninput=e=>{S.musicVol=+e.target.value;keep();moreUI();if(S.music){wakeAudio();musicStep()}};
