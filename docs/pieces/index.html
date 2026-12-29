@@ -276,30 +276,74 @@ input[type=range]::-moz-range-thumb{width:9px;height:26px;border:0;border-radius
 #rack .lock span::before{position:absolute;top:auto;bottom:calc(100% + 2px);left:50%;margin:0 0 0 14px;opacity:.9}#goFull{grid-column:1/-1}#away{margin:12px 0 10px;display:grid;grid-template-columns:1fr 1fr;gap:8px}#away .btn{height:46px;min-height:46px;margin:0;padding:0 14px;border:1px solid rgba(255,255,255,.12);border-radius:13px;background:linear-gradient(#272728,#1f1f20);box-shadow:none;color:#f2f0ea;font:600 15px/1 'Barlow Condensed',sans-serif;letter-spacing:.03em;text-transform:uppercase}#pPay .btn,#pKeep .btn{min-height:44px;font-size:15px}
 /* the bars wait until the piece is loaded, so empty sliders and shelves never flash up. They show by themselves after 4 s whatever happens */
 .boot::after{content:'Opening your piece';position:fixed;inset:0;display:grid;place-items:center;font:500 15px/1.4 system-ui,sans-serif;color:#8d8a84;pointer-events:none;animation:bootSay .4s .5s both}@keyframes bootSay{from{opacity:0}to{opacity:1}}.boot #top,.boot #bar,.boot #rail{animation:bootIn 0s 4s both}@keyframes bootIn{from{visibility:hidden}to{visibility:visible}}
+/* Compact Pieces dock (phone and landscape): original artwork and controls, less chrome.
+   Both sliders run horizontally; the tablet dock snaps to either bottom corner. */
+:root{--bar-h:112px}
+#top>div{background:#121213dd;border:1px solid #ffffff18;border-radius:13px;padding:2px;box-shadow:0 2px 10px #0005}
+#top .t{width:46px;height:44px;gap:3px}#top .t::after{content:attr(data-l);font-size:10px;letter-spacing:.025em}
+#top .t svg{width:19px;height:19px}#top #bStudio{width:72px}
+#top #bLay{position:relative}#top #bLay[data-layer]::before{content:attr(data-layer);position:absolute;top:1px;right:3px;font:600 10px Barlow,sans-serif;background:#d94b23;color:white;border-radius:8px;min-width:15px;padding:1px 3px;line-height:1.15}
+#bar{height:var(--bar-h);left:calc(8px + var(--sl));right:calc(8px + var(--sr));bottom:calc(8px + var(--sb));transform:none;max-width:none;padding:5px 9px;display:grid;grid-template-columns:48px minmax(0,1fr) 48px;grid-template-rows:46px 46px;gap:6px 8px;background:#171719e9;border:1px solid #ffffff20;border-radius:17px;box-shadow:0 4px 18px #0005;overflow:visible}
+#lids{grid-area:1/1/2/3;align-self:center;min-width:0;margin:0;gap:1px}
+#lidl{flex:1 1 0;min-width:0;max-width:none;padding:1px 0;gap:2px}
+#lidl button{width:43px;height:43px}#lidl canvas{width:33px;height:33px}#lidl .on canvas{width:36px;height:36px}
+#lidl .on{box-shadow:inset 0 0 0 2px #ff6c39,0 0 0 1px #fff8}
+#bar #bAdd{width:44px;height:44px;flex:none}
+#chip{grid-area:2/1;height:46px;padding:0;justify-content:center;border-radius:10px;background:#ffffff0a;border:1px solid #ffffff12}
+#chip .cp{width:43px;transform:translateY(-5px)}#chip span{display:none}
+#rail{position:static;grid-area:2/2;grid-template:1fr/1fr 1fr;display:grid;width:auto;min-width:0;height:46px;gap:12px;background:transparent;padding:1px 2px;box-shadow:none;z-index:1}
+#rail .vs{display:grid;min-width:0;grid-template:auto 1fr/auto 1fr;gap:0 4px;justify-items:start;cursor:ew-resize}
+#rail .vs small{grid-area:1/1;font-size:12px;letter-spacing:0;align-self:center}
+#rail .vs output{grid-area:1/2;justify-self:end;font-size:13px;white-space:nowrap}
+#rail .vs .tr{grid-area:2/1/3/3;width:100%;height:28px}
+#rail .vs .tr::before,#rail .vs .tr::after{left:0;bottom:auto;top:12px;width:100%;height:5px}
+#rail .vs .tr::after{height:5px;width:calc(var(--v,0)*100%)}
+#rail .vs b{left:53.5%;right:auto;top:5px;bottom:0;width:2px;height:auto;margin:0 0 0 -1px}
+#rail .vs i{top:4px;bottom:4px;left:auto;right:auto;width:8px;height:auto;margin:0 0 0 -4px}
+#bar #bTools{grid-area:1/3/3/4;width:48px;height:88px;align-self:center;border-radius:11px;background:#ffffff0a;display:grid;gap:6px}
+#bar #bTools::after{font-size:12px}#bar #bTools svg{width:22px;height:22px}
+#bTools{position:relative}#bTools.active-mode::before{content:'';position:absolute;right:8px;top:10px;width:7px;height:7px;border-radius:50%;background:#ff6c39}
+#tools{position:absolute;right:0;bottom:calc(100% + 8px);z-index:4;background:#171719f5;border:1px solid #ffffff21;border-radius:15px;box-shadow:0 6px 22px #0008;padding:5px;display:flex;align-items:center;gap:5px}
+#bar #tools .t{width:62px;height:54px;gap:4px;margin:0;border-radius:9px;background:#ffffff0a}
+#bar #tools .t.on{background:#ffffff24;box-shadow:inset 0 0 0 1.5px #fff}
+#dockGrip{display:none}
+#ledge{bottom:calc(var(--bar-h) + 18px + var(--sb))}
+@media(min-width:821px){
+ #bar{width:440px;left:auto;right:calc(18px + var(--sr));bottom:calc(18px + var(--sb));transform:translateX(var(--dock-shift,0px));grid-template-columns:48px minmax(0,1fr) 48px}
+ body.dockLeft #bar{left:calc(18px + var(--sl));right:auto}
+ body.dockLeft #tools{left:0;right:auto}
+ #dockGrip{display:block;position:absolute;top:-18px;left:calc(50% - 38px);width:76px;height:24px;border-radius:10px;touch-action:none;cursor:grab}
+ #dockGrip::before{content:'';position:absolute;top:6px;left:11px;width:54px;height:5px;border-radius:8px;background:#deddd7bb;box-shadow:0 0 0 4px #11131770}
+ #dockGrip:active{cursor:grabbing}
+ #ledge{bottom:calc(var(--bar-h) + 32px + var(--sb))}
+}
+@media(max-width:350px){#bar{gap:6px 5px;padding-inline:7px;grid-template-columns:44px minmax(0,1fr) 44px}#bar #bTools{width:44px}#rail{gap:6px}#rail .vs small{font-size:11px}#rail .vs output{font-size:12px}#top .t{width:44px}#top #bStudio{width:65px}}
+
 </style>
 </head>
 <body class="boot">
 <canvas id="cv" aria-label="Wall"></canvas><div id="amb" aria-hidden="true"></div><img id="uv" alt="" aria-hidden="true"><div id="mw" aria-hidden="true"></div><div id="wings" aria-hidden="true"></div><div id="street" aria-hidden="true"></div>
 <div id="ring" hidden></div>
 
-<header id="top"><div class="card"><button class="t" id="bGal" data-l="Pieces" aria-label="Your pieces"><svg class="i"><use href="#s-grid"/></svg></button></div><div class="card"><button class="t" id="bWall" data-l="Surface" aria-label="Choose surface"><svg class="i"><use href="#s-wall"/></svg></button><button class="t" id="bLay" data-l="Layers" aria-label="Layers"><svg class="i"><use href="#s-lay"/></svg></button><button class="t" id="bSave" data-l="Save" aria-label="Finish and save"><svg class="i"><use href="#s-save"/></svg></button><button class="t" id="bMore" data-l="More" aria-label="Settings"><svg class="i"><use href="#s-more"/></svg></button></div></header>
+<header id="top"><div class="card"><button class="t" id="bGal" data-l="Pieces" aria-label="Your pieces"><svg class="i"><use href="#s-grid"/></svg></button></div><div class="card"><button class="t" id="bWall" data-l="Surface" aria-label="Choose surface"><svg class="i"><use href="#s-wall"/></svg></button><button class="t" id="bLay" data-l="Layers" aria-label="Layers"><svg class="i"><use href="#s-lay"/></svg></button><button class="t" id="bStudio" data-l="Photo Studio" aria-label="Photo Studio"><svg class="i"><use href="#s-cam"/></svg></button><button class="t" id="bMore" data-l="More" aria-label="Settings"><svg class="i"><use href="#s-more"/></svg></button></div></header>
 <button class="t" id="show" data-l="Tools" hidden aria-label="Show tools"><svg class="i"><use href="#s-hide"/></svg></button>
 
 <!-- one bar: colours, the picked cap, tools. The cap opens the shelf above it -->
 <footer id="bar" class="card">
 <nav id="lids" aria-label="Your paint"><div id="lidl"></div><button class="t" id="bAdd" aria-label="Get more paint from the shop"><svg class="i"><use href="#s-plus"/></svg></button></nav>
 <button id="chip" aria-label="Choose a cap" aria-expanded="false"><div class="cp"></div><span></span></button>
-<div id="tools">
+<div id="tools" class="card" hidden>
 <button class="t" id="bFill" data-l="Fill" aria-label="Quick fill: spray the fill in behind your outline"><svg class="i"><use href="#s-fill"/></svg></button>
 <button class="t" id="bFl" data-l="Flare" aria-label="Flare mode: fast is wide, slow is thin"><svg class="i"><use href="#s-flare"/></svg></button>
-</div><button class="t" id="bCard" data-l="Card" aria-label="Cardboard: spray along it for a straight edge"><svg class="i"><use href="#s-card"/></svg></button></footer>
-<div id="ledge" inert>
-<button id="can" aria-label="Paint colour"><div id="cw"><canvas width="220" height="560"></canvas><div class="cp"></div></div><span>Paint</span></button>
-<div id="rack"></div></div>
+<button class="t" id="bCard" data-l="Card" aria-label="Cardboard: spray along it for a straight edge"><svg class="i"><use href="#s-card"/></svg></button></div>
 <div id="rail" class="card">
 <div class="vs" id="vD" tabindex="0" role="slider" aria-valuemin="0" aria-valuemax="100" aria-label="Can distance"><output></output><div class="tr"><b></b><i></i></div><small>Distance</small></div>
 <div class="vs" id="vP" tabindex="0" role="slider" aria-valuemin="0" aria-valuemax="100" aria-label="Cap pressure"><output></output><div class="tr"><i></i></div><small>Press</small></div>
 </div>
+<button class="t" id="bTools" data-l="Tools" aria-label="Painting tools" aria-expanded="false" aria-controls="tools"><svg class="i"><use href="#s-more"/></svg></button><button id="dockGrip" aria-label="Move toolbar to the other corner" title="Drag left or right"></button></footer>
+<div id="ledge" inert>
+<button id="can" aria-label="Paint colour"><div id="cw"><canvas width="220" height="560"></canvas><div class="cp"></div></div><span>Paint</span></button>
+<div id="rack"></div></div>
 <button class="hd" id="hM" hidden aria-label="Move the cardboard"><svg class="i"><use href="#s-hand"/></svg></button><button class="hd" id="hR" hidden aria-label="Turn the cardboard"><svg class="i"><use href="#s-rot"/></svg></button>
 <div id="prev" hidden><canvas></canvas><span></span></div>
 <div id="mv" class="card" hidden><button class="btn q" id="mvX">Cancel</button><button class="btn" id="mvF">Flip</button><button class="btn on" id="mvD">Done</button></div>
@@ -313,7 +357,7 @@ input[type=range]::-moz-range-thumb{width:9px;height:26px;border:0;border-radius
 <section class="panel" id="pMore" hidden><h2>Settings</h2>
 <div id="away"><button class="btn" id="bMenu">Main menu</button><button class="btn" id="goTagging">Go Tagging</button><button class="btn" id="goFull" hidden>Full screen</button></div><button class="go" id="bPay">Unlock everything</button><button class="go" id="bKeep" hidden>My unlock link</button>
 <p id="tapTip">Tap with two fingers to undo, three to redo.</p>
-<details open><summary>Trace and tools</summary><div><button class="go" id="bStudio"><svg class="i"><use href="#s-cam"/></svg>Photo studio</button><button class="go" id="bPhoto"><svg class="i"><use href="#s-photo"/></svg>Trace a sketch or photo</button><button class="go" id="bHide"><svg class="i"><use href="#s-hide"/></svg>Hide the tools</button></div></details>
+<details open><summary>Trace and tools</summary><div><button class="go" id="bSave"><svg class="i"><use href="#s-save"/></svg>Finish and save picture</button><button class="go" id="bPhoto"><svg class="i"><use href="#s-photo"/></svg>Trace a sketch or photo</button><button class="go" id="bHide"><svg class="i"><use href="#s-hide"/></svg>Hide the tools</button></div></details>
 <details><summary>How it paints</summary><div><label class="sl"><span>Steady hand</span><input type="range" id="steady" min="0" max="100"><output></output></label><label class="sl"><span>Flare size</span><input type="range" id="flz" min="0" max="100"><output></output></label><button class="sw" id="bPen"><span>Pencil only<small>Fingers and palms can’t paint</small></span></button><button class="sw" id="bDrip">Drips</button><button class="sw" id="bWet"><span>Wet paint<small>Bleeds if you go over it too soon</small></span></button><button class="sw" id="bClog"><span>Clogging<small>Caps that sit start to spit</small></span></button><button class="sw" id="bFlare"><span>End flicks<small>Fan out when you flick off the wall</small></span></button></div></details>
 <details><summary>Sound</summary><div><button class="sw" id="bSnd">Can sound</button><button class="sw" id="bRoom">Surroundings</button><button class="sw" id="bMusic">Music</button><label class="sl"><span>Music volume</span><input type="range" id="musicVol" min="0" max="100" step="1"><output></output></label><p style="font-size:12px;opacity:.7;margin:8px 0">Beat by @Hashfinger</p></div></details>
 </section>
@@ -793,7 +837,7 @@ function home(){glide=null;const s=space(),c=clear();view=whole();
  const full=s.h/doc.H,wide=s.w/doc.W,z=Math.max(full,wide);if(doc.surf&&z>fit*1.002){const small=innerWidth<=820,ok=z<=fit*(small?2:1.300);let k=ok?z:small||WALLS[doc.surf].wide?Math.max(fit,c.h/doc.H):fit;const q=ok?s:c,f=doc.W>doc.H&&WALLS[doc.surf]?.vl||WALLS[doc.surf]?.v||WALLS[doc.surf]?.f||[.5,.5];const nr=small&&WALLS[doc.surf].near;if(nr)k*=nr[0];if(k>fit*1.002){const h=doc.H*k;view={s:k,x:cl(s.w/2-(nr?nr[1]:f[0])*doc.W*k,s.w-doc.W*k,0),y:q.y+cl(q.h/2-f[1]*h,q.h-h,0)}}}dirtyView=true;atHome=true}
 /* the two handles ride on the card */
 const cardAt=(lx,ly)=>{const c=Math.cos(card.r),s=Math.sin(card.r);return[(card.x+c*lx-s*ly)*view.s+view.x,(card.y+s*lx+c*ly)*view.s+view.y]};
-function cardUI(){const on=!!card&&!move;for(const[i,a]of[['hM',0],['hR',.74]]){const e=$(i);e.hidden=!on||stroking();if(on){const[x,y]=cardAt(card.w*a,card.h*(a?-.1:.1));e.style.transform=`translate(${x}px,${y}px)`}}$('bCard').classList.toggle('on',!!card);$('bCard').ariaPressed=!!card}
+function cardUI(){const on=!!card&&!move;for(const[i,a]of[['hM',0],['hR',.74]]){const e=$(i);e.hidden=!on||stroking();if(on){const[x,y]=cardAt(card.w*a,card.h*(a?-.1:.1));e.style.transform=`translate(${x}px,${y}px)`}}$('bCard').classList.toggle('on',!!card);$('bCard').ariaPressed=!!card;toolMode()}
 for(const[id,f]of[['hM',(p,x,y)=>{card.x=cl(p.c.x+(x-p.x)/view.s,0,doc.W);card.y=cl(p.c.y+(y-p.y)/view.s,0,doc.H)}],['hR',(p,x,y)=>{const[cx,cy]=cardAt(0,0);let r=p.c.r+Math.atan2(y-cy,x-cx)-Math.atan2(p.y-cy,p.x-cx);const q=Math.round(r/(Math.PI/4))*Math.PI/4;card.r=Math.abs(r-q)<.035?q:r}]]){const e=$(id);let p=null;e.onpointerdown=v=>{settle();close();p={x:v.clientX,y:v.clientY,c:{...card}};e.setPointerCapture(v.pointerId)};e.onpointermove=v=>{if(p&&card){f(p,v.clientX,v.clientY);dirtyView=true}};e.onpointerup=e.onpointercancel=()=>p=null}
 $('bCard').onclick=()=>{panel(null);settle();close();if(card){card.keep=true;cardOld=card;card=null}else{card=cardOld&&texs.has(cardOld.tex)?cardOld:cardMake();toast(S.pen?'Spray along the edge. Slide it with a finger, turn it with two.':'Spray along the edge. Put two fingers on it to move or turn it.',4200)}dirtyView=true};let cardOld=null;
 /* hands on the cardboard (7.99.777). With a Pencil one finger slides it and two turn it; without one, a single finger still sprays, so it takes two. A hand that lands just before the Pencil has not moved it */
@@ -1769,7 +1813,7 @@ const D=(x,y)=>[(x-view.x)/view.s,(y-view.y)/view.s];
 const batch=e=>{const c=e.getCoalescedEvents?.(),m=ev2(e);if(!c||!c.length)return[m];const a=c.map(ev2);if(e.pointerType==='pen')a.forEach((q,i)=>{q.a=m.a;q.z=m.z;if(!c[i].pressure)q.p=m.p});return a};
 const ev2=e=>{const[x,y]=D(e.clientX,e.clientY);let a=0,z=0;if(e.pointerType==='pen'){if(e.altitudeAngle!=null&&(e.altitudeAngle>.02||e.tiltX||e.tiltY)){a=Math.PI/2-e.altitudeAngle;z=e.azimuthAngle||0}else if(e.altitudeAngle===0&&!e.tiltX&&!e.tiltY)a=NaN/* not told */;else{const X=Math.tan((e.tiltX||0)*Math.PI/180),Y=Math.tan((e.tiltY||0)*Math.PI/180);a=Math.atan(Math.hypot(X,Y));z=Math.atan2(Y,X)}}return{x,y,t:e.timeStamp,p:e.pointerType==='pen'?e.pressure||.05:1,a,z}};
 cv.addEventListener('pointerdown',e=>{e.preventDefault();if(auto||peek||!layers.length)return;const q=isPalm(e);if(q&&(penDown||move||openP||pick||bigTouch(e,HAND)))return;glide=null;try{cv.setPointerCapture(e.pointerId)}catch{}wakeAudio();
- if(openP){panel(null);swallow=e.pointerId;return}shelf(false);
+ if(openP){panel(null);swallow=e.pointerId;return}toolMenu(false);shelf(false);
  if(e.pointerType==='pen'){penFirst();if(stroking()&&!st.pen)endStroke(true);cardBack();pts.clear();pinch=tap=lone=doorTap=null}
  pts.set(e.pointerId,{x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,ty:e.pointerType,t0:e.timeStamp,q});
  if(q){tap=lone=doorTap=null;if(pts.size>1&&!stroking())gest();return}
@@ -2349,13 +2393,15 @@ function rackCan(putBack=false){
 /* ---------- interface ---------- */
 let openP=null,tt;
 const toast=(m,ms=2600)=>{const t=$('toast');t.textContent=m;t.style.opacity=1;clearTimeout(tt);tt=setTimeout(()=>t.style.opacity=0,ms)};
-function panel(id){if(id)shelf(false);for(const p of document.querySelectorAll('.panel'))p.hidden=p.id!==id;openP=id;$('bLay').classList.toggle('on',id==='pLay');$('bMore').classList.toggle('on',id==='pMore');$('bWall').classList.toggle('on',id==='pWall');$('dim').hidden=!id;$('dim').classList.toggle('lite',id==='pLay');if(id==='pWall')lightUI(),$('wnow').textContent='Now on '+(WALLS[doc.surf]?.n||(doc.dark?'Dark grey':'White')).toLowerCase()+'. Your paint stays when you switch.';if(id){$(id).scrollTop=0;$('toast').style.opacity=0}if(id==='pMore')moreUI();$('bFill').classList.toggle('on',id==='pFill');if(id==='pFill')fillUI();$('ring').hidden=true;if(id==='pLay')layerUI();if(id==='pCap')capUI();if(id==='pCol')colUI()}
+function toolMenu(on){const e=$('tools'),b=$('bTools');e.hidden=!on;b.ariaExpanded=on;b.classList.toggle('on',on)}
+function toolMode(){const b=$('bTools'),on=!!card||!!S.fl&&!cap().roll;if(b.classList.contains('active-mode')!==on)b.classList.toggle('active-mode',on)}
+function panel(id){toolMenu(false);if(id)shelf(false);for(const p of document.querySelectorAll('.panel'))p.hidden=p.id!==id;openP=id;$('bLay').classList.toggle('on',id==='pLay');$('bMore').classList.toggle('on',id==='pMore');$('bWall').classList.toggle('on',id==='pWall');$('dim').hidden=!id;$('dim').classList.toggle('lite',id==='pLay');if(id==='pWall')lightUI(),$('wnow').textContent='Now on '+(WALLS[doc.surf]?.n||(doc.dark?'Dark grey':'White')).toLowerCase()+'. Your paint stays when you switch.';if(id){$(id).scrollTop=0;$('toast').style.opacity=0}if(id==='pMore')moreUI();$('bFill').classList.toggle('on',id==='pFill');if(id==='pFill')fillUI();$('ring').hidden=true;if(id==='pLay')layerUI();if(id==='pCap')capUI();if(id==='pCol')colUI()}
 /* the shelf of caps, above the bar while you choose */
 let shelfT;function shelf(v){clearTimeout(shelfT);const l=$('ledge');if(l.classList.contains('up')===v)return;l.classList.toggle('up',v);l.inert=!v;$('chip').classList.toggle('on',v);$('chip').ariaExpanded=v;if(v){capSeen();clogUI()}}
 const tog=id=>panel(openP===id?null:id);
 const paint=()=>{canUI();document.documentElement.style.setProperty('--pc',lightOf(S.col));if(doc)lidUI()};
-const btns=()=>{};/* undo is a two-finger tap, redo three: no buttons, the owner's choice */
-function ui(){paint();btns();for(const b of $('rack').children){const on=b.dataset.c===S.cap;b.classList.toggle('on',on);b.ariaPressed=on}{const f=!!S.fl&&!cap().roll;$('bFl').classList.toggle('on',f);$('bFl').ariaPressed=f}sliders();capSeen();capBG($('chip').firstElementChild,cap());$('chip').lastElementChild.textContent=cap().n;if(openP==='pLay')layerUI();if(openP==='pCap')capUI()}
+const btns=()=>{const b=$('bLay'),l=L();if(l){b.dataset.layer=act+1;b.title='Active layer: '+l.n}toolMode()};/* undo is a two-finger tap, redo three: no buttons, the owner's choice */
+function ui(){document.body.classList.toggle('dockLeft',!!S.dockLeft);paint();btns();for(const b of $('rack').children){const on=b.dataset.c===S.cap;b.classList.toggle('on',on);b.ariaPressed=on}{const f=!!S.fl&&!cap().roll;$('bFl').classList.toggle('on',f);$('bFl').ariaPressed=f}sliders();capSeen();capBG($('chip').firstElementChild,cap());$('chip').lastElementChild.textContent=cap().n;if(openP==='pLay')layerUI();if(openP==='pCap')capUI()}
 /* one can, rendered in Blender in white and in black: any colour is mixed exactly between the two */
 const CAN=['w','k'].map((_,i)=>{const m=new Image;m.src=document.getElementById('can'+i).textContent.trim();return m}),canC={};let canPx=null;
 const canReady=Promise.all(CAN.map(m=>m.decode())).then(()=>{canPx=CAN.map(m=>{const c=document.createElement('canvas');c.width=220;c.height=560;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(m,0,0,220,560);return x.getImageData(0,0,220,560).data})}).catch(()=>{});
@@ -2394,7 +2440,7 @@ let flyT,rollSaid=false;
 const tOf=d=>Math.log(d/3)/Math.log(40/3);
 const wide=()=>{const w=brush(cap(),S.dist,S.press).r*2/PXCM();return w<10?w.toFixed(1):Math.round(w)};
 const VS={vD:{g:()=>tOf(S.dist),s:v=>S.dist=Math.abs(v-tOf(12))<.03?12/* it catches a little on the line */:Math.round(3*(40/3)**v),t:()=>(cap().roll?0:S.dist)+' cm'},vP:{g:()=>(S.press-.15)/.85,s:v=>S.press=.15+v*.85,t:()=>Math.round(S.press*100)+'%'}};
-const flat=e=>{const r=e.querySelector('.tr').getBoundingClientRect();return[r,innerWidth<=820]};
+const flat=e=>{const r=e.querySelector('.tr').getBoundingClientRect();return[r,true]};
 /* in Flare the Distance bar shows how far back the can has come, and goes back to where it was set when the line ends (816). Only the bar: the setting itself is never touched */
 let barF=0;function flareBar(){const F=swing()&&!st.done?cl(st.F||0,0,1):0;if(Math.abs(F-barF)<.004)return;barF=F;const e=$('vD'),k=e.querySelector('i');if(!F){sliders();return}const v=mix(cl(VS.vD.g(),0,1),1,F),h=flat(e)[1];e.style.setProperty('--v',v);k.style.left=h?v*100+'%':'';k.style.top=h?'':(1-v)*100+'%';e.firstElementChild.textContent=Math.round(S.dist*(40/S.dist)**F)+' cm'}
 function sliders(){$('vD').classList.toggle('na',!!cap().roll);for(const id in VS){const v=cl(VS[id].g(),0,1),e=$(id),k=e.querySelector('i'),h=flat(e)[1];e.style.setProperty('--v',v);k.style.left=h?v*100+'%':'';k.style.top=h?'':(1-v)*100+'%';e.firstElementChild.textContent=VS[id].t();e.setAttribute('aria-valuenow',Math.round(v*100));e.setAttribute('aria-valuetext',VS[id].t())}}
@@ -2472,7 +2518,7 @@ $('go').onclick=()=>{if(!doc.bag.length)return;try{localStorage.pieces_bag=JSON.
 $('toShop').onclick=()=>shop(false);new ResizeObserver(()=>$('shop').hidden||rackSize()).observe($('rk'));canReady.then(()=>{canK='';canUI();if(!$('shop').hidden)bagUI()});
 /* layers */
 let thT;const thumbsLater=()=>{clearTimeout(thT);if(openP==='pLay')thT=setTimeout(layerUI,150)};
-function layerUI(){const l=L(),ll=$('ll');ll.innerHTML=layers.map((l,i)=>`<div class="ly ${i===act?'on':''} ${l.vis?'':'off'}"><canvas></canvas><button data-i="${i}">${l.n}<small>${[l.lock&&'Stays inside',l.clip&&'Clipped',l.op<1&&Math.round(l.op*100)+'%'].filter(Boolean).join(', ')}</small></button><button class="eye" aria-label="${l.vis?'Hide':'Show'} ${l.n}">${ic(l.vis?'eye':'shut')}</button><button class="gr" aria-label="Drag to reorder ${l.n}">${ic('grip')}</button></div>`).reverse().join('');
+function layerUI(){btns();const l=L(),ll=$('ll');ll.innerHTML=layers.map((l,i)=>`<div class="ly ${i===act?'on':''} ${l.vis?'':'off'}"><canvas></canvas><button data-i="${i}">${l.n}<small>${[l.lock&&'Stays inside',l.clip&&'Clipped',l.op<1&&Math.round(l.op*100)+'%'].filter(Boolean).join(', ')}</small></button><button class="eye" aria-label="${l.vis?'Hide':'Show'} ${l.n}">${ic(l.vis?'eye':'shut')}</button><button class="gr" aria-label="Drag to reorder ${l.n}">${ic('grip')}</button></div>`).reverse().join('');
  for(const r of ll.children){const b=r.children[1],i=+b.dataset.i,ly=layers[i];if(!ly.th||ly.dirtyTh!==ly.tex||ly.dirty){{const w=152,h=Math.max(1,Math.round(152*doc.H/doc.W)),d=inkOf(ly,w,h).d;for(let k=0;k<d.length;k+=4){const a=d[k+3];if(a&&a<255){const q=255/a;d[k]*=q;d[k+1]*=q;d[k+2]*=q}}ly.th=toCanvas(new ImageData(d,w,h))}ly.dirtyTh=ly.tex}const c=r.firstChild;c.width=ly.th.width;c.height=ly.th.height;c.getContext('2d').drawImage(ly.th,0,0);
   b.onclick=c.onclick=()=>{settle();close();act=i;layerUI()};r.children[2].onclick=()=>{settle();close();ly.vis=!ly.vis;dirtyView=true;touchSave();layerUI()};
   const g=r.children[3];let y0=null;g.onpointerdown=e=>{y0=e.clientY;g.setPointerCapture(e.pointerId);r.classList.add('drag')};g.onpointermove=e=>{if(y0!=null)r.style.transform=`translateY(${e.clientY-y0}px)`};g.onpointerup=g.onpointercancel=e=>{if(y0==null)return;const d=-Math.round((e.clientY-y0)/(r.offsetHeight+3));y0=null;order(i,cl(i+d,0,layers.length-1))};g.onkeydown=e=>{const d={ArrowUp:1,ArrowDown:-1}[e.key];if(d){e.preventDefault();order(i,cl(i+d,0,layers.length-1))}}}
@@ -2775,7 +2821,17 @@ const FS=document,fsEl=()=>FS.fullscreenElement||FS.webkitFullscreenElement,fsAs
 /* pictures are kept on the device (sw.js). Once the page has been still for a while the other walls are fetched too, so picking one doesn't wait */
 if('serviceWorker'in navigator&&!window.AndroidBridge&&!/androidplatform/.test(location.host))addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(async()=>{const c=navigator.connection;if(!HS.on()||c&&(c.saveData||/2g|3g/.test(c.effectiveType||'')||c.type==='cellular'))return;await new Promise(r=>setTimeout(r,8000));for(const k in WALLS){const t=WALLS[k],p=t.pic||k;if(t.hide)continue;for(const u of [p,p+'-map',t.tall,t.tall&&t.tall+'-map',(t.glow||t.pool)&&k+'-glow',t.doors&&k+'-doors'])if(u){while(stroking()||document.hidden)await new Promise(r=>setTimeout(r,1500));await fetch(u+'.webp').then(r=>r.blob()).catch(()=>{});await new Promise(r=>setTimeout(r,250))}}}).catch(()=>{})});
 const away=async to=>{panel(null);settle();close();try{await save(true)}catch{}location.href=to},pad=/iPad/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1;$('bMenu').onclick=()=>away('../');$('goTagging').onclick=()=>away(`../app/${pad?'ipad.html':'index.html'}?from=start`);
-$('can').addEventListener('click',()=>tog('pCol'));$('bMore').onclick=()=>tog('pMore');$('chip').onclick=()=>{const v=!$('ledge').classList.contains('up');panel(null);shelf(v)};$('bAdd').onclick=()=>{shelf(false);shop(false)};$('bWall').onclick=()=>tog('pWall');$('introGo').onclick=()=>{wakeAudio();rattle();$('intro').classList.add('out');musicKick(true);setTimeout(()=>$('intro').hidden=true,420)};$('bLay').onclick=()=>tog('pLay');
+$('can').addEventListener('click',()=>tog('pCol'));$('bMore').onclick=()=>tog('pMore');$('chip').onclick=()=>{const v=!$('ledge').classList.contains('up');panel(null);shelf(v)};$('bTools').onclick=()=>{const on=$('tools').hidden;panel(null);shelf(false);toolMenu(on)};$('bAdd').onclick=()=>{shelf(false);shop(false)};$('bWall').onclick=()=>tog('pWall');$('introGo').onclick=()=>{wakeAudio();rattle();$('intro').classList.add('out');musicKick(true);setTimeout(()=>$('intro').hidden=true,420)};$('bLay').onclick=()=>tog('pLay');
+/* Move only the floating dock, never the artwork. Snap to a safe bottom corner. */
+{const g=$('dockGrip'),b=$('bar');let p=null;
+ const side=left=>{S.dockLeft=left;document.body.classList.toggle('dockLeft',left);b.style.removeProperty('--dock-shift');keep()};
+ g.onpointerdown=e=>{if(innerWidth<=820)return;panel(null);shelf(false);const r=b.getBoundingClientRect();p={id:e.pointerId,x:e.clientX,left:r.left,right:r.right,centre:(r.left+r.right)/2,dx:0};g.setPointerCapture(e.pointerId);e.preventDefault()};
+ g.onpointermove=e=>{if(!p||p.id!==e.pointerId)return;p.dx=cl(e.clientX-p.x,18-p.left,innerWidth-18-p.right);b.style.setProperty('--dock-shift',p.dx+'px')};
+ g.onpointerup=e=>{if(!p||p.id!==e.pointerId)return;const q=p;p=null;side(Math.abs(e.clientX-q.x)<7?!S.dockLeft:q.centre+q.dx<innerWidth/2)};
+ g.onpointercancel=()=>{p=null;b.style.removeProperty('--dock-shift')};
+ g.onkeydown=e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();side(e.key==='ArrowLeft')}};
+ g.onclick=e=>{if(e.detail===0&&!p)side(!S.dockLeft)}
+}
 $('bFl').onclick=()=>{panel(null);if(cap().roll)return toast('Rollers can’t flare. Pick a spray cap first.');S.fl=!S.fl;erase=false;keep();ui();if(S.fl)toast(S.pen?'Slow is thin, fast is wide. Lean the Pencil over to open it slowly.':'Slow is thin, fast is wide. Swing off the end to fade it out.',3800)};$('bPick').onclick=()=>{panel(null);setPick(!pick);if(pick)toast('Touch the wall to pick up a colour')};
 const clean=v=>{panel(null);document.body.classList.toggle('clean',v);$('show').hidden=!v;if(atHome)home()};$('bHide').onclick=()=>clean(true);$('show').onclick=()=>clean(false);
 addEventListener('keydown',e=>{if(e.target.matches('input'))return;const k=e.key.toLowerCase();if((e.ctrlKey||e.metaKey)&&k==='z'){e.preventDefault();e.shiftKey?redoIt():undo()}else if(k==='escape'){panel(null);shelf(false);if(move)endMove(false)}else if(k==='tab')return;else if(k==='0')home()});
