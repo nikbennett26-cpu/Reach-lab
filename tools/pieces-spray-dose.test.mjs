@@ -1,6 +1,6 @@
 import fs from 'node:fs';import test from 'node:test';import assert from 'node:assert/strict';
 const src=fs.readFileSync(process.env.PIECES_INDEX||new URL('../docs/pieces/index.html',import.meta.url),'utf8');
-const start=src.indexOf('function movingDose('),end=src.indexOf('const flow=()=>',start);assert(start>=0);
+const start=src.indexOf('function movingDose('),end=src.indexOf('\n}',start)+2;assert(start>=0);
 const dose=new Function('mix','cl',src.slice(start,end)+';return movingDose')((a,b,t)=>a+(b-a)*t,(v,a,b)=>Math.min(b,Math.max(a,v)));
 const old=(len,v)=>Math.max(len/Math.max(v||1500,40),len/5200);
 test('steady passes preserve original cap dose at normal, near-static and fast speeds',()=>{
