@@ -15,7 +15,7 @@ test('no place is evenly loud (840): long quiet, then it picks up, and a far tra
  const levels=[];
  const move=up=>{const a={up,at:0,next:0,g:{gain:{setTargetAtTime:v=>levels.push(v)}},f:{frequency:{setTargetAtTime:v=>levels.push(v)}}};run({k:'shutter',air:a},{vol:1,place:true,rest:[24,35],up:[8,11]});return a};
  const peak=move(false),quiet=move(true);assert(peak.up&&!quiet.up,'air state alternates');
- assert(levels[2]<levels[0]*.35,'quiet is substantially quieter');assert(levels[3]<levels[1],'quiet is duller too');assert(quiet.at-100>=20,'long quiet period');
+ assert(levels[2]<levels[0]*.45,'quiet is substantially quieter');assert(levels[2]>levels[0]*.25,'but never as if it was switched off');assert(levels[3]<levels[1],'quiet is duller too');assert(quiet.at-100>=20,'long quiet period');
  const f=s.slice(j,s.indexOf('/* seconds until the train may be seen'));
  assert.match(f,/H\.far=now\+ambGap\(70,170\)/,'far trains have at least the prior quiet gap');
  assert(!s.includes('alen:'),'nothing of the platform goes round for ever');assert(s.includes('R.tide.up?1.1:.10'),'the road empties now and then');assert(s.includes('mw.tide'),'and its sound goes with it')
@@ -39,3 +39,4 @@ test('newly audible locations have distinct room beds and actual, cached distant
  assert.equal(roomSet.size,added.length,'new locations retain separate room recordings');
  assert(full.tracks.train,'tracks retains the rail pass');
 });
+test('842: every wall you can pick has a sound you can hear: its file is there and has its own loudness',()=>{const shown=[...s.match(/PLACES=(\[\[.*?\]\]\]);/)[1].matchAll(/'([a-z]+)'/g)].map(m=>m[1]),vol=new Function('return '+s.match(/const PLACEVOL=(\{.*?\}),/)[1])(),lift=new Function('return '+s.match(/ LIFT=(\{.*?\});/)[1])();for(const k of shown){assert(H[k]||vol[k],k+' has no loudness');if(!H[k])assert(existsSync(at('docs/pieces/v3-'+k+'.mp3')),k)}for(const f in lift)assert(existsSync(at('docs/pieces/'+f)),f)});
