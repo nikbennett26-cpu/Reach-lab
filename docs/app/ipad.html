@@ -2816,6 +2816,16 @@ function fittingPaint180(q,drain,frontProgress=1){
  }
  g.restore();dirty=true
 }
+// Thin sheet gaps and solid frames can fall between two samples on slow frames.
+function crossesCoverEdge(s,ax,ay,bx,by){
+ if(!coverOn||!coverArr||s.runOver||s.runOverZone||!['sticker','tmap','unit','rbox'].includes(s.id))return false;
+ const dx=bx-ax,dy=by-ay,n=Math.ceil(Math.max(Math.abs(dx),Math.abs(dy))/2);
+ for(let j=1;j<n;j++){
+  const x=ax+dx*(j/n),y=ay+dy*(j/n);
+  if(coverHit(x,y)&&!seamHere(x,y))return true;
+ }
+ return false
+}
 function catchFitting180(d,x0,y0,coarse=false){
  const red=hardware173.some(h=>h.front207||h.cabinet515),green=d.green214===true&&cur.id==='gbox';
  // A verified trail can leave its source mask in the same step that it hits
@@ -6324,6 +6334,7 @@ function runDrips(frame147){const dt=frame147;exRead=0;runFalls(dt);runLedFeed()
   
   if(tiled652(s.id))tileRun142(d,x0,y0,dt,nowT,fl.mu);else{v120Follow(d,s,x0,y0,dt,nowT);microFollow230(d,s,x0,y0);} if(still)d.vol-=dt*.042;if(d.maxT&&(d.tr||0)>d.maxT&&!d.led)d.vol-=dt*(1.4+d.vol*.8);/* this run has reached as far as its share of the water will carry it: it slows and stops with a bead */if(d.wet&&d.em&&!d.soft&&!d.et&&!d.wash&&!d.led&&!d.lipDone)wetSep(d,s,Math.hypot(d.x-x0,d.y-y0)/MM,_phy?trailFilm(_rh,_st,(d.spd||0)/MM,_geo):.02,_phy?_geo.h:1,dt);if(!stalled){if(_phy){if(d.em){const _ds=Math.hypot(d.x-x0,d.y-y0)/MM,_w=2*d.r/MM;d.vol-=(d.lk||1)*(1-.45*(d.inCh||0))*(_w*trailFilm(_rh,_st,(d.spd||0)/MM,_geo)*_ds+_w*_ds*s.absorb*.12)/VK}}else d.vol-=(d.lk||1)*dt*.58*.6*/* runs move ~0.58x as fast, so they spend ink per second slower too: same length, just slower */(1-.45*(d.inCh||0))*((.26+s.absorb*.9+s.rough*.5)*(d.wet?(1.20-wf*.70):1)+(gr?.68:0));}
   if(catchFitting180(d,x0,y0)||s.id==='tube'&&catchCarriageRail182(d,x0,y0))continue;
+  if(d.em&&!d.led&&!d.soft&&!d.wash&&crossesCoverEdge(s,x0,y0,d.x,d.y)){d.x=x0;d.y=y0;d.dead=1;continue}
   if(d.rT&&d.r<d.rT)d.r=Math.min(d.rT,d.r+dt*.6);if(d.wet)d.r=Math.max(.8,d.r*(1-dt*.02));if(d.et)d.r=Math.max(.45,d.r*(1-dt*.6));
   if(d.sy===undefined){d.sy=y0;d.sx=x0;d.fq=.025+Math.random()*.035}
   /* EMERGING: use ONLY actual painted pixels (lmAt / smAt — never the coarse 8px fh grid, which hid drips 8-16px below the tag!).
