@@ -5,7 +5,7 @@ import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 const dir=fileURLToPath(new URL('../docs/pieces/',import.meta.url));
 export function worker(){
- const list={};for(const d of ['','ui/'])for(const f of readdirSync(dir+d).sort())if(/\.(webp|jpg|png|woff2)$/.test(f)&&!/^icon-/.test(f))list[d+f]=createHash('sha1').update(readFileSync(dir+d+f)).digest('hex').slice(0,10);
+ const list={};for(const d of ['','ui/'])for(const f of readdirSync(dir+d).sort())if(/\.(webp|jpg|png|woff2|mp3)$/.test(f)&&!/^icon-/.test(f))list[d+f]=createHash('sha1').update(readFileSync(dir+d+f)).digest('hex').slice(0,10);
  return `/* MADE BY tools/build-sw.mjs. Do not edit. */
 const V=${JSON.stringify(list)},NAME='pieces-art',root=new URL('./',self.location).href;
 const keyOf=f=>root+f+'?h='+V[f];
