@@ -86,9 +86,9 @@ for a in(1.,.7):   # a tube striking: a small hard tick and the ting of the glas
     k=N(.16);t=np.arange(k)/SR;y=rng.standard_normal(k)*np.exp(-t/.0016)*.8+sum(g*np.sin(2*np.pi*f_*a**.2*t)*np.exp(-t/d) for f_,g,d in((2870,.5,.022),(4310,.32,.014),(6150,.14,.008),(640,.35,.012)));bits.append(place(y,-.6,.75,.22,.6*a))
 B=4.6;c=R3.mean(0);c=c*np.clip((len(c)/SR-np.arange(len(c))/SR)/.25,0,1);c=band(c,300,3600);bits.append(place(c,.45,.30,.62,.5))
 bits=np.concatenate(bits,1)
-# ---- 4. his ambience: 72 s that go round, faded into itself where it is quiet at both ends; the far too quiet parts lifted, never by more than 14 dB
+# ---- 4. his ambience: 72 s that go round, faded into itself where it is quiet at both ends; the far too quiet parts lifted, never by more than 17 dB
 LA=72;na=N(LA);xa=N(4.5);z=band(R4,45,None,2)[:,N(1.):N(1.)+na+xa];w=np.linspace(0,1,xa);am=z[:,:na].copy();am[:,:xa]=z[:,:xa]*np.sqrt(w)+z[:,na:na+xa]*np.sqrt(1-w)
-p2=(am**2).mean(0);k=N(1.6);cs=np.cumsum(np.r_[p2[-k:],p2,p2[:k]]);lv=np.sqrt(np.maximum((cs[2*k:]-cs[:-2*k])[:na]/(2*k),1e-9));top=np.percentile(lv,97);am*=np.minimum((top/lv)**.55,5.);am*=.8/abs(am).max()
+p2=(am**2).mean(0);k=N(1.6);cs=np.cumsum(np.r_[p2[-k:],p2,p2[:k]]);lv=np.sqrt(np.maximum((cs[2*k:]-cs[:-2*k])[:na]/(2*k),1e-9));top=np.percentile(lv,97);am*=np.minimum((top/lv)**.75,7.);am*=.8/abs(am).max()
 def save(name,x,rate,loop=0,sr=SR):
     if loop:x=np.concatenate([x[:,-N(.4):],x,x[:,:N(.6)]],1)   # a bit more at both ends: the page goes round a stretch of exactly 16 s anywhere inside
     w=os.path.join(wavs,name+'.wav');wavfile.write(w,SR,(np.clip(x,-1,1).T*32767).astype(np.int16));subprocess.run(['ffmpeg','-y','-loglevel','error','-i',w,'-c:a','libmp3lame','-b:a',rate,'-ar',str(sr),'-map_metadata','-1',P+name+'.mp3'],check=True);print(name,x.shape[1]/SR,'s',os.path.getsize(P+name+'.mp3')//1024,'kB rms',round(20*np.log10(np.sqrt((x**2).mean())),1))
