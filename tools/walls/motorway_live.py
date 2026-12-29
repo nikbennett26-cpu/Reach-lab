@@ -1,6 +1,6 @@
 """What moves at the motorway sign (7.99.831): the owner picked "1 2 3": speed signs that change, traffic, a failing lamp.
 usage: python3 tools/walls/motorway_live.py [preview folder]     after motorway.py; it reads motorway.webp as it was in git (BEFORE).
-Writes motorway.webp with an EMPTY road (the page drives the vehicles), motorway-cars.webp (his own car in four colours, a lorry made here, spray, streaks), motorway-signs.webp (the panel off, 40, 60, red X) and motorway-lamp.webp (the left lamp out: top half the bare sign where the light had bleached it, bottom half green how much light is left, blue where the top half is wanted).
+Writes motorway.webp with an EMPTY road (the page drives the vehicles), motorway-cars.webp (his own car in four colours, a van made here, spray, streaks), motorway-signs.webp (the panel off, 40, 60, red X) and motorway-lamp.webp (the left lamp out: top half the bare sign where the light had bleached it, bottom half green how much light is left, blue where the top half is wanted).
 The car has no badge and an empty number plate."""
 import os,sys,subprocess,cv2,numpy as np
 H0=os.path.dirname(os.path.abspath(__file__));P=os.path.join(H0,'../../docs/pieces/');BEFORE='76ad050';f4=np.float32;Q=cv2.IMWRITE_WEBP_QUALITY;pv=sys.argv[1] if len(sys.argv)>1 else None
@@ -38,21 +38,26 @@ CAR=[[1181,2186],[1176,2130],[1176,2080],[1182,2045],[1190,2018],[1188,2004],[12
 x0,y0,cw,ch=1166,1914,352,296;al=poly(CAR,1.1)[y0:y0+ch,x0:x0+cw];al*=np.clip((2199-yy[y0:y0+ch,x0:x0+cw])/26,.0,1)**.7;c=A[y0:y0+ch,x0:x0+cw].copy()
 red=np.clip((c[...,2]-np.maximum(c[...,1],c[...,0])-40)/40,0,1);red=np.maximum(G(cv2.morphologyEx(red,cv2.MORPH_CLOSE,np.ones((31,31))),1.5),red)[...,None];pl=np.clip((c[...,2]-c[...,0]-40)/30,0,1)[...,None]*(1-red);l=c.mean(2,keepdims=True);cars=[]
 for mul,ad in(((1,1,1),0),((1.55,1.55,1.5),14),((1.12,.88,.78),0),((.62,.62,1.02),0)):q=l*f4(mul)+ad*np.clip(l/70,0,1);k=np.maximum(red,pl);dark=np.clip((l-20)/22,0,1);cars.append(np.dstack([np.clip(np.where(ad or mul!=(1,1,1),q*dark+c*(1-dark),c)*(1-k)+c*k,0,255),al*255]))
-# ---- a lorry's back doors, 2.5 m wide and 4 m high at the same scale (161 dots a metre), kept at four fifths
-lw,lh=352,560;v=np.zeros((lh,lw,4),f4);X,Y=np.meshgrid(np.arange(lw,dtype=f4),np.arange(lh,dtype=f4))
-def rect(x0,y0,x1,y1,col,al=1.):
-    m=poly([[x0,y0],[x1,y0],[x1,y1],[x0,y1]],0,1,lh,lw)*al;c=np.broadcast_to(f4(col),(lh,lw,3)) if np.ndim(col)<3 else col;v[...,:3]=v[...,:3]*(1-m[...,None])+c*m[...,None];v[...,3]=np.maximum(v[...,3],m*255)
-rect(14,18,338,452,(58,60,62));N1=noise(9,40,lh,lw);N2=noise(6,3,lh,lw);sh=np.dstack([(92+34*np.exp(-((X-176)/150)**2)-.045*(Y-40)+3*N1+6*np.clip((Y-330)/120,0,1)*N2-26*np.clip((Y-330)/130,0,1))*k for k in(.93,.98,1.)])
-rect(24,30,174,442,sh);rect(178,30,328,442,sh);rect(173,30,179,442,(26,27,28))
-for x in(60,132,220,292):rect(x-3,36,x+3,440,(70,72,74));rect(x+3,36,x+5,440,(40,41,42));rect(x-9,250,x+9,262,(48,50,52));rect(x-12,318,x+12,326,(60,62,64))
-for y_ in(70,180,290,400):rect(16,y_,30,y_+14,(44,45,46));rect(322,y_,336,y_+14,(44,45,46))
-rect(14,452,338,470,(22,23,25));rect(30,470,322,500,(16,16,18));rect(10,480,342,506,(30,31,33));rect(24,506,92,556,(10,10,11));rect(260,506,328,556,(10,10,11));rect(96,508,256,530,(12,12,14),.9);rect(20,508,30,550,(14,14,15));rect(322,508,332,550,(14,14,15))
-rect(140,484,212,502,(36,120,176),.55)  # an empty plate
-for k in range(12):rect(26+k*25.2,456,26+k*25.2+16,464,(24,34,130) if k%2 else (90,92,94),.7)
-LL=[(24,24),(328,24),(20,176),(332,176),(20,318),(332,318)]
-for x,y_ in LL:cv2.circle(v,(x,y_),5,(60,70,255,255),-1,cv2.LINE_AA)
-for x in(30,298):rect(x,484,x+24,500,(50,64,255));rect(x+4,487,x+20,497,(150,170,255))
-v[...,:3]+=(2.2*noise(.9,None,lh,lw))[...,None];v[...,3]=G(v[...,3],1.)*np.clip((lh-2-Y)/22,0,1);v[...,:3]=G(v[...,:3],1.1);lum=v[...,:3].max(2,keepdims=True);v[...,:3]*=np.where(lum>170,1,.74)
+# ---- a panel van's back doors, 2.05 m wide and 2.6 m high at the same scale (161 dots a metre). A lorry of 4 m stood here first (832): close up it rose into the gantry
+lw,lh=352,425;v=np.zeros((lh,lw,4),f4);X,Y=np.meshgrid(np.arange(lw,dtype=f4),np.arange(lh,dtype=f4))
+def lay(m,col):
+    global v
+    c=np.broadcast_to(f4(col),(lh,lw,3)) if np.ndim(col)<3 else col;v[...,:3]=v[...,:3]*(1-m[...,None])+c*m[...,None];v[...,3]=np.maximum(v[...,3],m*255)
+rect=lambda x0,y0,x1,y1,col,al=1.:lay(poly([[x0,y0],[x1,y0],[x1,y1],[x0,y1]],0,1,lh,lw)*al,col)
+def soft(x0,y0,x1,y1,r,col,al=1.,inn=0.,b=0.):  # a rounded box, narrower at the top by `inn`
+    k=inn*np.clip((y1-Y)/(y1-y0),0,1)**1.6;dx=np.maximum(np.maximum(x0+k+r-X,X-(x1-k-r)),0);dy=np.maximum(np.maximum(y0+r-Y,Y-(y1-r)),0);m=np.clip(r+.5-np.hypot(dx,dy),0,1)*al;lay(G(m,b) if b else m,col)
+N1=noise(9,40,lh,lw);N2=noise(6,3,lh,lw);t=np.clip((Y-20)/330,0,1);sh=(112+26*np.exp(-((X-176)/120)**2)-26*t+8*np.exp(-((Y-40)/22)**2)+2.2*N1+7*t**2*N2-24*np.clip((Y-290)/70,0,1));sh=np.dstack([sh*k for k in(.96,1.,1.)])
+rect(34,372,92,421,(9,9,10));rect(260,372,318,421,(9,9,10));rect(90,376,262,396,(11,11,13),.92)
+soft(14,8,338,382,34,sh,1,16)
+soft(38,26,314,352,18,(40,41,43),1,12);soft(41,29,311,349,16,sh*.98,1,12);rect(174,28,178,350,(30,31,33))   # the doors and the gap between them
+for x0,x1 in((62,160),(192,290)):soft(x0,52,x1,148,12,(24,25,27));soft(x0+4,56,x1-4,144,9,np.dstack([(17+15*np.exp(-((X-x0-28+.35*(Y-60))/16)**2))*k for k in(1.12,1.04,1.)]))
+for y_ in(74,190,318):rect(33,y_,43,y_+15,(58,59,61));rect(309,y_,319,y_+15,(58,59,61))
+rect(186,226,212,234,(26,27,29));rect(41,186,311,188,(70,71,73),.6);rect(41,188,311,190,(140,142,144),.35)
+soft(14,352,338,388,10,(27,28,30));rect(24,355,328,358,(58,60,63),.7)
+rect(142,300,210,317,(26,92,138),1)  # an empty plate
+rect(150,8,202,14,(20,20,120))
+for x in(20,308):soft(x,232,x+24,318,7,(24,20,120));soft(x+3,236,x+21,284,5,(70,84,255));soft(x+6,242,x+18,276,4,(160,184,255));soft(x+4,290,x+20,300,3,(90,95,105))
+v[...,:3]+=(2.0*noise(.9,None,lh,lw))[...,None];v[...,3]=G(v[...,3],1.)*np.clip((lh-2-Y)/18,0,1);v[...,:3]=G(v[...,:3],1.);lum=v[...,2:3]-v[...,:1];k=(.50+.22*np.exp(-((Y-60)/70)**2)-.10*np.clip((Y-250)/120,0,1)-.10*np.clip((abs(X-176)-90)/70,0,1))[...,None];lit=np.exp(-((X-32)/42)**2-((Y-275)/55)**2)+np.exp(-((X-320)/42)**2-((Y-275)/55)**2);v[...,:3]=np.where(lum>60,v[...,:3],v[...,:3]*k*(1+lit[...,None]*f4((-.1,-.1,1.1))))
 # ---- spray and a wet streak (white; the page colours nothing, so one red, one warm white)
 def puff(w,h):
     X,Y=np.meshgrid(np.linspace(-1,1,w),np.linspace(0,1,h));n=noise(20,14,h,w)*.5+noise(9,7,h,w)*.3;e=np.exp(-(X/.62)**4)*np.clip((1-Y)/.25,0,1)*np.clip(Y/.75,0,1)**1.3;al=np.clip(e*(.62+.30*n),0,1);al=G(al,5);al[:3]=al[-3:]=0;al[:,:3]=al[:,-3:]=0;return np.dstack([np.full((h,w),126.),np.full((h,w),122.),np.full((h,w),120.),al*255])
@@ -60,7 +65,7 @@ def streak(w,h,c0,c1):
     X,Y=np.meshgrid(np.linspace(-1,1,w),np.linspace(0,1,h));wob=.20*noise(5,3,h,w);n=np.clip(.62+.55*noise(9,2.4,h,w),0,1.4);e=np.exp(-((X+wob)/.34)**2)*np.clip(Y/.06,0,1)*(1-Y)**1.25*n;e=G(e,1.1);k=np.clip(e*1.3-.35,0,1)[...,None];al=np.clip(e*1.05,0,1);al[:,0]=al[:,-1]=0;return np.dstack([f4(c0)*(1-k)+f4(c1)*k,al*255])
 AT=np.zeros((560+300,352*4,4),f4)
 for i,q in enumerate(cars):AT[:ch,i*352:i*352+cw]=q
-AT[300:860,:352]=v;AT[300:560,360:760]=puff(400,260);AT[300:560,780:860]=streak(80,260,(20,20,235),(110,120,255));AT[300:560,870:950]=streak(80,260,(150,205,250),(235,248,255))
+AT[300:725,:352]=v;AT[300:560,360:760]=puff(400,260);AT[300:560,780:860]=streak(80,260,(20,20,235),(110,120,255));AT[300:560,870:950]=streak(80,260,(150,205,250),(235,248,255))
 cv2.imwrite(P+'motorway-cars.webp',np.clip(AT+.5,0,255).astype(np.uint8),[Q,88])
 # ---- the speed signs: one panel, 280 x 250 dots, over the photo's own
 sx,sy,sw,shh=390,1340,280,250;pn=A[sy:sy+shh,sx:sx+sw].copy();U,V=np.meshgrid(np.arange(sw,dtype=f4),np.arange(shh,dtype=f4));cx,cy=533-sx,1463-sy;R=93.5
