@@ -1838,7 +1838,41 @@ function edge173(g,x,y,r,load,run=false,wet=null,id=0){
  }
 }
 
-function coverHit(x,y){if(!coverOn)return false;if(cabinetSocket515){if(socketHit515(x,y))return true;if(hard173(x,y))return false}else if(hardware173.length&&hard173(x,y))return true;if(coverArr){const i=Math.floor(y/4),j=Math.floor(x/4);if(i<0||j<0||i>=coverAH||j>=coverAW)return false;return coverArr[i*coverAW+j]>110}return y>coverYc-1}
+// Only the dark open mouths beneath the Green Box louvers, traced in the two
+// original photos. The raised faces and the penumbra below remain paintable.
+// Keep these out of the downsampled coverArr; thin voids need precise contact
+// without treating the adjacent painted lip as an obstacle.
+const GBOX_VENT_OPENINGS={
+ gbox:[[182,145,201,144,220,144,239,144,258,145,258,148,239,149,220,148,201,149,182,148],[182,167,201,168,220,168,239,168,258,169,258,171,239,172,220,172,201,172,182,172],[182,191,201,191,220,191,239,191,258,191,258,194,239,195,220,195,201,195,182,195],[182,214,201,214,220,214,239,214,258,215,258,218,239,218,220,218,201,218,182,218],[638,146,657,145,676,145,695,145,714,145,714,149,695,150,676,150,657,150,638,150],[638,169,657,169,676,169,695,168,714,169,714,172,695,173,676,173,657,173,638,173],[638,193,657,193,676,192,695,192,714,192,714,196,695,196,676,196,657,197,638,197],[638,216,657,215,676,216,695,216,714,215,714,220,695,219,676,220,657,219,638,219],[183,1442,203,1442,222,1442,242,1442,262,1442,262,1444,242,1447,222,1447,203,1447,183,1447],[183,1466,203,1466,222,1466,242,1466,262,1465,262,1467,242,1469,222,1470,203,1470,183,1469],[183,1489,203,1489,222,1489,242,1489,262,1488,262,1491,242,1494,222,1493,203,1493,183,1493],[183,1511,203,1512,222,1512,242,1512,262,1511,262,1514,242,1516,222,1516,203,1516,183,1516],[636,1442,656,1442,676,1442,695,1442,715,1441,715,1444,695,1447,676,1446,656,1447,636,1446],[636,1465,656,1466,676,1466,695,1466,715,1464,715,1468,695,1469,676,1471,656,1470,636,1470],[636,1489,656,1489,676,1489,695,1489,715,1488,715,1490,695,1493,676,1493,656,1494,636,1493],[636,1511,656,1512,676,1512,695,1512,715,1511,715,1513,695,1519,676,1516,656,1517,636,1515]],
+ gboxL:[[410,148,425,148,440,148,455,148,470,148,470,150,455,151,440,151,425,151,410,150],[410,165,425,165,440,166,455,165,470,166,470,168,455,168,440,168,425,168,410,168],[410,183,425,183,440,183,455,183,470,183,470,185,455,186,440,186,425,186,410,185],[410,200,425,200,440,200,455,200,470,201,470,203,455,203,440,203,425,203,410,203],[1137,149,1152,149,1167,149,1182,149,1197,149,1197,151,1182,152,1167,152,1152,152,1137,152],[1137,166,1152,166,1167,166,1182,166,1197,166,1197,169,1182,169,1167,169,1152,169,1137,169],[1137,184,1152,184,1167,184,1182,184,1197,184,1197,186,1182,186,1167,186,1152,186,1137,187],[1137,201,1152,201,1167,201,1182,201,1197,201,1197,204,1182,204,1167,204,1152,204,1137,204],[410,984,425,984,440,984,456,984,471,984,471,986,456,987,440,987,425,987,410,987],[410,1002,425,1002,440,1002,456,1002,471,1002,471,1003,456,1004,440,1005,425,1004,410,1004],[410,1019,425,1019,440,1019,456,1019,471,1019,471,1021,456,1022,440,1021,425,1021,410,1021],[410,1036,425,1037,440,1036,456,1036,471,1036,471,1038,456,1039,440,1039,425,1039,410,1038],[1137,985,1152,985,1167,985,1182,985,1197,984,1197,987,1182,988,1167,988,1152,988,1137,987],[1137,1002,1152,1002,1167,1002,1182,1002,1197,1002,1197,1003,1182,1004,1167,1005,1152,1005,1137,1005],[1137,1019,1152,1020,1167,1020,1182,1019,1197,1019,1197,1021,1182,1022,1167,1022,1152,1022,1137,1022],[1137,1037,1152,1037,1167,1037,1182,1037,1197,1037,1197,1039,1182,1040,1167,1039,1152,1039,1137,1039]]};
+let gboxVentSlots=[];
+function mapGboxVents(b,im,q,g){
+ if(b.s.id!=='gbox'||q.split||q.nine)return;
+ const list=GBOX_VENT_OPENINGS[im.width>im.height?'gboxL':'gbox'],sx=q.w/im.width,sy=q.h/im.height,X=b.x+q.x,Y=b.y+q.y;
+ g.save();g.beginPath();
+ for(const path of list){
+  const v=path.map((n,i)=>(i%2?Y:X)+n*(i%2?sy:sx)),xs=v.filter((_,i)=>!(i%2)),ys=v.filter((_,i)=>i%2);
+  const a=Math.min(...xs),z=Math.max(...xs),t=Math.min(...ys),bot=Math.max(...ys);
+  if(z<0||a>W||bot<0||t>H)continue;
+  gboxVentSlots.push({a,z,t,bot,v});
+  g.moveTo(v[0],v[1]);for(let i=2;i<v.length;i+=2)g.lineTo(v[i],v[i+1]);g.closePath()
+ }
+ if(gboxVentSlots.length){g.clip();g.drawImage(im,X,Y,q.w,q.h)}
+ g.restore()
+}
+function gboxVentHit(x,y){
+ for(const {a,z,t,bot,v} of gboxVentSlots){
+  if(x<a||x>z||y<t||y>bot)continue;
+  let inHole=false;
+  for(let i=0,j=v.length-2;i<v.length;j=i,i+=2){
+   const yi=v[i+1],yj=v[j+1];
+   if((yi>y)!==(yj>y)&&x<(v[j]-v[i])*(y-yi)/(yj-yi)+v[i])inHole=!inHole
+  }
+  if(inHole)return true
+ }
+ return false
+}
+function coverHit(x,y){if(!coverOn)return false;if(gboxVentHit(x,y))return true;if(cabinetSocket515){if(socketHit515(x,y))return true;if(hard173(x,y))return false}else if(hardware173.length&&hard173(x,y))return true;if(coverArr){const i=Math.floor(y/4),j=Math.floor(x/4);if(i<0||j<0||i>=coverAH||j>=coverAW)return false;return coverArr[i*coverAW+j]>110}return y>coverYc-1}
 /* V73: preserve every nontransparent foreground pixel, but avoid compositing empty tiles on Alley steel. */
 function cacheCoverTiles(sticker=false){coverTiles=null;try{const w=coverC.width,h=coverC.height;if(w*h>8000000)return;const a=coverC.getContext('2d').getImageData(0,0,w,h).data,T=sticker?32:128,cols=Math.ceil(w/T),rows=Math.ceil(h/T),hit=new Uint8Array(cols*rows);for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(a[(y*w+x)*4+3])hit[Math.floor(y/T)*cols+Math.floor(x/T)]=1;const out=[];let area=0;for(let y=0;y<rows;y++)for(let x=0;x<cols;){if(!hit[y*cols+x]){x++;continue}const start=x;while(x<cols&&hit[y*cols+x])x++;const r=[start*T,y*T,Math.min(w,x*T)-start*T,Math.min(T,h-y*T)];area+=r[2]*r[3];const prev=out.find(q=>q[0]===r[0]&&q[2]===r[2]&&q[1]+q[3]===r[1]);if(prev)prev[3]+=r[3];else out.push(r)}if(out.length<=(sticker?96:48)&&area<w*h*.8)coverTiles=out}catch(_){coverTiles=null}}
 function drawCoverFrame(x){if(coverTiles&&coverTiles.night145){for(const t of coverTiles.night145)x.drawImage(t.c,t.x,t.y);return}if(coverTiles){for(const r of coverTiles)x.drawImage(coverC,r[0],r[1],r[2],r[3],r[0],r[1]+coverYd,r[2],r[3])}else x.drawImage(coverC,0,coverYd)}
@@ -1888,7 +1922,7 @@ function boardGaps174(b,im,q){
  }
  return list
 }
-function buildCoverMask(b,im,mk){hardware173=[];const s=b.s,q=photoRect(s.id,im,b.w,b.h);coverYd=0;coverYc=1e9;if(!coverC)coverC=document.createElement('canvas');coverC.width=Math.round(W*dpr);coverC.height=Math.round(H*dpr);const x=coverC.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);drawPhoto(x,im,b.x,b.y,b.w,b.h,s.id);if(q.nine){/* the frame is everything outside the inner map */const f=q.nine.px;x.globalCompositeOperation='destination-out';x.fillRect(b.x+f,b.y+f,b.w-2*f,b.h-2*f)}else if(q.split){const t=document.createElement('canvas');t.width=coverC.width;t.height=coverC.height;const tx=t.getContext('2d');tx.setTransform(dpr,0,0,dpr,0,0);drawSplit(tx,mk,b.x,b.y,b.w,b.h,q.split);x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='destination-in';x.drawImage(t,0,0);x.setTransform(dpr,0,0,dpr,0,0)}else{x.globalCompositeOperation='destination-in';x.drawImage(mk,b.x+q.x,b.y+q.y,q.w,q.h)}x.globalCompositeOperation='source-over';if(q.fit||q.pad){x.save();x.beginPath();x.rect(b.x,b.y,b.w,b.h);x.rect(b.x+q.x+q.w,b.y+q.y,-q.w,q.h);x.clip('evenodd');if(q.pad)padBg(x,im,b.x,b.y,b.w,b.h,q);else fitWall(x,b.x,b.y,b.w,b.h);x.restore()}
+function buildCoverMask(b,im,mk){hardware173=[];gboxVentSlots=[];const s=b.s,q=photoRect(s.id,im,b.w,b.h);coverYd=0;coverYc=1e9;if(!coverC)coverC=document.createElement('canvas');coverC.width=Math.round(W*dpr);coverC.height=Math.round(H*dpr);const x=coverC.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);drawPhoto(x,im,b.x,b.y,b.w,b.h,s.id);if(q.nine){/* the frame is everything outside the inner map */const f=q.nine.px;x.globalCompositeOperation='destination-out';x.fillRect(b.x+f,b.y+f,b.w-2*f,b.h-2*f)}else if(q.split){const t=document.createElement('canvas');t.width=coverC.width;t.height=coverC.height;const tx=t.getContext('2d');tx.setTransform(dpr,0,0,dpr,0,0);drawSplit(tx,mk,b.x,b.y,b.w,b.h,q.split);x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='destination-in';x.drawImage(t,0,0);x.setTransform(dpr,0,0,dpr,0,0)}else{x.globalCompositeOperation='destination-in';x.drawImage(mk,b.x+q.x,b.y+q.y,q.w,q.h)}x.globalCompositeOperation='source-over';if(q.fit||q.pad){x.save();x.beginPath();x.rect(b.x,b.y,b.w,b.h);x.rect(b.x+q.x+q.w,b.y+q.y,-q.w,q.h);x.clip('evenodd');if(q.pad)padBg(x,im,b.x,b.y,b.w,b.h,q);else fitWall(x,b.x,b.y,b.w,b.h);x.restore()}
  // iPad extends the hoarding rails into both side panels. Preserve the
  // original central mask; add matching protection only on the extended sides.
  if(s.id==='night'){
@@ -1903,7 +1937,7 @@ function buildCoverMask(b,im,mk){hardware173=[];const s=b.s,q=photoRect(s.id,im,
   drawPhoto(x,im,b.x,b.y,b.w,b.h,s.id);x.restore()
  }
  map173(b,im,q,x);
- try{coverAW=Math.ceil(W/4);coverAH=Math.ceil(H/4);const t=document.createElement('canvas');t.width=coverAW;t.height=coverAH;const tx=t.getContext('2d',{willReadFrequently:true});tx.drawImage(coverC,0,0,coverAW,coverAH);const d=tx.getImageData(0,0,coverAW,coverAH).data;coverArr=new Uint8Array(coverAW*coverAH);for(let i=0;i<coverArr.length;i++)coverArr[i]=d[i*4+3]}catch(_){coverArr=null}coverOn=true;if(s.id==='night'){
+ try{coverAW=Math.ceil(W/4);coverAH=Math.ceil(H/4);const t=document.createElement('canvas');t.width=coverAW;t.height=coverAH;const tx=t.getContext('2d',{willReadFrequently:true});tx.drawImage(coverC,0,0,coverAW,coverAH);const d=tx.getImageData(0,0,coverAW,coverAH).data;coverArr=new Uint8Array(coverAW*coverAH);for(let i=0;i<coverArr.length;i++)coverArr[i]=d[i*4+3]}catch(_){coverArr=null}mapGboxVents(b,im,q,x);coverOn=true;if(s.id==='night'){
  const box=(u,v,w,h,full=false)=>{
   const x0=Math.max(0,Math.floor((full?b.x:b.x+q.x+q.w*u/941)*dpr)-2),y0=Math.max(0,Math.floor((b.y+q.y+q.h*v/1672)*dpr)-2);
   const x1=Math.min(coverC.width,Math.ceil((full?b.x+b.w:b.x+q.x+q.w*(u+w)/941)*dpr)+2),y1=Math.min(coverC.height,Math.ceil((b.y+q.y+q.h*(v+h)/1672)*dpr)+2);
@@ -2383,7 +2417,7 @@ function buildDoorDepth(b,im){const q=photoRect(b.s.id,im,b.w,b.h),land=im.width
  }else gr.addColorStop(.5,'rgba(0,0,0,.52)');
  gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,cv.width,cv.height);doorDepth.push({cv,l,top,x0,y0,x1,y1,r,vert,inner});}}
 function doorContact(x,y,s){if(s.id!=='reddoor'||!doorDepth.length)return 1;let k=0;for(const p of doorDepth){if(p.inner)continue;const d=p.vert?Math.abs(x-p.x0):Math.abs(y-p.y0);if(d>=p.r)continue;if(p.vert?(y<p.y0||y>p.y1):(x<p.x0||x>p.x1))continue;k=Math.max(k,1-d/p.r)}return 1-.22*k;}
-function renderBg(){_notice230=null;hardware173=[];cabinetSocket515=null;v120Invalidate();doorDepth=[];grainV=(grainV||0)+1;const x=bg.x;x.clearRect(0,0,W,H);seamOn=false;coverOn=false;coverYc=1e9;coverArr=null;coverTiles=null;for(const b of bands){ensure(b.s);const p=x.createPattern(b.s.tile,'repeat');p.setTransform(new DOMMatrix([1/dpr,0,0,1/dpr,0,0]));x.fillStyle=p;x.fillRect(b.x,b.y,b.w,b.h);const im=phFor(b.s.id);if(im){x.save();drawPhoto(x,im,b.x,b.y,b.w,b.h,b.s.id);v120BuildFeatures(b,im);if(b.s.id==='reddoor')buildDoorDepth(b,im);if(b.s.seamU)buildSeam(b,im);buildNeon(b);if(b.s.id==='sticker')v122BuildStickerCover(b,im,mkFor(b.s.id));else if(mkFor(b.s.id))buildCoverMask(b,im,mkFor(b.s.id));else if(b.s.coverV)buildCover(b,im);if(b.s.scan){/* flat scans carry their own grain: no repeating tile on top (its repeat showed as a grid) */}else if(b.s.id!=='stairs'){x.globalCompositeOperation='overlay';x.globalAlpha=.22;x.fillStyle=p;x.fillRect(b.x,b.y,b.w,b.h)}else{const g=stairsRailGeom(),lx=g.ox+g.w*.56,ly=g.oy+g.h_im*.20,lr=Math.max(W,H)*.48,lg=x.createRadialGradient(lx,ly,lr*.04,lx,ly,lr);lg.addColorStop(0,'rgba(255,255,248,.05)');lg.addColorStop(.35,'rgba(255,255,245,.015)');lg.addColorStop(1,'rgba(0,0,0,.20)');x.fillStyle=lg;x.fillRect(b.x,b.y,b.w,b.h);stairsLamp(x,g)}x.restore()}else if(b.s.scene)b.s.scene(x,b.x,b.y,b.w,b.h)}if(bands[0]&&bands[0].s.wet)drawWetField(x);else drawDamp210(x);/* broad light from the upper left, baked into the wall */if(lightOn&&!(bands[0]&&bands[0].s.id==='stairs'&&PHI.stairs)){if(!LIT||LIT.width!==Math.ceil(W/2))buildLit();x.drawImage(LIT,0,0,W,H)}if(ledgeLive()){if(LDG().sl){/* the handrail stands in front of the wall: it lives on its own layer above everything painted, so ink, buffs and runs all go behind it */if(!railC)railC=document.createElement('canvas');railC.width=Math.round(W*dpr);railC.height=Math.round(H*dpr);const rx=railC.getContext('2d');rx.setTransform(dpr,0,0,dpr,0,0);drawLedge(rx);railR=railRects(railC)}else drawLedge(x)}}
+function renderBg(){_notice230=null;hardware173=[];cabinetSocket515=null;gboxVentSlots=[];v120Invalidate();doorDepth=[];grainV=(grainV||0)+1;const x=bg.x;x.clearRect(0,0,W,H);seamOn=false;coverOn=false;coverYc=1e9;coverArr=null;coverTiles=null;for(const b of bands){ensure(b.s);const p=x.createPattern(b.s.tile,'repeat');p.setTransform(new DOMMatrix([1/dpr,0,0,1/dpr,0,0]));x.fillStyle=p;x.fillRect(b.x,b.y,b.w,b.h);const im=phFor(b.s.id);if(im){x.save();drawPhoto(x,im,b.x,b.y,b.w,b.h,b.s.id);v120BuildFeatures(b,im);if(b.s.id==='reddoor')buildDoorDepth(b,im);if(b.s.seamU)buildSeam(b,im);buildNeon(b);if(b.s.id==='sticker')v122BuildStickerCover(b,im,mkFor(b.s.id));else if(mkFor(b.s.id))buildCoverMask(b,im,mkFor(b.s.id));else if(b.s.coverV)buildCover(b,im);if(b.s.scan){/* flat scans carry their own grain: no repeating tile on top (its repeat showed as a grid) */}else if(b.s.id!=='stairs'){x.globalCompositeOperation='overlay';x.globalAlpha=.22;x.fillStyle=p;x.fillRect(b.x,b.y,b.w,b.h)}else{const g=stairsRailGeom(),lx=g.ox+g.w*.56,ly=g.oy+g.h_im*.20,lr=Math.max(W,H)*.48,lg=x.createRadialGradient(lx,ly,lr*.04,lx,ly,lr);lg.addColorStop(0,'rgba(255,255,248,.05)');lg.addColorStop(.35,'rgba(255,255,245,.015)');lg.addColorStop(1,'rgba(0,0,0,.20)');x.fillStyle=lg;x.fillRect(b.x,b.y,b.w,b.h);stairsLamp(x,g)}x.restore()}else if(b.s.scene)b.s.scene(x,b.x,b.y,b.w,b.h)}if(bands[0]&&bands[0].s.wet)drawWetField(x);else drawDamp210(x);/* broad light from the upper left, baked into the wall */if(lightOn&&!(bands[0]&&bands[0].s.id==='stairs'&&PHI.stairs)){if(!LIT||LIT.width!==Math.ceil(W/2))buildLit();x.drawImage(LIT,0,0,W,H)}if(ledgeLive()){if(LDG().sl){/* the handrail stands in front of the wall: it lives on its own layer above everything painted, so ink, buffs and runs all go behind it */if(!railC)railC=document.createElement('canvas');railC.width=Math.round(W*dpr);railC.height=Math.round(H*dpr);const rx=railC.getContext('2d');rx.setTransform(dpr,0,0,dpr,0,0);drawLedge(rx);railR=railRects(railC)}else drawLedge(x)}}
 let railC=null,railR=null;
 /* the strips of the rail layer that actually hold rail (it's a narrow band on a full-screen canvas): drawn instead of the whole layer */
 function railRects(c){try{const w=c.width,h=c.height,BS=24,d=c.getContext('2d',{willReadFrequently:true}).getImageData(0,0,w,h).data,out=[];
@@ -15170,7 +15204,10 @@ const RLDB={db:null,open(){if(this.db)return Promise.resolve(this.db);return new
  async put(v){const d=await this.open();return new Promise((ok,no)=>{const t=d.transaction('wall','readwrite');t.objectStore('wall').put(v,'cur');t.oncomplete=()=>ok();t.onerror=()=>no(t.error)})},
  async get(){const d=await this.open();return new Promise((ok,no)=>{const q=d.transaction('wall').objectStore('wall').get('cur');q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)})},
  async del(){const d=await this.open();return new Promise(ok=>{const t=d.transaction('wall','readwrite');t.objectStore('wall').delete('cur');t.oncomplete=()=>ok();t.onerror=()=>ok()})}};
-const RL_LAYERS=()=>({baked,idm,ghost,ghostC,smearC,...(overOn?{overL}:{})});
+/* These three special masks are permanent artwork, not the temporary wet glare.
+   Only clone/store them when the surface actually uses them. Old v1 records
+   without the optional masks still restore as before. */
+const RL_LAYERS=()=>({baked,idm,ghost,ghostC,smearC,...(overOn?{overL}:{}),...(metalOn?{metal}:{}),...(etchOn?{etchL}:{}),...(fjOn?{fjL}:{})});
 let rlSaveT=0,rlSaveBusy=false,rlSaveAgain=false,rlRestored=false,rlWiped=false,rlWallRev=0,rlWipes=0,rlWetSaved=false,rlTouch=0;
 const rlSlowBlob650=typeof CanvasRenderingContext2D!=='undefined'&&!('filter' in CanvasRenderingContext2D.prototype);/* Safari */
 const rlBlob=c=>new Promise(r=>{try{c.toBlob(b=>r(b),'image/png')}catch(_){r(null)}});
@@ -15178,17 +15215,21 @@ function rlWallToken(){return {rev:rlWallRev,surf:cur?.id,W,H,dpr}}
 function rlIsSameWall(t){return t.rev===rlWallRev&&t.surf===cur?.id&&t.W===W&&t.H===H&&t.dpr===dpr&&!rlWiped&&!playOn&&!playTail&&!down}
 /* a copy of the wall as it looks this moment, with ink that is still settling laid in. Saving works from the copy, so runs and drying ink can carry on meanwhile */
 function rlCopy(){const L=RL_LAYERS(),o={};for(const k in L){const c=L[k].c;if(c&&c.width&&c.height)o[k]=cloneC(c)}
- if(o.baked)for(const b of bleedL){if(!b.c||!b.c.width)continue;const g=o.baked.getContext('2d');g.globalAlpha=clamp(b.a*(b.slow?sm(clamp((performance.now()-b.t0)/b.dur)):1));g.globalCompositeOperation=b.comp||'source-over';g.drawImage(b.c,b.x,b.y)}return o}
+ if(o.baked){const g=o.baked.getContext('2d');for(const b of bleedL){if(!b.c||!b.c.width)continue;g.globalAlpha=clamp(b.a*(b.slow?sm(clamp((performance.now()-b.t0)/b.dur)):1));g.globalCompositeOperation=b.comp||'source-over';g.drawImage(b.c,b.x,b.y)}
+  /* Restored paint is no longer animating. Preserve a curing chrome coat's
+     finished body in the snapshot, without settling/freeing the live paint. */
+  g.globalAlpha=1;g.globalCompositeOperation='source-over';for(const b of chromes)if(b.c?.width)g.drawImage(b.c,b.x,b.y)
+ }return o}
 async function rlSaveNow(force){
  if(!rlRestored||!W||!H||!cur||rlWiped||/^localphoto/.test(cur.id)||playOn||playTail)return;
- const wet=drips.length||bleedL.length;
+ const wet=drips.length||bleedL.length||chromes.length;
  /* never in the middle of a line. While it is still wet, once, a few seconds after the pen was last down (runs can go on for ages and a phone can close the app at any moment); then again when all is dry */
  if(down||!force&&wet&&(rlWetSaved||performance.now()-rlTouch<3500)){rlLater();return}
  if(rlSaveBusy){rlSaveAgain=true;return}
  rlSaveBusy=true;if(wet)rlWetSaved=true;
  const t=rlWallToken(),wipes=rlWipes,here=()=>t.surf===cur?.id&&t.W===W&&t.H===H&&t.dpr===dpr&&wipes===rlWipes&&!rlWiped;let copy={};
  try{
-  if(!inkG.some(v=>v)&&!overOn){await RLDB.del();return}
+  if(!inkG.some(v=>v)&&!overOn&&!metalOn&&!etchOn&&!fjOn&&!chromes.length){await RLDB.del();return}
   const layers={},pigment=inkG.slice(),colours=colG.slice(),wash=washG.slice();copy=rlCopy();
   /* all at once: browsers put each picture off until they are idle, so one after another took ten seconds while ink was running */
   if(rlSlowBlob650&&!force)for(const k of Object.keys(copy)){/* Safari makes each picture on the spot and the whole app waits, so there it is one at a time, with room for the pen in between (650) */
@@ -15215,13 +15256,18 @@ async function rlRestore(){
   const L=RL_LAYERS();
   // Decode first. Never paint half an old wall over a new stroke or surface.
   for(const k in st.layers){
-   const o=k==='overL'?overL:L[k],b=st.layers[k];if(!o||!b||k!=='overL'&&!o.c.width)continue;
-   const im=await createImageBitmap(b,{premultiplyAlpha:'none'});decoded.push([o,im]);
+   const extra=k==='overL'||k==='metal'||k==='etchL'||k==='fjL';
+   const o=extra?null:L[k],b=st.layers[k];if(!b||!extra&&(!o||!o.c.width))continue;
+   const im=await createImageBitmap(b,{premultiplyAlpha:'none'});decoded.push([o,im,k]);
    if(!rlIsSameWall(t))return;
   }
   smearOn=true;
-  for(const [o,im] of decoded){
-   if(o===overL){putOverPaint180(im);continue}
+  for(const [o,im,k] of decoded){
+   if(k==='overL'||k==='metal'||k==='etchL'||k==='fjL'){
+    if(im.width!==baked.c.width||im.height!==baked.c.height)continue;
+    if(k==='overL')putOverPaint180(im);else if(k==='metal')putMetal(im);else if(k==='etchL')putEtch(im);else putFJ(im);
+    continue
+   }
    if(im.width!==o.c.width||im.height!==o.c.height)continue;
    const x=o.x;x.save();x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='copy';x.globalAlpha=1;x.drawImage(im,0,0);x.restore()
   }
