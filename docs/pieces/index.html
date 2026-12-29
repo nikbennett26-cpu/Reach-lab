@@ -1663,6 +1663,26 @@ function tick1(fs,v,t0=0){wakeAudio();if(!ac||!S.snd)return;const t=ac.currentTi
 const ball=()=>{tick1([2100,3370,5200],.034);tick1([2300,3600],.014,.035)},click=()=>{tick1([950,1900,4300],.022);tick1([1300,5200],.016,.03)};
 function rattle(){wakeAudio();if(!ac||!S.snd)return;let t=ac.currentTime+.03;for(let i=0;i<5;i++){for(const f of[2100,3370,5200]){const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f*(.96+Math.random()*.08);g.gain.setValueAtTime(.028*(2600/f),t);g.gain.exponentialRampToValueAtTime(1e-4,t+.05);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.06)}t+=.075+Math.random()*.02}}
 
+
+/* Recorded close-range paint-can handling, only for the rack. Preload small
+   buffers independently of the room audio; keep all animation and effects. */
+const rackCanFiles=['rack-can-pickup.mp3','rack-can-putback.mp3'],rackCanBuf=[null,null],rackCanWait=[null,null];
+let rackCanTicket=0;
+function rackCanPrep(i){
+ if(rackCanBuf[i])return Promise.resolve(rackCanBuf[i]);
+ if(!rackCanWait[i])rackCanWait[i]=hearGet(rackCanFiles[i]).then(b=>{rackCanBuf[i]=b;return b}).catch(()=>null).finally(()=>rackCanWait[i]=null);
+ return rackCanWait[i];
+}
+function rackCan(putBack=false){
+ wakeAudio();if(!ac||!S.snd||document.hidden)return;
+ const i=putBack?1:0,t=performance.now(),ticket=++rackCanTicket;
+ const play=b=>{if(!b||ticket!==rackCanTicket||!S.snd||document.hidden||$('shop').hidden||performance.now()-t>180||ac.state!=='running')return;
+   const n=ac.createBufferSource(),g=ac.createGain();n.buffer=b;n.playbackRate.value=.97+Math.random()*.06;g.gain.value=putBack?.30:.38;
+   n.connect(g).connect(ac.destination);n.onended=()=>{try{n.disconnect();g.disconnect()}catch{}};n.start(ac.currentTime);
+ };
+ if(rackCanBuf[i])play(rackCanBuf[i]);else rackCanPrep(i).then(play);
+}
+
 /* ---------- interface ---------- */
 let openP=null,tt;
 const toast=(m,ms=2600)=>{const t=$('toast');t.textContent=m;t.style.opacity=1;clearTimeout(tt);tt=setTimeout(()=>t.style.opacity=0,ms)};
@@ -1770,7 +1790,7 @@ $('hues').style.setProperty('--g',`linear-gradient(90deg,${Array.from({length:40
 $('cellsM').innerHTML=METAL.map((c,i)=>`<button class="cl wait" data-t="taken3.webp" data-c="${c}" style="--c:${c};--z:100%;--p:0 ${i/7*100}%" aria-label="Metallic ${c}"></button>`).join('');$('cellsM').insertAdjacentHTML('beforebegin',`<button class="cl" id="cellT" data-t="tar-out.webp" data-c="${TAR}" style="--c:${TAR};background-size:100% 100%" aria-label="Tar, a very dark brown for outlining chrome"></button>`);
 {const m=$('mb').firstChild,ok=()=>[...$('cellsM').children].forEach(x=>x.classList.remove('wait'));if(m.complete&&m.naturalWidth)ok();else m.onload=ok}
 /* the whole rack is asked for at once, not bay by bay as it slides into view: until it came there were flat squares there. Quietly once the wall is up, or straight away when the rack opens; then the pictures with a can taken out */
-let rackAsked=false;function rackLoad(){if(rackAsked)return;rackAsked=true;const m=[...document.querySelectorAll('#rk img')];m.forEach(i=>i.loading='eager');Promise.all(m.map(i=>i.decode().catch(()=>{}))).then(()=>{for(const n of[0,1,3])(rackLoad.k||=[]).push(Object.assign(new Image,{src:`taken${n}.webp`}))})}
+let rackAsked=false;function rackLoad(){if(rackAsked)return;rackAsked=true;rackCanPrep(0);rackCanPrep(1);const m=[...document.querySelectorAll('#rk img')];m.forEach(i=>i.loading='eager');Promise.all(m.map(i=>i.decode().catch(()=>{}))).then(()=>{for(const n of[0,1,3])(rackLoad.k||=[]).push(Object.assign(new Image,{src:`taken${n}.webp`}))})}
 addEventListener('load',()=>setTimeout(rackLoad,2500));
 const boxes=[$('cellT'),...$('cellsM').children,...$('cells').children];
 {const h=$('hues'),k=$('rk'),m=h.firstChild,show=()=>{const w=k.scrollWidth||1;m.style.left=k.scrollLeft/w*100+'%';h.setAttribute('aria-valuenow',Math.round(k.scrollLeft/Math.max(1,w-k.clientWidth)*100));m.style.width=Math.min(1,k.clientWidth/w)*100+'%'};k.addEventListener('scroll',show,{passive:true});new ResizeObserver(show).observe(k);let on=false;const go=e=>{const b=h.getBoundingClientRect();k.scrollLeft=(e.clientX-b.x)/b.width*k.scrollWidth-k.clientWidth/2};h.onpointerdown=e=>{on=true;h.setPointerCapture(e.pointerId);go(e)};h.onpointermove=e=>on&&go(e);h.onpointerup=h.onpointercancel=()=>on=false;h.onkeydown=e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d){e.preventDefault();k.scrollLeft+=d*k.clientWidth*.5}};k.addEventListener('wheel',e=>{if(Math.abs(e.deltaY)>Math.abs(e.deltaX)){k.scrollLeft+=e.deltaY;e.preventDefault()}},{passive:false});window.hueShow=show}
@@ -1779,7 +1799,7 @@ function rackSize(){const k=$('rk'),h=k.clientHeight,d=k.firstElementChild;d.sty
 function shop(isNew){panel(null);settle();close();fresh=isNew;$('shop').hidden=false;rackLoad();$('go').textContent=isNew?'Start painting':'Back to painting';bagUI();rackSize();if(isNew&&!doc.bag.length)$('rk').scrollLeft=0}
 function bagUI(){const b=$('bag');b.innerHTML='';for(let i=0;i<BAG;i++){const c=doc.bag[i],e=document.createElement(c?'button':'i');if(c){e.ariaLabel='Put back colour '+c;canInto(e,c);e.onclick=()=>take(c)}b.append(e)}
  for(const x of boxes){const on=doc.bag.includes(x.dataset.c);if(on!==x.classList.contains('on')){x.classList.toggle('on',on);x.style.backgroundImage=on?`url(${x.dataset.t})`:''}x.ariaPressed=on}$('go').disabled=!doc.bag.length;$('go').style.opacity=doc.bag.length?1:.35;$('same').hidden=!!doc.bag.length||!lastBag().length;$('shp').textContent=doc.bag.length?`${doc.bag.length} of ${BAG} in your bag. Tap one to put it back.`:`Each slot is one colour. Your bag holds ${BAG}.`}
-function take(c,from){const i=doc.bag.indexOf(c);if(i>=0)doc.bag.splice(i,1);else{if(doc.bag.length>=BAG){$('shp').textContent='Your bag is full. Tap a can in it to put one back.';return}doc.bag.push(c)}rattle();touchSave();bagUI();if(i<0&&c===TAR)$('shp').textContent='Tar, made for outlining chrome.';
+function take(c,from){const i=doc.bag.indexOf(c);if(i>=0)doc.bag.splice(i,1);else{if(doc.bag.length>=BAG){$('shp').textContent='Your bag is full. Tap a can in it to put one back.';return}doc.bag.push(c)}rackCan(i>=0);touchSave();bagUI();if(i<0&&c===TAR)$('shp').textContent='Tar, made for outlining chrome.';
  if(i<0&&from&&!matchMedia('(prefers-reduced-motion:reduce)').matches){const bg=$('bag'),t=bg.children[doc.bag.length-1].firstChild;bg.scrollLeft=t.parentNode.offsetLeft-bg.clientWidth*.6;const a=from.getBoundingClientRect(),z=t.getBoundingClientRect();t.animate([{transform:`translate(${a.x+a.width/2-z.x-z.width/2}px,${a.y+a.height/2-z.y-z.height/2}px) rotate(-70deg) scale(.7)`,opacity:.4},{opacity:1,offset:.3},{transform:'none'}],{duration:380,easing:'cubic-bezier(.3,.8,.3,1)'})}}
 boxes.forEach((b,i)=>b.tabIndex=i===9?0:-1);$('rk').addEventListener('keydown',e=>{const i=boxes.indexOf(document.activeElement);if(i<0)return;const m=i<9,col=m?0:(i-9)%40+1,row=m?i-1:(i-9)/40|0,/* the tar stands on the shelf above the first metallic */d={ArrowRight:[1,0],ArrowLeft:[-1,0],ArrowDown:[0,1],ArrowUp:[0,-1]}[e.key];if(!d)return;e.preventDefault();const x=cl(col+d[0],0,40),y=cl(row+d[1],x?0:-1,7),b=boxes[x?9+y*40+x-1:y+1];document.activeElement.tabIndex=-1;b.tabIndex=0;b.focus()});
 for(const b of boxes)b.onclick=()=>take(b.dataset.c,b);
