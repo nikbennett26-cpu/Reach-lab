@@ -15,17 +15,18 @@ function angleArt(a){const r=a*Math.PI/180,c=Math.cos(r),s2=Math.sin(r),w=13,t=4
 function leanArt(l){/* l 0..1 → 0..60° off upright */const d=l*60,r=d*Math.PI/180,bx=30,by=31,L=26,tx=bx+Math.sin(r)*L,ty=by-Math.cos(r)*L,nx=Math.cos(r)*3.2,ny=Math.sin(r)*3.2,word=l<.05?'upright — clean full edge':l<.45?'slight lean — the trailing edge drags':'heavy lean — dragged, thin, scratchy edge';
  return `<svg class="art" viewBox="0 0 84 34" aria-hidden="true"><line x1="6" y1="32" x2="78" y2="32" stroke="currentColor" stroke-opacity=".35" stroke-width="2"/><polygon points="${(bx-nx).toFixed(1)},${(by-ny).toFixed(1)} ${(bx+nx).toFixed(1)},${(by+ny).toFixed(1)} ${(tx+nx).toFixed(1)},${(ty+ny).toFixed(1)} ${(tx-nx).toFixed(1)},${(ty-ny).toFixed(1)}" fill="currentColor" opacity=".85"/><path d="M${bx} ${by} L${bx} ${by-L}" stroke="currentColor" stroke-opacity=".25" stroke-dasharray="2 2"/>${l>.05?`<path d="M${bx+3} ${by-12} A12 12 0 0 1 ${(bx+Math.sin(r)*12+1).toFixed(1)} ${(by-Math.cos(r)*12).toFixed(1)}" fill="none" stroke="var(--accent,#ff4b2b)" stroke-width="1.6"/>`:''}<rect x="${(bx-4-l*10).toFixed(1)}" y="30.5" width="${(8+l*20).toFixed(1)}" height="2.6" rx="1.2" fill="var(--accent,#ff4b2b)"/><path d="M50 22 h${(26-l*12).toFixed(1)}" stroke="currentColor" stroke-width="${(6-l*3.5).toFixed(1)}" stroke-linecap="round" opacity=".8" ${l>.3?'stroke-dasharray="5 1.5 3 1"':''}/></svg><span class="artw">${word}</span>`}
 function setAngle(v){angle=Math.round(((v%180)+180)%180);$('#angle').value=angle;$('#angleV').innerHTML=angleArt(angle)}
-cv.addEventListener('pointerdown',e=>{try{e.preventDefault();if(document.getElementById('rotNote')?.hidden===false)return;if(playOn||playTail){stopPlayback(true);return}/* a palm or finger resting on the screen while a stylus is writing is not a new touch: it must not wipe the stroke in progress */if(down&&e.pointerType==='touch'&&typeof lastPT!=='undefined'&&lastPT==='pen')return;if(handTouch669(e))return;const idle=e.pointerType==='touch'&&penOnly669;if(e.pointerType==='pen')penFirst669();setTimeout(audio,0);try{cv.setPointerCapture(e.pointerId)}catch(_){}if(!idle&&!ptrs.size&&!(down&&e.pointerType==='touch'))try{uBefore()}catch(_){}/* the browser says this is the only finger down (isPrimary): any other entry is a ghost from a lost pointerup (rotation, a layout change) and would turn this touch into a 'two-finger twist' for ever */if(e.isPrimary&&ptrs.size){ptrs.clear();twist=null;if(down&&e.pointerId!==downId){down=false;if(stroke)abortStroke()}}ptrs.set(e.pointerId,pt(e));readPress(e);
+cv.addEventListener('pointerdown',e=>{try{e.preventDefault();if(document.getElementById('rotNote')?.hidden===false)return;if(playOn||playTail){stopPlayback(true);return}/* a palm or finger resting on the screen while a stylus is writing is not a new touch: it must not wipe the stroke in progress */if(down&&e.pointerType==='touch'&&typeof lastPT!=='undefined'&&lastPT==='pen')return;if(handTouch669(e))return;if(e.pointerType==='touch'&&touchChord?.ignoreAdditional&&touchChord.first!==e.pointerId)return;const idle=e.pointerType==='touch'&&penOnly669;if(e.pointerType==='pen')penFirst669();setTimeout(audio,0);try{cv.setPointerCapture(e.pointerId)}catch(_){}if(!idle&&!ptrs.size&&!(down&&e.pointerType==='touch'))try{uBefore()}catch(_){}/* the browser says this is the only finger down (isPrimary): any other entry is a ghost from a lost pointerup (rotation, a layout change) and would turn this touch into a 'two-finger twist' for ever */if(e.isPrimary&&ptrs.size){ptrs.clear();twist=null;if(down&&e.pointerId!==downId){down=false;if(stroke)abortStroke()}}ptrs.set(e.pointerId,pt(e));readPress(e);
  if(ptrs.size===2){if(stroke)abortStroke();uDrop();down=false;
   if(pen.tip==='chisel'){const [p,q]=[...ptrs.values()];twist={base:angle,a0:Math.atan2(q.y-p.y,q.x-p.x),mid:{x:(p.x+q.x)/2,y:(p.y+q.y)/2}};dirty=true}
   else if(!idle)toast('Two-finger twist turns chisel tips');return}
- if(ptrs.size>2){ptrs.clear();twist=null;down=false;if(stroke)abortStroke();uDrop();ptrs.set(e.pointerId,pt(e))}/* stale touches left by a rotation must never block a new tag */
+ /* A third or fourth finger belongs to the current chord, never a new stroke. */
+ if(ptrs.size>2){twist=null;down=false;if(stroke)abortStroke();uDrop();return}
  if(idle){lone669={id:e.pointerId,x:e.clientX,y:e.clientY};return}/* only the Pencil draws */
  if(tool==='draw'&&(pen.empty||pen.fillReq)&&(!pen.fill||pen.life<=0)){showRefills(pen.fill?'Out of ink. Refill it':'This marker is empty. Pick an ink to fill it');return}if(window.HSPhysicsV27){penQ.length=0;penIv=0;pF=null;rawSeen=false;rawLast=null;cvR=null}hudFade(true);down=true;downId=e.pointerId;saidDry=0;saidSpray=0;push();last=pt(e);recStart(last);if(tool==='draw'){begin(last,e);feed(last,e);last=point134(last);if(stroke&&!(pen.valve&&pen.flow<.35)){stamp(last.x,last.y,0,e);compose();dirty=false}}else if(tool==='buff'){ageDrop();pad.load=0;pad.col=null;pad.dyeWash=false;pad.stk=null;pad.sb=null;pad.passId=(pad.passId||0)+1;pad.way600=null;pad.pool=0;pad.ptT=0;pad.runX=null;pad.holdT=0;pad.holdSq=0;pad.sqAcc=0;buffAt(last,last)}}catch(err){try{resetPointerState()}catch(_){}toast('Touch problem: '+(err&&err.message||err))}});
 const RAW='onpointerrawupdate' in window;let livePt=null,predPt=null,lastC=0;
-let penQ=[],penIv=0,rawSeen=false,rawLast=null;function procEv(ev,p){readPress(ev,p.t);recPt(p);if(tool==='draw'&&stroke){feed(p,ev);if(!stroke.anc||Math.hypot(p.x-stroke.anc.x,p.y-stroke.anc.y)>5){stroke.anc={x:p.x,y:p.y};lastMove=performance.now();stroke.dwell=0;stroke.primeAcc=0;stroke.priming=0}}else if(tool!=='draw')toolMove(last,p);last=point134(p)}
+let penQ=[],penIv=0,rawSeen=false,rawLast=null;function procEv(ev,p,fallback){readPress(ev,p.t,fallback);recPt(p);if(tool==='draw'&&stroke){feed(p,ev);if(!stroke.anc||Math.hypot(p.x-stroke.anc.x,p.y-stroke.anc.y)>5){stroke.anc={x:p.x,y:p.y};lastMove=performance.now();stroke.dwell=0;stroke.primeAcc=0;stroke.priming=0}}else if(tool!=='draw')toolMove(last,p);last=point134(p)}
 function flushPen(){if(!penQ.length)return;const q=penQ;penQ=[];if(!down||!stroke||tool!=='draw')return;const tA=last&&last.t||q[0].ts-16,tB=Math.max(q[q.length-1].ts,tA+q.length),n=q.length;/* the samples come at a steady rate (240 a second on a Pencil), but a frame hands over 3 one time and 5 the next: spreading each batch over its own frame made the speed - and so the width - pulse once a frame on fast lines. Use the running average spacing, pulled gently back to real time */const iv0=(tB-tA)/n;penIv=penIv?penIv*.9+clamp(iv0,1,40)*.1:clamp(iv0,1,40);const lag=tB-(tA+penIv*n),iv=Math.max(1,penIv+lag*.15/n);
- for(let i=0;i<n;i++){const o=q[i];o.p.t=tA+iv*(i+1);for(const p of penFill649(o.p)){penSmooth(p);procEv(o.ev,p)}}livePt=last;
+ for(let i=0;i<n;i++){const o=q[i];o.p.t=tA+iv*(i+1);for(const p of penFill649(o.p)){penSmooth(p);procEv(o.ev,p,o.fallback)}}livePt=last;
  // The line's tip is drawn where the Pencil is about to be, not where the smoothed path has got to: it was trailing by a frame or two.
  // Only the live tip: what stays on the wall is the real path.
  predPt=null;const F=pF&&pF.s===stroke?pF:null;if(F&&F.raw&&last){const to=tipAhead614(F.hist,TIPMS649);tipAt614=performance.now();predPt=Object.assign({},last,to,{via:[{x:last.x,y:last.y},...to.via]})}}
@@ -60,19 +61,19 @@ let pF=null;function penSmooth(p){const t=p.t;const raw={x:p.x,y:p.y,t};if(pF&&p
 const mv=e=>{const stickerMove=!!(cur&&cur.id==='sticker'&&['touch','pen'].includes(e.pointerType)&&tool==='draw'),alleyTouch=stickerMove||!!(cur&&cur.id==='alley'&&e.pointerType==='touch'&&tool==='draw');/* use the browser's frame-coalesced stream for alley touch, not the redundant raw stream */if(alleyTouch&&e.type==='pointerrawupdate')return;if(e.type==='pointerrawupdate'&&down&&e.pointerId===downId){rawSeen=true;rawLast={t:e.timeStamp,x:e.clientX,y:e.clientY}}if(!alleyTouch&&e.type==='pointermove'&&RAW&&down&&e.pointerId===downId&&!twist&&(!window.HSPhysicsV27||(rawSeen&&rawLast&&e.timeStamp<=rawLast.t&&e.clientX===rawLast.x&&e.clientY===rawLast.y))){if(ptrs.has(e.pointerId))ptrs.set(e.pointerId,pt(e));return}if(ptrs.has(e.pointerId))ptrs.set(e.pointerId,pt(e));
  if(twist&&ptrs.size===2){const [p,q]=[...ptrs.values()],d=Math.atan2(q.y-p.y,q.x-p.x)-twist.a0;setAngle(twist.base+d*180/Math.PI);twist.mid={x:(p.x+q.x)/2,y:(p.y+q.y)/2};dirty=true;return}
  if(!down||e.pointerId!==downId)return;const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];
- let EV=evs.length?Array.from(evs):[e];if(stickerMove||e.pointerType==="pen"){const tail=EV[EV.length-1];if(tail!==e&&(tail.clientX!==e.clientX||tail.clientY!==e.clientY))EV.push(e)}if(!alleyTouch&&window.HSPhysicsV27&&RAW&&e.type==='pointermove'&&rawSeen&&rawLast){if(e.timeStamp-rawLast.t<40)return;EV=EV.filter(v=>v.timeStamp>rawLast.t);if(!EV.length)return}if(alleyTouch&&!stickerMove&&EV.length>1){const kept=[],pts=EV.map(pt);let prev=last;for(let j=0;j<EV.length;j++){const ev=EV[j],p=pts[j],next=pts[j+1];let keep=!prev||!next;if(!keep){const dx=next.x-prev.x,dy=next.y-prev.y,d2=dx*dx+dy*dy,t=d2?clamp(((p.x-prev.x)*dx+(p.y-prev.y)*dy)/d2):0,err=Math.hypot(p.x-prev.x-dx*t,p.y-prev.y-dy*t);const sticker=cur&&cur.id==='sticker',pe=EV[j-1],pressureChange=sticker&&pe&&(Math.abs((ev.pressure||0)-(pe.pressure||0))>.035||Math.abs((ev.width||0)-(pe.width||0))>1||Math.abs((ev.height||0)-(pe.height||0))>1);keep=pressureChange||err>(sticker?.55:.8)||p.t-prev.t>=(sticker?14:20)||Math.hypot(p.x-prev.x,p.y-prev.y)>=(sticker?6:8);}if(keep){kept.push(ev);prev=p}}EV=kept}const t0=last&&last.t<e.timeStamp?last.t:e.timeStamp-16,nE=EV.length;let kE=0;
+ let EV=evs.length?Array.from(evs):[e];if(stickerMove||e.pointerType==="pen"){const tail=EV[EV.length-1];if(tail!==e&&(tail.clientX!==e.clientX||tail.clientY!==e.clientY||e.pointerType==='pen'&&(tail.pressure!==e.pressure||tail.tiltX!==e.tiltX||tail.tiltY!==e.tiltY||tail.altitudeAngle!==e.altitudeAngle||tail.azimuthAngle!==e.azimuthAngle)))EV.push(e)}if(!alleyTouch&&window.HSPhysicsV27&&RAW&&e.type==='pointermove'&&rawSeen&&rawLast){if(e.timeStamp-rawLast.t<40)return;EV=EV.filter(v=>v.timeStamp>rawLast.t);if(!EV.length)return}if(alleyTouch&&!stickerMove&&EV.length>1){const kept=[],pts=EV.map(pt);let prev=last;for(let j=0;j<EV.length;j++){const ev=EV[j],p=pts[j],next=pts[j+1];let keep=!prev||!next;if(!keep){const dx=next.x-prev.x,dy=next.y-prev.y,d2=dx*dx+dy*dy,t=d2?clamp(((p.x-prev.x)*dx+(p.y-prev.y)*dy)/d2):0,err=Math.hypot(p.x-prev.x-dx*t,p.y-prev.y-dy*t);const sticker=cur&&cur.id==='sticker',pe=EV[j-1],pressureChange=sticker&&pe&&(Math.abs((ev.pressure||0)-(pe.pressure||0))>.035||Math.abs((ev.width||0)-(pe.width||0))>1||Math.abs((ev.height||0)-(pe.height||0))>1);keep=pressureChange||err>(sticker?.55:.8)||p.t-prev.t>=(sticker?14:20)||Math.hypot(p.x-prev.x,p.y-prev.y)>=(sticker?6:8);}if(keep){kept.push(ev);prev=p}}EV=kept}const t0=last&&last.t<e.timeStamp?last.t:e.timeStamp-16,nE=EV.length;let kE=0;
  /* STYLUS (Apple Pencil): Safari hands over several pen events at once each frame, all stamped with the time they were handed
     over rather than when the pen moved. Read as-is, the pen seems to race then stall every frame, and as speed sets the line's
     width the edge came out beaded. Pen events are queued and drawn once per frame, spread evenly over the time since the last ones. */
  if(e.pointerType==='pen'&&tool==='draw'&&stroke){for(const ev of EV){
  const tail=penQ[penQ.length-1]?.ev;
- if(tail&&tail.timeStamp===ev.timeStamp&&tail.clientX===ev.clientX&&tail.clientY===ev.clientY&&tail.pressure===ev.pressure)continue;
- penQ.push({ev,p:pt(ev),ts:ev.timeStamp})}dirty=true;uiDirty=true;return}
+ if(tail&&tail.timeStamp===ev.timeStamp&&tail.clientX===ev.clientX&&tail.clientY===ev.clientY&&tail.pressure===ev.pressure&&tail.tiltX===ev.tiltX&&tail.tiltY===ev.tiltY&&tail.altitudeAngle===ev.altitudeAngle&&tail.azimuthAngle===ev.azimuthAngle)continue;
+ penQ.push({ev,p:pt(ev),ts:ev.timeStamp,fallback:e})}dirty=true;uiDirty=true;return}
  for(const ev of EV){const p=pt(ev);kE++;p.t=Math.max(ev.timeStamp,t0+(e.timeStamp-t0)*kE/nE);if(window.HSPhysicsV27&&last)p.t=Math.max(last.t+1,p.t);procEv(ev,p)}
  if(tool==='draw'&&stroke){livePt=last;predPt=null;try{const pe=e.getPredictedEvents&&e.getPredictedEvents();if(pe&&pe.length){const q=pt(pe[pe.length-1]);if(Math.hypot(q.x-last.x,q.y-last.y)<36)predPt=q}}catch(_){}uiDirty=true;/* compose once per display frame (frameBody), never per pointer event: per-event composes made the ink fall behind the pen */dirty=true}};
 cv.addEventListener('pointermove',mv);if(RAW)cv.addEventListener('pointerrawupdate',mv);
-const up=e=>{livePt=predPt=null;ptrs.delete(e.pointerId);if(twist&&ptrs.size<2){twist=null;dirty=true;return}
- if(!down||e.pointerId!==downId)return;try{flushPen()}catch(_){}try{if(e.type==='pointerup'&&e.pointerType==='touch'&&cur&&['alley','sticker'].includes(cur.id)&&stroke&&tool==='draw'&&last){const p=pt(e);if(Math.hypot(p.x-last.x,p.y-last.y)>.5){p.t=Math.max(last.t+1,p.t);procEv(e,p)}}}catch(_){}try{if(pF&&pF.s===stroke&&pF.raw&&stroke&&tool==='draw'&&Math.hypot(pF.raw.x-last.x,pF.raw.y-last.y)>.5)procEv(e,{x:pF.raw.x,y:pF.raw.y,t:last.t+8})}catch(_){}/* the smoothed line catches up to where the Pencil actually lifted */if(buffQ){const _q=buffQ;buffQ=null;if(tool==='buff'){try{buffAt(_q.a,_q.b)}catch(_){}}}down=false;hudFade(false);friction(false,0,cur);if(tool==='draw'){uFinish646();finishNib143();try{end()}catch(err){console.warn(err);try{localStorage.setItem('rlLastErr',String(err&&err.stack||err).slice(0,600))}catch(_){}try{stk.x.setTransform(1,0,0,1,0,0);stk.x.clearRect(0,0,stk.c.width,stk.c.height)}catch(_){}layerXf();stroke=null}save()}else if(tool==='buff'){lForce=true;g3Dirty=true;slForce=true;dirty=true;try{buffAutoDry()}catch(_){}}recEnd();prepSnap();uAfter()};
+const up=e=>{if(!ptrs.has(e.pointerId)&&e.pointerId!==downId)return;ptrs.delete(e.pointerId);if(twist&&ptrs.size<2){twist=null;dirty=true;return}
+ if(!down||e.pointerId!==downId)return;livePt=predPt=null;try{flushPen()}catch(_){}try{if(e.type==='pointerup'&&e.pointerType==='touch'&&cur&&['alley','sticker'].includes(cur.id)&&stroke&&tool==='draw'&&last){const p=pt(e);if(Math.hypot(p.x-last.x,p.y-last.y)>.5){p.t=Math.max(last.t+1,p.t);procEv(e,p)}}}catch(_){}try{if(pF&&pF.s===stroke&&pF.raw&&stroke&&tool==='draw'&&Math.hypot(pF.raw.x-last.x,pF.raw.y-last.y)>.5)procEv(e,{x:pF.raw.x,y:pF.raw.y,t:last.t+8})}catch(_){}/* the smoothed line catches up to where the Pencil actually lifted */if(buffQ){const _q=buffQ;buffQ=null;if(tool==='buff'){try{buffAt(_q.a,_q.b)}catch(_){}}}down=false;hudFade(false);friction(false,0,cur);if(tool==='draw'){uFinish646();finishNib143();try{end()}catch(err){console.warn(err);try{localStorage.setItem('rlLastErr',String(err&&err.stack||err).slice(0,600))}catch(_){}try{stk.x.setTransform(1,0,0,1,0,0);stk.x.clearRect(0,0,stk.c.width,stk.c.height)}catch(_){}layerXf();stroke=null}save()}else if(tool==='buff'){lForce=true;g3Dirty=true;slForce=true;dirty=true;try{buffAutoDry()}catch(_){}}recEnd();prepSnap();uAfter()};
 function flick(){const v=stroke.v;if(v<.45||performance.now()-lastMove>70)return;
  /* lifting off while moving: a short, blunt, dry tail — the nib leaves the wall fast, it doesn't draw a needle */
  const len=Math.min(R()*1.6+6,v*9),ux=stroke.vx/v,uy=stroke.vy/v,n=Math.ceil(len/1.2);
@@ -83,7 +84,7 @@ function flick(){const v=stroke.v;if(v<.45||performance.now()-lastMove>70)return
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 /* a finger that lifts after the canvas lost it (it resized under the finger) still has to end the stroke */
 addEventListener('pointerup',e=>{if(e.target!==cv)up(e)},true);addEventListener('pointercancel',e=>{if(e.target!==cv)up(e)},true);
-cv.addEventListener('lostpointercapture',e=>{if(down&&e.pointerId===downId&&e.pointerType==='touch')setTimeout(()=>{if(down&&e.pointerId===downId&&!ptrs.has(e.pointerId))up(e)},60)});
+cv.addEventListener('lostpointercapture',e=>{if(ptrs.has(e.pointerId)||down&&e.pointerId===downId){cancelTouchChord();up(e)}});
 addEventListener('pointercancel',e=>{if(down&&e.pointerId===downId)resetPointerState()});addEventListener('blur',()=>{if(down)resetPointerState()});
 addEventListener('orientationchange',()=>{resetPointerState();cv.style.height='';cv.style.bottom='';cvR=null;clearTimeout(layT);layT=setTimeout(()=>{doLayout();layT=setTimeout(doLayout,300)},180)});
 /* the pen must never drag the page: Safari can still scroll or bounce it under a stylus, so touches on the wall (or while drawing) are never allowed to scroll, and any scroll that slips through is put straight back */
@@ -128,12 +129,45 @@ function penSay669(){const b=$('#penOnly');if(!b)return;b.textContent='Pencil on
 function penSetTo669(on){penOnly669=on;penSet669=on?'1':'0';try{localStorage.setItem('rlPencil',penSet669)}catch(_){}penSay669()}
 function penFirst669(){lone669=null;if(penSet669===null)penSetTo669(true)}
 function handTouch669(e){return e.pointerType==='touch'&&(performance.now()-lastPenT<400&&Math.hypot(e.clientX-penX669,e.clientY-penY669)<420||penOnly669&&Math.max(e.width||0,e.height||0)>80)}
+/* A resting hand should not press the floating tools while writing, either.
+   The other hand far from the nib can still operate them. */
+let uiPalm669=-1e9;
+addEventListener('pointerdown',e=>{
+ if(e.pointerType!=='touch'||e.target===cv||Math.hypot(e.clientX-penX669,e.clientY-penY669)>420)return;
+ if(!(down&&lastPT==='pen')&&!(performance.now()-lastPenT<350&&Math.max(e.width||0,e.height||0)>65))return;
+ uiPalm669=performance.now();if(e.cancelable)e.preventDefault();e.stopImmediatePropagation()
+},true);
+addEventListener('touchstart',e=>{if(e.target!==cv&&performance.now()-uiPalm669<120&&e.cancelable&&![...e.changedTouches].some(t=>t.touchType==='stylus'))e.preventDefault()},{passive:false,capture:true});
 penSay669();if($('#penOnly'))$('#penOnly').addEventListener('click',()=>penSetTo669(!penOnly669));
 cv.addEventListener('pointermove',e=>{const l=lone669;if(!l||e.pointerId!==l.id||saidPalm||ptrs.size!==1||performance.now()-lastPenT<700||Math.max(e.width||0,e.height||0)>80||Math.hypot(e.clientX-l.x,e.clientY-l.y)<60)return;saidPalm=1;lone669=null;toast('Only the Pencil draws, so your palm can rest. To use a finger, turn Pencil only off in More.')});
-(function(){let G=null;const now=()=>performance.now();
- cv.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch')return;if(down&&lastPT==='pen')return;const t=now();if(!G||!G.ids.size){G={ids:new Map(),n:0,t0:t,moved:false,bad:false};tapT0=t}else if(t-G.t0>280)G.bad=true;G.ids.set(e.pointerId,{x:e.clientX,y:e.clientY});if((e.width||0)>80||(e.height||0)>80||now()-lastPenT<800)G.palm=true;/* iPad Safari can report a fingertip contact 40-60 px across: at the old 45 px limit two-finger taps could be taken for a palm and ignored *//* a broad contact is a palm, and so is anything landing right after the Pencil */G.n=Math.max(G.n,G.ids.size)},true);
- cv.addEventListener('pointermove',e=>{if(!G||e.pointerType!=='touch')return;const q=G.ids.get(e.pointerId);if(q&&Math.hypot(e.clientX-q.x,e.clientY-q.y)>14)G.moved=true},true);
- const end=e=>{if(!G||e.pointerType!=='touch'||!G.ids.has(e.pointerId))return;G.ids.delete(e.pointerId);if(G.ids.size)return;const g=G;G=null;
-  if(g.n>=2&&g.n<=3&&!g.moved&&!g.bad&&!g.palm&&now()-g.t0<450&&now()-lastPenT>800)setTimeout(()=>{try{g.n===2?undoStep():redoStep()}catch(err){console.warn(err)}},30)};
- addEventListener('pointerup',end,true);addEventListener('pointercancel',end,true)})();
-
+/* One gesture cohort, from first contact to last lift. Replacing a lifted finger,
+   a cancelled contact or a late second finger must not undo a real tag. */
+let touchChord=null;
+function cancelTouchChord(){touchChord=null}
+(function(){const now=()=>performance.now();
+ cv.addEventListener('pointerdown',e=>{
+  if(e.pointerType==='pen'){cancelTouchChord();return}
+  if(e.pointerType!=='touch'||down&&lastPT==='pen'||handTouch669(e))return;
+  const t=Number.isFinite(e.timeStamp)?e.timeStamp:now();
+  if(!touchChord||!touchChord.ids.size||e.isPrimary){touchChord={ids:new Map(),first:e.pointerId,n:0,t0:t,moved:false,bad:false,released:false};tapT0=t}
+  const g=touchChord;
+  if(g.ids.size&&(g.released||t-g.t0>280)){g.bad=true;if(g.ids.size===1&&down)g.ignoreAdditional=true}
+  if(g.ids.size===1&&g.moved&&down){g.bad=true;g.ignoreAdditional=true}
+  g.ids.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(Math.max(e.width||0,e.height||0)>80||now()-lastPenT<800)g.palm=true;
+  g.n=Math.max(g.n,g.ids.size)
+ },true);
+ cv.addEventListener('pointermove',e=>{const g=touchChord;if(!g||e.pointerType!=='touch')return;const q=g.ids.get(e.pointerId);if(q&&Math.hypot(e.clientX-q.x,e.clientY-q.y)>14)g.moved=true},true);
+ const end=e=>{const g=touchChord;if(!g||e.pointerType!=='touch'||!g.ids.has(e.pointerId))return;
+  if(e.type!=='pointerup')g.bad=true;
+  const q=g.ids.get(e.pointerId);if(Math.hypot(e.clientX-q.x,e.clientY-q.y)>14)g.moved=true;
+  g.ids.delete(e.pointerId);g.released=true;if(g.ids.size)return;
+  touchChord=null;
+  if(g.n>=2&&g.n<=4&&!g.moved&&!g.bad&&!g.palm&&(Number.isFinite(e.timeStamp)?e.timeStamp:now())-g.t0<450&&now()-lastPenT>800)setTimeout(()=>{
+   if(down||touchChord)return;
+   try{if(g.n===2)undoStep();else if(g.n===3)redoStep();else {fsToolsOff();fsOn(!document.body.classList.contains('fs'))}}catch(err){console.warn(err)}
+  },0)
+ };
+ addEventListener('pointerup',end,true);addEventListener('pointercancel',end,true);
+ addEventListener('blur',cancelTouchChord);addEventListener('orientationchange',cancelTouchChord)
+})();
