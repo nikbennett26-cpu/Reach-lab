@@ -206,7 +206,7 @@ input[type=range]::-moz-range-thumb{width:9px;height:26px;border:0;border-radius
 #gal h1{font-size:36px}#shop h1{font-size:26px}#shop header p{font-size:14px}#gal p{color:var(--mut);margin:6px 0 0}
 #gl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:16px;margin-top:24px}
 #gl>div{padding:7px 7px 0;border-radius:19px;background:#1b1b1c;box-shadow:inset 0 0 0 1px #ffffff1a}
-#gl img{width:100%;aspect-ratio:3/2;object-fit:cover;display:block;border-radius:13px}#gl .o{display:block;width:100%}#gl .o:active img{opacity:.8}
+#gl img{width:100%;aspect-ratio:3/2;object-fit:cover;display:block;border-radius:13px}#gl .o{display:block;width:100%}#gl .o:active img{opacity:.8}#gl .missingThumb{width:100%;aspect-ratio:3/2;display:grid;place-items:center;color:var(--mut);background:#111;border-radius:13px;font-size:15px}
 #gl .row{padding:2px 0 2px 7px;color:var(--mut);font-variant-numeric:tabular-nums}
 #ex{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:18px;padding:calc(24px + var(--st)) 18px calc(18px + var(--sb))}
 #ex img{max-width:100%;max-height:100%;object-fit:contain;margin:auto;border-radius:8px;box-shadow:0 30px 80px -10px #000;-webkit-touch-callout:default;user-select:auto;-webkit-user-select:auto}
@@ -1450,7 +1450,13 @@ const toCanvas=(im,c=document.createElement('canvas'))=>{c.width=im.width;c.heig
 /* ---------- undo: only the painted rectangle is kept, on the GPU ---------- */
 const hist=[],redo=[];let open=null;const HMAX=PHONE?18e6:36e6;
 const snap=()=>({ls:layers.map(l=>({...l})),act});
-function gc(){let n=0;for(let i=hist.length-1;i>=0;i--){n+=hist[i].tex?hist[i].tex.w*hist[i].tex.h:2e5;if(n>HMAX&&i<hist.length-1||hist.length-i>60){hist.splice(0,i+1);break}}
+/* Layer snapshots share the current textures. Count each retained *old*
+   texture once: a wiped or deleted full layer costs the same real GPU memory
+   as a painted rectangle of that size, not the small snapshot bookkeeping.
+   Keep the nearest undo and redo, even if a single one is larger than budget. */
+function trimHistory(list,seen,limit){let n=0;for(let i=list.length-1;i>=0;i--){const e=list[i],added=[];let cost=e.tex?0:2e5;const add=t=>{if(t&&!seen.has(t)){seen.add(t);added.push(t);cost+=t.w*t.h}};add(e.tex);for(const l of e.ls||[])add(l.tex);
+ if(n+cost>limit&&i<list.length-1||list.length-i>60){for(const t of added)seen.delete(t);list.splice(0,i+1);break}n+=cost}return n}
+function gc(){const seen=new Set(layers.map(l=>l.tex)),n=trimHistory(redo,seen,HMAX);trimHistory(hist,seen,Math.max(0,HMAX-n));
  const k=new Set([strokeT,before,...(liveT?[liveT]:[]),surf,wetTex,undT,shineTex,lapT,sealT,...(surfMap?[surfMap]:[]),...(surfGlow?[surfGlow]:[]),...(surfDoor?[surfDoor]:[]),...(surfLamp?[surfLamp]:[]),...(card?[card.tex]:[]),...(cardOld?[cardOld.tex]:[]),...layers.map(l=>l.tex)]);for(const e of[...hist,...redo]){if(e.tex)k.add(e.tex);e.ls?.forEach(l=>k.add(l.tex))}for(const o of[...texs])if(!k.has(o))rm(o)}
 function begin(){close();blit(L().tex,before,0,0,doc.W,doc.H,0,0);liveR=null;open={id:L().id,r:[1e9,1e9,-1,-1]}}
 const grow=(x,y,r)=>{if(open){const b=open.r;b[0]=Math.min(b[0],x-r);b[1]=Math.min(b[1],y-r);b[2]=Math.max(b[2],x+r);b[3]=Math.max(b[3],y+r)}if(liveR){const b=liveR;b[0]=Math.min(b[0],x-r);b[1]=Math.min(b[1],y-r);b[2]=Math.max(b[2],x+r);b[3]=Math.max(b[3],y+r)}};
@@ -2463,7 +2469,7 @@ function layerUI(){const l=L(),ll=$('ll');ll.innerHTML=layers.map((l,i)=>`<div c
  $('lOp').value=Math.round(l.op*100);$('lOp').parentNode.lastElementChild.textContent=Math.round(l.op*100)+'%';$('lLock').classList.toggle('on',l.lock);$('lLock').ariaPressed=l.lock;$('lClip').classList.toggle('on',l.clip);$('lClip').ariaPressed=l.clip;$('lClip').disabled=act<1;
  const A=[['mov','Move',startMove],['dup','Copy',()=>{full()||(struct(),dupL())}],['mrg','Merge',merge,act<1||!layers[act].glass!==!layers[act-1].glass],['clr','Wipe',()=>{struct();layers[act]={...L(),tex:mk(doc.W,doc.H),dirty:true}}],['bin','Delete',()=>{struct();layers.splice(act,1);act=Math.max(0,act-1);if(layers[0].clip)layers[0]={...layers[0],clip:false}},layers.length<2]];
  $('la').innerHTML=A.map(a=>`<button ${a[3]?'disabled':''}>${ic(a[0])}${a[1]}</button>`).join('');[...$('la').children].forEach((b,i)=>b.onclick=()=>changed(A[i][2]))}
-function changed(f){settle();close();f();dirtyView=true;btns();touchSave();if(openP==='pLay')layerUI()}
+function changed(f){settle();close();f();gc();dirtyView=true;btns();touchSave();if(openP==='pLay')layerUI()}
 $('lLock').onclick=()=>changed(()=>L().lock=!L().lock);$('lClip').onclick=()=>changed(()=>L().clip=!L().clip);
 const LMAX=PHONE?7:10,full=()=>layers.length>=LMAX&&(toast(`${LMAX} layers is the limit on this device. Merge two to free one up.`),true);
 $('lAdd').onclick=()=>{if(!full())changed(()=>{struct();layers.splice(act+1,0,newLayer('Layer '+(layers.length+1)));act++})};
@@ -2546,7 +2552,7 @@ let auto=null;
 function quickFill(col){settle();close();if(auto)return;let src=-1,sh=null;const order=[act,...layers.map((_,i)=>i).reverse()].filter((v,i,a)=>a.indexOf(v)===i);for(const i of order){const l=layers[i];if(!l.vis||l.ref||l.fill)continue;const t=shapeOf(i);if(t){src=i;sh=t;break}}
  if(!sh){toast('No closed letters found. Join up your outline, then try again.',3600);return}
  layFill(col,src,sh)}
-function layFill(col,src,sh,one){struct();const line=layers[src];let f=layers[src-1];if(f&&!f.ref&&(f.fill||f.n==='Fill')&&f.vis&&!f.glass===!line.glass){const t=mk(doc.W,doc.H);blit(f.tex,t,0,0,doc.W,doc.H,0,0);layers[src-1]={...f,tex:t,dirty:true,fill:true,lock:false}}else{layers.splice(src,0,{...newLayer('Fill'),fill:true,...(line.glass?{glass:true}:{})});if(line.clip)layers[src+1]={...line,clip:false}}
+function layFill(col,src,sh,one){struct();const line=layers[src];let f=layers[src-1];if(f&&!f.ref&&(f.fill||f.n==='Fill')&&f.vis&&!f.glass===!line.glass){const t=mk(doc.W,doc.H);blit(f.tex,t,0,0,doc.W,doc.H,0,0);layers[src-1]={...f,tex:t,dirty:true,fill:true,lock:false}}else{layers.splice(src,0,{...newLayer('Fill'),fill:true,...(line.glass?{glass:true}:{})});if(line.clip)layers[src+1]={...line,clip:false}}gc();
  const fi=layers.findIndex(l=>l.id===line.id)-1,back=fi+1,k=doc.W/sh.w,u=PXCM(),solid=S.fillm==='solid'||!!cap().roll/* emulsion goes on flat */;
  /* the picked cap at the set distance (815): its width, edge and dust. Close up it goes on solid, stood back it is wide and see-through. A cap too fat for a letter is held to what fits */
  const at=[],W=sh.w,H=sh.h,c=cap(),B=brush(c,S.dist,S.press),t=cl(Math.log(S.dist/3)/Math.log(40/3),0,1),rl=!!c.roll,ring=rl||B.ring<.3?0:B.ring/* right up to the wall a fat cap is solid too */,os=rl?0:c.os??1,R=Math.max(1.1,rl?c.hi/2*u:B.r),asp=rl?1:B.asp,an=-S.ang*Math.PI/180,flat=asp<1?Math.hypot(Math.sin(an),asp*Math.cos(an)):1/* the chisel is only as tall as it is turned */,cover=rl?1:mix(1.45,.30,t**1.2);let tilt=Math.random()<.5?-1:1;
@@ -2610,7 +2616,7 @@ addEventListener('pointerup',e=>{if(!d||e.pointerId!==d.id)return;const g=d.g,c=
 addEventListener('pointercancel',e=>{if(d&&e.pointerId===d.id)end()},true)}
 /* move a layer */
 function startMove(){panel(null);move={x:0,y:0,k:1,r:0,f:1,cx:doc.W/2,cy:doc.H/2};$('mv').hidden=false;shelf(false);$('rail').hidden=$('bar').hidden=true;toast('Drag to move. Two fingers to resize and turn.')}
-function endMove(ok){if(ok){const M=[2,2,-1,-1],m=move;move=null;struct();const o=mk(doc.W,doc.H);move=m;st=null;target(o);layerPass({...L(),clip:false},act,M,[0,0],0,true);gl.disable(gl.BLEND);layers[act]={...L(),tex:o,dirty:true};touchSave()}move=null;pinch=null;$('mv').hidden=true;$('rail').hidden=$('bar').hidden=false;dirtyView=true;btns()}
+function endMove(ok){if(ok){const M=[2,2,-1,-1],m=move;move=null;struct();const o=mk(doc.W,doc.H);move=m;st=null;target(o);layerPass({...L(),clip:false},act,M,[0,0],0,true);gl.disable(gl.BLEND);layers[act]={...L(),tex:o,dirty:true};gc();touchSave()}move=null;pinch=null;$('mv').hidden=true;$('rail').hidden=$('bar').hidden=false;dirtyView=true;btns()}
 $('mvX').onclick=()=>endMove(false);$('mvD').onclick=()=>endMove(true);$('mvF').onclick=()=>{move.f*=-1;dirtyView=true};
 /* a whole carriage needs a long piece: the one you were on is saved, and your colours come along */
 async function longStart(id){panel(null);settle();close();const bag=[...doc.bag],painted=layers.some(l=>!blank.has(l.tex));await save(true);create(0,id);doc.bag=bag;ui();if(!bag.length)shop(true);else if(id){wallTip();if(PHONE)showAll()}if(painted&&bag.length){const d=doc;setTimeout(()=>{if(doc===d&&!stroking())toast('Your last piece is saved. This is a new one.',3400)},3000)}}
@@ -2675,13 +2681,17 @@ async function coat(d){const c=COAT[d.surf];if(!c||doc!==d||!surfPx||!surfMap||!
 async function coatPic(){const p=await tx('px','readonly',s=>s.get('pass'));if(!p)return null;const a=new Uint8ClampedArray(p.g?await gz(p.z,DecompressionStream):p.z);if(a.length!==p.w*p.h*4)return null;for(let i=0;i<a.length;i+=4){const q=a[i+3];if(q&&q<255){const k=255/q;a[i]*=k;a[i+1]*=k;a[i+2]*=k}}return{c:toCanvas(new ImageData(a,p.w,p.h)),x:p.x,y:p.y}}
 async function save(force){if(saving){await saving;}if(!doc?.changed)return;if(!force&&(stroking()||running())){touchSave();return}
  return saving=(async()=>{const d=doc;d.changed=false;try{for(const l of[...layers])if(l.dirty&&texs.has(l.tex)&&layers.includes(l)){l.dirty=false;l.th=null/* its little picture was only made again while it was unsaved, so Layers showed old, empty ones (709) */;const r=await readLayer(l.tex);const z=self.CompressionStream?await gz(r,CompressionStream):r.buffer;await tx('px','readwrite',s=>s.put(z,l.id));if(doc!==d)return}
-  /* saved before its wall is there: keep the little picture it had, or it goes black */const old=d.surf&&!surfPx&&(await tx('docs','readonly',s=>s.get(d.id)))?.th;let b=old;if(!b){const th=await uvInto(toCanvas(render(480,Math.round(480*d.H/d.W),{lit:true})));b=await new Promise(r=>th.toBlob(r,'image/jpeg',.8))}const{changed,ready,...m}=d;
+  /* A thumbnail is optional, never part of the artwork. If the phone cannot
+     render or encode it, keep the previous thumbnail (if any) and still save
+     the layers/metadata. Saved before its wall is there: keep the old picture. */
+  let b=null;try{b=d.surf&&!surfPx?(await tx('docs','readonly',s=>s.get(d.id)))?.th:null;if(!b){const th=await uvInto(toCanvas(render(480,Math.round(480*d.H/d.W),{lit:true})));b=await new Promise(r=>th.toBlob(r,'image/jpeg',.8))}}catch(_){}
+  if(!b)try{b=(await tx('docs','readonly',s=>s.get(d.id)))?.th||null}catch(_){}if(doc!==d)return;const{changed,ready,...m}=d;
   await tx('docs','readwrite',s=>s.put({...m,at:Date.now(),th:b,act,layers:layers.map(({id,n,op,vis,lock,clip,ref,fill,glass})=>({id,n,op,vis,lock,clip,ref,fill,glass}))},d.id));try{localStorage.pieces_last=d.id}catch{}
   await coat(d)}
   catch(e){d.changed=true;layers.forEach(l=>l.dirty=true);if(!failed){failed=true;toast('This device isn’t letting the app save. Use Save picture before you close it.',5000)}}finally{saving=null}})()}
 /* the piece's own little picture stands in its place from the first moment, until the wall and all its layers are there (725) */
 let peek=null;const peekOff=()=>{if(peek){URL.revokeObjectURL(peek.src);peek.remove();peek=null}};
-function peekOn(th){peekOff();if(!th)return;const e=new Image;e.alt='';e.src=URL.createObjectURL(th);e.style.cssText=`position:fixed;left:${view.x}px;top:${view.y}px;width:${doc.W*view.s}px;height:${doc.H*view.s}px;max-width:none;pointer-events:none;z-index:0`;cv.after(e);peek=e;const d=doc,t0=performance.now(),look=()=>{if(peek!==e)return;if(doc!==d||performance.now()-t0>20000)return peekOff();if(!d.ready||d.surf&&!surfPx)return setTimeout(look,50);dirtyView=true;requestAnimationFrame(()=>requestAnimationFrame(()=>{if(peek===e)peekOff()}))};look()}
+function peekOn(th){peekOff();if(!th?.size)return;const e=new Image;e.alt='';try{e.src=URL.createObjectURL(th)}catch(_){return}e.style.cssText=`position:fixed;left:${view.x}px;top:${view.y}px;width:${doc.W*view.s}px;height:${doc.H*view.s}px;max-width:none;pointer-events:none;z-index:0`;cv.after(e);peek=e;const d=doc,t0=performance.now(),look=()=>{if(peek!==e)return;if(doc!==d||performance.now()-t0>20000)return peekOff();if(!d.ready||d.surf&&!surfPx)return setTimeout(look,50);dirtyView=true;requestAnimationFrame(()=>requestAnimationFrame(()=>{if(peek===e)peekOff()}))};look()}
 async function load(id){const m=await tx('docs','readonly',s=>s.get(id));if(!m)return false;const{layers:ls,act:a,th,at,wall,base,photo,ready,...meta}=m;/* every piece is 200 cm high, so a cap is the same size on every wall. The long ones were up to 354 */if(WALLS[meta.surf]?.wide&&meta.cw/meta.W*meta.H>215)meta.cw=meta.W/meta.H*200;setup({...meta,used:meta.used||[],bag:meta.bag||(meta.used||[]).slice(0,24)});const d=doc;home();peekOn(th);wallTone();
  /* unpacked first and only then given a place on the chip, all in one go: the wall may be put up in between, and that throws away anything not in use */const got=await Promise.all(ls.map(async l=>{const z=await tx('px','readonly',s=>s.get(l.id));if(!z)return null;const b=new Uint8Array(z);return b[0]===31&&b[1]===139&&self.DecompressionStream?new Uint8Array(await gz(z,DecompressionStream)):b}));if(doc!==d)return true;const all=[];
  ls.forEach((l,k)=>{const b=got[k],o=mk(d.W,d.H);got[k]=null;let none=true;if(b&&b.length===d.W*d.H*4){const q=b.byteOffset%4?b:new Uint32Array(b.buffer,b.byteOffset,b.length>>2);let i=0;while(i<q.length&&!q[i])i++;if(i<q.length){none=false;bind(0,o);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,d.W,d.H,gl.RGBA,gl.UNSIGNED_BYTE,b)}}if(none)blank.add(o);all.push({...l,tex:o,dirty:!b})});layers=all;
@@ -2689,7 +2699,8 @@ async function load(id){const m=await tx('docs','readonly',s=>s.get(id));if(!m)r
 let urls=[];
 async function gallery(){panel(null);$('toast').style.opacity=0;settle();close();await save(true);const g=$('gl');urls.forEach(URL.revokeObjectURL);urls=[];let all=[];try{all=await tx('docs','readonly',s=>s.getAll())}catch{}all.sort((a,b)=>b.at-a.at);const tr=await trains();g.innerHTML=all.length||tr.length?'':'<p>Nothing saved yet. Paint something and it lands here.</p>';
  for(const t of tr)g.append(trainCard(t));
- for(const m of all){const u=URL.createObjectURL(m.th);urls.push(u);const e=document.createElement('div');e.innerHTML=`<button class="o" aria-label="Open"><img alt="" src="${u}"></button><div class="row sp"><span></span><button class="btn" style="border-color:transparent">Delete</button></div>`;e.querySelector('span').textContent=new Date(m.at).toLocaleDateString(undefined,{day:'numeric',month:'short'})+', '+new Date(m.at).toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'});
+ for(const m of all){let u='';try{if(m.th?.size)u=URL.createObjectURL(m.th)}catch(_){}if(u)urls.push(u);
+  const e=document.createElement('div'),missing='<span class="missingThumb" aria-hidden="true">Saved piece</span>';e.innerHTML=`<button class="o" aria-label="Open">${u?`<img alt="" src="${u}">`:missing}</button><div class="row sp"><span></span><button class="btn" style="border-color:transparent">Delete</button></div>`;const i=e.querySelector('img');if(i)i.onerror=()=>{i.outerHTML=missing};e.querySelector('.row span').textContent=new Date(m.at).toLocaleDateString(undefined,{day:'numeric',month:'short'})+', '+new Date(m.at).toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'});
   e.querySelector('.o').onclick=async()=>{if(m.id!==doc.id)await load(m.id);$('gal').hidden=true;dirtyView=true};const x=e.querySelector('.btn');x.classList.add('q');x.onclick=async()=>{if(x.textContent==='Delete'){x.textContent='Tap again to delete';setTimeout(()=>x.textContent='Delete',2500);return}
    for(const l of m.layers)await tx('px','readwrite',s=>s.delete(l.id));await tx('docs','readwrite',s=>s.delete(m.id));try{if((await tx('px','readonly',s=>s.get('pass')))?.id===m.id)await tx('px','readwrite',s=>s.delete('pass'))}catch{}if(m.id===doc.id){create();}e.remove()};g.append(e)}
  $('gal').hidden=false}

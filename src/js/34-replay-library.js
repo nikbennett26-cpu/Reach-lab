@@ -24,7 +24,10 @@ const RLDB={db:null,open(){if(this.db)return Promise.resolve(this.db);return new
  async put(v){const d=await this.open();return new Promise((ok,no)=>{const t=d.transaction('wall','readwrite');t.objectStore('wall').put(v,'cur');t.oncomplete=()=>ok();t.onerror=()=>no(t.error)})},
  async get(){const d=await this.open();return new Promise((ok,no)=>{const q=d.transaction('wall').objectStore('wall').get('cur');q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)})},
  async del(){const d=await this.open();return new Promise(ok=>{const t=d.transaction('wall','readwrite');t.objectStore('wall').delete('cur');t.oncomplete=()=>ok();t.onerror=()=>ok()})}};
-const RL_LAYERS=()=>({baked,idm,ghost,ghostC,smearC,...(overOn?{overL}:{})});
+/* These three special masks are permanent artwork, not the temporary wet glare.
+   Only clone/store them when the surface actually uses them. Old v1 records
+   without the optional masks still restore as before. */
+const RL_LAYERS=()=>({baked,idm,ghost,ghostC,smearC,...(overOn?{overL}:{}),...(metalOn?{metal}:{}),...(etchOn?{etchL}:{}),...(fjOn?{fjL}:{})});
 let rlSaveT=0,rlSaveBusy=false,rlSaveAgain=false,rlRestored=false,rlWiped=false,rlWallRev=0,rlWipes=0,rlWetSaved=false,rlTouch=0;
 const rlSlowBlob650=typeof CanvasRenderingContext2D!=='undefined'&&!('filter' in CanvasRenderingContext2D.prototype);/* Safari */
 const rlBlob=c=>new Promise(r=>{try{c.toBlob(b=>r(b),'image/png')}catch(_){r(null)}});
@@ -32,17 +35,21 @@ function rlWallToken(){return {rev:rlWallRev,surf:cur?.id,W,H,dpr}}
 function rlIsSameWall(t){return t.rev===rlWallRev&&t.surf===cur?.id&&t.W===W&&t.H===H&&t.dpr===dpr&&!rlWiped&&!playOn&&!playTail&&!down}
 /* a copy of the wall as it looks this moment, with ink that is still settling laid in. Saving works from the copy, so runs and drying ink can carry on meanwhile */
 function rlCopy(){const L=RL_LAYERS(),o={};for(const k in L){const c=L[k].c;if(c&&c.width&&c.height)o[k]=cloneC(c)}
- if(o.baked)for(const b of bleedL){if(!b.c||!b.c.width)continue;const g=o.baked.getContext('2d');g.globalAlpha=clamp(b.a*(b.slow?sm(clamp((performance.now()-b.t0)/b.dur)):1));g.globalCompositeOperation=b.comp||'source-over';g.drawImage(b.c,b.x,b.y)}return o}
+ if(o.baked){const g=o.baked.getContext('2d');for(const b of bleedL){if(!b.c||!b.c.width)continue;g.globalAlpha=clamp(b.a*(b.slow?sm(clamp((performance.now()-b.t0)/b.dur)):1));g.globalCompositeOperation=b.comp||'source-over';g.drawImage(b.c,b.x,b.y)}
+  /* Restored paint is no longer animating. Preserve a curing chrome coat's
+     finished body in the snapshot, without settling/freeing the live paint. */
+  g.globalAlpha=1;g.globalCompositeOperation='source-over';for(const b of chromes)if(b.c?.width)g.drawImage(b.c,b.x,b.y)
+ }return o}
 async function rlSaveNow(force){
  if(!rlRestored||!W||!H||!cur||rlWiped||/^localphoto/.test(cur.id)||playOn||playTail)return;
- const wet=drips.length||bleedL.length;
+ const wet=drips.length||bleedL.length||chromes.length;
  /* never in the middle of a line. While it is still wet, once, a few seconds after the pen was last down (runs can go on for ages and a phone can close the app at any moment); then again when all is dry */
  if(down||!force&&wet&&(rlWetSaved||performance.now()-rlTouch<3500)){rlLater();return}
  if(rlSaveBusy){rlSaveAgain=true;return}
  rlSaveBusy=true;if(wet)rlWetSaved=true;
  const t=rlWallToken(),wipes=rlWipes,here=()=>t.surf===cur?.id&&t.W===W&&t.H===H&&t.dpr===dpr&&wipes===rlWipes&&!rlWiped;let copy={};
  try{
-  if(!inkG.some(v=>v)&&!overOn){await RLDB.del();return}
+  if(!inkG.some(v=>v)&&!overOn&&!metalOn&&!etchOn&&!fjOn&&!chromes.length){await RLDB.del();return}
   const layers={},pigment=inkG.slice(),colours=colG.slice(),wash=washG.slice();copy=rlCopy();
   /* all at once: browsers put each picture off until they are idle, so one after another took ten seconds while ink was running */
   if(rlSlowBlob650&&!force)for(const k of Object.keys(copy)){/* Safari makes each picture on the spot and the whole app waits, so there it is one at a time, with room for the pen in between (650) */
@@ -69,13 +76,18 @@ async function rlRestore(){
   const L=RL_LAYERS();
   // Decode first. Never paint half an old wall over a new stroke or surface.
   for(const k in st.layers){
-   const o=k==='overL'?overL:L[k],b=st.layers[k];if(!o||!b||k!=='overL'&&!o.c.width)continue;
-   const im=await createImageBitmap(b,{premultiplyAlpha:'none'});decoded.push([o,im]);
+   const extra=k==='overL'||k==='metal'||k==='etchL'||k==='fjL';
+   const o=extra?null:L[k],b=st.layers[k];if(!b||!extra&&(!o||!o.c.width))continue;
+   const im=await createImageBitmap(b,{premultiplyAlpha:'none'});decoded.push([o,im,k]);
    if(!rlIsSameWall(t))return;
   }
   smearOn=true;
-  for(const [o,im] of decoded){
-   if(o===overL){putOverPaint180(im);continue}
+  for(const [o,im,k] of decoded){
+   if(k==='overL'||k==='metal'||k==='etchL'||k==='fjL'){
+    if(im.width!==baked.c.width||im.height!==baked.c.height)continue;
+    if(k==='overL')putOverPaint180(im);else if(k==='metal')putMetal(im);else if(k==='etchL')putEtch(im);else putFJ(im);
+    continue
+   }
    if(im.width!==o.c.width||im.height!==o.c.height)continue;
    const x=o.x;x.save();x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='copy';x.globalAlpha=1;x.drawImage(im,0,0);x.restore()
   }
