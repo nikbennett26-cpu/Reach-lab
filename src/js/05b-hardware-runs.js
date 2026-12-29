@@ -169,6 +169,16 @@ function fittingPaint180(q,drain,frontProgress=1){
  }
  g.restore();dirty=true
 }
+// Thin sheet gaps and solid frames can fall between two samples on slow frames.
+function crossesCoverEdge(s,ax,ay,bx,by){
+ if(!coverOn||!coverArr||s.runOver||s.runOverZone||!['sticker','tmap','unit','rbox'].includes(s.id))return false;
+ const dx=bx-ax,dy=by-ay,n=Math.ceil(Math.max(Math.abs(dx),Math.abs(dy))/2);
+ for(let j=1;j<n;j++){
+  const x=ax+dx*(j/n),y=ay+dy*(j/n);
+  if(coverHit(x,y)&&!seamHere(x,y))return true;
+ }
+ return false
+}
 function catchFitting180(d,x0,y0,coarse=false){
  const red=hardware173.some(h=>h.front207||h.cabinet515),green=d.green214===true&&cur.id==='gbox';
  // A verified trail can leave its source mask in the same step that it hits
