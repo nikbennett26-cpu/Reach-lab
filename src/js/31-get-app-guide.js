@@ -64,7 +64,7 @@ function guideShow(i){
 function startGuide(){guideShow(0)}
 $('#gNext').addEventListener('click',()=>guideShow(gI+1));$('#gSkip').addEventListener('click',guideDone);
 addEventListener('resize',()=>{if(gI>=0)guideShow(gI)});
-/* rl-firstfill: first run only, start with a black-paint pen so people can write straight away */if(!seen)setTimeout(()=>{try{if(pen&&pen.empty&&!pen.fill){ensureStd();const bt=BOTTLES.find(q=>q.id==='std-paint-black');if(bt){fillPen(pen,bt);pen.mix=1;pen.shake=0}}}catch(_){}},900);let guideAsk=false;$('#coachBtn').addEventListener('click',()=>{closeSheets();guideAsk=true;coach.hidden=false});
+/* rl-firstfill: first run only, start with a black-paint pen so people can write straight away */if(!seen)setTimeout(()=>{try{if(pen&&pen.empty&&!pen.fill){ensureStd();const bt=BOTTLES.find(q=>q.id==='std-paint-black');if(bt){fillPen(pen,bt);pen.mix=1;pen.shake=0;if(pen.squeeze){pen.sat=.62;showFlow()}/* the very first pen is already bled, or a new user's first line comes out in beads and looks broken. Every pen after it has to be bled by hand (845) */}}}catch(_){}},900);let guideAsk=false;$('#coachBtn').addEventListener('click',()=>{closeSheets();guideAsk=true;coach.hidden=false});
 $('#dryBtn').addEventListener('click',()=>dryNow());
 $('#scrim').addEventListener('click',closeSheets);
 document.addEventListener('keydown',e=>{if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1);if(e.key==='Escape')closeSheets();if(e.key==='p'||e.key==='P'){audio();pump(null)}if(e.key==='s'||e.key==='S')shake();if((e.ctrlKey||e.metaKey)&&e.key==='z'){e.preventDefault()}});

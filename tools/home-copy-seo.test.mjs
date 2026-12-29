@@ -18,9 +18,9 @@ test('home has visible native-HTML mode descriptions and useful internal links a
 });
 test('homepage free tier matches the existing app paywalls and structured price',()=>{
  assert.match(tag,/Free for good: 8 mm marker, 3 mm squeezer, and black and white ink/);
- assert.match(pieces,/Free for good: the dark grey and white walls, and every spray cap/);
+ assert.match(pieces,/Free for good: Brooklyn, the dark grey and white walls, and every spray cap/);
  assert.match(about,/an 8 mm marker, a 3 mm squeezer and black and white ink/);
- assert.match(about,/dark grey and white walls plus every spray cap/);
+ assert.match(about,/the Brooklyn brick wall, dark grey and white walls plus every spray cap/);
  assert.match(about,/One payment unlocks every pen, ink and colour for tagging, every surface in both apps, and paint rollers for Pieces\. No subscription\./);
  assert.match(about,/£1\.99 unlock/);
 });
