@@ -1260,6 +1260,47 @@ function folkStep(dt){const w=STREET[doc.surf];if(folkFor!==doc.surf+doc.id){if(
 /* a train going by on Tracks, from the owner's clip: the same size, height and speed as in it. Like the people, it is a picture over the wall: it only comes while nobody paints, and it is gone the moment the wall is touched */
 const PASS={tracks:{x:18,y0:148,src:'pass-a.webp',w:2138,h:456,k:1.9608,y:177.8,v:1500/* the clip's own is 1148: the owner wanted it a bit quicker */},/* the train on the near track of the Subway, lifted out of his clip (tools/walls/subway_train.py): four cars alike, as in it, and as quick. Its panes are see-through, so the wall and whatever is painted on it show through them. gap: seconds between two trains; ends: how much of the dark gap is left off at both ends */
  subway:{src:'subway-train.webp',w:2154,h:652,k:1/.6,y:0,v:8348,cars:4,gap:[70,60],ends:12}};
+/* The photograph already contains seats and ceiling tubes. Light the glass, not
+   the whole vehicle: retain those details, the black rubber seals, and the dark
+   bodywork. Pixel coordinates refer to the original 2138 × 456 Tracks sprite.
+   The cab windows stay dim; passenger panes and door vestibules glow warmly. */
+const TRACK_PANES=[[554,648,1],[689,785,.96],[821,907,1.04],[944,1038,.99],[1073,1164,1.03],[1197,1289,.97],[1322,1407,1.01],[1438,1524,.96],[1557,1641,1.03],[1673,1758,.98],[1791,1870,1.02],[188,249,.67],[1915,1958,.67]];
+function trainPanePixel(r,g,b,x,y,w,h,level){
+ const edge=Math.min(x,w-1-x,y,h-1-y),feather=cl(edge/4,0,1);
+ // soften round corners, without spreading into the paint or rubber
+ const dx=Math.max(0,6-Math.min(x,w-1-x)),dy=Math.max(0,6-Math.min(y,h-1-y)),mask=feather*cl((7-Math.hypot(dx,dy))/2,0,1);
+ const upper=1-y/Math.max(1,h-1),lum=.213*r+.715*g+.072*b;
+ // Keep the silhouette of seats and window reflections, but let the ceiling
+ // tubes shine more brightly than the interior. Small warmth matches that photo.
+ const gain=1+level*(.82+.25*upper),lift=level*(11+29*upper)*(.36+.64*cl(lum/40,0,1));
+ return [mix(r*.24,cl(r*gain+lift*1.09,0,255),mask),mix(g*.24,cl(g*gain+lift*.97,0,255),mask),mix(b*.24,cl(b*gain+lift*.73,0,255),mask)]
+}
+function shadePassingTrain(g,w,h,deep=false){g.save();g.globalCompositeOperation='source-atop';g.fillStyle='rgba(5,8,15,.42)';g.fillRect(0,0,w,h);if(deep){g.fillStyle='rgba(0,0,0,.76)';g.fillRect(0,0,w,h)}g.restore()}
+function lightTracksideTrain(g,dir){
+ // Previously the parent applied brightness(.24) to every pixel, including
+ // the tubes and headlamps. Apply it to the carriage before lighting glass.
+ const y0=111,h=82,panes=TRACK_PANES.map(([x0,x1,level])=>({x0,level,w:x1-x0,im:g.getImageData(x0,y0,x1-x0,h)}));
+ g.save();g.globalCompositeOperation='source-atop';g.fillStyle='rgba(0,0,0,.76)';g.fillRect(0,0,g.canvas.width,g.canvas.height);g.restore();
+ for(const {x0,level,w,im} of panes){
+  const d=im.data;
+  for(let y=0,i=0;y<h;y++)for(let x=0;x<w;x++,i+=4){if(!d[i+3])continue;const q=trainPanePixel(d[i],d[i+1],d[i+2],x,y,w,h,level);d[i]=q[0];d[i+1]=q[1];d[i+2]=q[2]}
+  g.putImageData(im,x0,y0)
+ }
+ // Only a narrow glancing view of the end lamps is visible in this true
+ // side profile. White at the leading end, red at the trailing end.
+ // The existing approaching beam still lights the rails on the same clock.
+ g.save();g.globalCompositeOperation='source-atop';
+ for(const [x,front] of [[67,dir<0],[2078,dir>0]]){
+  const y=221,halo=g.createRadialGradient(x,y,0,x,y,21);
+  halo.addColorStop(0,front?'rgba(255,249,217,.54)':'rgba(255,40,27,.62)');
+  halo.addColorStop(.35,front?'rgba(255,234,183,.24)':'rgba(244,25,19,.29)');
+  halo.addColorStop(1,front?'rgba(255,234,183,0)':'rgba(244,25,19,0)');
+  g.fillStyle=halo;g.fillRect(x-21,y-21,42,42);
+  g.fillStyle=front?'rgba(255,253,234,.94)':'rgba(255,71,53,.96)';
+  g.beginPath();g.ellipse(x,y,2.3,4.5,0,0,Math.PI*2);g.fill();
+ }
+ g.restore()
+}
 /* passCo: the paint for the next train. undefined: not looked for yet */
 let pass=null,passSrc,passCo,passAt=1e9,passFor=null,passIm=null,passGet=0;
 const passOut=()=>{trainLightClear();if(!pass)return;const cs=pass.cs;pass=null;hearCut();for(const c of cs)c.style.opacity=0;setTimeout(()=>{for(const c of cs){c.remove();c.width=c.height=0}if(!pass&&!folk)$('street').style.visibility='hidden'},200);passAt=now+passGap()},passGap=()=>{const g=PASS[doc.surf]?.gap;return g?g[0]+g[1]*Math.random():300};
@@ -1268,7 +1309,7 @@ function passStep(dt){const p=PASS[doc.surf];const nt=doc.light===2,pk=doc.surf+
  const X=doc.W/(surfSc[2]*surfPx.W),v=view,left=surfSc[0]*surfPx.W,right=left+surfSc[2]*surfPx.W,C=p.w*p.k,L=C*(p.cars||1);
  if(!pass){if(now<passAt||now-quiet<4||openP||!$('shop').hidden||!$('ex').hidden||document.hidden)return;
   if(!passIm||passCo===undefined){if(now>passGet){passGet=now+60;(async()=>{const src=p.src,co=p.cars?null:await coatPic().catch(()=>null);if(passIm){passCo=co;passGet=0;return}const a=await fetch(p.src);if(!a.ok)return;const b=await a.blob();if(passSrc!==src)return;if(window.createImageBitmap)passIm=await createImageBitmap(b);else{const im=new Image,u=URL.createObjectURL(b);im.src=u;await im.decode();URL.revokeObjectURL(u);passIm=im}passCo=co;passGet=0})().catch(()=>{})}return}
-  /* never more than two cars are in the picture at once, so two are enough: each is moved on to the next place */const cs=[];for(let i=p.cars?2:1;i--;){const c=document.createElement('canvas');c.width=p.w;c.height=p.h;const g=c.getContext('2d');g.drawImage(passIm,0,0);if(passCo){g.globalCompositeOperation='source-atop';g.drawImage(passCo.c,passCo.x-p.x,passCo.y-p.y0);passCo.c.width=passCo.c.height=0}passCo=undefined;if(nt&&!TUBES[doc.surf]){/* at night it is as dark as the wall it goes past (790) */g.globalCompositeOperation='source-atop';g.fillStyle='rgba(5,8,15,.42)';g.fillRect(0,0,p.w,p.h)}c.style.visibility='hidden';$('street').append(c);cs.push(c)}pass={cs,d:0,dir:Math.random()<.5?1:-1,wait:p.cars?2.8:nt?3.6:0,lit:0};/* with its sound on it is heard coming first (835) */{const q=hearTrain(pass.dir);if(q){pass.wait=q;pass.snd=ac.currentTime+q}}pass.lead=pass.wait;$('street').style.visibility='visible'}
+  /* never more than two cars are in the picture at once, so two are enough: each is moved on to the next place */const cs=[],dir=Math.random()<.5?1:-1,nightShade=nt&&!TUBES[doc.surf];for(let i=p.cars?2:1;i--;){const c=document.createElement('canvas');c.width=p.w;c.height=p.h;const g=c.getContext('2d');g.drawImage(passIm,0,0);if(nightShade){shadePassingTrain(g,p.w,p.h);if(doc.surf==='tracks')lightTracksideTrain(g,dir)}if(passCo){/* A saved piece of paint remains in front of the illuminated glass, not lit from behind. */if(nightShade)shadePassingTrain(passCo.c.getContext('2d'),passCo.c.width,passCo.c.height,doc.surf==='tracks');g.globalCompositeOperation='source-atop';g.drawImage(passCo.c,passCo.x-p.x,passCo.y-p.y0);passCo.c.width=passCo.c.height=0}passCo=undefined;c.style.visibility='hidden';$('street').append(c);cs.push(c)}pass={cs,d:0,dir,wait:p.cars?2.8:nt?3.6:0,lit:0};/* with its sound on it is heard coming first (835) */{const q=hearTrain(pass.dir);if(q){pass.wait=q;pass.snd=ac.currentTime+q}}pass.lead=pass.wait;$('street').style.visibility='visible'}
  const f=pass;/* the sound's own clock moves it then, or a slow device shows it late */if(f.snd)f.wait=f.snd-ac.currentTime;if(f.wait>0){trainLightSet(f,surfPx.W);if(!f.snd)f.wait-=dt;/* the tired light stutters just before a train comes in, as in his clip */if(!f.lit&&f.wait<1.5&&p.cars&&surfLamp){f.lit=1;if(!fit1){fit1=FITS[1];fitI=0;fitT=0}}return}f.d=f.snd?-f.wait*p.v:f.d+p.v*Math.min(dt,.05);trainLightSet(f,surfPx.W);if(f.d>right-left+L){trainLightClear();for(const c of f.cs){c.remove();c.width=c.height=0}pass=null;$('street').style.visibility='hidden';passAt=now+passGap()/* on Tracks every five minutes, his choice */;return}
  const x=f.dir>0?left-L+f.d:right-f.d,e=$('street').style;e.width=doc.W*v.s+'px';e.height=doc.H*v.s+'px';e.transform=`translate(${v.x}px,${v.y}px)`;const s=p.k*X*v.s,Y=(p.y-surfSc[1]*surfPx.H)*X*v.s,put1=(c,x)=>c.style.transform=`translate(${(x-left)*X*v.s}px,${Y}px) scale(${s})`;if(!p.cars){f.cs[0].style.visibility='visible';return put1(f.cs[0],x)}
  const on=[0,0];for(let j=0;j<p.cars;j++){const a=x+j*C;if(a<right&&a+C>left){const c=f.cs[j%2];on[j%2]=1;put1(c,a);c.style.clipPath=j===0?`inset(0 0 0 ${p.ends}px)`:j===p.cars-1?`inset(0 ${p.ends}px 0 0)`:''}}f.cs.forEach((c,i)=>c.style.visibility=on[i]?'visible':'hidden')}
@@ -2739,7 +2780,7 @@ $('mvX').onclick=()=>endMove(false);$('mvD').onclick=()=>endMove(true);$('mvF').
 /* a whole carriage needs a long piece: the one you were on is saved, and your colours come along */
 async function longStart(id){panel(null);settle();close();const bag=[...doc.bag],painted=layers.some(l=>!blank.has(l.tex));await save(true);create(0,id);doc.bag=bag;ui();if(!bag.length)shop(true);else if(id){wallTip();if(PHONE)showAll()}if(painted&&bag.length){const d=doc;setTimeout(()=>{if(doc===d&&!stroking())toast('Your last piece is saved. This is a new one.',3400)},3000)}}
 /* the light on the wall. The street outside a torch's reach is dark too: people and trains going by are dimmed with it */
-function lightUI(){$('lrow').hidden=NONIGHT.includes(doc.surf);for(const b of $('lseg').children){if(b.dataset.l==='1')b.hidden=NOSUN.includes(doc.surf);const on=+b.dataset.l===(doc.light||0);b.classList.toggle('on',on);b.ariaPressed=on;if(b.dataset.l==='2'){/* a moon where the night has lamps of its own, the word where you hold a torch */b.innerHTML=FLOOD.includes(doc.surf)?'<svg class="i"><use href="#s-moon"/></svg>Night':'Torch'}}$('street').style.filter=doc.light===2&&!TUBES[doc.surf]?'brightness(.24) saturate(.8)':''}
+function lightUI(){$('lrow').hidden=NONIGHT.includes(doc.surf);for(const b of $('lseg').children){if(b.dataset.l==='1')b.hidden=NOSUN.includes(doc.surf);const on=+b.dataset.l===(doc.light||0);b.classList.toggle('on',on);b.ariaPressed=on;if(b.dataset.l==='2'){/* a moon where the night has lamps of its own, the word where you hold a torch */b.innerHTML=FLOOD.includes(doc.surf)?'<svg class="i"><use href="#s-moon"/></svg>Night':'Torch'}}$('street').style.filter=doc.light===2&&!TUBES[doc.surf]&&doc.surf!=='tracks'?'brightness(.24) saturate(.8)':''}
 for(const b of $('lseg').children)b.onclick=()=>{/* a new morning whenever the sun is picked */if(+b.dataset.l===1&&doc.light!==1)doc.sun=.004;doc.light=+b.dataset.l;torch=null;lightUI();dirtyView=true;touchSave();if(openP==='pWall')panel(null)};
 for(const b of $('wseg').querySelectorAll('button'))b.onclick=()=>{if(b.classList.contains('lock'))return pay('This wall comes with the unlock. Brooklyn, dark grey and white are free.');if(b.dataset.s&&WALLS[b.dataset.s].wide&&doc.surf!==b.dataset.s&&Math.abs(doc.W/doc.H-WALLS[b.dataset.s].wide)>.05)return longStart(b.dataset.s);/* and the other way: a piece as long as a train would show an ordinary wall as a cropped strip (724) */if(b.dataset.s&&!WALLS[b.dataset.s].wide&&doc.W/doc.H>2.3)return longStart(b.dataset.s);/* on a phone every wall comes whole: an upright piece, or one shaped like another wall, is saved and a new one starts. Also when its own wall is tapped again on an upright piece (795) */if(PHONE&&b.dataset.s&&Math.abs(doc.W/doc.H-wideOf(b.dataset.s))>.05)return longStart(b.dataset.s);/* an empty piece goes back to the shape of the phone for a plain wall */if(PHONE&&!b.dataset.s&&doc.surf&&doc.W>doc.H&&layers.every(l=>blank.has(l.tex))){doc.dark=!!+b.dataset.d;return longStart(null)}{const a=WALLS[b.dataset.s]?.a;if(a&&innerWidth>820&&doc.W>doc.H&&Math.abs(doc.W/doc.H-a)>.08&&layers.every(l=>blank.has(l.tex)))return longStart(b.dataset.s)}if(atHome){const n=PHONE&&b.dataset.s&&doc.surf!==b.dataset.s;setTimeout(()=>{home();if(n)showAll()})}if(b.dataset.s){if(doc.surf!==b.dataset.s){doc.sf=doc.W>doc.H&&WALLS[b.dataset.s].vl||WALLS[b.dataset.s].v||null;doc.doors=null/* each wall starts its own way: train doors open, shutter down */}doc.surf=b.dataset.s}else{doc.dark=!!+b.dataset.d;doc.surf=null}resetWalls();wallTone();if(doc.surf)wallTip();touchSave();if(openP==='pWall')panel(null)};
 $('bPhoto').onclick=()=>{panel(null);if(!full())$('file').click()};
