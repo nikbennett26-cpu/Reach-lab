@@ -467,7 +467,7 @@ function pigmentFor(id,m,glass,c,metal,weakness){
  const joint=glass||metal?0:tile?.77:id==='brick'?.44:pore*.25;
  const slick=glass?1:tile?.87:cl((m.gloss||0)*1.54+.08-pore*.4,0,.86);
  const dark=1-cl(Math.max(...c)/.33,0,1),white=cl((Math.min(...c)-.66)/.32,0,1);
- const opacity=metal?1.14:1+.30*dark+.09*white-.14*weakness;
+ const opacity=metal?1.14:1+.30*dark+.20*white-.14*weakness;
  return {pore,joint,slick,opacity,metal,glass}
 }
 const spraySurface=(m,glass=false)=>{if(glass)return{dust:.74,spread:.86};if(m===PLAIN)return{dust:1,spread:1};const q=cl((m.por||0)*1.6+(m.scan?.[0]==='brick'?.20:0),0,1);return{dust:mix(.90,1.40,q),spread:mix(.93,1.18,q)}};
@@ -733,7 +733,20 @@ float hi=smoothstep(-.35,.45,m.a*2.-1.);float t0=th;/* chrome hides whatever it 
  // A filled valley still casts a shadow. Never bridge the hard paint mask or a deep open seam.
  float covered=coat*smoothstep(.05,.52,m.b);
  th*=mix(reach,max(reach,.98),covered*.84*smoothstep(.4,2.85,t0));if(Mt.y>0.){vec2 f=w*D/Z1;float n=sc1?sf.r*1.87:.12+1.750*smoothstep(.22,.72,.6*vn(f*.55)+.4*vn(f*1.7+9.));th*=mix(1.,max(n,smoothstep(1.2,4.2,th)*.95),Mt.y);}/* a good second coat closes the pits */th=mix(th,t0,.75*rL);/* a run fills what it runs over */float ds=0.;if(Rp>0.){ds=texture(Gl,Sc.xy+w*Sc.zw).g;}/* dead moss dulls a thin coat (ds) */
-gQ=smoothstep(.22,.70,m.b)*smoothstep(.10,.36,m.g);/* down in a dark groove it is a dull film, not specks */float a=drops(th);vec3 c=t.rgb/t.a*(1.-ds*.62*exp(-th*.8));// Reserve the very brightest values for highlights rather than diffuse white.
+gQ=smoothstep(.22,.70,m.b)*smoothstep(.10,.36,m.g);/* down in a dark groove it is a dull film, not specks */float a=drops(th);
+ // On enamel a dense neutral pigment film blocks substrate chroma; relief only changes illumination.
+ // Use stored optical density and a bounded opacity response, never a fill or an edge expansion.
+ float neutral=1.-smoothstep(.10,.32,max(pigment.r,max(pigment.g,pigment.b))-min(pigment.r,min(pigment.g,pigment.b)));
+ float pale=smoothstep(.60,.94,min(pigment.r,min(pigment.g,pigment.b)));
+ float film=neutral*max(darkInk,pale)*smoothstep(.19,.68,t.a);
+ float sealed=(1.-smoothstep(.075,.26,Mt.y))*(1.-rL)*(1.-mtl)*(gls?0.:1.);
+ float access=smoothstep(.27,.83,m.b)*(1.-.78*rail);
+ if(film>.001&&sealed>.001){
+  float optical=-log(1.-min(t.a,.998));
+  float opaqueFilm=1.-exp(-optical*(1.+3.25*film));
+  a=mix(a,max(a,opaqueFilm),sealed*access);
+ }
+ vec3 c=t.rgb/t.a*(1.-ds*.62*exp(-th*.8));// Reserve the very brightest values for highlights rather than diffuse white.
  float ivory=smoothstep(.68,.99,min(pigment.r,min(pigment.g,pigment.b)))*(1.-mtl);
  c*=1.-.088*ivory;
  float s=m.g*2.;if(s<1.)s=.18+.82*s;/* measured on every wall: the map made deep grooves far darker than they are in the photo, so a painted shutter had black stripes */s=mix(s,max(s,.50),rL);/* a run lies in a groove as a line, it isn't cut up by it */if(Fl<1.){float k=pool(Sc.xy+w*Sc.zw);s=mix(s,min(s,1.),(1.-Fl)*smoothstep(.12,.30,k));c*=1.-k*(1.-Fl);}if(sc1){float e=1.+(sf.g-.5)*.58*Sz.x*(1.-.55*rL)*(1.+.7*mtl);c*=min(e,max(1.,1./max(.01,max(c.r,max(c.g,c.b)))));}/* measured bumps, so they show through solid paint too, as they do on a real wall. Quiet: any stronger and the paint looks embossed. Never brighter than the colour can go, or pale specks show *//* light on a ridge brightens paint a little, it never bleaches it: on the shutter pink slats came out white */rdg=smoothstep(.10,.60,s-1.);s=mix(s,1.,(s<1.?.32:.34)*mtl);/* every bump and scratch stands out in chrome, crisper than in any other paint (843), its hollows still never go black */float s2=s>1.?1.+mix(.30,.18,Mt.w)*(1.-exp(-(s-1.)*2.)):s;c*=mix(1.,min(mix(s2,s,mtl),mix(9.,1.12,mtl)),(.92-.95*Mt.y*(1.-exp(-th*.7)))+.50*mtl);/* solid paint hides the stains of a rough wall, and keeps its light and shade */c+=mix((s2-1.)*Mt.z*mix(.8,.13,darkInk*coat),smoothstep(1.10,1.90,s)*.26,mtl)*vec3(.97,1.,1.);{vec3 z=max(c-.78,vec3(0.));c=mix(c,min(c,vec3(.78))+.18*(1.-exp(-z/.18)),mtl);}/* a slat's edge is bright silver, never flat white */
