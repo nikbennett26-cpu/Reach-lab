@@ -21,7 +21,8 @@
  /* SLOSH: the tank is drawn on a small canvas. The ink surface follows the phone's tilt on a spring, so it swings past and
     settles, and a quick move or a shake sends a ripple across it. Only draws while something is moving. */
  const TK={life:1,col:[136,136,136],sep:0,ang:0,v:0,amp:0,ph:0,dirty:1};
- function drawTank(){const r=tank.getBoundingClientRect(),W=Math.max(1,r.width-2),H=Math.max(1,r.height-2),dp=Math.min(3,devicePixelRatio||1);
+ /* the tank's box is read once and re-read only when it changes size (or is shown/hidden): reading it every frame forced a page layout on every frame of drawing */let tankBox=null;try{new ResizeObserver(()=>{tankBox=null;TK.dirty=1}).observe(tank)}catch(_){}addEventListener('resize',()=>{tankBox=null;TK.dirty=1});
+ function drawTank(){const r=tankBox||(tankBox=tank.getBoundingClientRect());if(r.width<2||r.height<2)return;const W=Math.max(1,r.width-2),H=Math.max(1,r.height-2),dp=Math.min(3,devicePixelRatio||1);
   if(tc.width!==Math.round(W*dp)||tc.height!==Math.round(H*dp)){tc.width=Math.round(W*dp);tc.height=Math.round(H*dp);tc.style.width=W+'px';tc.style.height=H+'px'}
   const x=tx;x.setTransform(dp,0,0,dp,0,0);x.clearRect(0,0,W,H);if(TK.life<=.003)return;
   const c=TK.col,full='rgb('+c.join(',')+')',sep=TK.sep,lv=H-TK.life*H,sl=Math.tan(TK.ang),N=14;

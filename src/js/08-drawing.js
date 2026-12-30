@@ -98,6 +98,7 @@ const curCol=()=>underLit(_curCol0());const _curCol0=()=>{if(!(pen.dirtAmt>(wetM
    it thickens toward an oval and loses a little width, so thick-to-thin fades until it writes almost like a bullet.
    Pressing it flat (mush) and fraying wear the shape too. One function so every place that draws the nib agrees. */
 function chWear(){return pen.metal?0:clamp(Math.max(pen.round||0,(pen.mush||0)*.85,(pen.fray||0)*.5))}
+<<<<<<< Updated upstream
 function chiselWT(sc){const rz=solid530(pen)/* a hard broad felt: blunt corners from the start, and it stays a broad nib */,fr=pen.metal?0:(pen.fray||0)*(rz?.35:1),wv=chWear()*(rz?.35:1),w0=pen.w*MM,t0=pen.th*MM,
  w=w0*(1+fr*.15)*(1-.22*wv)*sc*(1-leanNow*.28),t=(t0*(1+fr*.5)+Math.max(0,w0-t0)*.45*wv)*Math.max(.35,sc)*(1-leanNow*.6);return {w,t,rr:Math.min(t,w)/2*(pen.metal?0:rz?.62+.25*sm(clamp(wv*2)):.28+.72*sm(clamp(wv*1.23)))}}
 // Roll is part of the contact footprint, not just the visible stamp. Keep the
@@ -149,11 +150,19 @@ function chiselSweep(x,y){if(!stroke)return;const ctx=tipCtx||stk.x,a=chiselCont
  const q=stroke.chisel206,lift=chiselLift206(t,rr);
  stroke.cs={x,y,hw,ht,rr,c,n,lift,sx:q?.sx,sy:q?.sy};if(!P)return;const dd=Math.hypot(x-P.x,y-P.y);if(dd<.05||dd>Math.max(w,t)*2.2)return;
  const pts=[];for(const Q of [P,stroke.cs]){const r=Math.min(Q.rr||0,Q.hw,Q.ht);for(const[u,v]of CHISEL_CORNERS206){const dh=u===Q.sx&&v===Q.sy?(Q.lift||0):0;if(r<.3){const h=v*(Q.ht-dh);pts.push([Q.x+Q.c*u*Q.hw-Q.n*h,Q.y+Q.n*u*Q.hw+Q.c*h]);continue}const cu=u*(Q.hw-r),cv=v*(Q.ht-r-dh);for(const f of [0,.5,1]){const ang=f*Math.PI/2,du=u*r*Math.cos(ang),dv=v*r*Math.sin(ang),U=cu+du,V=cv+dv;pts.push([Q.x+Q.c*U-Q.n*V,Q.y+Q.n*U+Q.c*V])}}}
+=======
+function chiselWT(sc){const fr=pen.metal?0:pen.fray||0,wv=chWear(),w0=pen.w*MM,t0=pen.th*MM,
+ w=w0*(1+fr*.15)*(1-.22*wv)*sc*(1-leanNow*.28),t=(t0*(1+fr*.5)+Math.max(0,w0-t0)*.45*wv)*Math.max(.35,sc)*(1-leanNow*.6);return {w,t,rr:Math.min(t,w)/2*Math.max(pen.metal?0:.85,clamp(wv*1.6))}}
+function chiselSweep(x,y){if(!stroke)return;const ctx=tipCtx||stk.x,a=(angle+(stroke.v125Roll||0))*Math.PI/180,{w,t,rr}=chiselWT(curScale),hw=w/2,ht=t/2,c=Math.cos(a),n=Math.sin(a),P=stroke.cs;
+ stroke.cs={x,y,hw,ht,rr,c,n};if(!P)return;const dd=Math.hypot(x-P.x,y-P.y);if(dd<.05||dd>Math.max(w,t)*2.2)return;
+ const pts=[];for(const Q of [P,stroke.cs]){const r=Math.min(Q.rr||0,Q.hw,Q.ht);for(const[u,v]of[[-1,-1],[1,-1],[1,1],[-1,1]]){if(r<.3){pts.push([Q.x+Q.c*u*Q.hw-Q.n*v*Q.ht,Q.y+Q.n*u*Q.hw+Q.c*v*Q.ht]);continue}const cu=u*(Q.hw-r),cv=v*(Q.ht-r);for(const f of [0,.5,1]){const ang=f*Math.PI/2,du=u*r*Math.cos(ang),dv=v*r*Math.sin(ang),U=cu+du,V=cv+dv;pts.push([Q.x+Q.c*U-Q.n*V,Q.y+Q.n*U+Q.c*V])}}}
+>>>>>>> Stashed changes
  pts.sort((p,q)=>p[0]-q[0]||p[1]-q[1]);const cr=(o,p,q)=>(p[0]-o[0])*(q[1]-o[1])-(p[1]-o[1])*(q[0]-o[0]),lo=[],up=[];
  for(const p of pts){while(lo.length>1&&cr(lo[lo.length-2],lo[lo.length-1],p)<=0)lo.pop();lo.push(p)}
  for(let i=pts.length-1;i>=0;i--){const p=pts[i];while(up.length>1&&cr(up[up.length-2],up[up.length-1],p)<=0)up.pop();up.push(p)}
  lo.pop();up.pop();let h=lo.concat(up);if(h.length<3)return;let ar=0;for(let i=0;i<h.length;i++){const p=h[i],q=h[(i+1)%h.length];ar+=p[0]*q[1]-q[0]*p[1]}if(ar<0)h.reverse();/* same winding as the nib rectangle so the union never cancels */
  ctx.moveTo(h[0][0],h[0][1]);for(let i=1;i<h.length;i++)ctx.lineTo(h[i][0],h[i][1]);ctx.closePath()}
+<<<<<<< Updated upstream
 // Join consecutive Pencil footprints in the existing fill path. The two
 // support points on each ellipse follow the nib tilt and current width.
 const ipad152=/iPad/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
@@ -194,6 +203,12 @@ function tipPath(x,c,y,join,flex=0){const ctx=tipCtx||stk.x,fr=pen.metal?0:pen.f
  else{const r=pen.w*MM/2*(1+fr*.3)*sc*(pen.metal?1:1-leanNow*.32)*(fr>.15&&!pen.metal?1+(Math.random()-.5)*fr*.1:1)/* a worn felt tip doesn't hold a clean edge: each touch is a little wider or narrower, so the edge goes ragged */;if(flex>.0005&&ctx.ellipse){
  ctx.ellipse(c,y,r*(1-.38*flex),r*(1+flex)*(leanNow>.05&&!nibBody515()?1-leanNow*.45:1),stroke.flex171.angle,0,TAU)
  }else if(leanNow>.05&&!pen.metal&&!nibBody515()&&ctx.ellipse){const la=stroke&&stroke.v>.05?Math.atan2(stroke.vy,stroke.vx):0;ctx.ellipse(c,y,r,r*(1-leanNow*.45),la,0,TAU)}else ctx.arc(c,y,r,0,TAU);if(join)join152(ctx,c,y,r,tipCtx?join:null);for(let k=0;k<2;k++)if(fr>.3&&!pen.metal&&ctx.ellipse&&Math.random()<(fr-.3)*.7){/* loose fibres: fine strands pulled out at the edge and dragged along the way the pen moves */const mv=stroke&&stroke.v>.03?Math.atan2(stroke.vy,stroke.vx):0,side=Math.random()<.5?1:-1,a=mv+side*Math.PI/2+(Math.random()-.5)*.5,d=r*(.92+Math.random()*.18),L=1+fr*6*Math.random(),cx=c+Math.cos(a)*d-Math.cos(mv)*L*.6,cy=y+Math.sin(a)*d-Math.sin(mv)*L*.6;ctx.moveTo(cx+L,cy);ctx.ellipse(cx,cy,L,Math.max(.22,.3*fr),mv+(Math.random()-.5)*.45,0,TAU)}}}
+=======
+function tipPath(x,c,y){const ctx=tipCtx||stk.x,fr=pen.metal?0:pen.fray,sc=curScale;ctx.beginPath();
+ if(pen.tip==='chisel'){const a=(angle+(stroke&&stroke.v125Roll||0))*Math.PI/180,{w,t,rr}=chiselWT(sc);ctx.save();ctx.translate(c,y);ctx.rotate(a);if(rr>.3&&ctx.roundRect)ctx.roundRect(-w/2,-t/2,w,t,rr);else ctx.rect(-w/2,-t/2,w,t);
+  if(fr>.4&&Math.random()<(fr-.4)*.35){/* a loose fibre on a wrecked nib: the odd fleck right at the edge, not a spray */const u=(Math.random()-.5)*w,v=(Math.random()<.5?-1:1)*(t/2+Math.random()*fr*1.6),rr=.4+fr*.6;ctx.moveTo(u+rr,v);ctx.arc(u,v,rr,0,TAU)}ctx.restore()}
+ else{const r=pen.w*MM/2*(1+fr*.3)*sc*(pen.metal?1:1-leanNow*.32)*(fr>.15&&!pen.metal?1+(Math.random()-.5)*fr*.1:1)/* a worn felt tip doesn't hold a clean edge: each touch is a little wider or narrower, so the edge goes ragged */;if(leanNow>.05&&!pen.metal&&ctx.ellipse){const la=stroke&&stroke.v>.05?Math.atan2(stroke.vy,stroke.vx):0;ctx.ellipse(c,y,r,r*(1-leanNow*.45),la,0,TAU)}else ctx.arc(c,y,r,0,TAU);for(let k=0;k<2;k++)if(fr>.3&&!pen.metal&&ctx.ellipse&&Math.random()<(fr-.3)*.7){/* loose fibres: fine strands pulled out at the edge and dragged along the way the pen moves */const mv=stroke&&stroke.v>.03?Math.atan2(stroke.vy,stroke.vx):0,side=Math.random()<.5?1:-1,a=mv+side*Math.PI/2+(Math.random()-.5)*.5,d=r*(.92+Math.random()*.18),L=1+fr*6*Math.random(),cx=c+Math.cos(a)*d-Math.cos(mv)*L*.6,cy=y+Math.sin(a)*d-Math.sin(mv)*L*.6;ctx.moveTo(cx+L,cy);ctx.ellipse(cx,cy,L,Math.max(.22,.3*fr),mv+(Math.random()-.5)*.45,0,TAU)}}}
+>>>>>>> Stashed changes
 function bleedAt(x,y,r,al,gx,gy=1){const ctx=stk.x,g=ctx.createRadialGradient(0,0,0,0,0,r),rgb=hex(color).join(',');
  g.addColorStop(0,`rgba(${rgb},${al})`);g.addColorStop(.6,`rgba(${rgb},${al*.6})`);g.addColorStop(1,`rgba(${rgb},0)`);
  ctx.save();ctx.translate(x,y);ctx.scale(gx,gy);ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,r,0,TAU);ctx.fill();ctx.restore()}

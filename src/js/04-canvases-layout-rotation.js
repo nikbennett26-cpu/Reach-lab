@@ -70,7 +70,11 @@ function doLayout(){
    }catch(_){try{const m=old.getContext('2d');m.globalCompositeOperation='destination-in';m.drawImage(idm.c,0,0)}catch(__){}}
   }
   const idmC=cp(idm);if(ldBand&&idmC)idmC.getContext('2d').clearRect(0,ldBand.y0px,idmC.width,ldBand.lh);
+<<<<<<< Updated upstream
   olds=[[idm,idmC],[ghost,cp(ghost)],[ghostC,cp(ghostC)],[smearC,cp(smearC)],[metal,metal.c.width?cp(metal):null],[etchL,etchL.c.width?cp(etchL):null],[fjL,fjL.c.width?cp(fjL):null],[overL,overOn&&overL.c.width?cp(overL):null]];
+=======
+  olds=[[idm,idmC],[ghost,cp(ghost)],[ghostC,cp(ghostC)],[smearC,cp(smearC)],[metal,metal.c.width?cp(metal):null],[etchL,etchL.c.width?cp(etchL):null],[fjL,fjL.c.width?cp(fjL):null]];
+>>>>>>> Stashed changes
   grids={GW,GH_,inkG,colG,washG,LM,LMW,LMH,v126GapMask,LD:LD?(()=>{const c=document.createElement('canvas');c.width=LD.width;c.height=LD.height;c.getContext('2d').drawImage(LD,0,0);return c})():null};
  }
  /* compute old photo frame before mutating W, H */

@@ -18,6 +18,7 @@ let _spT=0,_spF=0;function stylusPress(now){const dt=Math.min(.05,Math.max(0,(no
 let smWet=0,smB=null,_smT=0;function smearDry(now){const dt=Math.min(.1,Math.max(0,(now-(_smT||now))/1000));_smT=now;if(smWet<=0||!smB||!smearC||!smearC.c.width)return;if(down&&tool==='buff')return;
  const fast=fastDry||now<dryHold,d=Math.min(smWet,dt*(fast?1.35:.05));if(d<=0)return;smWet-=d;/* V111: smearC contains pigment, not solvent. Drying must not erase it. Existing water/solvent animation handles evaporation. */dirty=true;if(smWet<=0){smWet=0;smB=null}}
 function alleyLivePriority(){return !!(down&&stroke&&tool==='draw'&&cur&&((cur.id==='alley'&&(lastPT==='touch'||lastPT==='pen'))||(cur.id==='sticker'&&(lastPT==='touch'||lastPT==='pen')))&&performance.now()-lastMove<120)}
+<<<<<<< Updated upstream
 /* THE WALL RESTS BEHIND A WINDOW (646): the pen screen covers the whole phone, yet the wall was still drawn in full sixty times a second behind it, which made the
    pens and bottles stutter in. Covered completely it is not drawn at all; behind a window with the wall dimmed round it, twelve times a second. Runs and drying
    carry on either way, and the first frame after it closes (or is pulled down) shows the wall as it is by then. */
@@ -28,6 +29,12 @@ function frameBody(now){if(!down&&now-lastUpT>250)try{warmAlleyCache()}catch(_){
  const look128=lookQ.length&&!down&&!alleyBusy&&(cur.id!=='night'||now-lastUpT>48);
  if(look128)lookStep();
  if(liftQ.length&&!down&&!alleyBusy&&!look128&&now-lastUpT>(cur&&cur.id==='sticker'?220:140))runLiftJob();if(stopRuns.length&&down)try{refeedRuns()}catch(_){}if(!down&&drips.length)for(const d of drips)if(d.t0===Infinity)releaseHeldRun228(d,performance.now(),cur.id,playOn||!!playTail);/* (safety: a held run is always let go once the pen is up) */if(down){upT=now;fastDry=false}else if(!upT)upT=now;const fd=fastDry?(window.HSPhysicsV9?4:12):1,dryDone=(!down&&!drips.length)?2.6:1,dk=(1+(DRYK-1)*clamp((now-upT-500)/500))*fd,ddt=dt*dk*dryDone;tickSilverWet213(dt,fastDry&&!down,now);if(!down&&wgOn2)glossFade(dk*DRYALL*dryDone);let anyW=false;for(const k in WET)if(WET[k].active&&k!=='etch'){if((dryDone>1||fastDry)&&WET[k].until>now)WET[k].until-=dt*(fastDry?(window.HSPhysicsV9?3000:9000):1650);anyW=true}if(fastDry&&!down){const adv=dt*10000;for(const L of bleedL)L.t0-=L.slowFD?dt*1500/* a colour change still fades, just quicker */:adv;for(const c of chromes)c.t0-=adv;for(const p of shifts)p.t0-=adv;for(const p of etches)p.t0-=adv;if(etS)etS.e=(etS.e||0)+dt*5;for(const p of spreads)p.t0-=adv;for(const b of blooms)b.t0-=adv}if(!down&&(wgOn2||anyW)&&lightOn&&now-lAt>(LOWGPU?65:42))dirty=true;/* smoothly melt the wet sheen while drying */if(!down&&!drips.length&&now-lastSnapAt>1400&&(etches.length||shifts.length||spreads.length||chromes.length||bleedL.length)){lastSnapAt=now;prepSnap()}if(!down||((++bgTick&1)===0)){if((!fastDry||down)&&!alleyLivePriority())flowStep(down?dt*2:dt);if(!alleyLivePriority()&&!(down&&cur.id==='night')){runSpreads(now);runShifts(now);runEtches(now)}}stepTilt(now);
+=======
+function frameBody(now){if(!down&&now-lastUpT>250)try{warmAlleyCache()}catch(_){}try{smearDry(now)}catch(_){}try{flushPen()}catch(_){}try{stylusPress(now)}catch(_){}{const _gd=Math.min(.1,Math.max(0,(now-(gRetT||now))/1000));gRetT=now;const _tg=(typeof pad!=='undefined'&&pad&&pad.dampT)?2.6:0;if(gRet<_tg&&!down){gRet=Math.min(_tg,gRet+_gd*((fastDry||now<dryHold)?3.5:.22));dirty=true}}rhGen++;const dt=(now-prev)/1000;prev=now;{const _l=fastDry||now<dryHold;if(_l!==dryLit){dryLit=_l;const _b=document.getElementById('dryBtn');if(_b){_b.classList.toggle('on',dryLit);_b.setAttribute('aria-pressed',dryLit?'true':'false')}document.body.classList.toggle('hsDryActive',dryLit);for(const el of document.querySelectorAll('#fsDry,.tools .dup.dry'))el.setAttribute('aria-pressed',dryLit?'true':'false')}}const alleyBusy=cur&&cur.id==='alley'&&(down||now-lastUpT<320);
+ const look128=lookQ.length&&!down&&!alleyBusy;
+ if(look128)lookStep();
+ if(liftQ.length&&!down&&!alleyBusy&&!look128&&now-lastUpT>(cur&&cur.id==='sticker'?220:140))runLiftJob();if(stopRuns.length&&down)try{refeedRuns()}catch(_){}if(!down&&drips.length)for(const d of drips)if(d.t0===Infinity){d.t0=performance.now()+1000+(d.hs?d.hs.dl:0);d.hs=null}/* (safety: a held run is always let go once the pen is up) */if(down){upT=now;fastDry=false}else if(!upT)upT=now;const fd=fastDry?(window.HSPhysicsV9?4:12):1,dryDone=(!down&&!drips.length)?2.6:1,dk=(1+(DRYK-1)*clamp((now-upT-500)/500))*fd,ddt=dt*dk*dryDone;if(!down&&wgOn2)glossFade(dk*DRYALL*dryDone);let anyW=false;for(const k in WET)if(WET[k].active&&k!=='etch'){if((dryDone>1||fastDry)&&WET[k].until>now)WET[k].until-=dt*(fastDry?(window.HSPhysicsV9?3000:9000):1650);anyW=true}if(fastDry&&!down){const adv=dt*10000;for(const L of bleedL)L.t0-=L.slowFD?dt*1500/* a colour change still fades, just quicker */:adv;for(const c of chromes)c.t0-=adv;for(const p of shifts)p.t0-=adv;for(const p of etches)p.t0-=adv;if(etS)etS.e=(etS.e||0)+dt*5;for(const p of spreads)p.t0-=adv;for(const b of blooms)b.t0-=adv}if(!down&&(wgOn2||anyW)&&lightOn&&now-lAt>(LOWGPU?65:42))dirty=true;/* smoothly melt the wet sheen while drying */if(!down&&!drips.length&&now-lastSnapAt>1400&&(etches.length||shifts.length||spreads.length||chromes.length||bleedL.length)){lastSnapAt=now;prepSnap()}if(!down||((++bgTick&1)===0)){if(fastDry&&!down){if(!window.HSPhysicsV9)for(let _k=0;_k<4;_k++)flowStep(Math.min(dt,.035))}else if(!alleyLivePriority())flowStep(down?dt*2:dt);if(!alleyLivePriority()){runSpreads(now);runShifts(now);runEtches(now)}}stepTilt(now);
+>>>>>>> Stashed changes
  for(const p of PENS)if(p.shake&&p.mix>.25){const heavy=['alcpaint','oil','water'].includes(p.ink)||!!p.gloss;/* pigment settles out over many minutes, not seconds: a shaken pen stays usable for a good while, and writing keeps it stirred */const rate=heavy?1/1500:1/2600;p.mix=Math.max(.25,p.mix-dt*(down&&p===pen?rate*.05:rate))};mixT+=dt;if(mixT>.25){mixT=0;showMix()}
  /* a chisel dye squeezer (Duzee, Remar) keeps a dense line: letting the squeeze level sink starved it to a pale grey after the first stroke */if(pen&&pen.squeeze&&pen.tip==='chisel'&&(pen.sat??0)<.9)pen.sat=.9;
  /* the rag is applied once per frame, just before the picture is composed (not inside the touch handler), and no more often than it can keep up with: it was a heavy job run mid-touch every 24 ms, which starved the touch input and made the wipe stutter */if(buffQ&&down&&tool==='buff'){const gap=Math.max(16,Math.min(80,_bfCost*1.15));if(now-(toolMove._bt||0)>=gap){const q=buffQ;buffQ=null;toolMove._bt=now;const _t0=performance.now();buffAt(q.a,q.b);_bfCost=_bfCost*.6+(performance.now()-_t0)*.4}}
@@ -160,7 +167,11 @@ const rlTiltLive=()=>metalOn||fjOn||glossOn||shiftOn||(lightOn&&(satOn||wgOn2))|
 let rlStill=0,rlSleeping=false,rlTO=0,rlRaf=0;
 function rlBusy(){try{
  if(down||stroke||dirty||playOn||playTail||playRecMR||fastDry||waterOn||flowOn||wgOn||wgOn2||performance.now()<dryHold||dryLit)return true;
+<<<<<<< Updated upstream
  if(silverWet213.length||drips.length||falls.length||bleedL.length||chromes.length||shifts.length||etches.length||etS||spreads.length||blooms.length||wetQ.length||mist.length||lookQ.length||liftQ.length||pickQ.length||pigQ.length)return true;
+=======
+ if(drips.length||falls.length||bleedL.length||chromes.length||shifts.length||etches.length||spreads.length||blooms.length||wetQ.length||mist.length||lookQ.length||liftQ.length||pickQ.length||pigQ.length)return true;
+>>>>>>> Stashed changes
  if(typeof shelfLive==='function'&&shelfLive())return true;for(const k in WET)if(WET[k].active)return true;
  if(rlTiltLive()&&Math.abs(tilt.tx-tilt.x)+Math.abs(tilt.ty-tilt.y)>.005)return true;
  /* unconditional, not gated by how much tilt has changed: a slow, gentle hold is a real motion too, and the
@@ -220,16 +231,27 @@ addEventListener('pagehide',clearGlossScratch);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)clearGlossScratch()});
 /* V18: optical response only; independent of fluid movement and cure time. */
 function wetShineK(ty){return ({oil:.94,alcpaint:.86,fluid:.78,water:.54,solid:.56,alcohol:.47,stain:.57,bleed:.52,flow:.89,future:.7,chrome:0,etch:0})[ty]??.65}
+<<<<<<< Updated upstream
 function glossAdd(){sheenOf646=null;if(INK[pen.ink]&&INK[pen.ink].etch)return;if(waxStick637()&&!demo){/* a dry stick has no wet shine; it only covers the shine of a line under it */for(const c of [satOn&&SAT,wgOn2&&GLW]){if(!c)continue;const x=c.getContext('2d');x.save();x.setTransform(1,0,0,1,0,0);sClip(x);x.globalCompositeOperation='destination-out';x.drawImage(stk.c,0,0);x.restore()}return}const pts=stroke&&stroke.pts,rad=R(),kSheen=(SHEEN[pen.ink]||0)*(((pen.squeeze&&pen.tip==='round'&&!pen.metal)||pen.tip==='roller')?0:1)*(pen.gloss?1.25:1)*(pen.sheen!=null?pen.sheen:1)*(1-.85*clamp((stroke&&stroke.s&&stroke.s.absorb)||0));if(kSheen>0&&!demo){const c=satC().getContext('2d'),tmpS=glScr(0,stk.c.width,stk.c.height);const tx=tmpS.getContext('2d');tx.save();tx.setTransform(1,0,0,1,0,0);sClip(tx);stampFlowSheen(tx,Math.min(1,kSheen*(INK[pen.ink].gloss?1:.9)),pts,rad);tx.setTransform(1,0,0,1,0,0);tx.globalCompositeOperation='destination-in';tx.drawImage(stk.c,0,0);microGloss230(tx,stroke.s);tx.restore();c.save();c.setTransform(1,0,0,1,0,0);sClip(c);c.globalCompositeOperation='destination-out';c.drawImage(stk.c,0,0);c.globalCompositeOperation='source-over';c.globalAlpha=1;c.drawImage(tmpS,0,0);c.restore();satOn=true}if(!lightOn)return;const BW=baked.c.width,BH=baked.c.height;if(!GLW||GLW.width!==BW||GLW.height!==BH){GLW=document.createElement('canvas');GLW.width=BW;GLW.height=BH}const g=GLW.getContext('2d'),tmpG=glScr(1,BW,BH);const gx=tmpG.getContext('2d');gx.save();gx.setTransform(1,0,0,1,0,0);sClip(gx);stampFlowSheen(gx,window.HSPhysicsV18?v130Shine(pen.ink,stroke.s)*(1-.45*clamp((stroke&&stroke.s&&stroke.s.absorb)||0))*(((pen.squeeze&&pen.tip==='round'&&!pen.metal)||pen.tip==='roller')?.88:1):(((pen.squeeze&&pen.tip==='round'&&!pen.metal)||pen.tip==='roller')?0:1),pts,rad*1);gx.setTransform(1,0,0,1,0,0);if(stroke&&paintBody624(stroke.ink,stroke.s)){/* the stretched reflection takes over from these round blobs */gx.globalCompositeOperation='destination-out';gx.globalAlpha=.72;gx.drawImage(stk.c,0,0);gx.globalAlpha=1}gx.globalCompositeOperation='destination-in';gx.drawImage(stk.c,0,0);microGloss230(gx,stroke.s);gx.restore();g.save();g.setTransform(1,0,0,1,0,0);sClip(g);g.globalCompositeOperation='destination-out';g.globalAlpha=1;g.drawImage(stk.c,0,0);g.globalCompositeOperation='source-over';g.drawImage(tmpG,0,0);g.restore();wgT2=performance.now();GLW.age=0;GLW.fade=1;GLW.tau=v130GlossTime(pen.ink,stroke.s,stroke)*dryMul()/* the wet shine fades on the brew's own drying clock */;wgOn2=true;lForce=true;slForce=true}
 function v130Shine(k,s){
  const spec=wetShineK(k);
  return Math.min(1.12,spec*v130Finish(s||{}).gloss*1.16)
+=======
+function glossAdd(){if(INK[pen.ink]&&INK[pen.ink].etch)return;const pts=stroke&&stroke.pts,rad=R(),kSheen=(SHEEN[pen.ink]||0)*(((pen.squeeze&&pen.tip==='round'&&!pen.metal)||pen.tip==='roller')?0:1)*(pen.gloss?1.25:1)*(pen.sheen!=null?pen.sheen:1)*(1-.85*clamp((stroke&&stroke.s&&stroke.s.absorb)||0));if(kSheen>0&&!demo){const c=satC().getContext('2d'),tmpS=glScr(0,stk.c.width,stk.c.height);const tx=tmpS.getContext('2d');tx.save();tx.setTransform(1,0,0,1,0,0);sClip(tx);stampFlowSheen(tx,Math.min(1,kSheen*(INK[pen.ink].gloss?1:.9)),pts,rad);tx.setTransform(1,0,0,1,0,0);tx.globalCompositeOperation='destination-in';tx.drawImage(stk.c,0,0);tx.restore();c.save();c.setTransform(1,0,0,1,0,0);sClip(c);c.globalCompositeOperation='destination-out';c.drawImage(stk.c,0,0);c.globalCompositeOperation='source-over';c.globalAlpha=1;c.drawImage(tmpS,0,0);c.restore();satOn=true}if(!lightOn)return;const BW=baked.c.width,BH=baked.c.height;if(!GLW||GLW.width!==BW||GLW.height!==BH){GLW=document.createElement('canvas');GLW.width=BW;GLW.height=BH}const g=GLW.getContext('2d'),tmpG=glScr(1,BW,BH);const gx=tmpG.getContext('2d');gx.save();gx.setTransform(1,0,0,1,0,0);sClip(gx);stampFlowSheen(gx,window.HSPhysicsV18?v130Shine(pen.ink,stroke.s)*(1-.45*clamp((stroke&&stroke.s&&stroke.s.absorb)||0))*(((pen.squeeze&&pen.tip==='round'&&!pen.metal)||pen.tip==='roller')?.88:1):(((pen.squeeze&&pen.tip==='round'&&!pen.metal)||pen.tip==='roller')?0:1),pts,rad);gx.setTransform(1,0,0,1,0,0);gx.globalCompositeOperation='destination-in';gx.drawImage(stk.c,0,0);gx.restore();g.save();g.setTransform(1,0,0,1,0,0);sClip(g);g.globalCompositeOperation='destination-out';g.globalAlpha=1;g.drawImage(stk.c,0,0);g.globalCompositeOperation='source-over';g.drawImage(tmpG,0,0);g.restore();wgT2=performance.now();GLW.age=0;GLW.fade=1;GLW.tau=v130GlossTime(pen.ink,stroke.s,stroke)*dryMul()/* the wet shine fades on the brew's own drying clock */;wgOn2=true;lForce=true;slForce=true}
+function v130Shine(k,s){
+ const spec=wetShineK(k);
+ return Math.min(1,spec*v130Finish(s||{}).gloss)
+>>>>>>> Stashed changes
 }
 function v130GlossTime(k,s,st){
  const mass=clamp(((st.lv||0)-.84)/.66)*.65+.35*clamp((st.dwell||0)/.35);
  return (.9+(TAUS[k]||1.5)*.7)*(CURE[k]||1)*(1+.24*mass)*(1-.32*clamp(s.absorb||0))
 }
+<<<<<<< Updated upstream
 function wetEnv(w,now){if(!w||!w.active)return 0;const dur=Math.max(400,(w.until||now)-(w.t0||now-1000)),rem=clamp(((w.until||now)-now)/dur,0,1);return sm(clamp(rem/.62))*(.66+.34*sm(rem))}
+=======
+function wetEnv(w,now){if(!w||!w.active)return 0;const dur=Math.max(400,(w.until||now)-(w.t0||now-1000)),rem=clamp(((w.until||now)-now)/dur,0,1);return rem>=.45?1:sm(rem/.45)}
+>>>>>>> Stashed changes
 function glossFade(rate){if(!wgOn2||!GLW)return;const now=performance.now(),dt=(now-wgT2)/1000;if(dt<.016)return;wgT2=now;const r=rate||DRYALL,ddt=dt*r,tau=GLW.tau||((.9+(TAUS[pen.ink]||1.5)*.7)*(CURE[pen.ink]||1)),maxAge=tau*4.2;GLW.age=(GLW.age||0)+ddt;const t=clamp(GLW.age/maxAge,0,1);GLW.fade=Math.exp(-GLW.age/(tau*1.15))*(1-sm(clamp((t-.55)/.45,0,1)));const g=GLW.getContext('2d'),k=1-Math.exp(-ddt/(tau*1.4));if(k>.035){g.globalCompositeOperation='destination-out';g.globalAlpha=Math.min(.5,k);g.fillRect(0,0,GLW.width,GLW.height);g.globalAlpha=1;g.globalCompositeOperation='source-over'}if(GLW.fade<.008||GLW.age>=maxAge){g.clearRect(0,0,GLW.width,GLW.height);GLW.fade=0;wgOn2=false}}
 let LCOMB=null,LMASK=null,lAt=0,lTilt=[9,9],lForce=true;
 /* one combined light layer at half resolution: wall reflection + catch-lights, added in one draw */
@@ -266,7 +288,11 @@ const lprof=()=>(cur&&LPROF[cur.id])||LP0;
 function glGlare(cw,ch,maskCanvas,strength){if(!glGlareInit())return null;const lamp=lamp139(),LP=lprof();strength*=LP.k;try{const {gl,c,u}=GLG;if(c.width!==cw||c.height!==ch){c.width=cw;c.height=ch}gl.viewport(0,0,cw,ch);
  gl.bindTexture(gl.TEXTURE_2D,GLG.tex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,maskCanvas);
  const tx=v125LightX(tilt&&tilt.x),ty=clamp((tilt&&tilt.y)||0,-1,1);let lx=-tx*1.35+.12,ly=-ty*1.35-1.05,lz=.62;const lL=Math.hypot(lx,ly,lz)||1;lx/=lL;ly/=lL;lz/=lL;let hx=lx,hy=ly,hz=lz+1;const hL=Math.hypot(hx,hy,hz)||1;
+<<<<<<< Updated upstream
  gl.uniform2f(u.px,1/maskCanvas.width,1/maskCanvas.height);gl.uniform2f(u.sz,cw,ch);gl.uniform3f(u.H,hx/hL,hy/hL,hz/hL);gl.uniform2f(u.G,cw*(lamp.x+tx*.82),ch*(lamp.y+ty*.72));gl.uniform2f(u.invR,1/Math.max(1,cw*.15*1.1*LP.rx),1/Math.max(1,ch*.11*1.1*LP.ry));gl.uniform1f(u.st,strength);gl.uniform3f(u.tone,236+18*lamp.warm,232-6*lamp.warm,226-36*lamp.warm);
+=======
+ gl.uniform2f(u.px,1/maskCanvas.width,1/maskCanvas.height);gl.uniform2f(u.sz,cw,ch);gl.uniform3f(u.H,hx/hL,hy/hL,hz/hL);gl.uniform2f(u.G,cw*(.5+tx*.82),ch*(.36+ty*.72));gl.uniform2f(u.invR,1/Math.max(1,cw*.15*1.1*LP.rx),1/Math.max(1,ch*.11*1.1*LP.ry));gl.uniform1f(u.st,strength);
+>>>>>>> Stashed changes
  gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);return c}catch(e){GLG.ok=false;return null}}
 /* The glare can be drawn by the graphics chip (WebGL) or by the processor. Which is quicker depends on the phone (a phone with no
    real graphics chip runs WebGL in software, where it's the slower of the two), so the app times both on this device and keeps
@@ -279,7 +305,11 @@ function paintOverheadGlare(ctx,cw,ch,maskCanvas,strength,sc){const canGL=(!sc||
  if(canGL){const dt=performance.now()-t0;if(done){GLQ.g=GLQ.ng?GLQ.g*.7+dt*.3:dt;GLQ.ng++}else if(!useGL){GLQ.c=GLQ.nc?GLQ.c*.7+dt*.3:dt;GLQ.nc++}}}
 function paintGlareCPU(ctx,cw,ch,maskCanvas,strength,sc){sc=sc||1;/* sc<1: work at reduced resolution (the glare is soft; far fewer pixels to read back and shade) */
  const tx=v125LightX(tilt&&tilt.x),ty=clamp((tilt&&tilt.y)||0,-1,1);
+<<<<<<< Updated upstream
  const lamp=lamp139(),gx=Math.ceil(cw*sc)*(lamp.x+tx*.82),gy=Math.ceil(ch*sc)*(lamp.y+ty*.72);
+=======
+ const gx=Math.ceil(cw*sc)*(.50+tx*.82),gy=Math.ceil(ch*sc)*(.36+ty*.72);
+>>>>>>> Stashed changes
  const LP=lprof();strength*=LP.k;const rx=Math.ceil(cw*sc)*.15*LP.rx,ry=Math.ceil(ch*sc)*.11*LP.ry;
  /* Full cw x ch height-field with tight 1.05px dome blur so thin 1-3px drips keep sharp 3D meniscus normals,
     accelerated by a coarse stride-4 bounding-box pass so blank wall pixels cost almost zero CPU */
@@ -393,8 +423,13 @@ function lightLayers(){const P=dpr,sc=.5,cw=Math.ceil(W*P*sc),ch=Math.ceil(H*P*s
  if(satOn&&SAT&&cur.id!=='night'){m.globalAlpha=1;m.drawImage(SAT,0,0,SAT.width,SAT.height,0,0,cw,ch);maxS=Math.max(maxS,1)}
  if(gFade>.005){m.globalAlpha=gFade;m.drawImage(GLW,0,0,GLW.width,GLW.height,0,0,cw,ch);maxS=Math.max(maxS,gFade)}
  for(const k in WET){const wk=WET[k];if(k==='etch')continue;if(wk.active){const env=wetEnv(wk,nowL);if(env>.005){m.globalAlpha=.85*env*(window.HSPhysicsV18?v130Shine(k,cur):1);m.drawImage(wk.c,0,0,wk.c.width,wk.c.height,0,0,cw,ch);maxS=Math.max(maxS,env)}}}
+<<<<<<< Updated upstream
  if(box)m.restore();m.globalAlpha=1;try{m.filter='none'}catch(_){}
  if(maxS>.005&&box){microLight230(m,cw,ch,true);paintOverheadGlare(x,cw,ch,LMASK,Math.min(1,.95*maxS));
+=======
+ m.globalAlpha=1;try{m.filter='none'}catch(_){}
+ if(maxS>.005){paintOverheadGlare(x,cw,ch,LMASK,Math.min(1,.95*maxS));
+>>>>>>> Stashed changes
   /* keep the shine ON the paint: the glare is worked out on softened, half-size paint, which spread a faint glow a few px past
      every thin drip once the daylight sheen got broad. Trim it to the paint pulled in by one pixel. */
   const sh=lightLayers._s||(lightLayers._s=document.createElement('canvas'));if(sh.width!==cw||sh.height!==ch){sh.width=cw;sh.height=ch}const sx=sh.getContext('2d');sx.save();sx.setTransform(1,0,0,1,0,0);boxClip646(sx,box);sx.filter='none';sx.globalCompositeOperation='copy';sx.drawImage(LMASK,0,0);sx.globalCompositeOperation='destination-in';for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]])sx.drawImage(LMASK,dx,dy);
@@ -403,6 +438,7 @@ function lightLayers(){const P=dpr,sc=.5,cw=Math.ceil(W*P*sc),ch=Math.ceil(H*P*s
  else{x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,cw,ch)}
  x.globalCompositeOperation='source-over';LCOMB._wall175=cur.id;LCOMB._box647=maxS>.005?box:null}
 function wetLayerActive(){for(const k in WET)if(WET[k].active)return true;return false}
+<<<<<<< Updated upstream
 let glare147=null;
 function nightGloss147(){
  return down&&cur&&cur.id==='night'&&lightOn&&glossOn&&glL.c.width&&glC.width===Math.ceil(glL.c.width/2)&&glC.height===Math.ceil(glL.c.height/2)&&LCOMB&&LCOMB.width&&!(typeof etchAgeA==='number'&&etchAgeA)
@@ -428,3 +464,9 @@ function drawLight(x){if(!W||!lightOn)return;
 /* the light only lies where there is ink: blending the whole screen for it took half of every frame while writing (647) */
 function lightDraw647(x,w,h){if(nightGloss147()){x.drawImage(cachedLight147(),0,0,w,h);return}const b=LCOMB._box647;if(b===null)return;if(!b){x.drawImage(LCOMB,0,0,w,h);return}
  const cw=LCOMB.width,ch=LCOMB.height,x0=Math.max(0,b[0]-2),y0=Math.max(0,b[1]-2),x1=Math.min(cw,b[0]+b[2]+2),y1=Math.min(ch,b[1]+b[3]+2),kx=w/cw,ky=h/ch;x.drawImage(LCOMB,x0,y0,x1-x0,y1-y0,x0*kx,y0*ky,(x1-x0)*kx,(y1-y0)*ky)}
+=======
+function drawLight(x){if(!W||!lightOn)return;const k=W+'x'+H;if(litKey!==k){litKey=k;freeC(ENV);freeC(ENVB);freeC(LIT);ENV=ENVB=LIT=null;lForce=true;slForce=true}if(!ENV)buildEnv();if(!LIT)buildLit();
+ const now=performance.now(),tv=[v125LightX(tilt.x),tilt.y||0],moved=Math.abs(tv[0]-lTilt[0])+Math.abs(tv[1]-lTilt[1])>.01,busy=wgOn2||(window.HSPhysicsV11?wetLayerActive():Object.values(WET).some(w=>w.active));
+ /* never rebuild mid-stroke (keeps drawing smooth); while ink dries, refresh smoothly so wet sheen melts away */const lInt=(moved?(LOWGPU?50:33):busy?(LOWGPU?220:150)/* drying sheen fades over seconds: a few refreshes a second is plenty (at 30 a second this rebuild filled every frame between strokes) */:(LOWGPU?220:140))*[1,1.8,3,3][QA.lvl];if(!down&&now-lUpAt>350&&(lForce||(now-lAt>lInt&&(moved||busy)/* leave the moment after a stroke free, when the next one usually starts */))){lightLayers();lAt=now;lTilt=tv;lForce=false}
+ const P=dpr;x.save();x.imageSmoothingEnabled=true;x.globalCompositeOperation='screen';x.globalAlpha*=1-.92*(typeof etchAgeA==='number'?etchAgeA:0);if(LCOMB&&LCOMB.width&&LCOMB.height)x.drawImage(LCOMB,0,0,W*P,H*P);x.restore()}
+>>>>>>> Stashed changes

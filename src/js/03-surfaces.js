@@ -297,7 +297,13 @@ function drawTileWallFX(x){if(!bands||!bands.length)return;
  x.setTransform(1,0,0,1,0,0)}
 
 /* Glass window is held back for now (sold later as an extra): hidden from the wall picker, nothing else about it changes. Remove 'glass' here to bring it back. */
+<<<<<<< Updated upstream
 const HIDE_SURF=new Set(['glass','tile','stairs','passage'/* the tiled tunnel took its place */,'night'/* the owner took the hoarding off; kept so saved walls and recordings on it still open */]);/* tile & subway stairwell pulled from the wall picker for now — plain black/white plastic only */
 /* the wall list, by the kind of place (7.99.763), the two free ones first. A wall that is in none of them, such as your own photo, comes last */
 const PLACES763=[['Plain',['wplastic','plastic','sticker']],['Street',['shop','rbox','reddoor','gbox','unit','van']],['Underground',['tunnel','tmap','tube']]],place763=id=>{const i=PLACES763.findIndex(p=>p[1].includes(id));return i<0?9:i},rank763=id=>place763(id)*100+(PLACES763[place763(id)]?.[1].indexOf(id)??0);
 const SURF_UI=SURF.filter(s=>!HIDE_SURF.has(s.id)).sort((a,b)=>rank763(a.id)-rank763(b.id));
+=======
+const HIDE_SURF=new Set(['glass','tile','stairs']);/* tile & subway stairwell pulled from the wall picker for now — plain black/white plastic only */
+SURF.push({id:'practice',name:'Practice paper',noLedge:1,noGrid:1,absorb:.48,rough:.13,repel:.06,flex:.05,gx:1,scan:1,gen(u,v){const f=n(90,90,u,v);return[f,248+2*f,247+2*f,243+2*f]}});
+const SURF_UI=SURF.filter(s=>!HIDE_SURF.has(s.id));
+>>>>>>> Stashed changes

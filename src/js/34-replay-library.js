@@ -41,10 +41,15 @@ function rlCopy(){const L=RL_LAYERS(),o={};for(const k in L){const c=L[k].c;if(c
   g.globalAlpha=1;g.globalCompositeOperation='source-over';for(const b of chromes)if(b.c?.width)g.drawImage(b.c,b.x,b.y)
  }return o}
 async function rlSaveNow(force){
+<<<<<<< Updated upstream
  if(!rlRestored||!W||!H||!cur||rlWiped||/^localphoto/.test(cur.id)||playOn||playTail)return;
  const wet=drips.length||bleedL.length||chromes.length;
  /* never in the middle of a line. While it is still wet, once, a few seconds after the pen was last down (runs can go on for ages and a phone can close the app at any moment); then again when all is dry */
  if(down||!force&&wet&&(rlWetSaved||performance.now()-rlTouch<3500)){rlLater();return}
+=======
+ if(!rlRestored||!W||!H||!cur||rlWiped||/^localphoto/.test(cur.id))return;
+ if(!force&&(down||playOn||drips.length)){rlAutoSave();return}/* reading back the wall stalls drawing: wait until it's still */
+>>>>>>> Stashed changes
  if(rlSaveBusy){rlSaveAgain=true;return}
  rlSaveBusy=true;if(wet)rlWetSaved=true;
  const t=rlWallToken(),wipes=rlWipes,here=()=>t.surf===cur?.id&&t.W===W&&t.H===H&&t.dpr===dpr&&wipes===rlWipes&&!rlWiped;let copy={};

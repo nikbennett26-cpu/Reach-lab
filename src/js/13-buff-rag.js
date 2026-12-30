@@ -188,6 +188,7 @@ function buffAt(a,b){
   lift=clamp((lift*(.38+.95*(1-dyeFirst)+.18*pSq)+baseLift*.16*(1-dyeFirst))*exposure*(1+.24*dyeFirst),0,.78);
  }
  // Small recesses retain a fraction of the stain during a wipe.
+<<<<<<< Updated upstream
  if(lift>0&&bm)lift=Math.min(.94,lift*scrub136(s,bm,dyeB,layerN,wg[inkCell(b.x,b.y)]))*(1-.17*v128Tooth(v120Relief(s,b.x,b.y),s.rough)*clamp(bm.ghost+bm.hold));
  if(st600&&dyeB&&baseLift>0)lift=wipeShare600(sl,RW,1-wipeLift600(layerN,bm,s));
  else if(st600&&!dyeB)lift*=layerN<2?.55:.8;/* paint: the first scrub smears it and leaves the letters standing in the smudge */
@@ -195,6 +196,9 @@ function buffAt(a,b){
  const gain215=materialBuff?buffGain215(layerN,bm):null;
  const tile215=!!gain215&&lift>0&&(tiled652(s.id)||s.id==='tile'||s.base==='tile');
  const glass215=gain215?.glass>.01&&!(st600&&(dyeB||pad.dyeWash))?buffGlass215(s,X0,Y0,D,M):null;
+=======
+ if(lift>0&&bm)lift*=1-.17*v128Tooth(v120Relief(s,b.x,b.y),s.rough)*clamp(bm.ghost+bm.hold);
+>>>>>>> Stashed changes
  let idmSrc=null;
  if(lift>0){
   const T=tcan(D,'ragB'),tx=T.x;
@@ -265,7 +269,12 @@ function buffAt(a,b){
  }}else if((pad.load||0)>.025&&pad.col&&(samp||layerN<2.1)){
   const wc=pad.col,deepSrc=smearLift(wc);
   const smK=bm?.35+.65*bm.smear:.85;
+<<<<<<< Updated upstream
   const dep=(dyeWash?(.035+1.65*dyeFirst)*(1-.16*dyeFirst)*clamp((sl+2)/Math.max(1,RW*.24),.12,1):1)*clamp((.032+.088*pad.load*smK)*(.42+.45*layerDecay+.78*firstK)*(1+.28*stk2)*(1+.45*skate)*(.45+1.05*SB.body)*(1.18-.45*SB.spread)*(1+.85*firstK*clamp((bm?bm.ghost:.5)*1.4))*(bm?.45+.55*clamp(bm.ghost*1.2+.2):1),0,.58);/* pass 1 drags a dark ink-and-solvent smear out from the letter edges */
+=======
+  const dep=(dyeWash?(.035+1.65*dyeFirst)*clamp((sl+2)/Math.max(1,RW*.24),.12,1):1)*clamp((.032+.088*pad.load*smK)*(.42+.45*layerDecay+.78*firstK)*(1+.28*stk2)*(1+.45*skate)*(.45+1.05*SB.body)*(1.18-.45*SB.spread)*(1+.85*firstK*clamp((bm?bm.ghost:.5)*1.4))*(bm?.45+.55*clamp(bm.ghost*1.2+.2):1),0,.58);/* pass 1 drags a dark ink-and-solvent smear out from the letter edges */
+  if(dyeWash){wc=mixHex(pad.col,'#ffffff',.04+.30*bc.dilute);} /* pigment keeps its hue; alpha supplies most dilution */
+>>>>>>> Stashed changes
   const T=tcan(D,'ragW'),tx=T.x;
   tx.globalCompositeOperation='copy';tx.drawImage(M.c,0,0);
   tx.globalCompositeOperation='source-in';tx.fillStyle=wc;tx.fillRect(0,0,D,D);

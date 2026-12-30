@@ -102,7 +102,11 @@ const glC=document.createElement('canvas'),glX=glC.getContext('2d');glC.width=gl
 function needGl(){if(glL.c.width!==baked.c.width||glL.c.height!==baked.c.height){glL.c.width=baked.c.width;glL.c.height=baked.c.height;glL.x.setTransform(dpr,0,0,dpr,0,0)}return glL}
 function drawGloss(x){if(!glossOn||!glL.c.width)return;if(nightGloss147())return;const w=Math.ceil(glL.c.width/2),h=Math.ceil(glL.c.height/2);if(glC.width!==w||glC.height!==h){glC.width=w;glC.height=h;glDirty=true}
  const now=performance.now(),mv=Math.abs(tilt.x-glT.x)+Math.abs(tilt.y-glT.y)>.012;
+<<<<<<< Updated upstream
  if((glDirty||mv)&&now-glT.t>55&&!down&&(cur.id!=='night'||now-lastUpT>180)){paintOverheadGlare(glX,w,h,glL.c,.92,.5);microLight230(glX,w,h,false);underGlint(glX,w,h);glDirty=false;glT={x:tilt.x,y:tilt.y,t:now}}
+=======
+ if((glDirty||mv)&&now-glT.t>55&&!down){paintOverheadGlare(glX,w,h,glL.c,.92,.5);underGlint(glX,w,h);glDirty=false;glT={x:tilt.x,y:tilt.y,t:now}}
+>>>>>>> Stashed changes
  x.save();x.globalCompositeOperation='screen';x.globalAlpha=.88*(1-.82*(typeof etchAgeA==='number'?etchAgeA:0));x.drawImage(glC,0,0,glL.c.width,glL.c.height);x.restore()}
 /* COLOUR SHIFT: interference-pigment ink — the whole mark swings toward blue-violet as the viewing angle changes */
 const shL={c:document.createElement('canvas')};shL.x=shL.c.getContext('2d');shL.c.width=shL.c.height=0;let shiftOn=false,shDirty=true,shT2={k:-1,t:0};
@@ -115,8 +119,13 @@ function underGlint(x,w,h){/* a gloss highlight or chrome glint takes the light 
 function drawShine(x){if(!metalOn||!metal.c.width)return;const w=Math.ceil(metal.c.width/2),h=Math.ceil(metal.c.height/2);
  if(gC.width!==w||gC.height!==h){shC.width=gC.width=shC2.width=w;shC.height=gC.height=shC2.height=h;shineDirty=true}
  const now=performance.now(),moved=Math.abs(tilt.x-shT.x)+Math.abs(tilt.y-shT.y)>.012;
+<<<<<<< Updated upstream
  if((shineDirty||moved)&&now-shT.t>66&&!down&&(cur.id!=='night'||(now-lastUpT>95&&now-glT.t>22))){buildShine();underGlint(gX,w,h);shineDirty=false;shT={x:tilt.x,y:tilt.y,t:now}}
  x.save();x.globalCompositeOperation='lighter';x.globalAlpha=(1-.91*(typeof etchAgeA==='number'?etchAgeA:0))*(.235+.055*clamp(1-(cur&&cur.rough||0)*2))/* a fifth less again (7.99.675, his word: 'toned down slightly') *//* halved again (7.99.303): the glint was still too bright */;/* old chrome oxidises and dulls */x.drawImage(gC,0,0,metal.c.width,metal.c.height);x.restore()}
+=======
+ if((shineDirty||moved)&&now-shT.t>66&&!down){buildShine();underGlint(gX,w,h);shineDirty=false;shT={x:tilt.x,y:tilt.y,t:now}}
+ x.save();x.globalCompositeOperation='lighter';x.globalAlpha=(1-.91*(typeof etchAgeA==='number'?etchAgeA:0))*(.30+.07*clamp(1-(cur&&cur.rough||0)*2))/* halved again (7.99.303): the glint was still too bright */;/* old chrome oxidises and dulls */x.drawImage(gC,0,0,metal.c.width,metal.c.height);x.restore()}
+>>>>>>> Stashed changes
 
 
 /* Glass etch: eats into glass/glaze and frosts it — lives on its own layer that buffing can't touch */

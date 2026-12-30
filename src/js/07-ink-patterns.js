@@ -1,5 +1,6 @@
 /* ---------- ink patterns: ink colour with surface-height holes ---------- */
 const IP_MAT=new DOMMatrix([1/dpr,0,0,1/dpr,0,0]);
+<<<<<<< Updated upstream
 // The pool of sodium light stays registered to the photograph across crops.
 let sodium145=null;
 function lampMap145(){
@@ -76,6 +77,9 @@ function nightBead145(d,c){if(cur&&cur.id==='tube')return tubeLit(c);
 }
 /*rl-tube-light*/const TUBE_LIGHT=[.95,.92,.80];function tubeLit(c){if(typeof c!=='string'||c[0]!=='#'||c.length!==7)return c;const r=parseInt(c.slice(1,3),16),g=parseInt(c.slice(3,5),16),b=parseInt(c.slice(5,7),16),y=.3*r+.59*g+.11*b,L=TUBE_LIGHT,f=v=>Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0');return '#'+f((r+(y-r)*.08)*L[0])+f((g+(y-g)*.08)*L[1])+f((b+(y-b)*.08)*L[2])}function inkPat(s,col,q){col=alcoholGlassColor192(s,INK[pen?.ink],col);if(s.id==='tube')col=tubeLit(col);
  if(s.id==='night')return paint145(col,0,0,stk.x);
+=======
+function inkPat(s,col,q){
+>>>>>>> Stashed changes
  // At zero threshold every sticker texel is opaque. Skip tile creation for previews and dots.
  if(s.id==='sticker'&&q===0)return col;
  const qk=Math.round(clamp(q)*20)/20,key=col+'|'+qk;if(s.pats[key])return s.pats[key];{const ks=Object.keys(s.pats);if(ks.length>160)for(const k of ks.slice(0,40))delete s.pats[k]}
