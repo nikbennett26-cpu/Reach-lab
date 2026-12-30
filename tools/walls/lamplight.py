@@ -15,11 +15,11 @@ def main(k):
     m=(cv2.imread(P+k+'-map.webp',0)[:h]>110).astype(np.float32)
     hi,lo=d.max(2),d.min(2);grey=((hi-lo)<.13*hi+.02)&(hi>.16)&(hi<.95)&(r.max(2)>.03)
     q=r[grey] if grey.sum()>4000 else r.reshape(-1,3);L=q.mean(1,keepdims=True);t=np.median(q/L,0) # b,g,r
-    t=t/t.mean();t=1+(t-1)*.62;t=np.clip(t,.80,1.18)  # a phone camera takes much of the tint out: in his photos white under a street lamp is a warm white, never brown
-    if k=='hopper':t=np.array([1.02,1.,.99])  # the ballast and the sky are blue there, the wagon is not: white on it came out sky blue (870)
+    t=t/t.mean();t=1+(t-1)*.45;t=np.clip(t,.80,1.18)  # a phone camera takes much of the tint out: in his photos white under a street lamp is a warm white, never brown
+    if k=='hopper':t=np.array([.985,1.012,1.003])  # the ballast and the sky are blue there, the wagon is not: white on it came out sky blue (870)
     W=(d/np.maximum(hi,.05)[...,None])**4*(hi[...,None]>.10)*m[...,None]
     s=w/1448;num=(W*r/t).sum(2);den=W.sum(2);B=lambda q:(G(num,q)+1e-4)/(G(den,q)+1e-3)
-    K=.65*B(20*s)+.35*B(60*s);cov=np.clip(G(m,20*s)*4,0,1);K=np.where(den.sum()>0,K,r.mean(2));K=1.05*K;K=np.where(K<.8,K,.8+.22*(1-np.exp(-(K-.8)/.22)));  # it was 1.22: on every wall white stood 15 to 20 per cent brighter than the light it was in, and burnt out near a lamp, as if it were laid on the photo (870)
+    K=.65*B(20*s)+.35*B(60*s);cov=np.clip(G(m,20*s)*4,0,1);K=np.where(den.sum()>0,K,r.mean(2));K=1.10*np.maximum(K,1e-4)**.86;K=np.where(K<.8,K,.8+.22*(1-np.exp(-(K-.8)/.22)));  # it was 1.22: on every wall white stood 15 to 20 per cent brighter than the light it was in, and burnt out near a lamp, as if it were laid on the photo (870)
     K=K*cov+(1-cov)*np.median(K[m>0])
     e=np.clip(K[...,None]*t,.02,2);e=cv2.resize(e,(w//4,h//4),interpolation=cv2.INTER_AREA);cv2.imwrite(P+f'lamp-{k}.webp',np.clip(np.sqrt(e/2)*255+.5,0,255).astype(np.uint8),[cv2.IMWRITE_WEBP_QUALITY,95])
     a=K[m>0];print(f'{k:10} tint r{t[2]:.2f} g{t[1]:.2f} b{t[0]:.2f}  light on the wall {np.percentile(a,5):.2f} {np.median(a):.2f} {np.percentile(a,95):.2f}  white would be',(np.clip(np.median(e.reshape(-1,3),0),0,1)[::-1]*225).round(),os.path.getsize(P+f'lamp-{k}.webp')//1024,'KB')
