@@ -2,25 +2,20 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 const page=readFileSync(new URL('../docs/pieces/index.html',import.meta.url),'utf8');
-const top=page.slice(page.indexOf('<header id="top">'),page.indexOf('</header>'));
 const dock=page.slice(page.indexOf('<footer id="bar"'),page.indexOf('</footer>'));
-test('Photo Studio is directly in the header; finish and save remains in Settings',()=>{
- assert(top.includes('id="bStudio"')&&top.includes('data-l="Photo Studio"'));
- assert(!top.includes('id="bSave"'));
- assert.match(page,/<button class="go" id="bSave"[^>]*>.*Finish and save picture<\/button>/);
+test('everything is on the one toolbar (874), and nothing is left at the top of the wall',()=>{
+ for(const id of ['chip','lidl','bAdd','vD','vP','bFill','bFl','bCard','bWall','bLay','bStudio','bGal','bMore','dockGrip','bFold'])assert.equal(page.split(`id="${id}"`).length-1,1,id),assert(dock.includes(`id="${id}"`),id);
+ assert(page.includes('<header id="top"></header>'));assert(!page.includes('bTools'));
  assert(page.includes("$('bStudio').onclick=$('exP').onclick=studio"));
- assert(page.includes("$('bSave').onclick=()=>{panel(null);shot()}"));
+ assert.match(page,/<button class="go" id="bSave"[^>]*>.*Finish and save picture<\/button>/);
 });
-test('dock preserves real cap graphic and existing tools, with no visible cap name',()=>{
- assert(dock.includes('id="chip"')&&dock.includes('class="cp"'));
- assert(page.includes('#chip span{display:none}'));
- for(const id of ['bFill','bFl','bCard','bTools','vD','vP','bAdd','lidl'])assert(dock.includes('id="'+id+'"'));
- assert(dock.includes('id="tools" class="card" hidden'));
- assert(page.includes("function panel(id){toolMenu(false)"));
+const set=page.slice(page.indexOf('function barSet(){'),page.indexOf('/* the shelf of caps opens beside the bar'));
+const run=S=>{const st={},b={style:{setProperty:(k,v)=>st[k]=v},classList:{toggle(){},contains:()=>false},offsetWidth:520,offsetHeight:163,getBoundingClientRect:()=>({top:500})};new Function('S','$','document',set+';barSet()')(S,()=>b,{documentElement:{style:b.style},body:b});return[S.bar,st]};
+test('the toolbar stays where it was put, and a place that makes no sense goes back to the corner',()=>{
+ assert.deepEqual(run({bar:[.3,.6]})[0],[.3,.6]);for(const bar of[undefined,null,[1],[NaN,1],[2,-1],[null,null]])assert.deepEqual(run({bar})[0],[1,1].map((v,i)=>v));assert.deepEqual(run({dockLeft:true})[0],[0,1]);assert.equal(run({bar:[.3,.6]})[1]['--by'],.6);
 });
-test('both sliders are horizontal, and the landscape dock snaps without altering the wall',()=>{
+test('the bar is dragged by its dots, and folds down to the cap and the colour in hand',()=>{
+ assert(page.includes('#dockGrip{touch-action:none'));assert(page.includes("$('bFold').onclick=()=>{S.barFold=!S.barFold"));
+ assert(page.includes('#bar.fold #rail,#bar.fold #tools,#bar.fold #bAdd,#bar.fold #lidl button:not(.on){display:none}'));
  assert(page.includes("const flat=e=>{const r=e.querySelector('.tr').getBoundingClientRect();return[r,true]}"));
- assert(page.includes('body.dockLeft #bar'));
- assert(page.includes("S.dockLeft=left;document.body.classList.toggle('dockLeft',left)"));
- assert(page.includes("g.onpointercancel=()=>{p=null;b.style.removeProperty('--dock-shift')}"));
 });
