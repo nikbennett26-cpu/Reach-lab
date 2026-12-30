@@ -599,7 +599,7 @@ if(b.w>.5&&b.w<1.5&&b.z<0.){
  float qf=step(1.2,mod(code,2.)),ly=mix(l.y*a.z,w.y+Z*(4.*rn(vec2(w.x/(Z*150.)+Sd,3.))+30.*rn(vec2(w.x/(Z*330.)+Sd*1.7,8.))),qf)/Z,along=(w.x+w.y*.37)/Z;run*=1.-qf;
  vec2 lh=mix(vec2(.30,.72),vec2(.33,1.02),qf),lw=mix(vec2(150.,85.),vec2(260.,150.),qf);
  float lane=.62*rn(vec2(ly*lh.x+Sd+run*7.3,along/lw.x+run*3.1))+.38*rn(vec2(ly*lh.y+Sd*2.+run*3.7,along/lw.y+run));
- float thin=mix(.05,.035+.17*rn(vec2(ly*.45+Sd*3.,along/190.+9.)),qf);/* some lanes nearly closed, some half open: on the red truck and the cream one every fill is streaked all over with fine long lines, but no streak is bare wall */
+ float thin=mix(.26,.20+.22*rn(vec2(ly*.45+Sd*3.,along/190.+9.)),qf);/* some lanes nearly closed, some half open: on the red truck and the cream one every fill is streaked all over with fine long lines, but no streak is bare wall */
  float lit=smoothstep(.26+.03*qf,.52+.27*qf,lane);lit=mix(lit,lit*lit*(.35+.65*lit),qf);/* so many passes lie over each other that a straight step came out as a hard edge, as if a lane had been masked with tape */
  g*=mix(1.,thin+(1.45-thin)*lit,max(step(.5,run)*(.40+.58*min(1.,speed*1.7))*wide,qf*.98));hal*=1.-.75*qf;/* only once the arm goes back and forth: a single fat line stays solid */
  hal*=mix(.58,1.05,wide)*(1.-.42*speed*clamp(l.x,-1.,1.))*(1.+variationPatch);
@@ -756,9 +756,10 @@ gQ=smoothstep(.22,.70,m.b)*smoothstep(.10,.36,m.g);/* down in a dark groove it i
  }
  if(mtl>.01)a=mix(a,max(a,1.-exp(log(1.-min(t.a,.998))*3.4)),mtl*(1.-rL)*access);/* metal flakes lie over each other like slates: where chrome is solid nothing of the train's livery shows (849) */
  /* mortar is rough and lies back: it takes less of every coat, so the courses still read through a solid black fill, as in every photo of brick he sent (848) */{float jt=smoothstep(.05,.34,1.-m.g*2.)*smoothstep(.07,.17,Mt.y)*(1.-rL)*(1.-mtl)*(gls?0.:1.);a*=1.-jt*(.13+.24*exp(-th*.22));}
+ /* a real fill is a hand's sweeps laid beside each other: everywhere a little more or a little less wall shows through, in long faint strokes and broad patches, never a few bright dashes on flat black (851, from his ten photos) */if(coat>.02){vec2 f=w*D/Z1;float y=f.y+16.*vn(vec2(f.x*.0042,f.y*.006)+2.),u=.44*vn(vec2(f.x*.0062,y*.17))+.33*vn(vec2(f.x*.012+7.,y*.43))+.23*vn(vec2(f.x*.026+3.,y*1.05)),g=vn(f*.010+17.);u=smoothstep(.28,.88,u+(g-.5)*.42);a*=1.-u*coat*mix(mix(.075,.05,pale),.19,darkInk*step(pigment.r-pigment.b,.055));}
  vec3 c=t.rgb/t.a*(1.-ds*.62*exp(-th*.8));// Reserve the very brightest values for highlights rather than diffuse white.
  float ivory=smoothstep(.68,.99,min(pigment.r,min(pigment.g,pigment.b)))*(1.-mtl);
- c*=1.-.088*ivory;
+ c*=1.-.012*ivory;
  float s=m.g*2.;if(s<1.)s=.18+.82*s;/* paint covers the dirt and the dark of a groove too: on his red throw-up on ribbed metal the bare ribs drop to a third, the painted ones only to three quarters (847). Only in a groove, so a shadow that falls on the wall stays */s=mix(s,max(s,1.-(1.-s)*.50),coat*(1.-smoothstep(.55,.99,m.b)));/* measured on every wall: the map made deep grooves far darker than they are in the photo, so a painted shutter had black stripes */s=mix(s,max(s,.50),rL);/* a run lies in a groove as a line, it isn't cut up by it */if(Fl<1.){float k=pool(Sc.xy+w*Sc.zw);s=mix(s,min(s,1.),(1.-Fl)*smoothstep(.12,.30,k));c*=1.-k*(1.-Fl);}if(sc1){float e=1.+(sf.g-.5)*.58*Sz.x*(1.-.55*rL)*(1.+.7*mtl)*(1.-max(.45*ivory,.34*coat*(1.-mtl)))/* paint levels over the finest grain: white over rough concrete looked like stucco (848), red and yellow like foam (849) */;c*=min(e,max(1.,1./max(.01,max(c.r,max(c.g,c.b)))));}/* measured bumps, so they show through solid paint too, as they do on a real wall. Quiet: any stronger and the paint looks embossed. Never brighter than the colour can go, or pale specks show *//* light on a ridge brightens paint a little, it never bleaches it: on the shutter pink slats came out white */rdg=smoothstep(.10,.60,s-1.);s=mix(s,1.,(s<1.?.32:.34)*mtl);/* every bump and scratch stands out in chrome, crisper than in any other paint (843), its hollows still never go black */float s2=s>1.?1.+mix(.30,.18,Mt.w)*(1.-exp(-(s-1.)*2.)):s;c*=mix(1.,min(mix(s2,s,mtl),mix(9.,1.12,mtl)),(.92-.95*Mt.y*(1.-exp(-th*.7)))+.50*mtl);/* solid paint hides the stains of a rough wall, and keeps its light and shade */c+=mix((s2-1.)*Mt.z*mix(.8,.13,darkInk*coat),smoothstep(1.10,1.90,s)*.26,mtl)*vec3(.97,1.,1.);{vec3 z=max(c-.78,vec3(0.));c=mix(c,min(c,vec3(.78))+.18*(1.-exp(-z/.18)),mtl);}/* a slat's edge is bright silver, never flat white */
 /* dry paint is never one flat colour: broad soft patches a hand's width to an arm's length across, and on enamel, steel and trains a dull sheen of the sky on top. It is what keeps a black fill from looking like a sticker (848) */
 if(!gls){vec2 f=w*D/Z1;float q=.6*vn(f*.0045+3.)+.4*vn(f*.017+7.);c*=1.+(q-.5)*.11*(1.-mtl);c+=max(q-.30,0.)*Mt.z*.20*(1.-mtl)*(1.-.6*rL)*mix(1.,.35,smoothstep(.15,.7,value))*min(s,1.1)*vec3(.94,1.,1.06);}
@@ -771,9 +772,9 @@ if(Gw>4.5){
  vec4 street=texture(Gl,Sc.xy+w*Sc.zw);
  c*=mix(vec3(1.),min(street.rgb*1.16,vec3(1.)),street.a);
 }else if(Gw>3.5){/* daylight along a tunnel: full at its mouth, and further in a colour is darker and duller */float k=texture(Gl,Sc.xy+w*Sc.zw).g*2.;c=mix(vec3(dot(c,vec3(.30,.59,.11))),c,mix(.66,1.,smoothstep(.30,.95,k)))*min(k,1.);c+=max(k-1.,0.)*(.55*c+vec3(.10,.10,.085));}else if(Gw>2.5){/* the shop's lights behind the painted window: soft, tinted by the paint, more through a thin coat. A solid one still lets a little by, chrome nothing */if(gls){vec4 g=texture(Gl,inDoor(w));vec3 p=t.rgb/t.a;float thru=(.42+.45*exp(-th*.45))*(1.-mtl)*g.a;c=c*(1.-.74*thru)+(p*.92+.03)*g.rgb*1.16*thru;c=mix(c/max(1.,max(c.r,max(c.g,c.b))),min(c,vec3(1.)),.45);/* pale paint keeps its colour in front of a lamp */a*=1.-g.a*(1.-mtl)*(.13+.26*exp(-th*.42))*mix(.42,1.,smoothstep(.03,.40,max(p.r,max(p.g,p.b))));}}
-else if(Gw>1.5){vec4 g=texture(Gl,Sc.xy+w*Sc.zw);vec3 p=t.rgb/t.a;float thru=(.16+.62*exp(-th*.42))*(1.-.95*mtl);c=mix(c,c*mix(.70,1.,mtl)+(p+.03)*g.rgb*1.02*thru,g.a);}
+else if(Gw>1.5){vec4 g=texture(Gl,Sc.xy+w*Sc.zw);vec3 p=t.rgb/t.a;float thru=(.16+.62*exp(-th*.42))*(1.-.95*mtl);c=mix(c,c*mix(mix(.70,.87,ivory*smoothstep(.45,.95,a))/* the mist round a line stays dull, or white glows like neon */,1.,mtl)+(p+.03)*g.rgb*1.02*thru,g.a);}
 else if(Gw>.5){vec4 g=texture(Gl,Sc.xy+w*Sc.zw);vec3 p=t.rgb/t.a;c*=vec3(.80,.85,.92);c=mix(c,p*.16+glassLit(p,g.rgb)*(.76+.24*exp(-th*.3)),g.a);/* "Windows with light inside would make the paint more transparent than it is" (805): you see the inside through it, more where a lamp is right behind and through a thin coat, less through black, nothing through chrome */a*=1.-g.a*(1.-mtl)*(.23+.32*exp(-th*.42))*mix(.20,1.,smoothstep(.03,.40,max(p.r,max(p.g,p.b))))*mix(.62,1.12,smoothstep(.15,.85,max(g.r,g.g)));}
-/* light that is too much for one part of a colour must not change its hue: yellow slats came out lemon */c-=max(c-vec3(.86),vec3(0.))*(.46*ivory);
+/* light that is too much for one part of a colour must not change its hue: yellow slats came out lemon */c-=max(c-vec3(.95),vec3(0.))*(.46*ivory);
  if(Optics.x>.5&&!gls){
   vec2 uv=Sc.xy+w*Sc.zw;
   vec4 field=texture(PhotoLight,uv);
@@ -783,8 +784,8 @@ else if(Gw>.5){vec4 g=texture(Gl,Sc.xy+w*Sc.zw);vec3 p=t.rgb/t.a;c*=vec3(.80,.85
   c*=mix(vec3(1.),light,amount);
   float lum=dot(c,vec3(.299,.587,.114));
   float toe=(1.-smoothstep(.0,.24,lum))*(1.-mtl);
-  c+=toe*light*(.024+.048*clamp(m.g*2.,0.,1.2)*(1.-.45*min(1.,Mt.y*2.))+.115*smoothstep(.63,.78,m.a)*smoothstep(.55,1.,m.g*2.)*(1.-smoothstep(.10,.35,Mt.y))/* the tops of the slats catch the light through black, as on every shutter in his photos */);/* black paint is never black in a photograph: in his it lies between 26 and 52 of 255, and it takes the shape of the slats (847) */
-  c-=.36*max(c-vec3(.84),vec3(0.))*(1.-mtl);
+  c+=toe*light*(.024+.048*clamp(m.g*2.,0.,1.2)*(1.-.45*min(1.,Mt.y*2.))+(Gw>1.5&&Gw<2.5?.0:.085)*smoothstep(.63,.78,m.a)*smoothstep(.55,1.,m.g*2.)*(1.-smoothstep(.10,.35,Mt.y))/* the tops of the slats catch the light through black, as on every shutter in his photos */);/* black paint is never black in a photograph: in his it lies between 26 and 52 of 255, and it takes the shape of the slats (847) */
+  c-=.36*max(c-vec3(.93),vec3(0.))*(1.-mtl);
   // Low-amplitude luminance grain anchored to the image, not to screen or stroke.
   vec2 grid=vec2(textureSize(Mp,0));
   float visible=1.-smoothstep(.7,2.3,max(px.x*Sc.z*grid.x,px.y*Sc.w*grid.y));
@@ -3198,8 +3199,9 @@ function sampleScene(w,h,side,q){
 }
 async function studio(){panel(null);settle();close();toast('Setting up the camera');await new Promise(r=>setTimeout(r,60));
  try{await(studioJs??=new Promise((y,n)=>{const s=document.createElement('script');s.src='studio.js';s.onload=y;s.onerror=()=>{studioJs=null;s.remove();n()};document.head.append(s)}));
-  const {w,h,bin}=captureSize(doc.W,doc.H),ls=layers.map(l=>l.vis);
-  let high=!small;
+  const half=captureSize(doc.W,doc.H),ls=layers.map(l=>l.vis);
+  let high=!small;/* a photo you can zoom into needs every dot of the piece (851). An iPad or a phone with little memory keeps the half size */
+  const apple=/iP(hone|ad|od)/.test(navigator.userAgent)||navigator.maxTouchPoints>1&&/Mac/.test(navigator.platform||''),fine=high&&half.bin===2&&!apple&&(navigator.deviceMemory||4)>=4&&doc.W*doc.H<6.5e6&&!hidBad&&!viaCv&&!scrBad,{w,h,bin}=fine?{w:doc.W,h:doc.H,bin:1}:half;
   if(high)wayCheck();
   const capture=q=>{
    if(high&&!hidBad&&!viaCv&&!scrBad&&!gl.isContextLost()){
@@ -3213,7 +3215,7 @@ async function studio(){panel(null);settle();close();toast('Setting up the camer
   /* with Sun, Torch or Night on he sees the piece in that light here too (819), and the daylight picture comes along for the ageing and the flash */const day=toCanvas(capture({wall:true,photo:true})),base=on?toCanvas(capture({wall:true,lit:true,photo:true})):day,mask=capture({wall:false});dirtyView=true;await uvInto(base);
   /* where the weather can reach: all of the wall that takes paint, a light film on the rest, nothing inside open doors */
   let keep=null;if(surfPx){keep=new Uint8Array(w*h);const q=surfPx;for(let y=0,i=0;y<h;y++){const Y=Math.min(q.H-1,Math.floor((surfSc[1]+(y+.5)/h*surfSc[3])*q.H))*q.W;for(let x=0;x<w;x++,i++)keep[i]=46+Math.round(.82*q.d[(Y+Math.min(q.W-1,Math.floor((surfSc[0]+(x+.5)/w*surfSc[2])*q.W)))*4])}if(doorS>0)for(let y=0,i=0;y<h;y++)for(let x=0;x<w;x++,i++)if(inDoorway((x+.5)/w*doc.W,(y+.5)/h*doc.H))keep[i]=0}
-  HSStudio.open({base,near:surfPx?thingsHere():[],far:surfPx&&FAR[doc.surf]?cl((FAR[doc.surf]-surfSc[1])/surfSc[3],0,1):0,night:on&&doc.light!==1||doc.surf==='culvert'/* no daylight ever gets in there */,ribbed:doc.surf==='panel',dusty:DUSTAIR[doc.surf]||0,sign:await signHere(w,h),...(on?{day,litWall:{w,h,data:litWall.data}}:{}),wall:{w,h,data:wall.data},mask:mask.data,keep,weather:doc.surf||(doc.dark?'concrete':'wplastic'),surf:doc.surf?SHINE[doc.surf]||'concrete':doc.dark?'concrete':'wplastic',rough:cl(.30+mat().por,0,1),p:Math.min(w,h)/400,wild:wildHere()&&surfPx?{items:wildAll(),g0:0,W:doc.W/PXCM(),lu:HSWild.W[doc.surf].lu}:null});$('ex').hidden=true;$('toast').style.opacity=0
+  HSStudio.open({unit:fine?.5:1,base,near:surfPx?thingsHere():[],far:surfPx&&FAR[doc.surf]?cl((FAR[doc.surf]-surfSc[1])/surfSc[3],0,1):0,night:on&&doc.light!==1||doc.surf==='culvert'/* no daylight ever gets in there */,ribbed:doc.surf==='panel',dusty:DUSTAIR[doc.surf]||0,sign:await signHere(w,h),...(on?{day,litWall:{w,h,data:litWall.data}}:{}),wall:{w,h,data:wall.data},mask:mask.data,keep,weather:doc.surf||(doc.dark?'concrete':'wplastic'),surf:doc.surf?SHINE[doc.surf]||'concrete':doc.dark?'concrete':'wplastic',rough:cl(.30+mat().por,0,1),p:Math.min(w,h)/400,wild:wildHere()&&surfPx?{items:wildAll(),g0:0,W:doc.W/PXCM(),lu:HSWild.W[doc.surf].lu}:null});$('ex').hidden=true;$('toast').style.opacity=0
  }catch{toast('The photo studio wouldn’t open. Try again.')}}
 $('bStudio').onclick=$('exP').onclick=studio;
 $('bSave').onclick=()=>{panel(null);shot()};$('exX').onclick=()=>$('ex').hidden=true;
