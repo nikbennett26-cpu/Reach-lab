@@ -1,4 +1,9 @@
-// 856: pigment, liquid, soaked and dried are kept apart
+// 856: pigment, liquid, soaked and dried are kept apart, and the runs keep the rule the owner likes
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';
 const s=fs.readFileSync('docs/pieces/index.html','utf8');
+const make=(por,dry)=>{const a=s.indexOf('let VL,SK,WS;const VMAX'),b=s.indexOf('function wet(x,y,amt',a);return new Function('por','dry',`const mat=()=>({por,dry}),cl=(v,a,b)=>Math.min(b,Math.max(a,v)),mattIn=()=>cl(dry*.16*(1-Math.min(.42,por*.9)),3,11);${s.slice(a,b).replace('let VL,SK,WS;','let VL=new Float32Array(1),SK=new Float32Array(1),WS=new Float32Array(1);')};return{coat(t,q=.4){for(let i=0;i<10;i++){landWet(0,q/10,t);WS[0]=t}},wet:t=>wetLeft(0,t),sk:()=>SK[0],lasts:()=>lasts(0)}`)(por,dry)};
+test('bare concrete drinks the first coat, and less of each one after',()=>{const w=make(.45,40);w.coat(0);const a=w.wet(0),k=w.sk(),l=w.lasts();w.coat(60);const b=w.wet(60);assert.ok(a<.3&&b>a*1.3,`${a} ${b}`);assert.ok(w.sk()>k&&w.sk()<=1);assert.ok(w.lasts()>l)});
+test('tiles drink nothing',()=>{const w=make(0,60);w.coat(0);assert.ok(Math.abs(w.wet(0)-.4)<1e-6);assert.equal(w.lasts(),1)});
+test('the liquid runs down with time and a thick coat takes longer',()=>{const w=make(0,60);w.coat(0,.4);const x=make(0,60);x.coat(0,2);assert.ok(w.wet(2)<w.wet(0));assert.equal(w.wet(30),0);assert.ok(x.wet(8)>.5)});
+test('runs go by the film rule, not by the new liquid',()=>{const a=s.indexOf('function sprayFilm'),b=s.indexOf('/* what is wet, and what the wall has drunk',a);assert.ok(b>a);assert.doesNotMatch(s.slice(a,b),/VL|SK\[|wetLeft/);assert.doesNotMatch(s.slice(s.indexOf('const drips=[]'),s.indexOf('/* ---------- loop ---------- */')),/wetLeft|VL\[/)});
 test('pigment goes with its layer and is saved beside it',()=>{assert.match(s,/if\(a\.m\)\{if\(massOf\(b\)\)blit1\(a\.m,b\.m/);assert.match(s,/s\.put\(z,l\.id\+'\|m'\)/);assert.match(s,/s\.delete\(l\.id\+'\|m'\)/);assert.match(s,/massOff=true;P_MA=null/)});
