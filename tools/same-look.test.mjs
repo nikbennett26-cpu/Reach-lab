@@ -6,3 +6,4 @@ test('Settings in both apps: unlock, save and export, same size of heading',()=>
 test('a picked colour has the white ring, and no word on the painting bars is under 11 px',()=>{const r=cut(page,'#lidl .on{box-shadow:inset 0 0 0 2px #f2f0ea}','\n');assert(r);const last=[...page.matchAll(/#top \.t::after\{content:attr\(data-l\);font-size:([\d.]+)px/g)].pop();assert(+last[1]>=11.5)});
 test('the shapes on New piece stay inside their tiles',()=>assert.match(page,/#fmts button\{grid-template-columns:minmax\(0,1fr\)/));
 test('padlocks sit beside the name',()=>assert.match(css,/\.sc \.sn\{[^}]*justify-content:flex-start/));
+test('the Surface button has the same little wall in both apps (865)',()=>{const r=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8'),wall=r('docs/pieces/index.html').match(/<symbol id="s-wall"[^>]*>(.*?)<\/symbol>/)[1];assert.ok(r('src/js/30-brew-lab-card.js').includes(wall))});
