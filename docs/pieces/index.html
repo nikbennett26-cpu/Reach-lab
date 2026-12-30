@@ -276,22 +276,24 @@ input[type=range]::-moz-range-thumb{width:9px;height:26px;border:0;border-radius
 #rack .lock span::before{position:absolute;top:auto;bottom:calc(100% + 2px);left:50%;margin:0 0 0 14px;opacity:.9}#goFull{grid-column:1/-1}#away{margin:12px 0 10px;display:grid;grid-template-columns:1fr 1fr;gap:8px}#away .btn{height:46px;min-height:46px;margin:0;padding:0 14px;border:1px solid rgba(255,255,255,.12);border-radius:13px;background:linear-gradient(#272728,#1f1f20);box-shadow:none;color:#f2f0ea;font:600 15px/1 'Barlow Condensed',sans-serif;letter-spacing:.03em;text-transform:uppercase}#pPay .btn,#pKeep .btn{min-height:44px;font-size:15px}
 /* the bars wait until the piece is loaded, so empty sliders and shelves never flash up. They show by themselves after 4 s whatever happens */
 .boot::after{content:'Opening your piece';position:fixed;inset:0;display:grid;place-items:center;font:500 15px/1.4 system-ui,sans-serif;color:#8d8a84;pointer-events:none;animation:bootSay .4s .5s both}@keyframes bootSay{from{opacity:0}to{opacity:1}}.boot #top,.boot #bar,.boot #rail{animation:bootIn 0s 4s both}@keyframes bootIn{from{visibility:hidden}to{visibility:visible}}
-/* Compact Pieces dock (phone and landscape): original artwork and controls, less chrome.
-   Both sliders run horizontally; the tablet dock snaps to either bottom corner. */
-:root{--bar-h:112px}
-#top>div{background:#121213dd;border:1px solid #ffffff18;border-radius:13px;padding:2px;box-shadow:0 2px 10px #0005}
-#top .t{width:48px;height:44px;gap:3px}#top .t::after{content:attr(data-l);font-size:11.5px;letter-spacing:.01em}
-#top .t svg{width:19px;height:19px}#top #bStudio{width:72px}
-#top #bLay{position:relative}#top #bLay[data-layer]::before{content:attr(data-layer);position:absolute;top:1px;right:3px;font:600 10px Barlow,sans-serif;background:#d94b23;color:white;border-radius:8px;min-width:15px;padding:1px 3px;line-height:1.15}
-#bar{height:var(--bar-h);left:calc(8px + var(--sl));right:calc(8px + var(--sr));bottom:calc(8px + var(--sb));transform:none;max-width:none;padding:5px 9px;display:grid;grid-template-columns:48px minmax(0,1fr) 48px;grid-template-rows:46px 46px;gap:6px 8px;background:#171719e9;border:1px solid #ffffff20;border-radius:17px;box-shadow:0 4px 18px #0005;overflow:visible}
-#lids{grid-area:1/1/2/3;align-self:center;min-width:0;margin:0;gap:1px}
-#lidl{flex:1 1 0;min-width:0;max-width:none;padding:1px 0;gap:2px}
+/* One toolbar with everything on it (874), like the tagging app's: "Redesign me a tool bar with everything on 1 like tagging app has", "I need to be able to move the toolbar around". Paint and the cap, the two sliders, then all tools in a row. The strip with the dots drags it anywhere, the arrow folds it down to the cap and the colour in hand. Where it is: --bx and --by, 0 to 1 of the room there is (barSet) */
+:root{--bar-h:166px;--top:calc(10px + var(--st));--m:10px}
+#top{height:var(--top);padding:0;display:block}
+#bar{--w:min(520px,100% - 2*var(--m) - var(--sl) - var(--sr));width:var(--w);height:auto;max-width:none;right:auto;bottom:auto;transform:none;left:calc(var(--m) + var(--sl) + var(--bx,1)*(100% - 2*var(--m) - var(--sl) - var(--sr) - var(--bw,520px)));top:calc(var(--m) + var(--st) + var(--by,1)*(100% - 2*var(--m) - var(--st) - var(--sb) - var(--bh,166px)));display:grid;align-items:stretch;grid-template-columns:minmax(0,1fr) 40px;gap:0;padding:0;background:#171719f0;border:1px solid #ffffff20;border-radius:17px;box-shadow:0 4px 18px #0006;overflow:visible}
+#bbody{min-width:0;padding:7px 8px 8px;display:grid;grid-template-columns:52px minmax(0,1fr);grid-template-rows:44px 44px 50px;gap:4px 10px}
+#bside{border-left:1px solid #ffffff17;display:grid;grid-template-rows:1fr 52px}
+#bside button{display:grid;place-items:center;color:#c9c6be;min-width:0;border-radius:12px}#bside svg{width:22px;height:22px}
+#dockGrip{touch-action:none;cursor:grab}#dockGrip:active{cursor:grabbing;color:#fff}#dockGrip svg{fill:currentColor;stroke:none}
+#bFold svg{transition:transform .2s}#bar.fold #bFold svg{transform:rotate(180deg)}
+#bar.drag{box-shadow:0 10px 34px #000a;border-color:#ffffff45}
+#chip{grid-area:1/1/3/2;height:92px;padding:0;justify-content:center;border-radius:11px;background:#ffffff0a;border:1px solid #ffffff12}
+#chip .cp{width:50px;transform:translateY(-14px)}#bar.fold #chip .cp{width:44px;transform:translateY(-5px)}#chip span{display:none}
+#lids{grid-area:1/2;min-width:0;margin:0;gap:2px}
+#lidl{flex:1 1 0;min-width:0;max-width:none;padding:1px 0;gap:2px;justify-content:start}
 #lidl button{width:43px;height:43px}#lidl canvas{width:33px;height:33px}#lidl .on canvas{width:36px;height:36px}
 #lidl .on{box-shadow:inset 0 0 0 2px #f2f0ea}/* whatever is picked has a white ring, in both apps (844) */
 #bar #bAdd{width:44px;height:44px;flex:none}
-#chip{grid-area:2/1;height:46px;padding:0;justify-content:center;border-radius:10px;background:#ffffff0a;border:1px solid #ffffff12}
-#chip .cp{width:43px;transform:translateY(-5px)}#chip span{display:none}
-#rail{position:static;grid-area:2/2;grid-template:1fr/1fr 1fr;display:grid;width:auto;min-width:0;height:46px;gap:12px;background:transparent;padding:1px 2px;box-shadow:none;z-index:1}
+#rail{position:static;grid-area:2/2;grid-template:1fr/1fr 1fr;display:grid;width:auto;min-width:0;height:44px;gap:14px;background:transparent;padding:0 2px;box-shadow:none;z-index:1}
 #rail .vs{display:grid;min-width:0;grid-template:auto 1fr/auto 1fr;gap:0 4px;justify-items:start;cursor:ew-resize}
 #rail .vs small{grid-area:1/1;font-size:12px;letter-spacing:0;align-self:center}
 #rail .vs output{grid-area:1/2;justify-self:end;font-size:13px;white-space:nowrap}
@@ -300,24 +302,27 @@ input[type=range]::-moz-range-thumb{width:9px;height:26px;border:0;border-radius
 #rail .vs .tr::after{height:5px;width:calc(var(--v,0)*100%)}
 #rail .vs b{left:53.5%;right:auto;top:5px;bottom:0;width:2px;height:auto;margin:0 0 0 -1px}
 #rail .vs i{top:4px;bottom:4px;left:auto;right:auto;width:8px;height:auto;margin:0 0 0 -4px}
-#bar #bTools{grid-area:1/3/3/4;width:48px;height:88px;align-self:center;border-radius:11px;background:#ffffff0a;display:grid;gap:6px}
-#bar #bTools::after{font-size:12px}#bar #bTools svg{width:22px;height:22px}
-#bTools{position:relative}#bTools.active-mode::before{content:'';position:absolute;right:8px;top:10px;width:7px;height:7px;border-radius:50%;background:#ff6c39}
-#tools{position:absolute;right:0;bottom:calc(100% + 8px);z-index:4;background:#171719f5;border:1px solid #ffffff21;border-radius:15px;box-shadow:0 6px 22px #0008;padding:5px;display:flex;align-items:center;gap:5px}
-#bar #tools .t{width:62px;height:54px;gap:4px;margin:0;border-radius:9px;background:#ffffff0a}
+#vP{display:grid}
+#tools{grid-area:3/1/4/3;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;margin:0}
+#bar #tools .t{width:auto;min-width:0;height:50px;gap:3px;border-radius:10px;background:#ffffff0a;box-shadow:inset 0 0 0 1px #ffffff0d;position:relative}
 #bar #tools .t.on{background:#ffffff24;box-shadow:inset 0 0 0 1.5px #fff}
-#dockGrip{display:none}
-#ledge{bottom:calc(var(--bar-h) + 18px + var(--sb))}
-@media(min-width:821px){
- #bar{width:440px;left:auto;right:calc(18px + var(--sr));bottom:calc(18px + var(--sb));transform:translateX(var(--dock-shift,0px));grid-template-columns:48px minmax(0,1fr) 48px}
- body.dockLeft #bar{left:calc(18px + var(--sl));right:auto}
- body.dockLeft #tools{left:0;right:auto}
- #dockGrip{display:block;position:absolute;top:-18px;left:calc(50% - 38px);width:76px;height:24px;border-radius:10px;touch-action:none;cursor:grab}
- #dockGrip::before{content:'';position:absolute;top:6px;left:11px;width:54px;height:5px;border-radius:8px;background:#deddd7bb;box-shadow:0 0 0 4px #11131770}
- #dockGrip:active{cursor:grabbing}
- #ledge{bottom:calc(var(--bar-h) + 32px + var(--sb))}
+#top .t::after{content:attr(data-l);font-size:11.5px}#bar #tools .t::after{content:attr(data-l);font-size:11.5px;letter-spacing:.01em}
+#bar #tools .t svg{width:19px;height:19px}
+#bLay[data-layer]::before{content:attr(data-layer);position:absolute;top:2px;left:calc(50% + 4px);font:600 10px Barlow,sans-serif;background:#d94b23;color:white;border-radius:8px;min-width:15px;padding:1px 3px;line-height:1.15}
+#bar.fold{width:auto}#bar.fold #bbody{grid-template-columns:52px auto;grid-template-rows:52px;padding:4px 6px}#bar.fold #chip{grid-area:1/1;height:52px}
+#bar.fold #rail,#bar.fold #tools,#bar.fold #bAdd,#bar.fold #lidl button:not(.on){display:none}#bar.fold #lids{grid-area:1/2;align-self:center}
+#bar.fold #bside{grid-template-rows:none;grid-template-columns:38px 38px}#bar.fold{grid-template-columns:auto 76px}
+#ledge{bottom:auto;top:var(--ly,60%)}
+body.barTop #toast{top:calc(var(--bh) + 24px + var(--st))}
+@media(max-width:820px){:root{--m:8px}
+ /* a phone has no width to spare: the strip lies along the top edge */
+ #bar{--w:calc(100% - 2*var(--m) - var(--sl) - var(--sr));grid-template-columns:minmax(0,1fr);grid-template-rows:26px auto}
+ #bside{grid-row:1;border:0;border-bottom:1px solid #ffffff12;grid-template-rows:none;grid-template-columns:1fr 54px}#dockGrip svg{width:30px;height:14px}#bFold svg{transform:rotate(90deg)}#bar.fold #bFold svg{transform:rotate(-90deg)}
+ #bside button{height:26px;position:relative}#bside button::after{content:'';position:absolute;inset:-12px 0 0}
+ #bbody{padding:4px 7px 7px}#lids{margin:0}#bar #bCard{grid-area:auto;margin:0;justify-self:stretch}#tools{gap:3px}
+ #bar.fold{grid-template-columns:auto 84px;grid-template-rows:auto}#bar.fold #bside{grid-row:auto;border:0;border-left:1px solid #ffffff17;grid-template-columns:42px 42px}#bar.fold #bside button{height:100%}#bar.fold #bside button::after{content:none}#bar.fold #dockGrip svg{width:22px;height:22px}
 }
-@media(max-width:350px){#bar{gap:6px 5px;padding-inline:7px;grid-template-columns:44px minmax(0,1fr) 44px}#bar #bTools{width:44px}#rail{gap:6px}#rail .vs small{font-size:11px}#rail .vs output{font-size:12px}#top .t{width:44px}#top #bStudio{width:65px}}
+@media(max-width:350px){#bar #tools .t::after{font-size:11px}#rail .vs small{font-size:11px}#rail .vs output{font-size:12px}}
 
 </style>
 </head>
@@ -325,22 +330,29 @@ input[type=range]::-moz-range-thumb{width:9px;height:26px;border:0;border-radius
 <canvas id="cv" aria-label="Wall"></canvas><div id="amb" aria-hidden="true"></div><img id="uv" alt="" aria-hidden="true"><div id="mw" aria-hidden="true"></div><div id="wings" aria-hidden="true"></div><div id="street" aria-hidden="true"></div>
 <div id="ring" hidden></div>
 
-<header id="top"><div class="card"><button class="t" id="bGal" data-l="Pieces" aria-label="Your pieces"><svg class="i"><use href="#s-grid"/></svg></button></div><div class="card"><button class="t" id="bWall" data-l="Surface" aria-label="Choose surface"><svg class="i"><use href="#s-wall"/></svg></button><button class="t" id="bLay" data-l="Layers" aria-label="Layers"><svg class="i"><use href="#s-lay"/></svg></button><button class="t" id="bStudio" data-l="Photo Studio" aria-label="Photo Studio"><svg class="i"><use href="#s-cam"/></svg></button><button class="t" id="bMore" data-l="More" aria-label="Settings"><svg class="i"><use href="#s-more"/></svg></button></div></header>
+<header id="top"></header>
 <button class="t" id="show" data-l="Tools" hidden aria-label="Show tools"><svg class="i"><use href="#s-hide"/></svg></button>
 
-<!-- one bar: colours, the picked cap, tools. The cap opens the shelf above it -->
+<!-- one bar with everything on it: the cap, your colours, the sliders and every tool. The cap opens the shelf beside it -->
 <footer id="bar" class="card">
-<nav id="lids" aria-label="Your paint"><div id="lidl"></div><button class="t" id="bAdd" aria-label="Get more paint from the shop"><svg class="i"><use href="#s-plus"/></svg></button></nav>
+<div id="bbody">
 <button id="chip" aria-label="Choose a cap" aria-expanded="false"><div class="cp"></div><span></span></button>
-<div id="tools" class="card" hidden>
-<button class="t" id="bFill" data-l="Fill" aria-label="Quick fill: spray the fill in behind your outline"><svg class="i"><use href="#s-fill"/></svg></button>
-<button class="t" id="bFl" data-l="Flare" aria-label="Flare mode: fast is wide, slow is thin"><svg class="i"><use href="#s-flare"/></svg></button>
-<button class="t" id="bCard" data-l="Card" aria-label="Cardboard: spray along it for a straight edge"><svg class="i"><use href="#s-card"/></svg></button></div>
-<div id="rail" class="card">
+<nav id="lids" aria-label="Your paint"><div id="lidl"></div><button class="t" id="bAdd" aria-label="Get more paint from the shop"><svg class="i"><use href="#s-plus"/></svg></button></nav>
+<div id="rail">
 <div class="vs" id="vD" tabindex="0" role="slider" aria-valuemin="0" aria-valuemax="100" aria-label="Can distance"><output></output><div class="tr"><b></b><i></i></div><small>Distance</small></div>
 <div class="vs" id="vP" tabindex="0" role="slider" aria-valuemin="0" aria-valuemax="100" aria-label="Cap pressure"><output></output><div class="tr"><i></i></div><small>Press</small></div>
 </div>
-<button class="t" id="bTools" data-l="Tools" aria-label="Painting tools" aria-expanded="false" aria-controls="tools"><svg class="i"><use href="#s-more"/></svg></button><button id="dockGrip" aria-label="Move toolbar to the other corner" title="Drag left or right"></button></footer>
+<div id="tools">
+<button class="t" id="bFill" data-l="Fill" aria-label="Quick fill: spray the fill in behind your outline"><svg class="i"><use href="#s-fill"/></svg></button>
+<button class="t" id="bFl" data-l="Flare" aria-label="Flare mode: fast is wide, slow is thin"><svg class="i"><use href="#s-flare"/></svg></button>
+<button class="t" id="bCard" data-l="Card" aria-label="Cardboard: spray along it for a straight edge"><svg class="i"><use href="#s-card"/></svg></button>
+<button class="t" id="bWall" data-l="Surface" aria-label="Choose surface"><svg class="i"><use href="#s-wall"/></svg></button>
+<button class="t" id="bLay" data-l="Layers" aria-label="Layers"><svg class="i"><use href="#s-lay"/></svg></button>
+<button class="t" id="bStudio" data-l="Studio" aria-label="Photo Studio"><svg class="i"><use href="#s-cam"/></svg></button>
+<button class="t" id="bGal" data-l="Pieces" aria-label="Your pieces"><svg class="i"><use href="#s-grid"/></svg></button>
+<button class="t" id="bMore" data-l="More" aria-label="Settings"><svg class="i"><use href="#s-more"/></svg></button></div>
+</div>
+<div id="bside"><button id="dockGrip" aria-label="Move the toolbar. Drag it, or use the arrow keys"><svg viewBox="0 0 24 24"><circle cx="9" cy="6" r="1.7"/><circle cx="15" cy="6" r="1.7"/><circle cx="9" cy="12" r="1.7"/><circle cx="15" cy="12" r="1.7"/><circle cx="9" cy="18" r="1.7"/><circle cx="15" cy="18" r="1.7"/></svg></button><button id="bFold" aria-label="Fold the toolbar away" aria-expanded="true"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button></div></footer>
 <div id="ledge" inert>
 <button id="can" aria-label="Paint colour"><div id="cw"><canvas width="220" height="560"></canvas><div class="cp"></div></div><span>Paint</span></button>
 <div id="rack"></div></div>
@@ -1051,7 +1063,7 @@ function wallTone(){canRoomOff();const w=wallCol(),e=WALL.dark[1];document.docum
 /* the clear part of the screen between the tools */
 function space(){return{x:0,y:0,w:innerWidth,h:innerHeight}}
 /* the part of it no tool is floating on */
-function clear(){const s=space();if(document.body.classList.contains('clean'))return s;const y=$('top').getBoundingClientRect().bottom,b=$('bar').getBoundingClientRect().top-8;return b-y>120?{x:0,y,w:s.w,h:b-y}:s}
+function clear(){const s=space();if(document.body.classList.contains('clean'))return s;const y=$('top').getBoundingClientRect().bottom;if($('bar').classList.contains('fold'))return s;/* the bar can be anywhere (874): the bigger part, over it or under it */const r=$('bar').getBoundingClientRect(),up=r.top-8-y,dn=s.h-r.bottom-8;return Math.max(up,dn)<=120?s:up>=dn?{x:0,y,w:s.w,h:up}:{x:0,y:r.bottom+8,w:s.w,h:dn}}
 /* the whole piece in view: between the bars if it fits there, behind them if not */
 function whole(){const s=space(),c=clear();fit=Math.min(s.w/doc.W,s.h/doc.H);const h=doc.H*fit,q=h<=c.h+2?c:s;return{s:fit,x:(s.w-doc.W*fit)/2,y:q.y+(q.h-h)/2}}
 /* a wall's piece has the shape of its whole picture, on a phone too: phones used to show an upright slice of it (795) */const wideOf=id=>WALLS[id].wide||WALLS[id].a||(PHONE&&WALLS[id].pa)||4/3;
@@ -1076,7 +1088,7 @@ function home(){glide=null;const s=space(),c=clear(),def=WALLS[doc.surf];view=wh
 }
 /* the two handles ride on the card */
 const cardAt=(lx,ly)=>{const c=Math.cos(card.r),s=Math.sin(card.r);return[(card.x+c*lx-s*ly)*view.s+view.x,(card.y+s*lx+c*ly)*view.s+view.y]};
-function cardUI(){const on=!!card&&!move;for(const[i,a]of[['hM',0],['hR',.74]]){const e=$(i);e.hidden=!on||stroking();if(on){const[x,y]=cardAt(card.w*a,card.h*(a?-.1:.1));e.style.transform=`translate(${x}px,${y}px)`}}$('bCard').classList.toggle('on',!!card);$('bCard').ariaPressed=!!card;toolMode()}
+function cardUI(){const on=!!card&&!move;for(const[i,a]of[['hM',0],['hR',.74]]){const e=$(i);e.hidden=!on||stroking();if(on){const[x,y]=cardAt(card.w*a,card.h*(a?-.1:.1));e.style.transform=`translate(${x}px,${y}px)`}}$('bCard').classList.toggle('on',!!card);$('bCard').ariaPressed=!!card;}
 for(const[id,f]of[['hM',(p,x,y)=>{card.x=cl(p.c.x+(x-p.x)/view.s,0,doc.W);card.y=cl(p.c.y+(y-p.y)/view.s,0,doc.H)}],['hR',(p,x,y)=>{const[cx,cy]=cardAt(0,0);let r=p.c.r+Math.atan2(y-cy,x-cx)-Math.atan2(p.y-cy,p.x-cx);const q=Math.round(r/(Math.PI/4))*Math.PI/4;card.r=Math.abs(r-q)<.035?q:r}]]){const e=$(id);let p=null;e.onpointerdown=v=>{settle();close();p={x:v.clientX,y:v.clientY,c:{...card}};e.setPointerCapture(v.pointerId)};e.onpointermove=v=>{if(p&&card){f(p,v.clientX,v.clientY);dirtyView=true}};e.onpointerup=e.onpointercancel=()=>p=null}
 $('bCard').onclick=()=>{panel(null);settle();close();if(card){card.keep=true;cardOld=card;card=null}else{card=cardOld&&texs.has(cardOld.tex)?cardOld:cardMake();toast(S.pen?'Spray along the edge. Slide it with a finger, turn it with two.':'Spray along the edge. Put two fingers on it to move or turn it.',4200)}dirtyView=true};let cardOld=null;
 /* hands on the cardboard (7.99.777). With a Pencil one finger slides it and two turn it; without one, a single finger still sprays, so it takes two. A hand that lands just before the Pencil has not moved it */
@@ -2347,7 +2359,7 @@ const ev2=e=>{const[x,y]=D(e.clientX,e.clientY);let a=0,z=0,p=1;if(e.pointerType
    can omit force and angle from some coalesced points. Never insert a false flat or dry point. */
 const batch=e=>{const c=e.getCoalescedEvents?.(),m=ev2(e),a=c&&c.length?c.map(ev2):[m];if(e.pointerType==='pen'){const last=st&&st.q.at(-1),p=Number.isFinite(m.p)?m.p:(last?.p??st?.press??stylusCalPressure(.35,S.stylusResp));a.forEach(q=>{if(!Number.isFinite(q.p))q.p=p;if(!Number.isFinite(q.a)&&Number.isFinite(m.a)){q.a=m.a;q.z=m.z}})}return a};
 cv.addEventListener('pointerdown',e=>{e.preventDefault();if(auto||peek||!layers.length)return;const q=isPalm(e);if(q&&(penDown||move||openP||pick||bigTouch(e,HAND)))return;glide=null;try{cv.setPointerCapture(e.pointerId)}catch{}wakeAudio();
- if(openP){panel(null);swallow=e.pointerId;return}toolMenu(false);shelf(false);
+ if(openP){panel(null);swallow=e.pointerId;return}shelf(false);
  if(e.pointerType==='pen'){penFirst();if(stroking()&&!st.pen)endStroke(true);cardBack();pts.clear();pinch=tap=lone=doorTap=null}
  /* A late second touch must not erase an intentional finger stroke. */
  if(e.pointerType==='touch'&&pts.size&&stroking()&&!st.pen&&(e.timeStamp-(tap?.t??e.timeStamp)>280||tap&&!tap.ok)){tap=null;return}
@@ -2947,15 +2959,13 @@ function rackCan(putBack=false){
 /* ---------- interface ---------- */
 let openP=null,tt;
 const toast=(m,ms=2600)=>{const t=$('toast');t.textContent=m;t.style.opacity=1;clearTimeout(tt);tt=setTimeout(()=>t.style.opacity=0,ms)};
-function toolMenu(on){const e=$('tools'),b=$('bTools');e.hidden=!on;b.ariaExpanded=on;b.classList.toggle('on',on)}
-function toolMode(){const b=$('bTools'),on=!!card||!!S.fl&&!cap().roll;if(b.classList.contains('active-mode')!==on)b.classList.toggle('active-mode',on)}
-function panel(id){toolMenu(false);if(id)shelf(false);for(const p of document.querySelectorAll('.panel'))p.hidden=p.id!==id;openP=id;$('bLay').classList.toggle('on',id==='pLay');$('bMore').classList.toggle('on',id==='pMore');$('bWall').classList.toggle('on',id==='pWall');$('dim').hidden=!id;$('dim').classList.toggle('lite',id==='pLay');if(id==='pWall')lightUI(),$('wnow').textContent='Now on '+(WALLS[doc.surf]?.n||(doc.dark?'Dark grey':'White')).toLowerCase()+'. Your paint stays when you switch.';if(id){$(id).scrollTop=0;$('toast').style.opacity=0}if(id==='pMore')moreUI();$('bFill').classList.toggle('on',id==='pFill');if(id==='pFill')fillUI();$('ring').hidden=true;if(id==='pLay')layerUI();if(id==='pCap')capUI();if(id==='pCol')colUI()}
+function panel(id){if(id)shelf(false);for(const p of document.querySelectorAll('.panel'))p.hidden=p.id!==id;openP=id;$('bLay').classList.toggle('on',id==='pLay');$('bMore').classList.toggle('on',id==='pMore');$('bWall').classList.toggle('on',id==='pWall');$('dim').hidden=!id;$('dim').classList.toggle('lite',id==='pLay');if(id==='pWall')lightUI(),$('wnow').textContent='Now on '+(WALLS[doc.surf]?.n||(doc.dark?'Dark grey':'White')).toLowerCase()+'. Your paint stays when you switch.';if(id){$(id).scrollTop=0;$('toast').style.opacity=0}if(id==='pMore')moreUI();$('bFill').classList.toggle('on',id==='pFill');if(id==='pFill')fillUI();$('ring').hidden=true;if(id==='pLay')layerUI();if(id==='pCap')capUI();if(id==='pCol')colUI()}
 /* the shelf of caps, above the bar while you choose */
-let shelfT;function shelf(v){clearTimeout(shelfT);const l=$('ledge');if(l.classList.contains('up')===v)return;l.classList.toggle('up',v);l.inert=!v;$('chip').classList.toggle('on',v);$('chip').ariaExpanded=v;if(v){capSeen();clogUI()}}
+let shelfT;function shelf(v){clearTimeout(shelfT);const l=$('ledge');if(l.classList.contains('up')===v)return;l.classList.toggle('up',v);l.inert=!v;$('chip').classList.toggle('on',v);$('chip').ariaExpanded=v;if(v){ledgeAt();capSeen();clogUI()}}
 const tog=id=>panel(openP===id?null:id);
 const paint=()=>{canUI();document.documentElement.style.setProperty('--pc',lightOf(S.col));if(doc)lidUI()};
-const btns=()=>{const b=$('bLay'),l=L();if(l){b.dataset.layer=act+1;b.title='Active layer: '+l.n}toolMode()};/* undo is a two-finger tap, redo three: no buttons, the owner's choice */
-function ui(){document.body.classList.toggle('dockLeft',!!S.dockLeft);paint();btns();for(const b of $('rack').children){const on=b.dataset.c===S.cap;b.classList.toggle('on',on);b.ariaPressed=on}{const f=!!S.fl&&!cap().roll;$('bFl').classList.toggle('on',f);$('bFl').ariaPressed=f}sliders();capSeen();capBG($('chip').firstElementChild,cap());$('chip').lastElementChild.textContent=cap().n;if(openP==='pLay')layerUI();if(openP==='pCap')capUI()}
+const btns=()=>{const b=$('bLay'),l=L();if(l){b.dataset.layer=act+1;b.title='Active layer: '+l.n}};/* undo is a two-finger tap, redo three: no buttons, the owner's choice */
+function ui(){barSet();paint();btns();for(const b of $('rack').children){const on=b.dataset.c===S.cap;b.classList.toggle('on',on);b.ariaPressed=on}{const f=!!S.fl&&!cap().roll;$('bFl').classList.toggle('on',f);$('bFl').ariaPressed=f}sliders();capSeen();capBG($('chip').firstElementChild,cap());$('chip').lastElementChild.textContent=cap().n;if(openP==='pLay')layerUI();if(openP==='pCap')capUI()}
 /* one can, rendered in Blender in white and in black: any colour is mixed exactly between the two */
 const CAN=['w','k'].map((_,i)=>{const m=new Image;m.src=document.getElementById('can'+i).textContent.trim();return m}),canC={};let canPx=null;
 const canReady=Promise.all(CAN.map(m=>m.decode())).then(()=>{canPx=CAN.map(m=>{const c=document.createElement('canvas');c.width=220;c.height=560;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(m,0,0,220,560);return x.getImageData(0,0,220,560).data})}).catch(()=>{});
@@ -3006,7 +3016,7 @@ let pvR=0;
 let pvT=0;function preview(){if(pvR)return;const go=()=>{if(!pvR)return;cancelAnimationFrame(pvR);clearTimeout(pvT);pvR=0;try{pvDraw();delete troubleN.preview}catch(e){trouble='preview: '+String(e&&e.message||e).slice(0,70);console.error(e);const p=$('prev');p.firstElementChild.style.width='240px';p.firstElementChild.style.height='50px';p.lastElementChild.textContent=trouble}};pvR=requestAnimationFrame(go)||1;pvT=setTimeout(go,140)/* a device that holds its frames back still gets its line (862) */}
 function pvDraw(){const p=$('prev'),b=brush(cap(),S.dist,PRS()),z=view.s,W=240,H=Math.round(cl(b.r*2*z*1.900,50,190)),c=p.firstElementChild,q=Math.min(2,devicePixelRatio||1);const m=testMark(cap(),S.dist,PRS(),W*q,H*q,z*q,rgb(S.col),false);c.width=W*q;c.height=H*q;c.style.width=W+'px';c.style.height=H+'px';c.style.background='var(--wall)';c.getContext('2d').drawImage(m,0,0);p.lastElementChild.textContent=wide()+' cm line'+(trouble?' ('+trouble+')':'');if(!markSum){paintCheck();if(noPaint)p.lastElementChild.textContent=noPaint;else preview()}}
 for(const id in VS){const e=$(id),o=VS[id];let on=false;const set=v=>{const[r,h]=flat(e);if(!((h?r.width:r.height)>0)||!isFinite(v.clientX+v.clientY))return;o.s(cl(h?(v.clientX-r.left)/r.width:1-(v.clientY-r.top)/r.height,0,1));sound();sliders();preview()};
- e.onpointerdown=v=>{on=true;panel(null);e.setPointerCapture(v.pointerId);const w=space();$('prev').hidden=false;$('prev').style.left=w.x+w.w/2+'px';$('prev').style.top=$('top').getBoundingClientRect().bottom+8+'px';/* up out of the way of the hand on the slider */set(v)};e.onpointermove=v=>on&&set(v);e.onpointerup=e.onpointercancel=()=>{on=false;$('prev').hidden=true;keep()};e.onkeydown=k=>{const d={ArrowUp:.05,ArrowRight:.05,ArrowDown:-.05,ArrowLeft:-.05}[k.key];if(d){k.preventDefault();o.s(cl(o.g()+d,0,1));sliders();keep()}}}
+ e.onpointerdown=v=>{on=true;panel(null);e.setPointerCapture(v.pointerId);const w=space();$('prev').hidden=false;$('prev').style.left=w.x+w.w/2+'px';$('prev').style.top=$('top').getBoundingClientRect().bottom+8+'px';{const r=$('bar').getBoundingClientRect();if(r.top+r.bottom<innerHeight)$('prev').style.top=r.bottom+12+'px'}/* up out of the way of the hand on the slider */set(v)};e.onpointermove=v=>on&&set(v);e.onpointerup=e.onpointercancel=()=>{on=false;$('prev').hidden=true;keep()};e.onkeydown=k=>{const d={ArrowUp:.05,ArrowRight:.05,ArrowDown:-.05,ArrowLeft:-.05}[k.key];if(d){k.preventDefault();o.s(cl(o.g()+d,0,1));sliders();keep()}}}
 /* one line sprayed by the real engine on a scrap surface. z = screen pixels per wall pixel */
 /* does the can leave any paint at all? Looked at once after a piece opens and each time a slider moves. If a device's chip can't add up paint in fine steps, the plain way is tried; if that fails too, a short code says what is wrong, so it can be put right (765) */
 let markSum=1,noPaint='';
@@ -3037,6 +3047,8 @@ spE.onpointerdown=e=>{cancelAnimationFrame(spR);spH={x:e.clientX,a:cap().k==='sl
 spE.onpointermove=e=>{if(!spH)return;const d=e.clientX-spH.x;if(cap().k==='slot'){S.ang=Math.round((((spH.a-d)%180)+180)%180);$('ang').value=S.ang;$('ang').parentNode.lastElementChild.textContent=S.ang+'°';angUI()}else{const n=spH.a+d*1.700;spV=cl(n-spA,-26,26);spA=n}spinDraw()};
 spE.onpointerup=spE.onpointercancel=()=>{if(!spH)return;spH=null;if(cap().k==='slot'){keep();capUI()}else spin()};
 const angUI=()=>{canUI();rackCaps()};
+function barSet(){const b=$('bar');if(!Array.isArray(S.bar)||S.bar.length!==2||!S.bar.every(v=>Number.isFinite(v)&&v>=0&&v<=1))S.bar=[S.dockLeft?0:1,1];b.classList.toggle('fold',!!S.barFold);$('bFold').ariaExpanded=!S.barFold;$('bFold').ariaLabel=S.barFold?'Open the toolbar':'Fold the toolbar away';const w=b.offsetWidth,h=b.offsetHeight,r=document.documentElement.style;if(w){b.style.setProperty('--bw',w+'px');r.setProperty('--bh',h+'px')}b.style.setProperty('--bx',S.bar[0]);b.style.setProperty('--by',S.bar[1]);const z=b.getBoundingClientRect();document.body.classList.toggle('barTop',!!w&&z.top<90&&!S.barFold);if($('ledge').classList.contains('up'))ledgeAt()}
+/* the shelf of caps opens beside the bar: over it where there is room, or else under it */function ledgeAt(){const r=$('bar').getBoundingClientRect(),l=$('ledge'),h=l.offsetHeight,t=r.top-h-10;l.style.setProperty('--ly',(t>6?t:Math.min(r.bottom+10,innerHeight-h-6))+'px')}
 const TOG=[['bMusic','music'],['bPen','pen'],['bDrip','drips'],['bWet','wet'],['bClog','clog'],['bFlare','flare'],['bSnd','snd'],['bRoom','room']];
 let mkKey='';
 function capUI(){const c=cap(),p=$('pCap');spinSet(c);p.querySelector('h2').textContent=c.n;p.querySelector('p').textContent=`${c.t} ${c.roll?c.hi:'About '+c.w} cm wide.`;
@@ -3521,17 +3533,16 @@ const FS=document,fsEl=()=>FS.fullscreenElement||FS.webkitFullscreenElement,fsAs
 /* pictures are kept on the device (sw.js). Once the page has been still for a while the other walls are fetched too, so picking one doesn't wait */
 if('serviceWorker'in navigator&&!window.AndroidBridge&&!/androidplatform/.test(location.host))addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(async()=>{const c=navigator.connection;if(!HS.on()||c&&(c.saveData||/2g|3g/.test(c.effectiveType||'')||c.type==='cellular'))return;await new Promise(r=>setTimeout(r,8000));for(const k in WALLS){const t=WALLS[k],p=t.pic||k;if(t.hide)continue;for(const u of [p,p+'-map',t.tall,t.tall&&t.tall+'-map',(t.glow||t.pool)&&k+'-glow',t.doors&&k+'-doors'])if(u){while(stroking()||document.hidden)await new Promise(r=>setTimeout(r,1500));await fetch(u+'.webp'+(k==='midnight'?'?afterrain=6':'')).then(r=>r.blob()).catch(()=>{});await new Promise(r=>setTimeout(r,250))}}}).catch(()=>{})});
 const away=async to=>{panel(null);settle();close();try{await save(true)}catch{}location.href=to},pad=/iPad/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1;$('bMenu').onclick=()=>away('../');$('goTagging').onclick=()=>away(`../app/${pad?'ipad.html':'index.html'}?from=start`);
-$('can').addEventListener('click',()=>tog('pCol'));$('bMore').onclick=()=>tog('pMore');$('chip').onclick=()=>{const v=!$('ledge').classList.contains('up');panel(null);shelf(v)};$('bTools').onclick=()=>{const on=$('tools').hidden;panel(null);shelf(false);toolMenu(on)};$('bAdd').onclick=()=>{shelf(false);shop(false)};$('bWall').onclick=()=>tog('pWall');$('introGo').onclick=()=>{wakeAudio();rattle();$('intro').classList.add('out');musicKick(true);setTimeout(()=>$('intro').hidden=true,420)};$('bLay').onclick=()=>tog('pLay');
-/* Move only the floating dock, never the artwork. Snap to a safe bottom corner. */
-{const g=$('dockGrip'),b=$('bar');let p=null;
- const side=left=>{S.dockLeft=left;document.body.classList.toggle('dockLeft',left);b.style.removeProperty('--dock-shift');keep()};
- g.onpointerdown=e=>{if(innerWidth<=820)return;panel(null);shelf(false);const r=b.getBoundingClientRect();p={id:e.pointerId,x:e.clientX,left:r.left,right:r.right,centre:(r.left+r.right)/2,dx:0};g.setPointerCapture(e.pointerId);e.preventDefault()};
- g.onpointermove=e=>{if(!p||p.id!==e.pointerId)return;p.dx=cl(e.clientX-p.x,18-p.left,innerWidth-18-p.right);b.style.setProperty('--dock-shift',p.dx+'px')};
- g.onpointerup=e=>{if(!p||p.id!==e.pointerId)return;const q=p;p=null;side(Math.abs(e.clientX-q.x)<7?!S.dockLeft:q.centre+q.dx<innerWidth/2)};
- g.onpointercancel=()=>{p=null;b.style.removeProperty('--dock-shift')};
- g.onkeydown=e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();side(e.key==='ArrowLeft')}};
- g.onclick=e=>{if(e.detail===0&&!p)side(!S.dockLeft)}
-}
+$('can').addEventListener('click',()=>tog('pCol'));$('bMore').onclick=()=>tog('pMore');$('chip').onclick=()=>{const v=!$('ledge').classList.contains('up');panel(null);shelf(v)};$('bAdd').onclick=()=>{shelf(false);shop(false)};$('bWall').onclick=()=>tog('pWall');$('introGo').onclick=()=>{wakeAudio();rattle();$('intro').classList.add('out');musicKick(true);setTimeout(()=>$('intro').hidden=true,420)};$('bLay').onclick=()=>tog('pLay');
+/* the toolbar goes wherever it is dragged (874), and stays there: kept as a part of the room there is, so it is still on the screen after a turn. It clicks onto an edge or the middle when it comes near. Only the bar moves, never the wall */
+{const g=$('dockGrip'),b=$('bar');let p=null;const room=()=>{const r=b.getBoundingClientRect(),c=getComputedStyle(b),l=parseFloat(c.left)||0,t=parseFloat(c.top)||0,q=S.bar;b.style.setProperty('--bx',0);b.style.setProperty('--by',0);const a=b.getBoundingClientRect();b.style.setProperty('--bx',1);b.style.setProperty('--by',1);const z=b.getBoundingClientRect();b.style.setProperty('--bx',q[0]);b.style.setProperty('--by',q[1]);return{r,x:a.left,y:a.top,w:z.left-a.left,h:z.top-a.top}};
+ const near=(v,n)=>{for(const e of[0,.5,1])if(Math.abs(v-e)*n<14)return e;return cl(v,0,1)};
+ const done=()=>{p=null;b.classList.remove('drag');keep();barSet();if(atHome&&!document.body.classList.contains('clean'))home()};
+ g.onpointerdown=e=>{panel(null);shelf(false);const o=room();p={id:e.pointerId,dx:e.clientX-o.r.left,dy:e.clientY-o.r.top,o};try{g.setPointerCapture(e.pointerId)}catch{}b.classList.add('drag');e.preventDefault()};
+ g.onpointermove=e=>{if(!p||p.id!==e.pointerId)return;const o=p.o;S.bar=[o.w>4?near((e.clientX-p.dx-o.x)/o.w,o.w):S.bar[0],o.h>4?near((e.clientY-p.dy-o.y)/o.h,o.h):S.bar[1]];barSet()};
+ g.onpointerup=g.onpointercancel=e=>{if(p&&p.id===e.pointerId)done()};
+ g.onkeydown=e=>{const d={ArrowLeft:[-.1,0],ArrowRight:[.1,0],ArrowUp:[0,-.1],ArrowDown:[0,.1]}[e.key];if(d){e.preventDefault();S.bar=[cl(S.bar[0]+d[0],0,1),cl(S.bar[1]+d[1],0,1)];done()}};
+ $('bFold').onclick=()=>{S.barFold=!S.barFold;keep();shelf(false);barSet()};new ResizeObserver(barSet).observe(b);addEventListener('resize',barSet)}
 $('bFl').onclick=()=>{panel(null);if(cap().roll)return toast('Rollers can’t flare. Pick a spray cap first.');S.fl=!S.fl;erase=false;keep();ui();if(S.fl)toast(S.pen?'Slow is thin, fast is wide. Lean the Pencil over to open it slowly.':'Slow is thin, fast is wide. Swing off the end to fade it out.',3800)};$('bPick').onclick=()=>{panel(null);setPick(!pick);if(pick)toast('Touch the wall to pick up a colour')};
 const clean=v=>{panel(null);document.body.classList.toggle('clean',v);$('show').hidden=!v;if(atHome)home()};$('bHide').onclick=()=>clean(true);$('show').onclick=()=>clean(false);
 addEventListener('keydown',e=>{if(e.target.matches('input'))return;const k=e.key.toLowerCase();if((e.ctrlKey||e.metaKey)&&k==='z'){e.preventDefault();e.shiftKey?redoIt():undo()}else if(k==='escape'){panel(null);shelf(false);if(move)endMove(false)}else if(k==='tab')return;else if(k==='0')home()});
