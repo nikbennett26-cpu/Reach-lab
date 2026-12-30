@@ -52,10 +52,24 @@ function pencilPress230(f){
  const slope=k=>k<=0?3.6:k>=pts.length-1?.06:(pts[k+1][1]-pts[k-1][1])/(pts[k+1][0]-pts[k-1][0]),[x0,y0]=pts[i-1],[x1,y1]=pts[i],d=x1-x0,t=(f-x0)/d,a=t*t,b=a*t;
  return clamp((2*b-3*a+1)*y0+(b-2*a+t)*d*slope(i-1)+(3*a-2*b)*y1+(b-a)*d*slope(i))
 }
+/* THE SQUEEZE UNDER A STYLUS (866). The owner, S Pen on his new tablet: "sends the squeezer to max bleed and doesn't come down". Every new line
+   added to the squeeze, any ordinary press pushed it on, and it only fell under a touch lighter than an S Pen is ever written with.
+   Now there are two parts: the level the person set (it drains and is topped up to about 75% by writing, as before) and a push on
+   top that is there only while they press clearly harder than they usually write. pen._push866 is that push; it goes as they ease off.
+   The iPad keeps its own rules: its curve was matched to the Pencil */
+const spen866=()=>lastPT==='pen'&&!PAD_PENCIL230&&!playOn&&!demo&&!!pen&&!!pen.squeeze;
+let raw866=.4,use866=.42,seen866=null,seenPen866=null;const WRITE866=.75;
+function hard866(){const from=clamp(use866,.25,.62)+.14;return clamp((raw866-from)/(Math.min(.97,from+.34)-from))}
+function press866(now,dt){if(!pen||!pen.squeeze||PAD_PENCIL230||playOn||demo)return false;let q=pen._push866||0;const s0=pen.sat??0;
+ if(seenPen866===pen&&seen866!=null&&!down&&Math.abs(s0-seen866)>.015)q=0;/* moved by hand on the bar: that is the level now */
+ const on=down&&stroke&&tool==='draw'&&lastPT==='pen'&&pen.life>0,h=on?hard866():0,base=Math.max(0,s0-q);
+ if(on)use866+=(raw866-use866)*(1-Math.exp(-dt/(h>0?12:6)));/* learns how this hand writes, hardly from the hard presses */
+ const goal=on?Math.max(h*Math.max(0,1.35-base),clamp((stroke.dwell-.3)/1.3)*Math.max(0,1.15-base))*(.25+.75*Math.pow(clamp(pen.life),.7)):0;
+ q+=(goal-q)*(1-Math.exp(-dt/(goal>q?.14:.45)));if(q<.004&&!goal)q=0;const was=pen._push866||0;pen._push866=q;pen.sat=Math.min(satCap(),base+q);seen866=pen.sat;seenPen866=pen;return Math.abs(q-was)>.0005}
 // 0 for a firm press, 1 for a full one: the last bit of squash in a soft nib.
 function hardPress516(){return lastPT==='pen'&&(!playOn||pen._hardPress516===1)?clamp((pressSlow-.86)/.14):0}
 let lastPT='pen',hs45PressureT=0;function readPress(e,sampleTime158,fallback){if(!e)return;const prevPT=lastPT;lastPT=e.pointerType||lastPT;readLean(e,fallback);const t=lastPT==='pen'&&Number.isFinite(sampleTime158)?sampleTime158:Number.isFinite(e.timeStamp)&&e.timeStamp>0?e.timeStamp:performance.now(),fresh=e.type==='pointerdown'||prevPT!==lastPT||!hs45PressureT||t-hs45PressureT>180,dt=Math.max(1,Math.min(50,t-hs45PressureT));hs45PressureT=t;let p=-1;
- if(lastPT==='pen'){const raw=Number.isFinite(e.pressure)&&e.pressure>0?e.pressure:fallback?.pressure;if(Number.isFinite(raw)&&raw>0)p=stylusCalPressure((PAD_PENCIL230?pencilPress230:pencilPress516)(raw),stylusResp);else if((e.type==='pointerdown'||prevPT!=='pen')&&e.type!=='pointerup'&&e.type!=='pointercancel')p=stylusCalPressure(.35,stylusResp)}
+ if(lastPT==='pen'){const raw=Number.isFinite(e.pressure)&&e.pressure>0?e.pressure:fallback?.pressure;if(Number.isFinite(raw)&&raw>0){const r8=stylusCalPressure(clamp(raw),stylusResp);raw866=fresh?Math.min(r8,use866):raw866+(r8-raw866)*(1-Math.exp(-dt/110))}if(Number.isFinite(raw)&&raw>0)p=stylusCalPressure((PAD_PENCIL230?pencilPress230:pencilPress516)(raw),stylusResp);else if((e.type==='pointerdown'||prevPT!=='pen')&&e.type!=='pointerup'&&e.type!=='pointercancel')p=stylusCalPressure(.35,stylusResp)}
  else if(lastPT==='touch'){const sz=((e.width||0)+(e.height||0))/2;
  if(sz>2){if(!pBase||sz<pBase)pBase=sz;else pBase+=(sz-pBase)*.0008;p=clamp((sz/pBase-1)/.42)*.82+.18}if(e.pressure>0&&e.pressure!==.5&&e.pressure!==1)p=Math.max(p,e.pressure);
  if(p<0)p=.35;/* devices without usable contact-area or force data get a neutral touch, not the previous pen's pressure */
@@ -291,7 +305,7 @@ function tapPrime(){if(tool!=='draw'||!stroke||!stroke.p0||!last)return;const no
  if((pen.empty||pen.fillReq)&&!pen.fill)return;if(pen.life<=0){toast('This pen is empty. Refill it or grab a new one');return}
  pen.drain=Math.max(0,(pen.drain||0)-2200*tapS.n);pen.tipDry=Math.max(0,pen.tipDry-.35);if(pen.flow!==undefined&&!pen.valve)pen.flow=Math.min(1,(pen.flow||.8)+.25);
  if(pen.valve)pump(p);
- if(pen.squeeze){const s0=pen.sat??0,bump=(tapS.n>=2?.22:.14)*(fineSq()?.45:1);pen.sat=Math.min(satCap(),s0+bump);showFlow();if(s0<1.05&&pen.sat>=1.05)toast('Juiced over 100%. Ready to drip');else if(s0<1.35&&pen.sat>=1.35)toast('Felt soaked. It’ll drip');if(pen.sat>1.25&&upright)drip(p.x,p.y+R()*.5,.65+(pen.sat-1)*1.8)}
+ if(pen.squeeze){const s0=pen.sat??0,bump=(tapS.n>=2?.22:.14)*(fineSq()?.45:1);if(!(spen866()&&tapS.n<2))/* one dot of an i or a star is not a squeeze (866) */pen.sat=Math.min(satCap(),s0+bump);showFlow();if(s0<1.05&&pen.sat>=1.05)toast('Juiced over 100%. Ready to drip');else if(s0<1.35&&pen.sat>=1.35)toast('Felt soaked. It’ll drip');if(pen.sat>1.25&&upright)drip(p.x,p.y+R()*.5,.65+(pen.sat-1)*1.8)}
  if(!pen.metal&&!INK[pen.ink].solid&&tapS.n>=2){const s=surfAt(p.x,p.y);blob(p.x,p.y,R()*Math.min(1.6,.55+.16*tapS.n),s);if(tapS.n>=4&&upright)drip(p.x,p.y+R()*.5,.5+.25*tapS.n*(INK[pen.ink].drip||.6))}
  if(!saidTap++)toast('Dab the tip to push ink in until the line runs solid');uiDirty=true}
 function pump(p){if(!pen.valve)return;const lf=lifeF();if(lf<=0){toast('This pen is empty. Grab a new one');return}
