@@ -262,7 +262,7 @@ function depth188(src,sc,amt,w,h,flash=0){
    if(top<210&&c>top+14){const f=.85*k,av=o=>(s0[j-12+o]+s0[j+12+o]+s0[j-row*3+o]+s0[j+row*3+o])/4;R+=(av(0)-R)*f;G+=(av(1)-G)*f;B+=(av(2)-B)*f}
   }
   if(map&&a>24){
-   const r0=s0[j-3],r1=s0[j+5],r2=s0[j-row+1],r3=s0[j+row+1],wx=x*mx,wy=y*my,t=a/255*k,lum=(.3*R+.59*G+.11*B)/255,fine=map.fine[((wy+.5)|0)*map.w+((wx+.5)|0)];
+   const r0=s0[j-3],r1=s0[j+5],r2=s0[j-row+1],r3=s0[j+row+1],wx=x*mx,wy=y*my,t=a/255*k,lum=(.3*R+.59*G+.11*B)/255,fine=map.fine[((wy+.5)|0)*map.w+((wx+.5)|0)]*(sc.near819?.10:1)/* the painting app has the wall's shape on its paint already. This goes by light and dark in the photo, so signwriting, stickers and stains came through solid black as ghosts (848) */;
    // Grain shows as shade on pale paint and as a faint glint on dark paint.
    const grain=fine*t*(.30+.34*lum);
    const at=((((y*ky+.5)|0)/P)|0),film=sc.inks?shine[(sc.inks[inkCell((x*kx)/P,at)]||0)]??.5:.6;
@@ -282,7 +282,7 @@ function depth188(src,sc,amt,w,h,flash=0){
 function post188(t,w,h,amt,fl,mono,ang,nite){fl=fl||0;
  // Seen at a slant, the far side of the wall drifts out of focus and gets a little less light.
  const lean=.42*Math.sin((ang||0)*Math.PI/180),away=x=>Math.max(0,-Math.sign(lean)*(x/(w-1)*2-1))*Math.min(1,Math.abs(lean)/.15);
- const g=t.getContext('2d',{willReadFrequently:true}),im=g.getImageData(0,0,w,h),p=im.data,k=Math.max(1,Math.min(w,h)/700),cx=(w-1)/2,cy=(h-1)/2,rm=Math.hypot(cx,cy),ca=1.6*amt*k/rm*(nite?.30:1)/* thin bright strips on black showed every fringe (827) */,soft=new Float32Array(w),dim=new Float32Array(w),small=Math.min(1,.12+Math.min(w,h)/640);/* a small video frame is already soft */
+ const g=t.getContext('2d',{willReadFrequently:true}),im=g.getImageData(0,0,w,h),p=im.data,k=Math.max(1,Math.min(w,h)/700),cx=(w-1)/2,cy=(h-1)/2,rm=Math.hypot(cx,cy),ca=.5*amt*k/rm*(nite?.7:1)/* a phone takes its colour fringes out: in his photos there are next to none (848) */,soft=new Float32Array(w),dim=new Float32Array(w),small=Math.min(1,.12+Math.min(w,h)/640);/* a small video frame is already soft */
  for(let x=0;x<w;x++){const f=away(x);soft[x]=Math.min(1,amt*(.55+.85*f)*small);dim[x]=1-.13*amt*f}
  const s0=p.slice(),s1=new Uint8ClampedArray(s0.length);
  /* lens softness: blend toward a 3x3 blur */
@@ -295,8 +295,8 @@ function post188(t,w,h,amt,fl,mono,ang,nite){fl=fl||0;
   let R=s1[i],G=s1[i+1],B=s1[i+2];if(!mono&&r2>.12){R=bil(x+vx*ca*rm,y+vy*ca*rm,0);B=bil(x-vx*ca*rm,y-vy*ca*rm,2)}
   const vg=fl?1:(1-.38*amt*r2*(1+r2*.4))*fall*dim[x];R*=vg;G*=vg;B*=vg;
   /* gentle S-curve, then sensor noise: more in the shadows, a little colour noise */
-  const l=(R*.3+G*.59+B*.11)/255,sg=(2.4+7*(1-l)*(1-l))*amt,u=rnd(),nn=(u-.5)*sg*(fl?.8:2.2)/* the flash has its own film grain, the two together were far too much (819) */,s=.1*amt*l*(1-l)*(l-.5)*255;
-  p[i]=R+s+nn;p[i+1]=G+s+nn*(mono?1:.9);p[i+2]=B+s+nn*(mono?1:1.1)}}
+  const l=(R*.3+G*.59+B*.11)/255,sg=(2.4+7*(1-l)*(1-l))*amt,u=rnd(),nn=(u-.5)*sg*(fl?.8:1.4)/* the flash has its own film grain, the two together were far too much (819) */,s=.1*amt*l*(1-l)*(l-.5)*255;
+  p[i]=R+s+nn;p[i+1]=G+s+nn*(mono?1:.97);p[i+2]=B+s+nn*(mono?1:1.03)}}/* and what noise there is has hardly any colour: measured, .4 to .7 in his, 1.2 to 4 in ours before */
  g.putImageData(im,0,0);
  if(fl)return; // Direct flash already has tightly bounded optical scatter.
  /* bloom: a faint glow round the brightest spots (paint shine, the white plate) */
@@ -672,7 +672,7 @@ function camera159b(source,target,w,h,angle,flash,grain,scene){
       smear=(.030+.05*Math.max(0,peel[q+1]+.25))/(1+near/.012)
      }else if(wm){
       const X=Math.max(1,Math.min(wm.w-2,(u0*wm.w)|0)),Y=Math.max(1,Math.min(wm.h-2,(v0*wm.h)|0)),z=Y*wm.w+X,F=wm.fine;
-      const g8=night819?.0004:.0011;nx+=(F[z+1]-F[z-1])*g8;ny+=(F[z+wm.w]-F[z-wm.w])*g8
+      const g8=(night819?.0004:.0011)*(things?1-.92*ink:1)/* a coat of paint has a face of its own: signwriting stood out of it like an embossed plate (848) */;nx+=(F[z+1]-F[z-1])*g8;ny+=(F[z+wm.w]-F[z-wm.w])*g8
      }
      const st819=scene?.ribbed819?2.1:1,X819=.40*dx-nx,Y819=(.40*dy-ny)/st819,Q819=X819*X819+Y819*Y819;
      const bare=night819&&!bare819?m[1]*(4.2/Math.pow(1+Q819/.00020,1.5)+1.05/Math.pow(1+Q819/.0019,1.5)+.13/(1+Q819/.010)):m[1]*flashLobe225(dx,dy,nx,ny,m[0]+(clear?0:.02*texture))*(wired225?Math.max(.22,Math.min(1.5,.80+delta*9)):1)+smear;/* the mesh inside still breaks it up */
@@ -724,7 +724,7 @@ function camera159b(source,target,w,h,angle,flash,grain,scene){
     p[i+c]=255*(lit+(1-lit)*Math.min(.99,1-(1-Math.min(.96,(glint+spec)*specTint))*(1-hot*(c===0?.985:1)))-groove)+noise*(1-.35*flash*white*ink);
    }
    if(film617){
-    for(let c=0;c<3;c++){let v=p[i+c]/255;v+=(1-v)*wet617;tri[c]=v+(1-v)*fog617*(1-.42*ink)*(c===2?.93:1)}
+    for(let c=0;c<3;c++){let v=p[i+c]/255;v+=(1-v)*wet617;tri[c]=v+(1-v)*fog617*(1-(things?.72:.42)*ink)/* in his flash photo of a black throw-up the black stays black right beside the glare (848) */*(c===2?.93:1)}
     if(ink>.4&&!things/* spray paint is not see-through: this turned a navy black outline blue (823) */){// See-through ink: the flash goes in, off the wall and back out, so dark dye shows its colour again. Black has none to show.
      const mx=Math.max(tri[0],tri[1],tri[2]),mn=Math.min(tri[0],tri[1],tri[2]),tint=Math.max(0,Math.min(1,((mx-mn)/(mx+.02)-.18)/.30));
      if(tint>0&&mx<.6){const b=1+film617*ink*tint*1.0*(1-mx/.6);tri[0]*=b;tri[1]*=b*(1-.12*tint);tri[2]*=b*(1-.12*tint)}
