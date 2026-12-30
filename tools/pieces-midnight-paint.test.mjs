@@ -12,7 +12,7 @@ test('Needle, Pink and Astro remain distinct and retired Super Fat migrates to P
 });
 test('Midnight Shutters includes its mapped geometry, ambient and animation assets',()=>{
  for(const f of ['midnight.webp','midnight-map.webp','midnight-glow.webp','midnight-thumb.webp','scan-midnight.webp','midnight-room.mp3','midnight-car.mp3','midnight-tv.mp3'])assert.ok(existsSync(new URL(f,dir)),f);
- assert.match(s,/WALLS.midnight=\{n:'Midnight Shutters'/);assert.match(s,/const RIBS=\{midnight:\[782,800\]/);
+ assert.match(s,/WALLS.midnight=\{pool:.*n:'Midnight Shutters'/);assert.match(s,/const RIBS=\{midnight:\[782,800\]/);
  assert.match(s,/midnight:\.93/);assert.match(s,/midnight:'unit'/);assert.match(s,/NONIGHT=\['midnight'/);
  assert.doesNotMatch(s,/v.src='midnight-motion.mp4'/);assert.match(s,/if\(r.pass\)try\{r.pass.s.stop\(\)\}/);
  const sw=readFileSync(new URL('sw.js',dir),'utf8');
