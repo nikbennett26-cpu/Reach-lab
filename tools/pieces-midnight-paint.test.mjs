@@ -21,7 +21,7 @@ test('Midnight Shutters includes its mapped geometry, ambient and animation asse
 test('Midnight motion responds to independent events and changes only the localized road reflection',()=>{
  const shader=s.slice(s.indexOf('const rainFS='),s.indexOf('function rainDrop'));
  assert.match(shader,/float reflection=shape\*gold\*ripple/);
- assert.match(shader,/o=vec4\(colour\*reflection\+pass\+tv,reflection\)/);
+ assert.match(shader,/o=vec4\(colour\*reflection\+pass,reflection\)/);
  assert.match(s,/rainDraw\(M\);cardUI\(\)/);
  assert.match(s,/r.next=now\+r.duration\+ambGap\(19,52\)/);
  assert.match(s,/if\(doc.surf!=='midnight'\|\|!surfPx\|\|calm.matches\)/);
