@@ -11,7 +11,7 @@ test('paint rolls up with the slats, and the sliding doors are left as they were
  assert(s.includes('else{if(q>1.)discard;'));assert(s.includes('else if(isDoor(r)){float q=r.x<.5'));assert(s.includes('Dk>=0.&&Rs<.5&&Lf<.5?.48:.20'))});
 test('it makes no sound, and another wall starts its own way',()=>{assert(s.includes('if(DOOR.roll)return;'));assert(s.includes('doc.doors=null'))});
 test('the shop window takes paint on a layer of its own, and it is saved',()=>{
- assert(s.includes("newLayer('Window'),glass:true"));assert(s.includes('if(Gs>.5){if(q<=1.)discard;gls=true;}'));assert(s.includes('({id,n,op,vis,lock,clip,ref,fill,glass})=>({id,n,op,vis,lock,clip,ref,fill,glass})'))});
+ assert(s.includes("newLayer('Window'),glass:true"));assert(s.includes('if(Gs>.5){if(q<=1.)discard;gls=true;}'));assert(s.includes('({id,n,op,vis,lock,clip,ref,fill,glass,sat})=>({id,n,op,vis,lock,clip,ref,fill,glass,sat})'))});
 test('the paint rack is the shop: nine shelves, colours on the lower eight, every picture there',()=>{
  for(const f of['bay0','bay1','bay3','taken0','taken1','taken3','ui/neon','ui/counter'])assert(existsSync(new URL('../docs/pieces/'+f+'.webp',import.meta.url)),f);
  assert.equal(s.split('inset:11.111% 0 0').length,3);assert(!/bay\d\.jpg|taken\d\.jpg/.test(s))});
