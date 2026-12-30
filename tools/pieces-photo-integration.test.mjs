@@ -19,7 +19,7 @@ test('saturated wall colour is not mistaken for a strong colour cast; masked det
 test('photo response is opt-in for a mapped paint layer and shares its render path with Photo Studio',()=>{
  assert.match(s,/uniform sampler2D PhotoLight/);assert.match(s,/if\(Optics.x>.5&&!gls\)/);
  assert.match(s,/on=surfMap&&px\[0\]>0&&!opaque&&!l.ref/);
- assert.match(s,/gl.uniform2f\(u.Optics,on&&photoTex\?1:0/);
+ assert.match(s,/gl.uniform2f\(u.Optics,on&&photoTex\?OUT\[doc\.surf\]&&doc\.light!==2\?2:1:0/);
  assert.match(s,/photoTex\?\[photoTex\]:\[\]/);
  assert.match(s,/float amount=\(Gw>3.5\?\.12:Gw>\.5\?\.36:1.\)/);
 });
