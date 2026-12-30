@@ -1,6 +1,6 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';
 const s=readFileSync(new URL('../docs/pieces/index.html',import.meta.url),'utf8'),a=s.indexOf('/* ---------- a drip in the warehouse, headlights'),b=s.slice(a,s.indexOf('/* all the layers under that light */',a));
-test('the drip and the headlights rest while somebody paints, and for reduced motion (801)',()=>{assert(a>0);assert(b.includes('calm.matches){fxOut();return}'));assert(b.includes('stroking()||move||!!card'));assert(b.includes('wingRest()'))});
+test('the drip and the headlights rest while somebody paints, and for reduced motion (801)',()=>{assert(a>0);assert(b.includes("(A==='flow'?S.scene===false:calm.matches)"));assert(b.includes('stroking()||move||!!card'));assert(b.includes('wingRest()'))});
 test('they are only on the screen, never in a saved picture',()=>{assert.equal((s.match(/fxDraw\(M\)/g)||[]).length,2);const d=s.slice(s.indexOf('function draw(){'),s.indexOf('/* flat render to pixels'));assert(d.includes('fxDraw(M)'))});
 test('a device that refuses one loses only that',()=>{assert(b.includes('catch(e){P=null'));assert(b.includes('fxOk[F.k]=!e'))});
 test('nothing in them has the same name as something in QV',()=>{for(const n of['D','T','U'])assert(!new RegExp('uniform vec4 '+n+'[;\\[]').test(b),n)});

@@ -1,0 +1,5 @@
+import test from 'node:test';import assert from 'node:assert/strict';import{readFileSync}from'node:fs';
+const s=readFileSync(new URL('../docs/pieces/index.html',import.meta.url),'utf8');
+test('slow water only stops at his own switch (869)',()=>assert.ok(s.includes("(A==='flow'?S.scene===false:calm.matches)")));
+test('a refused or empty copy of the screen tries the next way',()=>{const a=s.indexOf('let fxWay=0'),z=s.indexOf('/* is what was copied',a);const go=(bad)=>Function('bad',`let n=[];const gl={deleteTexture(){}};let fxT={t:1};const glErr=()=>bad[fxWay]==='e'?1282:0,fxSame=()=>bad[fxWay]!=='black',fxCopy1=()=>{n.push(fxWay);fxT??={t:1}};${s.slice(a,z)};fxCopy(0,9);fxCopy(0,9);return n`)(bad);assert.deepEqual(go([]),[0,0]);assert.deepEqual(go(['e']),[0,1,1]);assert.deepEqual(go(['black','e']),[0,1,2,2]);assert.deepEqual(go(['e','e','e']),[0,1,2,2])});
+test('More says why nothing moves',()=>{assert.ok(s.includes('id="sceneSay"'));assert.ok(s.includes("$('sceneSay').textContent"))});

@@ -15,8 +15,8 @@ for y in range(B.shape[0]):
 crest=np.stack([cv2.dilate(cv2.GaussianBlur(B[...,c],(0,0),1.2),np.ones((13,1))) for c in range(3)],-1)
 crest=cv2.GaussianBlur(cv2.medianBlur(crest.clip(0,255).astype(np.uint8),5).astype(np.float32),(0,0),13,borderType=cv2.BORDER_REPLICATE)
 g=crest[...,1];top=np.percentile(g,99.5);k=(g/top).clip(0,1)
-F=k**.70                                          # a little more open than the photo, so the dark end can still be painted
-hueR=np.interp(k,[.12,1],[.70,.86]);hueB=np.interp(k,[.12,1],[.76,.84])   # the lamp is green, and greener where only its spill gets
+F=(1.45*g+16)/245;F=np.where(F<.7,F,.7+.3*(1-np.exp(-(F-.7)/.3)))                   # white paint gives back nearly half as much again as the green steel beside it. By the steel's own fall alone a white fill was grey primer, hardly lighter than the shutter
+hueR=np.interp(k,[.12,1],[.62,.85]);hueB=np.interp(k,[.12,1],[.71,.85])   # the lamp is green, and greener where only its spill gets
 L=np.stack([F*hueB,F,F*hueR],-1)*255/1.16         # the page multiplies by 1.16
 out=cv2.copyMakeBorder(L,y0,H-y1,x0,W-x1,cv2.BORDER_REPLICATE)
 # wet road
