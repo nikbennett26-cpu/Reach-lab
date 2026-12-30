@@ -773,7 +773,7 @@ body:has(#studio159:not([hidden])) :is(#emptyCta,#gRing,#guide,#toast,#modeChip)
 #head159 nav button{min-width:0;padding:0 3px;text-transform:uppercase;background:transparent;color:#bcbdbe}
 #studio159 #exit159{display:grid;place-items:center;flex:0 0 44px;background:transparent;font:400 25px/1 system-ui}
 #stage159{grid-area:stage;min-width:0;min-height:0;position:relative;background:radial-gradient(ellipse at 42% 42%,#232426 0%,#141516 72%);padding:6px;isolation:isolate}
-#shot159{display:block;width:100%;height:100%;min-height:0;object-fit:contain;cursor:pointer;touch-action:manipulation}
+#shot159{display:block;width:100%;height:100%;min-height:0;object-fit:contain;cursor:pointer;touch-action:none}
 #desk159{grid-area:desk;display:flex;flex-direction:column;min-width:0;max-height:clamp(116px,32dvh,310px);background:#191a1c;border-top:1px solid #303233}
 #deskScroll159{overflow:auto;min-height:0;overscroll-behavior:contain;touch-action:pan-y;padding:4px max(14px,env(safe-area-inset-right)) 8px max(14px,env(safe-area-inset-left))}
 #desk159 section{margin:0}
@@ -795,7 +795,7 @@ body:has(#studio159:not([hidden])) :is(#emptyCta,#gRing,#guide,#toast,#modeChip)
 #vidRow button:active i,#vidRow button.busy i{background:#2a2b2d;border-color:#fff}
 #vidRow .ico{width:24px;height:24px}
 #vidNote{font-size:14px;color:#bcbdbe;margin:10px 0 0}
-#studio159:has(#video159[aria-pressed=true]) #size159{display:none}
+#studio159:has(#video159[aria-pressed=true]) :is(#size159,[data-t=crop],[data-t=bright],[data-t=contrast],[data-t=warm],#ratio159),#studio159:has(#video159[aria-pressed=true]) #adjustPanel159 label:is([data-with=crop],:has(#bright159),:has(#contrast159),:has(#warm159)){display:none!important}
 #studio159 #save159{grid-area:save;justify-self:end;background:transparent;color:#fff;font-size:17px;padding:0 6px}
 #studio159 #reset159,#studio159 #size159{background:transparent;color:#bcbdbe}
 #tools159{display:flex;gap:6px;overflow-x:auto;padding:6px 2px 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
@@ -806,6 +806,9 @@ body:has(#studio159:not([hidden])) :is(#emptyCta,#gRing,#guide,#toast,#modeChip)
 #tools159 button[aria-pressed=true] i{border-color:#fff;background:#2a2b2d}
 #tools159 .ico{width:24px;height:24px}
 #adjustPanel159 label:not(.on){display:none}
+#ratio159{display:none;gap:4px;padding:2px 0 4px}
+#adjustPanel159:has([data-t=crop][aria-pressed=true]) #ratio159{display:flex}
+#studio159 #ratio159 button{flex:1;min-width:0;padding:0 2px;font-size:14px}
 #adjustPanel159 label:has(input:disabled){opacity:.45}
 #message159{grid-area:info;align-self:center;justify-self:start;color:#babdbe;font-size:11px;font-variant-numeric:tabular-nums;line-height:1.15;min-height:13px;overflow-wrap:anywhere}
 #studio159:has(#desk159[hidden]){grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"head" "stage" "foot"}
@@ -845,7 +848,13 @@ body:has(#studio159:not([hidden])) :is(#emptyCta,#gRing,#guide,#toast,#modeChip)
      <label>Sharpness<input id="sharp159" type="range" min="0" max="100" value="62"><output id="detail159" aria-hidden="true"></output></label>
      <label>Realism<input id="real159" type="range" min="0" max="100" value="60"><output id="realn159" aria-hidden="true">60%</output></label>
      <label>Film grain<input id="grain159" type="range" min="0" max="100" value="0"><output id="noise159" aria-hidden="true"></output></label>
-     <div id="tools159" role="group" aria-label="Adjustments"><button type="button" data-t="angle" aria-pressed="true"><i><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8v8l14 4V4z"/></svg></i>Perspective</button><button type="button" data-t="wide" aria-pressed="false"><i><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6q8-3 16 0M4 18q8 3 16 0M4 6q-2.5 6 0 12M20 6q2.5 6 0 12"/></svg></i>Wide angle</button><button type="button" data-t="flash" aria-pressed="false"><i><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3L5 13.5h6L10 21l8-10.5h-6z"/></svg></i>Flash</button><button type="button" data-t="gold" aria-pressed="false"><i><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18h18M7 18a5 5 0 0 1 10 0M12 6v3M4.500 10.5l2 1.500M19.5 10.500l-2 1.500"/></svg></i>Golden hour</button><button type="button" data-t="street" aria-pressed="false"><i><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 21V6a3 3 0 0 1 3-3h4v3M11 6h6l1.500 4h-9zM12 13v3M16 13v3"/></svg></i>Street light</button><button type="button" data-t="sharp" aria-pressed="false"><i><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 9-9 9-9-9z"/></svg></i>Sharpness</button><button type="button" data-t="real" aria-pressed="false"><i><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg></i>Realism</button><button type="button" data-t="grain" aria-pressed="false"><i><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="7" r=".8"/><circle cx="14" cy="6" r=".8"/><circle cx="18" cy="11" r=".8"/><circle cx="9" cy="12" r=".8"/><circle cx="15" cy="16" r=".8"/><circle cx="6" cy="18" r=".8"/><circle cx="12" cy="19" r=".8"/></svg></i>Film grain</button></div>
+     <div id="ratio159" role="group" aria-label="Shape of the photo"><button type="button" data-r="0" aria-pressed="true">Full</button><button type="button" data-r="1" aria-pressed="false">1:1</button><button type="button" data-r="0.8" aria-pressed="false">4:5</button><button type="button" data-r="0.5625" aria-pressed="false">9:16</button><button type="button" data-r="1.7778" aria-pressed="false">16:9</button></div>
+     <label data-with="crop">Zoom<input id="zoom159" type="range" min="100" max="400" value="100"><output id="zoomn159" aria-hidden="true">1.0×</output></label>
+     <label data-with="crop">Straighten<input id="turn159" type="range" min="-15" max="15" value="0"><output id="turnn159" aria-hidden="true">0°</output></label>
+     <label>Brightness<input id="bright159" type="range" min="-50" max="50" value="0"><output id="brightn159" aria-hidden="true">0</output></label>
+     <label>Contrast<input id="contrast159" type="range" min="-50" max="50" value="0"><output id="contrastn159" aria-hidden="true">0</output></label>
+     <label>Warmth<input id="warm159" type="range" min="-50" max="50" value="0"><output id="warmn159" aria-hidden="true">0</output></label>
+     <div id="tools159" role="group" aria-label="Adjustments"><button type="button" data-t="crop" aria-pressed="false"><i><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2v15h15M2 7h15v15"/></svg></i>Crop &amp; zoom</button><button type="button" data-t="angle" aria-pressed="true"><i><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8v8l14 4V4z"/></svg></i>Perspective</button><button type="button" data-t="wide" aria-pressed="false"><i><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6q8-3 16 0M4 18q8 3 16 0M4 6q-2.5 6 0 12M20 6q2.5 6 0 12"/></svg></i>Wide angle</button><button type="button" data-t="flash" aria-pressed="false"><i><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3L5 13.5h6L10 21l8-10.5h-6z"/></svg></i>Flash</button><button type="button" data-t="gold" aria-pressed="false"><i><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18h18M7 18a5 5 0 0 1 10 0M12 6v3M4.500 10.5l2 1.500M19.5 10.500l-2 1.500"/></svg></i>Golden hour</button><button type="button" data-t="street" aria-pressed="false"><i><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 21V6a3 3 0 0 1 3-3h4v3M11 6h6l1.500 4h-9zM12 13v3M16 13v3"/></svg></i>Street light</button><button type="button" data-t="sharp" aria-pressed="false"><i><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 9-9 9-9-9z"/></svg></i>Sharpness</button><button type="button" data-t="real" aria-pressed="false"><i><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg></i>Realism</button><button type="button" data-t="grain" aria-pressed="false"><i><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="7" r=".8"/><circle cx="14" cy="6" r=".8"/><circle cx="18" cy="11" r=".8"/><circle cx="9" cy="12" r=".8"/><circle cx="15" cy="16" r=".8"/><circle cx="6" cy="18" r=".8"/><circle cx="12" cy="19" r=".8"/></svg></i>Film grain</button><button type="button" data-t="bright" aria-pressed="false"><i><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.600l1.500 1.500M16.900 16.900l1.500 1.500M18.400 5.600l-1.500 1.500M7.100 16.900l-1.500 1.500"/></svg></i>Brightness</button><button type="button" data-t="contrast" aria-pressed="false"><i><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4v16M15 6v12M18 8.500v7"/></svg></i>Contrast</button><button type="button" data-t="warm" aria-pressed="false"><i><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13V5a2 2 0 0 1 4 0v8a4 4 0 1 1-4 0zM12 9v7"/></svg></i>Warmth</button></div>
     </div>
    </section>
   </div>
@@ -932,7 +941,7 @@ body:has(#studio159:not([hidden])) :is(#emptyCta,#gRing,#guide,#toast,#modeChip)
   <details class="mgrp"><summary>Sound</summary><div class="row"><button class="btn" id="snd" aria-pressed="true">Sound on</button><button class="btn" id="musBtn" aria-pressed="true">Music: on</button></div><div style="margin:2px 0 10px"><label class="lbl" for="musR">Music volume — <span id="musV">50%</span></label><input type="range" id="musR" min="0" max="100" value="50" style="width:100%"></div><p class="small" style="opacity:.7;margin:2px 0 10px">Beat by @Hashfinger</p></details>
   <details class="mgrp"><summary>App &amp; help</summary><div class="row"><button class="btn" id="coachBtn">Quick start</button><button class="btn" id="infoMore">How this pen reacts</button><button class="btn" id="fsBtn">Full screen</button><button class="btn" id="getAppBtn">Get the app</button><button class="btn" id="dlApp" hidden>Download app (HTML)</button><button class="btn" id="lagBtn" aria-pressed="false">Lag check: off</button></div><p class="small">Built on published fluid physics (thin-film flow, contact-line pinning, capillary and gravity spreading, drying), worked in real units and checked against real drip footage. Pens are modelled on real ones. Dry times are sped up, and surface values are estimates, not lab measurements.</p><p class="small" style="opacity:.6">Fonts: Barlow, Barlow Condensed, Archivo Black and Poppins, used under the SIL Open Font License 1.1.</p></details>
   <details class="mgrp"><summary>Tips</summary><div id="tipsBox"><div class="row" style="justify-content:space-between;align-items:center"><span class="lbl">Tips</span><button class="btn" id="tipsClear">Clear</button></div><ol id="tipsList" class="small" style="margin:0 0 12px;padding-left:20px;max-height:180px;overflow:auto;line-height:1.45"><li style="opacity:.6">Tips from your drawing show up here.</li></ol></div></details>
-  <div class="small" id="buildTag" style="width:100%;text-align:center;opacity:.6;margin-top:6px">Handstyle Studio · version 7.99.850</div>
+  <div class="small" id="buildTag" style="width:100%;text-align:center;opacity:.6;margin-top:6px">Handstyle Studio · version 7.99.851</div>
  <div hidden style="display:none!important"><button class="btn pri" id="dryNow">Dry the wall now</button><button class="btn pri" id="ff159">Fast forward</button><button class="btn pri" id="playRecShareBtn">Record video</button><button class="btn pri" id="playBtn">Replay tag</button><button class="btn" id="v125Photo">Import photo</button><input id="v125PhotoFile" type="file" accept="image/*" hidden><button class="btn" id="tagSave">Save tag recording</button><button class="btn" id="tagLoad">Play a tag recording</button></div></section>
 
  <section class="sheet" id="infoSheet" aria-label="Pen info"><div class="grab"></div>
@@ -13622,7 +13631,7 @@ function post188(t,w,h,amt,fl,mono,ang,nite){fl=fl||0;
  /* bloom: a faint glow round the brightest spots (paint shine, the white plate) */
  const sc2=Math.min(1,320/Math.min(w,h)),sm=document.createElement('canvas');sm.width=Math.max(2,Math.round(w*sc2));sm.height=Math.max(2,Math.round(h*sc2));
  const m=sm.getContext('2d',{willReadFrequently:true});m.drawImage(t,0,0,sm.width,sm.height);const bd=m.getImageData(0,0,sm.width,sm.height),a=bd.data;
- for(let i=0;i<a.length;i+=4){const v=Math.max(0,(Math.max(a[i],a[i+1],a[i+2])-222)/33);a[i]=255*v*v;a[i+1]=mono?a[i]:246*v*v;a[i+2]=mono?a[i]:228*v*v}
+ for(let i=0;i<a.length;i+=4){const v=Math.max(0,(Math.max(a[i],a[i+1],a[i+2])-238)/17);/* only real highlights: white paint is white now (851) and glowed like neon from 222 */a[i]=255*v*v;a[i+1]=mono?a[i]:246*v*v;a[i+2]=mono?a[i]:228*v*v}
  m.putImageData(bd,0,0);const bl=document.createElement('canvas');bl.width=Math.max(1,sm.width>>2);bl.height=Math.max(1,sm.height>>2);const z=bl.getContext('2d');z.imageSmoothingQuality='high';z.drawImage(sm,0,0,bl.width,bl.height);
  g.save();g.globalCompositeOperation='screen';g.globalAlpha=.24*amt;g.imageSmoothingQuality='high';g.drawImage(bl,0,0,w,h);g.restore();sm.width=bl.width=1}
 function camera159(source,target,w,h,angle,flash,grain,scene){
@@ -14111,11 +14120,52 @@ function camera159b(source,target,w,h,angle,flash,grain,scene){
   }
  }
 }
+// CROP, ZOOM AND TONE (851), the owner: "Need other features adding to photo studio like zooming in and cropping". The camera always makes the whole photo; the crop is cut out of the finished one, so pinching redraws at once and the camera only works again when the fingers rest.
+// c: z zoom (1 to 4), x and y the middle (0 to 1 of the whole photo), rot degrees, ar the shape (0: the photo's own). Never shows past an edge.
+const cropNew851=()=>({z:1,x:.5,y:.5,rot:0,ar:0});
+const cropOn851=c=>!!c&&(c.z>1.001||c.ar>0||Math.abs(c.rot)>.05);
+function cropBox851(w,h,c){
+ let cw=w,ch=h;if(c.ar>0){if(w/h>c.ar)cw=h*c.ar;else ch=w/c.ar}
+ const a=c.rot*Math.PI/180,co=Math.cos(a),si=Math.abs(Math.sin(a)),k=Math.min(1,w/(cw*co+ch*si),h/(cw*si+ch*co))/c.z;cw*=k;ch*=k;
+ const bx=(cw*co+ch*si)/2,by=(cw*si+ch*co)/2;c.x=Math.min(1-bx/w,Math.max(bx/w,c.x));c.y=Math.min(1-by/h,Math.max(by/h,c.y));if(bx*2>w-.01)c.x=.5;if(by*2>h-.01)c.y=.5;
+ return{cw,ch,a,cx:c.x*w,cy:c.y*h}}
+const cropSize851=(w,h,c)=>{if(!cropOn851(c))return[w,h];const b=cropBox851(w,h,c);return[Math.max(1,Math.round(b.cw)),Math.max(1,Math.round(b.ch))]};
+/* a small piece of a photo is made finer before it is cut, so a close crop still saves at a decent size */
+const cropFiner851=(w,h,c)=>{if(!cropOn851(c))return 1;const [a,b]=cropSize851(w,h,c);return Math.max(1,Math.min(1800/Math.max(a,b),4096/Math.max(w,h),Math.sqrt(12000000/(w*h))))};
+function cropTo851(full,target,c){const [w,h]=cropSize851(full.width,full.height,c),x=(target.width=w,target.height=h,target.getContext('2d'));x.imageSmoothingQuality='high';if(!cropOn851(c)){x.drawImage(full,0,0);return}
+ const b=cropBox851(full.width,full.height,c);x.translate(w/2,h/2);x.rotate(b.a);x.translate(-b.cx,-b.cy);x.drawImage(full,0,0)}
+/* a spot of the cropped photo, as a spot of the whole one */
+function cropPoint851(w,h,c,[u,v]){if(!cropOn851(c))return[u,v];const b=cropBox851(w,h,c),X=(u-.5)*b.cw,Y=(v-.5)*b.ch,co=Math.cos(b.a),si=Math.sin(b.a);return[(b.cx+X*co+Y*si)/w,(b.cy-X*si+Y*co)/h]}
+/* brightness, contrast and warmth, each -50 to 50. Bends towards the ends instead of cutting them off */
+function tone851(target,b,c,t){if(!b&&!c&&!t)return;const w=target.width,h=target.height,x=target.getContext('2d',{willReadFrequently:true}),im=x.getImageData(0,0,w,h),d=im.data,L=[1,.12,-1].map(k=>{const q=new Uint8ClampedArray(256);for(let i=0;i<256;i++){let v=Math.pow(i/255,Math.pow(2,-b/62));const s=v*v*(3-2*v);v=c>=0?v+(s-v)*c/42:.5+(v-.5)*(1+c/95);v*=1+k*t*.0034;q[i]=v*255+.5}return q});
+ for(let i=0;i<d.length;i+=4){d[i]=L[0][d[i]];d[i+1]=L[1][d[i+1]];d[i+2]=L[2][d[i+2]]}x.putImageData(im,0,0)}
+/* fingers on the photo: two pinch and move it, one moves it once there is something to move. o: get() the session, may() whether cropping is on offer, busy() whether one finger belongs to the flash, draw(), rest() */
+function cropHand851(shot,o){const P=new Map;let G=null,block=false,wheel=0;
+ const state=()=>{const s=o.get(),F=s?.full851;return s&&F&&F.width>1&&o.may()?s:null};
+ const place=(s,e)=>{const r=shot.getBoundingClientRect(),k=Math.min(r.width/shot.width,r.height/shot.height);return[(e.clientX-r.left-(r.width-shot.width*k)/2)/(shot.width*k),(e.clientY-r.top-(r.height-shot.height*k)/2)/(shot.height*k)]};
+ const mid=()=>{const p=[...P.values()];return p.length>1?{clientX:(p[0].x+p[1].x)/2,clientY:(p[0].y+p[1].y)/2,d:Math.max(20,Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y))}:{clientX:p[0].x,clientY:p[0].y,d:0}};
+ /* keep the same spot of the wall under the fingers */
+ const hold=(s,spot,e)=>{const F=s.full851,c=s.crop851;c.x=c.y=.5;for(let i=0;i<2;i++){cropTo851(F,shot,c);const n=cropPoint851(F.width,F.height,c,place(s,e));c.x+=spot[0]-n[0];c.y+=spot[1]-n[1]}o.draw()};
+ const spotAt=(s,e)=>cropPoint851(s.full851.width,s.full851.height,s.crop851,place(s,e));
+ const grab=s=>{const m=mid();G={n:P.size,z:s.crop851.z,d:m.d,spot:spotAt(s,m),x:m.clientX,y:m.clientY,live:P.size>1}};
+ shot.addEventListener('pointerdown',e=>{const s=state();if(!s||e.pointerType==='mouse'&&e.button)return;if(!P.size)block=false;P.set(e.pointerId,{x:e.clientX,y:e.clientY});if(P.size>2)return;if(P.size===2||!o.busy()&&cropOn851(s.crop851)){grab(s);try{shot.setPointerCapture(e.pointerId)}catch(_){}if(P.size===2){block=true;e.stopImmediatePropagation()}}});
+ shot.addEventListener('pointermove',e=>{const p=P.get(e.pointerId);if(!p)return;p.x=e.clientX;p.y=e.clientY;const s=state();if(!G||!s)return;const m=mid();if(!G.live&&Math.hypot(m.clientX-G.x,m.clientY-G.y)<8)return;G.live=block=true;e.stopImmediatePropagation();if(G.n>1&&m.d)s.crop851.z=Math.min(4,Math.max(1,G.z*m.d/G.d));hold(s,G.spot,m)});
+ const up=e=>{if(!P.delete(e.pointerId))return;const s=state(),was=G?.live;G=null;if(s&&P.size&&was)grab(s);else if(was&&s)o.rest()};shot.addEventListener('pointerup',up);shot.addEventListener('pointercancel',up);
+ shot.addEventListener('click',e=>{if(block){block=false;e.stopImmediatePropagation()}});
+ shot.addEventListener('wheel',e=>{const s=state();if(!s)return;e.preventDefault();const spot=spotAt(s,e);s.crop851.z=Math.min(4,Math.max(1,s.crop851.z*Math.exp(-e.deltaY*.0016)));hold(s,spot,e);clearTimeout(wheel);wheel=setTimeout(o.rest,260)},{passive:false});
+ return{drop(){P.clear();G=null;block=false}}}
 (()=>{
  const $s=id=>$('#'+id+'159'),panel=$s('studio'),desk=$s('desk'),shot=$s('shot'),msg=$s('message'),save=$s('save');
  const ages=['Now','1 week','1 month','6 months','1 year','2 years','3 years','4 years','5 years'],ageR753=$('#ageR159'),inputs=['angle','flash','grain','sharp'].map($s),more752=['wide','gold','street'].map($s);
  let session=null,raf=0,from159=null,vid159=null,mode159=false,settle226=0,held226=null;
- const press=(b,v)=>b.setAttribute('aria-pressed',String(v));
+ const press=(b,v)=>b.setAttribute('aria-pressed',String(v)),s_video851=()=>mode159==='video'||!!vid159||!!session?.finishing226;
+ /* crop, zoom and tone (851): the rules are with the camera, above */
+ const tones851=['bright','contrast','warm'].map($s),zoom851=$s('zoom'),turn851=$s('turn'),ratio851=[...$s('ratio').children],say851=(i,v)=>{$s(i.id.replace('159','')+'n').textContent=v};
+ function crop851(s){const c=s.crop851;zoom851.value=Math.round(c.z*100);say851(zoom851,c.z.toFixed(1)+'×');turn851.value=c.rot;say851(turn851,Math.round(c.rot)+'°');for(const b of ratio851)press(b,Math.abs(+b.dataset.r-c.ar)<.001);for(const i of tones851)say851(i,(+i.value>0?'+':'')+i.value)}
+ function cut851(){const s=session;if(!s?.full851||s.full851.width<2)return;s.ready=null;cropTo851(s.full851,shot,s.crop851);info(s)}
+ const hand851=cropHand851(shot,{get:()=>session,may:()=>!s_video851(),busy:()=>flashReady619()&&!$s('tools').querySelector('[data-t=crop][aria-pressed=true]'),draw:()=>{if(session){session.ready=null;info(session)}},rest:()=>queue()});
+ zoom851.addEventListener('input',()=>{if(!session)return;session.crop851.z=+zoom851.value/100;cut851()});turn851.addEventListener('input',()=>{if(!session)return;session.crop851.rot=+turn851.value;cut851()});for(const i of [zoom851,turn851])i.addEventListener('change',()=>queue());
+ for(const b of ratio851)b.addEventListener('click',()=>{if(!session)return;session.crop851.ar=+b.dataset.r;cut851();queue()});
  function reveal159(show){
   desk.hidden=!show;shot.setAttribute('aria-expanded',String(show));
   shot.setAttribute('aria-label',(show?'Hide':'Show')+' editing controls')
@@ -14128,12 +14178,12 @@ function camera159b(source,target,w,h,angle,flash,grain,scene){
   save.textContent=m==='video'?'Record video':'Save photo';reveal159(true);$s('deskScroll').scrollTop=0
  }
  function dims(s,preview){
-  const {width:w,height:h}=s.base,scale=preview?Math.min(1,(preview==='draft'?540:1320)/Math.max(w,h)):s.large?Math.max(1,Math.min(2,4096/Math.max(w,h),Math.sqrt(10000000/(w*h)))):1;
+  const {width:w,height:h}=s.base,scale=preview?Math.min(1,(preview==='draft'?540:1320*Math.min(1.6,s_video851()?1:s.crop851.z))/Math.max(w,h)):(s.large?Math.max(1,Math.min(2,4096/Math.max(w,h),Math.sqrt(10000000/(w*h)))):1)*cropFiner851(w*(s.large?1.4:1),h*(s.large?1.4:1),s_video851()?null:s.crop851);
   return [Math.round(w*scale),Math.round(h*scale)]
  }
  function flashReady619(){return !!session&&!vid159&&!session.finishing226&&!$s('camera').hidden&&+inputs[1].value>4}
  function info(s){
-  const [w,h]=dims(s,false);
+  const [w,h]=cropSize851(...dims(s,false),s_video851()?null:s.crop851);crop851(s);
   press($s('mono'),s.mono166);press($s('colour'),!s.mono166);
   msg.textContent=flashReady619()&&!s.spot619?'Drag on the photo to move the flash':(s.mono166?'Black & white. ':'')+(s.age?'After '+ages[s.age]+'. ':'')+'Saves at '+w+' × '+h;shot.style.touchAction=flashReady619()?'none':'';
   $s('size').textContent='Size: '+(s.large?'large':'normal');press($s('size'),s.large);
@@ -14156,7 +14206,8 @@ function camera159b(source,target,w,h,angle,flash,grain,scene){
    }
   }
   s.sharp174=+inputs[3].value/100;s.real188=$s('camera').hidden?0:+$s('real').value/100;s.dust826=+$s('dust').value/30;[s.wide752,s.gold752,s.street752]=more752.map(i=>$s('camera').hidden?0:+i.value/100);
-  camera159(s.aged||s.base,target,...dims(s,preview),+inputs[0].value,+inputs[1].value/100,+inputs[2].value/100,s)
+  const cut=!s_video851(),full=cut?(preview?s.full851||(s.full851=document.createElement('canvas')):document.createElement('canvas')):target;
+  try{camera159(s.aged||s.base,full,...dims(s,preview),+inputs[0].value,+inputs[1].value/100,+inputs[2].value/100,s);if(cut){tone851(full,...tones851.map(i=>+i.value));cropTo851(full,target,s.crop851)}}finally{if(cut&&!preview)freeC(full)}
  }
  function stopPreview226(){
   if(raf)cancelAnimationFrame(raf);raf=0;
@@ -14185,7 +14236,7 @@ function camera159b(source,target,w,h,angle,flash,grain,scene){
    }catch(_){msg.textContent='Preview unavailable. Close and reopen to try again.'}
   })
  }
- function reset(){session.spot619=null;[...inputs,...more752].forEach(i=>i.value='0');inputs[3].value='62';$s('real').value='60';$s('dust').value='30';session.mono166=false;session.age=0;session.large=false;queue(true)}
+ function reset(){session.spot619=null;session.crop851=cropNew851();tones851.forEach(i=>i.value='0');[...inputs,...more752].forEach(i=>i.value='0');inputs[3].value='62';$s('real').value='60';$s('dust').value='30';session.mono166=false;session.age=0;session.large=false;queue(true)}
  function open(lens){
   if(down||playOn||session)return;
   from159=document.activeElement;closeSheets();const guide=TRACE.on;
@@ -14215,7 +14266,7 @@ function camera159b(source,target,w,h,angle,flash,grain,scene){
    }
    const relief164=v120Field&&v120Field.id===cur.id&&v120Material(cur)[0]>.2?v120Field:null;
    let wallSrc188=null;try{wallSrc188={w:bg.c.width,h:bg.c.height,data:bg.x.getImageData(0,0,bg.c.width,bg.c.height).data}}catch(_){}
-   session={surf225:cur.id,wallSrc188,base,cur,panes165,relief164,flashRough221:v120Material(cur)[0],p:dpr,mask,inks:inkG.slice(),cols:colG.slice(),seed:((base.width*65537)^base.height^91827)>>>0,index:0};
+   session={crop851:cropNew851(),surf225:cur.id,wallSrc188,base,cur,panes165,relief164,flashRough221:v120Material(cur)[0],p:dpr,mask,inks:inkG.slice(),cols:colG.slice(),seed:((base.width*65537)^base.height^91827)>>>0,index:0};
    panel.hidden=false;tab(lens);reset();$s('exit').focus()
   }catch(_){close();toast('Could not capture the wall')}
   finally{TRACE.on=guide;dirty=true}
@@ -14223,7 +14274,7 @@ function camera159b(source,target,w,h,angle,flash,grain,scene){
  function close(){
   if(vid159){const v=vid159;v.keep=false;stopPlayback(false);recEnd159(v,false)}
   stopPreview226();held226=null;
-  if(session){freeC(session.base);if(session.aged)freeC(session.aged);if(session.d188&&session.d188.c)freeC(session.d188.c)}
+  hand851.drop();if(session){if(session.full851)freeC(session.full851);freeC(session.base);if(session.aged)freeC(session.aged);if(session.d188&&session.d188.c)freeC(session.d188.c)}
   session=null;shot.width=shot.height=1;panel.hidden=true;dirty=true;
   const from=from159;from159=null;(from?.getClientRects().length?from:$('#moreBtn'))?.focus()
  }
@@ -14470,7 +14521,7 @@ function camera159b(source,target,w,h,angle,flash,grain,scene){
  /* one slider through the years: the label follows the finger, the picture a moment after it rests on a stop */let ageW753=0;ageR753.addEventListener('input',()=>{const s=session;if(!s||s.busy){return}s.next753=+ageR753.value;$('#ageO159').textContent=ages[s.next753];msg.textContent='Letting time pass…';save.disabled=true;clearTimeout(ageW753);ageW753=setTimeout(()=>{if(session!==s||vid159||s.finishing226)return;s.age=s.next753;queue()},170)});
  /* one light at a time: the sun is gone when the street lamp is on */
  more752[1].addEventListener('input',()=>{more752[2].value='0'});more752[2].addEventListener('input',()=>{more752[1].value='0'});
- for(const input of [...inputs,...more752,$s('real'),$s('dust')]){
+ for(const input of [...inputs,...more752,...tones851,$s('real'),$s('dust')]){
   input.addEventListener('pointerdown',e=>{held226=e.pointerId;if(settle226){clearTimeout(settle226);settle226=0}});
   input.addEventListener('input',()=>queue(true))
  }
@@ -14480,11 +14531,12 @@ function camera159b(source,target,w,h,angle,flash,grain,scene){
  },true);
  // DRAG THE FLASH. With the flash on, a finger or Pencil on the photo carries the burst with it; a plain tap still hides the controls.
  let drag619=null,moved619=false;
+ const spot851=p=>{const F=session.full851;return F&&!s_video851()?cropPoint851(F.width,F.height,session.crop851,p):p};
  const at619=e=>{const b=shot.getBoundingClientRect(),k=Math.min(b.width/shot.width,b.height/shot.height),w=shot.width*k,h=shot.height*k;
   return [clamp((e.clientX-b.left-(b.width-w)/2)/w,.02,.98),clamp((e.clientY-b.top-(b.height-h)/2)/h,.02,.98)]};
  shot.addEventListener('pointerdown',e=>{moved619=false;if(!flashReady619()||e.isPrimary===false)return;drag619={id:e.pointerId,x:e.clientX,y:e.clientY};try{shot.setPointerCapture(e.pointerId)}catch(_){}});
  shot.addEventListener('pointermove',e=>{if(!drag619||e.pointerId!==drag619.id)return;if(!moved619&&Math.hypot(e.clientX-drag619.x,e.clientY-drag619.y)<8)return;
-  moved619=true;session.spot619=at619(e);held226=e.pointerId;queue(true)});
+  moved619=true;session.spot619=spot851(at619(e));held226=e.pointerId;queue(true)});
  const drop619=e=>{if(!drag619||e.pointerId!==drag619.id)return;drag619=null;if(held226===e.pointerId)held226=null;if(moved619)queue()};
  shot.addEventListener('pointerup',drop619);shot.addEventListener('pointercancel',drop619);
  shot.addEventListener('click',()=>{if(moved619){moved619=false;return}reveal159(desk.hidden);shot.focus()});
