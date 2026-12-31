@@ -31,7 +31,8 @@ def tracks(im):
     n,lab,st,_=cv2.connectedComponentsWithStats(leaf);keep=np.zeros(n,np.uint8);keep[1:]=st[1:,4]>26;leaf=keep[lab]
     near=np.zeros((H,W),np.uint8)
     for x0,x1,y0 in ((38,206,778),(426,492,816),(536,580,780),(1172,1216,840),(1318,1364,824),(214,236,850),(270,292,850),(870,890,850)): near[y0:866,x0:x1]=1
-    stalk=((l<G(l,14)*.80)&(near>0)).astype(np.uint8);leaf=((leaf&near)|stalk)
+    stalk=((l<G(l,14)*.80)&(near>0)&((xx<1000)|(g-b>18))).astype(np.uint8);leaf=((leaf&near)|stalk)
+    n,lab,st,_=cv2.connectedComponentsWithStats(cv2.dilate(leaf.astype(np.uint8),np.ones((3,3),np.uint8)));ok=np.zeros(n,np.uint8);ok[1:]=st[1:,4]>90;leaf=leaf*ok[lab]  # pits of rough concrete are dark too: only what hangs together is a plant (884)
     leaf=G(cv2.dilate(leaf,np.ones((3,3),np.uint8)).astype(np.float32),.8)
     row=G(np.median(l,1).reshape(-1,1).astype(np.float32),26);light=np.clip(row/row[620],.72,1.08)
     light=np.repeat(light,W,1)*(1-.35*np.exp(-np.clip(yy-341,0,999)/9))
