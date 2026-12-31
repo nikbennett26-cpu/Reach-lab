@@ -69,3 +69,21 @@ v10-gate-night.mp3: 54-second crossfaded night bed based on the same CC0 French 
 Warehouse finishing pass, CC0 1.0 Universal field recording: v11-warehouse-chain.mp3 — "metal shop hoist chains thick rattle hit metal.flac" by kyles, https://freesound.org/people/kyles/sounds/453359/ ; 37.15–44.55s. Original public HQ preview: https://cdn.freesound.org/previews/453/453359_612689-hq.mp3 . Band-limited, attenuated, with small soft diffuse room reflections. Only an alternate to the existing rare roof/metal sound, never an additional event slot.
 
 Luton at night — v12-luton-car-alarm.mp3: real parked-car alarm recorded at night, “SFX_Car Siren, Night” by soundandmelodies (Freesound 776180), https://freesound.org/people/soundandmelodies/sounds/776180/ ; CC0 1.0 Universal https://creativecommons.org/publicdomain/zero/1.0/. Public HQ preview https://cdn.freesound.org/previews/776/776180_10924423-hq.mp3 ; 0–11.9s including natural switch-off, mono 24kHz, gentle high/low-pass, level adjusted and edge fades. A rare off-screen incident only on Luton at night; never a loop or another passing emergency vehicle.
+
+
+v13-trackside-twig.mp3: "Twig Snap 05.wav" by Glitchedtones, small twig snapped in two, Zoom H4N field foley; https://freesound.org/people/Glitchedtones/sounds/322416/ (CC0 1.0, https://creativecommons.org/publicdomain/zero/1.0/). Single 0.42-second isolated excerpt, band-limited and gently faded to sit at a faint distance in Trackside night's temporary silence.
+
+
+v13-water-tunnel-splash.mp3: "Quarry Tunnel Ambience 1, Large Splash" by ecfike, CC0, https://freesound.org/people/ecfike/sounds/476318/ ; real distant rock splash in a quarry tunnel at ~32.25s, trimmed 31.85–37.90s to isolate the incident and retain its natural reverberation, band-limited and gently faded.
+v13-box-culvert-can.mp3: "Drop Can" by IENBA, CC0, https://freesound.org/people/IENBA/sounds/658475/ ; real aluminium can dropped and rolling, excerpt of the author's already-distant processed takes (32.35–35.25s); band-limited and extended with filtered, decaying concrete-duct reflections of that recording.
+
+
+
+
+v13-night-helicopter.mp3 — “Helicopter circling overhead.mp3”, C-V (Freesound 510114), https://freesound.org/people/C-V/sounds/510114/ — CC0 1.0 Universal (https://creativecommons.org/publicdomain/zero/1.0/). Actual neighbourhood field recording of a distant helicopter circling at an oblique angle; HQ preview https://cdn.freesound.org/previews/510/510114_8956746-hq.mp3. Contiguous 14.0–53.5 s passage, mono fold-down, low/high-pass band limiting, gentle approach/recede fades, linear level adjustment and compressed mobile-ready playback. In Pieces, a rare finite Purple Wholecar and Freight/Hopper night-only incident with a slow randomized stereo arc; no added synthetic rotor, visual spotlight or music.
+The existing CC0 v13-trackside-twig.mp3 (Glitchedtones, Freesound 322416, additional credit in Trackside section) is also reused as a rare individual distant twig snap only in Purple Wholecar and Freight/Hopper night environments, without the Trackside room-duck/hush effect.
+
+
+v13-brooklyn-car-alarm.mp3 — “horn.wav” by guitarguy1985 (Freesound 54086; real Honda Civic alarm), https://freesound.org/people/guitarguy1985/sounds/54086/ ; CC0 1.0 Universal https://creativecommons.org/publicdomain/zero/1.0/. Public HQ preview https://cdn.freesound.org/previews/54/54086_533680-hq.mp3. Entire 4.60s recorded sequence of three horn bursts, softened, high/low-pass, level adjusted, mono 24kHz and brief edge fades. Only Brooklyn night, distinct sound from the Luton alarm.
+
+v13-purple-guard-dog.mp3 — "german_shepherd.wav" by reg7783, CC0, https://freesound.org/people/reg7783/sounds/431354/ ; author recorded his adult male German Shepherd barking outside on a deck. Natural four-bark phrase 16.15–21.35s, gently band-limited, narrowed and softened with very faint yard reflections to suggest distance. Distinct recording from existing residential SpinOpel and Joao_Janz dog clips.

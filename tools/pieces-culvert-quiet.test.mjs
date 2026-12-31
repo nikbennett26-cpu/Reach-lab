@@ -14,8 +14,8 @@ test('the culvert bed remains lowered and its hiss filtered throughout the air c
  assert(peak.cut<1451&&quiet.cut<900&&peak.cut>quiet.cut);
  assert(car.cut>6000);assert(H.culvert.vol<.03);
 });
-test('culvert uses one distant cave drip schedule and retains independent spray settings',()=>{
+test('culvert retains one distant cave drip schedule and retains independent spray settings',()=>{
  assert.equal(H.culvert.singleCave,1);assert(!H.culvert.bits&&!H.culvert.drip);
- assert(s.includes("culvert:[['cave culvertWater',34,72]]"));assert(s.includes('if(A.singleCave||!H.bits)return'));
+ assert(s.includes("culvert:[['cave culvertWater',34,72],"));assert(s.includes('if(A.singleCave||!H.bits)return'));
  assert(s.includes('f.frequency.value=A.roomCut?A.roomCut[0]:4000'));
 });
