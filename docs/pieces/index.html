@@ -2996,7 +2996,7 @@ const fields={
 };
 const lateFields={
  shutter:[['policeUK',109,224],['shutterMetal shutterGlass',44,108],['street',50,105],['electricBuzz electricRelay',130,270]],
- luton:[['ambulance',104,214],['lutonMetal lutonGlass',54,120],['street',61,129],['dogA dogB',145,310]],
+ luton:[['ambulance',104,214],['lutonMetal lutonGlass',54,120],['street',61,129],['dogA dogB',145,310],['lutonAlarm',195,420]],
  brick:[['siren',81,176],['street',34,68],['dogA dogB',145,310],['bikeBell',130,270]],
  gate:[], /* insects live in their own night room, not rare events competing with taps */
  panel:[['air',34,73],['lane',50,116]],
@@ -3018,17 +3018,17 @@ const nightFiles={
  electricBuzz:'v9-industrial-electric-buzz.mp3',electricRelay:'v9-industrial-relay.mp3',underWater:'v9-underpass-water-echo.mp3',culvertWater:'v9-culvert-water-echo.mp3',
  pigeonCooA:'warehouse-pigeon-coo-a.mp3',pigeonCooB:'warehouse-pigeon-coo-b.mp3',pigeonWings:'warehouse-pigeon-wings.mp3',
  shutterMetal:'v6-shutter-metal-lid.mp3',shutterGlass:'v6-shutter-glass-roll.mp3',
- lutonMetal:'v6-luton-distant-metal.mp3',lutonGlass:'v6-luton-glass-roll.mp3',
+ lutonMetal:'v6-luton-distant-metal.mp3',lutonGlass:'v6-luton-glass-roll.mp3',lutonAlarm:'v12-luton-car-alarm.mp3',
  tracksFoliage:'v6-tracks-foliage.mp3',underGlass:'v6-luton-glass-roll.mp3',fox:'v5-fox.mp3',policeUK:'v5-police.mp3',ambulance:'v4-ambulance.mp3'
 };
 const emergency=name=>['policeUK','ambulance','siren'].includes(name);
 const selectedFile=name=>nightFiles[name]||'v3-fx-'+name+'.mp3';
 const sparseFields=['dogA','dogB','roofCreak','bikeBell','yardRumble','electricBuzz','electricRelay'];
-/* Lorry and Van reuse the Luton sound profile, but must not inherit its dog. */
-const locationDetail=(name,surf,late)=>name==='dogA'||name==='dogB'?late&&(surf==='luton'||surf==='brick'):name==='bikeBell'?late&&(surf==='brick'||surf==='shops'):name==='roofCreak'||name==='warehouseChain'?surf==='warehouse':name==='yardRumble'?late&&surf==='hopper':name==='gateInsectsA'||name==='gateInsectsB'?late&&surf==='gate':name==='electricBuzz'||name==='electricRelay'?late&&(surf==='warehouse'||surf==='shutter'):name==='underWater'?late&&surf==='under':name==='culvertWater'?surf==='culvert':true;
+/* Lorry and Van reuse the Luton sound profile, but not its location-specific dog or parked-car alarm. */
+const locationDetail=(name,surf,late)=>name==='lutonAlarm'?late&&surf==='luton':name==='dogA'||name==='dogB'?late&&(surf==='luton'||surf==='brick'):name==='bikeBell'?late&&(surf==='brick'||surf==='shops'):name==='roofCreak'||name==='warehouseChain'?surf==='warehouse':name==='yardRumble'?late&&surf==='hopper':name==='gateInsectsA'||name==='gateInsectsB'?late&&surf==='gate':name==='electricBuzz'||name==='electricRelay'?late&&(surf==='warehouse'||surf==='shutter'):name==='underWater'?late&&surf==='under':name==='culvertWater'?surf==='culvert':true;
 function scenePlan(H,plan,t){
  H.schedule=(plan||[]).map(([names,lo,hi],i)=>{
-  const group=names.split(' '),key=group[0],first=key==='gateInsectsA'?ambR(16,38):sparseFields.includes(key)?ambR(49,Math.max(85,lo)):key==='fox'?ambR(39,95):emergency(key)?ambR(33,82):ambGap(18,44)+i*7;
+  const group=names.split(' '),key=group[0],first=key==='lutonAlarm'?ambR(58,115):key==='gateInsectsA'?ambR(16,38):sparseFields.includes(key)?ambR(49,Math.max(85,lo)):key==='fox'?ambR(39,95):emergency(key)?ambR(33,82):ambGap(18,44)+i*7;
   return {names:group,lo,hi,due:t+first,last:null}
  });
 }
@@ -3046,17 +3046,17 @@ function remoteTick(H,A,busy){
     menu closes. Leave real breathing space before the next distant incident. */
  if(busy||wingRest()){H.resumeAt=t+3.2;return}
  if(t<H.resumeAt||H.pending||H.blue||H.remote||t<H.pauseUntil||t>=H.quietFrom&&t<H.quietUntil||H.passUntil>now||H.fr?.end>now||(A.place==='tracks'&&(pass||H.tr)))return;
- const slot=H.schedule.find(s=>s.due<=t&&(!s.names.some(n=>emergency(n)||n==='underGlass')||!road?.car&&!road?.come&&!road?.dip));if(!slot)return;
+ const slot=H.schedule.find(s=>s.due<=t&&(!s.names.some(n=>emergency(n)||n==='underGlass'||n==='lutonAlarm')||!road?.car&&!road?.come&&!road?.dip));if(!slot)return;
  let name=slot.names[Math.random()*slot.names.length|0];if(name===slot.last&&slot.names.length>1&&Math.random()<.72)name=slot.names.find(n=>n!==name);
  slot.last=name;slot.due=t+ambGap(slot.lo,slot.hi);H.pending=true;
  const token=H.token,f=selectedFile(name),job=H.cache[f]?Promise.resolve(H.cache[f]):hearGet(f);
  job.then(b=>{
   if(hr!==H||token!==H.token||ac.state!=='running'||document.hidden||!S.room||wingRest()||stroking()||(doc.light===2)!==late||doc.id!==H.sceneId||ac.currentTime<H.resumeAt||ac.currentTime>=H.quietFrom&&ac.currentTime<H.quietUntil)return;
-  if(!locationDetail(name,doc.surf,late)||A.place==='tracks'&&(pass||H.tr)||H.remote||H.blue||H.passUntil>now||H.fr?.end>now||name==='underGlass'&&(road?.car||road?.come||road?.dip))return;
+  if(!locationDetail(name,doc.surf,late)||A.place==='tracks'&&(pass||H.tr)||H.remote||H.blue||H.passUntil>now||H.fr?.end>now||(name==='underGlass'||name==='lutonAlarm')&&(road?.car||road?.come||road?.dip))return;
   // Keep at most two short distant clips buffered on the active location; beds are separate.
   const keys=Object.keys(H.cache);if(keys.length>=2&&!H.cache[f])delete H.cache[keys[0]];H.cache[f]=b;
   if(emergency(name)&&late){if(road?.car||road?.come||road?.dip)return;slot.due=ac.currentTime+b.duration+ambGap(slot.lo,slot.hi);startBlue(H,b,name==='ambulance',f);return}
-  const levels={electricBuzz:.075,electricRelay:.10,underWater:.09,culvertWater:.075,gateInsectsA:.115,gateInsectsB:.115,dogA:.09,dogB:.13,roofCreak:.16,warehouseChain:late?.075:.11,bikeBell:.19,yardRumble:.08,shutterMetal:.12,shutterGlass:.14,lutonMetal:.12,lutonGlass:.11,tracksFoliage:.13,underGlass:.075,fox:.06,pigeonCooA:late?.078:.14,pigeonCooB:late?.078:.14,pigeonWings:late?.075:.105};
+  const levels={electricBuzz:.075,electricRelay:.10,underWater:.09,culvertWater:.075,gateInsectsA:.115,gateInsectsB:.115,dogA:.09,dogB:.13,roofCreak:.16,warehouseChain:late?.075:.11,bikeBell:.19,yardRumble:.08,shutterMetal:.12,shutterGlass:.14,lutonMetal:.12,lutonGlass:.11,lutonAlarm:.115,tracksFoliage:.13,underGlass:.075,fox:.06,pigeonCooA:late?.078:.14,pigeonCooB:late?.078:.14,pigeonWings:late?.075:.105};
   const p=hearSide((Math.random()<.5?-1:1)*ambR(.28,.66)),n=hearPlay(b,(levels[name]??(late?.055:.085))*(LIFT[f]||1)*ambR(.68,1.07),0,0,b.duration,p);
   if(!n){p?.disconnect();return}H.remote=n;n.s.playbackRate.value=ambR(.94,1.05);
   n.s.addEventListener('ended',()=>{if(H.remote===n)H.remote=null;try{p?.disconnect()}catch{}});
