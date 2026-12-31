@@ -7,8 +7,8 @@ function level(k,up){
  let gain,cut;const a={up,at:0,next:0,g:{gain:{setTargetAtTime:v=>gain=v}},f:{frequency:{setTargetAtTime:v=>cut=v}}};
  controller({k,air:a},H[k]);return{gain,cut,up:a.up};
 }
-test('only the culvert bed is lowered and its hiss filtered throughout the air cycle',()=>{
- assert.deepEqual(Object.keys(H).filter(k=>H[k].roomCut).sort(),['culvert','midnight']);assert.deepEqual(H.midnight.roomCut,[3900,4900]);
+test('the culvert bed remains lowered and its hiss filtered throughout the air cycle',()=>{
+ assert.deepEqual(Object.keys(H).filter(k=>H[k].roomCut).sort(),['culvert','midnight','warehouse','water']);assert.deepEqual(H.midnight.roomCut,[3900,4900]);
  const peak=level('culvert',false),quiet=level('culvert',true),car=level('carpark',false);
  assert(peak.gain<car.gain*.4);assert(quiet.gain>0&&quiet.gain<peak.gain);
  assert(peak.cut<1451&&quiet.cut<900&&peak.cut>quiet.cut);

@@ -14,7 +14,7 @@ test('Midnight Shutters includes its mapped geometry, ambient and animation asse
  for(const f of ['midnight.webp','midnight-map.webp','midnight-glow.webp','midnight-thumb.webp','scan-midnight.webp','midnight-room.mp3','midnight-car.mp3','midnight-tv.mp3'])assert.ok(existsSync(new URL(f,dir)),f);
  assert.match(s,/WALLS.midnight=\{pool:.*n:'Midnight Shutters'/);assert.match(s,/const RIBS=\{midnight:\[782,800\]/);
  assert.match(s,/midnight:\.93/);assert.match(s,/midnight:'unit'/);assert.match(s,/NONIGHT=\['midnight'/);
- assert.doesNotMatch(s,/v.src='midnight-motion.mp4'/);assert.match(s,/if\(r.pass\)try\{r.pass.s.stop\(\)\}/);
+ assert.doesNotMatch(s,/v.src='midnight-motion.mp4'/);assert.match(s,/if\(r.pass\)try\{const t=ac.currentTime;r.pass.g.gain.setTargetAtTime\(0,t,\.08\);r.pass.s.stop\(t\+\.42\)\}/);
  const sw=readFileSync(new URL('sw.js',dir),'utf8');
  for(const f of ['midnight.webp','midnight-map.webp','midnight-room.mp3','midnight-car.mp3','midnight-tv.mp3','scan-midnight.webp'])assert.ok(sw.includes('"'+f+'"'),f);
 });
@@ -23,7 +23,7 @@ test('Midnight motion responds to independent events and changes only the locali
  assert.match(shader,/float reflection=shape\*gold\*ripple/);
  assert.match(shader,/o=vec4\(colour\*reflection\+pass,reflection\)/);
  assert.match(s,/rainDraw\(M\);cardUI\(\)/);
- assert.match(s,/r.next=now\+r.duration\+ambGap\(19,52\)/);
+ assert.match(s,/r.next=now\+r.delay\+r.duration\+ambGap\(19,52\)/);
  assert.match(s,/if\(doc.surf!=='midnight'\|\|!surfPx\|\|calm.matches\)/);
  const light=new Function(s.slice(s.indexOf('function midnightSignal('),s.indexOf('const rainFS='))+';return midnightSignal')();
  assert.ok(light(12)[0]>light(12)[1]&&light(12)[1]<.2);
