@@ -33,6 +33,6 @@ test('only the night Tracks sprite receives emitted light; saved paint is compos
  assert.match(step,/if\(nightShade\)\{shadePassingTrain\(g,p.w,p.h\);if\(doc.surf==='tracks'\)lightTracksideTrain\(g,dir\)\}/);
  assert.ok(step.indexOf('lightTracksideTrain(g,dir)')<step.indexOf('g.drawImage(passCo.c'));
  assert.match(s,/style.filter=doc.light===2&&!TUBES\[doc.surf\]&&doc.surf!=='tracks'\?'brightness\(.24\) saturate\(.8\)'/);
- assert.match(step,/if\(stroking\(\)\|\|move\|\|card\)\{quiet=now;passOut\(\);return\}/);
+ assert.match(step,/if\(stroking\(\)\|\|move\|\|card\)\{quiet=now;passAudioUntil=0;passOut\(\);return\}/);
  assert.match(step,/trainLightSet\(f,surfPx.W\)/);
 });
