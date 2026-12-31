@@ -45,3 +45,12 @@ snd-metro-mechanical.mp3 — “Air vent (looped)” by lfyaudio (Freesound ID 8
 snd-can-colour-shake.mp3 — longer 0.61s contiguous excerpt (0.73–1.34s) from the owner-supplied, previously approved “Spray Paint Shake Seven.wav” by cbakos, CC0 1.0 https://freesound.org/people/cbakos/sounds/200377/ (user provided Pixabay 87908). Gentle band-limiting, short edge fades; preserves the real ball movement. Used only for actual new-colour toolbar taps; original manual gestures and rack sounds retained.
 
 beat.mp3 — Beat by @Hashfinger. Identical, unmodified recording already supplied in Handstyle Studio at src/assets/beat.mp3 and docs/app/a/beat.mp3. Used under the owner's request, credited in Pieces Sound settings. No outside download or musical reconstruction.
+
+Pieces sparse atmosphere V7, authentic recorded CC0 1.0 Universal sounds (https://creativecommons.org/publicdomain/zero/1.0/); source pages and public HQ preview licenses checked. All exports are mono, band-limited, faded and gain adjusted, finite clips, not looping ambience; warehouse creak has small simulated roof reflections.
+v7-dog-night-a.mp3 — "Dog barking in the distance" by SpinOpel (Zoom H1 field recording), https://freesound.org/people/SpinOpel/sounds/843416/ ; 0–1.03s. Two-bark gesture.
+v7-dog-night-b.mp3 — "Distant Dog Barking 1_1" by Joao_Janz, https://freesound.org/people/Joao_Janz/sounds/483698/ ; 0.02–1.27s.
+v7-warehouse-roof.mp3 — "Quiet Creak" by LoafDV (delicate real metallic creak), https://freesound.org/people/LoafDV/sounds/238288/ ; 0–3.07s.
+v7-bicycle-bell.mp3 — "bicycle-bell" by nolan.creative, https://freesound.org/people/nolan.creative/sounds/789743/ ; first double ring, 0–1.20s.
+v7-hopper-yard.mp3 — "Amtrak Locomotive Crossing Road" by rifualk (real shunting locomotive, used as distant yard rumble rather than exact location), https://freesound.org/people/rifualk/sounds/613465/ ; 4–14s.
+v7-aircraft-distant.mp3 — "Distant airplane over forrest field.WAV" by Sandermotions, https://freesound.org/people/Sandermotions/sounds/234307/ ; 28–65s, slowly rising/falling distant rumble.
+v7-shutter-drizzle.mp3 — "Light rain to drizzle" by CraigSnedeker, https://freesound.org/people/CraigSnedeker/sounds/192441/ ; 18–40s. Only plays alongside specifically timed Midnight drizzle animation.
