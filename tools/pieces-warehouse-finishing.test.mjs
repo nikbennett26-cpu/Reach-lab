@@ -18,6 +18,6 @@ test('warehouse room keeps quieter natural character and visible drops still own
  const H=new Function('return '+s.match(/const HEAR=(\{.*?\});/s)[1])();
  assert.deepEqual(H.warehouse.roomCut,[1150,2400]);assert.equal(H.warehouse.bvol,.24);
  assert.equal(H.warehouse.vol,.05);assert.deepEqual(H.warehouse.drip,[6,16]);assert.equal(H.warehouse.leak,1);
- assert.match(s,/if\(w&&d\.t>=0\)hearDrip\(/);
+ assert.match(s,/if\(falling&&d\.t>=0&&go\)hearDrip\(/);
  assert.match(s,/if\(A\.leak&&!calm\.matches\)H\.bit=Math\.max\(H\.bit,now\+4\)/);
 });
