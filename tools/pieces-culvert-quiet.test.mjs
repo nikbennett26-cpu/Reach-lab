@@ -8,11 +8,11 @@ function level(k,up){
  controller({k,air:a},H[k]);return{gain,cut,up:a.up};
 }
 test('the culvert bed remains lowered and its hiss filtered throughout the air cycle',()=>{
- assert.deepEqual(Object.keys(H).filter(k=>H[k].roomCut).sort(),['culvert','midnight','warehouse','water']);assert.deepEqual(H.midnight.roomCut,[3900,4900]);
+ assert.deepEqual(Object.keys(H).filter(k=>H[k].roomCut).sort(),['carpark','culvert','midnight','warehouse','water']);assert.deepEqual(H.midnight.roomCut,[3900,4900]);
  const peak=level('culvert',false),quiet=level('culvert',true),car=level('carpark',false);
  assert(peak.gain<car.gain*.4);assert(quiet.gain>0&&quiet.gain<peak.gain);
  assert(peak.cut<1451&&quiet.cut<900&&peak.cut>quiet.cut);
- assert(car.cut>6000);assert(H.culvert.vol<.03);
+ assert(car.cut>peak.cut&&car.cut<2000);assert(H.culvert.vol<.03);
 });
 test('culvert retains one distant cave drip schedule and retains independent spray settings',()=>{
  assert.equal(H.culvert.singleCave,1);assert(!H.culvert.bits&&!H.culvert.drip);
