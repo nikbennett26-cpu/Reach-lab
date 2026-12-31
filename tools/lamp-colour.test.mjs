@@ -1,0 +1,2 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';
+test('the lamp pictures with their own colours are kept without loss, or plain fills show squares',()=>{for(const k of['shops','shutter','hopper','brick','warehouse','tracks','under','luton']){const b=readFileSync(new URL(`../docs/pieces/lamp-${k}.webp`,import.meta.url));assert.equal(b.toString('latin1',12,16),'VP8L',k)}});
