@@ -2870,7 +2870,10 @@ Object.assign(HEAR.tracks,{train:'v3-fx-tracks.mp3',lead:4.8,tvol:.42});
    recording and its existing perspective/pan/clock, never another generic loop. */
 for(const k of ['brick','shops'])Object.assign(HEAR[k],{cars:'snd-motorway-car.mp3',clen:6,cvol:k==='brick'?.19:.17,pass:{b:13,v:[8,13],up:[30,75],rest:[55,110]},nightOnlyPass:1});
 for(const [alias,target] of Object.entries(placeAliases))HEAR[alias]=target==='subway'?{place:'tunnel',room:HEAR.subway.room,len:16,vol:.10,rest:[23,56],up:[9,22]}:HEAR[target];
-const hearScene=()=>HEAR[doc.surf];
+/* A warm evening needs insects, not the daytime street/industrial room. 
+   Use a long field-recorded bed, audible from the first touch, with slow natural variation. */
+const gateNightRoom={...HEAR.gate,room:'v10-gate-night.mp3',len:54,vol:.48,roomCut:[6800,1200],rest:[18,38],up:[15,30],insects:1};
+const hearScene=()=>doc.surf==='gate'&&doc.light===2?gateNightRoom:HEAR[doc.surf];
 let blueFrame=[0,0,0];
 function blueAt(sec,van,dir,corner=false){
  if(corner){
@@ -2940,7 +2943,7 @@ const lateFields={
  shutter:[['policeUK',109,224],['shutterMetal shutterGlass',44,108],['street',50,105],['electricBuzz electricRelay',130,270]],
  luton:[['ambulance',104,214],['lutonMetal lutonGlass',54,120],['street',61,129],['dogA dogB',145,310]],
  brick:[['siren',81,176],['street',34,68],['dogA dogB',145,310],['bikeBell',130,270]],
- gate:[['air',36,88],['tap',65,127],['gateInsectsA gateInsectsB',48,106]],
+ gate:[], /* insects live in their own night room, not rare events competing with taps */
  panel:[['air',34,73],['lane',50,116]],
  longsprinter:[['air',36,68],['far',76,149]],
  shops:[['street',38,75],['tap',79,146],['bikeBell',110,245]],
@@ -3044,7 +3047,7 @@ const hearGet=async f=>{const a=await fetch(f);if(!a.ok)throw 0;const b=await a.
 function hearPlay(b,v,at=0,off=0,len,to){const H=hr;if(!H||!b)return null;const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;g.gain.value=v;s.connect(g).connect(to||H.g);s.start(ac.currentTime+at,off,len??b.duration-off);H.all.add(s);s.onended=()=>{hr?.all.delete(s);try{g.disconnect()}catch{}};return{s,g}}
 /* no place is evenly loud (840). The owner: "they wouldn't be consistent noise all the time. Or it would be quieter and noise pick up at times". The air lies nearly still, picks up, plays about a little and sinks back; what is quiet is also duller. The motorway's goes with its traffic */
 /* Optional location cues get a shared, gently fading lull after the environment has established itself. The real water, mechanical hum and motorway traffic remain uninterrupted. Independent weather/light events retain their own clocks, so a rare natural coincidence can still interrupt the quiet. */
-function hearAir(H,A){const a=H.air;if(!a)return;const t=ac.currentTime,tide=H.k==='motorway'&&mw&&!wingRest()?mw.tide:null/* the road stands still behind an open panel, the sound does not */,canLull=['brick','shops','gate','shutter','midnight','beck','tracks','under','panel','warehouse','hopper','luton','longsprinter'].includes(H.k)&&!A.mechanical;let lull=canLull&&H.quietFrom<=t&&t<H.quietUntil;const to=(v,q)=>{a.v=v;a.g.gain.setTargetAtTime(A.vol*v*(A.place&&doc.light===2?.62:1)*(lull?.35:1),t,q);a.f.frequency.setTargetAtTime(A.roomCut?A.roomCut[0]+A.roomCut[1]*Math.min(1,v)**1.4:A.mechanical?2100+600*v:1100+8100*Math.min(1,v)**1.4,t,q)};
+function hearAir(H,A){const a=H.air;if(!a)return;const t=ac.currentTime,tide=H.k==='motorway'&&mw&&!wingRest()?mw.tide:null/* the road stands still behind an open panel, the sound does not */,canLull=['brick','shops','gate','shutter','midnight','beck','tracks','under','panel','warehouse','hopper','luton','longsprinter'].includes(H.k)&&!A.mechanical;let lull=canLull&&H.quietFrom<=t&&t<H.quietUntil;const to=(v,q)=>{a.v=v;a.g.gain.setTargetAtTime(A.vol*(A.insects?Math.max(.43,v):v)*(A.place&&doc.light===2?.62:1)*(lull?(A.insects?.80:.35):1),t,q);a.f.frequency.setTargetAtTime(A.roomCut?A.roomCut[0]+A.roomCut[1]*Math.min(1,v)**1.4:A.mechanical?2100+600*v:1100+8100*Math.min(1,v)**1.4,t,q)};
  if(tide?tide.up!==a.up:now>a.at){a.up=tide?tide.up:!a.up;a.at=now+(a.up||tide?ambR(...a.up?A.up:A.rest):ambGap(...A.rest));a.top=A.mechanical?(a.up?ambR(.76,1):ambR(.50,.65)):a.up?ambR(.55,1.1):ambR(.24,.38);a.next=now+ambR(4,8);
   if(canLull&&!a.up){a.restCount=(a.restCount||0)+1;if(a.restCount>=2&&!lull&&!H.remote&&!H.pending&&!H.blue&&!(H.passUntil>now)&&!wingRest()&&Math.random()<.42){const stay=ambR(30,56);H.quietFrom=t;H.quietUntil=t+stay;a.at=Math.max(a.at,now+stay);lull=true}}
   a.lull=lull;to(a.top,a.up?ambR(1.3,3):ambR(2.5,4.5))}
@@ -3079,8 +3082,8 @@ function hearCar(dir){const H=hr,A=H&&HEAR[H.k];if(!A?.park||!H.bits||ac.state!=
 const hearLock=x=>{if(hr?.bits&&HEAR[hr.k].park)hearPlay(hr.bits,.13,0,18,1,hearSide(cl(x/3,-.8,.8)))};
 /* tyres on another level: well under everything near you, and duller */
 function hearPark(H,A){if(now<H.bell||fx?.come||fx?.car)return;H.bell=now+ambGap(65,130);const k=Math.random()*3|0,p=hearSide(ambR(-.8,.8)),f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=ambR(1500,2100);f.Q.value=.2;f.connect(p||H.g);const n=hearPlay(H.bits,A.bvol*[.42,.40,.17][k]*ambR(.75,1),0,[10,14.5,4.6][k],[3.9,3,4.9][k],f);if(n)n.s.playbackRate.value=ambR(.92,1.04)}
-function hearStep(dt){const A=hearScene(),want=A&&S.room&&surfPx&&ac&&ac.state==='running'&&!document.hidden;if(hr&&(!want||hr.k!==doc.surf))hearOff();if(!want)return;
- if(!hr){const g=ac.createGain();g.gain.value=0;g.connect(ac.destination);hr={k:doc.surf,g,all:new Set,bit:now+ambGap(16,38),bell:now+ambGap(30,65),far:now+ambGap(30,70),step:0,last:lampS,v:-1};const H=hr;
+function hearStep(dt){const A=hearScene(),want=A&&S.room&&surfPx&&ac&&ac.state==='running'&&!document.hidden;if(hr&&(!want||hr.k!==doc.surf||hr.profile!==A))hearOff();if(!want)return;
+ if(!hr){const g=ac.createGain();g.gain.value=0;g.connect(ac.destination);hr={k:doc.surf,profile:A,g,all:new Set,bit:now+ambGap(16,38),bell:now+ambGap(30,65),far:now+ambGap(30,70),step:0,last:lampS,v:-1};const H=hr;
   /* hum and buzz are made here: one saw, two narrow bands of it */if(A.hum){const o=ac.createOscillator(),b=ac.createBiquadFilter(),c=ac.createBiquadFilter();o.type='sawtooth';o.frequency.value=A.hum;b.type=c.type='bandpass';b.frequency.value=A.hum*4;b.Q.value=.9;c.frequency.value=2100;c.Q.value=.7;H.hum=ac.createGain();H.buzz=ac.createGain();H.hum.gain.value=.005;H.buzz.gain.value=0;const P=ac.createStereoPanner?.();o.connect(b).connect(H.hum);o.connect(c).connect(H.buzz);if(P){P.pan.value=-.5;H.hum.connect(P);H.buzz.connect(P);P.connect(g)}else{H.hum.connect(g);H.buzz.connect(g)}o.start();H.all.add(o)}
   (async()=>{const b=await hearGet(A.room);if(hr!==H)return;{const s=ac.createBufferSource(),q=ac.createGain(),f=ac.createBiquadFilter();q.gain.value=0;f.type='lowpass';f.Q.value=.2;f.frequency.value=A.roomCut?A.roomCut[0]:4000;s.buffer=b;s.loop=true;s.loopStart=.2;s.loopEnd=.2+A.len;s.connect(f).connect(q).connect(g);s.start(0,.2+Math.random()*A.len);H.all.add(s);/* up first, so the place says where you are */H.air={g:q,f,up:false,at:now,next:0,v:0,top:0}}if(hr!==H)return;if(A.cars){H.road=await hearGet(A.cars);return}if(A.bits)H.bits=await hearGet(A.bits);if(hr===H&&A.tv){H.tv=await hearGet(A.tv);H.tvAt=now+ambR(1,7)}if(hr===H&&A.train)H.train=await hearGet(A.train);if(hr===H&&A.amb){const m=await hearGet(A.amb);if(hr===H)H.amb=m}})().catch(()=>{})}
  const H=hr,busy=stroking(),v=openP||!$('shop').hidden||!$('ex').hidden?.45:1;if(H.air&&H.wasNight!==doc.light){H.wasNight=doc.light;H.air.next=0;H.quietFrom=H.quietUntil=0;H.air.restCount=0}

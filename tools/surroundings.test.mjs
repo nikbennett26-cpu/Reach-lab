@@ -33,7 +33,7 @@ test('newly audible locations have distinct room beds and actual, cached distant
  const cached=f=>{assert(existsSync(at('docs/pieces/'+f)),f);assert(sw.includes('"'+f+'"'),f)};
  const added=['shutter','shops','brick','gate','beck','tracks','hopper','longsprinter'];const roomSet=new Set;
  for(const k of added){const a=full[k];assert(a?.room&&a.place===k,k);assert(!a.bits,k+' uses its own field recordings');if(['shops','brick'].includes(k)){assert(a.nightOnlyPass&&a.pass&&a.cars,k+' has a dedicated synchronized night pass, not generic road ambience');cached(a.cars)}else assert(!a.cars,k+' has no unrelated road sound');assert(a.rest[1]>=20,k+' has a lull');roomSet.add(a.room);cached(a.room);
-  assert(day[k]?.length&&night[k]?.length,k+' day and night effects');
+  assert(day[k]?.length&&(night[k]?.length||k==='gate'&&night[k].length===0),k+' day and night effects');
   for(const [group,lo,hi] of [...day[k],...night[k]]){assert(lo>0&&hi>lo,k+' event spacing');for(const name of group.split(' '))cached(files[name]||'v3-fx-'+name+'.mp3')}
  }
  assert.equal(roomSet.size,added.length,'new locations retain separate room recordings');
