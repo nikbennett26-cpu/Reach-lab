@@ -1,6 +1,6 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';
 const s=readFileSync(new URL('../docs/pieces/index.html',import.meta.url),'utf8');
-test('one part that fails does not stop the others, and says which it was',()=>{assert.match(s,/for\(const f of STEPS\)safely\(f\.name,\(\)=>f\(dt\)\)/);assert.match(s,/troubleN\[k\]>2\)return/);assert.match(s,/safely\('draw',draw\)/)});
+test('one part that fails does not stop the others, and says which it was',()=>{assert.match(s,/for\(const f of STEPS\)safely\(f\.name,\(\)=>f\(dt\)\)/);assert.match(s,/troubleN\[k\]>2\)return/);assert.match(s,/dirtyView=false;drawSafe\(\)/)});
 test('the preview line comes even when the device holds its frames back',()=>{assert.match(s,/pvT=setTimeout\(go,140\)/);assert.match(s,/if\(!ok\.v\)\{/)});
 test('paint casts no shadow under street lamps, and never a wide one',()=>{assert.match(s,/doc\.light===2&&FLOOD\.includes\(doc\.surf\)\)return;const c=\.06\*PXCM\(\)/)});
 test('a tap stays round, and the fat caps keep the sizes of his side by side clip',()=>{assert.match(s,/a tap stays round/);const w=id=>+s.match(new RegExp("\\{id:'"+id+"'[^\\n]*?w:([\\d.]+)"))[1],far=id=>+(s.match(new RegExp("\\{id:'"+id+"'[^\\n]*?far:([\\d.]+)"))||s.match(new RegExp("\\{id:'"+id+"'[^\\n]*?hi:([\\d.]+)")))[1];assert.ok(Math.abs(w('fat')/w('astro')-.77)<.02);assert.ok(Math.abs(far('fat')/far('astro')-.77)<.02);assert.ok(w('ny')/w('astro')>.5&&w('ny')/w('astro')<.62)});
