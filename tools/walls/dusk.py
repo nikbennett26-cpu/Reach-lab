@@ -8,7 +8,7 @@ Where paint can land it is run together over a few dots, so no grain of the wall
 (windows, sky, leaves, road) it is exact. KEEP: things of ours that his night picture does not have."""
 import sys,cv2,numpy as np,os
 P=os.path.join(os.path.dirname(__file__),'../../docs/pieces/')
-FINE={'shops':1.4,'brick':.9,'tracks':16,'luton':14}  # the sun's hard shadows in the day picture have to go, so it is run together less. Tracks more: its day and night pictures have slightly different stains, and those must not lie on the paint as light
+FINE={'beck':2,'shops':1.4,'brick':.9,'tracks':16,'luton':14}  # the sun's hard shadows in the day picture have to go, so it is run together less. Tracks more: its day and night pictures have slightly different stains, and those must not lie on the paint as light
 LOW={'gate':.7,'shops':.7}  # strongly coloured walls say little about the other colours: there the light never strays far from the overall brightness
 KEEP={'shutter':[(1134,560,1166,680)]}
 def main(k,f):
