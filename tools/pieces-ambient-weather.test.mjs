@@ -15,5 +15,9 @@ env.stroking=()=>true;api.step(.1);assert.equal(api.state(),null);assert.ok(node
 env.stroking=()=>false;api.step(.01);api.state().a=0;api.step(.01);assert.equal(api.state().event.kind,'aircraft');api.step(.1);assert.ok(nodes.at(-1).style.cssText.includes('width:2px;height:2px'));
 env.document.hidden=true;handlers.visibilitychange();assert.equal(api.state(),null);assert.equal(events.at(-1).phase,'stop');
 env.document.hidden=false;env.doc.surf='tracks';api.step(.01);assert.equal(api.state(),null);env.doc.surf='hopper';env.doc.light=0;api.step(.1);assert.equal(api.state(),null);env.doc.light=2;api.step(.01);api.state().a=0;api.step(.01);assert.equal(api.state().event.kind,'aircraft');
+// Beck at night: the aircraft goes behind trees using the existing sky mask.
+api.reset();env.doc.surf='beck';env.doc.light=0;api.step(.1);assert.equal(api.state(),null);
+env.doc.light=2;env.surfPx={W:100,H:75};env.skyFor='beck';const mask=new Uint8ClampedArray(100*20*4);for(let y=0;y<20;y++)for(let x=0;x<100;x++)mask[(y*100+x)*4+3]=x<30||x>65?255:0;env.skyIm={width:100,height:20,getContext:()=>({getImageData:()=>({data:mask,width:100,height:20})})};
+api.step(.01);api.state().a=0;api.step(.01);const plane=api.state().event;assert.equal(plane.kind,'aircraft');plane.dir=1;plane.time=plane.duration*.15;api.step(.1);assert.ok(+plane.dot.style.opacity>0);plane.time=plane.duration*.5;api.step(.1);assert.equal(+plane.dot.style.opacity,0);plane.time=plane.duration*.85;api.step(.1);assert.ok(+plane.dot.style.opacity>0);
 env.S.scene=false;api.step(.1);assert.equal(api.state(),null);env.S.scene=true;env.calm.matches=true;api.step(.1);assert.equal(api.state(),null);
 console.log('Weather overlay: beam/puddle bounds, idle-only, aircraft night-only, stop events, hidden, disabled and reduced-motion gates passed.');
