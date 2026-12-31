@@ -1626,7 +1626,7 @@ const passOut=()=>{trainLightClear();if(!pass)return;const cs=pass.cs;pass=null;
 function passStep(dt){const p=PASS[doc.surf];const nt=doc.light===2,pk=doc.surf+doc.id+nt;if(passFor!==pk){passOut();passFor=pk;passAudioUntil=0;if(!p||passSrc!==p.src){passIm?.close?.();passIm=null;passSrc=p?.src}passAt=p?now+8+Math.random()*5:1e9}if(!p||!surfPx||calm.matches){passOut();return}
  if(stroking()||move||card){quiet=now;passAudioUntil=0;passOut();return}
  const X=doc.W/(surfSc[2]*surfPx.W),v=view,left=surfSc[0]*surfPx.W,right=left+surfSc[2]*surfPx.W,C=p.w*p.k,L=C*(p.cars||1);
- if(!pass){if(now<passAt||now-quiet<4||openP||!$('shop').hidden||!$('ex').hidden||document.hidden)return;
+ if(!pass){if(now<passAt||now-quiet<4||openP||!$('shop').hidden||!$('ex').hidden||document.hidden||doc.surf==='tracks'&&nt&&trackHushActive(hr))return;
   if(!passIm||passCo===undefined){if(now>passGet){passGet=now+60;(async()=>{const src=p.src,co=p.cars?null:await coatPic().catch(()=>null);if(passIm){passCo=co;passGet=0;return}const a=await fetch(p.src);if(!a.ok)return;const b=await a.blob();if(passSrc!==src)return;if(window.createImageBitmap)passIm=await createImageBitmap(b);else{const im=new Image,u=URL.createObjectURL(b);im.src=u;await im.decode();URL.revokeObjectURL(u);passIm=im}passCo=co;passGet=0})().catch(()=>{})}return}
   if(waitTrainAudio())return;passAudioUntil=0;
   /* never more than two cars are in the picture at once, so two are enough: each is moved on to the next place */const cs=[],dir=Math.random()<.5?1:-1,nightShade=nt&&!TUBES[doc.surf];for(let i=p.cars?2:1;i--;){const c=document.createElement('canvas');c.width=p.w;c.height=p.h;const g=c.getContext('2d');g.drawImage(passIm,0,0);if(nightShade){shadePassingTrain(g,p.w,p.h);if(doc.surf==='tracks')lightTracksideTrain(g,dir)}if(passCo){/* A saved piece of paint remains in front of the illuminated glass, not lit from behind. */if(nightShade)shadePassingTrain(passCo.c.getContext('2d'),passCo.c.width,passCo.c.height,doc.surf==='tracks');g.globalCompositeOperation='source-atop';g.drawImage(passCo.c,passCo.x-p.x,passCo.y-p.y0);passCo.c.width=passCo.c.height=0}passCo=undefined;c.style.visibility='hidden';$('street').append(c);cs.push(c)}pass={cs,d:0,dir,wait:p.cars?2.8:nt?3.6:0,lit:0};/* with its sound on it is heard coming first (835) */{const q=hearTrain(pass.dir,right-left);if(q){pass.wait=q;pass.snd=ac.currentTime+q}}pass.lead=pass.wait;$('street').style.visibility='visible'}
@@ -2516,7 +2516,7 @@ function weatherAirStep(dt){const id=doc?.surf, drizzle=id==='midnight',air=!!WE
  if(e){e.time=Math.max(e.time+dt,now-(e.startedAt??now));if(e.time>=e.duration){weatherAirStop(e);W.event=null;return}if(e.time-e.frame<1/16)return;e.frame=e.time;const q=Math.min(1,e.time/2,(e.duration-e.time)/3);if(e.kind==='drizzle')weatherAirDrizzle(e,q);else if(e.kind==='bat')gateBatDraw(e,Math.min(1,e.time/.7,(e.duration-e.time)/.8));else weatherAirAircraft(e,q);return}
  if(drizzle){W.r-=dt;if(W.r<=0){W.r=ambGap(65,130);if(weatherAirVisible(WEATHER_BEAM)||weatherAirVisible(WEATHER_WATER)){W.event=weatherAirBegin('drizzle');return}}}
  if(bat){const r=gateBatSky();if(r&&weatherAirVisible(r)){W.b-=dt;if(W.b<=0){W.b=ambGap(75,160);W.event=weatherAirBegin('bat');return}}}
- if(air){W.a-=dt;if(W.a<=0){W.a=ambGap(140,260);const s=WEATHER_SKIES[id];if(weatherAirVisible([s[0],s[2],s[1],s[3]]))W.event=weatherAirBegin('aircraft')}}
+ if(air){/* A passing plane has its own sound; hold the next visual flight until the yard's offscreen suspense has faded. */if(id==='hopper'&&nightYardSuspenseActive())return;W.a-=dt;if(W.a<=0){W.a=ambGap(140,260);const s=WEATHER_SKIES[id];if(weatherAirVisible([s[0],s[2],s[1],s[3]]))W.event=weatherAirBegin('aircraft')}}
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden)weatherAirReset()});
 
@@ -2986,7 +2986,7 @@ function startBlue(H,b,van,f){
 
 const fields={
  warehouse:[['pigeonCooA pigeonCooB pigeonWings',35,78],['gust',16,39],['debris tap',21,48],['roofCreak warehouseChain',102,231]],
- beck:[['dove calls',12,31]],water:[['gutter',17,45]],culvert:[['cave culvertWater',34,72]],
+ beck:[['dove calls',12,31]],water:[['gutter',17,45],['tunnelSplash',150,330]],culvert:[['cave culvertWater',34,72],['culvertCan',170,360]],
  under:[['pier',18,37]],brick:[['siren',67,154],['street',18,49]],
  shutter:[['street',23,43]],shops:[['lane',16,44]],luton:[['street',24,57]],
  panel:[['calls dove',24,54],['air',18,42]],gate:[['dove calls',22,46],['air',24,60]],
@@ -2997,15 +2997,15 @@ const fields={
 const lateFields={
  shutter:[['policeUK',109,224],['shutterMetal shutterGlass',44,108],['street',50,105],['electricBuzz electricRelay',130,270]],
  luton:[['ambulance',104,214],['lutonMetal lutonGlass',54,120],['street',61,129],['dogA dogB',145,310],['lutonAlarm',195,420]],
- brick:[['siren',81,176],['street',34,68],['dogA dogB',145,310],['bikeBell',130,270]],
+ brick:[['siren',81,176],['street',34,68],['dogA dogB',145,310],['bikeBell',130,270],['brickAlarm',185,390]],
  gate:[], /* insects live in their own night room, not rare events competing with taps */
  panel:[['air',34,73],['lane',50,116]],
- longsprinter:[['air',36,68],['far',76,149]],
+ longsprinter:[['air',36,68],['far',76,149],['nightYardHelicopter',230,470],['nightYardTwig',110,240],['purpleGuardDog',170,380]],
  shops:[['street',38,75],['tap',79,146],['bikeBell',110,245]],
  tracks:[['tracksFoliage',38,94],['fox',89,203],['air',36,91]],
  beck:[['air',48,100]],
  warehouse:[['pigeonCooA pigeonCooB pigeonWings',74,156],['gust',30,66],['debris tap',44,92],['roofCreak warehouseChain',95,220],['electricBuzz electricRelay',145,300]],
- hopper:[['rolling brake',39,91],['yardRumble',125,260]],
+ hopper:[['rolling brake',39,91],['yardRumble',125,260],['nightYardHelicopter',230,470],['nightYardTwig',110,240]],
  under:[['pier underWater',31,61],['underGlass',68,142]]
 };
 /* Real pigeons high in the warehouse roof, heard only in this place. The
@@ -3014,8 +3014,10 @@ const nightFiles={
  /* V7: sparse real location details, not additional looping room beds. */
  dogA:'v7-dog-night-a.mp3',dogB:'v7-dog-night-b.mp3',roofCreak:'v7-warehouse-roof.mp3',warehouseChain:'v11-warehouse-chain.mp3',
  bikeBell:'v7-bicycle-bell.mp3',yardRumble:'v7-hopper-yard.mp3',
+ nightYardHelicopter:'v13-night-helicopter.mp3',nightYardTwig:'v13-trackside-twig.mp3',brickAlarm:'v13-brooklyn-car-alarm.mp3',purpleGuardDog:'v13-purple-guard-dog.mp3',
  gateInsectsA:'v8-gate-insects-a.mp3',gateInsectsB:'v8-gate-insects-b.mp3',
  electricBuzz:'v9-industrial-electric-buzz.mp3',electricRelay:'v9-industrial-relay.mp3',underWater:'v9-underpass-water-echo.mp3',culvertWater:'v9-culvert-water-echo.mp3',
+ tunnelSplash:'v13-water-tunnel-splash.mp3',culvertCan:'v13-box-culvert-can.mp3',
  pigeonCooA:'warehouse-pigeon-coo-a.mp3',pigeonCooB:'warehouse-pigeon-coo-b.mp3',pigeonWings:'warehouse-pigeon-wings.mp3',
  shutterMetal:'v6-shutter-metal-lid.mp3',shutterGlass:'v6-shutter-glass-roll.mp3',
  lutonMetal:'v6-luton-distant-metal.mp3',lutonGlass:'v6-luton-glass-roll.mp3',lutonAlarm:'v12-luton-car-alarm.mp3',
@@ -3025,15 +3027,32 @@ const emergency=name=>['policeUK','ambulance','siren'].includes(name);
 const selectedFile=name=>nightFiles[name]||'v3-fx-'+name+'.mp3';
 const sparseFields=['dogA','dogB','roofCreak','bikeBell','yardRumble','electricBuzz','electricRelay'];
 /* Lorry and Van reuse the Luton sound profile, but not its location-specific dog or parked-car alarm. */
-const locationDetail=(name,surf,late)=>name==='lutonAlarm'?late&&surf==='luton':name==='dogA'||name==='dogB'?late&&(surf==='luton'||surf==='brick'):name==='bikeBell'?late&&(surf==='brick'||surf==='shops'):name==='roofCreak'||name==='warehouseChain'?surf==='warehouse':name==='yardRumble'?late&&surf==='hopper':name==='gateInsectsA'||name==='gateInsectsB'?late&&surf==='gate':name==='electricBuzz'||name==='electricRelay'?late&&(surf==='warehouse'||surf==='shutter'):name==='underWater'?late&&surf==='under':name==='culvertWater'?surf==='culvert':true;
+const locationDetail=(name,surf,late)=>name==='purpleGuardDog'?late&&surf==='longsprinter':name==='brickAlarm'?late&&surf==='brick':name==='nightYardHelicopter'||name==='nightYardTwig'?late&&(surf==='longsprinter'||surf==='hopper'):name==='tunnelSplash'?surf==='water':name==='culvertCan'?surf==='culvert':name==='lutonAlarm'?late&&surf==='luton':name==='dogA'||name==='dogB'?late&&(surf==='luton'||surf==='brick'):name==='bikeBell'?late&&(surf==='brick'||surf==='shops'):name==='roofCreak'||name==='warehouseChain'?surf==='warehouse':name==='yardRumble'?late&&surf==='hopper':name==='gateInsectsA'||name==='gateInsectsB'?late&&surf==='gate':name==='electricBuzz'||name==='electricRelay'?late&&(surf==='warehouse'||surf==='shutter'):name==='underWater'?late&&surf==='under':name==='culvertWater'?surf==='culvert':true;
 function scenePlan(H,plan,t){
  H.schedule=(plan||[]).map(([names,lo,hi],i)=>{
-  const group=names.split(' '),key=group[0],first=key==='lutonAlarm'?ambR(58,115):key==='gateInsectsA'?ambR(16,38):sparseFields.includes(key)?ambR(49,Math.max(85,lo)):key==='fox'?ambR(39,95):emergency(key)?ambR(33,82):ambGap(18,44)+i*7;
+  const group=names.split(' '),key=group[0],first=key==='purpleGuardDog'?ambR(72,140):key==='brickAlarm'?ambR(64,124):key==='nightYardHelicopter'?ambR(92,168):key==='nightYardTwig'?ambR(54,112):key==='tunnelSplash'||key==='culvertCan'?ambR(52,105):key==='lutonAlarm'?ambR(58,115):key==='gateInsectsA'?ambR(16,38):sparseFields.includes(key)?ambR(49,Math.max(85,lo)):key==='fox'?ambR(39,95):emergency(key)?ambR(33,82):ambGap(18,44)+i*7;
   return {names:group,lo,hi,due:t+first,last:null}
  });
 }
 function stopRemote(H){
  const n=H.remote;if(!n)return;H.remote=null;const t=ac.currentTime;n.g.gain.cancelScheduledValues(t);n.g.gain.setTargetAtTime(0,t,.07);try{n.s.stop(t+.42)}catch{}
+}
+/* Rare offscreen yard suspense at night on the Purple Wholecar and freight hopper.
+   One finite recording: gradual approach, gently moving from one side of the
+   street to the other and back as it turns, then fades. It uses the existing
+   remote incident ownership, room and quiet/collision gates. No visual flash. */
+function nightYardAircraftActive(){return weatherAir?.key===doc.surf+'|'+doc.id+'|'+doc.light&&weatherAir.event?.kind==='aircraft'}
+function nightYardSuspenseActive(){return !!(S.room&&hr?.k===doc.surf&&hr.sceneId===doc.id&&doc.light===2&&hr.remote?.yardSuspense)}
+function startNightYardHelicopter(H,b){
+ const dir=Math.random()<.5?-1:1,p=hearSide(-dir*.48),t=ac.currentTime,T=b.duration;
+ const level=.135*ambR(.85,1.07);
+ const n=hearPlay(b,level*.14,0,0,T,p);if(!n){p?.disconnect();return false}
+ H.remote=n;n.yardSuspense=true;
+ const shape=[[0,.14,-.48],[.13,.68,-.27],[.29,1,.44],[.43,.70,.56],[.60,.76,.12],[.74,.83,-.42],[1,.04,-.57]];
+ n.g.gain.setValueAtTime(level*shape[0][1],t);p?.pan.setValueAtTime(dir*shape[0][2],t);
+ for(let i=1;i<shape.length;i++){const [u,g,x]=shape[i],at=t+T*u;n.g.gain.linearRampToValueAtTime(level*g,at);p?.pan.linearRampToValueAtTime(dir*x,at)}
+ n.s.addEventListener('ended',()=>{if(H.remote===n)H.remote=null;try{p?.disconnect()}catch{}});
+ H.pauseUntil=t+T+ambR(10,18);return true
 }
 function remoteTick(H,A,busy){
  if(!A.place||!H.air)return;
@@ -3045,25 +3064,71 @@ function remoteTick(H,A,busy){
  /* Don't unload a backlog of overdue sounds the moment the brush lifts or a
     menu closes. Leave real breathing space before the next distant incident. */
  if(busy||wingRest()){H.resumeAt=t+3.2;return}
- if(t<H.resumeAt||H.pending||H.blue||H.remote||t<H.pauseUntil||t>=H.quietFrom&&t<H.quietUntil||H.passUntil>now||H.fr?.end>now||(A.place==='tracks'&&(pass||H.tr)))return;
- const slot=H.schedule.find(s=>s.due<=t&&(!s.names.some(n=>emergency(n)||n==='underGlass'||n==='lutonAlarm')||!road?.car&&!road?.come&&!road?.dip));if(!slot)return;
+ if(A.place==='water'&&t<(H.dripUntil||0))return;/* an existing plink has its own tail before any distant tunnel incident */
+ if(t<H.resumeAt||H.pending||H.blue||H.remote||t<H.pauseUntil||t>=H.quietFrom&&t<H.quietUntil||H.passUntil>now||H.fr?.end>now||(A.place==='tracks'&&(pass||H.tr||trackHushActive(H))))return;
+ const slot=H.schedule.find(s=>s.due<=t&&(!s.names.some(n=>emergency(n)||n==='underGlass'||n==='lutonAlarm'||n==='brickAlarm')||!road?.car&&!road?.come&&!road?.dip));if(!slot)return;
  let name=slot.names[Math.random()*slot.names.length|0];if(name===slot.last&&slot.names.length>1&&Math.random()<.72)name=slot.names.find(n=>n!==name);
+ if((name==='nightYardHelicopter'||name==='nightYardTwig')&&(road?.car||road?.come||road?.dip||nightYardAircraftActive())){slot.due=t+ambR(6,13);return}
  slot.last=name;slot.due=t+ambGap(slot.lo,slot.hi);H.pending=true;
  const token=H.token,f=selectedFile(name),job=H.cache[f]?Promise.resolve(H.cache[f]):hearGet(f);
  job.then(b=>{
   if(hr!==H||token!==H.token||ac.state!=='running'||document.hidden||!S.room||wingRest()||stroking()||(doc.light===2)!==late||doc.id!==H.sceneId||ac.currentTime<H.resumeAt||ac.currentTime>=H.quietFrom&&ac.currentTime<H.quietUntil)return;
-  if(!locationDetail(name,doc.surf,late)||A.place==='tracks'&&(pass||H.tr)||H.remote||H.blue||H.passUntil>now||H.fr?.end>now||(name==='underGlass'||name==='lutonAlarm')&&(road?.car||road?.come||road?.dip))return;
-  // Keep at most two short distant clips buffered on the active location; beds are separate.
+  if(A.place==='water'&&ac.currentTime<(H.dripUntil||0))return;
+  if(!locationDetail(name,doc.surf,late)||A.place==='tracks'&&(pass||H.tr||trackHushActive(H))||H.remote||H.blue||H.passUntil>now||H.fr?.end>now||(name==='underGlass'||name==='lutonAlarm'||name==='brickAlarm')&&(road?.car||road?.come||road?.dip))return;
+  if((name==='nightYardHelicopter'||name==='nightYardTwig')&&(road?.car||road?.come||road?.dip||nightYardAircraftActive())){slot.due=ac.currentTime+ambR(6,13);return}
+  // Keep at most two distant clips buffered on the active location; beds are separate.
   const keys=Object.keys(H.cache);if(keys.length>=2&&!H.cache[f])delete H.cache[keys[0]];H.cache[f]=b;
+  if(name==='nightYardHelicopter'){if(startNightYardHelicopter(H,b))slot.due=ac.currentTime+b.duration+ambGap(slot.lo,slot.hi);return}
   if(emergency(name)&&late){if(road?.car||road?.come||road?.dip)return;slot.due=ac.currentTime+b.duration+ambGap(slot.lo,slot.hi);startBlue(H,b,name==='ambulance',f);return}
-  const levels={electricBuzz:.075,electricRelay:.10,underWater:.09,culvertWater:.075,gateInsectsA:.115,gateInsectsB:.115,dogA:.09,dogB:.13,roofCreak:.16,warehouseChain:late?.075:.11,bikeBell:.19,yardRumble:.08,shutterMetal:.12,shutterGlass:.14,lutonMetal:.12,lutonGlass:.11,lutonAlarm:.115,tracksFoliage:.13,underGlass:.075,fox:.06,pigeonCooA:late?.078:.14,pigeonCooB:late?.078:.14,pigeonWings:late?.075:.105};
-  const p=hearSide((Math.random()<.5?-1:1)*ambR(.28,.66)),n=hearPlay(b,(levels[name]??(late?.055:.085))*(LIFT[f]||1)*ambR(.68,1.07),0,0,b.duration,p);
-  if(!n){p?.disconnect();return}H.remote=n;n.s.playbackRate.value=ambR(.94,1.05);
+  const levels={nightYardTwig:.21,brickAlarm:.12,purpleGuardDog:.13,electricBuzz:.075,electricRelay:.10,underWater:.09,culvertWater:.075,tunnelSplash:.115,culvertCan:.105,gateInsectsA:.115,gateInsectsB:.115,dogA:.09,dogB:.13,roofCreak:.16,warehouseChain:late?.075:.11,bikeBell:.19,yardRumble:.08,shutterMetal:.12,shutterGlass:.14,lutonMetal:.12,lutonGlass:.11,lutonAlarm:.115,tracksFoliage:.13,underGlass:.075,fox:.06,pigeonCooA:late?.078:.14,pigeonCooB:late?.078:.14,pigeonWings:late?.075:.105};
+  const deep=name==='tunnelSplash'||name==='culvertCan',p=hearSide((Math.random()<.5?-1:1)*ambR(deep?.08:.28,deep?.24:.66)),n=hearPlay(b,(levels[name]??(late?.055:.085))*(LIFT[f]||1)*ambR(.68,1.07),0,0,b.duration,p);
+  if(!n){p?.disconnect();return}H.remote=n;if(name==='nightYardTwig')n.yardSuspense=true;n.s.playbackRate.value=ambR(.94,1.05);
   n.s.addEventListener('ended',()=>{if(H.remote===n)H.remote=null;try{p?.disconnect()}catch{}});
   H.pauseUntil=ac.currentTime+b.duration*1.08+ambGap(7,15);if(name==='underGlass'&&road)road.carAt=Math.max(road.carAt,b.duration+ambR(7,14));slot.due=ac.currentTime+b.duration+ambGap(slot.lo,slot.hi);
  }).catch(()=>{}).finally(()=>{if(token===H.token)H.pending=false})
 }
 let hr=null;
+/* Trackside night: let the hedgerow suddenly become still. This is one rare
+   idle incident, not an alarm or a new repeating bed. Keep its fade, quiet
+   wait and single distant snap on the same AudioContext clock; only the
+   ambient room/hedgerow bus is ducked, never the can, music or train.
+   Existing incidents get to finish first, and a due train takes priority. */
+const TRACK_HUSH_FILE='v13-trackside-twig.mp3';
+function trackHushActive(H=hr){const q=H?.trackHush,e=q?.event;return !!(e&&hr===H&&doc?.surf==='tracks'&&doc.light===2&&doc.id===q.id&&ac?.currentTime<e.until)}
+function trackHushAllowed(H,busy){
+ return hr===H&&H?.k==='tracks'&&doc?.surf==='tracks'&&doc.light===2&&!!H.air?.duck&&surfPx&&S.room&&S.scene!==false&&ac?.state==='running'&&!document.hidden&&$('gal').hidden&&!calm.matches&&!calmAsk.matches&&!wingRest()&&!busy&&!move&&!card&&!pinch&&!auto;
+}
+function trackHushBusy(H,t){return !!(pass||H.tr||H.remote||H.pending||H.blue||H.fr?.end>now||H.passUntil>now||H.cars?.size||road?.car||road?.come||road?.dip||roadSoundBusy()||t>=H.quietFrom&&t<H.quietUntil||now-quiet<5||t<(H.resumeAt||0))}
+function trackHushCancel(H,forget=false){
+ const q=H?.trackHush;if(!q)return;const e=q.event;q.event=null;
+ if(e&&ac){const t=ac.currentTime,g=H.air?.duck?.gain;if(g){if(g.cancelAndHoldAtTime)g.cancelAndHoldAtTime(t);else{const v=g.value;g.cancelScheduledValues(t);g.setValueAtTime(v,t)}g.setTargetAtTime(1,t,.17)}
+  const n=e.n;if(n){try{n.g.gain.cancelScheduledValues(t);n.g.gain.setTargetAtTime(0,t,.025);n.s.stop(t+.12)}catch{}}}
+ if(forget)H.trackHush=null;else if(e&&ac)q.due=Math.max(q.due,ac.currentTime+ambR(140,220));
+}
+function trackHushBegin(H,q,t){
+ const b=q.buffer;if(!b||!H.air?.duck)return false;
+ const wait=ambR(4.3,6.2),fade=.85,hold=wait+b.duration+.55,end=hold+ambR(2.2,3.2);
+ /* No competing visible or imminently scheduled train. The normal train
+    scheduler remains in charge; a rare hush can wait until the line is quiet. */
+ if(passAt-now<end+2||trackHushBusy(H,t))return false;
+ const p=hearSide((Math.random()<.5?-1:1)*ambR(.32,.55)),n=hearPlay(b,.24,wait,0,b.duration,p);
+ if(!n){p?.disconnect();return false}
+ if(p)n.s.addEventListener('ended',()=>{try{p.disconnect()}catch{}});
+ const g=H.air.duck.gain;g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.linearRampToValueAtTime(.018,t+fade);g.setValueAtTime(.018,t+hold);g.linearRampToValueAtTime(1,t+end);
+ q.event={n,start:t,snap:t+wait,until:t+end};q.due=t+end+ambGap(210,380);return true;
+}
+function trackHushTick(H,busy){
+ const allowed=trackHushAllowed(H,busy),t=ac?.currentTime;
+ if(!allowed){trackHushCancel(H,doc?.surf!=='tracks'||doc?.light!==2||doc?.id!==H.trackHush?.id);return}
+ let q=H.trackHush;if(!q||q.id!==doc.id){trackHushCancel(H,true);q=H.trackHush={id:doc.id,due:t+ambGap(85,155),buffer:null,pending:false,event:null}}
+ if(q.event){if(pass||H.tr){trackHushCancel(H);return}if(t>=q.event.until)q.event=null;return}
+ if(t<q.due||passAt-now<15||trackHushBusy(H,t)||q.pending)return;
+ if(!q.buffer){q.pending=true;hearGet(TRACK_HUSH_FILE).then(b=>{if(hr===H&&H.trackHush===q)q.buffer=b}).catch(()=>{if(hr===H&&H.trackHush===q)q.due=ac.currentTime+ambR(90,150)}).finally(()=>{q.pending=false});return}
+ trackHushBegin(H,q,t);
+}
+/* A touch interrupts a scheduled snap immediately, even before the next
+   drawn frame. Painting, menus and scene changes cannot inherit the hush. */
+document.addEventListener('pointerdown',()=>{if(hr?.trackHush?.event)trackHushCancel(hr)},true);
 /* Existing movements finish naturally; only the next optional incident waits for the quiet spell to pass. */
 const sceneResting=()=>hr?.k===doc.surf&&hr.quietFrom<=ac?.currentTime&&ac?.currentTime<hr.quietUntil;
 /* The visual event owns the clock for drizzle and distant aircraft. Never
@@ -3102,14 +3167,14 @@ window.addEventListener('pieces-atmosphere-event',e=>{
   n.s.addEventListener('ended',()=>{if(H.remote===n)H.remote=null;if(atmosphereVoice?.n===n)atmosphereVoice=null;try{p?.disconnect()}catch{}});
  }).catch(()=>{})
 });
-function hearOff(){const H=hr;if(!H)return;stopRemote(H);stopBlue(H);hr=null;const t=ac.currentTime;H.g.gain.cancelScheduledValues(t);H.g.gain.setTargetAtTime(0,t,.18);setTimeout(()=>{for(const n of H.all)try{n.stop?.()}catch{}try{H.g.disconnect()}catch{}},1400)}
+function hearOff(){const H=hr;if(!H)return;trackHushCancel(H,true);stopRemote(H);stopBlue(H);hr=null;const t=ac.currentTime;H.g.gain.cancelScheduledValues(t);H.g.gain.setTargetAtTime(0,t,.18);setTimeout(()=>{for(const n of H.all)try{n.stop?.()}catch{}try{H.g.disconnect()}catch{}},1400)}
 const hearGet=async f=>{const a=await fetch(f);if(!a.ok)throw 0;const b=await a.arrayBuffer();/* the recordings hold nothing over 12,000: opened at 24,000 a second they take half the memory */try{return await new OfflineAudioContext(2,1,24000).decodeAudioData(b.slice(0))}catch{return ac.decodeAudioData(b)}};
 function hearPlay(b,v,at=0,off=0,len,to){const H=hr;if(!H||!b)return null;const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;g.gain.value=v;s.connect(g).connect(to||H.g);s.start(ac.currentTime+at,off,len??b.duration-off);H.all.add(s);s.onended=()=>{hr?.all.delete(s);try{g.disconnect()}catch{}};return{s,g}}
 /* no place is evenly loud (840). The owner: "they wouldn't be consistent noise all the time. Or it would be quieter and noise pick up at times". The air lies nearly still, picks up, plays about a little and sinks back; what is quiet is also duller. The motorway's goes with its traffic */
 /* Optional location cues get a shared, gently fading lull after the environment has established itself. The real water, mechanical hum and motorway traffic remain uninterrupted. Independent weather/light events retain their own clocks, so a rare natural coincidence can still interrupt the quiet. */
 function hearAir(H,A){const a=H.air;if(!a)return;const t=ac.currentTime,tide=H.k==='motorway'&&mw&&!wingRest()?mw.tide:null/* the road stands still behind an open panel, the sound does not */,canLull=['brick','shops','gate','shutter','midnight','beck','tracks','under','panel','warehouse','hopper','luton','longsprinter'].includes(H.k)&&!A.mechanical;let lull=canLull&&H.quietFrom<=t&&t<H.quietUntil;const to=(v,q)=>{a.v=v;a.g.gain.setTargetAtTime(A.vol*(A.insects?Math.max(.43,v):v)*(A.place&&doc.light===2?.62:1)*(lull?(A.insects?.80:.35):1),t,q);a.f.frequency.setTargetAtTime(A.roomCut?A.roomCut[0]+A.roomCut[1]*Math.min(1,v)**1.4:A.mechanical?2100+600*v:1100+8100*Math.min(1,v)**1.4,t,q)};
  if(tide?tide.up!==a.up:now>a.at){a.up=tide?tide.up:!a.up;a.at=now+(a.up||tide?ambR(...a.up?A.up:A.rest):ambGap(...A.rest));a.top=A.mechanical?(a.up?ambR(.76,1):ambR(.50,.65)):a.up?ambR(.55,1.1):ambR(.24,.38);a.next=now+ambR(4,8);
-  if(canLull&&!a.up){a.restCount=(a.restCount||0)+1;if(a.restCount>=2&&!lull&&!H.remote&&!H.pending&&!H.blue&&!(H.passUntil>now)&&!wingRest()&&Math.random()<.42){const stay=ambR(30,56);H.quietFrom=t;H.quietUntil=t+stay;a.at=Math.max(a.at,now+stay);lull=true}}
+  if(canLull&&!a.up&&!(H.trackHush?.event&&t<H.trackHush.event.until)){a.restCount=(a.restCount||0)+1;if(a.restCount>=2&&!lull&&!H.remote&&!H.pending&&!H.blue&&!(H.passUntil>now)&&!wingRest()&&Math.random()<.42){const stay=ambR(30,56);H.quietFrom=t;H.quietUntil=t+stay;a.at=Math.max(a.at,now+stay);lull=true}}
   a.lull=lull;to(a.top,a.up?ambR(1.3,3):ambR(2.5,4.5))}
  else if(!!a.lull!==lull){a.lull=lull;to(a.v,3.5)}else if(now>a.next){a.next=now+ambR(2,6);to(a.top*(A.mechanical?ambR(.94,1.06):ambR(.7,1.15)),A.mechanical?ambR(3,5):ambR(.8,2))}}
 const FARTRAIN=[[1,25,10.5],[37,35,18.5]];
@@ -3136,7 +3201,7 @@ function hearPass(dir=Math.random()<.5?1:-1,lead=0){const H=hr,A=H&&HEAR[H.k],P=
 /* at night the cars of the picture are the ones you hear: the others only come while he paints and the picture keeps still */
 function hearPasses(H,A,busy){if(H.quietFrom<=ac.currentTime&&ac.currentTime<H.quietUntil)return;if(A.nightOnlyPass&&(doc.light!==2||busy||wingRest())){H.pass=now+ambR(32,65);return}H.pass??=now+ambR(2,7);if(now<H.pass)return;if(roadSoundBusy()){H.pass=now+ambR(4,9);return}if(road&&(!busy||road.car||road.come)){H.pass=now+2;return}hearPass()}
 /* a drop lands: with its rings where you see them */
-function hearDrip(x=ambR(-.8,.8),v=ambR(.35,.9)){const H=hr,A=H&&HEAR[H.k];if(!A?.drip||!H.bits||ac.state!=='running')return;const p=hearSide(x*.6),f=H.k==='water'?ac.createBiquadFilter():null;if(f){f.type='lowpass';f.frequency.value=2400;f.Q.value=.3;f.connect(p||H.g)}const n=hearPlay(H.bits,A.bvol*v,0,(Math.random()<.65?0:1)*3,2.6,f||p);if(n){n.s.playbackRate.value=ambR(.84,1.16);n.s.addEventListener('ended',()=>{f?.disconnect();p?.disconnect()})}else{f?.disconnect();p?.disconnect()}}
+function hearDrip(x=ambR(-.8,.8),v=ambR(.35,.9)){const H=hr,A=H&&HEAR[H.k];if(!A?.drip||!H.bits||ac.state!=='running')return;const p=hearSide(x*.6),f=H.k==='water'?ac.createBiquadFilter():null;if(f){f.type='lowpass';f.frequency.value=2400;f.Q.value=.3;f.connect(p||H.g)}const n=hearPlay(H.bits,A.bvol*v,0,(Math.random()<.65?0:1)*3,2.6,f||p);if(n){n.s.playbackRate.value=ambR(.84,1.16);if(H.k==='water')H.dripUntil=ac.currentTime+2.6/n.s.playbackRate.value+.6;n.s.addEventListener('ended',()=>{f?.disconnect();p?.disconnect()})}else{f?.disconnect();p?.disconnect()}}
 /* the car park (839), out of the owner's recording. The car whose headlights sweep the wall is heard first: it comes round behind you, and its tyres squeal as the lights turn in. Says when the lights may come (the sound's own clock), 0 without sound. Now and then only its engine */
 function hearSide(p){const n=ac.createStereoPanner?.();if(!n)return null;n.pan.value=p;n.connect(hr.g);return n}
 function hearCar(dir){const H=hr,A=H&&HEAR[H.k];if(!A?.park||!H.bits||ac.state!=='running')return 0;hearCut(.5);const p=hearSide(-dir*.55),loud=Math.random()<.7,lead=loud?4.7:2.1;p?.pan.setTargetAtTime(dir*.25,ac.currentTime+lead,1);H.tr=hearPlay(H.bits,A.bvol*(loud?1:.8),0,0,loud?9.5:5.1,p);if(H.tr){const tr=H.tr;tr.s.addEventListener("ended",()=>{if(H.tr===tr)H.tr=null;p?.disconnect()})}if(!loud&&H.tr)H.tr.g.gain.setTargetAtTime(0,ac.currentTime+3.7,.35);H.bell=Math.max(H.bell,now+ambR(22,40));return ac.currentTime+lead}
@@ -3150,11 +3215,11 @@ function hearPark(H,A){if(now<H.bell||fx?.come||fx?.car||fx?.bl||H.tr||parkAwayB
 function hearStep(dt){const A=hearScene(),want=A&&S.room&&surfPx&&ac&&ac.state==='running'&&!document.hidden;if(hr&&(!want||hr.k!==doc.surf||hr.profile!==A))hearOff();if(!want)return;
  if(!hr){const g=ac.createGain();g.gain.value=0;g.connect(ac.destination);hr={k:doc.surf,profile:A,g,all:new Set,bit:now+ambGap(16,38),bell:now+ambGap(30,65),far:now+ambGap(30,70),step:0,last:lampS,v:-1};const H=hr;
   /* hum and buzz are made here: one saw, two narrow bands of it */if(A.hum){const o=ac.createOscillator(),b=ac.createBiquadFilter(),c=ac.createBiquadFilter();o.type='sawtooth';o.frequency.value=A.hum;b.type=c.type='bandpass';b.frequency.value=A.hum*4;b.Q.value=.9;c.frequency.value=2100;c.Q.value=.7;H.hum=ac.createGain();H.buzz=ac.createGain();H.hum.gain.value=.005;H.buzz.gain.value=0;const P=ac.createStereoPanner?.();o.connect(b).connect(H.hum);o.connect(c).connect(H.buzz);if(P){P.pan.value=-.5;H.hum.connect(P);H.buzz.connect(P);P.connect(g)}else{H.hum.connect(g);H.buzz.connect(g)}o.start();H.all.add(o)}
-  (async()=>{const b=await hearGet(A.room);if(hr!==H)return;{const s=ac.createBufferSource(),q=ac.createGain(),f=ac.createBiquadFilter();q.gain.value=0;f.type='lowpass';f.Q.value=.2;f.frequency.value=A.roomCut?A.roomCut[0]:4000;s.buffer=b;s.loop=true;s.loopStart=.2;s.loopEnd=.2+A.len;s.connect(f).connect(q).connect(g);s.start(0,.2+Math.random()*A.len);H.all.add(s);/* up first, so the place says where you are */H.air={g:q,f,up:false,at:now,next:0,v:0,top:0}}if(hr!==H)return;if(A.cars){H.road=await hearGet(A.cars);return}if(A.bits)H.bits=await hearGet(A.bits);if(hr===H&&A.tv){H.tv=await hearGet(A.tv);H.tvAt=now+ambR(1,7)}if(hr===H&&A.train)H.train=await hearGet(A.train);if(hr===H&&A.amb){const m=await hearGet(A.amb);if(hr===H)H.amb=m}})().catch(()=>{})}
+  (async()=>{const b=await hearGet(A.room);if(hr!==H)return;{const s=ac.createBufferSource(),q=ac.createGain(),f=ac.createBiquadFilter();q.gain.value=0;f.type='lowpass';f.Q.value=.2;f.frequency.value=A.roomCut?A.roomCut[0]:4000;s.buffer=b;s.loop=true;s.loopStart=.2;s.loopEnd=.2+A.len;s.connect(f).connect(q);const duck=H.k==='tracks'?ac.createGain():null;if(duck){duck.gain.value=1;q.connect(duck).connect(g)}else q.connect(g);s.start(0,.2+Math.random()*A.len);H.all.add(s);/* up first, so the place says where you are */H.air={g:q,f,duck,up:false,at:now,next:0,v:0,top:0}}if(hr!==H)return;if(A.cars){H.road=await hearGet(A.cars);return}if(A.bits)H.bits=await hearGet(A.bits);if(hr===H&&A.tv){H.tv=await hearGet(A.tv);H.tvAt=now+ambR(1,7)}if(hr===H&&A.train)H.train=await hearGet(A.train);if(hr===H&&A.amb){const m=await hearGet(A.amb);if(hr===H)H.amb=m}})().catch(()=>{})}
  const H=hr,busy=stroking(),v=openP||!$('shop').hidden||!$('ex').hidden?.45:1;if(H.air&&H.wasNight!==doc.light){H.wasNight=doc.light;H.air.next=0;H.quietFrom=H.quietUntil=0;H.air.restCount=0}
  if(v!==H.v){H.v=v;H.g.gain.setTargetAtTime(v,ac.currentTime,H.t?.3:1.1);H.t=1}
   /* the tired tube */const park=A.park&&fx?.T;if(H.buzz&&(surfLamp||park)){const l=park?Math.min(...park):lampS;if(l!==H.last||H.bz){const bad=(park?fx.fit:fit1)?1:0;H.bz=bad;const t=ac.currentTime;H.hum.gain.setTargetAtTime(.0015+.0035*l,t,.02);H.buzz.gain.setTargetAtTime(bad*(.0035+.011*Math.min(l,1)*(.6+.4*Math.random())),t,.012);if(H.bits&&!park&&(l>.5)!==(H.last>.5))hearPlay(H.bits,A.bvol*(l>.5?1:.5),0,l>.5?12:15,.5);H.last=l}}
- hearAir(H,A);if(H.tv&&now>H.tvAt&&!(H.quietFrom<=ac.currentTime&&ac.currentTime<H.quietUntil)){const l=Math.min(H.tv.duration,ambR(4,8)),p=hearSide(-.23);H.tvAt=now+l+ambGap(6,25);const a=hearPlay(H.tv,0,0,ambR(0,Math.max(0,H.tv.duration-l)),l,p);if(a){const t=ac.currentTime;a.g.gain.linearRampToValueAtTime(.12,t+.85);a.g.gain.setValueAtTime(.12,t+l-.8);a.g.gain.linearRampToValueAtTime(0,t+l);if(p)a.s.addEventListener('ended',()=>p.disconnect())}}if(A.place)remoteTick(H,A,busy);if(H.road)A.pass?hearPasses(H,A,busy):hearCars(H,A);
+ hearAir(H,A);if(H.k==='tracks')trackHushTick(H,busy);if(H.tv&&now>H.tvAt&&!(H.quietFrom<=ac.currentTime&&ac.currentTime<H.quietUntil)){const l=Math.min(H.tv.duration,ambR(4,8)),p=hearSide(-.23);H.tvAt=now+l+ambGap(6,25);const a=hearPlay(H.tv,0,0,ambR(0,Math.max(0,H.tv.duration-l)),l,p);if(a){const t=ac.currentTime;a.g.gain.linearRampToValueAtTime(.12,t+.85);a.g.gain.setValueAtTime(.12,t+l-.8);a.g.gain.linearRampToValueAtTime(0,t+l);if(p)a.s.addEventListener('ended',()=>p.disconnect())}}if(A.place)remoteTick(H,A,busy);if(H.road)A.pass?hearPasses(H,A,busy):hearCars(H,A);
  if(busy&&!A.park)hearCut();
  if(A.singleCave||!H.bits)return;
  if(A.park){hearPark(H,A);return}
@@ -3168,7 +3233,7 @@ function hearStep(dt){const A=hearScene(),want=A&&S.room&&surfPx&&ac&&ac.state==
   if(A.bell&&now>H.bell&&!H.tr&&!(H.fr?.end>now)&&H.bits.duration>21){H.bell=now+ambGap(55,140);H.bit=Math.max(H.bit,now+ambR(12,28));H.far=Math.max(H.far,now+ambR(14,32));hearPlay(H.bits,A.bvol*ambR(.55,.76),0,18,4.6);if(A.place==='longtrain')H.pauseUntil=Math.max(H.pauseUntil||0,ac.currentTime+4.6+ambGap(7,15))}
  /* claws on the platform */if(rat&&!wingRest()){const m=rat.f<RAT.sniff[0]||rat.f>=RAT.dash[0];if(m&&(H.step-=dt)<0){H.step=ambR(.045,.085);const n=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain(),t=ac.currentTime;n.buffer=H.bits;f.type='highpass';f.frequency.value=2600;g.gain.setValueAtTime(ambR(.03,.07),t);g.gain.exponentialRampToValueAtTime(1e-4,t+.03);n.connect(f).connect(g).connect(H.g);n.start(t,12.05,.035)}}}
 document.addEventListener('pointerup',()=>{if((hearScene()&&S.room||S.music)&&ac?.state!=='running')wakeAudio();else if(S.music)musicKick(true)},true);
-document.addEventListener('visibilitychange',()=>{if(!ac)return;if(document.hidden)ac.suspend?.();else if(S.snd||S.room||S.music)ac.resume?.()});
+document.addEventListener('visibilitychange',()=>{if(!ac)return;if(document.hidden){if(hr?.trackHush)trackHushCancel(hr,true);ac.suspend?.()}else if(S.snd||S.room||S.music)ac.resume?.()});
 function tick1(fs,v,t0=0){wakeAudio();if(!ac||!S.snd)return;const t=ac.currentTime+.005+t0;for(const f of fs){const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f*(.96+Math.random()*.08);g.gain.setValueAtTime(v*(2600/f),t);g.gain.exponentialRampToValueAtTime(1e-4,t+.045);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.05)}}
 let canShakeAt=-1e6;
 const ball=(v=.28)=>{if(cap().roll||!S.snd)return;const t=performance.now();if(t-canShakeAt<85||canColourShake||t<canColourShakeUntil)return;canShakeAt=t;wakeAudio();
