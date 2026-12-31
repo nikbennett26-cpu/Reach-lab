@@ -5,7 +5,7 @@ test('water room keeps natural variation but less car-park hiss and repeated pit
  assert.deepEqual(H.water.roomCut,[650,1650]);assert.ok(H.water.vol<.06);
  assert.ok(H.water.drip[0]>=6&&H.water.drip[1]>=16&&H.water.bvol<=.18);
  assert.equal(H.water.room,'snd-carpark.mp3');assert.equal(H.water.bits,'snd-subway-bits.mp3');
- assert.deepEqual(H.culvert.roomCut,[360,740]);assert.equal(H.carpark.roomCut,undefined);assert.equal(H.subway.roomCut,undefined);
+ assert.deepEqual(H.culvert.roomCut,[360,740]);assert.deepEqual(H.carpark.roomCut,[680,1220]);assert.equal(H.subway.roomCut,undefined);
 });
 test('car-park distant tyres stop other car-light/lock incidents until their sound and tail finish',()=>{
  const code=s.slice(s.indexOf('const parkAwayBusy='),s.indexOf('function hearStep'));
