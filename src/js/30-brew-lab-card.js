@@ -1568,7 +1568,8 @@ $('#mxSw').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(
 {const C=$('#cal'),D=$('#calDot'),T=$('#calTxt');const spots=[[.3,.42],[.7,.58],[.5,.75]];let k=0,acc=[];
  const show=()=>{const [u,v]=spots[k];D.style.left=(u*innerWidth)+'px';D.style.top=(v*innerHeight)+'px';T.textContent=`Tap the centre of the dot with your finger, the way you'd start a tag (${k+1} of 3)`};
  $('#calBtn').addEventListener('click',()=>{closeSheets();k=0;acc=[];C.hidden=false;show()});
- C.addEventListener('pointerdown',e=>{if(e.target.id==='calReset')return;e.preventDefault();const [u,v]=spots[k];acc.push({x:u*innerWidth-e.clientX,y:v*innerHeight-e.clientY});k++;
+ $('#penUpBtn').addEventListener('click',()=>{closeSheets();penLineUp881(toast)});
+ C.addEventListener('pointerdown',e=>{if(e.target.id==='calReset')return;e.preventDefault();if(e.pointerType==='pen'){T.textContent='This one is for your finger. For a pen, use Line up the pen';return}const [u,v]=spots[k];acc.push({x:u*innerWidth-e.clientX,y:v*innerHeight-e.clientY});k++;
   if(k<3){show();return}const ox=acc.reduce((a,b)=>a+b.x,0)/3,oy=acc.reduce((a,b)=>a+b.y,0)/3;touchOff={x:Math.max(-60,Math.min(60,ox)),y:Math.max(-60,Math.min(60,oy))};
   try{localStorage.setItem('rlTouchOff',JSON.stringify(touchOff))}catch(_){}C.hidden=true;toast(`Calibrated. Finger offset ${Math.round(touchOff.x)}, ${Math.round(touchOff.y)} px`)});
  $('#calReset').addEventListener('click',e=>{e.stopPropagation();touchOff={x:0,y:0};try{localStorage.removeItem('rlTouchOff')}catch(_){}C.hidden=true;toast('Finger offset reset')})}
