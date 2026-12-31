@@ -35,7 +35,7 @@ test('Tagging resets lean on a fresh missing-data stroke and on finger input, wh
 });
 test('Pieces coalesced samples retain valid individual angles and force; only absent fields inherit valid parent values',()=>{
  const S={stylusResp:0,stylusTilt:100},st={press:.42,q:[{p:.38}]};
- const f=new Function('cl','S','st','D',pieceFunctions+section(pieces,'const ev2=','cv.addEventListener(\'pointerdown\',e=>{e.preventDefault();if(auto')+';return {batch,ev2}')(clamp,S,st,(x,y)=>[x,y]);
+ const f=new Function('cl','S','st','D','const window={};'+pieceFunctions+section(pieces,'const ev2=','cv.addEventListener(\'pointerdown\',e=>{e.preventDefault();if(auto')+';return {batch,ev2}')(clamp,S,st,(x,y)=>[x,y]);
  const e=(p,a,x=1)=>({clientX:x,clientY:0,timeStamp:x,pointerType:'pen',pressure:p,altitudeAngle:a,azimuthAngle:.1});
  const first=e(.15,Math.PI/2,1),second=e(.7,Math.PI/4,2),missing=e(0,0,3),main={...e(.5,Math.PI/6,3),getCoalescedEvents:()=>[first,second,missing]};
  const q=f.batch(main);assert.equal(q.length,3);assert.equal(q[0].p,.15);assert.equal(q[0].a,0);assert.equal(q[1].p,.7);assert.equal(q[1].a,Math.PI/4);assert.equal(q[2].p,.5);assert(Math.abs(q[2].a-Math.PI/3)<1e-10);
