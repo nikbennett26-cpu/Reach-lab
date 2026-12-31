@@ -1343,8 +1343,42 @@ const FXH=`in vec2 w;uniform sampler2D S,Gl,L;uniform vec4 Sc,M,R;uniform float 
 let fxP={},fxT=null,fx=null,fxFor='';
 const fxProg=k=>{if(fxP[k]!==undefined)return fxP[k];let P=null;try{P=prog(QV,FXH+{
 /* Dn: where each drop lands on the floor (metres across, metres from your eye), how long ago, how strong. The floor is worked out from the picture: the eye 1.6 m up, the wall 9.3 m off. A tilted bit of water shows another bit of the wall, mostly higher or lower */
-rip:`uniform vec4 Dn[3];uniform vec2 Cs;void main(){vec2 P=Sc.xy+w*Sc.zw;float y=P.y*1086.-640.,m=texture(Gl,P).r;if(y<190.||m<.04)discard;float d=1907./y;vec2 g=vec2((P.x*1448.-724.)*d/1200.,d),t=vec2(0.);for(int i=0;i<3;i++){float a=Dn[i].z;if(a<=0.)continue;vec2 v=g-Dn[i].xy;float r=length(v)+.001,e=r-.40*a,z=.07+.13*a;t+=v/r*Dn[i].w*exp(-e*e/(z*z)-a*.62)/sqrt(.22+r)*sin(e*(66.-7.*a))*smoothstep(0.,.05,a);}
-vec2 k=vec2(t.x*13.,t.y*40.)*q/vec2(1448.,1086.);k*=smoothstep(.2,.8,texture(Gl,P+k).r);vec3 c=scr(gl_FragCoord.xy+k/Sc.zw*M.xy*.5*Cs).rgb;c*=1.+clamp(t.y*.60-t.x*.18,-.34,.34)*q;o=vec4(c,smoothstep(.04,.5,m));}`,
+rip:`uniform vec4 Dn[3];
+uniform vec2 Cs;
+void main(){
+ vec2 P=Sc.xy+w*Sc.zw;
+ float y=P.y*1086.-640.,depth=1907./max(y,1.);
+ vec2 pos=vec2((P.x*1448.-724.)*depth/1200.,depth);
+ float wet=texture(Gl,P).r;
+ // The shared leak clock admits just one impact at a time.
+ vec4 hit=Dn[0];
+ float t=hit.z;
+ vec2 delta=pos-hit.xy;
+ float r=length(delta),foot=fwidth(r);
+ if(y<205.5||wet<.055||t<=0.||t>=1.42||r>.56)discard;
+ vec2 dir=delta/max(r,.001);
+ // A spreading crest with a softer trailing trough, sampled in floor space.
+ float radius=(.32+.05*hit.w)*t/(1.+.22*t);
+ float width=.016+.014*t;
+ float sigma=sqrt(width*width+.12*foot*foot);
+ float u=(r-radius)/sigma;
+ if(abs(u)>4.)discard;
+ float front=u*exp(-.5*u*u);
+ float energy=hit.w*smoothstep(0.,.045,t)*exp(-1.65*t)*(1.-smoothstep(.84,1.42,t));
+ float wave=front*energy*width*width/(sigma*sigma)*smoothstep(0.,.025,r);
+ vec2 shift=vec2(4.2,12.0)*dir*wave*q/vec2(1448.,1086.);
+ float shore=smoothstep(.08,.72,min(wet,min(texture(Gl,P+shift).r,texture(Gl,P+.5*shift).r)));
+ vec2 f=gl_FragCoord.xy;
+ vec2 target=f+shift/Sc.zw*M.xy*.5*Cs;
+ vec2 border=min(target-R.xy,R.xy+R.zw-target);
+ shore*=smoothstep(.5,4.,min(border.x,border.y));
+ // Fade subpixel motion back into the original frame without outlining the wave.
+ shore*=smoothstep(0.,.032,abs(wave)*q);
+ if(shore<.003)discard;
+ vec3 c=scr(target).rgb;
+ o=vec4(c,shore);
+}
+`,
 /* slow water (861). F: where the water begins, the eye's height in the picture, how far it drifts in a second along the near edge (part of the picture's width), and the clock. The finished screen drifts along, so the ripples, the reflected wall, the paint in it and the light of the hour all go together. Two copies half a turn apart take over from one another, each spot at its own time, so nothing ever jumps back. Fl: the little fall in the outlet, left, top, right, bottom */
 flow:`uniform vec4 F,Fl;uniform vec2 Cs;float h2(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5);}float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1.,0.)),f.x),mix(h2(i+vec2(0.,1.)),h2(i+1.),f.x),f.y);}
 vec3 at(vec2 P){/* past the side of the piece or the screen it is mirrored */vec2 e=vec2(Sc.x,Sc.x+Sc.z);P.x=e.x+abs(P.x-e.x);P.x=e.y-abs(e.y-P.x);P.y=min(P.y,Sc.y+Sc.w-.0008);vec2 f=((P-Sc.xy)/Sc.zw*M.xy+M.zw+1.)*.5*Cs;f.x=abs(f.x);f.x=Cs.x-abs(Cs.x-f.x);return scr(f).rgb;}
@@ -1382,11 +1416,34 @@ const FXW={warehouse:'rip',carpark:'car',motorway:'lamp',beck:'flow',water:'flow
 function leakAt(i){const C=clear(),k=view.s,X=x=>((x/1448-surfSc[0])/surfSc[2])*doc.W*k+view.x,Y=py=>(((py-view.y)/k/doc.H)*surfSc[3]+surfSc[1])*1086,y1=Math.min(948,Y(C.y+C.h)-16),y0=Math.max(886,Y(C.y)+4),hid=y1<y0;/* the one toolbar (874) covers the whole floor on a phone: the drop still falls down the wall and lands behind it (882) */const w=C.x+C.w*(i?.72:.30),L=LEAKS.filter(x=>X(x)>C.x+24&&X(x)<C.x+C.w-24).sort((a,b)=>Math.abs(X(a)-w)-Math.abs(X(b)-w));if(!L.length)return null;return[L[0],hid?(i?915:948):Math.min(y1,i?915:948)]}
 let lampTex=null,lampAsk=false;
 const fxOut=()=>{if(lampTex){gl.deleteTexture(lampTex.t);lampTex=null}if(fx?.on)dirtyView=true;fx=null;if(fxT){gl.deleteTexture(fxT.t);fxT=null}};
+function warehouseWetLeak(side){
+ const p=leakAt(side)||leakAt(1-side),g=surfPx?.g;if(!p||!g)return null;
+ const [x,y]=p;
+ for(const dy of [0,-8,8,-16,16,-24,24,-32,32]){
+  const yy=y+dy;if(yy<850||yy>1020)continue;
+  const ix=Math.floor(x/1448*g.w),iy=Math.floor(yy/1086*g.h);
+  if(g.t[(iy*g.w+ix)*4]>160)return [x,yy]
+ }
+ return null
+}
+/* Warehouse water: a shared roof-leak clock. No independent clocks, no repeated bursts. */
+function warehouseDrops(F,dt,go){
+ if(go){
+  F.leakWait??=ambR(9,17);
+  F.leakWait-=dt;
+  if(F.leakWait<=0&&!F.d.length){
+   const p=warehouseWetLeak(Math.random()<.61?0:1);
+   if(p){const T=ambR(.916,.934);F.d.push({x:p[0]+ambR(-1.7,1.7),y:p[1]+ambR(-1.15,1.15),a:ambR(.67,.98),t:-T,T,seed:Math.random(),drift:ambR(-2.1,2.1)});F.leakWait=ambR(15,29)+(Math.random()<.18?ambR(6,13):0)}
+   else F.leakWait=ambR(3,6)
+  }
+ }
+ for(const d of F.d){const w=d.t<0;d.t+=dt;if(go){if(w&&d.t>=0)hearDrip(d.x/724-1,.23+.49*d.a*d.a)}}
+ F.d=F.d.filter(d=>d.t<1.42)
+}
 function fxStep(dt){const k=doc.surf+doc.id;if(fxFor!==k){fxFor=k;fxOut()}const A=FXW[doc.surf];if(!A||!surfPx||!surfMap||(A==='flow'?S.scene===false:calm.matches)/* slow water is no more movement than a breath: it only stops when he turns the scenery off himself (869) */){fxOut();return}
  fx??={k:A,q:0,on:false,d:[],at:[0,1].map(i=>ambR(1.5,3.5)+i*4),car:null,carAt:ambGap(16,32),T:[1,1,1],fit:null,fitAt:ambGap(6,16),bl:null,blAt:ambGap(22,46),am:[0,0,0,0],sig:''};const F=fx;if(A==='flow'){const f=FLOWS[doc.surf],y=((f.y-surfSc[1])/surfSc[3])*doc.H*view.s+view.y,seen=y<innerHeight&&!wingRest()&&fxOk.flow!==false;if(seen){F.w=((F.w||0)+dt)%1200;F.q=cl(F.q+dt/.8,0,1);if(F.w<(F.wAt||0))F.wAt=0;if(F.w>=(F.wAt||0)){F.wAt=F.w+flowEvery-.008;dirtyView=true}}F.on=seen;return}
  const busy=stroking()||move||!!card;if(busy)quiet=now;const go=!busy&&!wingRest()&&now-quiet>.7;if(F.come&&!go){F.come=null;F.carAt=ambGap(16,32);hearCut(.25)}F.q=cl(F.q+dt/(go?.4:-.16),0,1);if(!F.q&&F.on){if(F.car&&hr?.k==="carpark")hearCut(.18);F.d=[];F.car=F.fit=F.bl=null;F.T=[1,1,1];F.carAt=ambGap(16,32);F.fitAt=ambGap(8,20);F.blAt=ambGap(20,46)}
- if(go&&A==='rip')F.at.forEach((t,i)=>{if((F.at[i]=t-dt)<0&&F.d.length<3){const p=leakAt(i);if(p)F.d.push({x:p[0]+ambR(-3,3),y:p[1]+ambR(-3,0),t:-.93,a:ambR(.85,1.15)});/* now and then a second one straight after */F.at[i]=Math.random()<.25?ambR(.5,.9):ambR(4.5,12)}});
- for(const d of F.d){const w=d.t<0;d.t+=dt;if(w&&d.t>=0)hearDrip(d.x/724-1,.55+.4*(d.a-.8)/.3)}F.d=F.d.filter(d=>d.t<3.8);
+ if(A==='rip')warehouseDrops(F,dt,go);
  if(A==='car')parkStep(F,dt,go);else if(A==='lamp'){if(!lampTex&&!lampAsk){lampAsk=true;const im=new Image,s=doc.surf;im.onload=()=>{lampAsk=false;if(doc.surf!==s)return;const t=gl.createTexture();held[7]=null;gl.activeTexture(gl.TEXTURE7);gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,gl.RGBA,gl.UNSIGNED_BYTE,im);for(const[k,v]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);lampTex={t}};im.onerror=()=>lampAsk=false;im.src='motorway-lamp.webp'}if(lampTex)mwLamp(F,dt,go)}
  if(go&&A==='car'&&!F.come&&!F.car&&!F.bl&&!F.fit&&!parkAwayBusy()&&(F.carAt-=dt)<0){const dir=Math.random()<.5?1:-1;F.come={dir,at:hearCar(dir)};F.carAt=ambGap(35,80)}
  if(F.come&&(!hr||ac.state!=='running'||ac.currentTime>=F.come.at)){F.car={t:0,T:ambR(3.4,4.4),dir:F.come.dir,a:F.come.at};F.come=null}
@@ -1420,7 +1477,7 @@ function fxUnder(M){const F=fx;if(F?.k!=='lamp'||!F.on||!lampTex||F.T[0]>=.999||
 function fxLay(M,F){const W=cv.width,H=cv.height,row=y=>((((y/1086-surfSc[1])/surfSc[3])*M[1]+M[3])+1)/2*H,col=x=>((((x/1448-surfSc[0])/surfSc[2])*M[0]+M[2])+1)/2*W,
   set=(u,a,b)=>{gl.uniform4f(u.M,...M);gl.uniform4f(u.Sc,...surfSc);gl.uniform1f(u.q,F.q);if(u.S)gl.uniform1i(u.S,7);if(u.R)fxT?.whole?gl.uniform4f(u.R,0,0,W,H):gl.uniform4f(u.R,0,a,W,b)},box=(x,y,w,h)=>{gl.enable(gl.SCISSOR_TEST);gl.scissor(x,y,Math.max(0,w),Math.max(0,h))};
  if(F.k==='rip'&&surfGlow){const A=F.d.filter(d=>d.t>0),lo=Math.floor(cl(row(1086),0,H)),hi=Math.ceil(cl(row(840),0,H));gl.enable(gl.BLEND);
-  if(A.length&&hi-lo>2&&fxProg('rip')){fxCopy(lo,hi-lo);box(0,lo,W,hi-lo);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ZERO,gl.ONE);bind(6,surfGlow);use(fxP.rip,u=>{set(u,lo,hi-lo);gl.uniform2f(u.Cs,W,H);gl.uniform1i(u.Gl,6);const v=new Float32Array(12);A.slice(0,3).forEach((d,i)=>{const z=1907/(d.y-640);v.set([(d.x-724)*z/1200,z,d.t,d.a],i*4)});gl.uniform4fv(u['Dn[0]'],v)});Q()}
+  if(A.length&&hi-lo>2&&!F.copyBad&&fxProg('rip')){fxCopy(lo,hi-lo);if(!F.copyVerified){F.copyVerified=true;F.copyBad=!fxSame(lo,hi-lo)}if(F.copyBad){gl.disable(gl.BLEND);return}box(0,lo,W,hi-lo);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ZERO,gl.ONE);bind(6,surfGlow);use(fxP.rip,u=>{set(u,lo,hi-lo);gl.uniform2f(u.Cs,W,H);gl.uniform1i(u.Gl,6);const d=A[0],z=1907/(d.y-640);gl.uniform4f(u['Dn[0]'],(d.x-724)*z/1200,z,d.t,d.a)});Q()}
   gl.disable(gl.SCISSOR_TEST);gl.disable(gl.BLEND)}
  if(F.k==='flow'){const f=FLOWS[doc.surf],lo=Math.floor(cl(row(1086),0,H)),hi=Math.ceil(cl(row((f.fall[3]?f.fall[1]:f.y)*1086),0,H));if(hi-lo>2&&fxProg('flow')){fxCopy(lo,hi-lo);gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ZERO,gl.ONE);box(0,lo,W,hi-lo);use(fxP.flow,u=>{set(u,lo,hi-lo);gl.uniform2f(u.Cs,W,H);gl.uniform4f(u.F,f.y,f.eye,f.v,F.w||0);gl.uniform4f(u.Fl,...f.fall)});Q()}}
  if(F.k==='lamp'&&lampTex&&F.T[0]<.999&&fxProg('lamp')){gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.ZERO,gl.SRC_COLOR,gl.ZERO,gl.ONE);bind(6,lampTex);use(fxP.lamp,u=>{set(u,0,H);gl.uniform1i(u.Gl,6);gl.uniform4f(u.A,F.T[0],0,0,0)});Q();gl.disable(gl.BLEND)}
@@ -1749,16 +1806,57 @@ async function uvInto(c){if(doc.surf==='motorway'&&surfPx)try{await mwPic().deco
    "It's not moving on phone either water": it moved in every test here, with the page out of his own APK too, so what bends the finished screen (`flow` in FXW) is refused by a real phone's chip without an error. This asks nothing of that chip: the bright crests and dark hollows of the ripples are cut out of the wall's own photo once, as sixty soft little pictures, and each fades in, drifts along with the current and fades out again, on a sheet of its own over the wall like the traffic. Where the other one works too the two add up. Over the water only, never in saved pictures, still when Moving scenery is off */
 /* the drip in the warehouse, on an ordinary sheet over the wall (873): "I'm still missing my droplet ripples". Water in front of a pale wall is a dark thread with a bright core; a few beads jump up where it lands; and three rings run out over the puddle, worked out on the floor in metres (the eye 1.6 m up, the wall 9.3 m off), each a bright crest with its dark hollow behind it. Same drops and same clock as `rip`, which bends the reflection as well where a device can do it */
 let ripC=null;const ripOut=()=>{ripC?.remove();ripC=null};
-function ripStep(){const F=fx?.k==='rip'?fx:null,D=F?.d||[];if(!D.length||!surfPx||F.q<=0){if(ripC)ripOut();return}
+function ripStep(){
+ const F=fx?.k==='rip'?fx:null,D=F?.d||[];if(!D.length||!surfPx||F.q<=0||wingRest()){if(ripC)ripOut();return}
  if(!ripC){ripC=document.createElement('canvas');ripC.id='rpC';ripC.style.cssText='position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none';$('mw').after(ripC)}
- const c=ripC,p=Math.min(devicePixelRatio||1,2),W=Math.round(innerWidth*p),H=Math.round(innerHeight*p);if(c.width!==W||c.height!==H){c.width=W;c.height=H}const g=c.getContext('2d'),k=view.s*p,X=x=>(((x/1448-surfSc[0])/surfSc[2])*doc.W*view.s+view.x)*p,Y=y=>(((y/1086-surfSc[1])/surfSc[3])*doc.H*view.s+view.y)*p,u=X(1)-X(0);g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,W,H);
+ const c=ripC,p=Math.min(devicePixelRatio||1,2),W=Math.round(innerWidth*p),H=Math.round(innerHeight*p);if(c.width!==W||c.height!==H){c.width=W;c.height=H}
+ const g=c.getContext('2d'),k=view.s*p,X=x=>(((x/1448-surfSc[0])/surfSc[2])*doc.W*view.s+view.x)*p,Y=y=>(((y/1086-surfSc[1])/surfSc[3])*doc.H*view.s+view.y)*p,u=X(1)-X(0),night=doc.light===2;
+ g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,W,H);
  g.save();g.beginPath();g.rect(X(surfSc[0]*1448),0,doc.W*k,H);g.clip();
- for(const d of D){const z0=1907/(d.y-640),x0=(d.x-724)*z0/1200,m=1200/z0,t=d.t;
-  if(t<0){const T=t+.93,y=-(.865-T*T)*4.9*m,l=Math.max(6,9.8*T*.024*m),a=Math.max(Y(128),Y(d.y+y-l)),b=Y(d.y+y);if(b>a){const w=Math.max(1.6*p,2.6*u);for(const[q,v,f]of[[w,'40,44,44',.62],[w*.42,'247,252,255',.95]]){const G=g.createLinearGradient(0,a,0,b);G.addColorStop(0,`rgba(${v},0)`);G.addColorStop(.75,`rgba(${v},${f*F.q})`);G.addColorStop(1,`rgba(${v},${f*F.q})`);g.fillStyle=G;g.fillRect(X(d.x)-q/2,a,q,b-a)}}continue}
-  if(t<.42)for(let i=0;i<7;i++){const f=Math.abs(Math.sin(i*12.9898+d.x)*43758.5)%1,h=(f*57.3)%1,v=.85+1.15*h,by=-(v*t-4.9*t*t)*m;if(by>0)continue;const r=Math.max(.9*p,(1.3+.7*h)*u);g.fillStyle=`rgba(38,42,42,${.55*F.q})`;g.beginPath();g.arc(X(d.x+(f-.5)*1.1*t*m)+r*.35,Y(d.y+by)+r*.35,r,0,7);g.fill();g.fillStyle=`rgba(248,252,255,${.9*F.q})`;g.beginPath();g.arc(X(d.x+(f-.5)*1.1*t*m),Y(d.y+by),r*.72,0,7);g.fill()}
-  const ring=r=>{for(let i=0;i<=56;i++){const a=i/56*Math.PI*2,z=z0+r*Math.sin(a),y=640+1907/Math.max(z,3),x=724+1200*(x0+r*Math.cos(a))/Math.max(z,3);i?g.lineTo(X(x),Y(y)):g.moveTo(X(x),Y(y))}g.closePath()};
-  const gap=.105+.02*t;for(let n=0;n<4;n++){const r=.05+.42*t-n*gap;if(r<.02)continue;const s=d.a*F.q*Math.exp(-t*.72)*[.85,1,.7,.4][n]*Math.min(1,t/.06)/Math.sqrt(.5+r*1.1);for(const[o,w,v,f]of[[0,.36,'250,253,255',.62],[-.40,.40,'22,27,27',.50]]){/* soft on both sides: five thin layers, each a little narrower */for(let j=0;j<5;j++){const e=.12+j*.10,r1=r+(o+w*(.85-e*.85))*gap,r2=r+(o-w*(1.45-e*1.45))*gap;if(r2<.01)continue;g.fillStyle=`rgba(${v},${Math.min(.24,.30*f*s)})`;g.beginPath();ring(r1);ring(r2);g.fill('evenodd')}}}}
- g.restore()}
+ for(const d of D){
+  const z=1907/(d.y-640),m=1200/z,t=d.t,T=d.T??.925,q=F.q*d.a*(night?.55:1);
+  if(t<0){const e=Math.max(0,T+t),y=4.905*m*(e*e-T*T),l=cl(9.81*m*e*.007,1.3,14),a=Math.max(Y(128),Y(d.y+y-l)),b=Y(d.y+y),x=X(d.x+d.drift*(-t/T)),w=Math.max(.65*p,(.8+.55*d.a)*u);
+   if(b>a){const G=g.createLinearGradient(0,a,0,b);G.addColorStop(0,'rgba(218,229,232,0)');G.addColorStop(.8,`rgba(218,229,232,${.24*q})`);G.addColorStop(1,`rgba(235,243,244,${.43*q})`);g.fillStyle=G;g.fillRect(x-w/2,a,w,b-a)}continue
+  }
+  if(t<.23){const a=Math.exp(-t*20)*q,r=Math.max(.55*p,1.10*u),x=X(d.x),y=Y(d.y);
+   g.fillStyle=`rgba(222,234,236,${.19*a})`;g.beginPath();g.ellipse(x,y,r*1.45,r*.50,0,0,Math.PI*2);g.fill();
+   const h=d.seed,dt=t-.038,v=.50*d.a,by=(4.905*dt-v)*dt*m;
+   if(dt>0&&by<0){g.fillStyle=`rgba(233,240,242,${.26*q*(1-dt/.23)})`;g.beginPath();g.arc(X(d.x+(h-.5)*.12*dt*m),Y(d.y+by),Math.max(.5*p,.66*u),0,Math.PI*2);g.fill()}
+  }
+ }
+ g.restore()
+}
+/* The mobile fallback refracts the real composite too. It only reads the small patch
+   around a single impact, when a device refuses the GPU effect. No rings are drawn. */
+function warehouseRipFallback(F){
+ const d=F?.d?.find(v=>v.t>0&&v.t<1.42),g=surfPx?.g,c=ripC;if(!d||!g||!c||F.q<=0)return;
+ const t=d.t,z0=1907/(d.y-640),x0=(d.x-724)*z0/1200,rad=(.32+.05*d.a)*t/(1+.22*t),width=.016+.014*t,reach=rad+width*4;
+ const p=c.width/innerWidth,X=x=>(((x/1448-surfSc[0])/surfSc[2])*doc.W*view.s+view.x)*p,Y=y=>(((y/1086-surfSc[1])/surfSc[3])*doc.H*view.s+view.y)*p,
+ xs=[],ys=[];
+ for(const x of [x0-reach,x0+reach])for(const z of [z0-reach,z0+reach]){xs.push(X(724+1200*x/z));ys.push(Y(640+1907/z))}
+ const a=Math.max(0,Math.floor(Math.min(...xs))-4),b=Math.max(0,Math.floor(Math.min(...ys))-4),r=Math.min(c.width,Math.ceil(Math.max(...xs))+4),l=Math.min(c.height,Math.ceil(Math.max(...ys))+4),w=r-a,h=l-b;
+ if(w<2||h<2)return;
+ const scale=Math.min(1,360/w,180/h),W=Math.max(2,Math.ceil(w*scale)),H=Math.max(2,Math.ceil(h*scale)),tmp=warehouseRipFallback.c??=document.createElement('canvas');
+ tmp.width=W;tmp.height=H;const ctx=tmp.getContext('2d',{willReadFrequently:true}),xx=cv.width/c.width,yy=cv.height/c.height;
+ ctx.drawImage(cv,a*xx,b*yy,w*xx,h*yy,0,0,W,H);const src=ctx.getImageData(0,0,W,H),out=ctx.createImageData(W,H),A=src.data,B=out.data;
+ const energy=d.a*ss(0,.045,t)*Math.exp(-1.65*t)*(1-ss(.84,1.42,t))*F.q, ssLocal=(a,b,v)=>{const q=cl((v-a)/(b-a),0,1);return q*q*(3-2*q)};
+ function ss(a,b,v){const q=cl((v-a)/(b-a),0,1);return q*q*(3-2*q)}
+ const wet=(x,y)=>{if(x<0||x>=1||y<0||y>=1)return 0;return g.t[((y*g.h|0)*g.w+(x*g.w|0))*4]/255};
+ const Sx=doc.W*view.s*p/surfSc[2],Sy=doc.H*view.s*p/surfSc[3];
+ for(let j=0;j<H;j++)for(let i=0;i<W;i++){
+  const px=a+(i+.5)*w/W,py=b+(j+.5)*h/H,Px=surfSc[0]+(px-view.x*p)/Sx,Py=surfSc[1]+(py-view.y*p)/Sy,fy=Py*1086-640;
+  if(fy<205.5)continue;const mask=wet(Px,Py);if(mask<.055)continue;
+  const z=1907/fy,dx=(Px*1448-724)*z/1200-x0,dy=z-z0,R=Math.hypot(dx,dy),v=(R-rad)/width;
+  if(R<.001||Math.abs(v)>4)continue;
+  const wave=v*Math.exp(-.5*v*v)*energy*ssLocal(0,.025,R),sx=4.2*dx/R*wave/1448,sy=12*dy/R*wave/1086,
+  shore=ssLocal(.08,.72,Math.min(mask,wet(Px+sx,Py+sy),wet(Px+sx*.5,Py+sy*.5)))*ssLocal(0,.032,Math.abs(wave));
+  const vx=i+sx*Sx*W/w,vy=j+sy*Sy*H/h;if(shore<.003||vx<0||vy<0||vx>=W-1||vy>=H-1)continue;
+  const ix=Math.floor(vx),iy=Math.floor(vy),fx=vx-ix,fy2=vy-iy,k=(j*W+i)*4,k0=(iy*W+ix)*4;
+  for(let n=0;n<3;n++)B[k+n]=mix(mix(A[k0+n],A[k0+4+n],fx),mix(A[k0+W*4+n],A[k0+W*4+4+n],fx),fy2);
+  B[k+3]=shore*255
+ }
+ ctx.putImageData(out,0,0);c.getContext('2d').drawImage(tmp,a,b,w,h)
+}
 /* Midnight Shutters: keep the blue TV playing behind the actual bars/curtains,
    but only occasionally does an indistinct soft shadow briefly move across the cloth.
    The former walking-person sprite neither loads nor leaves a recognizable silhouette. */
@@ -2065,7 +2163,7 @@ function rainDraw(M){
 function draw(){if(stroking()){flush();liveLay()}target(null);gl.clearColor(...edge,1);gl.clear(gl.COLOR_BUFFER_BIT);
  const w=innerWidth,h=innerHeight,sx=doc.W*view.s/w*2,sy=doc.H*view.s/h*2,M=[sx,-sy,view.x/w*2-1,1-view.y/h*2],dp=cv.width/w,px=[1/(doc.W*view.s*dp),1/(doc.H*view.s*dp)];
  gl.disable(gl.BLEND);bind(0,nightWall());bind(9,surfDoor||surfLamp||surf);use(P_WL,u=>{lampU(u,true);doorU(u);shutterDetailU(u);grainU(u,px);bind(5,surfMap||surf);gl.uniform1i(u.Mp,5);scanU(u,px,surfPx&&mat().scan,1);gl.uniform2f(u.Cm,doc.W/PXCM(),doc.H/PXCM());gl.uniform1f(u.Sk,surfPx?.010+.27*(mat().por||0):.014);gl.uniform1i(u.Dr,9);gl.uniform1i(u.W,0);gl.uniform4f(u.Sc,...surfSc);gl.uniform4f(u.M,...M);gl.uniform2f(u.px,...px)});Q();fxUnder(M);
- litLayers(M,px,l=>l.vis);if(warm&&!stroking()){const v=warm;warm=0;warmLay(v,M,px)}poolPass(M,px,cv.width,cv.height);airDraw(M);if(card)cardDraw(M);if(ltOn())ltShade(M,px);gl.disable(gl.BLEND);if(fx?.on)fxDraw(M);if(trainLight)trainLightDraw(M);rainDraw(M);cardUI()}
+ litLayers(M,px,l=>l.vis);if(warm&&!stroking()){const v=warm;warm=0;warmLay(v,M,px)}poolPass(M,px,cv.width,cv.height);airDraw(M);if(card)cardDraw(M);if(ltOn())ltShade(M,px);gl.disable(gl.BLEND);if(fx?.on)fxDraw(M);if(fx?.k==='rip'&&fx.on&&(fxOk.rip===false||fx.copyBad||fxP.rip===null))warehouseRipFallback(fx);if(trainLight)trainLightDraw(M);rainDraw(M);cardUI()}
 /* flat render to pixels, for pictures and thumbnails */
 /* Photos freeze the scene, but keep the actual remaining shine of the paint under the chosen light. */
 let still=false,photoStill=false;
@@ -3920,7 +4018,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){if(strokin
 cv.addEventListener('webglcontextlost',e=>{e.preventDefault();if(surfPx&&surfPx.PW>2200)lowGo('lost');setTimeout(()=>location.reload(),400)});
 
 (async()=>{resize();let ok=false;try{const id=localStorage.pieces_last;if(id)ok=await load(id)}catch{}if(!ok){create();shop(true)}ui();requestAnimationFrame(t=>{tick(t);document.body.classList.remove('boot');setTimeout(warmUp,60)});if(/[?&]train=1/.test(location.search)){try{history.replaceState(history.state,'',location.pathname+location.search.replace(/&?train=1/,'')+location.hash)}catch{}/* the Android app's own part comes after this script */const go=()=>window.HSTrainWait?HSTrainWait():askTrain();document.readyState==='complete'?go():addEventListener('load',go)}})();
-window.PIECES={dropFill,shapeOf,get trouble(){return trouble},get live(){return !!stroking()},get room(){return roomS},get rain(){return rainScene},carNow(){if(rainScene)rainScene.next=0},get calm(){return calm.matches},/* the four things a spot knows, x and y 0 to 1: for tests */state(x,y,l=L()){const X=Math.min(doc.W-1,x*doc.W|0),Y=Math.min(doc.H-1,y*doc.H|0),k=(Y>>3)*GW+(X>>3),rd=o=>{const a=new Uint8Array(4);if(!o)return a;gl.bindFramebuffer(gl.FRAMEBUFFER,o.fb);gl.readPixels(X,Y,1,1,gl.RGBA,gl.UNSIGNED_BYTE,a);return a},a=rd(l.tex)[3]/255,q=Math.max(rd(l.tex.m)[0]/255*MASS,-Math.log(1-Math.min(a,.9965)));return{pigment:q,cover:a,liquid:wetLeft(k,now),soaked:SK[k],dried:VL[k]?1-wetLeft(k,now)/VL[k]:1}},redraw(){dirtyView=true},dropFind,quickFill,undo,get act(){return act},set act(v){act=v},get fx(){return fx},get fxWay(){return fxWay},set fxWay(v){fxWay=v;fxSure=false;if(fxT){gl.deleteTexture(fxT.t);fxT=null}},sceneSay,get mw(){return mw},get hear(){return hr},get ac(){return ac},get pass(){return pass},passNow(){passAt=0;quiet=-9},get busy(){return !!auto},get small(){return small},get surfPx(){return surfPx},slowQ,lowGo,get laid(){return laid},get ways(){return[hidBad,viaCv,scrBad]},get still(){return still},render,get amb(){return amb},get road(){return road},roadNow(k){if(road){quiet=-99;road.q=1;if(k==='lamp')road.dipAt=0;else road.carAt=0}},SKY,LAMPS,shadeAt,get birds(){return birds},get moths(){return moths},get motes(){return motes},get fx(){return fx},get rat(){return rat},get bag(){return bag},bagNow(){bagAt=0;quiet=-99},ratNow(){ratAt=0;quiet=-99},fxNow(k){quiet=-99;if(fx&&k){fx.q=1;fx.car=fx.fit=fx.bl=null;fx.T=[1,1,1];fx.carAt=fx.fitAt=fx.blAt=99;fx[k]=0}else if(fx){fx.at=fx.at.map((_,i)=>i*1.5);fx.carAt=0}},AIRY,get flock(){return flock},wingsNow(w){if(w)flockAt=0;else birdAt=mothAt=0;quiet=-99},undo:()=>undo(),get air(){return air},frame(){dirtyView=false;const a=performance.now();draw();gl.finish();gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(4));return performance.now()-a},GRAIN,FOLK,STREET,get folk(){return folk},folkNow(){folkAt=0;quiet=-99},PASS,get pass(){return pass},passNow(){passAt=0;passGet=0;quiet=-99},get lamp(){return lampS},FITS,lampFit(i){fit1=i==null?null:FITS[i];fitI=0;fitT=0;fitAt=1e9},lampHold(v){fit1=null;fitAt=1e9;lampS=v;dirtyView=true},wallUp:()=>!!surfPx,doors,doorPx,get doorS(){return doorS},clog(v){clogs[tin()]={v,t:secs()};clogUI()},clogOf,get card(){return card},S,probe(y){draw();const p=new Uint8Array(4);gl.readPixels(600,cv.height-1-y,1,1,gl.RGBA,gl.UNSIGNED_BYTE,p);return[...p]},get doc(){return doc},get layers(){return layers},get drips(){return drips},get hist(){return hist.length},get film(){let m=0;for(const v of film)if(v>m)m=v;return m},view:()=>view,ui,setAct(i){settle();close();act=i},erase(v){erase=v;ui()},save,err:()=>gl.getError()};
+window.PIECES={dropFill,shapeOf,get trouble(){return trouble},get live(){return !!stroking()},get room(){return roomS},get rain(){return rainScene},carNow(){if(rainScene)rainScene.next=0},get calm(){return calm.matches},/* the four things a spot knows, x and y 0 to 1: for tests */state(x,y,l=L()){const X=Math.min(doc.W-1,x*doc.W|0),Y=Math.min(doc.H-1,y*doc.H|0),k=(Y>>3)*GW+(X>>3),rd=o=>{const a=new Uint8Array(4);if(!o)return a;gl.bindFramebuffer(gl.FRAMEBUFFER,o.fb);gl.readPixels(X,Y,1,1,gl.RGBA,gl.UNSIGNED_BYTE,a);return a},a=rd(l.tex)[3]/255,q=Math.max(rd(l.tex.m)[0]/255*MASS,-Math.log(1-Math.min(a,.9965)));return{pigment:q,cover:a,liquid:wetLeft(k,now),soaked:SK[k],dried:VL[k]?1-wetLeft(k,now)/VL[k]:1}},redraw(){dirtyView=true},dropFind,quickFill,undo,get act(){return act},set act(v){act=v},get fx(){return fx},get fxWay(){return fxWay},set fxWay(v){fxWay=v;fxSure=false;if(fxT){gl.deleteTexture(fxT.t);fxT=null}},sceneSay,get mw(){return mw},get hear(){return hr},get ac(){return ac},get pass(){return pass},passNow(){passAt=0;quiet=-9},get busy(){return !!auto},get small(){return small},get surfPx(){return surfPx},slowQ,lowGo,get laid(){return laid},get ways(){return[hidBad,viaCv,scrBad]},get still(){return still},render,get amb(){return amb},get road(){return road},roadNow(k){if(road){quiet=-99;road.q=1;if(k==='lamp')road.dipAt=0;else road.carAt=0}},SKY,LAMPS,shadeAt,get birds(){return birds},get moths(){return moths},get motes(){return motes},get fx(){return fx},get rat(){return rat},get bag(){return bag},bagNow(){bagAt=0;quiet=-99},ratNow(){ratAt=0;quiet=-99},fxNow(k){quiet=-99;if(fx&&k){fx.q=1;fx.car=fx.fit=fx.bl=null;fx.T=[1,1,1];fx.carAt=fx.fitAt=fx.blAt=99;fx[k]=0}else if(fx){fx.at=fx.at.map((_,i)=>i*1.5);fx.leakWait=0;fx.carAt=0}},AIRY,get flock(){return flock},wingsNow(w){if(w)flockAt=0;else birdAt=mothAt=0;quiet=-99},undo:()=>undo(),get air(){return air},frame(){dirtyView=false;const a=performance.now();draw();gl.finish();gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(4));return performance.now()-a},GRAIN,FOLK,STREET,get folk(){return folk},folkNow(){folkAt=0;quiet=-99},PASS,get pass(){return pass},passNow(){passAt=0;passGet=0;quiet=-99},get lamp(){return lampS},FITS,lampFit(i){fit1=i==null?null:FITS[i];fitI=0;fitT=0;fitAt=1e9},lampHold(v){fit1=null;fitAt=1e9;lampS=v;dirtyView=true},wallUp:()=>!!surfPx,doors,doorPx,get doorS(){return doorS},clog(v){clogs[tin()]={v,t:secs()};clogUI()},clogOf,get card(){return card},S,probe(y){draw();const p=new Uint8Array(4);gl.readPixels(600,cv.height-1-y,1,1,gl.RGBA,gl.UNSIGNED_BYTE,p);return[...p]},get doc(){return doc},get layers(){return layers},get drips(){return drips},get hist(){return hist.length},get film(){let m=0;for(const v of film)if(v>m)m=v;return m},view:()=>view,ui,setAct(i){settle();close();act=i},erase(v){erase=v;ui()},save,err:()=>gl.getError()};
 }
 </script>
 </body>
