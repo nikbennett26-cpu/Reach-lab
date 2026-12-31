@@ -1,0 +1,10 @@
+import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';
+const s=fs.readFileSync(new URL('../docs/pieces/index.html',import.meta.url),'utf8'),cut=(a,b)=>s.slice(s.indexOf(a),s.indexOf(b,s.indexOf(a)));
+const F=new Function(cut('function boxMax(','const flip=')+cut('function gapsShut(','/* split the inside into letters')+cut('function closedAt(','/* dragging a lid')+';return{gapsShut,closedAt}')();
+const W=200,H=120,N=W*H,wall=new Uint8Array(N);for(let y=5;y<100;y++)for(let x=5;x<195;x++)wall[y*W+x]=1;
+const line=(m,x0,y0,x1,y1)=>{const n=Math.ceil(Math.hypot(x1-x0,y1-y0)*2);for(let i=0;i<=n;i++)for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)m[Math.round(y0+(y1-y0)*i/n+a)*W+Math.round(x0+(x1-x0)*i/n+b)]=1};
+const at=(o,x,y)=>o[y*W+x];
+test('the space between two legs that run off the foot of the wall is filled, the ground in the corner is not (879)',()=>{const m=new Uint8Array(N);line(m,60,99,70,50);line(m,70,50,110,50);line(m,110,50,120,99);line(m,5,80,40,85);line(m,40,85,45,99);const o=new Uint8Array(N);F.gapsShut(o,m,wall,W,H);assert.ok(at(o,90,80));assert.ok(!at(o,20,92),'the ground beside it');assert.ok(!at(o,150,40),'the open wall')});
+test('a small break in the outline does not lose the letter, an open one stays bare',()=>{const go=g=>{const m=new Uint8Array(N);line(m,60,30,130,30);line(m,130,30,130,80);line(m,130,80,60,80);line(m,60,80,60,30+g);const o=new Uint8Array(N);F.gapsShut(o,m,wall,W,H);return at(o,95,55)};assert.ok(go(9));assert.ok(!go(40))});
+test('a colour dropped between two legs lands there',()=>{const m=new Uint8Array(N);line(m,60,99,70,70);line(m,70,70,130,70);line(m,130,70,140,99);assert.equal(F.closedAt(m,wall,W,H,100,85),null);assert.ok(F.closedAt(m,wall,W,H,100,85,[0,1,2,4,7],.55,.10))});
+test('Press and Distance both drive a fill, and pressing harder never covers less',()=>{const l=cut('function layFill(','function autoStep');assert.match(l,/amt\*mix\(2\.6,\.72,t\*\*1\.2\)/);assert.match(l,/pw=solid\?1:cl\(\(PRS\(\)-\.15\)\/\.85,0,1\)/);assert.match(l,/at\.dq=ring\?[^;]*mix\(1,\.45,pw\*pw\)/);assert.doesNotMatch(s,/r\.gap=1;gaps\.push\(i\);continue/)});
