@@ -1380,7 +1380,7 @@ function fxStep(dt){const k=doc.surf+doc.id;if(fxFor!==k){fxFor=k;fxOut()}const 
  if(go&&A==='rip')F.at.forEach((t,i)=>{if((F.at[i]=t-dt)<0&&F.d.length<3){const p=leakAt(i);if(p)F.d.push({x:p[0]+ambR(-3,3),y:p[1]+ambR(-3,0),t:-.93,a:ambR(.85,1.15)});/* now and then a second one straight after */F.at[i]=Math.random()<.25?ambR(.5,.9):ambR(4.5,12)}});
  for(const d of F.d){const w=d.t<0;d.t+=dt;if(w&&d.t>=0)hearDrip(d.x/724-1,.55+.4*(d.a-.8)/.3)}F.d=F.d.filter(d=>d.t<3.8);
  if(A==='car')parkStep(F,dt,go);else if(A==='lamp'){if(!lampTex&&!lampAsk){lampAsk=true;const im=new Image,s=doc.surf;im.onload=()=>{lampAsk=false;if(doc.surf!==s)return;const t=gl.createTexture();held[7]=null;gl.activeTexture(gl.TEXTURE7);gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,gl.RGBA,gl.UNSIGNED_BYTE,im);for(const[k,v]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);lampTex={t}};im.onerror=()=>lampAsk=false;im.src='motorway-lamp.webp'}if(lampTex)mwLamp(F,dt,go)}
- if(go&&A==='car'&&!F.come&&!F.car&&!F.bl&&!F.fit&&(F.carAt-=dt)<0){const dir=Math.random()<.5?1:-1;F.come={dir,at:hearCar(dir)};F.carAt=ambGap(35,80)}
+ if(go&&A==='car'&&!F.come&&!F.car&&!F.bl&&!F.fit&&!parkAwayBusy()&&(F.carAt-=dt)<0){const dir=Math.random()<.5?1:-1;F.come={dir,at:hearCar(dir)};F.carAt=ambGap(35,80)}
  if(F.come&&(!hr||ac.state!=='running'||ac.currentTime>=F.come.at)){F.car={t:0,T:ambR(3.4,4.4),dir:F.come.dir,a:F.come.at};F.come=null}
  /* with sound the lights go by its clock, or they lag behind it on a slow device */if(F.car&&(F.car.t=F.car.a&&hr?ac.currentTime-F.car.a:F.car.t+dt)>F.car.T)F.car=null;
  const dim=F.T.some(v=>v<.999),on=!!(F.d.length||F.car||dim||F.am[2]>.004),sig=on?F.T.map(v=>v.toFixed(2)).join()+F.am[2].toFixed(2)+F.q.toFixed(2):'';/* a tube that is simply out asks for no new pictures */if(F.d.length||F.car||sig!==F.sig||on!==F.on)dirtyView=true;F.sig=sig;F.on=on}
@@ -1388,7 +1388,7 @@ function fxStep(dt){const k=doc.surf+doc.id;if(fxFor!==k){fxFor=k;fxOut()}const 
 const PARK=[[0,[[.07,.12],[.34,.92],[.08,.05],[()=>ambR(2.2,4.8),0],[.09,.55],[.30,.04],[.08,.70],[.34,.10]]],[0,[[.08,.10],[.36,.85],[.10,.20],[.40,1],[.07,.30]]],[0,[[.06,.30],[.40,1],[.07,.08],[()=>ambR(.9,1.6),.02],[.10,.65],[.36,.12]]],[1,[[.07,.25],[.42,1],[.08,.10]]]];
 function parkStep(F,dt,go){if(go&&!F.fit&&!F.come&&!F.car&&!F.bl&&F.am[2]<.004&&(F.fitAt-=dt)<0){const[k,l]=PARK[Math.random()*PARK.length|0];F.fit={k,l:l.map(([d,v])=>[typeof d==='function'?d():d,v]),i:0,t:0}}
  const f=F.fit;if(f){f.t+=dt;while(f.i<f.l.length&&f.t>=f.l[f.i][0])f.t-=f.l[f.i++][0];const end=f.i>=f.l.length,to=end?1:f.l[f.i][1],v=F.T[f.k];F.T[f.k]=v+(to-v)*(1-Math.exp(-dt/(to>v?.018:.032)));if(end&&F.T[f.k]>.99){F.T[f.k]=1;F.fit=null;F.fitAt=ambGap(11,30)}}
- /* locking a parked car */if(go&&!F.bl&&!F.come&&!F.car&&!F.fit&&(F.blAt-=dt)<0){F.bl={t:0,x:ambR(-2.6,.8),y:ambR(3.5,4.4)};hearLock(F.bl.x);F.blAt=ambGap(38,80)}
+ /* locking a parked car */if(go&&!F.bl&&!F.come&&!F.car&&!F.fit&&!parkAwayBusy()&&(F.blAt-=dt)<0){F.bl={t:0,x:ambR(-2.6,.8),y:ambR(3.5,4.4)};hearLock(F.bl.x);F.blAt=ambGap(38,80)}
  const c=F.car,b=F.bl;let up=0,k=.16;if(c){const t=c.t/c.T,e=t*t*(3-2*t);up=c.t%.68<.34&&t<.86?1:0;F.am[0]=c.dir*(-6+7*e)+c.dir*.78*Math.cos(.8*t);F.am[1]=15-5.5*e;F.am[3]=0;k=1}else if(b){b.t+=dt;up=b.t<.34||b.t>.68&&b.t<1.02?1:0;F.am[0]=b.x;F.am[1]=b.y;F.am[3]=1.6;k=.24;if(b.t>1.6)F.bl=null}
  /* a bulb warms up quickly and dies a little slower */F.am[2]+=(up*k-F.am[2])*(1-Math.exp(-dt/(up?.035:.060)))}
 /* the lamp at the motorway: it stutters, goes out for a few seconds and struggles back, or only blinks. Never while the speed signs change, and never more than three dips in a second */
@@ -1524,7 +1524,7 @@ const trainLightAllowed=(scene,night)=>scene==='subway'||scene==='tracks'&&night
 const trainLightEase=t=>{t=cl(t,0,1);return t*t*(3-2*t)};
 function trainLightFrame(scene,night,f,span){
  if(!trainLightAllowed(scene,night)||!f)return null;
- const underground=scene==='subway',lead=Math.max(.1,f.lead||0);
+ const underground=scene==='subway',lead=Math.max(.1,underground?f.lead||0:Math.min(4.8,f.lead||0));/* far-off rail sound can lead the visible beam without extra dark frames */
  let a,x,w;if(f.wait>0){const t=cl(1-f.wait/lead,0,1),e=trainLightEase(t);a=e;x=-.06+.81*e;w=.23+.23*e}
  else{const t=cl(f.d/Math.max(1,span),0,1);a=1-trainLightEase(t/.52);x=.75+.48*t;w=.46-.13*t}
  return a>.001?{a,x,w,dir:f.dir,underground}:null;
@@ -1617,14 +1617,19 @@ function lightTracksideTrain(g,dir){
  g.restore()
 }
 /* passCo: the paint for the next train. undefined: not looked for yet */
-let pass=null,passSrc,passCo,passAt=1e9,passFor=null,passIm=null,passGet=0;
+let pass=null,passSrc,passCo,passAt=1e9,passFor=null,passIm=null,passGet=0,passAudioUntil=0;
+/* A cold audio cache on slower tablets can load after the train picture. Hold
+   the scheduled visual briefly, so its real recording still owns the lead.
+   If audio is off, cannot start or fails to load, silent motion remains available. */
+function waitTrainAudio(){if(!S.room||ac?.state!=='running'||!HEAR[doc.surf]?.train||hr?.k===doc.surf&&hr.train){passAudioUntil=0;return false}if(!passAudioUntil)passAudioUntil=now+8;return now<passAudioUntil}
 const passOut=()=>{trainLightClear();if(!pass)return;const cs=pass.cs;pass=null;hearCut();for(const c of cs)c.style.opacity=0;setTimeout(()=>{for(const c of cs){c.remove();c.width=c.height=0}if(!pass&&!folk)$('street').style.visibility='hidden'},200);passAt=now+passGap()},passGap=()=>{const g=PASS[doc.surf]?.gap;return g?g[0]+g[1]*Math.random():300};
-function passStep(dt){const p=PASS[doc.surf];const nt=doc.light===2,pk=doc.surf+doc.id+nt;if(passFor!==pk){passOut();passFor=pk;if(!p||passSrc!==p.src){passIm?.close?.();passIm=null;passSrc=p?.src}passAt=p?now+8+Math.random()*5:1e9}if(!p||!surfPx||calm.matches){passOut();return}
- if(stroking()||move||card){quiet=now;passOut();return}
+function passStep(dt){const p=PASS[doc.surf];const nt=doc.light===2,pk=doc.surf+doc.id+nt;if(passFor!==pk){passOut();passFor=pk;passAudioUntil=0;if(!p||passSrc!==p.src){passIm?.close?.();passIm=null;passSrc=p?.src}passAt=p?now+8+Math.random()*5:1e9}if(!p||!surfPx||calm.matches){passOut();return}
+ if(stroking()||move||card){quiet=now;passAudioUntil=0;passOut();return}
  const X=doc.W/(surfSc[2]*surfPx.W),v=view,left=surfSc[0]*surfPx.W,right=left+surfSc[2]*surfPx.W,C=p.w*p.k,L=C*(p.cars||1);
  if(!pass){if(now<passAt||now-quiet<4||openP||!$('shop').hidden||!$('ex').hidden||document.hidden)return;
   if(!passIm||passCo===undefined){if(now>passGet){passGet=now+60;(async()=>{const src=p.src,co=p.cars?null:await coatPic().catch(()=>null);if(passIm){passCo=co;passGet=0;return}const a=await fetch(p.src);if(!a.ok)return;const b=await a.blob();if(passSrc!==src)return;if(window.createImageBitmap)passIm=await createImageBitmap(b);else{const im=new Image,u=URL.createObjectURL(b);im.src=u;await im.decode();URL.revokeObjectURL(u);passIm=im}passCo=co;passGet=0})().catch(()=>{})}return}
-  /* never more than two cars are in the picture at once, so two are enough: each is moved on to the next place */const cs=[],dir=Math.random()<.5?1:-1,nightShade=nt&&!TUBES[doc.surf];for(let i=p.cars?2:1;i--;){const c=document.createElement('canvas');c.width=p.w;c.height=p.h;const g=c.getContext('2d');g.drawImage(passIm,0,0);if(nightShade){shadePassingTrain(g,p.w,p.h);if(doc.surf==='tracks')lightTracksideTrain(g,dir)}if(passCo){/* A saved piece of paint remains in front of the illuminated glass, not lit from behind. */if(nightShade)shadePassingTrain(passCo.c.getContext('2d'),passCo.c.width,passCo.c.height,doc.surf==='tracks');g.globalCompositeOperation='source-atop';g.drawImage(passCo.c,passCo.x-p.x,passCo.y-p.y0);passCo.c.width=passCo.c.height=0}passCo=undefined;c.style.visibility='hidden';$('street').append(c);cs.push(c)}pass={cs,d:0,dir,wait:p.cars?2.8:nt?3.6:0,lit:0};/* with its sound on it is heard coming first (835) */{const q=hearTrain(pass.dir);if(q){pass.wait=q;pass.snd=ac.currentTime+q}}pass.lead=pass.wait;$('street').style.visibility='visible'}
+  if(waitTrainAudio())return;passAudioUntil=0;
+  /* never more than two cars are in the picture at once, so two are enough: each is moved on to the next place */const cs=[],dir=Math.random()<.5?1:-1,nightShade=nt&&!TUBES[doc.surf];for(let i=p.cars?2:1;i--;){const c=document.createElement('canvas');c.width=p.w;c.height=p.h;const g=c.getContext('2d');g.drawImage(passIm,0,0);if(nightShade){shadePassingTrain(g,p.w,p.h);if(doc.surf==='tracks')lightTracksideTrain(g,dir)}if(passCo){/* A saved piece of paint remains in front of the illuminated glass, not lit from behind. */if(nightShade)shadePassingTrain(passCo.c.getContext('2d'),passCo.c.width,passCo.c.height,doc.surf==='tracks');g.globalCompositeOperation='source-atop';g.drawImage(passCo.c,passCo.x-p.x,passCo.y-p.y0);passCo.c.width=passCo.c.height=0}passCo=undefined;c.style.visibility='hidden';$('street').append(c);cs.push(c)}pass={cs,d:0,dir,wait:p.cars?2.8:nt?3.6:0,lit:0};/* with its sound on it is heard coming first (835) */{const q=hearTrain(pass.dir,right-left);if(q){pass.wait=q;pass.snd=ac.currentTime+q}}pass.lead=pass.wait;$('street').style.visibility='visible'}
  const f=pass;/* the sound's own clock moves it then, or a slow device shows it late */if(f.snd)f.wait=f.snd-ac.currentTime;if(f.wait>0){trainLightSet(f,surfPx.W);if(!f.snd)f.wait-=dt;/* the tired light stutters just before a train comes in, as in his clip */if(!f.lit&&f.wait<1.5&&p.cars&&surfLamp){f.lit=1;if(!fit1){fit1=FITS[1];fitI=0;fitT=0}}return}f.d=f.snd?-f.wait*p.v:f.d+p.v*Math.min(dt,.05);trainLightSet(f,surfPx.W);if(f.d>right-left+L){trainLightClear();for(const c of f.cs){c.remove();c.width=c.height=0}pass=null;$('street').style.visibility='hidden';passAt=now+passGap()/* on Tracks every five minutes, his choice */;return}
  const x=f.dir>0?left-L+f.d:right-f.d,e=$('street').style;e.width=doc.W*v.s+'px';e.height=doc.H*v.s+'px';e.transform=`translate(${v.x}px,${v.y}px)`;const s=p.k*X*v.s,Y=(p.y-surfSc[1]*surfPx.H)*X*v.s,put1=(c,x)=>c.style.transform=`translate(${(x-left)*X*v.s}px,${Y}px) scale(${s})`;if(!p.cars){f.cs[0].style.visibility='visible';return put1(f.cs[0],x)}
  const on=[0,0];for(let j=0;j<p.cars;j++){const a=x+j*C;if(a<right&&a+C>left){const c=f.cs[j%2];on[j%2]=1;put1(c,a);c.style.clipPath=j===0?`inset(0 0 0 ${p.ends}px)`:j===p.cars-1?`inset(0 ${p.ends}px 0 0)`:''}}f.cs.forEach((c,i)=>c.style.visibility=on[i]?'visible':'hidden')}
@@ -1989,7 +1994,12 @@ void main(){vec2 p=Sc.xy+w*Sc.zw;float y=smoothstep(.36,.60,p.y)*(1.-smoothstep(
  y*=1.-.72*exp(-pow((p.x-.31)/.13,2.)-pow((p.y-.50)/.17,2.));
  float h=exp(-pow((p.x-Event.x)/.145,2.))+.35*exp(-pow((p.x-Event.x)/.32,2.)),t=exp(-pow((p.x-Event.z)/.125,2.));
  o=vec4(min(y*Event.y*(h*.35*vec3(1.,.95,.88)+t*vec3(.44,.030,.012)),vec3(.95)),0.);}`;
-function rainDrop(){if(!rainScene)return;const r=rainScene;rainScene=null;if(r.pass)try{r.pass.s.stop()}catch{}dirtyView=true}
+/* The recorded midnight-car pass is seven seconds, with its closest
+   approach at 4.75–5.25 s. Start the visible sweep after the lead-in:
+   its centre and the stereo crossover now coincide with that actual peak.
+   Keep the tail lights moving after the engine fades, not a cut-off clip. */
+const midnightCarTiming=(length,visual)=>{const peak=Math.min(length-.15,length*5.05/7);return{peak,delay:Math.max(0,peak-visual*(.5-.16/3.3))}};
+function rainDrop(){if(!rainScene)return;const r=rainScene;rainScene=null;if(r.pass)try{const t=ac.currentTime;r.pass.g.gain.setTargetAtTime(0,t,.08);r.pass.s.stop(t+.42)}catch{}dirtyView=true}
 function rainStep(){
  if(doc.surf!=='midnight'||!surfPx||calm.matches){rainDrop();return}
  if(wingRest()||!$('gal').hidden)return;
@@ -1997,13 +2007,27 @@ function rainStep(){
  const r=rainScene;
  if(now-r.stamp<(stroking()||small?.10:r.car?.030:.055))return;
  r.stamp=now;
- if(now>=r.next){r.startCar=now;r.duration=ambR(6.3,9.2);r.dir=Math.random()<.5?-1:1;r.next=now+r.duration+ambGap(19,52);
-  if(hr?.k==='midnight'&&hr.bits&&S.room&&ac?.state==='running'){
-   const pan=hearSide(-r.dir*.65),a=hearPlay(hr.bits,.14,0,0,Math.min(hr.bits.duration,r.duration),pan);
-   if(a){r.pass=a;if(pan){pan.pan.linearRampToValueAtTime(r.dir*.65,ac.currentTime+Math.min(hr.bits.duration,r.duration));a.s.onended=()=>{hr?.all.delete(a.s);try{a.g.disconnect();pan.disconnect()}catch{}}}}
+ if(now>=r.next){
+  const H=hr?.k==='midnight'&&S.room&&ac?.state==='running'?hr:null;
+  // Do not pile a car over an active drizzle/aircraft or a genuine quiet interval.
+  if(H&&(roadSoundBusy()||sceneResting()))r.next=now+ambR(4,9);
+  else{
+   r.startCar=now;r.duration=ambR(6.3,9.2);r.delay=0;r.audioAt=null;r.audioH=null;r.dir=Math.random()<.5?-1:1;
+   if(H?.bits){
+    const duration=H.bits.duration,visual=ambR(5.5,6.5),clock=midnightCarTiming(duration,visual),pan=hearSide(-r.dir*.65);
+    const a=hearPlay(H.bits,.14,0,0,duration,pan);
+    if(a){const t=ac.currentTime;r.pass=a;r.audioH=H;r.audioAt=t;r.delay=clock.delay;r.duration=visual;
+     if(pan){pan.pan.setValueAtTime(-r.dir*.65,t);pan.pan.linearRampToValueAtTime(0,t+clock.peak);pan.pan.linearRampToValueAtTime(r.dir*.65,t+duration)}
+     a.s.addEventListener('ended',()=>{if(r.pass===a)r.pass=null;try{pan?.disconnect()}catch{}});
+     const end=Math.max(duration,r.delay+r.duration);
+     H.passUntil=now+end;H.pauseUntil=Math.max(H.pauseUntil||0,t+end+ambR(5,10));
+    }
+   }
+   r.next=now+r.delay+r.duration+ambGap(19,52)
   }
  }
- const t=r.startCar==null?-1:(now-r.startCar)/r.duration;
+ const elapsed=r.startCar==null?-1:r.audioH===hr&&r.audioAt!=null&&S.room&&ac?.state==='running'?ac.currentTime-r.audioAt:now-r.startCar;
+ const t=(elapsed-(r.delay||0))/(r.duration||1);
  r.car=t>=0&&t<1?1:0;r.x=.5+r.dir*((Math.max(0,t)-.5)*3.3+.16);r.x2=r.x-r.dir*.40;
  r.signal=midnightSignal(now-r.start);dirtyView=true
 }
@@ -2444,12 +2468,12 @@ const weatherAirCan=()=>doc&&surfPx&&S.scene!==false&&!calm.matches&&!wingRest()
 const weatherAirPoint=(u,v)=>[(u-surfSc[0])/surfSc[2]*doc.W*view.s+view.x,(v-surfSc[1])/surfSc[3]*doc.H*view.s+view.y];
 function weatherAirRect(r){const a=weatherAirPoint(r[0],r[1]),b=weatherAirPoint(r[2],r[3]);return [Math.max(0,a[0]),Math.max(0,a[1]),Math.min(innerWidth,b[0]),Math.min(innerHeight,b[1])]}
 const weatherAirVisible=r=>{const a=weatherAirRect(r);return a[2]-a[0]>10&&a[3]-a[1]>8};
-function weatherAirEmit(e,phase){window.dispatchEvent(new CustomEvent('pieces-atmosphere-event',{detail:{kind:e.kind,phase,duration:e.duration}}))}
+function weatherAirEmit(e,phase){window.dispatchEvent(new CustomEvent('pieces-atmosphere-event',{detail:{kind:e.kind,phase,duration:e.duration,dir:e.dir}}))}
 function weatherAirStop(e){if(!e)return;for(const n of e.nodes||[]){n.remove();if(n.tagName==='CANVAS')n.width=n.height=0}weatherAirEmit(e,'stop')}
 function weatherAirReset(){if(!weatherAir)return;weatherAirStop(weatherAir.event);weatherAir=null}
 function weatherAirCanvas(e){const c=document.createElement('canvas');c.setAttribute('aria-hidden','true');c.style.cssText='position:absolute;pointer-events:none;user-select:none;display:none';cv.after(c);e.nodes.push(c);return c}
 function weatherAirSheet(c,r){const a=weatherAirRect(r),w=a[2]-a[0],h=a[3]-a[1];if(w<10||h<8){c.style.display='none';return null}c.style.display='block';c.style.left=a[0]+'px';c.style.top=a[1]+'px';c.style.width=w+'px';c.style.height=h+'px';const k=Math.min(1,760/w,310/h),W=Math.max(1,Math.round(w*k)),H=Math.max(1,Math.round(h*k));if(c.width!==W||c.height!==H){c.width=W;c.height=H}const g=c.getContext('2d');g.setTransform(k,0,0,k,-a[0]*k,-a[1]*k);g.clearRect(a[0],a[1],w,h);return g}
-function weatherAirBegin(kind){const e={kind,duration:kind==='drizzle'?ambR(18,22):ambR(24,36),time:0,frame:-1,nodes:[]};
+function weatherAirBegin(kind){const e={kind,duration:kind==='drizzle'?ambR(18,22):ambR(24,36),startedAt:now,time:0,frame:-1,nodes:[]};
  if(kind==='drizzle'){e.beam=weatherAirCanvas(e);e.water=weatherAirCanvas(e);e.drops=Array.from({length:48},()=>[ambR(.006,.32),Math.random(),ambR(.065,.12),ambR(.006,.014),ambR(.52,.86)]);e.rings=Array.from({length:6},()=>[ambR(.10,.89),ambR(.815,.875),ambR(0,8)])}
  else {e.sky=WEATHER_SKIES[doc.surf];e.y=ambR(e.sky[2],e.sky[3]);if(doc.surf==='beck'&&skyFor==='beck'&&skyIm){e.mask=skyIm.getContext('2d').getImageData(0,0,skyIm.width,skyIm.height);e.maskH=surfPx.H*skyIm.width/surfPx.W;}e.dir=Math.random()<.5?-1:1;const n=document.createElement('i');n.setAttribute('aria-hidden','true');n.style.cssText='position:absolute;pointer-events:none;display:block;width:2px;height:2px;border-radius:50%;background:#e5eae4;transform:translate(-50%,-50%);opacity:0';cv.after(n);e.nodes.push(n);e.dot=n}
  weatherAirEmit(e,'start');return e}
@@ -2465,7 +2489,7 @@ function weatherAirStep(dt){const id=doc?.surf, drizzle=id==='midnight',air=!!WE
 
  if(!weatherAir||weatherAir.key!==key){weatherAirReset();weatherAir={key,r:ambR(12,25),a:ambGap(55,120),event:null}}
  const W=weatherAir, e=W.event;
- if(e){e.time+=dt;if(e.time>=e.duration){weatherAirStop(e);W.event=null;return}if(e.time-e.frame<1/16)return;e.frame=e.time;const q=Math.min(1,e.time/2,(e.duration-e.time)/3);if(e.kind==='drizzle')weatherAirDrizzle(e,q);else weatherAirAircraft(e,q);return}
+ if(e){e.time=Math.max(e.time+dt,now-(e.startedAt??now));if(e.time>=e.duration){weatherAirStop(e);W.event=null;return}if(e.time-e.frame<1/16)return;e.frame=e.time;const q=Math.min(1,e.time/2,(e.duration-e.time)/3);if(e.kind==='drizzle')weatherAirDrizzle(e,q);else weatherAirAircraft(e,q);return}
  if(drizzle){W.r-=dt;if(W.r<=0){W.r=ambGap(65,130);if(weatherAirVisible(WEATHER_BEAM)||weatherAirVisible(WEATHER_WATER)){W.event=weatherAirBegin('drizzle');return}}}
  if(air){W.a-=dt;if(W.a<=0){W.a=ambGap(140,260);const s=WEATHER_SKIES[id];if(weatherAirVisible([s[0],s[2],s[1],s[3]]))W.event=weatherAirBegin('aircraft')}}
 }
@@ -2481,7 +2505,12 @@ STEPS.push(weatherAirStep);
 let slowClock=0;function tick(t){requestAnimationFrame(tick);slowClock=0;loopGo(t)}
 /* and if the device stops handing out frames while the page is on show, a slow clock takes over */
 setInterval(()=>{const t=performance.now();if(document.hidden||!tickAt||t-tickAt<(slowClock>3?24:450))return;if(++slowClock===4&&!trouble)trouble='no frames';loopGo(t)},33);
-function loopGo(t){tickAt=performance.now();if(!doc||gl.isContextLost()||!$('gal').hidden){if(rainScene)rainDrop();weatherAirReset();rollerStop(true);last=t;return}const dt=cl((t-last)/1000||0,0,slowClock>3?.1:.05);safely('slow',()=>slowStep(t-last));last=t;now=t/1000;
+function loopGo(t){tickAt=performance.now();if(!doc||gl.isContextLost()||!$('gal').hidden){
+ /* The gallery stops the painting clock. Fade out the room and discard its
+    timed arrivals once, rather than replaying stale motion when it closes. */
+ if(hr){hearOff();if(doc&&!gl.isContextLost()){passOut();roadOut();if(fx)fxOut();if(mw)mwOut()}}
+ if(music&&(music.level!==-1||!music.el.paused))musicPause();
+ if(rainScene)rainDrop();weatherAirReset();rollerStop(true);last=t;return}const dt=cl((t-last)/1000||0,0,slowClock>3?.1:.05);safely('slow',()=>slowStep(t-last));last=t;now=t/1000;
  for(const f of STEPS)safely(f.name,()=>f(dt));
  safely('spray',()=>{if(auto)autoStep();else if(stroking()){feedStroke();flareBar();pressBar();hiss(st?PRS()*1.2*(st.pen&&!cap().firm?st.press:1):0)}
  if(stroking()&&st?.b?.roll||rollerVoice||rollerMotion)rollerStep()});
@@ -2854,7 +2883,7 @@ function hiss(f){
 const HEAR={midnight:{room:'midnight-room.mp3',len:35,vol:.16,roomCut:[3900,4900],rest:[12,27],up:[13,25],bits:'midnight-car.mp3',tv:'midnight-tv.mp3',singleCave:true},subway:{room:'snd-subway.mp3',len:16,vol:.11,rest:[14,38],up:[7,17],amb:'snd-subway-amb.mp3',avol:.15,train:'snd-subway-train.mp3',lead:4,tvol:.285,bits:'snd-subway-bits.mp3',bvol:.20,bell:1,hum:120},motorway:{room:'snd-motorway.mp3',len:24,vol:.12,rest:[9,24],up:[14,34],cars:'snd-motorway-car.mp3',clen:6,cvol:.64},carpark:{room:'snd-carpark.mp3',len:10,vol:.085,rest:[20,55],up:[6,15],bits:'snd-carpark-bits.mp3',bvol:.235,hum:100,park:1},
  /* 841, out of the same recordings: other platforms, wet places underground, and walls with a road near by that is out of the picture */
  longtrain:{room:'snd-subway.mp3',len:16,vol:.10,rest:[14,38],up:[7,17],amb:'snd-subway-amb.mp3',avol:.15,bits:'snd-subway-bits.mp3',bvol:.20,bell:1},metro:{room:'snd-metro-mechanical.mp3',len:24,vol:.10,rest:[24,60],up:[10,25],mechanical:1},
- water:{room:'snd-carpark.mp3',len:10,vol:.06,rest:[16,40],up:[8,18],bits:'snd-subway-bits.mp3',bvol:.30,drip:[2.5,11]},culvert:{room:'snd-carpark.mp3',len:10,vol:.020,roomCut:[360,740]/* enclosed air, not the car park hiss */,rest:[20,50],up:[6,14],singleCave:1},warehouse:{room:'snd-carpark.mp3',len:10,vol:.05,rest:[20,55],up:[6,15],bits:'snd-subway-bits.mp3',bvol:.36,drip:[6,16],leak:1},
+ water:{room:'snd-carpark.mp3',len:10,vol:.056,roomCut:[650,1650],rest:[18,44],up:[8,18],bits:'snd-subway-bits.mp3',bvol:.18,drip:[6,16]},culvert:{room:'snd-carpark.mp3',len:10,vol:.020,roomCut:[360,740]/* enclosed air, not the car park hiss */,rest:[20,50],up:[6,14],singleCave:1},warehouse:{room:'snd-carpark.mp3',len:10,vol:.05,roomCut:[1150,2400],rest:[20,55],up:[6,15],bits:'snd-subway-bits.mp3',bvol:.24,drip:[6,16],leak:1},
  panel:{room:'snd-motorway.mp3',len:24,vol:.06,rest:[12,34],up:[14,30],cars:'snd-motorway-car.mp3',clen:6,cvol:.62,pass:{b:5,v:[17,24],up:[3,10],rest:[16,40]}},under:{room:'snd-motorway.mp3',len:24,vol:.07,rest:[14,36],up:[10,22],cars:'snd-motorway-car.mp3',clen:6,cvol:.5,pass:{b:6,v:[11,15],up:[7,18],rest:[20,45]}},luton:{room:'snd-motorway.mp3',len:24,vol:.05,rest:[18,45],up:[8,18],cars:'snd-motorway-car.mp3',clen:6,cvol:.42,pass:{b:5,v:[8,12],up:[14,32],rest:[30,70]}}};
 /* Cumulative previous sound pack: only add rooms that the latest 840 did not already have.
    Current subway, motorway and carpark recordings, timings and car/rail synchronization remain authoritative. */
@@ -2866,7 +2895,7 @@ const PLACEVOL={beck:0.4,brick:0.61,gate:1.39,hopper:0.97,longsprinter:1.66,shop
 for(const [k,len] of Object.entries(sceneDurations)){
  if(HEAR[k])HEAR[k].place=k;else HEAR[k]={place:k,room:'v3-'+k+'.mp3',len,vol:PLACEVOL[k],rest:[23,56],up:[9,22]};
 }
-Object.assign(HEAR.tracks,{train:'v3-fx-tracks.mp3',lead:4.8,tvol:.42});
+Object.assign(HEAR.tracks,{train:'v3-fx-tracks.mp3',lead:8.2,centre:10.6,tvol:.42});
 /* Quiet urban tyre passage at night only; use the established real tyre
    recording and its existing perspective/pan/clock, never another generic loop. */
 for(const k of ['brick','shops'])Object.assign(HEAR[k],{cars:'snd-motorway-car.mp3',clen:6,cvol:k==='brick'?.19:.17,pass:{b:13,v:[8,13],up:[30,75],rest:[55,110]},nightOnlyPass:1});
@@ -2931,7 +2960,7 @@ function startBlue(H,b,van,f){
 }
 
 const fields={
- warehouse:[['pigeonCooA pigeonCooB pigeonWings',35,78],['gust',16,39],['debris tap',21,48],['roofCreak',102,231]],
+ warehouse:[['pigeonCooA pigeonCooB pigeonWings',35,78],['gust',16,39],['debris tap',21,48],['roofCreak warehouseChain',102,231]],
  beck:[['dove calls',12,31]],water:[['gutter',17,45]],culvert:[['cave culvertWater',34,72]],
  under:[['pier',18,37]],brick:[['siren',67,154],['street',18,49]],
  shutter:[['street',23,43]],shops:[['lane',16,44]],luton:[['street',24,57]],
@@ -2950,7 +2979,7 @@ const lateFields={
  shops:[['street',38,75],['tap',79,146],['bikeBell',110,245]],
  tracks:[['tracksFoliage',38,94],['fox',89,203],['air',36,91]],
  beck:[['air',48,100]],
- warehouse:[['pigeonCooA pigeonCooB pigeonWings',74,156],['gust',30,66],['debris tap',44,92],['roofCreak',95,220],['electricBuzz electricRelay',145,300]],
+ warehouse:[['pigeonCooA pigeonCooB pigeonWings',74,156],['gust',30,66],['debris tap',44,92],['roofCreak warehouseChain',95,220],['electricBuzz electricRelay',145,300]],
  hopper:[['rolling brake',39,91],['yardRumble',125,260]],
  under:[['pier underWater',31,61],['underGlass',68,142]]
 };
@@ -2958,7 +2987,7 @@ const lateFields={
    remote scheduler chooses among two coos and one wing sound, with long lulls. */
 const nightFiles={
  /* V7: sparse real location details, not additional looping room beds. */
- dogA:'v7-dog-night-a.mp3',dogB:'v7-dog-night-b.mp3',roofCreak:'v7-warehouse-roof.mp3',
+ dogA:'v7-dog-night-a.mp3',dogB:'v7-dog-night-b.mp3',roofCreak:'v7-warehouse-roof.mp3',warehouseChain:'v11-warehouse-chain.mp3',
  bikeBell:'v7-bicycle-bell.mp3',yardRumble:'v7-hopper-yard.mp3',
  gateInsectsA:'v8-gate-insects-a.mp3',gateInsectsB:'v8-gate-insects-b.mp3',
  electricBuzz:'v9-industrial-electric-buzz.mp3',electricRelay:'v9-industrial-relay.mp3',underWater:'v9-underpass-water-echo.mp3',culvertWater:'v9-culvert-water-echo.mp3',
@@ -2971,7 +3000,7 @@ const emergency=name=>['policeUK','ambulance','siren'].includes(name);
 const selectedFile=name=>nightFiles[name]||'v3-fx-'+name+'.mp3';
 const sparseFields=['dogA','dogB','roofCreak','bikeBell','yardRumble','electricBuzz','electricRelay'];
 /* Lorry and Van reuse the Luton sound profile, but must not inherit its dog. */
-const locationDetail=(name,surf,late)=>name==='dogA'||name==='dogB'?late&&(surf==='luton'||surf==='brick'):name==='bikeBell'?late&&(surf==='brick'||surf==='shops'):name==='roofCreak'?surf==='warehouse':name==='yardRumble'?late&&surf==='hopper':name==='gateInsectsA'||name==='gateInsectsB'?late&&surf==='gate':name==='electricBuzz'||name==='electricRelay'?late&&(surf==='warehouse'||surf==='shutter'):name==='underWater'?late&&surf==='under':name==='culvertWater'?surf==='culvert':true;
+const locationDetail=(name,surf,late)=>name==='dogA'||name==='dogB'?late&&(surf==='luton'||surf==='brick'):name==='bikeBell'?late&&(surf==='brick'||surf==='shops'):name==='roofCreak'||name==='warehouseChain'?surf==='warehouse':name==='yardRumble'?late&&surf==='hopper':name==='gateInsectsA'||name==='gateInsectsB'?late&&surf==='gate':name==='electricBuzz'||name==='electricRelay'?late&&(surf==='warehouse'||surf==='shutter'):name==='underWater'?late&&surf==='under':name==='culvertWater'?surf==='culvert':true;
 function scenePlan(H,plan,t){
  H.schedule=(plan||[]).map(([names,lo,hi],i)=>{
   const group=names.split(' '),key=group[0],first=key==='gateInsectsA'?ambR(16,38):sparseFields.includes(key)?ambR(49,Math.max(85,lo)):key==='fox'?ambR(39,95):emergency(key)?ambR(33,82):ambGap(18,44)+i*7;
@@ -3002,7 +3031,7 @@ function remoteTick(H,A,busy){
   // Keep at most two short distant clips buffered on the active location; beds are separate.
   const keys=Object.keys(H.cache);if(keys.length>=2&&!H.cache[f])delete H.cache[keys[0]];H.cache[f]=b;
   if(emergency(name)&&late){if(road?.car||road?.come||road?.dip)return;slot.due=ac.currentTime+b.duration+ambGap(slot.lo,slot.hi);startBlue(H,b,name==='ambulance',f);return}
-  const levels={electricBuzz:.075,electricRelay:.10,underWater:.09,culvertWater:.075,gateInsectsA:.115,gateInsectsB:.115,dogA:.09,dogB:.13,roofCreak:.16,bikeBell:.19,yardRumble:.08,shutterMetal:.12,shutterGlass:.14,lutonMetal:.12,lutonGlass:.11,tracksFoliage:.13,underGlass:.075,fox:.06,pigeonCooA:late?.078:.14,pigeonCooB:late?.078:.14,pigeonWings:late?.075:.105};
+  const levels={electricBuzz:.075,electricRelay:.10,underWater:.09,culvertWater:.075,gateInsectsA:.115,gateInsectsB:.115,dogA:.09,dogB:.13,roofCreak:.16,warehouseChain:late?.075:.11,bikeBell:.19,yardRumble:.08,shutterMetal:.12,shutterGlass:.14,lutonMetal:.12,lutonGlass:.11,tracksFoliage:.13,underGlass:.075,fox:.06,pigeonCooA:late?.078:.14,pigeonCooB:late?.078:.14,pigeonWings:late?.075:.105};
   const p=hearSide((Math.random()<.5?-1:1)*ambR(.28,.66)),n=hearPlay(b,(levels[name]??(late?.055:.085))*(LIFT[f]||1)*ambR(.68,1.07),0,0,b.duration,p);
   if(!n){p?.disconnect();return}H.remote=n;n.s.playbackRate.value=ambR(.94,1.05);
   n.s.addEventListener('ended',()=>{if(H.remote===n)H.remote=null;try{p?.disconnect()}catch{}});
@@ -3021,7 +3050,7 @@ function atmosphereSoundStop(kind){
  if(H.remote===n)stopRemote(H)
 }
 window.addEventListener('pieces-atmosphere-event',e=>{
- const {kind,phase,duration}=e.detail||{};
+ const {kind,phase,duration,dir}=e.detail||{};
  if(!['drizzle','aircraft'].includes(kind))return;
  const H=hr;
  if(phase==='stop'){atmosphereToken++;atmosphereSoundStop(kind);return}
@@ -3032,7 +3061,12 @@ window.addEventListener('pieces-atmosphere-event',e=>{
  hearGet(f).then(b=>{
   if(token!==atmosphereToken||H!==hr||k!==doc.surf||id!==doc.id||(doc.surf!=='midnight'&&doc.light!==2)||!S.room||document.hidden||wingRest()||stroking()||H.remote||H.pending||H.blue||H.tr||H.passUntil>now||H.fr?.end>now)return;
   const t=ac.currentTime,elapsed=t-t0,l=Math.min(b.duration,Number(duration)||b.duration)-elapsed;if(l<3||elapsed>3)return;
-  const p=hearSide(kind==='drizzle'?-.12:ambR(-.25,.25)),n=hearPlay(b,0,0,elapsed,l,p);
+  /* Follow the tiny aircraft's actual direction instead of choosing an unrelated ear.
+     The existing distant recording remains quiet and never starts twice. */
+  const flight=kind==='aircraft'&&Math.abs(dir)===1?dir:0,span=Number(duration)||b.duration;
+  const planePan=sec=>flight*.24*cl(2*sec/span-1,-1,1);
+  const p=hearSide(kind==='drizzle'?-.12:planePan(elapsed)),n=hearPlay(b,0,0,elapsed,l,p);
+  if(flight&&p){p.pan.setValueAtTime(planePan(elapsed),t);p.pan.linearRampToValueAtTime(planePan(elapsed+l),t+l)}
   if(!n){p?.disconnect();return}
   H.remote=n;atmosphereVoice={kind,H,n};
   const level=kind==='drizzle'||k==='beck'?.055:.09;
@@ -3058,7 +3092,9 @@ const FARTRAIN=[[1,25,10.5],[37,35,18.5]];
 function hearFarTrain(H,A,go){if(!H.amb||H.k==='metro'&&!go||!go&&now<H.far||H.tr||!go&&H.remote||H.blue||H.fr?.end>now)return 0;if(go)stopRemote(H);H.far=now+ambGap(70,170);const[o,l,top]=FARTRAIN[Math.random()*2|0],n=hearPlay(H.amb,0,0,o,l),t=ac.currentTime;if(!n)return 0;const v=A.avol*ambR(.5,1);n.g.gain.setValueAtTime(0,t);n.g.gain.linearRampToValueAtTime(v,t+l*.38);n.g.gain.setValueAtTime(v,t+l*.55);n.g.gain.linearRampToValueAtTime(0,t+l-.1);H.fr=n;n.end=now+l;H.bit=Math.max(H.bit,n.end+ambR(8,19));H.bell=Math.max(H.bell,n.end+ambR(10,24));return top}
 const hearNext=()=>hr&&ac.state==='running'?hearFarTrain(hr,HEAR[hr.k],1):0;
 /* seconds until the train may be seen. It comes from the left in the file: the other way round the two ears change places */
-function hearTrain(dir){const H=hr,A=H&&HEAR[H.k];if(!H?.train||ac.state!=='running')return 0;hearCut(.5);let b=H.train;if(dir<0&&b.numberOfChannels>1){if(!H.turned){H.turned=ac.createBuffer(2,b.length,b.sampleRate);H.turned.copyToChannel(b.getChannelData(1),0);H.turned.copyToChannel(b.getChannelData(0),1)}b=H.turned}stopRemote(H);H.tr=hearPlay(b,A.tvol);if(H.tr){const tr=H.tr;tr.s.addEventListener('ended',()=>{if(H.tr===tr)H.tr=null})}/* it pushes the air of the tunnel before it, and drowns the far one */if(H.air){H.air.up=false;H.air.at=now}if(H.fr&&H.fr.end>now){const g=H.fr.g.gain,t=ac.currentTime;const v=g.value;g.cancelScheduledValues(t);g.setValueAtTime(v,t);g.setTargetAtTime(0,t,1.2)}H.far=Math.max(H.far,now+ambR(35,80));return H.tr?A.lead:0}
+/* The Tracks recording crosses ears near 10.6 s, not at its old 4.8 s approach plus the visual midpoint. Use the cropped scene width so both phone and tablet put that crossover at the middle of the moving carriage. The original subway recording keeps its established lead. */
+function trainPassLead(A,p,span){return A?.centre&&p&&span>0?Math.max(.5,A.centre-(span+p.w*p.k*(p.cars||1))/(2*p.v)):A.lead}
+function hearTrain(dir,span){const H=hr,A=H&&HEAR[H.k];if(!H?.train||ac.state!=='running')return 0;hearCut(.5);let b=H.train;if(dir<0&&b.numberOfChannels>1){if(!H.turned){H.turned=ac.createBuffer(2,b.length,b.sampleRate);H.turned.copyToChannel(b.getChannelData(1),0);H.turned.copyToChannel(b.getChannelData(0),1)}b=H.turned}stopRemote(H);H.tr=hearPlay(b,A.tvol);if(H.tr){const tr=H.tr;tr.s.addEventListener('ended',()=>{if(H.tr===tr)H.tr=null})}/* it pushes the air of the tunnel before it, and drowns the far one */if(H.air){H.air.up=false;H.air.at=now}if(H.fr&&H.fr.end>now){const g=H.fr.g.gain,t=ac.currentTime;const v=g.value;g.cancelScheduledValues(t);g.setValueAtTime(v,t);g.setTargetAtTime(0,t,1.2)}H.far=Math.max(H.far,now+ambR(35,80));return H.tr?trainPassLead(A,PASS[H.k],span):0}
 /* you touched the wall and the train is gone: its sound goes off down the tunnel */
 function hearCut(q=.35){const t=hr?.tr;if(!t)return;hr.tr=null;t.g.gain.setTargetAtTime(0,ac.currentTime,q);try{t.s.stop(ac.currentTime+q*6)}catch{}}
 /* every vehicle by itself (838): how far off it is says how loud and how bright, its lane says which ear, and it sounds a little higher coming than going. Metres, as in mwStep: they come from behind you, so they are heard before they are seen */
@@ -3075,14 +3111,17 @@ function hearPass(dir=Math.random()<.5?1:-1,lead=0){const H=hr,A=H&&HEAR[H.k],P=
 /* at night the cars of the picture are the ones you hear: the others only come while he paints and the picture keeps still */
 function hearPasses(H,A,busy){if(H.quietFrom<=ac.currentTime&&ac.currentTime<H.quietUntil)return;if(A.nightOnlyPass&&(doc.light!==2||busy||wingRest())){H.pass=now+ambR(32,65);return}H.pass??=now+ambR(2,7);if(now<H.pass)return;if(roadSoundBusy()){H.pass=now+ambR(4,9);return}if(road&&(!busy||road.car||road.come)){H.pass=now+2;return}hearPass()}
 /* a drop lands: with its rings where you see them */
-function hearDrip(x=ambR(-.8,.8),v=ambR(.35,.9)){const H=hr,A=H&&HEAR[H.k];if(!A?.drip||!H.bits||ac.state!=='running')return;const n=hearPlay(H.bits,A.bvol*v,0,(Math.random()<.65?0:1)*3,2.6,hearSide(x*.6));if(n)n.s.playbackRate.value=ambR(.84,1.16)}
+function hearDrip(x=ambR(-.8,.8),v=ambR(.35,.9)){const H=hr,A=H&&HEAR[H.k];if(!A?.drip||!H.bits||ac.state!=='running')return;const p=hearSide(x*.6),f=H.k==='water'?ac.createBiquadFilter():null;if(f){f.type='lowpass';f.frequency.value=2400;f.Q.value=.3;f.connect(p||H.g)}const n=hearPlay(H.bits,A.bvol*v,0,(Math.random()<.65?0:1)*3,2.6,f||p);if(n){n.s.playbackRate.value=ambR(.84,1.16);n.s.addEventListener('ended',()=>{f?.disconnect();p?.disconnect()})}else{f?.disconnect();p?.disconnect()}}
 /* the car park (839), out of the owner's recording. The car whose headlights sweep the wall is heard first: it comes round behind you, and its tyres squeal as the lights turn in. Says when the lights may come (the sound's own clock), 0 without sound. Now and then only its engine */
 function hearSide(p){const n=ac.createStereoPanner?.();if(!n)return null;n.pan.value=p;n.connect(hr.g);return n}
 function hearCar(dir){const H=hr,A=H&&HEAR[H.k];if(!A?.park||!H.bits||ac.state!=='running')return 0;hearCut(.5);const p=hearSide(-dir*.55),loud=Math.random()<.7,lead=loud?4.7:2.1;p?.pan.setTargetAtTime(dir*.25,ac.currentTime+lead,1);H.tr=hearPlay(H.bits,A.bvol*(loud?1:.8),0,0,loud?9.5:5.1,p);if(H.tr){const tr=H.tr;tr.s.addEventListener("ended",()=>{if(H.tr===tr)H.tr=null;p?.disconnect()})}if(!loud&&H.tr)H.tr.g.gain.setTargetAtTime(0,ac.currentTime+3.7,.35);H.bell=Math.max(H.bell,now+ambR(22,40));return ac.currentTime+lead}
 /* somebody locks a parked car: a thud with the first blink */
-const hearLock=x=>{if(hr?.bits&&HEAR[hr.k].park)hearPlay(hr.bits,.13,0,18,1,hearSide(cl(x/3,-.8,.8)))};
+const hearLock=x=>{if(hr?.bits&&HEAR[hr.k].park&&hr.k===doc.surf){const p=hearSide(cl(x/3,-.8,.8)),n=hearPlay(hr.bits,.13,0,18,1,p);if(n)n.s.addEventListener('ended',()=>p?.disconnect());else p?.disconnect()}};
 /* tyres on another level: well under everything near you, and duller */
-function hearPark(H,A){if(now<H.bell||fx?.come||fx?.car)return;H.bell=now+ambGap(65,130);const k=Math.random()*3|0,p=hearSide(ambR(-.8,.8)),f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=ambR(1500,2100);f.Q.value=.2;f.connect(p||H.g);const n=hearPlay(H.bits,A.bvol*[.42,.40,.17][k]*ambR(.75,1),0,[10,14.5,4.6][k],[3.9,3,4.9][k],f);if(n)n.s.playbackRate.value=ambR(.92,1.04)}
+/* One distant car incident at a time: the tyre behind the ramp must have faded
+   before another car's lights sweep the wall or a parked car is locked. */
+const parkAwayBusy=()=>S.room&&hr?.k==='carpark'&&doc.surf==='carpark'&&ac?.state==='running'&&ac.currentTime<(hr.awayUntil||0);
+function hearPark(H,A){if(now<H.bell||fx?.come||fx?.car||fx?.bl||H.tr||parkAwayBusy())return;H.bell=now+ambGap(65,130);const k=Math.random()*3|0,p=hearSide(ambR(-.8,.8)),f=ac.createBiquadFilter(),len=[3.9,3,4.9][k],rate=ambR(.92,1.04);f.type='lowpass';f.frequency.value=ambR(1500,2100);f.Q.value=.2;f.connect(p||H.g);const n=hearPlay(H.bits,A.bvol*[.42,.40,.17][k]*ambR(.75,1),0,[10,14.5,4.6][k],len,f);if(n){n.s.playbackRate.value=rate;H.awayUntil=ac.currentTime+len/rate+1.5;n.s.addEventListener('ended',()=>{f.disconnect();p?.disconnect()})}else{f.disconnect();p?.disconnect()}}
 function hearStep(dt){const A=hearScene(),want=A&&S.room&&surfPx&&ac&&ac.state==='running'&&!document.hidden;if(hr&&(!want||hr.k!==doc.surf||hr.profile!==A))hearOff();if(!want)return;
  if(!hr){const g=ac.createGain();g.gain.value=0;g.connect(ac.destination);hr={k:doc.surf,profile:A,g,all:new Set,bit:now+ambGap(16,38),bell:now+ambGap(30,65),far:now+ambGap(30,70),step:0,last:lampS,v:-1};const H=hr;
   /* hum and buzz are made here: one saw, two narrow bands of it */if(A.hum){const o=ac.createOscillator(),b=ac.createBiquadFilter(),c=ac.createBiquadFilter();o.type='sawtooth';o.frequency.value=A.hum;b.type=c.type='bandpass';b.frequency.value=A.hum*4;b.Q.value=.9;c.frequency.value=2100;c.Q.value=.7;H.hum=ac.createGain();H.buzz=ac.createGain();H.hum.gain.value=.005;H.buzz.gain.value=0;const P=ac.createStereoPanner?.();o.connect(b).connect(H.hum);o.connect(c).connect(H.buzz);if(P){P.pan.value=-.5;H.hum.connect(P);H.buzz.connect(P);P.connect(g)}else{H.hum.connect(g);H.buzz.connect(g)}o.start();H.all.add(o)}
@@ -3094,12 +3133,14 @@ function hearStep(dt){const A=hearScene(),want=A&&S.room&&surfPx&&ac&&ac.state==
  if(busy&&!A.park)hearCut();
  if(A.singleCave||!H.bits)return;
  if(A.park){hearPark(H,A);return}
+ /* The platform relay, clank and chime are distant incidents too. On the parked platform, avoid stacking them over each other or the far train while the former sound is still ringing out. */
+ if(A.place==='longtrain'&&(H.remote||H.pending||ac.currentTime<(H.pauseUntil||0))){H.bit=Math.max(H.bit,now+4);H.bell=Math.max(H.bell,now+4);return}
  hearFarTrain(H,A);
  /* A drip or clank somewhere down there, with genuine quiet stretches and no clank over an approaching train. */
   if(A.drip){if(H.remote||H.pending||ac.currentTime<H.pauseUntil)H.bit=Math.max(H.bit,now+5);if(A.leak&&!calm.matches)H.bit=Math.max(H.bit,now+4);if(now>H.bit){H.bit=now+ambGap(...A.drip);hearDrip()}}else if(now>H.bit){H.bit=now+ambGap(20,52);const choices=[0,1,0,1,2].filter(k=>k!==H.bitLast||Math.random()<.36);
-   if(!H.tr&&!(H.fr?.end>now)&&choices.length){const k=choices[Math.random()*choices.length|0];H.bitLast=k;hearPlay(H.bits,A.bvol*ambR(.25,.68),0,k*3+.03,2.9);H.bell=Math.max(H.bell,now+ambR(9,21));H.far=Math.max(H.far,now+ambR(9,21))}}
+   if(!H.tr&&!(H.fr?.end>now)&&choices.length){const k=choices[Math.random()*choices.length|0];H.bitLast=k;hearPlay(H.bits,A.bvol*ambR(.25,.68),0,k*3+.03,2.9);if(A.place==='longtrain')H.pauseUntil=Math.max(H.pauseUntil||0,ac.currentTime+2.9+ambGap(7,15));H.bell=Math.max(H.bell,now+ambR(9,21));H.far=Math.max(H.far,now+ambR(9,21))}}
  /* The station's original chime is kept, but leave breathing room either side of it. */
-  if(A.bell&&now>H.bell&&!H.tr&&!(H.fr?.end>now)&&H.bits.duration>21){H.bell=now+ambGap(55,140);H.bit=Math.max(H.bit,now+ambR(12,28));H.far=Math.max(H.far,now+ambR(14,32));hearPlay(H.bits,A.bvol*ambR(.55,.76),0,18,4.6)}
+  if(A.bell&&now>H.bell&&!H.tr&&!(H.fr?.end>now)&&H.bits.duration>21){H.bell=now+ambGap(55,140);H.bit=Math.max(H.bit,now+ambR(12,28));H.far=Math.max(H.far,now+ambR(14,32));hearPlay(H.bits,A.bvol*ambR(.55,.76),0,18,4.6);if(A.place==='longtrain')H.pauseUntil=Math.max(H.pauseUntil||0,ac.currentTime+4.6+ambGap(7,15))}
  /* claws on the platform */if(rat&&!wingRest()){const m=rat.f<RAT.sniff[0]||rat.f>=RAT.dash[0];if(m&&(H.step-=dt)<0){H.step=ambR(.045,.085);const n=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain(),t=ac.currentTime;n.buffer=H.bits;f.type='highpass';f.frequency.value=2600;g.gain.setValueAtTime(ambR(.03,.07),t);g.gain.exponentialRampToValueAtTime(1e-4,t+.03);n.connect(f).connect(g).connect(H.g);n.start(t,12.05,.035)}}}
 document.addEventListener('pointerup',()=>{if((hearScene()&&S.room||S.music)&&ac?.state!=='running')wakeAudio();else if(S.music)musicKick(true)},true);
 document.addEventListener('visibilitychange',()=>{if(!ac)return;if(document.hidden)ac.suspend?.();else if(S.snd||S.room||S.music)ac.resume?.()});
