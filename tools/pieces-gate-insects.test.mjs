@@ -1,21 +1,27 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync,existsSync} from 'node:fs';
 const s=readFileSync(new URL('../docs/pieces/index.html',import.meta.url),'utf8');
-const code=s.slice(s.indexOf('const fields='),s.indexOf('function stopRemote('));
-const {fields,lateFields,locationDetail,selectedFile,scenePlan}=new Function('ambR','ambGap',code+';return {fields,lateFields,locationDetail,selectedFile,scenePlan}')((a,b)=>a,(a,b)=>a);
-test('only night Yellow Gate permits the two insect variants; existing night air and tap stay',()=>{
- for(const surf of ['gate','hopper','brick','luton','beck','midnight','shops','warehouse','van','lorry','panel','tracks','metro','under','carpark'])for(const late of [false,true]){
-  const H={};const plan=(late&&lateFields[surf])||fields[surf];scenePlan(H,plan?.filter(([names])=>names.split(' ').every(n=>locationDetail(n,surf,late))),0);
-  for(const name of ['gateInsectsA','gateInsectsB']){
-   assert.equal(locationDetail(name,surf,late),late&&surf==='gate');
-   const slot=H.schedule.find(x=>x.names.includes(name));assert.equal(!!slot,late&&surf==='gate');
-   if(slot){assert.equal(slot.due,16);assert.equal(slot.lo,48);assert.equal(slot.hi,106);assert.deepEqual(slot.names,['gateInsectsA','gateInsectsB']);}
-  }
+const code=s.slice(s.indexOf('const HEAR='),s.indexOf('let blueFrame='));
+const {HEAR,gateNightRoom,hearScene,doc}=new Function('const doc={};'+code+';return {HEAR,gateNightRoom,hearScene,doc}')();
+const plans=s.slice(s.indexOf('const fields='),s.indexOf('function stopRemote('));
+const {fields,lateFields}=new Function(plans+';return {fields,lateFields}')();
+test('night gate uses a dedicated audible natural bed, day and all other surfaces stay unchanged',()=>{
+ for(const surf of Object.keys(HEAR))for(const light of [0,1,2]){
+  Object.assign(doc,{surf,light});const profile=hearScene();
+  if(surf==='gate'&&light===2){assert.equal(profile,gateNightRoom);assert.equal(profile.room,'v10-gate-night.mp3');assert.equal(profile.len,54);assert.ok(profile.vol>=.4);assert.equal(profile.insects,1);assert.ok(!profile.cars&&!profile.bits&&!profile.hum)}
+  else assert.equal(profile,HEAR[surf]);
  }
- assert.ok(lateFields.gate.some(([n])=>n==='air')&&lateFields.gate.some(([n])=>n==='tap'));
+ assert.deepEqual(lateFields.gate,[]);assert.deepEqual(fields.gate,[['dove calls',22,46],['air',24,60]]);
+ assert.match(s,/hr\.profile!==A/);
 });
-test('both compact real insect recordings are present',()=>{
- for(const n of ['gateInsectsA','gateInsectsB']){
-  const p=new URL('../docs/pieces/'+selectedFile(n),import.meta.url);assert.ok(existsSync(p));
-  const bytes=readFileSync(p);assert.ok(bytes.length>40000&&bytes.length<100000);assert.ok(bytes.subarray(0,3).toString()==='ID3'||bytes[0]===255&&(bytes[1]&224)===224);
+test('insect bed remains audible in a quiet window',()=>{
+ const part=s.slice(s.indexOf('function hearAir('),s.indexOf('const FARTRAIN='));
+ const values=[],H={k:'gate',quietFrom:0,quietUntil:30,air:{up:false,at:100,next:0,top:.24,v:0,g:{gain:{setTargetAtTime(v){values.push(v)}}},f:{frequency:{setTargetAtTime(){}}}}};
+ const fake=new Function('ac','mw','wingRest','doc','now','ambR','ambGap',part+';return hearAir')({currentTime:10},null,()=>false,{light:2},10,(a,b)=>a,(a,b)=>a);
+ fake(H,gateNightRoom);assert.ok(values[0]>.10&&values[0]<.13);
+});
+test('the real insect bed is cached and the legacy recordings remain available',()=>{
+ const sw=readFileSync(new URL('../docs/pieces/sw.js',import.meta.url),'utf8');
+ for(const f of ['v10-gate-night.mp3','v8-gate-insects-a.mp3','v8-gate-insects-b.mp3']){
+  const p=new URL('../docs/pieces/'+f,import.meta.url);assert.ok(existsSync(p));assert.ok(sw.includes('"'+f+'"'));const bytes=readFileSync(p);assert.ok(bytes.subarray(0,3).toString()==='ID3'||bytes[0]===255&&(bytes[1]&224)===224);
  }
 });

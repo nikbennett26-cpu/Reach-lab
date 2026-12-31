@@ -11,7 +11,7 @@ test('electrical cues only true industrial warehouse/shutter at night; damp echo
   assert.equal(!!contains('electricRelay'),late&&['warehouse','shutter'].includes(surf));
   assert.equal(!!contains('underWater'),late&&surf==='under');
   assert.equal(!!contains('culvertWater'),surf==='culvert');
-  assert.equal(!!contains('gateInsectsA'),late&&surf==='gate');
+  assert.equal(!!contains('gateInsectsA'),false);
   if(surf==='concrete')assert.ok(contains('pier'));
   if(contains('underWater')){assert.ok(contains('pier')===contains('underWater'));assert.equal(contains('underWater').lo,31)}
   if(contains('culvertWater')){assert.ok(contains('cave')===contains('culvertWater'));assert.equal(contains('culvertWater').lo,34)}

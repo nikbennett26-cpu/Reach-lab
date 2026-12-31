@@ -9,10 +9,10 @@ assert.ok(raw.includes(marker));
 const hook=`
 window.__audioQA={
  prepare(surf,light){create(0,surf);doc.light=light;$( 'intro').hidden=true;$( 'shop').hidden=true;Object.assign(S,{room:true,music:false,snd:false});ui();wakeAudio()},
- state(){return {surf:doc.surf,light:doc.light,hr:hr?.k,ready:!!hr?.air,ac:ac?.state,slots:hr?.schedule?.map(s=>s.names),remote:!!hr?.remote,pending:!!hr?.pending,clip:hr?.remote?.s?.buffer?.duration,loop:hr?.remote?.s?.loop,gain:hr?.remote?.g?.gain?.value,atmosphere:atmosphereVoice?.kind}},
- lull(){const H=hr,a=H.air;a.up=true;a.restCount=1;a.at=now-1;const rnd=Math.random;try{Math.random=()=>.1;hearAir(H,hearScene())}finally{Math.random=rnd}return {lull:sceneResting(),duration:H.quietUntil-H.quietFrom,level:a.g.gain.value}}, endLull(){hr.quietFrom=hr.quietUntil=0}, force(name){const H=hr;for(const s of H.schedule)s.due=Infinity;const s=H.schedule.find(s=>s.names.includes(name));if(!s)return false;s.names=[name];s.due=0;H.pauseUntil=0;H.resumeAt=0;H.passUntil=0;stopRemote(H);remoteTick(H,hearScene(),false);return true},
- visual(kind,phase,duration){window.dispatchEvent(new CustomEvent('pieces-atmosphere-event',{detail:{kind,phase,duration}}))},
- clean(){if(hr){stopRemote(hr);hr.pauseUntil=0;hr.passUntil=0;hr.pending=false;hr.resumeAt=0}}, preparePlan(){if(hr?.schedule)for(const s of hr.schedule)s.due=Infinity}, busy(b){if(hr)hr.pending=b}
+ light(l){doc.light=l},
+ room(on){S.room=on},
+ state(){let b=[...hr?.all||[]].find(n=>n.loop)?.buffer;return {surf:doc.surf,light:doc.light,hr:hr?.k,profile:hr?.profile?.room,ready:!!hr?.air,ac:ac?.state,slots:hr?.schedule?.map(s=>s.names),remote:!!hr?.remote,clip:b?.duration,gain:hr?.air?.g.gain.value,cut:hr?.air?.f.frequency.value}},
+ lull(){const H=hr,a=H.air;a.up=true;a.restCount=1;a.at=now-1;const rnd=Math.random;try{Math.random=()=>.1;hearAir(H,hearScene())}finally{Math.random=rnd}return {lull:sceneResting(),duration:H.quietUntil-H.quietFrom}}
 };
 `;
 const server=createServer((q,r)=>{const p=new URL(q.url,'http://localhost').pathname,op=resolve(overlay,'.'+p),bp=resolve(root,'.'+p),path=existsSync(op)?op:bp;if(p==='/pieces/index.html')return r.writeHead(200,{'content-type':'text/html'}).end(raw.replace(marker,hook+marker));if(!path.startsWith(root+'/')&&!path.startsWith(overlay+'/')||!existsSync(path)||!statSync(path).isFile())return r.writeHead(404).end();r.writeHead(200,{'content-type':mime[extname(path)]||'application/octet-stream'}).end(readFileSync(path))}).listen(0,'127.0.0.1');
@@ -20,20 +20,21 @@ await new Promise(r=>server.once('listening',r));const base='http://127.0.0.1:'+
 const browser=await chromium.launch({executablePath:process.env.CHROME||undefined,args:['--no-sandbox','--disable-dev-shm-usage','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--autoplay-policy=no-user-gesture-required']});
 try{
 for(const [W,h] of [process.env.TABLET? [1080,810]:[412,850]]){const ctx=await browser.newContext({viewport:{width:W,height:h},deviceScaleFactor:1,isMobile:true,hasTouch:true,serviceWorkers:'block'}),p=await ctx.newPage(),errors=[],files=[];
-p.on('pageerror',e=>errors.push(e.message));p.on('response',r=>{if(r.url().includes('v8-'))files.push([r.url().split('/').pop(),r.status()])});
+p.on('pageerror',e=>errors.push(e.message));p.on('response',r=>{if(/v10-gate-night|v3-gate/.test(r.url()))files.push([r.url().split('/').pop(),r.status()])});
 await p.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
 await p.goto(base+'/pieces/index.html?from=start',{waitUntil:'commit',timeout:120000});await p.waitForFunction(()=>window.PIECES?.doc&&window.__audioQA,{},{timeout:120000});
 
 
-for(const [surf,light,detail] of [['gate',2,'gateInsectsA'],['gate',2,'gateInsectsB'],['gate',0,null],['beck',2,null],['midnight',0,null]]){
- await p.evaluate(([s,l])=>window.__audioQA.prepare(s,l),[surf,light]);
- await p.waitForFunction(([s,l])=>{const q=window.__audioQA.state();return q.surf===s&&q.hr===s&&q.ready&&(s==='midnight'||q.slots)&&q.light===l},[surf,light],{timeout:60000});
- const q=await p.evaluate(()=>window.__audioQA.state());console.log('scene',W,JSON.stringify(q));
- if(!detail){assert.ok(!q.slots?.flat().some(n=>n.startsWith('gateInsects')));continue}
- assert.ok(q.slots.flat().includes(detail)); if(detail==='gateInsectsA'){const hush=await p.evaluate(()=>window.__audioQA.lull());assert.ok(hush.lull&&hush.duration>=30&&hush.duration<=56);assert.ok(await p.evaluate(n=>window.__audioQA.force(n),detail));const blocked=await p.evaluate(()=>window.__audioQA.state());assert.ok(!blocked.remote&&!blocked.pending);await p.evaluate(()=>window.__audioQA.endLull());console.log('quiet window',W,JSON.stringify(hush))} assert.ok(await p.evaluate(n=>window.__audioQA.force(n),detail));
- await p.waitForFunction(()=>window.__audioQA.state().remote,{timeout:15000});
- const play=await p.evaluate(()=>window.__audioQA.state());assert.equal(play.loop,false);assert.ok(play.clip>10.8&&play.clip<11.2);console.log('play',W,detail,JSON.stringify(play));
- await p.evaluate(()=>window.__audioQA.clean());
-}
-console.log('Fetched',JSON.stringify(files),'errors',errors);assert.equal(files.filter(x=>x[1]===200).length,2);assert.deepEqual(errors,[]);await ctx.close();}
+await p.evaluate(()=>window.__audioQA.prepare('gate',2));
+ const ready=async file=>p.waitForFunction(f=>{const q=window.__audioQA.state();return q.profile===f&&q.ready&&q.ac==='running'&&q.slots},file,{timeout:60000});
+ await ready('v10-gate-night.mp3');
+ await p.waitForFunction(()=>window.__audioQA.state().gain>.08,{},{timeout:12000});
+ let q=await p.evaluate(()=>window.__audioQA.state());assert.ok(q.clip>54&&q.clip<55);assert.ok(q.cut>6000);assert.deepEqual(q.slots,[]);assert.equal(q.remote,false);console.log('night bed audible',W,JSON.stringify(q));
+ const hush=await p.evaluate(()=>window.__audioQA.lull());assert.ok(hush.lull&&hush.duration>=30&&hush.duration<=56);
+ await p.waitForTimeout(2500);q=await p.evaluate(()=>window.__audioQA.state());assert.ok(q.gain>.075);console.log('quiet night bed',W,JSON.stringify(q));
+ await p.evaluate(()=>window.__audioQA.light(0));await ready('v3-gate.mp3');q=await p.evaluate(()=>window.__audioQA.state());assert.ok(q.slots.flat().includes('dove'));assert.ok(q.slots.flat().includes('air'));console.log('day intact',W,JSON.stringify(q));
+ await p.evaluate(()=>window.__audioQA.light(2));await ready('v10-gate-night.mp3');q=await p.evaluate(()=>window.__audioQA.state());assert.deepEqual(q.slots,[]);
+ await p.evaluate(()=>window.__audioQA.prepare('beck',2));await ready('v3-beck.mp3');q=await p.evaluate(()=>window.__audioQA.state());assert.equal(q.hr,'beck');assert.ok(q.slots.flat().includes('air'));
+ await p.evaluate(()=>window.__audioQA.room(false));await p.waitForFunction(()=>!window.__audioQA.state().hr,{},{timeout:10000});
+ console.log('Fetched',JSON.stringify(files),'errors',errors);assert.ok(files.some(x=>x[0]==='v10-gate-night.mp3'&&x[1]===200));assert.deepEqual(errors,[]);await ctx.close();}
 }finally{await browser.close();server.close()}
