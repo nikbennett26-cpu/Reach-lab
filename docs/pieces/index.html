@@ -1150,7 +1150,7 @@ if(Wl.w>1.5)return smoothstep(-.016,.016,h+Sn.y/Sn.z*(.9-z)-(Wl.y-Wl.x)*m-.06)*s
 float t=(9.-z)/Sn.z;vec2 p=vec2((w.x-.5)*Cm.x/100.+Sn.x*t,h+Sn.y*t);
 float s=max(max(bx(p,-40.,-13.35,8.6),bx(p,-6.7,-6.,12.6)),max(bx(p,9.4,12.6,6.9),bx(p,12.2,40.,4.9)));
 return max(s,smoothstep(-.045,.045,min(4.8-abs(p.x-1.4),11.5-abs(p.x-1.4)*.667-p.y)));}`;
-const ltGo=()=>ltP??={a:prog(QV,`in vec2 w;uniform sampler2D Mp,Sf;uniform vec4 Sc,Su,Do;uniform vec2 Sz,Sv,Cm,px;uniform vec3 Lt;uniform float On,Dk;uniform sampler2D Nt;uniform vec4 Nl,Nd,Nr;uniform vec3 D4;uniform vec3 Nc,Na;uniform float Nk;uniform sampler2D Lm;uniform float Nn;uniform sampler2D Rd;uniform vec4 Rv;uniform vec3 Blue;out vec4 o;
+const ltGo=()=>ltP??={a:prog(QV,`in vec2 w;uniform sampler2D Mp,Sf;uniform vec4 Sc,Su,Do;uniform vec2 Sz,Sv,Cm,px;uniform vec3 Lt;uniform float On,Dk;uniform sampler2D Nt;uniform vec4 Nl,Nd,Nr;uniform vec3 D4;uniform vec3 Nc,Na;uniform float Nk;uniform sampler2D Lm;uniform float Nn;uniform sampler2D Rd;uniform vec4 Rv;uniform vec3 Blue;uniform vec2 NightLife;out vec4 o;
 ${SHUTTER_DETAIL}
 float ht(vec2 p){return texture(Mp,Sc.xy+p*Sc.zw).a;}float sf(vec2 p){return textureLod(Sf,Su.x>0.?(Sc.xy+p*Sc.zw)*Su.xy+Su.zw:p*Cm/100.,Sz.y).r;}
 ${SHD}
@@ -1158,7 +1158,13 @@ void main(){vec2 d=(Lt.yz-w)*Cm;float r=length(d),sun=Lt.x<1.5?1.:0.;vec2 L=sun>
 if(On>0.){vec2 P=Sc.xy+w*Sc.zw;float in1=Dk>0.&&P.x>Do.x&&P.x<Do.z&&P.y>Do.y&&P.y<Do.w?0.:1.;in1*=texture(Mp,P).r;/* only where paint can land: a post's shadow ran on over the road */vec2 e=L*max(.24,length(px*Cm))/Cm;float h=ht(w),s=.7*(ht(w-e)-ht(w+e))+.5*(ht(w-e*2.7)-ht(w+e*2.7)),c=0.;for(int i=1;i<=6;i++)c=max(c,ht(w+e*float(i)*1.15)-h-.10*float(i));
 if(Sz.x>0.&&(Su.x<=0.||P.y>Sv.x&&P.y<Sv.y)){vec2 f=L*.10/Cm;s+=.85*Sz.x*(sf(w-f)-sf(w+f));}k=1.+On*in1*gr*(.42*clamp(s,-.8,.55)-.34*smoothstep(0.,.45,c));}
 vec3 col;if(sun>.5){if(Wl.w<.5)col=mix(vec3(.90,.95,1.06),vec3(1.055,1.015,.945),smoothstep(.62,1.02,k))*k;else{/* low sun is golden, high sun white; in the houses' shadow only the soft light of the sky is left */vec3 q=mix(vec3(1.075,1.035,.99),vec3(1.12,.99,.80),Wl.z);col=mix(mix(vec3(.88,.95,1.07),q,smoothstep(.62,1.02,k))*k,mix(vec3(.680,.664,.695),vec3(.602,.578,.612),Wl.z)/* a real blue shade turned yellow paint olive */*mix(1.,k,.3),sh);}}else{/* night (768). Na: what light there is without the torch: the moon out of doors, next to nothing indoors. Nl, Nc: a street lamp near by, its place, reach, strength and colour. Nt: red windows with a light on, green the sky, blue the stars. A saved picture is a little more open, so the piece can be seen */
-vec2 P=Sc.xy+w*Sc.zw,m=vec2(.6,-.8)*.26/Cm;vec3 a=Na;if(On>0.)a*=1.+.55*On*texture(Mp,P).r*clamp(ht(w-m)-ht(w+m),-.7,.7);vec2 g=(P-Nl.xy)*vec2(Cm.x/Sc.z,Cm.y/Sc.w)/200.;a+=Nc*Nl.w*exp(-dot(g,g)/(Nl.z*Nl.z))*mix(1.,k,.6);a*=Lt.x>2.3?1.6:1.;/* tube lights that never go off (tunnel, car park): Nr: their height, gap, first one, strength */if(Nr.w>0.){float y=(P.y-Nr.x)*Cm.y/Sc.w/100.,t=.5+.5*cos(6.2832*(P.x-Nr.z)/Nr.y);a=vec3(.93,1.,.97)*Nr.w*(.30+.62*exp(-(y>0.?y*y*.42:y*y*3.))*(.80+.20*t))*mix(1.,k,.4);}/* Nk 2: his own night picture of this wall (786). Nt is how much light of each colour is left at every spot */if(Nk>1.5){vec3 z1=texture(Nt,shutterHead(P)).rgb;z1*=z1;/* on anything that takes paint, the light of the street lamp itself. The wall has its share of the colour already (P_WL). It used to be the wall's own colour, so white paint went pink on the pink shop and teal on the teal one, as if you could see through it (847) */if(Nn>.5){vec3 l=texture(Lm,P).rgb;z1=mix(z1,l*l,smoothstep(.35,.75,texture(Mp,P).r));}a=2.*z1;}
+vec2 P=Sc.xy+w*Sc.zw,m=vec2(.6,-.8)*.26/Cm;vec3 a=Na;if(On>0.)a*=1.+.55*On*texture(Mp,P).r*clamp(ht(w-m)-ht(w+m),-.7,.7);vec2 g=(P-Nl.xy)*vec2(Cm.x/Sc.z,Cm.y/Sc.w)/200.;a+=Nc*Nl.w*exp(-dot(g,g)/(Nl.z*Nl.z))*mix(1.,k,.6);a*=Lt.x>2.3?1.6:1.;/* tube lights that never go off (tunnel, car park): Nr: their height, gap, first one, strength */if(Nr.w>0.){float y=(P.y-Nr.x)*Cm.y/Sc.w/100.,t=.5+.5*cos(6.2832*(P.x-Nr.z)/Nr.y);a=vec3(.93,1.,.97)*Nr.w*(.30+.62*exp(-(y>0.?y*y*.42:y*y*3.))*(.80+.20*t))*mix(1.,k,.4);}/* Nk 2: his own night picture of this wall (786). Nt is how much light of each colour is left at every spot */if(Nk>1.5){vec3 z1=texture(Nt,shutterHead(P)).rgb;z1*=z1;/* on anything that takes paint, the light of the street lamp itself. The wall has its share of the colour already (P_WL). It used to be the wall's own colour, so white paint went pink on the pink shop and teal on the teal one, as if you could see through it (847) */if(Nn>.5){vec3 l=texture(Lm,P).rgb;z1=mix(z1,l*l,smoothstep(.35,.75,texture(Mp,P).r));}a=2.*z1;
+ /* The warehouse is indoors: attenuate its photographed window light and reflected
+    window glow as a cloud drifts past the unseen moon. Leave the hand torch independent.
+    The other component belongs to the far upper window in the Panel night photograph. */
+ if(NightLife.x>0.){float beam=smoothstep(.38,.81,P.x)*smoothstep(.30,.53,max(max(z1.r,z1.g),z1.b))*(.45+.55*smoothstep(.20,.31,P.y));float floorG=smoothstep(.77,.81,P.y)*smoothstep(.62,.92,P.x)*smoothstep(.22,.52,max(max(z1.r,z1.g),z1.b));a*=1.-NightLife.x*.43*max(beam,floorG*.8);}
+ if(NightLife.y>0.){float win=smoothstep(.433,.437,P.x)*(1.-smoothstep(.476,.480,P.x))*smoothstep(.008,.012,P.y)*(1.-smoothstep(.058,.065,P.y));a*=1.-NightLife.y*.73*win;}
+ }
 float z=r/(Lt.x>2.3?66.:50.),q=1./pow(1.+z*z,1.5);q*=1.-smoothstep(Lt.x>2.3?110.:70.,Lt.x>2.3?300.:190.,r);if(Nk>1.5)q*=Nk>2.5?0.:.55;/* there is street light already; 3: lamps of its own, and no torch at all */q*=smoothstep(Nd.w-.035,Nd.w+.005,P.y+.04*step(Nd.w,.001));/* the beam lands on the wall in front, not on the hills and houses behind it */col=a+vec3(1.09,1.05,.96)*(1.-(Nk>1.5?.92:.75)*min(a,1.))*q*mix(1.,k,.35+.65*smoothstep(0.,.5,q));
 float in2=0.;if(Dk>0.){vec2 r2=(P-Do.xy)/(Do.zw-Do.xy);if(D4.x>0.)r2.x-=r2.x>(D4.y+D4.z+1.)*.5?D4.z:r2.x>(D4.x+D4.y+1.)*.5?D4.y:r2.x>(D4.x+1.)*.5?D4.x:0.;if(Nd.x>0.&&r2.x>Nd.x*.5)r2.x-=Nd.x;if(r2.x>0.&&r2.x<1.&&r2.y>0.&&r2.y<1.)in2=Nd.y>.5?smoothstep(1.-Dk-.01,1.-Dk+.01,r2.y):Dk;}in2*=Nd.z;float lf2=0.;/* a leaf that stands open in front of a lit window */if(D4.x>0.&&Dk>0.){vec2 r2=(P-Do.xy)/(Do.zw-Do.xy);r2.x-=r2.x>(D4.y+D4.z+1.)*.5?D4.z:r2.x>(D4.x+D4.y+1.)*.5?D4.y:r2.x>(D4.x+1.)*.5?D4.x:0.;float z=step(.5,r2.x);float x=2.*r2.x-z-(2.*z-1.)*smoothstep(.15,1.,Dk)*1.05;if(x>0.&&x<1.&&r2.y>0.&&r2.y<1.&&!(x>.27&&x<.72&&r2.y>.1&&r2.y<.65))lf2=1.;in2*=1.-lf2;}
 vec3 n=Nk>.5&&Nk<1.5?texture(Nt,P).rgb:vec3(0.);/* blue where there is no sky: sunshine that is part of the picture (Painted brick), taken out again */if(n.b>.03&&n.g<.02)col/=1.+n.b*1.2;col=mix(col,vec3(.040,.058,.112)*(1.25-.8*P.y)*(Lt.x>2.3?1.5:1.)+vec3(1.,.97,.9)*n.b,n.g)*(1.-2.7*n.g*(1.-n.g))/* the pale fringe of leaves against the sky */;col=mix(col,max(col,vec3(1.,.87,.64)),max(n.r*(1.-lf2),in2*.95));
@@ -1246,7 +1252,7 @@ function torchStep(dt){if(doc?.light!==2||!st||st.done||st.er||st.auto/* a fill 
 /* paint is a film, not a board: "Why does this paint cast a shadow?" (862). The torch's shadow used to grow with the distance from the middle of the screen, over a centimetre at the far end of a train, and it was there on walls with no torch at all. Now a hair's breadth at most, and none under street lamps */function ltShadow(l,i,M,px){if(l.ref||move&&i===act||doc.light===2&&FLOOD.includes(doc.surf))return;const c=.06*PXCM(),dot=c*doc.W*px[0]>0?c/(px[0]*doc.W):0;if(dot<1.2)return;/* from far off it is thinner than a dot of the screen */let N;if(doc.light===1){const[a,b]=outNow()?sunDir(doc.sun||0):[-.76,.65],q=Math.hypot(a,b);N=[M[0],M[1],M[2]-a/q*c/doc.W*M[0],M[3]+b/q*c/doc.H*M[1]]}else{const[,x,y]=ltAt(),k=c/Math.max(48*PXCM(),Math.hypot(Math.max(x,1-x)*doc.W,Math.max(y,1-y)*doc.H));N=[M[0]*(1+k),M[1]*(1+k),M[2]-x*k*M[0],M[3]-y*k*M[1]]}ltS=.30;try{layerPass(l,i,N,px,0)}finally{ltS=0}}
 function ltShine(l,i,M,px){const live=st&&i===act&&stroking(),wet=shineAny&&l.id===shineL&&(!still||photoStill);if(l.ref||mat().curve||move&&i===act||!live&&blank.has(l.tex)||!(shiny()||wet))return;const[k,x,y]=ltAt();gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);bind(0,live&&liveT?liveT:l.tex);bind(8,shineTex);
  use(ltGo().b,u=>{ltU(u,px);gl.uniform4f(u.M,...M);gl.uniform1i(u.L,0);gl.uniform1i(u.Wt,8);gl.uniform1f(u.WG,wet?WETG[doc.surf]??.75:0);gl.uniform1f(u.Mk,shiny()?1:0);gl.uniform1f(u.op,l.op);/* where the light is mirrored to your eye: the torch is by your head, the sun's is up to its own side of what you look at, and goes over with it */const sd=outNow()?sunDir(doc.sun||0):null,sx=sd?.5+.36*sd[0]:.40,sy=sd?.52-.36*sd[1]:.36,c=still?[sx,sy]:[((innerWidth*sx-view.x)/view.s)/doc.W,((innerHeight*sy-view.y)/view.s)/doc.H];gl.uniform3f(u.Hp,...(k===1||FLOOD.includes(doc.surf)?c:[x,y]),0);const moving=!still&&k===2,roadOn=moving&&road?.on&&road.tex,blue=moving&&blueFrame[1]>0&&hr?.blue?.k===doc.surf;gl.uniform4f(u.Rv,...(roadOn?road.v:[0,0,0,0]));gl.uniform3f(u.Blue,...(blue?blueFrame:[0,0,0]));bind(14,roadOn||(blue&&doc.surf==='luton'&&road?.tex)||surf);gl.uniform1i(u.Rd,14)});Q()}
-function ltShade(M,px){gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.DST_COLOR,gl.SRC_COLOR,gl.ZERO,gl.ONE);use(ltGo().a,u=>{ltU(u,px);shutterDetailU(u);scanU(u,px,surfPx&&mat().scan,1);gl.uniform4f(u.M,...M);gl.uniform2f(u.px,...px);if(u.Do)gl.uniform4f(u.Do,DOOR.x0/DOOR.W,DOOR.y0/DOOR.H,DOOR.x1/DOOR.W,DOOR.y1/DOOR.H);gl.uniform1f(u.Dk,surfDoor?doorS:0);if(doc.light===2){if(u.D4)gl.uniform3f(u.D4,...door4());const N=nightOf(),t=nightTex();gl.uniform3f(u.Na,...N.a);gl.uniform4f(u.Nl,...N.l);gl.uniform3f(u.Nc,...N.c);gl.uniform4f(u.Nd,DOOR.two?DOOR.two/(DOOR.x1-DOOR.x0):0,DOOR.roll?1:0,surfDoor&&(!DOOR.one||DOOR.four)?1:0,outNow()?.[0]||0);gl.uniform4f(u.Nr,...(TUBES[doc.surf]||[0,1,0,0]));gl.uniform1f(u.Nk,t?DARK.includes(doc.surf)?FLOOD.includes(doc.surf)?3:2:1:0);bind(13,t||surf);gl.uniform1i(u.Nt,13);const l=t?.l&&surfMap;gl.uniform1f(u.Nn,l?1:0);bind(15,l?t.l:surf);gl.uniform1i(u.Lm,15)}else gl.uniform1f(u.Nn,0);{const live=!still&&doc.light===2,w=live&&road?.on&&road.tex,blue=live&&blueFrame[1]>0&&hr?.blue?.k===doc.surf;gl.uniform3f(u.Blue,...(blue?blueFrame:[0,0,0]));gl.uniform4f(u.Rv,...(w?road.v:[0,0,0,0]));bind(14,w||(blue&&doc.surf==='luton'&&road?.tex)||surf);gl.uniform1i(u.Rd,14)}});Q();gl.disable(gl.BLEND)}
+function ltShade(M,px){gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.DST_COLOR,gl.SRC_COLOR,gl.ZERO,gl.ONE);use(ltGo().a,u=>{ltU(u,px);shutterDetailU(u);nightLifeU(u);scanU(u,px,surfPx&&mat().scan,1);gl.uniform4f(u.M,...M);gl.uniform2f(u.px,...px);if(u.Do)gl.uniform4f(u.Do,DOOR.x0/DOOR.W,DOOR.y0/DOOR.H,DOOR.x1/DOOR.W,DOOR.y1/DOOR.H);gl.uniform1f(u.Dk,surfDoor?doorS:0);if(doc.light===2){if(u.D4)gl.uniform3f(u.D4,...door4());const N=nightOf(),t=nightTex();gl.uniform3f(u.Na,...N.a);gl.uniform4f(u.Nl,...N.l);gl.uniform3f(u.Nc,...N.c);gl.uniform4f(u.Nd,DOOR.two?DOOR.two/(DOOR.x1-DOOR.x0):0,DOOR.roll?1:0,surfDoor&&(!DOOR.one||DOOR.four)?1:0,outNow()?.[0]||0);gl.uniform4f(u.Nr,...(TUBES[doc.surf]||[0,1,0,0]));gl.uniform1f(u.Nk,t?DARK.includes(doc.surf)?FLOOD.includes(doc.surf)?3:2:1:0);bind(13,t||surf);gl.uniform1i(u.Nt,13);const l=t?.l&&surfMap;gl.uniform1f(u.Nn,l?1:0);bind(15,l?t.l:surf);gl.uniform1i(u.Lm,15)}else gl.uniform1f(u.Nn,0);{const live=!still&&doc.light===2,w=live&&road?.on&&road.tex,blue=live&&blueFrame[1]>0&&hr?.blue?.k===doc.surf;gl.uniform3f(u.Blue,...(blue?blueFrame:[0,0,0]));gl.uniform4f(u.Rv,...(w?road.v:[0,0,0,0]));bind(14,w||(blue&&doc.surf==='luton'&&road?.tex)||surf);gl.uniform1i(u.Rd,14)}});Q();gl.disable(gl.BLEND)}
 /* ---------- night (768) ----------
    With the torch on, the whole place turns to night: "I mean the location like it turns to night". Out of doors a dark sky with stars, moonlight on the wall, a few windows lit and here and there a street lamp out of the picture; underground and indoors the lamps are off. lamp: where in the wall's picture (it hangs above it), reach in two metres, strength */
 const LAMP=[.235,.135,.050],MOON=[.10,.13,.21],NIGHT={brick:[.93,-.06,.95],shutter:[.90,-.06,.95],shops:[.50,-.10,1],gate:[.05,.02,.85,.85],panel:[.33,-.10,1,.8],van:[1.03,-.05,1,.8],'van|t':[1.1,-.02,.8,.8],sprinter:[.60,-.15,.95,.55],longsprinter:[.52,-.40,1.3,.55],water:[-.05,.30,.75,1,MOON]};
@@ -1276,30 +1282,48 @@ function shutterDetailStep(dt){
  }else{d.cam=0;d.angle=0}
  if(oldA!==d.angle||oldP!==d.pulse)dirtyView=true;
 }
+/* Weather beyond the Warehouse's existing windows; distant flat windows on
+   Panel. Long irregular quiet intervals, a few smooth steps per second during
+   each event only, and no work while painting, hidden, reduced-motion or offscreen.
+   Night's actual photo masks still shade both the paint and wall; no new fake sky. */
+let nightLife=null,nightLifeFor='';
+const nightLifeU=u=>{const d=nightLife,on=!still&&doc.light===2&&!calm.matches&&d?.key===doc.surf;gl.uniform2f(u.NightLife,on&&d.key==='warehouse'?d.v:0,on&&d.key==='panel'?d.v:0)};
+function nightLifeStep(dt){
+ const key=doc.surf+doc.id+doc.light;if(nightLifeFor!==key){if(nightLife?.v)dirtyView=true;nightLifeFor=key;nightLife=null}
+ const k=doc.surf;if(!surfPx||doc.light!==2||!ltOn()||(k!=='warehouse'&&k!=='panel')||calm.matches||!NIGHTS[k]){if(nightLife?.v)dirtyView=true;nightLife=null;return}
+ const L=nightLife??={key:k,at:ambGap(k==='warehouse'?42:70,k==='warehouse'?108:145),v:0,t:0,T:0,f:0};
+ const visible=k==='warehouse'?shutterVisible(.80,.54,.29):shutterVisible(.456,.036,.032);
+ if(!visible||stroking()||move||card||wingRest()){if(L.v){L.v=0;dirtyView=true}if(L.T){L.T=0;L.at=ambGap(75,165)}return}
+ if(!L.T){if((L.at-=dt)>0)return;L.T=k==='warehouse'?ambR(26,46):ambR(35,75);L.t=0;L.f=0}
+ L.t+=dt;L.f+=dt;if(L.f<.25&&L.t<L.T)return;L.f=0;
+ const ease=x=>{x=cl(x,0,1);return x*x*(3-2*x)},t=L.t/L.T,v=k==='warehouse'?ease(t/.43)*ease((1-t)/.44):ease(L.t/.9)*ease((L.T-L.t)/1.25);
+ if(Math.abs(v-L.v)>.001||L.t>=L.T){L.v=v;dirtyView=true}if(L.t>=L.T){L.v=0;L.T=0;L.at=ambGap(k==='warehouse'?108:110,k==='warehouse'?220:260)}
+}
 /* ---------- the street at night (792) ----------
    From the owner's clip of the van: now and then the street lamp dips, and a car goes by: its white lights slide over the van and the wet road, then its red ones. luton-road.webp, measured from the clip: what is left with the lamp out, where a car's white lights catch, and its red ones. It is part of the night's own light (`Rv` in ltGo), so black paint stays black and white paint flares. A sheet over the wall that lightens what is under it looked right in Chrome and covered the whole wall in Safari's engine: don't try that again. The wall is only redrawn while a light moves. In no saved picture, gone while somebody paints, none with reduced motion. Never more than three dips in a second. No sound */
-const ROAD={luton:'luton-road.webp',/* the cool lamp on the middle pier, and a car behind you (802) */under:'under-road.webp'},/* the lamp's dips as they are in the clip: when (seconds), how far (1 is out) */DIPS=[[[0,0],[.10,.36],[.20,.18],[.28,.24],[.39,.92],[.60,.14],[.95,.20],[1.25,0]],[[0,0],[.16,.40],[.32,0]],[[0,0],[.14,.96],[.30,.14],[.50,.58],[.62,.56],[.78,.14],[1.10,.22],[1.40,0]]];
+const ROAD={luton:'luton-road.webp',/* the cool lamp on the middle pier, and a car behind you (802) */under:'under-road.webp',brick:'brick-road.webp',shops:'shops-road.webp'},/* the lamp's dips as they are in the clip: when (seconds), how far (1 is out) */DIPS=[[[0,0],[.10,.36],[.20,.18],[.28,.24],[.39,.92],[.60,.14],[.95,.20],[1.25,0]],[[0,0],[.16,.40],[.32,0]],[[0,0],[.14,.96],[.30,.14],[.50,.58],[.62,.56],[.78,.14],[1.10,.22],[1.40,0]]];
 /* A visual road pass follows the same clock as the tyres. A scene without
    surroundings can still have its existing silent light movement. */
 const roadSoundClock=c=>c&&S.room&&hr?.passClock===c&&ac?.state==='running'?ac.currentTime:null;
 const roadSoundBusy=()=>S.room&&hr?.k===doc.surf&&(hr.remote||hr.pending||hr.blue||now<hr.passUntil||ac?.currentTime<hr.pauseUntil);
 const roadLightX=(t,T)=>-.40+t/T*1.02;
+const streetNightRoad=k=>k==='brick'||k==='shops';
 let road=null,roadFor='';const roadOut=()=>{if(!road)return;if(road.tex)gl.deleteTexture(road.tex.t);if(road.on)dirtyView=true;road=null};
-function roadStep(dt){const A=ROAD[doc.surf],k=doc.surf+doc.id+doc.light;if(roadFor!==k){roadFor=k;roadOut()}if(!A||doc.light!==2||!surfPx||calm.matches||!NIGHTS[doc.surf]){roadOut();return}
- if(!road){const R=road={tex:null,q:0,dipAt:ambGap(9,22),carAt:ambGap(16,36),dip:null,car:null,on:false,v:[0,-9,-9,0]},im=new Image;im.onload=()=>{if(road!==R)return;const t=gl.createTexture();gl.activeTexture(gl.TEXTURE7);gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,gl.RGBA,gl.UNSIGNED_BYTE,im);for(const[k,v]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);R.tex={t}};im.src=A}
- const R=road;if(!R.tex)return;const busy=stroking()||move||!!card,rest=wingRest();if(busy)quiet=now;R.q=rest?0:cl(R.q+dt/(busy||now-quiet<.7?-.18:.5),0,1);if(!R.q&&(R.dip||R.car||R.come)){R.dip=R.car=R.come=null;R.dipAt=ambGap(12,26);R.carAt=ambGap(18,40)}
+function roadStep(dt){const A=ROAD[doc.surf],k=doc.surf+doc.id+doc.light,street=streetNightRoad(doc.surf);if(roadFor!==k){roadFor=k;roadOut()}if(!A||doc.light!==2||!surfPx||calm.matches||document.hidden||!NIGHTS[doc.surf]){roadOut();return}
+ if(!road){const R=road={tex:null,q:0,dipAt:street?Infinity:ambGap(9,22),carAt:street?ambGap(35,75):ambGap(16,36),dip:null,car:null,on:false,v:[0,-9,-9,0]},im=new Image;im.onload=()=>{if(road!==R)return;const t=gl.createTexture();gl.activeTexture(gl.TEXTURE7);gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,gl.RGBA,gl.UNSIGNED_BYTE,im);for(const[k,v]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);R.tex={t}};im.src=A}
+ const R=road;if(!R.tex)return;const busy=stroking()||move||!!card,rest=wingRest();if(busy)quiet=now;R.q=rest?0:cl(R.q+dt/(busy||now-quiet<.7?-.18:.5),0,1);if(!R.q&&(R.dip||R.car||R.come)){R.dip=R.car=R.come=null;R.dipAt=street?Infinity:ambGap(12,26);R.carAt=street?ambGap(45,95):ambGap(18,40)}
  if(R.q===1&&!hr?.blue){
   if(!R.dip&&!R.car&&!R.come&&(R.carAt-=dt)<0){
    if(roadSoundBusy())R.carAt=ambR(4,9);
-   else{const T=ambR(.92,1.2)*(doc.surf==='under'?1.6:1),lead=T*.90/1.02,heard=hearPass(1),clock=heard?hr?.passClock:null;
-    R.come={t:heard?Math.max(0,heard-lead):0,clock,at:clock?clock.peak-lead:0,T,gap:ambR(1.08,1.3)};
-    R.carAt=ambGap(24,56)}
+   else{const dir=street&&Math.random()<.5?-1:1,T=street?ambR(1.4,1.85):ambR(.92,1.2)*(doc.surf==='under'?1.6:1),lead=T*.90/1.02,heard=hearPass(dir),clock=heard?hr?.passClock:null;
+    R.come={t:heard?Math.max(0,heard-lead):0,clock,at:clock?clock.peak-lead:0,T,gap:ambR(1.08,1.3),dir};
+    R.carAt=street?ambGap(55,115):ambGap(24,56)}
   }
-  if(!R.dip&&!R.car&&!R.come&&(R.dipAt-=dt)<0){R.dip={t:0,p:DIPS[Math.random()*3|0]};R.dipAt=ambGap(12,32)}
-  if(R.come){const C=R.come,t=roadSoundClock(C.clock);if(t!==null)C.t=C.at-t;else C.t-=dt;if(C.t<=0){R.car={t:Math.max(0,-C.t),T:C.T,gap:C.gap,clock:C.clock,at:C.at};R.come=null}}
+  if(!street&&!R.dip&&!R.car&&!R.come&&(R.dipAt-=dt)<0){R.dip={t:0,p:DIPS[Math.random()*3|0]};R.dipAt=ambGap(12,32)}
+  if(R.come){const C=R.come,t=roadSoundClock(C.clock);if(t!==null)C.t=C.at-t;else C.t-=dt;if(C.t<=0){R.car={t:Math.max(0,-C.t),T:C.T,gap:C.gap,dir:C.dir,clock:C.clock,at:C.at};R.come=null}}
  }
  let v=0;if(R.dip){const D=R.dip,p=D.p;D.t+=dt;for(let i=1;i<p.length;i++)if(D.t<p[i][0]){const[a,b]=p[i-1],[c,d]=p[i];v=mix(b,d,(D.t-a)/(c-a));break}if(D.t>=p[p.length-1][0])R.dip=null}
- let a=-9,b=-9;if(R.car){const C=R.car,t=roadSoundClock(C.clock);C.t=t!==null?Math.max(0,t-C.at):C.t+dt;a=roadLightX(C.t,C.T);b=roadLightX(C.t-C.gap,C.T);if(b>1.45){R.car=null;a=b=-9}}
+ let a=-9,b=-9;if(R.car){const C=R.car,t=roadSoundClock(C.clock);C.t=t!==null?Math.max(0,t-C.at):C.t+dt;a=roadLightX(C.t,C.T);b=roadLightX(C.t-C.gap,C.T);if(b>1.45){R.car=null;a=b=-9}else if(C.dir<0){a=1-a;b=1-b}}
  const on=v>0||a>-9;R.v=[v*R.q*.94,a,b,R.q];if(on||R.on)dirtyView=true;R.on=on}
 /* ---------- a drip in the warehouse, headlights in the car park (801) ----------
    Two small programs of their own, made the first time they are wanted. Both work on the finished screen: it is copied, and laid back changed. So the photo, the paint and the paint's reflection all move or light up together, and the programs that show the paint are not touched. If a device refuses one, nothing happens and the wall stays as it is. The wall is only redrawn while something moves. Gone while somebody paints, never in saved pictures, none with reduced motion. No sound */
@@ -1643,15 +1667,29 @@ function mwDraw(g,X,Y,Z,cars){cars=cars.filter(c=>c.z>=mwIn(c)-1e-6);const im=mw
   const sp=.34*b*(L?1.15:1);for(const[o,f]of[[-.36,1.3],[.36,-1.1]])put(360,300,400,260,x+(o*w-(L?185:165)+10*Math.sin(q*3.1*f))*s,y-(L?135:120)*s,(L?370:330)*s,(L?190:170)*s,sp*(.8+.2*Math.sin(q*5+f)));
   const m=Math.max(s,.16);for(const e of[-1,1]){glow(X(x+e*lx*s),Y(y-ly*s),(70*m+16)*Z,'255,34,22',a*(s<.35?.9:.42));if(s<.34){g.fillStyle=`rgba(255,${s<.25?96:130},84,${a*cl((.40-s)/.12,0,1)})`;g.beginPath();g.arc(X(x+e*lx*s),Y(y-ly*s),(3.4+9*s)*Z,0,6.3);g.fill()}}}
  g.restore()}
-const mwOut=()=>{mw=null;$('mw').style.display='none';$('mw').textContent='';$('mwC')?.remove()};
-function mwStep(dt){if(doc.surf!=='motorway'||!surfPx){if(mw)mwOut();return}if(!mw){const c=document.createElement('canvas');c.id='mwC';$('mw').after(c);$('mw').innerHTML=MWS.map(([x,y])=>`<i style="left:${x/MW.W*100}%;top:${y/MW.H*100}%;width:${280/MW.W*100}%;height:${250/MW.H*100}%"></i>`).join('');mw={c,g:c.getContext('2d'),cars:mwPose(),f:1,next:[ambR(1,3),ambR(1.5,4),ambR(2,6),ambR(3,6)],sg:[...$('mw').children],st:[0,0,0,0],plan:[],pAt:ambR(7,12),sig:'',tide:{up:true,t:ambR(14,26)}}}
+/* Gantry camera: a single white discharge for a faster car crossing the gantry's
+   road-side camera zone. The camera faces the carriageway: the brightest light falls
+   on the car and wet tarmac, only a faint spill reaches the sign above. Separate DOM
+   sheet for this brief event; no extra render, timer or texture when it is quiet. */
+let mwCameraAt=0;const MW_CAMERA_Z=42,MW_CAMERA_T=.16;
+const mwCameraLimit=n=>n===2?40:n===3?60:n===0?50:null;
+function mwCameraCross(R,c,z,go,t){const limit=mwCameraLimit(R.st[c.l]);if(!go||R.flash||t<mwCameraAt||c.k>3||c.v<=0||z>=MW_CAMERA_Z||c.z<MW_CAMERA_Z||limit==null||c.v*2.23694<=limit+4||fx?.fit||R.plan.length)return false;
+ const s=MW.k/c.z;R.flash={t:0,x:mwX(c.l,s)/MW.W*100,y:mwY(s)/MW.H*100};mwCameraAt=t+ambR(18,30);return true}
+function mwCameraPaint(R,x0,y0,Z,go,d){const e=R.flashEl,f=R.flash;if(!go||!f||(f.t+=d)>=MW_CAMERA_T){R.flash=null;if(e.style.display!=='none')e.style.display='none';return}
+ const a=Math.sin(Math.PI*Math.min(1,f.t/MW_CAMERA_T))**.75;
+ if(e.style.display==='none'){e.style.width=MW.W*Z+'px';e.style.height=MW.H*Z+'px';e.style.transform=`translate(${x0}px,${y0}px)`;
+ const x=f.x,y=f.y;e.style.background=`radial-gradient(ellipse 4.5% 5% at ${x}% ${y-2.4}%,rgba(232,245,255,.62),rgba(225,241,255,.21) 50%,transparent 100%),radial-gradient(ellipse 9% 9% at ${x}% ${y+3.3}%,rgba(224,241,255,.46),rgba(200,225,246,.17) 43%,transparent 100%),radial-gradient(ellipse 13% 6% at ${x}% 51%,rgba(228,242,255,.10),transparent 100%)`;e.style.display='block'}e.style.opacity=a.toFixed(3)}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&mw){mw.flash=null;mw.flashEl.style.display='none'}});
+const mwOut=()=>{mw=null;$('mw').style.display='none';$('mw').textContent='';$('mwC')?.remove();$('mwFlash')?.remove()};
+function mwStep(dt){if(doc.surf!=='motorway'||!surfPx){if(mw)mwOut();return}if(!mw){mwCameraAt=Math.max(mwCameraAt,now+ambR(4,9));const c=document.createElement('canvas');c.id='mwC';$('mw').after(c);const flashEl=document.createElement('div');flashEl.id='mwFlash';flashEl.setAttribute('aria-hidden','true');flashEl.style.cssText='position:fixed;left:0;top:0;pointer-events:none;display:none;mix-blend-mode:screen';c.after(flashEl);$('mw').innerHTML=MWS.map(([x,y])=>`<i style="left:${x/MW.W*100}%;top:${y/MW.H*100}%;width:${280/MW.W*100}%;height:${250/MW.H*100}%"></i>`).join('');mw={c,flashEl,g:c.getContext('2d'),cars:mwPose(),f:1,next:[ambR(1,3),ambR(1.5,4),ambR(2,6),ambR(3,6)],sg:[...$('mw').children],st:[0,0,0,0],plan:[],pAt:ambR(7,12),sig:'',tide:{up:true,t:ambR(14,26)}}}
  const R=mw,v=view,e=$('mw').style,rest=wingRest(),busy=stroking()||move||!!card,x0=v.x-surfSc[0]/surfSc[2]*doc.W*v.s,y0=v.y-surfSc[1]/surfSc[3]*doc.H*v.s,Z=doc.W/surfSc[2]*v.s/MW.W;if(busy)quiet=now;
- e.display=rest?'none':'block';R.c.style.display=e.display;if(rest)return;e.width=MW.W*Z+'px';e.height=MW.H*Z+'px';e.transform=`translate(${x0}px,${y0}px)`;
- const go=!busy&&!calm.matches&&now-quiet>.7,d=Math.min(dt,.06);
+ e.display=rest?'none':'block';R.c.style.display=e.display;if(rest){mwCameraPaint(R,x0,y0,Z,false,0);return;}e.width=MW.W*Z+'px';e.height=MW.H*Z+'px';e.transform=`translate(${x0}px,${y0}px)`;
+ const go=!busy&&!calm.matches&&now-quiet>.7,d=Math.min(dt,.06),cameraGo=go&&S.scene!==false&&!calmAsk.matches&&!document.hidden;
  /* the speed signs: every one goes dark for a moment and then shows the new number, one lane after the other. 0: his photo's own 50, 1 dark, 2: 40, 3: 60, 4: a red cross */if(go&&!R.plan.length&&!fx?.fit&&(R.pAt-=d)<0){const now0=R.st.join(),to=now0==='0,0,0,0'?(Math.random()<.45?[4,2,2,2]:Math.random()<.65?[2,2,2,2]:[3,3,3,3]):now0==='4,2,2,2'?[2,2,2,2]:[0,0,0,0];to.forEach((n,i)=>{if(n!==R.st[i])R.plan.push([i*.42,i,1],[i*.42+.34,i,n])});R.pT=0;R.pAt=ambR(11,20)}
  if(R.plan.length){R.pT+=d;R.plan=R.plan.filter(([t,i,n])=>{if(R.pT<t)return true;R.st[i]=n;const q=R.sg[i].style;q.opacity=n?1:0;if(n)q.backgroundPosition=(n-1)/3*100+'% 0';return false})}
  /* the traffic comes in bunches, with an empty road between (840): in a lull hardly anything sets off */{const T=R.tide;if((T.t-=d)<0){T.up=!T.up;T.t=ambR(...HEAR.motorway[T.up?'up':'rest']);if(T.up)R.next=R.next.map(()=>ambR(.3,7))}}
- if(!calm.matches){for(const c of R.cars){c.z+=c.v*d;c.q=(c.q||0)+d}R.cars=R.cars.filter(c=>c.v>0?c.z<170&&!(busy&&c.z<mwIn(c)):c.z>-90);if(go)R.next.forEach((t,l)=>{if((R.next[l]=t-d*(R.tide.up?1.1:.10))<0){const L=l===0&&Math.random()<.42;const V=[25,29,33][l];R.cars.push(l===3?{k:5,l:0,z:300,v:-ambR(27,32)}:{k:L?4:Math.random()*4|0,l,z:(L?2.6:3.3)-V*2.4,v:V});R.next[l]=l===3?ambR(2.5,9):ambR(...[[3.5,9],[4,12],[5,16]][l])}})}
+ if(!calm.matches){for(const c of R.cars){const z=c.z;c.z+=c.v*d;c.q=(c.q||0)+d;mwCameraCross(R,c,z,cameraGo,now)}R.cars=R.cars.filter(c=>c.v>0?c.z<170&&!(busy&&c.z<mwIn(c)):c.z>-90);if(go)R.next.forEach((t,l)=>{if((R.next[l]=t-d*(R.tide.up?1.1:.10))<0){const L=l===0&&Math.random()<.42;const V=[25,29,33][l];R.cars.push(l===3?{k:5,l:0,z:300,v:-ambR(27,32)}:{k:L?4:Math.random()*4|0,l,z:(L?2.6:3.3)-V*2.4,v:V});R.next[l]=l===3?ambR(2.5,9):ambR(...[[3.5,9],[4,12],[5,16]][l])}})}
+ mwCameraPaint(R,x0,y0,Z,cameraGo,d);
  /* only the piece of road that can be seen, thirty times a second */R.f+=dt;const sig=[x0,y0,Z,innerWidth,innerHeight].map(q=>q.toFixed(2)).join();if(sig===R.sig&&(R.f<1/31||calm.matches&&R.pic))return;const any=R.cars.some(c=>c.z>=mwIn(c));if(!any&&!R.any&&sig===R.sig){R.f=0;return}R.sig=sig;R.f=0;
  const a=Math.max(0,Math.floor(x0)),b=Math.max(0,Math.floor(y0+MW.top*Z)),w=Math.min(innerWidth,Math.ceil(x0+MW.W*Z))-a,h=Math.min(innerHeight,Math.ceil(y0+MW.H*Z))-b,c=R.c;if(w<2||h<2){c.style.display='none';return}const p=Math.min(devicePixelRatio||1,PHONE?2:1.5),cw=Math.round(w*p),chh=Math.round(h*p);if(c.width!==cw||c.height!==chh){c.width=cw;c.height=chh;c.style.width=w+'px';c.style.height=h+'px'}c.style.transform=`translate(${a}px,${b}px)`;
  R.g.setTransform(1,0,0,1,0,0);R.g.clearRect(0,0,cw,chh);R.any=any;R.pic=mwPic().complete;mwDraw(R.g,x=>(x0+x*Z-a)*p,y=>(y0+y*Z-b)*p,Z*p,R.cars)}
@@ -1677,21 +1715,22 @@ function ripStep(){const F=fx?.k==='rip'?fx:null,D=F?.d||[];if(!D.length||!surfP
   const ring=r=>{for(let i=0;i<=56;i++){const a=i/56*Math.PI*2,z=z0+r*Math.sin(a),y=640+1907/Math.max(z,3),x=724+1200*(x0+r*Math.cos(a))/Math.max(z,3);i?g.lineTo(X(x),Y(y)):g.moveTo(X(x),Y(y))}g.closePath()};
   const gap=.105+.02*t;for(let n=0;n<4;n++){const r=.05+.42*t-n*gap;if(r<.02)continue;const s=d.a*F.q*Math.exp(-t*.72)*[.85,1,.7,.4][n]*Math.min(1,t/.06)/Math.sqrt(.5+r*1.1);for(const[o,w,v,f]of[[0,.36,'250,253,255',.62],[-.40,.40,'22,27,27',.50]]){/* soft on both sides: five thin layers, each a little narrower */for(let j=0;j<5;j++){const e=.12+j*.10,r1=r+(o+w*(.85-e*.85))*gap,r2=r+(o-w*(1.45-e*1.45))*gap;if(r2<.01)continue;g.fillStyle=`rgba(${v},${Math.min(.24,.30*f*s)})`;g.beginPath();ring(r1);ring(r2);g.fill('evenodd')}}}}
  g.restore()}
-/* ---------- the room over the Midnight Shutters (873) ----------
-   "There was a person in midnight shutters walking around in the window upstairs (add blue tv flickering)": in the owner's clip a dark figure goes past behind the lit curtain. The television stands low on the right and lights the cloth blue; it changes with every cut of the film, never more than twice in a second. Somebody walks past, or stops for a while and goes on or turns back. The walk is the real one from Brooklyn, only its soft shadow, and it falls on the cloth alone: the bars stay in front (tools/walls/midnight_room.py). A small sheet over the wall, so nothing is redrawn for it, and it goes on while somebody paints */
+/* Midnight Shutters: keep the blue TV playing behind the actual bars/curtains,
+   but only occasionally does an indistinct soft shadow briefly move across the cloth.
+   The former walking-person sprite neither loads nor leaves a recognizable silhouette. */
 const ROOM=[.3385,.2320,.5335,.3440];let roomS=null;const roomOut=()=>{roomS?.c.remove();roomS=null};
-function whoStep(R,dt){let p=R.p;if(!p){if((R.pAt-=dt)>0)return;const d=Math.random()<.5?1:-1;p=R.p={x:d>0?-.24:1.24,d,face:d,v:1,f:Math.random()*64,stop:Math.random()<.65?ambR(.22,.78):null,wait:0,turn:Math.random()<.5}}
- if(p.stop!=null&&(p.d>0?p.x>p.stop-.10:p.x<p.stop+.10)){p.wait=ambR(2.5,7);p.stop=null}
- const stand=p.wait>0;if(stand&&(p.wait-=dt)<=0&&p.turn)p.d=-p.d;const to=stand&&p.wait>0?0:1;p.face+=cl(p.d-p.face,-dt/.28,dt/.28);const go=Math.abs(p.face-p.d)>.5?0:to;p.v+=(go-p.v)*(1-Math.exp(-dt/.20));if(p.v<.02&&!go)p.v=0;p.x+=p.d*.44*p.v*dt;p.f=(p.f+21*p.v*dt)%64;p.t=(p.t||0)+dt;
- if(p.d>0?p.x>1.26:p.x<-.26){R.p=null;R.pAt=ambR(5,16)}}
+function roomShadowStep(R,dt,rest){if(rest){if(R.shadow){R.shadow=null;R.shadowAt=ambGap(60,130)}return}
+ if(!R.shadow){if((R.shadowAt-=dt)>0)return;R.shadow={t:0,T:ambR(1.8,3.4),dir:Math.random()<.5?1:-1,width:ambR(.85,1.4),a:ambR(.26,.39)}}
+ const p=R.shadow;p.t+=dt;if(p.t>=p.T){R.shadow=null;R.shadowAt=ambGap(75,170)}}
 function roomStep(dt){if(doc.surf!=='midnight'||!surfPx||calm.matches){if(roomS)roomOut();return}
- if(!roomS){const c=document.createElement('canvas');c.id='rmC';c.style.cssText='position:fixed;left:0;top:0;pointer-events:none';$('mw').after(c);roomS={c,g:c.getContext('2d'),o:document.createElement('canvas'),im:null,who:null,tv:.4,to:.5,at:0,p:null,pAt:ambR(2,5),f:1};const R=roomS;for(const[k,u]of[['im','midnight-room.webp'],['who','midnight-who.webp']]){const i=new Image;i.onload=()=>R[k]=i;i.src=u}}
- const R=roomS;if(wingRest()){R.c.style.display='none';return}if(!R.im)return;R.f+=dt;if(R.f<1/31)return;const d=Math.min(R.f,.1);R.f=0;
- if((R.at-=d)<0){R.at=Math.random()<.35?ambR(.5,.9):ambR(1,3.6);R.to=Math.random()<.2?ambR(.12,.28):ambR(.5,1)}R.tv+=(R.to-R.tv)*(1-Math.exp(-d/.05));R.t=(R.t||0)+d;if(R.who)whoStep(R,d);
- const Z=doc.W/surfSc[2]*view.s,Q=doc.H/surfSc[3]*view.s,x=view.x+(ROOM[0]-surfSc[0])*Z,y=view.y+(ROOM[1]-surfSc[1])*Q,w=(ROOM[2]-ROOM[0])*Z,h=(ROOM[3]-ROOM[1])*Q,c=R.c,s=c.style;if(x+w<0||y+h<0||x>innerWidth||y>innerHeight){s.display='none';return}
+ if(!roomS){const c=document.createElement('canvas');c.id='rmC';c.style.cssText='position:fixed;left:0;top:0;pointer-events:none';$('mw').after(c);roomS={c,g:c.getContext('2d'),o:document.createElement('canvas'),im:null,tv:.4,to:.5,at:0,shadow:null,shadowAt:ambGap(38,82),f:1};const R=roomS;const i=new Image;i.onload=()=>R.im=i;i.src='midnight-room.webp'}
+ const R=roomS;if(wingRest()){roomShadowStep(R,dt,true);R.c.style.display='none';return}if(!R.im)return;R.f+=dt;if(R.f<1/31)return;const d=Math.min(R.f,.1);R.f=0;
+ if((R.at-=d)<0){R.at=Math.random()<.35?ambR(.5,.9):ambR(1,3.6);R.to=Math.random()<.2?ambR(.12,.28):ambR(.5,1)}R.tv+=(R.to-R.tv)*(1-Math.exp(-d/.05));R.t=(R.t||0)+d;
+ const Z=doc.W/surfSc[2]*view.s,Q=doc.H/surfSc[3]*view.s,x=view.x+(ROOM[0]-surfSc[0])*Z,y=view.y+(ROOM[1]-surfSc[1])*Q,w=(ROOM[2]-ROOM[0])*Z,h=(ROOM[3]-ROOM[1])*Q,c=R.c,s=c.style;if(x+w<0||y+h<0||x>innerWidth||y>innerHeight){roomShadowStep(R,d,true);s.display='none';return}roomShadowStep(R,d,stroking()||move||card);
  const I=R.im,iw=I.naturalWidth,ih=I.naturalHeight/2,k=Math.min(1,w*Math.min(devicePixelRatio||1,2)/iw),W=Math.max(8,Math.round(iw*k)),H=Math.max(4,Math.round(ih*k));if(c.width!==W||c.height!==H){c.width=R.o.width=W;c.height=R.o.height=H}s.display='block';s.width=w+'px';s.height=h+'px';s.transform=`translate(${x}px,${y}px)`;/* a piece can show only a part of the wall */const l=view.x-x,t=view.y-y,r=x+w-view.x-doc.W*view.s,b=y+h-view.y-doc.H*view.s;s.clipPath=`inset(${Math.max(0,t)}px ${Math.max(0,r)}px ${Math.max(0,b)}px ${Math.max(0,l)}px)`;
  const g=R.g;g.clearRect(0,0,W,H);g.globalAlpha=cl(R.tv*(.96+.04*Math.sin(R.t*5.3)),0,1);g.drawImage(I,0,0,iw,ih,0,0,W,H);g.globalAlpha=1;
- if(R.p){const p=R.p,G=R.o.getContext('2d'),S=H*1.14,f=p.f|0;G.setTransform(1,0,0,1,0,0);G.globalCompositeOperation='source-over';G.clearRect(0,0,W,H);G.translate((p.x+.004*Math.sin(p.t*1.7))*W,H*.05);G.scale(Math.sign(p.face||1)*Math.max(.62,Math.abs(p.face)),1);G.drawImage(R.who,f%8*80,(f>>3)*80,80,80,-S*.5,0,S,S);G.setTransform(1,0,0,1,0,0);G.globalCompositeOperation='destination-in';G.drawImage(I,0,ih,iw,ih,0,0,W,H);g.globalAlpha=.84;g.drawImage(R.o,0,0);g.globalAlpha=1}}
+ if(R.shadow){const p=R.shadow,G=R.o.getContext('2d'),t=p.t/p.T,x=(p.dir>0?mix(-.09,1.09,t):mix(1.09,-.09,t))*W,y=H*(.45+.12*Math.sin(t*Math.PI)),r=H*.63;
+  G.clearRect(0,0,W,H);G.save();G.translate(x,y);G.scale(p.width,1);const shade=G.createRadialGradient(0,0,0,0,0,r);shade.addColorStop(0,'rgba(10,13,15,.95)');shade.addColorStop(.40,'rgba(10,13,15,.72)');shade.addColorStop(1,'rgba(10,13,15,0)');G.fillStyle=shade;G.fillRect(-r,-r,2*r,2*r);G.restore();G.globalCompositeOperation='destination-in';G.drawImage(I,0,ih,iw,ih,0,0,W,H);G.globalCompositeOperation='source-over';g.globalAlpha=p.a*Math.sin(t*Math.PI)**1.5;g.drawImage(R.o,0,0);g.globalAlpha=1}}
 const GLINT={beck:{y:.782,eye:.42,v:26,n:64},water:{y:.930,eye:.45,v:20,n:52}};let gli=null;
 const gliOut=()=>{gli=null;$('waC')?.remove()};
 function gliBake(im,A){const W=1280,H=Math.round(W*im.naturalHeight/im.naturalWidth),y0=Math.round(H*A.y),h=H-y0,c=document.createElement('canvas'),g=c.getContext('2d',{willReadFrequently:true});c.width=W;c.height=h;g.drawImage(im,0,im.naturalHeight*A.y,im.naturalWidth,im.naturalHeight*(1-A.y),0,0,W,h);const T=document.createElement('canvas');T.width=W;T.height=h;T.getContext('2d').drawImage(c,0,0);
@@ -1727,9 +1766,67 @@ function ambStep(dt){const k=doc.surf+doc.id;if(ambFor!==k){ambFor=k;$('ambC')?.
  g.lineCap='round';M.drops=M.drops.filter(q=>{q.v+=1420*d;q.y+=q.v*d;if(q.y>=q.e){for(let i=0;i<6;i++){const a=ambR(-1.25,1.25);M.spl.push({x:q.x,y:q.e,e:q.e+2,vx:Math.sin(a)*ambR(30,95),vy:-Math.cos(a)*ambR(70,165),t:0})}M.spl.push({ring:1,x:q.x,y:q.e,t:0});return false}g.strokeStyle='rgba(190,238,245,.55)';g.lineWidth=Math.max(.8,1.5*Z);g.beginPath();g.moveTo(X(q.x),Y(q.y));g.lineTo(X(q.x),Y(q.y-Math.min(26,q.v*.02)));g.stroke();return true});
  M.spl=M.spl.filter(q=>{q.t+=d;if(q.ring){const k=q.t/.38;if(k>1)return false;g.strokeStyle=`rgba(170,225,235,${.42*(1-k)})`;g.lineWidth=Math.max(.6,1*Z);g.beginPath();g.ellipse(X(q.x),Y(q.y),(3+13*k)*Z,(1+3.4*k)*Z,0,0,6.3);g.stroke();return true}q.vy+=900*d;q.x+=q.vx*d;q.y+=q.vy*d;if(q.y>q.e||q.t>.6)return false;g.fillStyle='rgba(200,240,246,.6)';const r=Math.max(.6,1.1*Z);g.fillRect(X(q.x)-r/2,Y(q.y)-r/2,r,r);return true});
  /* dust: it hangs on the screen, not on the wall, and shows best near the tubes */const x0=X(0),x1=X(DOOR.W),y0=Y(0),y1=Y(DOOR.H);/* dust in the light of the tubes: small, soft and slow, only just there. Big bright flecks that flashed looked like glitter and bugs (775) */for(const q of M.motes){const t=A.tubes[q.i];q.p+=d*q.v;q.x+=.006*Math.sin(q.p*.35+q.r*5)*d;q.y+=(.010*q.v+.004*Math.sin(q.p*.4))*d;if(q.y>1){q.y=0;q.x=ambR(-1,1)}const x=X(t[0]+q.x*(200+110*q.y)),y=Y(t[1]-80+q.y*220);if(x<x0||x>x1||y<y0)continue;const f=Math.min(1,q.y*5)*Math.min(1,(1-q.y)*3)*(1-q.x*q.x);g.fillStyle=`rgba(200,236,242,${(q.a*f*(.8+.2*Math.sin(q.p*.5))).toFixed(3)})`;g.beginPath();g.arc(x,y,q.r,0,6.3);g.fill()}for(const q of M.dust){q.p+=d;q.x+=(q.s*.6+.004*Math.sin(q.p*.5))*d;q.y+=(Math.sin(q.p*.37+q.r)*.010-.002)*d;if(q.x>1.02)q.x=-.02;if(q.y<-.02)q.y=1.02;if(q.y>1.02)q.y=-.02;const x=q.x*W,y=q.y*H;if(x<x0||x>x1||y<y0||y>y1)continue;let k=.55;for(const t of A.tubes){const D=Math.hypot(x-X(t[0]),(y-Y(t[1]))*1.4)/(420*Z);k+=.9*Math.exp(-D*D)}g.fillStyle=`rgba(190,232,238,${(q.a*k*(.65+.35*Math.sin(q.p*1.1+q.r*9))).toFixed(3)})`;g.beginPath();g.arc(x,y,q.r,0,6.3);g.fill()}}
+/* Two occasional daylight/warehouse air events. Both are transient scene-only
+   overlays, never added to the paint layer or its history. The cloud sheet
+   shades the composited wall AND its colours; neither effect makes the GL
+   wall redraw. Coordinates are in the source photograph, so zoom/pan do not
+   move the phenomena relative to the surface. */
+const airFrame=()=>{const v=view,W=innerWidth,H=innerHeight,x0=Math.max(0,v.x),y0=Math.max(0,v.y),x1=Math.min(W,v.x+doc.W*v.s),y1=Math.min(H,v.y+doc.H*v.s),kx=doc.W*v.s/surfSc[2],ky=doc.H*v.s/surfSc[3];return{x0,y0,x1,y1,kx,ky,ox:v.x-surfSc[0]*kx,oy:v.y-surfSc[1]*ky}};
+const airVisible=f=>f.x1>f.x0&&f.y1>f.y0;
+const airStopped=()=>S.scene===false||calm.matches||document.hidden||!surfPx||!$('gal').hidden;
+let cloudAir=null,cloudAirFor='',dustAir=null,dustAirFor='';
+const airErase=e=>{if(e?.el){if(e.el.tagName==='CANVAS')e.el.width=e.el.height=0;e.el.remove();e.el=null}};
+function cloudShadeStep(dt){
+ const A=outNow(),k=doc.surf+'|'+doc.id+'|'+doc.light;
+ if(k!==cloudAirFor){airErase(cloudAir);cloudAir=null;cloudAirFor=k}
+ if(!A||doc.light===2||airStopped()){airErase(cloudAir);cloudAir=null;return}
+ const busy=stroking()||move||!!card||wingRest(),f=airFrame();
+ if(!airVisible(f)){airErase(cloudAir);cloudAir=null;return}
+ const C=cloudAir||(cloudAir={wait:ambGap(22,46),t:0,span:0,clock:0,el:null,layout:''});
+ if(C.wait>0){if(!busy)C.wait-=dt;return}
+ if(!C.span){if(busy)return;C.span=ambR(50,85);C.dir=Math.random()<.5?-1:1;C.strength=ambR(.10,.18)}
+ if(wingRest()){if(C.el)C.el.style.visibility='hidden';return}
+ if(!busy){C.t+=dt;C.clock+=dt}
+ if(C.t>=C.span){airErase(C);C.span=C.t=C.clock=0;C.wait=ambGap(70,145);return}
+ const layout=[f.x0,f.y0,f.x1,f.y1,f.kx,f.ky,f.ox,f.oy].map(x=>x.toFixed(2)).join('|');
+ if(C.el&&C.layout===layout&&C.clock<.15&&C.el.style.visibility!=='hidden')return;
+ C.clock=0;C.layout=layout;
+ const center=C.dir>0?-1.2+3.4*C.t/C.span:2.2-3.4*C.t/C.span;
+ const left=f.ox-f.x0+(center-1.05)*f.kx,top=f.oy-f.y0;
+ if(!C.el){const e=C.el=document.createElement('div');e.id='cloudShade';e.setAttribute('aria-hidden','true');e.style.cssText='position:fixed;pointer-events:none;background-repeat:no-repeat';$('amb').before(e);e.style.backgroundImage=`linear-gradient(100deg,transparent 0%,rgba(0,0,0,${C.strength*.12}) 14%,rgba(0,0,0,${C.strength}) 39%,rgba(0,0,0,${C.strength*.9}) 58%,rgba(0,0,0,${C.strength*.2}) 82%,transparent 100%)`}
+ const s=C.el.style;s.visibility='visible';s.left=f.x0+'px';s.top=f.y0+'px';s.width=(f.x1-f.x0)+'px';s.height=(f.y1-f.y0)+'px';s.backgroundSize=`${2.1*f.kx}px ${f.ky}px`;s.backgroundPosition=`${left}px ${top}px`;
+ /* Fade through distant sky, leave wall and ground in one broad soft bank. */
+ const fade0=Math.max(0,top+(A[0]-.10)*f.ky),fade1=top+(A[0]+.10)*f.ky;
+ s.maskImage=A[0]>.1&&fade1>0?`linear-gradient(to bottom,transparent ${fade0}px,#000 ${fade1}px,#000 100%)`:'none';
+}
+function warehouseDustStep(dt){
+ const k=doc.surf+'|'+doc.id+'|'+doc.light;
+ if(k!==dustAirFor){airErase(dustAir);dustAir=null;dustAirFor=k}
+ if(doc.surf!=='warehouse'||airStopped()){airErase(dustAir);dustAir=null;return}
+ const D=dustAir||(dustAir={wait:ambGap(8,18),t:0,span:0,clock:0,el:null,q:[]});
+ const f=airFrame(),L=Math.max(f.x0,f.ox+.40*f.kx),R=Math.min(f.x1,f.ox+.98*f.kx),T=Math.max(f.y0,f.oy+.24*f.ky),B=Math.min(f.y1,f.oy+.77*f.ky);
+ if(L>=R||T>=B){airErase(D);D.span=D.t=0;D.wait=ambGap(25,60);return}
+ const busy=stroking()||move||!!card||wingRest()||now-quiet<.6;
+ if(busy){airErase(D);return}
+ if(D.wait>0){D.wait-=dt;return}
+ if(!D.span){D.span=ambR(11,18);D.q=Array.from({length:30},()=>({x:ambR(.44,.96),d:ambR(-1,1),p:ambR(0,8),r:ambR(.55,1.35),v:ambR(.002,.008),a:ambR(.10,.42)}))}
+ D.t+=dt;D.clock+=dt;if(D.t>D.span){airErase(D);D.span=D.t=D.clock=0;D.wait=ambGap(34,85);return}
+ if(D.clock<.10)return;const d=Math.min(.18,D.clock);D.clock=0;
+ if(!D.el){const c=D.el=document.createElement('canvas');c.id='warehouseDust';c.setAttribute('aria-hidden','true');c.style.cssText='position:fixed;pointer-events:none';$('wings').before(c);D.g=c.getContext('2d')}
+ const c=D.el,g=D.g,w=Math.ceil(R-L),h=Math.ceil(B-T);if(c.width!==w||c.height!==h){c.width=w;c.height=h}
+ c.style.left=L+'px';c.style.top=T+'px';c.style.width=w+'px';c.style.height=h+'px';g.clearRect(0,0,w,h);
+ const env=Math.min(1,D.t/2,(D.span-D.t)/3);
+ /* Light enters through the tall right windows: broad diagonal wedges in day
+    and the photographed slant from upper right to lower left at night. */
+ for(const q of D.q){q.p+=d;q.x-=q.v*d;q.d+=Math.sin(q.p*.43)*.025*d;if(q.x<.40)q.x=.97;if(q.d>1)q.d-=2;else if(q.d< -1)q.d+=2;
+  const z=(.97-q.x)/.57,cy=.35+.30*z,spread=.075+.075*z,y=cy+q.d*spread,x=f.ox+q.x*f.kx-L,yy=f.oy+y*f.ky-T;
+  if(x<0||x>w||yy<0||yy>h)continue;const band=(1-q.d*q.d)*Math.min(1,(q.x-.40)*9)*Math.min(1,(.98-q.x)*18),a=q.a*band*env*(.7+.3*Math.sin(q.p*.68)**2),r=q.r*Math.max(.68,Math.min(1.65,f.kx/970));
+  g.fillStyle=`rgba(${doc.light===2?'190,220,245':'245,238,220'},${a.toFixed(3)})`;g.beginPath();g.arc(x,yy,r,0,Math.PI*2);g.fill()}
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){airErase(cloudAir);cloudAir=null;airErase(dustAir);dustAir=null}});
 /* dust in the light of the Subway's tubes (797): small, soft and slow, never a flash (see 775). It thins out away from a tube, dims with the tired one, and the wind of a train carries it along for a moment. On a sheet of its own the size of the screen; gone while you paint */
 let motes=null,motesFor='';const motesOut=()=>{if(motes){motes.c.remove();motes.c.width=motes.c.height=0;motes=null}};
-function motesStep(dt){const k=doc.surf+doc.id;if(motesFor!==k){motesFor=k;motesOut()}const A=DUSTY[doc.surf]&&LAMPS[doc.surf];if(!A||!surfPx||calm.matches){motesOut();return}
+function motesStep(dt){cloudShadeStep(dt);warehouseDustStep(dt);const k=doc.surf+doc.id;if(motesFor!==k){motesFor=k;motesOut()}const A=DUSTY[doc.surf]&&LAMPS[doc.surf];if(!A||!surfPx||calm.matches){motesOut();return}
  if(!motes){const c=document.createElement('canvas');c.id='motesC';c.style.cssText='position:fixed;left:0;top:0;pointer-events:none;opacity:0;transition:opacity .4s';$('wings').before(c);motes={c,g:c.getContext('2d'),f:0,w:0,on:false,q:A.flatMap((_,i)=>Array.from({length:130},(_,n)=>({i,b:n%3===0,x:ambR(-1,1),y:Math.random()**1.6,r:ambR(.45,1),a:ambR(.35,.9),v:ambR(.5,1),p:Math.random()*9})))}}
  const M=motes,v=view,busy=stroking()||move||!!card||wingRest(),on=!busy&&now-quiet>.7;if(M.on!==on){M.on=on;M.c.style.opacity=on?1:0}M.f+=dt;if(!on||M.f<1/30)return;const d=Math.min(.06,M.f);M.f=0;
  M.w+=((pass&&!(pass.wait>0)?pass.dir*.55:0)-M.w)*(1-Math.exp(-d*(pass?4:.9)));
@@ -2333,16 +2430,49 @@ function endLine(cancel,s){if(!cancel){feedStroke();s.end=1;if(Math.hypot(s.x-s.
  else{drips.length=0;film.fill(0);filmRecoat.fill(0);blit(before,L().tex,0,0,doc.W,doc.H,0,0);open=null}
  s.done=true;bn=0;dirtyView=true;flareBar();pressBar();rollerStop(true);hiss(0);if(!running())close();btns();touchSave()}
 
+/* Brief weather in an actual patch of sky, not a rain filter over the wall (877).
+   These are idle-only, transparent DOM sheets; no paint texture or export is touched. */
+const WEATHER_BEAM=[0,0,.34,.193],WEATHER_WATER=[.08,.795,.92,.887],
+ WEATHER_SKIES={midnight:[.26,.86,.025,.055],hopper:[.34,.79,.018,.044]};
+let weatherAir=null;
+const weatherAirCan=()=>doc&&surfPx&&S.scene!==false&&!calm.matches&&!wingRest()&&$('gal').hidden&&!stroking()&&!move&&!card&&!auto&&!pinch;
+const weatherAirPoint=(u,v)=>[(u-surfSc[0])/surfSc[2]*doc.W*view.s+view.x,(v-surfSc[1])/surfSc[3]*doc.H*view.s+view.y];
+function weatherAirRect(r){const a=weatherAirPoint(r[0],r[1]),b=weatherAirPoint(r[2],r[3]);return [Math.max(0,a[0]),Math.max(0,a[1]),Math.min(innerWidth,b[0]),Math.min(innerHeight,b[1])]}
+const weatherAirVisible=r=>{const a=weatherAirRect(r);return a[2]-a[0]>10&&a[3]-a[1]>8};
+function weatherAirEmit(e,phase){window.dispatchEvent(new CustomEvent('pieces-atmosphere-event',{detail:{kind:e.kind,phase,duration:e.duration}}))}
+function weatherAirStop(e){if(!e)return;for(const n of e.nodes||[]){n.remove();if(n.tagName==='CANVAS')n.width=n.height=0}weatherAirEmit(e,'stop')}
+function weatherAirReset(){if(!weatherAir)return;weatherAirStop(weatherAir.event);weatherAir=null}
+function weatherAirCanvas(e){const c=document.createElement('canvas');c.setAttribute('aria-hidden','true');c.style.cssText='position:absolute;pointer-events:none;user-select:none;display:none';cv.after(c);e.nodes.push(c);return c}
+function weatherAirSheet(c,r){const a=weatherAirRect(r),w=a[2]-a[0],h=a[3]-a[1];if(w<10||h<8){c.style.display='none';return null}c.style.display='block';c.style.left=a[0]+'px';c.style.top=a[1]+'px';c.style.width=w+'px';c.style.height=h+'px';const k=Math.min(1,760/w,310/h),W=Math.max(1,Math.round(w*k)),H=Math.max(1,Math.round(h*k));if(c.width!==W||c.height!==H){c.width=W;c.height=H}const g=c.getContext('2d');g.setTransform(k,0,0,k,-a[0]*k,-a[1]*k);g.clearRect(a[0],a[1],w,h);return g}
+function weatherAirBegin(kind){const e={kind,duration:kind==='drizzle'?ambR(10,19):ambR(24,36),time:0,frame:-1,nodes:[]};
+ if(kind==='drizzle'){e.beam=weatherAirCanvas(e);e.water=weatherAirCanvas(e);e.drops=Array.from({length:26},()=>[ambR(.01,.33),Math.random(),ambR(.055,.105),ambR(.0018,.004),ambR(.15,.44)]);e.rings=Array.from({length:6},()=>[ambR(.10,.89),ambR(.815,.875),ambR(0,8)])}
+ else {e.sky=WEATHER_SKIES[doc.surf];e.y=ambR(e.sky[2],e.sky[3]);e.dir=Math.random()<.5?-1:1;const n=document.createElement('i');n.setAttribute('aria-hidden','true');n.style.cssText='position:absolute;pointer-events:none;display:block;width:2px;height:2px;border-radius:50%;background:#e5eae4;transform:translate(-50%,-50%);opacity:0';cv.after(n);e.nodes.push(n);e.dot=n}
+ weatherAirEmit(e,'start');return e}
+function weatherAirDrizzle(e,q){const g=weatherAirSheet(e.beam,WEATHER_BEAM);if(g){g.lineWidth=.75;g.lineCap='round';for(const [u,p,v,l,a] of e.drops){const y=((p*.193+e.time*v)%.193),x=u+y*.23,shade=Math.max(0,1-Math.hypot(x/.34,y/.24))**1.4;if(shade<.035)continue;const A=weatherAirPoint(x,y),B=weatherAirPoint(x+l*.23,Math.min(.193,y+l));g.strokeStyle='rgba(178,222,204,'+(a*shade*q)+')';g.beginPath();g.moveTo(...A);g.lineTo(...B);g.stroke()}}
+ const w=weatherAirSheet(e.water,WEATHER_WATER);if(w){const a=weatherAirPoint(0,0),b=weatherAirPoint(1,1),sx=b[0]-a[0],sy=b[1]-a[1];for(const [u,v,p] of e.rings){const t=((e.time+p)%8)/1.2;if(t>=1)continue;const [x,y]=weatherAirPoint(u,v),r=Math.max(.5,Math.min(11,sx*(.0011+.007*t)));w.strokeStyle='rgba(174,215,198,'+(.24*q*(1-t)**1.8)+')';w.lineWidth=.65;w.beginPath();w.ellipse(x,y,r,Math.max(.35,Math.min(r*.26,sy*.0018*(1+t))),0,.12,Math.PI*1.85);w.stroke()}}}
+function weatherAirAircraft(e,q){const [a,b]=e.sky,u=e.dir>0?a+(b-a)*e.time/e.duration:b-(b-a)*e.time/e.duration,[x,y]=weatherAirPoint(u,e.y);const p=(e.time%2.8);const flash=p<.11||p>.32&&p<.42;const visible=x>=0&&x<=innerWidth&&y>=0&&y<=innerHeight;e.dot.style.left=x+'px';e.dot.style.top=y+'px';e.dot.style.opacity=visible?(flash?.62:.15)*q:0}
+function weatherAirStep(dt){const id=doc?.surf, drizzle=id==='midnight',air=!!WEATHER_SKIES[id]&&(drizzle||doc.light===2);
+ if(!drizzle&&!air||!weatherAirCan()){if(weatherAir)weatherAirReset();return}
+ const key=id+'|'+doc.id+'|'+doc.light;
+ if(!weatherAir||weatherAir.key!==key){weatherAirReset();weatherAir={key,r:ambGap(35,70),a:ambGap(55,120),event:null}}
+ const W=weatherAir, e=W.event;
+ if(e){e.time+=dt;if(e.time>=e.duration){weatherAirStop(e);W.event=null;return}if(e.time-e.frame<1/16)return;e.frame=e.time;const q=Math.min(1,e.time/2,(e.duration-e.time)/3);if(e.kind==='drizzle')weatherAirDrizzle(e,q);else weatherAirAircraft(e,q);return}
+ if(drizzle){W.r-=dt;if(W.r<=0){W.r=ambGap(110,210);if(weatherAirVisible(WEATHER_BEAM)||weatherAirVisible(WEATHER_WATER)){W.event=weatherAirBegin('drizzle');return}}}
+ if(air){W.a-=dt;if(W.a<=0){W.a=ambGap(140,260);const s=WEATHER_SKIES[id];if(weatherAirVisible([s[0],s[2],s[1],s[3]]))W.event=weatherAirBegin('aircraft')}}
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)weatherAirReset()});
+
 /* ---------- loop ---------- */
 let now=0,last=0;
 /* One part that fails must not stop the rest (862): on the owner's new tablet the preview line stuck and nothing on the wall moved, and nothing said why. Each part runs by itself; one that fails three times running is left out until the page is opened again. `trouble` is a short code for him to read out: which part, and the first words of the error */
 let trouble='',troubleN={},tickAt=0;const safely=(k,f)=>{if(troubleN[k]>2)return;try{f();troubleN[k]=0}catch(e){troubleN[k]=(troubleN[k]||0)+1;trouble=k+': '+String(e&&e.message||e).slice(0,70);console.error(k,e);if(troubleN[k]===3)toast('Part of the app stopped. Code: '+trouble,7000)}};
 /* the wall itself is never left out (875): a line in hand that can't be drawn is dropped, and if it still fails it is tried again every second */let drawBad=0;function drawSafe(){if(drawBad&&performance.now()-drawBad<1000){dirtyView=true;return}try{draw();drawBad=0}catch(e){trouble='draw: '+String(e&&e.message||e).slice(0,70);console.error('draw',e);if(stroking())endStroke(true);else drawBad=performance.now();dirtyView=true}}
-const glideOn=dt=>{if(glide)glideStep(dt)},STEPS=[rainStep,glideOn,doorStep,lampStep,airStep,torchStep,sunStep,folkStep,passStep,wingStep,ambStep,uvStep,mwStep,motesStep,fxStep,ripStep,gliStep,roomStep,ratStep,hearStep,musicStep,bagStep,roadStep,stepBlue,shutterDetailStep];
+const glideOn=dt=>{if(glide)glideStep(dt)},STEPS=[rainStep,glideOn,doorStep,lampStep,airStep,torchStep,sunStep,folkStep,passStep,wingStep,ambStep,uvStep,mwStep,motesStep,fxStep,ripStep,gliStep,roomStep,nightLifeStep,ratStep,hearStep,musicStep,bagStep,roadStep,stepBlue,shutterDetailStep];
+STEPS.push(weatherAirStep);
 let slowClock=0;function tick(t){requestAnimationFrame(tick);slowClock=0;loopGo(t)}
 /* and if the device stops handing out frames while the page is on show, a slow clock takes over */
 setInterval(()=>{const t=performance.now();if(document.hidden||!tickAt||t-tickAt<(slowClock>3?24:450))return;if(++slowClock===4&&!trouble)trouble='no frames';loopGo(t)},33);
-function loopGo(t){tickAt=performance.now();if(!doc||gl.isContextLost()||!$('gal').hidden){if(rainScene)rainDrop();rollerStop(true);last=t;return}const dt=cl((t-last)/1000||0,0,slowClock>3?.1:.05);safely('slow',()=>slowStep(t-last));last=t;now=t/1000;
+function loopGo(t){tickAt=performance.now();if(!doc||gl.isContextLost()||!$('gal').hidden){if(rainScene)rainDrop();weatherAirReset();rollerStop(true);last=t;return}const dt=cl((t-last)/1000||0,0,slowClock>3?.1:.05);safely('slow',()=>slowStep(t-last));last=t;now=t/1000;
  for(const f of STEPS)safely(f.name,()=>f(dt));
  safely('spray',()=>{if(auto)autoStep();else if(stroking()){feedStroke();flareBar();pressBar();hiss(st?PRS()*1.2*(st.pen&&!cap().firm?st.press:1):0)}
  if(stroking()&&st?.b?.roll||rollerVoice||rollerMotion)rollerStep()});
@@ -2727,6 +2857,9 @@ for(const [k,len] of Object.entries(sceneDurations)){
  if(HEAR[k])HEAR[k].place=k;else HEAR[k]={place:k,room:'v3-'+k+'.mp3',len,vol:PLACEVOL[k],rest:[23,56],up:[9,22]};
 }
 Object.assign(HEAR.tracks,{train:'v3-fx-tracks.mp3',lead:4.8,tvol:.42});
+/* Quiet urban tyre passage at night only; use the established real tyre
+   recording and its existing perspective/pan/clock, never another generic loop. */
+for(const k of ['brick','shops'])Object.assign(HEAR[k],{cars:'snd-motorway-car.mp3',clen:6,cvol:k==='brick'?.19:.17,pass:{b:13,v:[8,13],up:[30,75],rest:[55,110]},nightOnlyPass:1});
 for(const [alias,target] of Object.entries(placeAliases))HEAR[alias]=target==='subway'?{place:'tunnel',room:HEAR.subway.room,len:16,vol:.10,rest:[23,56],up:[9,22]}:HEAR[target];
 const hearScene=()=>HEAR[doc.surf];
 let blueFrame=[0,0,0];
@@ -2785,7 +2918,7 @@ function startBlue(H,b,van,f){
 }
 
 const fields={
- warehouse:[['pigeonCooA pigeonCooB pigeonWings',35,78],['gust',16,39],['debris tap',21,48]],
+ warehouse:[['pigeonCooA pigeonCooB pigeonWings',35,78],['gust',16,39],['debris tap',21,48],['roofCreak',102,231]],
  beck:[['dove calls',12,31]],water:[['gutter',17,45]],culvert:[['cave',34,72]],
  under:[['pier',18,37]],brick:[['siren',67,154],['street',18,49]],
  shutter:[['street',23,43]],shops:[['lane',16,44]],luton:[['street',24,57]],
@@ -2796,21 +2929,24 @@ const fields={
 };
 const lateFields={
  shutter:[['policeUK',109,224],['shutterMetal shutterGlass',44,108],['street',50,105]],
- luton:[['ambulance',104,214],['lutonMetal lutonGlass',54,120],['street',61,129]],
- brick:[['siren',81,176],['street',34,68]],
+ luton:[['ambulance',104,214],['lutonMetal lutonGlass',54,120],['street',61,129],['dogA dogB',145,310]],
+ brick:[['siren',81,176],['street',34,68],['dogA dogB',145,310],['bikeBell',130,270]],
  gate:[['air',36,88],['tap',65,127]],
  panel:[['air',34,73],['lane',50,116]],
  longsprinter:[['air',36,68],['far',76,149]],
- shops:[['street',38,75],['tap',79,146]],
+ shops:[['street',38,75],['tap',79,146],['bikeBell',110,245]],
  tracks:[['tracksFoliage',38,94],['fox',89,203],['air',36,91]],
  beck:[['air',48,100]],
- warehouse:[['pigeonCooA pigeonCooB pigeonWings',74,156],['gust',30,66],['debris tap',44,92]],
- hopper:[['rolling brake',39,91]],
+ warehouse:[['pigeonCooA pigeonCooB pigeonWings',74,156],['gust',30,66],['debris tap',44,92],['roofCreak',95,220]],
+ hopper:[['rolling brake',39,91],['yardRumble',125,260]],
  under:[['pier',31,61],['underGlass',68,142]]
 };
 /* Real pigeons high in the warehouse roof, heard only in this place. The
    remote scheduler chooses among two coos and one wing sound, with long lulls. */
 const nightFiles={
+ /* V7: sparse real location details, not additional looping room beds. */
+ dogA:'v7-dog-night-a.mp3',dogB:'v7-dog-night-b.mp3',roofCreak:'v7-warehouse-roof.mp3',
+ bikeBell:'v7-bicycle-bell.mp3',yardRumble:'v7-hopper-yard.mp3',
  pigeonCooA:'warehouse-pigeon-coo-a.mp3',pigeonCooB:'warehouse-pigeon-coo-b.mp3',pigeonWings:'warehouse-pigeon-wings.mp3',
  shutterMetal:'v6-shutter-metal-lid.mp3',shutterGlass:'v6-shutter-glass-roll.mp3',
  lutonMetal:'v6-luton-distant-metal.mp3',lutonGlass:'v6-luton-glass-roll.mp3',
@@ -2818,9 +2954,12 @@ const nightFiles={
 };
 const emergency=name=>['policeUK','ambulance','siren'].includes(name);
 const selectedFile=name=>nightFiles[name]||'v3-fx-'+name+'.mp3';
+const sparseFields=['dogA','dogB','roofCreak','bikeBell','yardRumble'];
+/* Lorry and Van reuse the Luton sound profile, but must not inherit its dog. */
+const locationDetail=(name,surf,late)=>name==='dogA'||name==='dogB'?late&&(surf==='luton'||surf==='brick'):name==='bikeBell'?late&&(surf==='brick'||surf==='shops'):name==='roofCreak'?surf==='warehouse':name==='yardRumble'?late&&surf==='hopper':true;
 function scenePlan(H,plan,t){
  H.schedule=(plan||[]).map(([names,lo,hi],i)=>{
-  const group=names.split(' '),key=group[0],first=key==='fox'?ambR(39,95):emergency(key)?ambR(33,82):ambGap(18,44)+i*7;
+  const group=names.split(' '),key=group[0],first=sparseFields.includes(key)?ambR(49,Math.max(85,lo)):key==='fox'?ambR(39,95):emergency(key)?ambR(33,82):ambGap(18,44)+i*7;
   return {names:group,lo,hi,due:t+first,last:null}
  });
 }
@@ -2832,7 +2971,7 @@ function remoteTick(H,A,busy){
  const late=doc.light===2,plan=(late&&lateFields[A.place])||fields[A.place],t=ac.currentTime;
  if(!H.schedule||late!==H.late||doc.id!==H.sceneId){
   stopRemote(H);stopBlue(H);H.late=late;H.sceneId=doc.id;H.pauseUntil=0;H.token=(H.token||0)+1;H.pending=false;
-  H.cache=Object.create(null);scenePlan(H,plan,t);
+  H.cache=Object.create(null);scenePlan(H,plan?.filter(([names])=>names.split(' ').every(n=>locationDetail(n,doc.surf,late))),t);
  }
  /* Don't unload a backlog of overdue sounds the moment the brush lifts or a
     menu closes. Leave real breathing space before the next distant incident. */
@@ -2844,11 +2983,11 @@ function remoteTick(H,A,busy){
  const token=H.token,f=selectedFile(name),job=H.cache[f]?Promise.resolve(H.cache[f]):hearGet(f);
  job.then(b=>{
   if(hr!==H||token!==H.token||ac.state!=='running'||document.hidden||!S.room||wingRest()||stroking()||(doc.light===2)!==late||doc.id!==H.sceneId||ac.currentTime<H.resumeAt)return;
-  if(A.place==='tracks'&&(pass||H.tr)||H.remote||H.blue||H.passUntil>now||H.fr?.end>now||name==='underGlass'&&(road?.car||road?.come||road?.dip))return;
+  if(!locationDetail(name,doc.surf,late)||A.place==='tracks'&&(pass||H.tr)||H.remote||H.blue||H.passUntil>now||H.fr?.end>now||name==='underGlass'&&(road?.car||road?.come||road?.dip))return;
   // Keep at most two short distant clips buffered on the active location; beds are separate.
   const keys=Object.keys(H.cache);if(keys.length>=2&&!H.cache[f])delete H.cache[keys[0]];H.cache[f]=b;
   if(emergency(name)&&late){if(road?.car||road?.come||road?.dip)return;slot.due=ac.currentTime+b.duration+ambGap(slot.lo,slot.hi);startBlue(H,b,name==='ambulance',f);return}
-  const levels={shutterMetal:.12,shutterGlass:.14,lutonMetal:.12,lutonGlass:.11,tracksFoliage:.13,underGlass:.075,fox:.06,pigeonCooA:late?.078:.14,pigeonCooB:late?.078:.14,pigeonWings:late?.075:.105};
+  const levels={dogA:.09,dogB:.13,roofCreak:.16,bikeBell:.19,yardRumble:.08,shutterMetal:.12,shutterGlass:.14,lutonMetal:.12,lutonGlass:.11,tracksFoliage:.13,underGlass:.075,fox:.06,pigeonCooA:late?.078:.14,pigeonCooB:late?.078:.14,pigeonWings:late?.075:.105};
   const p=hearSide((Math.random()<.5?-1:1)*ambR(.28,.66)),n=hearPlay(b,(levels[name]??(late?.055:.085))*(LIFT[f]||1)*ambR(.68,1.07),0,0,b.duration,p);
   if(!n){p?.disconnect();return}H.remote=n;n.s.playbackRate.value=ambR(.94,1.05);
   n.s.addEventListener('ended',()=>{if(H.remote===n)H.remote=null;try{p?.disconnect()}catch{}});
@@ -2856,6 +2995,37 @@ function remoteTick(H,A,busy){
  }).catch(()=>{}).finally(()=>{if(token===H.token)H.pending=false})
 }
 let hr=null;
+/* The visual event owns the clock for drizzle and distant aircraft. Never
+   schedule a second random sound independently: a blocked start is silent. */
+let atmosphereVoice=null,atmosphereToken=0;
+function atmosphereSoundStop(kind){
+ if(atmosphereVoice?.kind!==kind)return;
+ const {H,n}=atmosphereVoice;atmosphereVoice=null;
+ if(H.remote===n)stopRemote(H)
+}
+window.addEventListener('pieces-atmosphere-event',e=>{
+ const {kind,phase,duration}=e.detail||{};
+ if(!['drizzle','aircraft'].includes(kind))return;
+ const H=hr;
+ if(phase==='stop'){atmosphereToken++;atmosphereSoundStop(kind);return}
+ if(phase!=='start'||!H||!ac||ac.state!=='running'||!S.room||document.hidden||wingRest()||stroking()||(doc.surf!=='midnight'&&doc.light!==2)||H.k!==doc.surf)return;
+ if(kind==='drizzle'?doc.surf!=='midnight':!['midnight','hopper'].includes(doc.surf))return;
+ if(H.remote||H.pending||H.blue||H.passUntil>now||H.fr?.end>now||H.tr||roadSoundBusy())return;
+ const k=doc.surf,id=doc.id,token=++atmosphereToken,t0=ac.currentTime,f=kind==='drizzle'?'v7-shutter-drizzle.mp3':'v7-aircraft-distant.mp3';
+ hearGet(f).then(b=>{
+  if(token!==atmosphereToken||H!==hr||k!==doc.surf||id!==doc.id||(doc.surf!=='midnight'&&doc.light!==2)||!S.room||document.hidden||wingRest()||stroking()||H.remote||H.pending||H.blue||H.tr||H.passUntil>now||H.fr?.end>now)return;
+  const t=ac.currentTime,elapsed=t-t0,l=Math.min(b.duration,Number(duration)||b.duration)-elapsed;if(l<3||elapsed>3)return;
+  const p=hearSide(kind==='drizzle'?-.12:ambR(-.25,.25)),n=hearPlay(b,0,0,elapsed,l,p);
+  if(!n){p?.disconnect();return}
+  H.remote=n;atmosphereVoice={kind,H,n};
+  const level=kind==='drizzle'?.055:.09;
+  n.g.gain.linearRampToValueAtTime(level,t+Math.min(3,l*.25));
+  n.g.gain.setValueAtTime(level,t+l-Math.min(4,l*.35));
+  n.g.gain.linearRampToValueAtTime(0,t+l);
+  H.pauseUntil=Math.max(H.pauseUntil||0,t+l+ambGap(9,16));
+  n.s.addEventListener('ended',()=>{if(H.remote===n)H.remote=null;if(atmosphereVoice?.n===n)atmosphereVoice=null;try{p?.disconnect()}catch{}});
+ }).catch(()=>{})
+});
 function hearOff(){const H=hr;if(!H)return;stopRemote(H);stopBlue(H);hr=null;const t=ac.currentTime;H.g.gain.cancelScheduledValues(t);H.g.gain.setTargetAtTime(0,t,.18);setTimeout(()=>{for(const n of H.all)try{n.stop?.()}catch{}try{H.g.disconnect()}catch{}},1400)}
 const hearGet=async f=>{const a=await fetch(f);if(!a.ok)throw 0;const b=await a.arrayBuffer();/* the recordings hold nothing over 12,000: opened at 24,000 a second they take half the memory */try{return await new OfflineAudioContext(2,1,24000).decodeAudioData(b.slice(0))}catch{return ac.decodeAudioData(b)}};
 function hearPlay(b,v,at=0,off=0,len,to){const H=hr;if(!H||!b)return null;const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;g.gain.value=v;s.connect(g).connect(to||H.g);s.start(ac.currentTime+at,off,len??b.duration-off);H.all.add(s);s.onended=()=>{hr?.all.delete(s);try{g.disconnect()}catch{}};return{s,g}}
@@ -2883,7 +3053,7 @@ function hearPass(dir=Math.random()<.5?1:-1,lead=0){const H=hr,A=H&&HEAR[H.k],P=
  s.buffer=H.road;s.loop=true;s.loopStart=.2;s.loopEnd=.2+A.clen;f.type='lowpass';f.Q.value=.3;g.gain.value=0;g.gain.setValueCurveAtTime(G,t,2*T);f.frequency.setValueCurveAtTime(C,t,2*T);s.playbackRate.setValueCurveAtTime(R,t,2*T);s.connect(f).connect(g);if(p){p.pan.setValueCurveAtTime(X,t,2*T);g.connect(p);p.connect(H.g)}else g.connect(H.g);s.start(t,.2+Math.random()*A.clen);s.stop(t+2*T+.05);H.all.add(s);s.onended=()=>{hr?.all.delete(s);try{g.disconnect();p?.disconnect()}catch{}};H.passClock={start:t,peak:t+T,end:t+2*T+.05};H.passUntil=now+2*T+.05;
  H.pauseUntil=Math.max(H.pauseUntil||0,H.passClock.end+ambR(5,10));H.pass=now+T+ambGap(...P[H.air?.up?'up':'rest']);return T}
 /* at night the cars of the picture are the ones you hear: the others only come while he paints and the picture keeps still */
-function hearPasses(H,A,busy){H.pass??=now+ambR(2,7);if(now<H.pass)return;if(roadSoundBusy()){H.pass=now+ambR(4,9);return}if(road&&(!busy||road.car||road.come)){H.pass=now+2;return}hearPass()}
+function hearPasses(H,A,busy){if(A.nightOnlyPass&&(doc.light!==2||busy||wingRest())){H.pass=now+ambR(32,65);return}H.pass??=now+ambR(2,7);if(now<H.pass)return;if(roadSoundBusy()){H.pass=now+ambR(4,9);return}if(road&&(!busy||road.car||road.come)){H.pass=now+2;return}hearPass()}
 /* a drop lands: with its rings where you see them */
 function hearDrip(x=ambR(-.8,.8),v=ambR(.35,.9)){const H=hr,A=H&&HEAR[H.k];if(!A?.drip||!H.bits||ac.state!=='running')return;const n=hearPlay(H.bits,A.bvol*v,0,(Math.random()<.65?0:1)*3,2.6,hearSide(x*.6));if(n)n.s.playbackRate.value=ambR(.84,1.16)}
 /* the car park (839), out of the owner's recording. The car whose headlights sweep the wall is heard first: it comes round behind you, and its tyres squeal as the lights turn in. Says when the lights may come (the sound's own clock), 0 without sound. Now and then only its engine */
