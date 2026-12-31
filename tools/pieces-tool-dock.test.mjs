@@ -4,7 +4,8 @@ import {readFileSync} from 'node:fs';
 const page=readFileSync(new URL('../docs/pieces/index.html',import.meta.url),'utf8');
 const dock=page.slice(page.indexOf('<footer id="bar"'),page.indexOf('</footer>'));
 test('everything is on the one toolbar (874), and nothing is left at the top of the wall',()=>{
- for(const id of ['chip','lidl','bAdd','vD','vP','bFill','bFl','bCard','bWall','bLay','bStudio','bGal','bMore','dockGrip','bFold'])assert.equal(page.split(`id="${id}"`).length-1,1,id),assert(dock.includes(`id="${id}"`),id);
+ for(const id of ['chip','lidl','bAdd','vD','vP','bFill','bFl','bCard','bLay','bMore','dockGrip','bFold'])assert.equal(page.split(`id="${id}"`).length-1,1,id),assert(dock.includes(`id="${id}"`),id);
+ const more=page.slice(page.indexOf('id="pMore"'),page.indexOf('id="away"'));for(const id of ['bWall','bStudio','bGal'])assert.equal(page.split(`id="${id}"`).length-1,1,id),assert(more.includes(`id="${id}"`),id+' is first in More (886)');
  assert(page.includes('<header id="top"></header>'));assert(!page.includes('bTools'));
  assert(page.includes("$('bStudio').onclick=$('exP').onclick=studio"));
  assert.match(page,/<button class="go" id="bSave"[^>]*>.*Finish and save picture<\/button>/);

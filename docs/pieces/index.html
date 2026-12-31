@@ -277,11 +277,11 @@ input[type=range]::-moz-range-thumb{width:9px;height:26px;border:0;border-radius
 /* the bars wait until the piece is loaded, so empty sliders and shelves never flash up. They show by themselves after 4 s whatever happens */
 .boot::after{content:'Opening your piece';position:fixed;inset:0;display:grid;place-items:center;font:500 15px/1.4 system-ui,sans-serif;color:#8d8a84;pointer-events:none;animation:bootSay .4s .5s both}@keyframes bootSay{from{opacity:0}to{opacity:1}}.boot #top,.boot #bar,.boot #rail{animation:bootIn 0s 4s both}@keyframes bootIn{from{visibility:hidden}to{visibility:visible}}
 /* One toolbar with everything on it (874), like the tagging app's: "Redesign me a tool bar with everything on 1 like tagging app has", "I need to be able to move the toolbar around". Paint and the cap, the two sliders, then all tools in a row. The strip with the dots drags it anywhere, the arrow folds it down to the cap and the colour in hand. Where it is: --bx and --by, 0 to 1 of the room there is (barSet) */
-:root{--bar-h:166px;--top:calc(10px + var(--st));--m:10px}
+:root{--bar-h:149px;--top:calc(10px + var(--st));--m:10px}
 #top{height:var(--top);padding:0;display:block}
-#bar{--w:min(520px,100% - 2*var(--m) - var(--sl) - var(--sr));width:var(--w);height:auto;max-width:none;right:auto;bottom:auto;transform:none;left:calc(var(--m) + var(--sl) + var(--bx,1)*(100% - 2*var(--m) - var(--sl) - var(--sr) - var(--bw,520px)));top:calc(var(--m) + var(--st) + var(--by,1)*(100% - 2*var(--m) - var(--st) - var(--sb) - var(--bh,166px)));display:grid;align-items:stretch;grid-template-columns:minmax(0,1fr) 40px;gap:0;padding:0;background:#171719f0;border:1px solid #ffffff20;border-radius:17px;box-shadow:0 4px 18px #0006;overflow:visible}
-#bbody{min-width:0;padding:7px 8px 8px;display:grid;grid-template-columns:52px minmax(0,1fr);grid-template-rows:44px 44px 50px;gap:4px 10px}
-#bside{border-left:1px solid #ffffff17;display:grid;grid-template-rows:1fr 52px}
+#bar{--w:min(520px,100% - 2*var(--m) - var(--sl) - var(--sr));width:var(--w);height:auto;max-width:none;right:auto;bottom:auto;transform:none;left:calc(var(--m) + var(--sl) + var(--bx,1)*(100% - 2*var(--m) - var(--sl) - var(--sr) - var(--bw,520px)));top:calc(var(--m) + var(--st) + var(--by,1)*(100% - 2*var(--m) - var(--st) - var(--sb) - var(--bh,149px)));display:grid;align-items:stretch;grid-template-columns:minmax(0,1fr);gap:0;padding:0;background:#171719f0;border:1px solid #ffffff20;border-radius:17px;box-shadow:0 4px 18px #0006;overflow:visible}
+#bbody{min-width:0;padding:7px 8px 8px;display:grid;grid-template-columns:52px minmax(0,1fr);grid-template-rows:44px 44px 40px;gap:4px 10px}
+/* the dots and the arrow sit beside the colours and the sliders: a strip of their own cost a phone 26 points of wall (886, his pick B) */#bside{position:absolute;right:4px;top:4px;width:34px;height:92px;display:grid;grid-template-rows:1fr 1fr}#lids,#rail{margin-right:32px!important}#bar.fold #lids{margin-right:0!important}
 #bside button{display:grid;place-items:center;color:#c9c6be;min-width:0;border-radius:12px}#bside svg{width:22px;height:22px}
 #dockGrip{touch-action:none;cursor:grab}#dockGrip:active{cursor:grabbing;color:#fff}#dockGrip svg{fill:currentColor;stroke:none}
 #bFold svg{transition:transform .2s}#bar.fold #bFold svg{transform:rotate(180deg)}
@@ -304,38 +304,39 @@ input[type=range]::-moz-range-thumb{width:9px;height:26px;border:0;border-radius
 #rail .vs i{top:4px;bottom:4px;left:auto;right:auto;width:8px;height:auto;margin:0 0 0 -4px}
 #vP{display:grid}
 #tools{grid-area:3/1/4/3;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;margin:0}
-#bar #tools .t{width:auto;min-width:0;height:50px;gap:3px;border-radius:10px;background:#ffffff0a;box-shadow:inset 0 0 0 1px #ffffff0d;position:relative}
+#bar #tools .t,#jobs .t{width:auto;min-width:0;height:40px;display:flex;align-items:center;justify-content:center;gap:7px;border-radius:10px;background:#ffffff0a;box-shadow:inset 0 0 0 1px #ffffff0d;position:relative}
 #bar #tools .t.on{background:#ffffff24;box-shadow:inset 0 0 0 1.5px #fff}
-#top .t::after{content:attr(data-l);font-size:11.5px}#bar #tools .t::after{content:attr(data-l);font-size:11.5px;letter-spacing:.01em}
-#bar #tools .t svg{width:19px;height:19px}
-#bLay[data-layer]::before{content:attr(data-layer);position:absolute;top:2px;left:calc(50% + 4px);font:600 10px Barlow,sans-serif;background:#d94b23;color:white;border-radius:8px;min-width:15px;padding:1px 3px;line-height:1.15}
+#top .t::after{content:attr(data-l);font-size:11.5px}#bar #tools .t::after,#jobs .t::after{content:attr(data-l);font-size:13px;letter-spacing:.01em}
+#bar #tools .t svg,#jobs .t svg{width:19px;height:19px;flex:none}
+/* Surface, Studio and Pieces are for before and after painting: first thing in More (886) */#jobs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}#jobs .t{height:46px;border:1px solid rgba(255,255,255,.12);border-radius:13px;background:linear-gradient(#272728,#1f1f20);box-shadow:none;color:#f2f0ea}#jobs .t::after{font-size:15px;letter-spacing:.03em}
+#bLay svg{order:-1}#bLay::after{order:1}#bLay[data-layer]::before{content:attr(data-layer);order:0;align-self:flex-start;margin:5px -8px 0 -14px;z-index:1;font:600 10px Barlow,sans-serif;background:#d94b23;color:white;border-radius:8px;min-width:13px;padding:1px;text-align:center;line-height:1.15}
 #bar.fold{width:auto}#bar.fold #bbody{grid-template-columns:52px auto;grid-template-rows:52px;padding:4px 6px}#bar.fold #chip{grid-area:1/1;height:52px}
 #bar.fold #rail,#bar.fold #tools,#bar.fold #bAdd,#bar.fold #lidl button:not(.on){display:none}#bar.fold #lids{grid-area:1/2;align-self:center}
-#bar.fold #bside{grid-template-rows:none;grid-template-columns:38px 38px}#bar.fold{grid-template-columns:auto 76px}
+#bar.fold #bside{position:static;width:auto;height:auto;grid-template-rows:none;grid-template-columns:38px 38px}#bar.fold{grid-template-columns:auto 76px}
 #ledge{bottom:auto;top:var(--ly,60%)}
 body.barTop #toast{top:calc(var(--bh) + 24px + var(--st))}
 /* tablets: the same bar, about half as big (876). "Too big chunky", then "Smaller a": he picked the layout he had, only smaller. Phones keep theirs */
 @media(min-width:821px){
- #bar{--w:372px;grid-template-columns:minmax(0,1fr) 28px;border-radius:14px}
- #bbody{padding:5px 5px 6px 6px;grid-template-columns:38px minmax(0,1fr);grid-template-rows:31px 29px 38px;gap:3px 7px}
- #bside{grid-template-rows:1fr 38px}#bside button{position:relative}#bside button::after{content:'';position:absolute;inset:0 -10px 0 0}#bside svg{width:17px;height:17px}
- #chip{height:63px;border-radius:9px}#chip .cp{width:37px;transform:translateY(-10px)}#bLay[data-layer]::before{top:1px;left:calc(50% + 3px);font-size:9px;min-width:12px;padding:1px 2px}
+ #bar{--w:372px;border-radius:14px}
+ #bbody{padding:5px 5px 6px 6px;grid-template-columns:38px minmax(0,1fr);grid-template-rows:31px 29px 32px;gap:3px 7px}
+ #bside{right:3px;top:3px;width:28px;height:64px}#lids,#rail{margin-right:28px!important}#bside button{position:relative}#bside button::after{content:'';position:absolute;inset:0 -12px 0 0}#dockGrip::after{top:-12px!important}#bside svg{width:17px;height:17px}
+ #chip{height:63px;border-radius:9px}#chip .cp{width:37px;transform:translateY(-10px)}#bLay[data-layer]::before{margin:3px -7px 0 -12px;font-size:9px;min-width:11px}
  #lidl{gap:1px;padding:0}#lidl button{width:31px;height:31px}#lidl canvas{width:23px;height:23px}#lidl .on canvas{width:25px;height:25px}#lidl .on{box-shadow:inset 0 0 0 1.5px #f2f0ea}
  #bar #bAdd{width:32px;height:31px}#bar #bAdd svg{width:19px;height:19px}
  #rail{height:29px;gap:12px;padding:0 3px 0 1px}#rail .vs small{font-size:11.5px}#rail .vs output{font-size:12px}
  #rail .vs .tr{height:17px}#rail .vs .tr::before,#rail .vs .tr::after{top:7px;height:3px}#rail .vs b{top:3px;bottom:1px}#rail .vs i{top:2px;bottom:2px;width:7px;margin-left:-3.5px}
- #tools{gap:2px}#bar #tools .t{height:38px;gap:1px;border-radius:8px}#bar #tools .t svg{width:16px;height:16px}#bar #tools .t::after{letter-spacing:0}
+ #tools{gap:3px}#bar #tools .t{height:32px;gap:6px;border-radius:8px}#bar #tools .t svg{width:16px;height:16px}#bar #tools .t::after{font-size:12.5px;letter-spacing:0}
  #bar.fold{grid-template-columns:auto 60px}#bar.fold #bbody{grid-template-columns:38px auto;grid-template-rows:38px;padding:3px 5px}#bar.fold #chip{height:38px}#bar.fold #chip .cp{width:33px;transform:translateY(-4px)}#bar.fold #bside{grid-template-columns:30px 30px}
 }
 @media(max-width:820px){:root{--m:8px}
- /* a phone has no width to spare: the strip lies along the top edge */
- #bar{--w:calc(100% - 2*var(--m) - var(--sl) - var(--sr));grid-template-columns:minmax(0,1fr);grid-template-rows:26px auto}
- #bside{grid-row:1;border:0;border-bottom:1px solid #ffffff12;grid-template-rows:none;grid-template-columns:1fr 54px}#dockGrip svg{width:30px;height:14px}#bFold svg{transform:rotate(90deg)}#bar.fold #bFold svg{transform:rotate(-90deg)}
- #bside button{height:26px;position:relative}#bside button::after{content:'';position:absolute;inset:-12px 0 0}
+ #bar{--w:calc(100% - 2*var(--m) - var(--sl) - var(--sr));grid-template-columns:minmax(0,1fr);grid-template-rows:auto}
+ #bFold svg{transform:rotate(90deg)}#bar.fold #bFold svg{transform:rotate(-90deg)}
+ #bside button{position:relative}#bside button::after{content:'';position:absolute;inset:0 -12px 0 -2px}#dockGrip::after{top:-14px!important}
  #bbody{padding:4px 7px 7px}#lids{margin:0}#bar #bCard{grid-area:auto;margin:0;justify-self:stretch}#tools{gap:3px}
- #bar.fold{grid-template-columns:auto 84px;grid-template-rows:auto}#bar.fold #bside{grid-row:auto;border:0;border-left:1px solid #ffffff17;grid-template-columns:42px 42px}#bar.fold #bside button{height:100%}#bar.fold #bside button::after{content:none}#bar.fold #dockGrip svg{width:22px;height:22px}
+ #bar.fold{grid-template-columns:auto 84px}#bar.fold #bside{border-left:1px solid #ffffff17;grid-template-columns:42px 42px}#bar.fold #bside button{height:100%}#bar.fold #bside button::after{content:none}
 }
-@media(max-width:350px){#bar #tools .t::after{font-size:11px}#rail .vs small{font-size:11px}#rail .vs output{font-size:12px}}
+@media(max-width:385px){#bar #tools .t{gap:5px}#bar #tools .t svg{width:17px;height:17px}#bar #tools .t::after{font-size:12px}#bLay[data-layer]::before{margin:4px -8px 0 -12px}}
+@media(max-width:350px){#bar #tools .t{gap:3px}#bar #tools .t svg{width:14px;height:14px}#bar #tools .t::after{font-size:11.5px;letter-spacing:0}#bLay[data-layer]::before{margin:4px -8px 0 -10px}#rail .vs small{font-size:11px}#rail .vs output{font-size:12px}}
 
 </style>
 </head>
@@ -359,10 +360,7 @@ body.barTop #toast{top:calc(var(--bh) + 24px + var(--st))}
 <button class="t" id="bFill" data-l="Fill" aria-label="Quick fill: spray the fill in behind your outline"><svg class="i"><use href="#s-fill"/></svg></button>
 <button class="t" id="bFl" data-l="Flare" aria-label="Flare mode: fast is wide, slow is thin"><svg class="i"><use href="#s-flare"/></svg></button>
 <button class="t" id="bCard" data-l="Card" aria-label="Cardboard: spray along it for a straight edge"><svg class="i"><use href="#s-card"/></svg></button>
-<button class="t" id="bWall" data-l="Surface" aria-label="Choose surface"><svg class="i"><use href="#s-wall"/></svg></button>
 <button class="t" id="bLay" data-l="Layers" aria-label="Layers"><svg class="i"><use href="#s-lay"/></svg></button>
-<button class="t" id="bStudio" data-l="Studio" aria-label="Photo Studio"><svg class="i"><use href="#s-cam"/></svg></button>
-<button class="t" id="bGal" data-l="Pieces" aria-label="Your pieces"><svg class="i"><use href="#s-grid"/></svg></button>
 <button class="t" id="bMore" data-l="More" aria-label="Settings"><svg class="i"><use href="#s-more"/></svg></button></div>
 </div>
 <div id="bside"><button id="dockGrip" aria-label="Move the toolbar. Drag it, or use the arrow keys"><svg viewBox="0 0 24 24"><circle cx="9" cy="6" r="1.7"/><circle cx="15" cy="6" r="1.7"/><circle cx="9" cy="12" r="1.7"/><circle cx="15" cy="12" r="1.7"/><circle cx="9" cy="18" r="1.7"/><circle cx="15" cy="18" r="1.7"/></svg></button><button id="bFold" aria-label="Fold the toolbar away" aria-expanded="true"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button></div></footer>
@@ -380,6 +378,10 @@ body.barTop #toast{top:calc(var(--bh) + 24px + var(--st))}
 </section>
 <section class="panel" id="pWall" hidden><h2>Surfaces</h2><p id="wnow"></p><div class="row sp" id="lrow"><h3>Light</h3><div class="seg" id="lseg"><button data-l="0">Natural</button><button data-l="1">Sun</button><button data-l="2">Torch</button></div></div><div id="wseg" class="walls"></div></section>
 <section class="panel" id="pMore" hidden><h2>Settings</h2>
+<div id="jobs">
+<button class="t" id="bWall" data-l="Surface" aria-label="Choose surface"><svg class="i"><use href="#s-wall"/></svg></button>
+<button class="t" id="bStudio" data-l="Studio" aria-label="Photo Studio"><svg class="i"><use href="#s-cam"/></svg></button>
+<button class="t" id="bGal" data-l="Pieces" aria-label="Your pieces"><svg class="i"><use href="#s-grid"/></svg></button></div>
 <div id="away"><button class="btn" id="bMenu">Main menu</button><button class="btn" id="goTagging">Go Tagging</button><button class="btn" id="goFull" hidden>Full screen</button></div><button class="go" id="bPay">Unlock everything</button><button class="go" id="bKeep" hidden>My unlock link</button>
 <p id="tapTip">Tap with two fingers to undo, three to redo, four to hide or show tools.</p>
 <details open><summary>Save &amp; export</summary><div><button class="go" id="bSave"><svg class="i"><use href="#s-save"/></svg>Finish and save picture</button></div></details>
