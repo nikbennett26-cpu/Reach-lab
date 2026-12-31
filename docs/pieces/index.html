@@ -1297,7 +1297,7 @@ function nightLifeStep(dt){
  const L=nightLife??={key:k,at:ambGap(k==='warehouse'?42:70,k==='warehouse'?108:145),v:0,t:0,T:0,f:0};
  const visible=k==='warehouse'?shutterVisible(.80,.54,.29):shutterVisible(.456,.036,.032);
  if(!visible||stroking()||move||card||wingRest()){if(L.v){L.v=0;dirtyView=true}if(L.T){L.T=0;L.at=ambGap(75,165)}return}
- if(!L.T){if((L.at-=dt)>0)return;L.T=k==='warehouse'?ambR(26,46):ambR(35,75);L.t=0;L.f=0}
+ if(!L.T){if(typeof sceneResting==='function'&&sceneResting())return;if((L.at-=dt)>0)return;L.T=k==='warehouse'?ambR(26,46):ambR(35,75);L.t=0;L.f=0}
  L.t+=dt;L.f+=dt;if(L.f<.25&&L.t<L.T)return;L.f=0;
  const ease=x=>{x=cl(x,0,1);return x*x*(3-2*x)},t=L.t/L.T,v=k==='warehouse'?ease(t/.43)*ease((1-t)/.44):ease(L.t/.9)*ease((L.T-L.t)/1.25);
  if(Math.abs(v-L.v)>.001||L.t>=L.T){L.v=v;dirtyView=true}if(L.t>=L.T){L.v=0;L.T=0;L.at=ambGap(k==='warehouse'?108:110,k==='warehouse'?220:260)}
@@ -1317,7 +1317,7 @@ function roadStep(dt){const A=ROAD[doc.surf],k=doc.surf+doc.id+doc.light,street=
  const R=road;if(!R.tex)return;const busy=stroking()||move||!!card,rest=wingRest();if(busy)quiet=now;R.q=rest?0:cl(R.q+dt/(busy||now-quiet<.7?-.18:.5),0,1);if(!R.q&&(R.dip||R.car||R.come)){R.dip=R.car=R.come=null;R.dipAt=street?Infinity:ambGap(12,26);R.carAt=street?ambGap(45,95):ambGap(18,40)}
  if(R.q===1&&!hr?.blue){
   if(!R.dip&&!R.car&&!R.come&&(R.carAt-=dt)<0){
-   if(roadSoundBusy())R.carAt=ambR(4,9);
+   if(roadSoundBusy()||hr?.quietFrom<=ac?.currentTime&&ac?.currentTime<hr?.quietUntil)R.carAt=ambR(4,9);
    else{const dir=street&&Math.random()<.5?-1:1,T=street?ambR(1.4,1.85):ambR(.92,1.2)*(doc.surf==='under'?1.6:1),lead=T*.90/1.02,heard=hearPass(dir),clock=heard?hr?.passClock:null;
     R.come={t:heard?Math.max(0,heard-lead):0,clock,at:clock?clock.peak-lead:0,T,gap:ambR(1.08,1.3),dir};
     R.carAt=street?ambGap(55,115):ambGap(24,56)}
@@ -1671,8 +1671,9 @@ function mwDraw(g,X,Y,Z,cars){cars=cars.filter(c=>c.z>=mwIn(c)-1e-6);const im=mw
   const m=Math.max(s,.16);for(const e of[-1,1]){glow(X(x+e*lx*s),Y(y-ly*s),(70*m+16)*Z,'255,34,22',a*(s<.35?.9:.42));if(s<.34){g.fillStyle=`rgba(255,${s<.25?96:130},84,${a*cl((.40-s)/.12,0,1)})`;g.beginPath();g.arc(X(x+e*lx*s),Y(y-ly*s),(3.4+9*s)*Z,0,6.3);g.fill()}}}
  g.restore()}
 /* Gantry camera: a single white discharge for a faster car crossing the gantry's
-   road-side camera zone. The camera faces the carriageway: the brightest light falls
-   on the car and wet tarmac, only a faint spill reaches the sign above. Separate DOM
+   road-side camera zone. The fixed camera is off-screen on the left: its brief flash lights the broad
+   left carriageway and wet tarmac, not a light that follows the car. Only a faint
+   spill reaches the sign above. The other side of the motorway remains dark. Separate DOM
    sheet for this brief event; no extra render, timer or texture when it is quiet. */
 let mwCameraAt=0;const MW_CAMERA_Z=42,MW_CAMERA_T=.16;
 const mwCameraLimit=n=>n===2?40:n===3?60:n===0?50:null;
@@ -1681,10 +1682,10 @@ function mwCameraCross(R,c,z,go,t){const limit=mwCameraLimit(R.st[c.l]);if(!go||
 function mwCameraPaint(R,x0,y0,Z,go,d){const e=R.flashEl,f=R.flash;if(!go||!f||(f.t+=d)>=MW_CAMERA_T){R.flash=null;if(e.style.display!=='none')e.style.display='none';return}
  const a=Math.sin(Math.PI*Math.min(1,f.t/MW_CAMERA_T))**.75;
  if(e.style.display==='none'){e.style.width=MW.W*Z+'px';e.style.height=MW.H*Z+'px';e.style.transform=`translate(${x0}px,${y0}px)`;
- const x=f.x,y=f.y;e.style.background=`radial-gradient(ellipse 4.5% 5% at ${x}% ${y-2.4}%,rgba(232,245,255,.62),rgba(225,241,255,.21) 50%,transparent 100%),radial-gradient(ellipse 9% 9% at ${x}% ${y+3.3}%,rgba(224,241,255,.46),rgba(200,225,246,.17) 43%,transparent 100%),radial-gradient(ellipse 13% 6% at ${x}% 51%,rgba(228,242,255,.10),transparent 100%)`;e.style.display='block'}e.style.opacity=a.toFixed(3)}
+ e.style.background='radial-gradient(ellipse 24% 7% at 14% 51%,rgba(228,242,255,.07),transparent 100%)';e.style.display='block'}e.style.opacity=a.toFixed(3)}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&mw){mw.flash=null;mw.flashEl.style.display='none'}});
 const mwOut=()=>{mw=null;$('mw').style.display='none';$('mw').textContent='';$('mwC')?.remove();$('mwFlash')?.remove()};
-function mwStep(dt){if(doc.surf!=='motorway'||!surfPx){if(mw)mwOut();return}if(!mw){mwCameraAt=Math.max(mwCameraAt,now+ambR(4,9));const c=document.createElement('canvas');c.id='mwC';$('mw').after(c);const flashEl=document.createElement('div');flashEl.id='mwFlash';flashEl.setAttribute('aria-hidden','true');flashEl.style.cssText='position:fixed;left:0;top:0;pointer-events:none;display:none;mix-blend-mode:screen';c.after(flashEl);$('mw').innerHTML=MWS.map(([x,y])=>`<i style="left:${x/MW.W*100}%;top:${y/MW.H*100}%;width:${280/MW.W*100}%;height:${250/MW.H*100}%"></i>`).join('');mw={c,flashEl,g:c.getContext('2d'),cars:mwPose(),f:1,next:[ambR(1,3),ambR(1.5,4),ambR(2,6),ambR(3,6)],sg:[...$('mw').children],st:[0,0,0,0],plan:[],pAt:ambR(7,12),sig:'',tide:{up:true,t:ambR(14,26)}}}
+function mwStep(dt){if(doc.surf!=='motorway'||!surfPx){if(mw)mwOut();return}if(!mw){mwCameraAt=Math.max(mwCameraAt,now+ambR(4,9));const c=document.createElement('canvas');c.id='mwC';$('mw').after(c);const flashEl=document.createElement('div');flashEl.id='mwFlash';flashEl.setAttribute('aria-hidden','true');flashEl.style.cssText='position:fixed;left:0;top:0;pointer-events:none;display:none;mix-blend-mode:screen';const field=document.createElement('div'),beam=document.createElement('div');/* two soft masks: the road gets the flash, feathering towards the far-left verge with perspective and towards the middle lanes; no hard cutout */const across='linear-gradient(90deg,#000 0%,#000 43%,rgba(0,0,0,.8) 52%,transparent 69%)',along='linear-gradient(170deg,transparent 70%,rgba(0,0,0,.15) 73%,rgba(0,0,0,.65) 77%,#000 80%)';field.style.cssText=`position:absolute;inset:0;mask-image:${across};-webkit-mask-image:${across}`;beam.style.cssText=`position:absolute;inset:0;mask-image:${along};-webkit-mask-image:${along};background:radial-gradient(ellipse 87% 25% at 0% 88%,rgba(239,247,255,.78) 0%,rgba(232,244,255,.67) 27%,rgba(214,234,252,.42) 59%,rgba(196,220,244,.12) 86%,transparent 100%),radial-gradient(ellipse 47% 14% at 25% 88%,rgba(221,239,255,.30),rgba(194,224,250,.10) 65%,transparent 100%)`;field.append(beam);flashEl.append(field);c.after(flashEl);$('mw').innerHTML=MWS.map(([x,y])=>`<i style="left:${x/MW.W*100}%;top:${y/MW.H*100}%;width:${280/MW.W*100}%;height:${250/MW.H*100}%"></i>`).join('');mw={c,flashEl,g:c.getContext('2d'),cars:mwPose(),f:1,next:[ambR(1,3),ambR(1.5,4),ambR(2,6),ambR(3,6)],sg:[...$('mw').children],st:[0,0,0,0],plan:[],pAt:ambR(7,12),sig:'',tide:{up:true,t:ambR(14,26)}}}
  const R=mw,v=view,e=$('mw').style,rest=wingRest(),busy=stroking()||move||!!card,x0=v.x-surfSc[0]/surfSc[2]*doc.W*v.s,y0=v.y-surfSc[1]/surfSc[3]*doc.H*v.s,Z=doc.W/surfSc[2]*v.s/MW.W;if(busy)quiet=now;
  e.display=rest?'none':'block';R.c.style.display=e.display;if(rest){mwCameraPaint(R,x0,y0,Z,false,0);return;}e.width=MW.W*Z+'px';e.height=MW.H*Z+'px';e.transform=`translate(${x0}px,${y0}px)`;
  const go=!busy&&!calm.matches&&now-quiet>.7,d=Math.min(dt,.06),cameraGo=go&&S.scene!==false&&!calmAsk.matches&&!document.hidden;
@@ -1786,8 +1787,8 @@ function cloudShadeStep(dt){
  const busy=stroking()||move||!!card||wingRest(),f=airFrame();
  if(!airVisible(f)){airErase(cloudAir);cloudAir=null;return}
  const C=cloudAir||(cloudAir={wait:ambGap(22,46),t:0,span:0,clock:0,el:null,layout:''});
- if(C.wait>0){if(!busy)C.wait-=dt;return}
- if(!C.span){if(busy)return;C.span=ambR(50,85);C.dir=Math.random()<.5?-1:1;C.strength=ambR(.10,.18)}
+ if(C.wait>0){if(!busy&&!(typeof sceneResting==='function'&&sceneResting()))C.wait-=dt;return}
+ if(!C.span){if(busy||typeof sceneResting==='function'&&sceneResting())return;C.span=ambR(50,85);C.dir=Math.random()<.5?-1:1;C.strength=ambR(.10,.18)}
  if(wingRest()){if(C.el)C.el.style.visibility='hidden';return}
  if(!busy){C.t+=dt;C.clock+=dt}
  if(C.t>=C.span){airErase(C);C.span=C.t=C.clock=0;C.wait=ambGap(70,145);return}
@@ -1811,8 +1812,8 @@ function warehouseDustStep(dt){
  if(L>=R||T>=B){airErase(D);D.span=D.t=0;D.wait=ambGap(25,60);return}
  const busy=stroking()||move||!!card||wingRest()||now-quiet<.6;
  if(busy){airErase(D);return}
- if(D.wait>0){D.wait-=dt;return}
- if(!D.span){D.span=ambR(11,18);D.q=Array.from({length:30},()=>({x:ambR(.44,.96),d:ambR(-1,1),p:ambR(0,8),r:ambR(.55,1.35),v:ambR(.002,.008),a:ambR(.10,.42)}))}
+ if(D.wait>0){if(!(typeof sceneResting==='function'&&sceneResting()))D.wait-=dt;return}
+ if(!D.span){if(typeof sceneResting==='function'&&sceneResting())return;D.span=ambR(11,18);D.q=Array.from({length:30},()=>({x:ambR(.44,.96),d:ambR(-1,1),p:ambR(0,8),r:ambR(.55,1.35),v:ambR(.002,.008),a:ambR(.10,.42)}))}
  D.t+=dt;D.clock+=dt;if(D.t>D.span){airErase(D);D.span=D.t=D.clock=0;D.wait=ambGap(34,85);return}
  if(D.clock<.10)return;const d=Math.min(.18,D.clock);D.clock=0;
  if(!D.el){const c=D.el=document.createElement('canvas');c.id='warehouseDust';c.setAttribute('aria-hidden','true');c.style.cssText='position:fixed;pointer-events:none';$('wings').before(c);D.g=c.getContext('2d')}
@@ -2447,20 +2448,24 @@ function weatherAirStop(e){if(!e)return;for(const n of e.nodes||[]){n.remove();i
 function weatherAirReset(){if(!weatherAir)return;weatherAirStop(weatherAir.event);weatherAir=null}
 function weatherAirCanvas(e){const c=document.createElement('canvas');c.setAttribute('aria-hidden','true');c.style.cssText='position:absolute;pointer-events:none;user-select:none;display:none';cv.after(c);e.nodes.push(c);return c}
 function weatherAirSheet(c,r){const a=weatherAirRect(r),w=a[2]-a[0],h=a[3]-a[1];if(w<10||h<8){c.style.display='none';return null}c.style.display='block';c.style.left=a[0]+'px';c.style.top=a[1]+'px';c.style.width=w+'px';c.style.height=h+'px';const k=Math.min(1,760/w,310/h),W=Math.max(1,Math.round(w*k)),H=Math.max(1,Math.round(h*k));if(c.width!==W||c.height!==H){c.width=W;c.height=H}const g=c.getContext('2d');g.setTransform(k,0,0,k,-a[0]*k,-a[1]*k);g.clearRect(a[0],a[1],w,h);return g}
-function weatherAirBegin(kind){const e={kind,duration:kind==='drizzle'?ambR(10,19):ambR(24,36),time:0,frame:-1,nodes:[]};
- if(kind==='drizzle'){e.beam=weatherAirCanvas(e);e.water=weatherAirCanvas(e);e.drops=Array.from({length:26},()=>[ambR(.01,.33),Math.random(),ambR(.055,.105),ambR(.0018,.004),ambR(.15,.44)]);e.rings=Array.from({length:6},()=>[ambR(.10,.89),ambR(.815,.875),ambR(0,8)])}
+function weatherAirBegin(kind){const e={kind,duration:kind==='drizzle'?ambR(18,22):ambR(24,36),time:0,frame:-1,nodes:[]};
+ if(kind==='drizzle'){e.beam=weatherAirCanvas(e);e.water=weatherAirCanvas(e);e.drops=Array.from({length:48},()=>[ambR(.006,.32),Math.random(),ambR(.065,.12),ambR(.006,.014),ambR(.52,.86)]);e.rings=Array.from({length:6},()=>[ambR(.10,.89),ambR(.815,.875),ambR(0,8)])}
  else {e.sky=WEATHER_SKIES[doc.surf];e.y=ambR(e.sky[2],e.sky[3]);if(doc.surf==='beck'&&skyFor==='beck'&&skyIm){e.mask=skyIm.getContext('2d').getImageData(0,0,skyIm.width,skyIm.height);e.maskH=surfPx.H*skyIm.width/surfPx.W;}e.dir=Math.random()<.5?-1:1;const n=document.createElement('i');n.setAttribute('aria-hidden','true');n.style.cssText='position:absolute;pointer-events:none;display:block;width:2px;height:2px;border-radius:50%;background:#e5eae4;transform:translate(-50%,-50%);opacity:0';cv.after(n);e.nodes.push(n);e.dot=n}
  weatherAirEmit(e,'start');return e}
-function weatherAirDrizzle(e,q){const g=weatherAirSheet(e.beam,WEATHER_BEAM);if(g){g.lineWidth=.75;g.lineCap='round';for(const [u,p,v,l,a] of e.drops){const y=((p*.193+e.time*v)%.193),x=u+y*.23,shade=Math.max(0,1-Math.hypot(x/.34,y/.24))**1.4;if(shade<.035)continue;const A=weatherAirPoint(x,y),B=weatherAirPoint(x+l*.23,Math.min(.193,y+l));g.strokeStyle='rgba(178,222,204,'+(a*shade*q)+')';g.beginPath();g.moveTo(...A);g.lineTo(...B);g.stroke()}}
+function weatherAirDrizzle(e,q){const g=weatherAirSheet(e.beam,WEATHER_BEAM);if(g){g.lineWidth=1;g.lineCap='round';for(const [u,p,v,l,a] of e.drops){const y=((p*.193+e.time*v)%.193),x=u+y*.27,shade=Math.max(0,1-Math.hypot(x/.34,y/.235))**.84;if(shade<.025)continue;const A=weatherAirPoint(x,y),B=weatherAirPoint(x+l*.27,Math.min(.193,y+l));const grad=g.createLinearGradient(...A,...B);grad.addColorStop(0,'rgba(203,239,221,0)');grad.addColorStop(.3,'rgba(203,239,221,'+(a*shade*q*.84)+')');grad.addColorStop(.8,'rgba(203,239,221,'+(a*shade*q)+')');grad.addColorStop(1,'rgba(203,239,221,'+(a*shade*q*.26)+')');g.strokeStyle=grad;g.beginPath();g.moveTo(...A);g.lineTo(...B);g.stroke()}}
  const w=weatherAirSheet(e.water,WEATHER_WATER);if(w){const a=weatherAirPoint(0,0),b=weatherAirPoint(1,1),sx=b[0]-a[0],sy=b[1]-a[1];for(const [u,v,p] of e.rings){const t=((e.time+p)%8)/1.2;if(t>=1)continue;const [x,y]=weatherAirPoint(u,v),r=Math.max(.5,Math.min(11,sx*(.0011+.007*t)));w.strokeStyle='rgba(174,215,198,'+(.24*q*(1-t)**1.8)+')';w.lineWidth=.65;w.beginPath();w.ellipse(x,y,r,Math.max(.35,Math.min(r*.26,sy*.0018*(1+t))),0,.12,Math.PI*1.85);w.stroke()}}}
 function weatherAirAircraft(e,q){const [a,b]=e.sky,u=e.dir>0?a+(b-a)*e.time/e.duration:b-(b-a)*e.time/e.duration,[x,y]=weatherAirPoint(u,e.y);const p=(e.time%2.8);const flash=p<.11||p>.32&&p<.42;const v=e.mask?e.mask.data[(Math.floor(e.y*e.maskH)*e.mask.width+Math.floor(u*e.mask.width))*4+3]/255:e.sky===WEATHER_SKIES.beck?0:1;const visible=x>=0&&x<=innerWidth&&y>=0&&y<=innerHeight&&v>.45;e.dot.style.left=x+'px';e.dot.style.top=y+'px';e.dot.style.opacity=visible?(flash?.62:.15)*q:0}
 function weatherAirStep(dt){const id=doc?.surf, drizzle=id==='midnight',air=!!WEATHER_SKIES[id]&&(drizzle||doc.light===2);
- if(!drizzle&&!air||!weatherAirCan()){if(weatherAir)weatherAirReset();return}
- const key=id+'|'+doc.id+'|'+doc.light;
- if(!weatherAir||weatherAir.key!==key){weatherAirReset();weatherAir={key,r:ambGap(35,70),a:ambGap(55,120),event:null}}
+ const key=id+'|'+doc?.id+'|'+doc?.light;
+ if(!drizzle&&!air||!weatherAirCan()){
+  /* During painting keep the quiet-time countdown rather than starting it over after every line. */
+  if(drizzle&&weatherAir?.key===key&&surfPx&&S.scene!==false&&!calm.matches&&!wingRest()&&$('gal').hidden&&(stroking()||move||card||auto||pinch)){if(weatherAir.event){weatherAirStop(weatherAir.event);weatherAir.event=null}return}
+  if(weatherAir)weatherAirReset();return}
+
+ if(!weatherAir||weatherAir.key!==key){weatherAirReset();weatherAir={key,r:ambR(12,25),a:ambGap(55,120),event:null}}
  const W=weatherAir, e=W.event;
  if(e){e.time+=dt;if(e.time>=e.duration){weatherAirStop(e);W.event=null;return}if(e.time-e.frame<1/16)return;e.frame=e.time;const q=Math.min(1,e.time/2,(e.duration-e.time)/3);if(e.kind==='drizzle')weatherAirDrizzle(e,q);else weatherAirAircraft(e,q);return}
- if(drizzle){W.r-=dt;if(W.r<=0){W.r=ambGap(110,210);if(weatherAirVisible(WEATHER_BEAM)||weatherAirVisible(WEATHER_WATER)){W.event=weatherAirBegin('drizzle');return}}}
+ if(drizzle){W.r-=dt;if(W.r<=0){W.r=ambGap(65,130);if(weatherAirVisible(WEATHER_BEAM)||weatherAirVisible(WEATHER_WATER)){W.event=weatherAirBegin('drizzle');return}}}
  if(air){W.a-=dt;if(W.a<=0){W.a=ambGap(140,260);const s=WEATHER_SKIES[id];if(weatherAirVisible([s[0],s[2],s[1],s[3]]))W.event=weatherAirBegin('aircraft')}}
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden)weatherAirReset()});
@@ -2922,7 +2927,7 @@ function startBlue(H,b,van,f){
 
 const fields={
  warehouse:[['pigeonCooA pigeonCooB pigeonWings',35,78],['gust',16,39],['debris tap',21,48],['roofCreak',102,231]],
- beck:[['dove calls',12,31]],water:[['gutter',17,45]],culvert:[['cave',34,72]],
+ beck:[['dove calls',12,31]],water:[['gutter',17,45]],culvert:[['cave culvertWater',34,72]],
  under:[['pier',18,37]],brick:[['siren',67,154],['street',18,49]],
  shutter:[['street',23,43]],shops:[['lane',16,44]],luton:[['street',24,57]],
  panel:[['calls dove',24,54],['air',18,42]],gate:[['dove calls',22,46],['air',24,60]],
@@ -2931,18 +2936,18 @@ const fields={
  longsprinter:[['calls dove',18,45],['air',20,48],['far',54,121]]
 };
 const lateFields={
- shutter:[['policeUK',109,224],['shutterMetal shutterGlass',44,108],['street',50,105]],
+ shutter:[['policeUK',109,224],['shutterMetal shutterGlass',44,108],['street',50,105],['electricBuzz electricRelay',130,270]],
  luton:[['ambulance',104,214],['lutonMetal lutonGlass',54,120],['street',61,129],['dogA dogB',145,310]],
  brick:[['siren',81,176],['street',34,68],['dogA dogB',145,310],['bikeBell',130,270]],
- gate:[['air',36,88],['tap',65,127]],
+ gate:[['air',36,88],['tap',65,127],['gateInsectsA gateInsectsB',48,106]],
  panel:[['air',34,73],['lane',50,116]],
  longsprinter:[['air',36,68],['far',76,149]],
  shops:[['street',38,75],['tap',79,146],['bikeBell',110,245]],
  tracks:[['tracksFoliage',38,94],['fox',89,203],['air',36,91]],
  beck:[['air',48,100]],
- warehouse:[['pigeonCooA pigeonCooB pigeonWings',74,156],['gust',30,66],['debris tap',44,92],['roofCreak',95,220]],
+ warehouse:[['pigeonCooA pigeonCooB pigeonWings',74,156],['gust',30,66],['debris tap',44,92],['roofCreak',95,220],['electricBuzz electricRelay',145,300]],
  hopper:[['rolling brake',39,91],['yardRumble',125,260]],
- under:[['pier',31,61],['underGlass',68,142]]
+ under:[['pier underWater',31,61],['underGlass',68,142]]
 };
 /* Real pigeons high in the warehouse roof, heard only in this place. The
    remote scheduler chooses among two coos and one wing sound, with long lulls. */
@@ -2950,6 +2955,8 @@ const nightFiles={
  /* V7: sparse real location details, not additional looping room beds. */
  dogA:'v7-dog-night-a.mp3',dogB:'v7-dog-night-b.mp3',roofCreak:'v7-warehouse-roof.mp3',
  bikeBell:'v7-bicycle-bell.mp3',yardRumble:'v7-hopper-yard.mp3',
+ gateInsectsA:'v8-gate-insects-a.mp3',gateInsectsB:'v8-gate-insects-b.mp3',
+ electricBuzz:'v9-industrial-electric-buzz.mp3',electricRelay:'v9-industrial-relay.mp3',underWater:'v9-underpass-water-echo.mp3',culvertWater:'v9-culvert-water-echo.mp3',
  pigeonCooA:'warehouse-pigeon-coo-a.mp3',pigeonCooB:'warehouse-pigeon-coo-b.mp3',pigeonWings:'warehouse-pigeon-wings.mp3',
  shutterMetal:'v6-shutter-metal-lid.mp3',shutterGlass:'v6-shutter-glass-roll.mp3',
  lutonMetal:'v6-luton-distant-metal.mp3',lutonGlass:'v6-luton-glass-roll.mp3',
@@ -2957,12 +2964,12 @@ const nightFiles={
 };
 const emergency=name=>['policeUK','ambulance','siren'].includes(name);
 const selectedFile=name=>nightFiles[name]||'v3-fx-'+name+'.mp3';
-const sparseFields=['dogA','dogB','roofCreak','bikeBell','yardRumble'];
+const sparseFields=['dogA','dogB','roofCreak','bikeBell','yardRumble','electricBuzz','electricRelay'];
 /* Lorry and Van reuse the Luton sound profile, but must not inherit its dog. */
-const locationDetail=(name,surf,late)=>name==='dogA'||name==='dogB'?late&&(surf==='luton'||surf==='brick'):name==='bikeBell'?late&&(surf==='brick'||surf==='shops'):name==='roofCreak'?surf==='warehouse':name==='yardRumble'?late&&surf==='hopper':true;
+const locationDetail=(name,surf,late)=>name==='dogA'||name==='dogB'?late&&(surf==='luton'||surf==='brick'):name==='bikeBell'?late&&(surf==='brick'||surf==='shops'):name==='roofCreak'?surf==='warehouse':name==='yardRumble'?late&&surf==='hopper':name==='gateInsectsA'||name==='gateInsectsB'?late&&surf==='gate':name==='electricBuzz'||name==='electricRelay'?late&&(surf==='warehouse'||surf==='shutter'):name==='underWater'?late&&surf==='under':name==='culvertWater'?surf==='culvert':true;
 function scenePlan(H,plan,t){
  H.schedule=(plan||[]).map(([names,lo,hi],i)=>{
-  const group=names.split(' '),key=group[0],first=sparseFields.includes(key)?ambR(49,Math.max(85,lo)):key==='fox'?ambR(39,95):emergency(key)?ambR(33,82):ambGap(18,44)+i*7;
+  const group=names.split(' '),key=group[0],first=key==='gateInsectsA'?ambR(16,38):sparseFields.includes(key)?ambR(49,Math.max(85,lo)):key==='fox'?ambR(39,95):emergency(key)?ambR(33,82):ambGap(18,44)+i*7;
   return {names:group,lo,hi,due:t+first,last:null}
  });
 }
@@ -2973,24 +2980,24 @@ function remoteTick(H,A,busy){
  if(!A.place||!H.air)return;
  const late=doc.light===2,plan=(late&&lateFields[A.place])||fields[A.place],t=ac.currentTime;
  if(!H.schedule||late!==H.late||doc.id!==H.sceneId){
-  stopRemote(H);stopBlue(H);H.late=late;H.sceneId=doc.id;H.pauseUntil=0;H.token=(H.token||0)+1;H.pending=false;
-  H.cache=Object.create(null);scenePlan(H,plan?.filter(([names])=>names.split(' ').every(n=>locationDetail(n,doc.surf,late))),t);
+  stopRemote(H);stopBlue(H);H.late=late;H.sceneId=doc.id;H.pauseUntil=0;H.quietFrom=H.quietUntil=0;H.token=(H.token||0)+1;H.pending=false;
+  H.cache=Object.create(null);scenePlan(H,plan?.map(([names,lo,hi])=>[names.split(' ').filter(n=>locationDetail(n,doc.surf,late)).join(' '),lo,hi]).filter(([names])=>names),t);
  }
  /* Don't unload a backlog of overdue sounds the moment the brush lifts or a
     menu closes. Leave real breathing space before the next distant incident. */
  if(busy||wingRest()){H.resumeAt=t+3.2;return}
- if(t<H.resumeAt||H.pending||H.blue||H.remote||t<H.pauseUntil||H.passUntil>now||H.fr?.end>now||(A.place==='tracks'&&(pass||H.tr)))return;
+ if(t<H.resumeAt||H.pending||H.blue||H.remote||t<H.pauseUntil||t>=H.quietFrom&&t<H.quietUntil||H.passUntil>now||H.fr?.end>now||(A.place==='tracks'&&(pass||H.tr)))return;
  const slot=H.schedule.find(s=>s.due<=t&&(!s.names.some(n=>emergency(n)||n==='underGlass')||!road?.car&&!road?.come&&!road?.dip));if(!slot)return;
  let name=slot.names[Math.random()*slot.names.length|0];if(name===slot.last&&slot.names.length>1&&Math.random()<.72)name=slot.names.find(n=>n!==name);
  slot.last=name;slot.due=t+ambGap(slot.lo,slot.hi);H.pending=true;
  const token=H.token,f=selectedFile(name),job=H.cache[f]?Promise.resolve(H.cache[f]):hearGet(f);
  job.then(b=>{
-  if(hr!==H||token!==H.token||ac.state!=='running'||document.hidden||!S.room||wingRest()||stroking()||(doc.light===2)!==late||doc.id!==H.sceneId||ac.currentTime<H.resumeAt)return;
+  if(hr!==H||token!==H.token||ac.state!=='running'||document.hidden||!S.room||wingRest()||stroking()||(doc.light===2)!==late||doc.id!==H.sceneId||ac.currentTime<H.resumeAt||ac.currentTime>=H.quietFrom&&ac.currentTime<H.quietUntil)return;
   if(!locationDetail(name,doc.surf,late)||A.place==='tracks'&&(pass||H.tr)||H.remote||H.blue||H.passUntil>now||H.fr?.end>now||name==='underGlass'&&(road?.car||road?.come||road?.dip))return;
   // Keep at most two short distant clips buffered on the active location; beds are separate.
   const keys=Object.keys(H.cache);if(keys.length>=2&&!H.cache[f])delete H.cache[keys[0]];H.cache[f]=b;
   if(emergency(name)&&late){if(road?.car||road?.come||road?.dip)return;slot.due=ac.currentTime+b.duration+ambGap(slot.lo,slot.hi);startBlue(H,b,name==='ambulance',f);return}
-  const levels={dogA:.09,dogB:.13,roofCreak:.16,bikeBell:.19,yardRumble:.08,shutterMetal:.12,shutterGlass:.14,lutonMetal:.12,lutonGlass:.11,tracksFoliage:.13,underGlass:.075,fox:.06,pigeonCooA:late?.078:.14,pigeonCooB:late?.078:.14,pigeonWings:late?.075:.105};
+  const levels={electricBuzz:.075,electricRelay:.10,underWater:.09,culvertWater:.075,gateInsectsA:.115,gateInsectsB:.115,dogA:.09,dogB:.13,roofCreak:.16,bikeBell:.19,yardRumble:.08,shutterMetal:.12,shutterGlass:.14,lutonMetal:.12,lutonGlass:.11,tracksFoliage:.13,underGlass:.075,fox:.06,pigeonCooA:late?.078:.14,pigeonCooB:late?.078:.14,pigeonWings:late?.075:.105};
   const p=hearSide((Math.random()<.5?-1:1)*ambR(.28,.66)),n=hearPlay(b,(levels[name]??(late?.055:.085))*(LIFT[f]||1)*ambR(.68,1.07),0,0,b.duration,p);
   if(!n){p?.disconnect();return}H.remote=n;n.s.playbackRate.value=ambR(.94,1.05);
   n.s.addEventListener('ended',()=>{if(H.remote===n)H.remote=null;try{p?.disconnect()}catch{}});
@@ -2998,6 +3005,8 @@ function remoteTick(H,A,busy){
  }).catch(()=>{}).finally(()=>{if(token===H.token)H.pending=false})
 }
 let hr=null;
+/* Existing movements finish naturally; only the next optional incident waits for the quiet spell to pass. */
+const sceneResting=()=>hr?.k===doc.surf&&hr.quietFrom<=ac?.currentTime&&ac?.currentTime<hr.quietUntil;
 /* The visual event owns the clock for drizzle and distant aircraft. Never
    schedule a second random sound independently: a blocked start is silent. */
 let atmosphereVoice=null,atmosphereToken=0;
@@ -3033,9 +3042,12 @@ function hearOff(){const H=hr;if(!H)return;stopRemote(H);stopBlue(H);hr=null;con
 const hearGet=async f=>{const a=await fetch(f);if(!a.ok)throw 0;const b=await a.arrayBuffer();/* the recordings hold nothing over 12,000: opened at 24,000 a second they take half the memory */try{return await new OfflineAudioContext(2,1,24000).decodeAudioData(b.slice(0))}catch{return ac.decodeAudioData(b)}};
 function hearPlay(b,v,at=0,off=0,len,to){const H=hr;if(!H||!b)return null;const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;g.gain.value=v;s.connect(g).connect(to||H.g);s.start(ac.currentTime+at,off,len??b.duration-off);H.all.add(s);s.onended=()=>{hr?.all.delete(s);try{g.disconnect()}catch{}};return{s,g}}
 /* no place is evenly loud (840). The owner: "they wouldn't be consistent noise all the time. Or it would be quieter and noise pick up at times". The air lies nearly still, picks up, plays about a little and sinks back; what is quiet is also duller. The motorway's goes with its traffic */
-function hearAir(H,A){const a=H.air;if(!a)return;const t=ac.currentTime,tide=H.k==='motorway'&&mw&&!wingRest()?mw.tide:null/* the road stands still behind an open panel, the sound does not */,to=(v,q)=>{a.v=v;a.g.gain.setTargetAtTime(A.vol*v*(A.place&&doc.light===2?.62:1),t,q);a.f.frequency.setTargetAtTime(A.roomCut?A.roomCut[0]+A.roomCut[1]*Math.min(1,v)**1.4:A.mechanical?2100+600*v:1100+8100*Math.min(1,v)**1.4,t,q)};
- if(tide?tide.up!==a.up:now>a.at){a.up=tide?tide.up:!a.up;a.at=now+(a.up||tide?ambR(...a.up?A.up:A.rest):ambGap(...A.rest));a.top=A.mechanical?(a.up?ambR(.76,1):ambR(.50,.65)):a.up?ambR(.55,1.1):ambR(.24,.38);a.next=now+ambR(4,8);to(a.top,a.up?ambR(1.3,3):ambR(2.5,4.5))}
- else if(now>a.next){a.next=now+ambR(2,6);to(a.top*(A.mechanical?ambR(.94,1.06):ambR(.7,1.15)),A.mechanical?ambR(3,5):ambR(.8,2))}}
+/* Optional location cues get a shared, gently fading lull after the environment has established itself. The real water, mechanical hum and motorway traffic remain uninterrupted. Independent weather/light events retain their own clocks, so a rare natural coincidence can still interrupt the quiet. */
+function hearAir(H,A){const a=H.air;if(!a)return;const t=ac.currentTime,tide=H.k==='motorway'&&mw&&!wingRest()?mw.tide:null/* the road stands still behind an open panel, the sound does not */,canLull=['brick','shops','gate','shutter','midnight','beck','tracks','under','panel','warehouse','hopper','luton','longsprinter'].includes(H.k)&&!A.mechanical;let lull=canLull&&H.quietFrom<=t&&t<H.quietUntil;const to=(v,q)=>{a.v=v;a.g.gain.setTargetAtTime(A.vol*v*(A.place&&doc.light===2?.62:1)*(lull?.35:1),t,q);a.f.frequency.setTargetAtTime(A.roomCut?A.roomCut[0]+A.roomCut[1]*Math.min(1,v)**1.4:A.mechanical?2100+600*v:1100+8100*Math.min(1,v)**1.4,t,q)};
+ if(tide?tide.up!==a.up:now>a.at){a.up=tide?tide.up:!a.up;a.at=now+(a.up||tide?ambR(...a.up?A.up:A.rest):ambGap(...A.rest));a.top=A.mechanical?(a.up?ambR(.76,1):ambR(.50,.65)):a.up?ambR(.55,1.1):ambR(.24,.38);a.next=now+ambR(4,8);
+  if(canLull&&!a.up){a.restCount=(a.restCount||0)+1;if(a.restCount>=2&&!lull&&!H.remote&&!H.pending&&!H.blue&&!(H.passUntil>now)&&!wingRest()&&Math.random()<.42){const stay=ambR(30,56);H.quietFrom=t;H.quietUntil=t+stay;a.at=Math.max(a.at,now+stay);lull=true}}
+  a.lull=lull;to(a.top,a.up?ambR(1.3,3):ambR(2.5,4.5))}
+ else if(!!a.lull!==lull){a.lull=lull;to(a.v,3.5)}else if(now>a.next){a.next=now+ambR(2,6);to(a.top*(A.mechanical?ambR(.94,1.06):ambR(.7,1.15)),A.mechanical?ambR(3,5):ambR(.8,2))}}
 const FARTRAIN=[[1,25,10.5],[37,35,18.5]];
 /* a train on another line: heard now and then, from nothing to nothing */
 function hearFarTrain(H,A,go){if(!H.amb||H.k==='metro'&&!go||!go&&now<H.far||H.tr||!go&&H.remote||H.blue||H.fr?.end>now)return 0;if(go)stopRemote(H);H.far=now+ambGap(70,170);const[o,l,top]=FARTRAIN[Math.random()*2|0],n=hearPlay(H.amb,0,0,o,l),t=ac.currentTime;if(!n)return 0;const v=A.avol*ambR(.5,1);n.g.gain.setValueAtTime(0,t);n.g.gain.linearRampToValueAtTime(v,t+l*.38);n.g.gain.setValueAtTime(v,t+l*.55);n.g.gain.linearRampToValueAtTime(0,t+l-.1);H.fr=n;n.end=now+l;H.bit=Math.max(H.bit,n.end+ambR(8,19));H.bell=Math.max(H.bell,n.end+ambR(10,24));return top}
@@ -3056,7 +3068,7 @@ function hearPass(dir=Math.random()<.5?1:-1,lead=0){const H=hr,A=H&&HEAR[H.k],P=
  s.buffer=H.road;s.loop=true;s.loopStart=.2;s.loopEnd=.2+A.clen;f.type='lowpass';f.Q.value=.3;g.gain.value=0;g.gain.setValueCurveAtTime(G,t,2*T);f.frequency.setValueCurveAtTime(C,t,2*T);s.playbackRate.setValueCurveAtTime(R,t,2*T);s.connect(f).connect(g);if(p){p.pan.setValueCurveAtTime(X,t,2*T);g.connect(p);p.connect(H.g)}else g.connect(H.g);s.start(t,.2+Math.random()*A.clen);s.stop(t+2*T+.05);H.all.add(s);s.onended=()=>{hr?.all.delete(s);try{g.disconnect();p?.disconnect()}catch{}};H.passClock={start:t,peak:t+T,end:t+2*T+.05};H.passUntil=now+2*T+.05;
  H.pauseUntil=Math.max(H.pauseUntil||0,H.passClock.end+ambR(5,10));H.pass=now+T+ambGap(...P[H.air?.up?'up':'rest']);return T}
 /* at night the cars of the picture are the ones you hear: the others only come while he paints and the picture keeps still */
-function hearPasses(H,A,busy){if(A.nightOnlyPass&&(doc.light!==2||busy||wingRest())){H.pass=now+ambR(32,65);return}H.pass??=now+ambR(2,7);if(now<H.pass)return;if(roadSoundBusy()){H.pass=now+ambR(4,9);return}if(road&&(!busy||road.car||road.come)){H.pass=now+2;return}hearPass()}
+function hearPasses(H,A,busy){if(H.quietFrom<=ac.currentTime&&ac.currentTime<H.quietUntil)return;if(A.nightOnlyPass&&(doc.light!==2||busy||wingRest())){H.pass=now+ambR(32,65);return}H.pass??=now+ambR(2,7);if(now<H.pass)return;if(roadSoundBusy()){H.pass=now+ambR(4,9);return}if(road&&(!busy||road.car||road.come)){H.pass=now+2;return}hearPass()}
 /* a drop lands: with its rings where you see them */
 function hearDrip(x=ambR(-.8,.8),v=ambR(.35,.9)){const H=hr,A=H&&HEAR[H.k];if(!A?.drip||!H.bits||ac.state!=='running')return;const n=hearPlay(H.bits,A.bvol*v,0,(Math.random()<.65?0:1)*3,2.6,hearSide(x*.6));if(n)n.s.playbackRate.value=ambR(.84,1.16)}
 /* the car park (839), out of the owner's recording. The car whose headlights sweep the wall is heard first: it comes round behind you, and its tyres squeal as the lights turn in. Says when the lights may come (the sound's own clock), 0 without sound. Now and then only its engine */
@@ -3070,10 +3082,10 @@ function hearStep(dt){const A=hearScene(),want=A&&S.room&&surfPx&&ac&&ac.state==
  if(!hr){const g=ac.createGain();g.gain.value=0;g.connect(ac.destination);hr={k:doc.surf,g,all:new Set,bit:now+ambGap(16,38),bell:now+ambGap(30,65),far:now+ambGap(30,70),step:0,last:lampS,v:-1};const H=hr;
   /* hum and buzz are made here: one saw, two narrow bands of it */if(A.hum){const o=ac.createOscillator(),b=ac.createBiquadFilter(),c=ac.createBiquadFilter();o.type='sawtooth';o.frequency.value=A.hum;b.type=c.type='bandpass';b.frequency.value=A.hum*4;b.Q.value=.9;c.frequency.value=2100;c.Q.value=.7;H.hum=ac.createGain();H.buzz=ac.createGain();H.hum.gain.value=.005;H.buzz.gain.value=0;const P=ac.createStereoPanner?.();o.connect(b).connect(H.hum);o.connect(c).connect(H.buzz);if(P){P.pan.value=-.5;H.hum.connect(P);H.buzz.connect(P);P.connect(g)}else{H.hum.connect(g);H.buzz.connect(g)}o.start();H.all.add(o)}
   (async()=>{const b=await hearGet(A.room);if(hr!==H)return;{const s=ac.createBufferSource(),q=ac.createGain(),f=ac.createBiquadFilter();q.gain.value=0;f.type='lowpass';f.Q.value=.2;f.frequency.value=A.roomCut?A.roomCut[0]:4000;s.buffer=b;s.loop=true;s.loopStart=.2;s.loopEnd=.2+A.len;s.connect(f).connect(q).connect(g);s.start(0,.2+Math.random()*A.len);H.all.add(s);/* up first, so the place says where you are */H.air={g:q,f,up:false,at:now,next:0,v:0,top:0}}if(hr!==H)return;if(A.cars){H.road=await hearGet(A.cars);return}if(A.bits)H.bits=await hearGet(A.bits);if(hr===H&&A.tv){H.tv=await hearGet(A.tv);H.tvAt=now+ambR(1,7)}if(hr===H&&A.train)H.train=await hearGet(A.train);if(hr===H&&A.amb){const m=await hearGet(A.amb);if(hr===H)H.amb=m}})().catch(()=>{})}
- const H=hr,busy=stroking(),v=openP||!$('shop').hidden||!$('ex').hidden?.45:1;if(H.air&&H.wasNight!==doc.light){H.wasNight=doc.light;H.air.next=0}
+ const H=hr,busy=stroking(),v=openP||!$('shop').hidden||!$('ex').hidden?.45:1;if(H.air&&H.wasNight!==doc.light){H.wasNight=doc.light;H.air.next=0;H.quietFrom=H.quietUntil=0;H.air.restCount=0}
  if(v!==H.v){H.v=v;H.g.gain.setTargetAtTime(v,ac.currentTime,H.t?.3:1.1);H.t=1}
   /* the tired tube */const park=A.park&&fx?.T;if(H.buzz&&(surfLamp||park)){const l=park?Math.min(...park):lampS;if(l!==H.last||H.bz){const bad=(park?fx.fit:fit1)?1:0;H.bz=bad;const t=ac.currentTime;H.hum.gain.setTargetAtTime(.0015+.0035*l,t,.02);H.buzz.gain.setTargetAtTime(bad*(.0035+.011*Math.min(l,1)*(.6+.4*Math.random())),t,.012);if(H.bits&&!park&&(l>.5)!==(H.last>.5))hearPlay(H.bits,A.bvol*(l>.5?1:.5),0,l>.5?12:15,.5);H.last=l}}
- hearAir(H,A);if(H.tv&&now>H.tvAt){const l=Math.min(H.tv.duration,ambR(4,8)),p=hearSide(-.23);H.tvAt=now+l+ambGap(6,25);const a=hearPlay(H.tv,0,0,ambR(0,Math.max(0,H.tv.duration-l)),l,p);if(a){const t=ac.currentTime;a.g.gain.linearRampToValueAtTime(.12,t+.85);a.g.gain.setValueAtTime(.12,t+l-.8);a.g.gain.linearRampToValueAtTime(0,t+l);if(p)a.s.addEventListener('ended',()=>p.disconnect())}}if(A.place)remoteTick(H,A,busy);if(H.road)A.pass?hearPasses(H,A,busy):hearCars(H,A);
+ hearAir(H,A);if(H.tv&&now>H.tvAt&&!(H.quietFrom<=ac.currentTime&&ac.currentTime<H.quietUntil)){const l=Math.min(H.tv.duration,ambR(4,8)),p=hearSide(-.23);H.tvAt=now+l+ambGap(6,25);const a=hearPlay(H.tv,0,0,ambR(0,Math.max(0,H.tv.duration-l)),l,p);if(a){const t=ac.currentTime;a.g.gain.linearRampToValueAtTime(.12,t+.85);a.g.gain.setValueAtTime(.12,t+l-.8);a.g.gain.linearRampToValueAtTime(0,t+l);if(p)a.s.addEventListener('ended',()=>p.disconnect())}}if(A.place)remoteTick(H,A,busy);if(H.road)A.pass?hearPasses(H,A,busy):hearCars(H,A);
  if(busy&&!A.park)hearCut();
  if(A.singleCave||!H.bits)return;
  if(A.park){hearPark(H,A);return}
