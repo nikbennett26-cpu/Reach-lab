@@ -9,14 +9,16 @@ import sys,os,subprocess,cv2,numpy as np
 H0=os.path.dirname(os.path.abspath(__file__));P=os.path.join(H0,'../../docs/pieces/');BEFORE='eab0b3a';f4=np.float32
 ALL='shops shutter hopper brick warehouse tracks under'.split()  # the gate and Roadside stand in one even light: nothing to gain there, and white went pink on Roadside
 G=lambda a,s:cv2.GaussianBlur(a,(0,0),s)
+# Tracks has new pictures since 884: BEFORE still holds the brightness of the old one, and white glowed in the dark half of the wall (885). It takes what lamplight.py has just made: ALWAYS run that right before
 def main(k):
-    b=subprocess.run(['git','show',f'{BEFORE}:docs/pieces/lamp-{k}.webp'],cwd=H0,capture_output=True,check=True).stdout
+    b=open(P+'lamp-tracks.webp','rb').read() if k=='tracks' else subprocess.run(['git','show',f'{BEFORE}:docs/pieces/lamp-{k}.webp'],cwd=H0,capture_output=True,check=True).stdout
     l=cv2.imdecode(np.frombuffer(b,np.uint8),1).astype(f4)/255;l=2*l*l
     r=cv2.imread(P+f'dark-{k}.webp').astype(f4)/255;r=2*r*r;h,w=r.shape[:2]
     d=cv2.resize(cv2.imread(P+k+'.webp')[:,:,:3],(w,h),interpolation=cv2.INTER_AREA).astype(f4)/255
     m=cv2.imread(P+k+'-map.webp',0);m=m[:m.shape[0]//4*1] if m.shape[0]>h*2 else m[:h]
     m=(cv2.resize(m,(w,h),interpolation=cv2.INTER_AREA)>110).astype(f4)
     w0,h0=w,h;w,h=w//4,h//4;r,d,m=[cv2.resize(a,(w,h),interpolation=cv2.INTER_AREA) for a in(r,d,m)];hi=d.max(2);W=(d/np.maximum(hi,.05)[...,None])**6*((hi>.10)&(hi<.97))[...,None]*m[...,None]
+    if k=='tracks':blue=d[...,0]>d[...,2]*.97;W=W*(1-np.clip(G(cv2.dilate(blue.astype(np.uint8),np.ones((5,5),np.uint8)).astype(f4),1.5),0,1))[...,None]  # the buffed squares are bluish paint, not blue light: white went lilac over them
     E=0;D=0  # the shops are pink here and teal there: only over a wide stretch do the two together say what the light is
     for s,a in(((.13,1),(.35,.05)) if k=='shops' else ((.035,1),(.09,.12),(.3,.004))):E=E+a*G(r*W,s*w);D=D+a*G(W,s*w)
     E=E/np.maximum(D,1e-6);L=G(l,1);L=cv2.resize(L,(w,h));K=L.mean(2);q=E.mean(2);on=m>0
