@@ -12,4 +12,4 @@ test('no flying drop is a perfect circle, and none is big',()=>{assert(!/puff\([
 test('one pass from far back is see-through, close up it is solid',()=>{
  const i=s.indexOf('function brush('),src=s.slice(i,s.indexOf('\nconst cssLine',i)),CAPS=new Function('return '+s.match(/const CAPS=(\[[\s\S]*?\]);/)[1])();
  const brush=new Function('cl','mix','rollB','PXCM','return '+src)(cl,mix,()=>0,()=>7.4);
- for(const c of CAPS.filter(c=>!c.roll)){const near=brush(c,8),far=brush(c,40),th=b=>b.rate/b.rate0*c.solid*b.r/(brush(c,11.6).r);assert(1-Math.exp(-th(near))>.93,c.id+' close');const a=1-Math.exp(-th(far));assert(a>.35&&a<.9,c.id+' far '+a.toFixed(2));assert(c.line?far.edge>=4:far.edge<near.edge)/* the fat caps keep a clean edge right back (920) */}});
+ for(const c of CAPS.filter(c=>!c.roll)){const near=brush(c,8),far=brush(c,40),th=b=>b.rate/b.rate0*c.solid*b.r/(brush(c,11.6).r);assert(1-Math.exp(-th(near))>.93,c.id+' close');const a=1-Math.exp(-th(far));assert(a>.35&&a<.9,c.id+' far '+a.toFixed(2));assert(c.ring?far.edge>=4:far.edge<near.edge)/* the fat caps keep a clean edge right back (920) */}});
