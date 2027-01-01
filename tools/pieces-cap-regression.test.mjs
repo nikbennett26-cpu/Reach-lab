@@ -10,7 +10,7 @@ test('Pink Dot rings activate at wide distance again, without changing close-up 
  const c=by('fat');assert.equal(brush(c,3,1,5).ring,0);
  assert.ok(brush(c,35,1,5).ring>.9);assert.ok(brush(c,11,.43,5).ring>.2);
  assert.match(s,/FatProfile<0\.\)k=mix\(k,1\.-smoothstep\(\.48,1\.19,q\),\.12\)/);
- assert.match(s,/b\.ring<=\.20\|\|s\.len<=b\.r\*2\.3\|\|S\.dist<18/);
+ assert.match(s,/b\.ring<=\.20\|\|s\.len<=b\.r\*2\.3\|\|S\.dist<\(cap\(\)\.rings\?\?18\)/);
 });
 test('Astro retains a wide spray, continuous core and gentler physical pressure curve',()=>{
  const c=by('astro'),a=brush(c,40,.4,5),b=brush(c,40,1,5),near=brush(c,3,.4,5);
@@ -30,7 +30,7 @@ test('Quick Fill also uses material pigment and keeps fat cap identity and true 
 test('ordinary fat passes leave a ring at lift and a brief pause, not at a completed loop or a long stationary hold',()=>{
  const src=s.slice(s.indexOf('function ordinaryEndRing('),s.indexOf('function flare()'));
  const calls=[],S={dist:35,press:1},view={s:1};
- const f=new Function('cl','blast','S','view',src+';return ordinaryEndRing')(cl,(...a)=>calls.push(a),S,view);
+ const f=new Function('cl','blast','S','view','cap',src+';return ordinaryEndRing')(cl,(...a)=>calls.push(a),S,view,()=>({}));
  const a={b:{ring:1,r:10},len:80,x:80,y:0,startX:0,startY:0,v0:[[0,0,0],[60,0,90],[80,0,110]],rx:110,sf:1,cu:.25};
  f(a,120);assert.equal(calls.length,1);assert.equal(a.cu,.25);
  f(a,230);assert.equal(calls.length,2);assert.ok(calls[1][4]<calls[0][4]);
