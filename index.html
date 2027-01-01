@@ -768,7 +768,7 @@ body:has(#studio159:not([hidden])) :is(#emptyCta,#gRing,#guide,#toast,#modeChip)
 #studio159 *{box-sizing:border-box}
 #studio159 button{min-height:44px;border:0;border-radius:8px;color:inherit;background:#262829;font:700 15px/1 'Barlow Condensed',system-ui,sans-serif;letter-spacing:.025em;white-space:nowrap;cursor:pointer}
 #studio159 button[aria-pressed=true]{color:#fff;background:#2a2b2d;box-shadow:inset 0 -2px #f2f0ea}
-#studio159 :focus-visible{outline:2px solid #ffc0af;outline-offset:-3px}
+#studio159 :focus-visible{outline:2px solid #f2f0ea;outline-offset:-3px}
 #studio159 button:disabled{opacity:.55}
 #head159{grid-area:head;display:flex;align-items:center;gap:8px;padding:max(5px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) 5px max(8px,env(safe-area-inset-left));background:#101112;border-bottom:1px solid #252627}
 #head159 nav{flex:1;display:grid;grid-template-columns:1fr 1fr 1fr;gap:3px;min-width:0;padding:2px;border-radius:10px;background:#1a1b1c}
@@ -807,6 +807,13 @@ body:has(#studio159:not([hidden])) :is(#emptyCta,#gRing,#guide,#toast,#modeChip)
 #tools159 button[aria-pressed=true]{color:#fff}
 #tools159 button[aria-pressed=true] i{border-color:#fff;background:#2a2b2d}
 #tools159 .ico{width:24px;height:24px}
+#tools159 h4{display:none}
+#shot159,#stage159{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.ring914{position:absolute;left:0;top:0;width:58px;height:58px;margin:-29px 0 0 -29px;border:2px solid #fff;border-radius:50%;box-shadow:0 0 0 1px #0006,0 2px 14px #0008;display:grid;place-items:center;pointer-events:none}
+.ring914 svg{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linejoin:round;filter:drop-shadow(0 0 2px #000)}
+.ring914.held{opacity:.45}
+.say914{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);max-width:calc(100% - 24px);padding:9px 15px;border-radius:12px;background:#101112e0;color:#f2f0ea;font:600 14px/1.25 Barlow,system-ui,sans-serif;text-align:center;white-space:pre-wrap;pointer-events:none;opacity:0;transition:opacity .2s}
+.say914.on{opacity:1}
 #adjustPanel159 label:not(.on){display:none}
 #ratio159{display:none;gap:4px;padding:2px 0 4px}
 #adjustPanel159:has([data-t=crop][aria-pressed=true]) #ratio159{display:flex}
@@ -819,8 +826,12 @@ body:has(#studio159:not([hidden])) :is(#emptyCta,#gRing,#guide,#toast,#modeChip)
  #head159 nav{flex:0 1 320px}
  #desk159{max-height:none;border-left:1px solid #303233;border-top:0}
  #deskScroll159{padding-top:10px}
+ #tools159{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 4px;overflow:visible;padding:0}
+ #tools159 h4{display:block;grid-column:1/-1;margin:12px 2px 2px;font:600 15px/1.2 'Barlow Condensed',system-ui,sans-serif;color:#a3a3a0}
+ #studio159 #tools159 button{width:auto}
  #foot159{border-left:1px solid #303233}
 }
+@media(orientation:landscape) and (min-width:640px) and (max-height:760px){#tools159 i{width:44px;height:44px}#tools159 h4{margin-top:7px}#desk159 label{min-height:36px}}
 </style>
 <div id="studio159" hidden role="dialog" aria-modal="true" aria-label="Photograph your tag">
  <header id="head159">
@@ -856,7 +867,7 @@ body:has(#studio159:not([hidden])) :is(#emptyCta,#gRing,#guide,#toast,#modeChip)
      <label>Brightness<input id="bright159" type="range" min="-50" max="50" value="0"><output id="brightn159" aria-hidden="true">0</output></label>
      <label>Contrast<input id="contrast159" type="range" min="-50" max="50" value="0"><output id="contrastn159" aria-hidden="true">0</output></label>
      <label>Warmth<input id="warm159" type="range" min="-50" max="50" value="0"><output id="warmn159" aria-hidden="true">0</output></label>
-     <div id="tools159" role="group" aria-label="Adjustments"><button type="button" data-t="crop" aria-pressed="false"><i><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2v15h15M2 7h15v15"/></svg></i>Crop &amp; zoom</button><button type="button" data-t="angle" aria-pressed="true"><i><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8v8l14 4V4z"/></svg></i>Perspective</button><button type="button" data-t="wide" aria-pressed="false"><i><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6q8-3 16 0M4 18q8 3 16 0M4 6q-2.5 6 0 12M20 6q2.5 6 0 12"/></svg></i>Wide angle</button><button type="button" data-t="flash" aria-pressed="false"><i><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3L5 13.5h6L10 21l8-10.5h-6z"/></svg></i>Flash</button><button type="button" data-t="gold" aria-pressed="false"><i><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18h18M7 18a5 5 0 0 1 10 0M12 6v3M4.500 10.5l2 1.500M19.5 10.500l-2 1.500"/></svg></i>Golden hour</button><button type="button" data-t="street" aria-pressed="false"><i><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 21V6a3 3 0 0 1 3-3h4v3M11 6h6l1.500 4h-9zM12 13v3M16 13v3"/></svg></i>Street light</button><button type="button" data-t="sharp" aria-pressed="false"><i><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 9-9 9-9-9z"/></svg></i>Sharpness</button><button type="button" data-t="real" aria-pressed="false"><i><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg></i>Realism</button><button type="button" data-t="grain" aria-pressed="false"><i><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="7" r=".8"/><circle cx="14" cy="6" r=".8"/><circle cx="18" cy="11" r=".8"/><circle cx="9" cy="12" r=".8"/><circle cx="15" cy="16" r=".8"/><circle cx="6" cy="18" r=".8"/><circle cx="12" cy="19" r=".8"/></svg></i>Film grain</button><button type="button" data-t="bright" aria-pressed="false"><i><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.600l1.500 1.500M16.900 16.900l1.500 1.500M18.400 5.600l-1.500 1.500M7.100 16.900l-1.500 1.500"/></svg></i>Brightness</button><button type="button" data-t="contrast" aria-pressed="false"><i><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4v16M15 6v12M18 8.500v7"/></svg></i>Contrast</button><button type="button" data-t="warm" aria-pressed="false"><i><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13V5a2 2 0 0 1 4 0v8a4 4 0 1 1-4 0zM12 9v7"/></svg></i>Warmth</button></div>
+     <div id="tools159" role="group" aria-label="Adjustments"><h4>Frame</h4><button type="button" data-t="crop" aria-pressed="false"><i><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2v15h15M2 7h15v15"/></svg></i>Crop &amp; zoom</button><button type="button" data-t="angle" aria-pressed="true"><i><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8v8l14 4V4z"/></svg></i>Perspective</button><button type="button" data-t="wide" aria-pressed="false"><i><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6q8-3 16 0M4 18q8 3 16 0M4 6q-2.5 6 0 12M20 6q2.5 6 0 12"/></svg></i>Wide angle</button><h4>Light</h4><button type="button" data-t="flash" aria-pressed="false"><i><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3L5 13.5h6L10 21l8-10.5h-6z"/></svg></i>Flash</button><button type="button" data-t="gold" aria-pressed="false"><i><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18h18M7 18a5 5 0 0 1 10 0M12 6v3M4.500 10.5l2 1.500M19.5 10.500l-2 1.500"/></svg></i>Golden hour</button><button type="button" data-t="street" aria-pressed="false"><i><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 21V6a3 3 0 0 1 3-3h4v3M11 6h6l1.500 4h-9zM12 13v3M16 13v3"/></svg></i>Street light</button><h4>Look</h4><button type="button" data-t="bright" aria-pressed="false"><i><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.600l1.500 1.500M16.900 16.900l1.500 1.500M18.400 5.600l-1.500 1.500M7.100 16.900l-1.500 1.500"/></svg></i>Brightness</button><button type="button" data-t="contrast" aria-pressed="false"><i><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4v16M15 6v12M18 8.500v7"/></svg></i>Contrast</button><button type="button" data-t="warm" aria-pressed="false"><i><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13V5a2 2 0 0 1 4 0v8a4 4 0 1 1-4 0zM12 9v7"/></svg></i>Warmth</button><button type="button" data-t="sharp" aria-pressed="false"><i><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 9-9 9-9-9z"/></svg></i>Sharpness</button><button type="button" data-t="grain" aria-pressed="false"><i><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="7" r=".8"/><circle cx="14" cy="6" r=".8"/><circle cx="18" cy="11" r=".8"/><circle cx="9" cy="12" r=".8"/><circle cx="15" cy="16" r=".8"/><circle cx="6" cy="18" r=".8"/><circle cx="12" cy="19" r=".8"/></svg></i>Film grain</button><button type="button" data-t="real" aria-pressed="false"><i><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg></i>Realism</button></div>
     </div>
    </section>
   </div>
@@ -943,7 +954,7 @@ body:has(#studio159:not([hidden])) :is(#emptyCta,#gRing,#guide,#toast,#modeChip)
   <details class="mgrp"><summary>Sound</summary><div class="row"><button class="btn" id="snd" aria-pressed="true">Sound on</button><button class="btn" id="musBtn" aria-pressed="true">Music: on</button></div><div style="margin:2px 0 10px"><label class="lbl" for="musR">Music volume — <span id="musV">50%</span></label><input type="range" id="musR" min="0" max="100" value="50" style="width:100%"></div><p class="small" style="opacity:.7;margin:2px 0 10px">Beat by @Hashfinger</p></details>
   <details class="mgrp"><summary>App &amp; help</summary><div class="row"><button class="btn" id="coachBtn">Quick start</button><button class="btn" id="infoMore">How this pen reacts</button><button class="btn" id="fsBtn">Full screen</button><button class="btn" id="getAppBtn">Get the app</button><button class="btn" id="dlApp" hidden>Download app (HTML)</button><button class="btn" id="lagBtn" aria-pressed="false">Lag check: off</button></div><p class="small">Built on published fluid physics (thin-film flow, contact-line pinning, capillary and gravity spreading, drying), worked in real units and checked against real drip footage. Pens are modelled on real ones. Dry times are sped up, and surface values are estimates, not lab measurements.</p><p class="small" style="opacity:.6">Fonts: Barlow, Barlow Condensed, Archivo Black and Poppins, used under the SIL Open Font License 1.1.</p></details>
   <details class="mgrp"><summary>Tips</summary><div id="tipsBox"><div class="row" style="justify-content:space-between;align-items:center"><span class="lbl">Tips</span><button class="btn" id="tipsClear">Clear</button></div><ol id="tipsList" class="small" style="margin:0 0 12px;padding-left:20px;max-height:180px;overflow:auto;line-height:1.45"><li style="opacity:.6">Tips from your drawing show up here.</li></ol></div></details>
-  <div class="small" id="buildTag" style="width:100%;text-align:center;opacity:.6;margin-top:6px">Handstyle Studio · version 7.99.913</div>
+  <div class="small" id="buildTag" style="width:100%;text-align:center;opacity:.6;margin-top:6px">Handstyle Studio · version 7.99.914</div>
  <div hidden style="display:none!important"><button class="btn pri" id="dryNow">Dry the wall now</button><button class="btn pri" id="ff159">Fast forward</button><button class="btn pri" id="playRecShareBtn">Record video</button><button class="btn pri" id="playBtn">Replay tag</button><button class="btn" id="v125Photo">Import photo</button><input id="v125PhotoFile" type="file" accept="image/*" hidden><button class="btn" id="tagSave">Save tag recording</button><button class="btn" id="tagLoad">Play a tag recording</button></div></section>
 
  <section class="sheet" id="infoSheet" aria-label="Pen info"><div class="grab"></div>
@@ -14168,6 +14179,27 @@ function cropHand851(shot,o){const P=new Map;let G=null,block=false,wheel=0;
  shot.addEventListener('click',e=>{if(block){block=false;e.stopImmediatePropagation()}});
  shot.addEventListener('wheel',e=>{const s=state();if(!s)return;e.preventDefault();const spot=spotAt(s,e);s.crop851.z=Math.min(4,Math.max(1,s.crop851.z*Math.exp(-e.deltaY*.0016)));hold(s,spot,e);clearTimeout(wheel);wheel=setTimeout(o.rest,260)},{passive:false});
  return{drop(){P.clear();G=null;block=false}}}
+/* WORK ON THE PHOTO ITSELF (914), the owner: "We could make the photo studio layout more interactive". One finger sliding left or right over the photo turns the tool in hand, with Flash in hand it carries the burst (a ring shows where it is) and switches it on if it was off, and holding still shows the picture without any of it. Two fingers still pinch (851), a tap still hides the controls. Listens before the flash's own drag and the tap.
+   o: get() the session, may() false in Video, tool() the tool in hand, input(tool) its slider, spot() where the burst is, place(e) carry it there, look(on) the untouched picture, rest() the finger is up */
+const HINT914={flash:'Drag the flash. Hold the photo to see it without.',crop:'Pinch to zoom, one finger moves it.',age:'Slide across the photo to go through the years.'};
+function photoHand914(shot,stage,o){const ring=document.createElement('div'),say=document.createElement('div'),told=new Set;ring.className='ring914';ring.hidden=true;ring.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3 6 13h5l-1 8 7-10h-5z"/></svg>';say.className='say914';say.setAttribute('aria-hidden','true');stage.append(ring,say);
+ let g=null,stop=false,looking=false,wait=0,gone=0;
+ const tell=(t,ms)=>{say.textContent=t;say.classList.add('on');clearTimeout(gone);gone=setTimeout(()=>say.classList.remove('on'),ms)},hint=()=>{const t=o.tool(),k=HINT914[t]?t:'any';if(!o.get()||!o.may()||told.has(k))return;told.add(k);tell(HINT914[t]||'Slide across the photo to change it. Hold it to see it without.',3600)};
+ const box=()=>{const r=shot.getBoundingClientRect(),q=stage.getBoundingClientRect(),k=Math.min(r.width/shot.width,r.height/shot.height),w=shot.width*k,h=shot.height*k;return{x:r.left-q.left+(r.width-w)/2,y:r.top-q.top+(r.height-h)/2,w,h}};
+ const show=()=>{const s=o.get(),i=s&&o.tool()==='flash'&&o.input('flash');if(!i||+i.value<5||looking){ring.hidden=true;return}const p=o.spot(),b=box();if(!p||p[0]<0||p[0]>1||p[1]<0||p[1]>1){ring.hidden=true;return}ring.hidden=false;ring.style.transform=`translate(${(b.x+p[0]*b.w).toFixed(1)}px,${(b.y+p[1]*b.h).toFixed(1)}px)`};
+ const drop=()=>{clearTimeout(wait);g=null;ring.classList.remove('held');if(looking){looking=false;say.classList.remove('on');o.look(false);show()}};
+ shot.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button)return;if(g||e.isPrimary===false){drop();return}stop=false;if(!o.get()||!o.may())return;const t=o.tool(),i=t==='crop'?null:o.input(t);g={id:e.pointerId,x:e.clientX,y:e.clientY,t,i,v:i?+i.value:0,on:false,off:t==='flash'&&+i.value<5};
+  wait=setTimeout(()=>{if(!g||g.on||!o.get())return;looking=stop=true;ring.hidden=true;o.look(true);tell('Before',6e4)},430)});
+ shot.addEventListener('pointermove',e=>{if(!g||e.pointerId!==g.id)return;if(looking){e.stopImmediatePropagation();return}const dx=e.clientX-g.x,dy=e.clientY-g.y;if(!g.on){if(Math.hypot(dx,dy)<8)return;clearTimeout(wait);g.on=true;if(g.t==='flash')ring.classList.add('held');g.up=Math.abs(dy)>Math.abs(dx)*1.3}
+  if(g.t==='flash'){if(g.off){g.i.value='70';g.i.dispatchEvent(new Event('input',{bubbles:true}));stop=true;o.place(e)}return}
+  if(!g.i||g.i.disabled)return;stop=true;e.stopImmediatePropagation();if(g.up)return;const lo=+g.i.min,hi=+g.i.max,v=Math.round(Math.min(hi,Math.max(lo,g.v+dx/Math.max(200,box().w*.85)*(hi-lo))));if(+g.i.value!==v){g.i.value=String(v);g.i.dispatchEvent(new Event('input',{bubbles:true}))}
+  const l=g.i.closest('label'),n=l?.querySelector('output')?.textContent||String(v);tell((l?l.firstChild.textContent.trim()+'  ':'')+n,900)});
+ const up=e=>{if(!g||e.pointerId!==g.id)return;const r=g.on&&(g.t!=='flash'||g.off);drop();if(r)o.rest()};shot.addEventListener('pointerup',up);shot.addEventListener('pointercancel',up);
+ shot.addEventListener('click',e=>{if(stop){stop=false;e.stopImmediatePropagation()}});stage.addEventListener('contextmenu',e=>e.preventDefault());
+ try{new ResizeObserver(show).observe(stage)}catch(_){}
+ return{show,hint,get looking(){return looking},drop(){drop();ring.hidden=true;say.classList.remove('on')}}}
+/* a spot of the whole photo, as a spot of the cropped one: cropPoint851 turned round */
+function cropSpot914(w,h,c,[x,y]){if(!cropOn851(c))return[x,y];const o=cropPoint851(w,h,c,[0,0]),a=cropPoint851(w,h,c,[1,0]),b=cropPoint851(w,h,c,[0,1]),p=a[0]-o[0],q=b[0]-o[0],r=a[1]-o[1],s=b[1]-o[1],d=p*s-q*r,X=x-o[0],Y=y-o[1];return[(s*X-q*Y)/d,(p*Y-r*X)/d]}
 (()=>{
  const $s=id=>$('#'+id+'159'),panel=$s('studio'),desk=$s('desk'),shot=$s('shot'),msg=$s('message'),save=$s('save');
  const ages=['Now','1 week','1 month','6 months','1 year','2 years','3 years','4 years','5 years'],ageR753=$('#ageR159'),inputs=['angle','flash','grain','sharp'].map($s),more752=['wide','gold','street'].map($s);
@@ -14177,7 +14209,7 @@ function cropHand851(shot,o){const P=new Map;let G=null,block=false,wheel=0;
  const tones851=['bright','contrast','warm'].map($s),zoom851=$s('zoom'),turn851=$s('turn'),ratio851=[...$s('ratio').children],say851=(i,v)=>{$s(i.id.replace('159','')+'n').textContent=v};
  function crop851(s){const c=s.crop851;zoom851.value=Math.round(c.z*100);say851(zoom851,c.z.toFixed(1)+'×');turn851.value=c.rot;say851(turn851,Math.round(c.rot)+'°');for(const b of ratio851)press(b,Math.abs(+b.dataset.r-c.ar)<.001);for(const i of tones851)say851(i,(+i.value>0?'+':'')+i.value)}
  function cut851(){const s=session;if(!s?.full851||s.full851.width<2)return;s.ready=null;cropTo851(s.full851,shot,s.crop851);info(s)}
- const hand851=cropHand851(shot,{get:()=>session,may:()=>!s_video851(),busy:()=>flashReady619()&&!$s('tools').querySelector('[data-t=crop][aria-pressed=true]'),draw:()=>{if(session){session.ready=null;info(session)}},rest:()=>queue()});
+ const tool914=()=>$s('camera').hidden?'age':$s('tools').querySelector('button[aria-pressed=true]')?.dataset.t||'angle',hand851=cropHand851(shot,{get:()=>session,may:()=>!s_video851(),busy:()=>tool914()!=='crop',draw:()=>{if(session){session.ready=null;info(session)}},rest:()=>queue()}),hand914=photoHand914(shot,$s('stage'),{get:()=>session,may:()=>!s_video851()&&!session?.busy,tool:tool914,input:t=>$s(t==='age'?'ageR':t),spot:()=>{const s=session,F=s.full851||s.base;return cropSpot914(F.width,F.height,s.crop851,s.spot619||[.505,.55])},place:e=>{session.spot619=spot851(at619(e));held226=e.pointerId;queue(true)},look:on=>{const s=session;if(!s)return;if(on){if(raf)cancelAnimationFrame(raf);raf=0;cropTo851(s.base,shot,s.crop851)}else{cut851();queue()}},rest:()=>queue()});
  zoom851.addEventListener('input',()=>{if(!session)return;session.crop851.z=+zoom851.value/100;cut851()});turn851.addEventListener('input',()=>{if(!session)return;session.crop851.rot=+turn851.value;cut851()});for(const i of [zoom851,turn851])i.addEventListener('change',()=>queue());
  for(const b of ratio851)b.addEventListener('click',()=>{if(!session)return;session.crop851.ar=+b.dataset.r;cut851();queue()});
  function reveal159(show){
@@ -14189,7 +14221,7 @@ function cropHand851(shot,o){const P=new Map;let G=null,block=false,wheel=0;
   const lens=m!==false;mode159=m;
   $s('years').hidden=lens;$s('camera').hidden=!lens;
   press($s('time'),!lens);press($s('lens'),m===true);press($s('video'),m==='video');
-  save.textContent=m==='video'?'Record video':'Save photo';reveal159(true);$s('deskScroll').scrollTop=0
+  save.textContent=m==='video'?'Record video':'Save photo';reveal159(true);$s('deskScroll').scrollTop=0;hand914.show();hand914.hint()
  }
  function dims(s,preview){
   const {width:w,height:h}=s.base,scale=preview?Math.min(1,(preview==='draft'?540:1320*Math.min(1.6,s_video851()?1:s.crop851.z))/Math.max(w,h)):(s.large?Math.max(1,Math.min(2,4096/Math.max(w,h),Math.sqrt(10000000/(w*h)))):1)*cropFiner851(w*(s.large?1.4:1),h*(s.large?1.4:1),s_video851()?null:s.crop851);
@@ -14199,9 +14231,9 @@ function cropHand851(shot,o){const P=new Map;let G=null,block=false,wheel=0;
  function info(s){
   const [w,h]=cropSize851(...dims(s,false),s_video851()?null:s.crop851);crop851(s);
   press($s('mono'),s.mono166);press($s('colour'),!s.mono166);
-  msg.textContent=flashReady619()&&!s.spot619?'Drag on the photo to move the flash':(s.mono166?'Black & white. ':'')+(s.age?'After '+ages[s.age]+'. ':'')+'Saves at '+w+' × '+h;shot.style.touchAction=flashReady619()?'none':'';
+  msg.textContent=flashReady619()&&!s.spot619&&s_video851()?'Drag on the photo to move the flash':(s.mono166?'Black & white. ':'')+(s.age?'After '+ages[s.age]+'. ':'')+'Saves at '+w+' × '+h;shot.style.touchAction=flashReady619()?'none':'';
   $s('size').textContent='Size: '+(s.large?'large':'normal');press($s('size'),s.large);
-  $s('size').setAttribute('aria-label',s.large?'Picture size: large. Tap for normal':'Picture size: normal. Tap for large');
+  $s('size').setAttribute('aria-label',s.large?'Picture size: large. Tap for normal':'Picture size: normal. Tap for large');hand914.show()
   ageR753.value=s.age;$('#ageO159').textContent=ages[s.age];ageR753.setAttribute('aria-valuetext',ages[s.age]);
   ['degree','power','noise','detail'].forEach((id,i)=>$s(id).textContent=inputs[i].value+(i?'%':'°'));$s('realn').textContent=$s('real').value+'%';$s('widen').textContent=Math.round(50-.26*more752[0].value)+' mm';$s('goldn').textContent=more752[1].value+'%';$s('streetn').textContent=more752[2].value+'%';$s('dustn').textContent=$s('dust').value+'%';$s('dust').disabled=+inputs[1].value<5/* dust only shows in the flash */
  }
@@ -14288,7 +14320,7 @@ function cropHand851(shot,o){const P=new Map;let G=null,block=false,wheel=0;
  function close(){
   if(vid159){const v=vid159;v.keep=false;stopPlayback(false);recEnd159(v,false)}
   stopPreview226();held226=null;
-  hand851.drop();if(session){if(session.full851)freeC(session.full851);freeC(session.base);if(session.aged)freeC(session.aged);if(session.d188&&session.d188.c)freeC(session.d188.c)}
+  hand851.drop();hand914.drop();if(session){if(session.full851)freeC(session.full851);freeC(session.base);if(session.aged)freeC(session.aged);if(session.d188&&session.d188.c)freeC(session.d188.c)}
   session=null;shot.width=shot.height=1;panel.hidden=true;dirty=true;
   const from=from159;from159=null;(from?.getClientRects().length?from:$('#moreBtn'))?.focus()
  }
@@ -14522,8 +14554,8 @@ function cropHand851(shot,o){const P=new Map;let G=null,block=false,wheel=0;
  $s('time').addEventListener('click',()=>{tab(false);queue(true)});
  $s('lens').addEventListener('click',()=>{tab(true);queue(true)});
  $s('tools').addEventListener('click',e=>{const b=e.target.closest('button[data-t]');if(!b)return;
-  for(const x of $s('tools').children)press(x,x===b);
-  for(const l of $s('adjustPanel').querySelectorAll('label'))l.classList.toggle('on',l.dataset.with===b.dataset.t||!!l.querySelector('#'+b.dataset.t+'159'))});
+  for(const x of $s('tools').querySelectorAll('button'))press(x,x===b);
+  for(const l of $s('adjustPanel').querySelectorAll('label'))l.classList.toggle('on',l.dataset.with===b.dataset.t||!!l.querySelector('#'+b.dataset.t+'159'));hand914.show();hand914.hint()});
  $s('exit').addEventListener('click',close);$s('reset').addEventListener('click',reset);
  $s('size').addEventListener('click',()=>{session.large=!session.large;info(session)});
  for(const mode of ['mono','colour'])$s(mode).addEventListener('click',()=>{
@@ -14548,8 +14580,8 @@ function cropHand851(shot,o){const P=new Map;let G=null,block=false,wheel=0;
  const spot851=p=>{const F=session.full851;return F&&!s_video851()?cropPoint851(F.width,F.height,session.crop851,p):p};
  const at619=e=>{const b=shot.getBoundingClientRect(),k=Math.min(b.width/shot.width,b.height/shot.height),w=shot.width*k,h=shot.height*k;
   return [clamp((e.clientX-b.left-(b.width-w)/2)/w,.02,.98),clamp((e.clientY-b.top-(b.height-h)/2)/h,.02,.98)]};
- shot.addEventListener('pointerdown',e=>{moved619=false;if(!flashReady619()||e.isPrimary===false)return;drag619={id:e.pointerId,x:e.clientX,y:e.clientY};try{shot.setPointerCapture(e.pointerId)}catch(_){}});
- shot.addEventListener('pointermove',e=>{if(!drag619||e.pointerId!==drag619.id)return;if(!moved619&&Math.hypot(e.clientX-drag619.x,e.clientY-drag619.y)<8)return;
+ shot.addEventListener('pointerdown',e=>{moved619=false;if(!flashReady619()||e.isPrimary===false||tool914()!=='flash')return;drag619={id:e.pointerId,x:e.clientX,y:e.clientY};try{shot.setPointerCapture(e.pointerId)}catch(_){}});
+ shot.addEventListener('pointermove',e=>{if(!drag619||e.pointerId!==drag619.id||hand914.looking)return;if(!moved619&&Math.hypot(e.clientX-drag619.x,e.clientY-drag619.y)<8)return;
   moved619=true;session.spot619=spot851(at619(e));held226=e.pointerId;queue(true)});
  const drop619=e=>{if(!drag619||e.pointerId!==drag619.id)return;drag619=null;if(held226===e.pointerId)held226=null;if(moved619)queue()};
  shot.addEventListener('pointerup',drop619);shot.addEventListener('pointercancel',drop619);

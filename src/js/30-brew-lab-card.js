@@ -1126,6 +1126,27 @@ function cropHand851(shot,o){const P=new Map;let G=null,block=false,wheel=0;
  shot.addEventListener('click',e=>{if(block){block=false;e.stopImmediatePropagation()}});
  shot.addEventListener('wheel',e=>{const s=state();if(!s)return;e.preventDefault();const spot=spotAt(s,e);s.crop851.z=Math.min(4,Math.max(1,s.crop851.z*Math.exp(-e.deltaY*.0016)));hold(s,spot,e);clearTimeout(wheel);wheel=setTimeout(o.rest,260)},{passive:false});
  return{drop(){P.clear();G=null;block=false}}}
+/* WORK ON THE PHOTO ITSELF (914), the owner: "We could make the photo studio layout more interactive". One finger sliding left or right over the photo turns the tool in hand, with Flash in hand it carries the burst (a ring shows where it is) and switches it on if it was off, and holding still shows the picture without any of it. Two fingers still pinch (851), a tap still hides the controls. Listens before the flash's own drag and the tap.
+   o: get() the session, may() false in Video, tool() the tool in hand, input(tool) its slider, spot() where the burst is, place(e) carry it there, look(on) the untouched picture, rest() the finger is up */
+const HINT914={flash:'Drag the flash. Hold the photo to see it without.',crop:'Pinch to zoom, one finger moves it.',age:'Slide across the photo to go through the years.'};
+function photoHand914(shot,stage,o){const ring=document.createElement('div'),say=document.createElement('div'),told=new Set;ring.className='ring914';ring.hidden=true;ring.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3 6 13h5l-1 8 7-10h-5z"/></svg>';say.className='say914';say.setAttribute('aria-hidden','true');stage.append(ring,say);
+ let g=null,stop=false,looking=false,wait=0,gone=0;
+ const tell=(t,ms)=>{say.textContent=t;say.classList.add('on');clearTimeout(gone);gone=setTimeout(()=>say.classList.remove('on'),ms)},hint=()=>{const t=o.tool(),k=HINT914[t]?t:'any';if(!o.get()||!o.may()||told.has(k))return;told.add(k);tell(HINT914[t]||'Slide across the photo to change it. Hold it to see it without.',3600)};
+ const box=()=>{const r=shot.getBoundingClientRect(),q=stage.getBoundingClientRect(),k=Math.min(r.width/shot.width,r.height/shot.height),w=shot.width*k,h=shot.height*k;return{x:r.left-q.left+(r.width-w)/2,y:r.top-q.top+(r.height-h)/2,w,h}};
+ const show=()=>{const s=o.get(),i=s&&o.tool()==='flash'&&o.input('flash');if(!i||+i.value<5||looking){ring.hidden=true;return}const p=o.spot(),b=box();if(!p||p[0]<0||p[0]>1||p[1]<0||p[1]>1){ring.hidden=true;return}ring.hidden=false;ring.style.transform=`translate(${(b.x+p[0]*b.w).toFixed(1)}px,${(b.y+p[1]*b.h).toFixed(1)}px)`};
+ const drop=()=>{clearTimeout(wait);g=null;ring.classList.remove('held');if(looking){looking=false;say.classList.remove('on');o.look(false);show()}};
+ shot.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button)return;if(g||e.isPrimary===false){drop();return}stop=false;if(!o.get()||!o.may())return;const t=o.tool(),i=t==='crop'?null:o.input(t);g={id:e.pointerId,x:e.clientX,y:e.clientY,t,i,v:i?+i.value:0,on:false,off:t==='flash'&&+i.value<5};
+  wait=setTimeout(()=>{if(!g||g.on||!o.get())return;looking=stop=true;ring.hidden=true;o.look(true);tell('Before',6e4)},430)});
+ shot.addEventListener('pointermove',e=>{if(!g||e.pointerId!==g.id)return;if(looking){e.stopImmediatePropagation();return}const dx=e.clientX-g.x,dy=e.clientY-g.y;if(!g.on){if(Math.hypot(dx,dy)<8)return;clearTimeout(wait);g.on=true;if(g.t==='flash')ring.classList.add('held');g.up=Math.abs(dy)>Math.abs(dx)*1.3}
+  if(g.t==='flash'){if(g.off){g.i.value='70';g.i.dispatchEvent(new Event('input',{bubbles:true}));stop=true;o.place(e)}return}
+  if(!g.i||g.i.disabled)return;stop=true;e.stopImmediatePropagation();if(g.up)return;const lo=+g.i.min,hi=+g.i.max,v=Math.round(Math.min(hi,Math.max(lo,g.v+dx/Math.max(200,box().w*.85)*(hi-lo))));if(+g.i.value!==v){g.i.value=String(v);g.i.dispatchEvent(new Event('input',{bubbles:true}))}
+  const l=g.i.closest('label'),n=l?.querySelector('output')?.textContent||String(v);tell((l?l.firstChild.textContent.trim()+'  ':'')+n,900)});
+ const up=e=>{if(!g||e.pointerId!==g.id)return;const r=g.on&&(g.t!=='flash'||g.off);drop();if(r)o.rest()};shot.addEventListener('pointerup',up);shot.addEventListener('pointercancel',up);
+ shot.addEventListener('click',e=>{if(stop){stop=false;e.stopImmediatePropagation()}});stage.addEventListener('contextmenu',e=>e.preventDefault());
+ try{new ResizeObserver(show).observe(stage)}catch(_){}
+ return{show,hint,get looking(){return looking},drop(){drop();ring.hidden=true;say.classList.remove('on')}}}
+/* a spot of the whole photo, as a spot of the cropped one: cropPoint851 turned round */
+function cropSpot914(w,h,c,[x,y]){if(!cropOn851(c))return[x,y];const o=cropPoint851(w,h,c,[0,0]),a=cropPoint851(w,h,c,[1,0]),b=cropPoint851(w,h,c,[0,1]),p=a[0]-o[0],q=b[0]-o[0],r=a[1]-o[1],s=b[1]-o[1],d=p*s-q*r,X=x-o[0],Y=y-o[1];return[(s*X-q*Y)/d,(p*Y-r*X)/d]}
 (()=>{
  const $s=id=>$('#'+id+'159'),panel=$s('studio'),desk=$s('desk'),shot=$s('shot'),msg=$s('message'),save=$s('save');
  const ages=['Now','1 week','1 month','6 months','1 year','2 years','3 years','4 years','5 years'],ageR753=$('#ageR159'),inputs=['angle','flash','grain','sharp'].map($s),more752=['wide','gold','street'].map($s);
@@ -1135,7 +1156,7 @@ function cropHand851(shot,o){const P=new Map;let G=null,block=false,wheel=0;
  const tones851=['bright','contrast','warm'].map($s),zoom851=$s('zoom'),turn851=$s('turn'),ratio851=[...$s('ratio').children],say851=(i,v)=>{$s(i.id.replace('159','')+'n').textContent=v};
  function crop851(s){const c=s.crop851;zoom851.value=Math.round(c.z*100);say851(zoom851,c.z.toFixed(1)+'×');turn851.value=c.rot;say851(turn851,Math.round(c.rot)+'°');for(const b of ratio851)press(b,Math.abs(+b.dataset.r-c.ar)<.001);for(const i of tones851)say851(i,(+i.value>0?'+':'')+i.value)}
  function cut851(){const s=session;if(!s?.full851||s.full851.width<2)return;s.ready=null;cropTo851(s.full851,shot,s.crop851);info(s)}
- const hand851=cropHand851(shot,{get:()=>session,may:()=>!s_video851(),busy:()=>flashReady619()&&!$s('tools').querySelector('[data-t=crop][aria-pressed=true]'),draw:()=>{if(session){session.ready=null;info(session)}},rest:()=>queue()});
+ const tool914=()=>$s('camera').hidden?'age':$s('tools').querySelector('button[aria-pressed=true]')?.dataset.t||'angle',hand851=cropHand851(shot,{get:()=>session,may:()=>!s_video851(),busy:()=>tool914()!=='crop',draw:()=>{if(session){session.ready=null;info(session)}},rest:()=>queue()}),hand914=photoHand914(shot,$s('stage'),{get:()=>session,may:()=>!s_video851()&&!session?.busy,tool:tool914,input:t=>$s(t==='age'?'ageR':t),spot:()=>{const s=session,F=s.full851||s.base;return cropSpot914(F.width,F.height,s.crop851,s.spot619||[.505,.55])},place:e=>{session.spot619=spot851(at619(e));held226=e.pointerId;queue(true)},look:on=>{const s=session;if(!s)return;if(on){if(raf)cancelAnimationFrame(raf);raf=0;cropTo851(s.base,shot,s.crop851)}else{cut851();queue()}},rest:()=>queue()});
  zoom851.addEventListener('input',()=>{if(!session)return;session.crop851.z=+zoom851.value/100;cut851()});turn851.addEventListener('input',()=>{if(!session)return;session.crop851.rot=+turn851.value;cut851()});for(const i of [zoom851,turn851])i.addEventListener('change',()=>queue());
  for(const b of ratio851)b.addEventListener('click',()=>{if(!session)return;session.crop851.ar=+b.dataset.r;cut851();queue()});
  function reveal159(show){
@@ -1147,7 +1168,7 @@ function cropHand851(shot,o){const P=new Map;let G=null,block=false,wheel=0;
   const lens=m!==false;mode159=m;
   $s('years').hidden=lens;$s('camera').hidden=!lens;
   press($s('time'),!lens);press($s('lens'),m===true);press($s('video'),m==='video');
-  save.textContent=m==='video'?'Record video':'Save photo';reveal159(true);$s('deskScroll').scrollTop=0
+  save.textContent=m==='video'?'Record video':'Save photo';reveal159(true);$s('deskScroll').scrollTop=0;hand914.show();hand914.hint()
  }
  function dims(s,preview){
   const {width:w,height:h}=s.base,scale=preview?Math.min(1,(preview==='draft'?540:1320*Math.min(1.6,s_video851()?1:s.crop851.z))/Math.max(w,h)):(s.large?Math.max(1,Math.min(2,4096/Math.max(w,h),Math.sqrt(10000000/(w*h)))):1)*cropFiner851(w*(s.large?1.4:1),h*(s.large?1.4:1),s_video851()?null:s.crop851);
@@ -1157,9 +1178,9 @@ function cropHand851(shot,o){const P=new Map;let G=null,block=false,wheel=0;
  function info(s){
   const [w,h]=cropSize851(...dims(s,false),s_video851()?null:s.crop851);crop851(s);
   press($s('mono'),s.mono166);press($s('colour'),!s.mono166);
-  msg.textContent=flashReady619()&&!s.spot619?'Drag on the photo to move the flash':(s.mono166?'Black & white. ':'')+(s.age?'After '+ages[s.age]+'. ':'')+'Saves at '+w+' × '+h;shot.style.touchAction=flashReady619()?'none':'';
+  msg.textContent=flashReady619()&&!s.spot619&&s_video851()?'Drag on the photo to move the flash':(s.mono166?'Black & white. ':'')+(s.age?'After '+ages[s.age]+'. ':'')+'Saves at '+w+' × '+h;shot.style.touchAction=flashReady619()?'none':'';
   $s('size').textContent='Size: '+(s.large?'large':'normal');press($s('size'),s.large);
-  $s('size').setAttribute('aria-label',s.large?'Picture size: large. Tap for normal':'Picture size: normal. Tap for large');
+  $s('size').setAttribute('aria-label',s.large?'Picture size: large. Tap for normal':'Picture size: normal. Tap for large');hand914.show()
   ageR753.value=s.age;$('#ageO159').textContent=ages[s.age];ageR753.setAttribute('aria-valuetext',ages[s.age]);
   ['degree','power','noise','detail'].forEach((id,i)=>$s(id).textContent=inputs[i].value+(i?'%':'°'));$s('realn').textContent=$s('real').value+'%';$s('widen').textContent=Math.round(50-.26*more752[0].value)+' mm';$s('goldn').textContent=more752[1].value+'%';$s('streetn').textContent=more752[2].value+'%';$s('dustn').textContent=$s('dust').value+'%';$s('dust').disabled=+inputs[1].value<5/* dust only shows in the flash */
  }
@@ -1246,7 +1267,7 @@ function cropHand851(shot,o){const P=new Map;let G=null,block=false,wheel=0;
  function close(){
   if(vid159){const v=vid159;v.keep=false;stopPlayback(false);recEnd159(v,false)}
   stopPreview226();held226=null;
-  hand851.drop();if(session){if(session.full851)freeC(session.full851);freeC(session.base);if(session.aged)freeC(session.aged);if(session.d188&&session.d188.c)freeC(session.d188.c)}
+  hand851.drop();hand914.drop();if(session){if(session.full851)freeC(session.full851);freeC(session.base);if(session.aged)freeC(session.aged);if(session.d188&&session.d188.c)freeC(session.d188.c)}
   session=null;shot.width=shot.height=1;panel.hidden=true;dirty=true;
   const from=from159;from159=null;(from?.getClientRects().length?from:$('#moreBtn'))?.focus()
  }
@@ -1480,8 +1501,8 @@ function cropHand851(shot,o){const P=new Map;let G=null,block=false,wheel=0;
  $s('time').addEventListener('click',()=>{tab(false);queue(true)});
  $s('lens').addEventListener('click',()=>{tab(true);queue(true)});
  $s('tools').addEventListener('click',e=>{const b=e.target.closest('button[data-t]');if(!b)return;
-  for(const x of $s('tools').children)press(x,x===b);
-  for(const l of $s('adjustPanel').querySelectorAll('label'))l.classList.toggle('on',l.dataset.with===b.dataset.t||!!l.querySelector('#'+b.dataset.t+'159'))});
+  for(const x of $s('tools').querySelectorAll('button'))press(x,x===b);
+  for(const l of $s('adjustPanel').querySelectorAll('label'))l.classList.toggle('on',l.dataset.with===b.dataset.t||!!l.querySelector('#'+b.dataset.t+'159'));hand914.show();hand914.hint()});
  $s('exit').addEventListener('click',close);$s('reset').addEventListener('click',reset);
  $s('size').addEventListener('click',()=>{session.large=!session.large;info(session)});
  for(const mode of ['mono','colour'])$s(mode).addEventListener('click',()=>{
@@ -1506,8 +1527,8 @@ function cropHand851(shot,o){const P=new Map;let G=null,block=false,wheel=0;
  const spot851=p=>{const F=session.full851;return F&&!s_video851()?cropPoint851(F.width,F.height,session.crop851,p):p};
  const at619=e=>{const b=shot.getBoundingClientRect(),k=Math.min(b.width/shot.width,b.height/shot.height),w=shot.width*k,h=shot.height*k;
   return [clamp((e.clientX-b.left-(b.width-w)/2)/w,.02,.98),clamp((e.clientY-b.top-(b.height-h)/2)/h,.02,.98)]};
- shot.addEventListener('pointerdown',e=>{moved619=false;if(!flashReady619()||e.isPrimary===false)return;drag619={id:e.pointerId,x:e.clientX,y:e.clientY};try{shot.setPointerCapture(e.pointerId)}catch(_){}});
- shot.addEventListener('pointermove',e=>{if(!drag619||e.pointerId!==drag619.id)return;if(!moved619&&Math.hypot(e.clientX-drag619.x,e.clientY-drag619.y)<8)return;
+ shot.addEventListener('pointerdown',e=>{moved619=false;if(!flashReady619()||e.isPrimary===false||tool914()!=='flash')return;drag619={id:e.pointerId,x:e.clientX,y:e.clientY};try{shot.setPointerCapture(e.pointerId)}catch(_){}});
+ shot.addEventListener('pointermove',e=>{if(!drag619||e.pointerId!==drag619.id||hand914.looking)return;if(!moved619&&Math.hypot(e.clientX-drag619.x,e.clientY-drag619.y)<8)return;
   moved619=true;session.spot619=spot851(at619(e));held226=e.pointerId;queue(true)});
  const drop619=e=>{if(!drag619||e.pointerId!==drag619.id)return;drag619=null;if(held226===e.pointerId)held226=null;if(moved619)queue()};
  shot.addEventListener('pointerup',drop619);shot.addEventListener('pointercancel',drop619);
