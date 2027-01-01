@@ -14,7 +14,7 @@ function savingFixture(kind,old=null){
  const render=()=>{if(kind==='render')throw Error('low-memory render');return {}};
  const toCanvas=()=>({toBlob:f=>f(kind==='null'?null:new Blob(['jpg'],{type:'image/jpeg'}))}),uvInto=async c=>c;
  `+saveCode+`;return {save,doc,layers};`;
- const env=new Function('state','box','kind',source)(state,box,kind);return{state,...env}
+ const env=new Function('state','box','kind','let move=null;'+source)(state,box,kind);return{state,...env}
 }
 test('an unrenderable thumbnail does not prevent actual artwork from being saved',async()=>{
  const f=savingFixture('render');await f.save(true);
