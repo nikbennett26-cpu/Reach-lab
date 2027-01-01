@@ -1,0 +1,11 @@
+// 945: nothing inside the outline is left bare, and nothing outside is touched. Runs the page's own code.
+import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';
+const s=fs.readFileSync(new URL('../docs/pieces/index.html',import.meta.url),'utf8'),cut=(a,b)=>s.slice(s.indexOf(a),s.indexOf(b,s.indexOf(a)));
+const F=new Function('cl',"const whole1=g=>{let r=g.next();while(!r.done)r=g.next();return r.value};"+cut('function bits945(','function*shapeAt(')+cut('function inside(','/* ---------- drop a colour')+cut('function halfLine(','/* dragging a lid')+';return{bits945,corners:(...a)=>whole1(corners945(...a)),halfLine}')((v,a,b)=>Math.min(b,Math.max(a,v)));
+const W=120,H=90,N=W*H,on=new Uint8Array(N).fill(1),line=(m,x0,y0,x1,y1)=>{const n=Math.ceil(Math.hypot(x1-x0,y1-y0)*2);for(let i=0;i<=n;i++)for(let a=0;a<2;a++)for(let b=0;b<2;b++)m[Math.round(y0+(y1-y0)*i/n+a)*W+Math.round(x0+(x1-x0)*i/n+b)]=1};
+const tri=()=>{const m=new Uint8Array(N);line(m,10,80,60,8);line(m,60,8,108,80);line(m,108,80,10,80);return m};
+const inn=m=>{const o=new Uint8Array(N),q=[40*W+60];o[q[0]]=1;while(q.length){const c=q.pop();for(const e of[c-1,c+1,c-W,c+W])if(!m[e]&&!o[e]){o[e]=1;q.push(e)}}return o};
+test('sharp corners the passes stay out of are gone over, and nothing lands outside',()=>{const m=tri(),o=inn(m),k=4,sh={w:W,h:H,line:m,parts:[{m:F.halfLine(o,m,on,W,H)}],bits:null},at=[{P:[[60*k,55*k]],r:16*k}];at.asp=1;const d=F.corners(sh,at,k,16*k,1);assert(d.length>10);const hit=(x,y,f)=>d.some(p=>Math.hypot(p.P[0][0]-x*k,p.P[0][1]-y*k)<=p.r*f)||Math.hypot(60-x,55-y)<16;let miss=0,out=0;for(let i=0;i<N;i++){const x=i%W+.5,y=Math.floor(i/W)+.5;if(o[i]&&!hit(x,y,.85))miss++;if(!o[i]&&!m[i]&&hit(x,y,.9))out++}assert.equal(miss,0);assert(out<8,out)});
+test('a sliver where lines cross counts, the wall around does not',()=>{const m=tri();line(m,80,10,95,10);line(m,95,10,95,16);line(m,95,16,80,16);line(m,80,16,80,10);const had=inn(m),b=F.bits945(m,had,on,[{m:had}],W,H);assert(b[14*W+88]);assert(!b[20*W+15]);assert(!b[50*W+60])});
+test('a dropped colour gets its corners too',()=>assert(s.includes('return{w,h,thick,line:m,parts:[{m:halfLine(')));
+test('glazed tiles: the Subway shows its joints under any paint',()=>{assert.match(s,/subway:\{glow:4,scan:\[[^\n]{0,60}joint:1\.42/);assert(s.includes('float tl=step(1.2,Jo)'))});
