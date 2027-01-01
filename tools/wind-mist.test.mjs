@@ -16,7 +16,7 @@ test('outdoor breeze has a smooth, bounded, occasional envelope and no indoor or
 test('air integration changes the fine mist sideways only and adds no extra particles or paint',()=>{
  const a=s.indexOf('function airStep('),b=s.indexOf('function airDraw',a);const f=s.slice(a,b);assert(!/\bpuff\(|\bwet\(|Math\.random/.test(f));
  const p=[0,1].map(b=>({x:120,y:160,vx:3,vy:4,p:.4,n:1.6,t:.3,b,r:3}));
- const run=(gust)=>new Function('cl','air','airBreeze','airU','now','let airK=1,dirtyView=false;'+f+';airStep(.05);return {air,dirtyView}')(
+ const run=(gust)=>new Function('cl','air','airBreeze','airU','now','let airK=1,dirtyView=false,airBox=null;const view={s:1},part=()=>{};'+f+';airStep(.05);return {air,dirtyView}')(
   cl,p.map(q=>({...q})),()=>gust,()=>20,5
  );
  const base=run(0),live=run(4),reverse=run(-4);assert.equal(base.air.length,live.air.length);assert.equal(live.air.length,p.length);
