@@ -1,0 +1,12 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';
+const s=readFileSync(new URL('../docs/pieces/index.html',import.meta.url),'utf8');
+const cl=(x,a,b)=>Math.max(a,Math.min(b,x)),mix=(a,b,t)=>a+(b-a)*t;
+const CAPS=new Function('return '+s.match(/const CAPS=(\[[\s\S]*?\]);/)[1])();
+const i=s.indexOf('function brush('),brush=new Function('cl','mix','rollB','PXCM','return '+s.slice(i,s.indexOf('\nconst cssLine',i)))(cl,mix,()=>0,()=>7.4);
+const by=id=>CAPS.find(c=>c.id===id);
+test('fat caps keep a clean edge right back, and a pass there is hollow (920)',()=>{for(const id of['ny','fat','astro','mega']){const near=brush(by(id),10),far=brush(by(id),30);assert(far.edge>=4,id+far.edge);assert.equal(near.hol,0);assert(far.hol>.8,id);assert(far.halo<.16,id+far.halo)}});
+test('flares are left as they were',()=>{for(const id of['ny','fat','astro','mega']){const c=by(id),a=brush(c,25,1,7.4,true),b=brush({...c,line:null},25,1,7.4,true);assert.deepEqual(a,b);assert.equal(a.hol,0)}});
+test('every cap has its own mark on the distance slider, and the can follows it only from a mark (920)',()=>{for(const c of CAPS.filter(c=>!c.roll))assert(c.best>=5&&c.best<=20,c.id);assert(s.includes("setProperty('--best',tOf(bestAt()))"));assert(s.includes('if(Math.abs(S.dist-bestAt(was))<.6&&!cap().roll&&!was.roll)S.dist=bestAt()'))});
+const src=s.slice(s.indexOf('function quickLift('),s.indexOf('function awayLift('));
+const lift=new Function('cl','cap','view','fScale','return '+src)(cl,()=>({ring:1}),{s:1},()=>1/1100);
+test('only a fast hand leaves the wall with a ring: not a slow line, a stop or a dot',()=>{const mkS=(v,len=300)=>({b:{r:10},len,rx:1000,v0:Array.from({length:9},(_,i)=>[i*v*.016,0,900+i*16])});assert(lift(mkS(1100),1010).k>.9);assert.equal(lift(mkS(300),1010),null);assert.equal(lift(mkS(1100),1200),null);assert.equal(lift(mkS(1100,30),1010),null)});
