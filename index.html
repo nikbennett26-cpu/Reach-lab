@@ -797,7 +797,7 @@ body:has(#studio159:not([hidden])) :is(#emptyCta,#gRing,#guide,#toast,#modeChip)
 #vidRow button:active i,#vidRow button.busy i{background:#2a2b2d;border-color:#fff}
 #vidRow .ico{width:24px;height:24px}
 #vidNote{font-size:14px;color:#bcbdbe;margin:10px 0 0}
-#studio159:has(#video159[aria-pressed=true]) :is(#size159,[data-t=crop],[data-t=bright],[data-t=contrast],[data-t=warm],#ratio159),#studio159:has(#video159[aria-pressed=true]) #adjustPanel159 label:is([data-with=crop],:has(#bright159),:has(#contrast159),:has(#warm159)){display:none!important}
+#studio159:has(#video159[aria-pressed=true]) :is(#size159,#kind159,[data-t=crop],[data-t=bright],[data-t=contrast],[data-t=warm],#ratio159),#studio159:has(#video159[aria-pressed=true]) #adjustPanel159 label:is([data-with=crop],:has(#bright159),:has(#contrast159),:has(#warm159)){display:none!important}
 #studio159 #save159{grid-area:save;justify-self:end;background:transparent;color:#fff;font-size:17px;padding:0 6px}
 #studio159 #reset159,#studio159 #size159{background:transparent;color:#bcbdbe}
 #tools159{display:flex;gap:6px;overflow-x:auto;padding:6px 2px 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
@@ -815,7 +815,11 @@ body:has(#studio159:not([hidden])) :is(#emptyCta,#gRing,#guide,#toast,#modeChip)
 .say914{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);max-width:calc(100% - 24px);padding:9px 15px;border-radius:12px;background:#101112e0;color:#f2f0ea;font:600 14px/1.25 Barlow,system-ui,sans-serif;text-align:center;white-space:pre-wrap;pointer-events:none;opacity:0;transition:opacity .2s}
 .say914.on{opacity:1}
 #adjustPanel159 label:not(.on){display:none}
-#ratio159{display:none;gap:4px;padding:2px 0 4px}
+#ratio159,#kind159{display:none;gap:4px;padding:2px 0 4px}
+#adjustPanel159:has([data-t=flash][aria-pressed=true]) #kind159{display:flex}
+#studio159 #kind159 button{flex:1;min-width:0;min-height:38px;padding:0 2px;font-size:14px}
+#adjustPanel159.flick915:has([data-t=flash][aria-pressed=true]) label:is(:has(#street159),:has(#grain159)){display:grid}
+#adjustPanel159.flick915 label:has(#dust159){display:none}
 #adjustPanel159:has([data-t=crop][aria-pressed=true]) #ratio159{display:flex}
 #studio159 #ratio159 button{flex:1;min-width:0;padding:0 2px;font-size:14px}
 #adjustPanel159 label:has(input:disabled){opacity:.45}
@@ -854,6 +858,7 @@ body:has(#studio159:not([hidden])) :is(#emptyCta,#gRing,#guide,#toast,#modeChip)
     <div id="adjustPanel159" role="group" aria-label="Fine adjustments">
      <label class="on">Perspective<input id="angle159" type="range" min="-30" max="30" value="0"><output id="degree159" aria-hidden="true"></output></label>
      <label>Wide angle<input id="wide159" type="range" min="0" max="100" value="0"><output id="widen159" aria-hidden="true">50 mm</output></label>
+     <div id="kind159" role="group" aria-label="Kind of flash"><button type="button" aria-pressed="true">Flash</button><button type="button" aria-pressed="false">Night flick</button></div>
      <label>Flash<input id="flash159" type="range" min="0" max="100" value="0"><output id="power159" aria-hidden="true"></output></label>
      <label data-with="flash">Dust<input id="dust159" type="range" min="0" max="100" value="30"><output id="dustn159" aria-hidden="true">30%</output></label>
      <label>Golden hour<input id="gold159" type="range" min="0" max="100" value="0"><output id="goldn159" aria-hidden="true">0%</output></label>
@@ -954,7 +959,7 @@ body:has(#studio159:not([hidden])) :is(#emptyCta,#gRing,#guide,#toast,#modeChip)
   <details class="mgrp"><summary>Sound</summary><div class="row"><button class="btn" id="snd" aria-pressed="true">Sound on</button><button class="btn" id="musBtn" aria-pressed="true">Music: on</button></div><div style="margin:2px 0 10px"><label class="lbl" for="musR">Music volume — <span id="musV">50%</span></label><input type="range" id="musR" min="0" max="100" value="50" style="width:100%"></div><p class="small" style="opacity:.7;margin:2px 0 10px">Beat by @Hashfinger</p></details>
   <details class="mgrp"><summary>App &amp; help</summary><div class="row"><button class="btn" id="coachBtn">Quick start</button><button class="btn" id="infoMore">How this pen reacts</button><button class="btn" id="fsBtn">Full screen</button><button class="btn" id="getAppBtn">Get the app</button><button class="btn" id="dlApp" hidden>Download app (HTML)</button><button class="btn" id="lagBtn" aria-pressed="false">Lag check: off</button></div><p class="small">Built on published fluid physics (thin-film flow, contact-line pinning, capillary and gravity spreading, drying), worked in real units and checked against real drip footage. Pens are modelled on real ones. Dry times are sped up, and surface values are estimates, not lab measurements.</p><p class="small" style="opacity:.6">Fonts: Barlow, Barlow Condensed, Archivo Black and Poppins, used under the SIL Open Font License 1.1.</p></details>
   <details class="mgrp"><summary>Tips</summary><div id="tipsBox"><div class="row" style="justify-content:space-between;align-items:center"><span class="lbl">Tips</span><button class="btn" id="tipsClear">Clear</button></div><ol id="tipsList" class="small" style="margin:0 0 12px;padding-left:20px;max-height:180px;overflow:auto;line-height:1.45"><li style="opacity:.6">Tips from your drawing show up here.</li></ol></div></details>
-  <div class="small" id="buildTag" style="width:100%;text-align:center;opacity:.6;margin-top:6px">Handstyle Studio · version 7.99.914</div>
+  <div class="small" id="buildTag" style="width:100%;text-align:center;opacity:.6;margin-top:6px">Handstyle Studio · version 7.99.915</div>
  <div hidden style="display:none!important"><button class="btn pri" id="dryNow">Dry the wall now</button><button class="btn pri" id="ff159">Fast forward</button><button class="btn pri" id="playRecShareBtn">Record video</button><button class="btn pri" id="playBtn">Replay tag</button><button class="btn" id="v125Photo">Import photo</button><input id="v125PhotoFile" type="file" accept="image/*" hidden><button class="btn" id="tagSave">Save tag recording</button><button class="btn" id="tagLoad">Play a tag recording</button></div></section>
 
  <section class="sheet" id="infoSheet" aria-label="Pen info"><div class="grab"></div>
@@ -13659,7 +13664,70 @@ function post188(t,w,h,amt,fl,mono,ang,nite){fl=fl||0;
  for(let i=0;i<a.length;i+=4){const v=Math.max(0,(Math.max(a[i],a[i+1],a[i+2])-238)/17);/* only real highlights: white paint is white now (851) and glowed like neon from 222 */a[i]=255*v*v;a[i+1]=mono?a[i]:246*v*v;a[i+2]=mono?a[i]:228*v*v}
  m.putImageData(bd,0,0);const bl=document.createElement('canvas');bl.width=Math.max(1,sm.width>>2);bl.height=Math.max(1,sm.height>>2);const z=bl.getContext('2d');z.imageSmoothingQuality='high';z.drawImage(sm,0,0,bl.width,bl.height);
  g.save();g.globalCompositeOperation='screen';g.globalAlpha=.24*amt;g.imageSmoothingQuality='high';g.drawImage(bl,0,0,w,h);g.restore();sm.width=bl.width=1}
+// NIGHT FLICK (915), the owner: "Build a night flick 35mm flash mode ... Treat the flash as a physical point light positioned slightly offset from the camera rather than a 2D brightness overlay".
+// Every spot of the wall is lit as it is: which way it faces, how rough it is, and whether it is wall, paint or chrome. You stand in front of the spot you aim at with the camera in your hand and the
+// flash up and to the right of the lens. One unit is the height of the picture. Worked out here and not on the graphics chip, because the owner's iPad refuses hidden drawing there (767, 775).
+// o: power, street, grain 0 to 1, spot [u,v] of the flat picture. scene: day the piece in plain daylight, base as it is lit, mask the paint, bump how the wall is shaped (128 flat, lighter faces up), bare the clean wall, metal915 where the paint is metal.
+function flickSheet915(src,w,h,cover){const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});x.imageSmoothingQuality='high';
+ if(src.getContext)x.drawImage(src,0,0,w,h);else{const t=document.createElement('canvas');t.width=src.w;t.height=src.h;const im=new ImageData(src.w,src.h),d=im.data,a=src.data,one=a.length===src.w*src.h;if(one)for(let i=0,j=0;i<a.length;i++,j+=4){d[j]=d[j+1]=d[j+2]=a[i];d[j+3]=255}else if(cover)for(let j=0;j<a.length;j+=4){d[j]=a[j];d[j+1]=a[j+1];d[j+2]=a[j+2];d[j+3]=a[j+3]}else d.set(a);t.getContext('2d').putImageData(im,0,0);x.drawImage(t,0,0,w,h);t.width=t.height=1}
+ const d=x.getImageData(0,0,w,h).data;c.width=c.height=1;return d}
+/* sunbeams that are part of a day photo: where the day is much brighter against the night than it is round about. Only ever darkens */
+function flickSun915({w,h,night,day}){const n=w*h,Q=new Float32Array(n),lin=light230().lin;for(let i=0,j=0;i<n;i++,j+=4)Q[i]=Math.log((.3*lin[day[j]]+.59*lin[day[j+1]]+.11*lin[day[j+2]]+.004)/(.3*lin[night[j]]+.59*lin[night[j+1]]+.11*lin[night[j+2]]+.004));const B=Q.slice();box188(Q,w,h,1);const r=Math.round(h/4);box188(B,w,h,r);box188(B,w,h,r);const o=new Uint8ClampedArray(n);for(let i=0;i<n;i++){const x=Q[i]-B[i],t=Math.max(0,Math.min(1,(x-.30)/.45));o[i]=255*Math.max(.07,Math.exp(-1.45*Math.max(0,x)*t*t*(3-2*t)))}/* only real beams: small differences are the night's own lamps, and plain walls went patchy */return{w,h,data:o}}
+function flickGround915(scene,w,h){const key=[w,h,scene.index||0].join(),all=scene.flickG||(scene.flickG={});if(all[key])return all[key];for(const k in all)if(Object.keys(all).length>1)delete all[k];
+ const n=w*h,sw=scene.base.width,sh=scene.base.height,day=scene.agedDay||scene.day||scene.aged||scene.base,G={w,h,pic:flickSheet915(day,w,h)};const dusk=scene.night819&&(scene.aged||scene.base)!==day?scene.aged||scene.base:scene.night915||null;G.night=dusk?flickSheet915(dusk,w,h):null;G.sun=scene.sun915?flickSheet915(scene.sun915,w,h):null;
+ const M=scene.mask?flickSheet915({w:sw,h:sh,data:scene.mask},w,h,true):null,cov=new Float32Array(n),H=new Float32Array(n);if(M)for(let i=0;i<n;i++)cov[i]=M[i*4+3]/255;
+ /* how high the paint stands: a rounded edge on every stroke, a whole round back on a thin one or a drip */
+ const r1=Math.max(1,Math.round(h*.0019)),r2=Math.max(2,Math.round(h*.0052)),a=cov.slice(),b=cov.slice();box188(a,w,h,r1);box188(a,w,h,r1);box188(b,w,h,r2);box188(b,w,h,r2);for(let i=0;i<n;i++)H[i]=.92*a[i]+.08*b[i]/* a wider rounding looks embossed: he has turned that down twice */;G.cov=cov;G.H=H;G.r=r1;
+ /* chrome and the other metal paints */
+ const metal=new Uint8Array(n);if(M&&scene.metal915){const t=flickSheet915(scene.metal915,w,h);for(let i=0;i<n;i++)metal[i]=cov[i]>=.35&&t[i*4]>127?255:0}
+ else if(M&&scene.inks&&typeof INK!=='undefined'){const ty=Object.keys(INK),sx=sw/w,sy=sh/h,p=scene.p||1;for(let y=0,i=0;y<h;y++)for(let x=0;x<w;x++,i++){if(cov[i]<.35)continue;const k=scene.inks[inkCell(x*sx/p,y*sy/p)]||0;if(k&&INK[ty[k-1]]?.chrome)metal[i]=255}}G.metal=metal;
+ G.sign=scene.sign830?flickSheet915({w:scene.size819?.[0]||sw,h:scene.size819?.[1]||sh,data:scene.sign830},w,h):null;
+ /* which way the wall faces */
+ G.bump=scene.bump915?flickSheet915({w:scene.size819?.[0]||sw,h:scene.size819?.[1]||sh,data:scene.bump915},w,h):null;
+ /* sun and lamps that are part of the photo: evened out, by the clean wall, so the flash does the work */
+ const bare=scene.bare||scene.wall915,lw=Math.max(4,Math.round(36*w/h)),lh=36,E=new Float32Array(lw*lh).fill(1);if(bare?.data){const lin=light230().lin,Y=new Float32Array(lw*lh),N=new Float32Array(lw*lh),st=Math.max(1,Math.round(bare.h/300));for(let y=0;y<bare.h;y+=st)for(let x=0;x<bare.w;x+=st){const j=(y*bare.w+x)*4,k=Math.min(lh-1,y/bare.h*lh|0)*lw+Math.min(lw-1,x/bare.w*lw|0);Y[k]+=.3*lin[bare.data[j]]+.59*lin[bare.data[j+1]]+.11*lin[bare.data[j+2]];N[k]++}let m=0;for(let i=0;i<Y.length;i++){Y[i]/=N[i]||1;m+=Y[i]/Y.length}box188(Y,lw,lh,2);box188(Y,lw,lh,2);for(let i=0;i<Y.length;i++)E[i]=Math.max(.55,Math.min(1.9,Math.pow((m+.02)/(Y[i]+.02),.55)))}G.E=E;G.lw=lw;G.lh=lh;
+ return all[key]=G}
+/* film grain without its lumps: every dot against the ones round it, or black paint looks bumpy (the owner: "weird blister type texture") */
+let flickFine915=null;function flickGrain915(g){if(flickFine915)return flickFine915;const o=new Float32Array(65536);let m=0;for(let y=0;y<256;y++)for(let x=0;x<256;x++){let t=0;for(let b=-1;b<2;b++)for(let a=-1;a<2;a++)t+=g[(y+b&255)*256+(x+a&255)];const v=g[y*256+x]-t/9*.85;o[y*256+x]=v;m+=v*v}let q=0;for(let i=0;i<65536;i++)q+=g[i]*g[i];const k=Math.sqrt(q/(m||1));for(let i=0;i<65536;i++)o[i]*=k;return flickFine915=o}
+function nightFlick915(target,w,h,o,scene){
+ const G=flickGround915(scene,w,h),{pic,cov,H,metal,bump,E,lw,lh,night,sun,sign}=G,lin=light230().lin,asp=w/h,peel=flashPeel225(),grit=filmGrain617(),near=(scene.near819||[]).filter(r=>r[4]!=='r'),far=scene.far819||0,wr=Math.max(.30,Math.min(.92,(scene.flashRough221??.5)*.95)),R=G.r,px=1/h;
+ const D=.40,ax=o.spot[0]*asp-.045,ay=o.spot[1]+.036,lx=ax+.105,ly=ay-.085/* the burst comes out where the ring is: half way between lens and flash */,lz=D*.95,P=3.6*Math.pow(o.power,1.5),S=o.street,out=new Float32Array(3),sw=scene.size819?.[0]||1,sh=scene.size819?.[1]||1,cover=scene.cover819?.length===sw*sh?scene.cover819:null,FL=[1,.965,.895],street=[1,.56,.235];
+ const spec=(nh,lh2,a2,r,nl)=>{const q=nh*nh*(a2-1)+1;return a2/(q*q)/(4*Math.max(.1,lh2)*(r+.5))*nl/3.14};
+ /* how much light comes back to the camera from one dot, before the film sees it */
+ const lit=(x,y)=>{const i=y*w+x,j=i*4,X=(x+.5)*px,Y=(y+.5)*px,u=(x+.5)/w,v=(y+.5)/h,c=Math.min(1,cov[i]*1.15),chrome=metal[i]>0,ex=u*(lw-1),ey=v*(lh-1),e0=Math.min(lw-2,ex|0),e1=Math.min(lh-2,ey|0),ea=ex-e0,eb=ey-e1,ek=e1*lw+e0,even=(sun?sun[j]/255:1)*((E[ek]*(1-ea)+E[ek+1]*ea)*(1-eb)+(E[ek+lw]*(1-ea)+E[ek+lw+1]*ea)*eb);
+  let r=lin[pic[j]]*even,g=lin[pic[j+1]]*even,b=lin[pic[j+2]]*even;const away=v<far&&c<.1;
+  /* the lean of the surface: the wall's own shape, closed up a little under paint, and the rounded edge of the paint */
+  let nx=0,ny=0,kind=null,edge=0;if(bump){const z=(bump[j]-128)/128;ny=-z*.62;const l=bump[(y*w+Math.max(0,x-1))*4],q=bump[(y*w+Math.min(w-1,x+1))*4];nx=(q-l)/128*.22}else{const l=x?pic[j-4]:0,q=x<w-1?pic[j+4]:0;if(c<.1){nx=(l-q)/255*.10}}
+  nx*=1-.35*c;ny*=1-.35*c;
+  if(c>.02||H[i]>.02){const xa=Math.max(0,x-R),xb=Math.min(w-1,x+R),ya=Math.max(0,y-R),yb=Math.min(h-1,y+R),gx=H[y*w+xb]-H[y*w+xa],gy=H[yb*w+x]-H[ya*w+x],t=.42*Math.min(1,c*2);nx-=gx*t;ny-=gy*t;edge=Math.min(1,(gx*gx+gy*gy)*6)*Math.min(1,c*2)}
+  const pk=((Math.round(Y*410)&127)*128+(Math.round(X*410)&127))*2;nx+=peel[pk]*(c>.5?.0045:.006*wr);ny+=peel[pk+1]*(c>.5?.0045:.006*wr);
+  if(c<.3&&near.length&&!away)for(const t of near)if(u>=t[0]&&u<=t[2]&&v>=t[1]&&v<=t[3]){if(cover&&cover[Math.min(sh-1,v*sh|0)*sw+Math.min(sw-1,u*sw|0)])break;kind=t[4];if(kind==='b')ny+=.55*Math.sin((v-t[1])/(t[3]-t[1])*9.4);else if(kind==='h')ny+=((v-t[1])/(t[3]-t[1])-.5)*1.5;else if(kind==='v')nx+=((u-t[0])/(t[2]-t[0])-.5)*1.5;break}
+  const nl0=1/Math.sqrt(nx*nx+ny*ny+1);nx*=nl0;ny*=nl0;const nz=nl0;
+  let Lx=lx-X,Ly=ly-Y,Lz=lz,d2=Lx*Lx+Ly*Ly+Lz*Lz,k=1/Math.sqrt(d2);Lx*=k;Ly*=k;Lz*=k;let Vx=ax-X,Vy=ay-Y,Vz=D;k=1/Math.sqrt(Vx*Vx+Vy*Vy+Vz*Vz);Vx*=k;Vy*=k;Vz*=k;let hx=Lx+Vx,hy=Ly+Vy,hz=Lz+Vz;k=1/Math.sqrt(hx*hx+hy*hy+hz*hz);hx*=k;hy*=k;hz*=k;
+  const nl=Math.max(0,nx*Lx+ny*Ly+nz*Lz),nh=Math.max(0,nx*hx+ny*hy+nz*hz),vh=Math.max(0,Vx*hx+Vy*hy+Vz*hz),off=Math.hypot(X-ax,Y-ay),q=off/.60,beam=1/(1+q*q*q*q),fr=Math.pow(1-vh,5);
+  let I=P*(D*D/d2)*beam;if(away)I*=.035;/* a street away: next to nothing gets there */
+  /* paint: its own colour, and a clear skin over it that throws the flash back white. Metal paint throws it back in its own colour. Wall: matt ones scatter it, steel and glass give a broad sheen */
+  let sr,sg,sb,df;if(chrome){const A=spec(nh,vh*vh,.030,.42,nl),B=spec(nh,vh*vh,.16,.63,nl),s=.62*A+.50*B,m=Math.max(r,g,b,.02),f=.80;sr=(r/m*f+(1-r/m*f)*fr)*s;sg=(g/m*f+(1-g/m*f)*fr)*s;sb=(b/m*f+(1-b/m*f)*fr)*s;df=.36}
+  else if(c>.02){const A=spec(nh,vh*vh,.0125,.335,nl),B=spec(nh,vh*vh,.10,.56,nl),W=spec(nh,vh*vh,wr*wr*wr*wr,wr,nl),s=(.045+.955*fr)*((.72*A*(1+2.4*edge)/* paint is thickest and wettest where it ends */+(.40+1.5*edge)*B)*c+W*(1-c));sr=sg=sb=s;df=.95}
+  else{const f=kind==='b'||kind==='h'||kind==='v'?.42:kind==='g'?.10:.040,rr=kind==='g'||kind==='w'?.12:f>.2?.40:wr,s=(f+(1-f)*fr)*((rr*rr>.2?.8:.55)*spec(nh,vh*vh,rr*rr*rr*rr,rr,nl)+(1-rr)*2.1*spec(nh,vh*vh,.19,.66,nl)/* enamel, plastic and glass: a wide sheen round the burst */)*(f>.2?.8:1);sr=sg=sb=s;df=f>.2?.75:1}
+  const t=I*nl*df;let fr0=r*t+I*sr,fg=g*t+I*sg,fb=b*t+I*sb;
+  /* the night without the flash: his own night picture where the piece is at night, a sodium lamp up on the left everywhere else. Its light is nearly one colour */
+  let ar,ag,ab;if(night){const m=S*1.25;ar=lin[night[j]]*m;ag=lin[night[j+1]]*m;ab=lin[night[j+2]]*m}else{const sx=X-asp*.16,sy=Y+.42,f=Math.min(1.5,.42/(.16+sx*sx*.55+sy*sy*.62)),N=.56*r+.42*g+.02*b,m=.40*S*f*(away?.55:1)*Math.max(.3,nz-.55*ny);ar=(N*.70+r*.30)*street[0]*m;ag=(N*.70+g*.30)*street[1]*m;ab=(N*.70+b*.30)*street[2]*m}
+  const cold=.006+.006*S;/* the white of a road sign sends the flash straight back to where it came from, wherever the burst is; paint over it stops that (the owner: "we need to keep that") */if(sign&&sign[j]>11){const q=1.9*retro830(sign[j],Math.min(1,cov[i]*1.15),o.power,u,v,o.spot[0],o.spot[1],w,h);fr0+=q;fg+=q;fb+=q*.97}
+  out[0]=fr0*FL[0]+ar+r*cold*.72;out[1]=fg*FL[1]+ag+g*cold*.92;out[2]=fb*FL[2]+ab+b*cold*1.25};
+ /* light that spills: a soft glow round what burns out, and the red ring film leaves round it, because the light goes through, hits the back of the camera and comes again. Worked out small */
+ const gw=Math.max(8,Math.round(150*asp)),gh=150,glow=[0,1,2].map(()=>new Float32Array(gw*gh)),hal=new Float32Array(gw*gh);for(let y=0;y<gh;y++)for(let x=0;x<gw;x++){let m=0;const i=y*gw+x;for(let k=0;k<4;k++){lit(Math.min(w-1,(x+.25+.5*(k&1))/gw*w|0),Math.min(h-1,(y+.25+.5*(k>>1))/gh*h|0));const t=Math.max(out[0],out[1],out[2]),e=Math.min(2.6,Math.max(0,t-.80))/4;if(t>0)for(let c=0;c<3;c++)glow[c][i]+=out[c]/t*e;m+=e}hal[i]=m}
+ for(const c of glow){box188(c,gw,gh,2);box188(c,gw,gh,3)}const wide=hal.slice();box188(hal,gw,gh,2);box188(hal,gw,gh,3);box188(wide,gw,gh,7);box188(wide,gw,gh,7);
+ const g=(target.width=w,target.height=h,target.getContext('2d',{willReadFrequently:true})),im=g.createImageData(w,h),d=im.data,mono=!!scene.mono166,back=new Float32Array(4097);for(let i=0;i<4097;i++)back[i]=toPic230(i/4096);const gs=Math.max(1,h/1500),amt=o.grain,fine=flickGrain915(grit),at=(m,x,y)=>{const a=x/w*gw-.5,b=y/h*gh-.5,i=Math.max(0,Math.min(gw-2,a|0)),j=Math.max(0,Math.min(gh-2,b|0)),p=Math.max(0,Math.min(1,a-i)),q=Math.max(0,Math.min(1,b-j)),k=j*gw+i;return(m[k]*(1-p)+m[k+1]*p)*(1-q)+(m[k+gw]*(1-p)+m[k+gw+1]*p)*q};
+ for(let y=0,n=0;y<h;y++)for(let x=0;x<w;x++,n+=4){lit(x,y);const cu=(x/w-.5)*2,cv=(y/h-.5)*2,c2=(cu*cu+cv*cv)/2,lens=1-.62*c2*c2,hz=at(hal,x,y),hw=at(wide,x,y);let Yv=0;
+  for(let c=0;c<3;c++){let v=out[c]*lens+.34*at(glow[c],x,y)+(c?c>1?.012:.055:.19)*(hz*.45+hw);v=1-Math.exp(-1.34*v);/* film rolls off: it never clips */v=v*(v+.012)/(v+.030);out[c]=v;Yv+=v*(c?c>1?.11:.59:.30)}
+  if(mono)out[0]=out[1]=out[2]=Yv;const k=back[Yv*4096|0],gi=((y/gs|0)+37&255)*256+((x/gs|0)+91&255),gr=fine[gi]*amt*(.040+.21*Math.pow(1-k,2.2)*Math.min(1,.22+k*3.2)),cr=mono?0:fine[gi*7&65535]*amt*.030*(1-k);
+  for(let c=0;c<3;c++){const t=back[Math.min(4096,Math.max(0,out[c]*4096|0))];d[n+c]=255*(t*(1-(c?c>1?.038:.032:.030))+(c?c>1?.020:.024:.029)+gr+(c===0?cr:c===2?-cr:0))}d[n+3]=255}
+ g.putImageData(im,0,0)}
 function camera159(source,target,w,h,angle,flash,grain,scene){
+ /* night flick: the light is worked out on the flat wall, then the finished picture goes through the same lens, tilt and film as any other */
+ if(scene&&scene.flick915){const c=document.createElement('canvas'),th=angle*Math.PI/180,L=scene.wide752?lens752(w,h,scene.wide752,scene.seed):null;let at=scene.spot619||[.505,.55];if(scene.spot619&&L)at=L.at(at[0],at[1]);at=flashPlace619(at[0],at[1],th);const m=scene.mono166,sh=scene.sharp174;
+  try{nightFlick915(c,w,h,{power:flash,street:scene.street752||0,grain,spot:at},scene);camera159b(c,target,w,h,angle,0,0,{mono166:m,sharp174:(sh||0)*.6});if(L)bend752(target,w,h,scene.wide752,L);if(scene.dust826>1)dust822(target.getContext('2d'),w,h,(scene.dust826-1)*.7,flash,scene.seed,...(scene.spot619||[.505,.55]))}finally{freeC(c)}return}
  const amt=scene&&scene.real188||0;let src=source,sc=scene;
  if(amt>0&&scene){try{const o=depth188(source,scene,amt,w,h,flash);if(o.c){src=o.c;sc=o.sc}}catch(_){}}
  /* the lens bends the finished photo, so a flash he has dragged is put where it lands behind the lens (752) */
@@ -14198,6 +14266,10 @@ function photoHand914(shot,stage,o){const ring=document.createElement('div'),say
  shot.addEventListener('click',e=>{if(stop){stop=false;e.stopImmediatePropagation()}});stage.addEventListener('contextmenu',e=>e.preventDefault());
  try{new ResizeObserver(show).observe(stage)}catch(_){}
  return{show,hint,get looking(){return looking},drop(){drop();ring.hidden=true;say.classList.remove('on')}}}
+/* the two kinds of flash (915): the throwaway camera of 617, or Night flick with its three sliders, Flash, Street light and Film grain. Going back puts the sliders where they were */
+function flickPick915(row,panel,o){const [a,b]=row.children;let was=null;const show=()=>{const on=!!o.get()?.flickOn915;a.setAttribute('aria-pressed',String(!on));b.setAttribute('aria-pressed',String(on));panel.classList.toggle('flick915',on)},
+ set=on=>{const s=o.get();if(!s||!!s.flickOn915===on)return;const I=[o.flash,o.street,o.gold,o.grain];s.flickOn915=on;if(on){was=I.map(i=>i.value);if(+o.flash.value<5)o.flash.value='70';o.street.value='30';o.gold.value='0';o.grain.value='45'}else if(was){I.forEach((i,k)=>{if(i!==o.flash)i.value=was[k]});was=null}show();o.draw()};
+ a.addEventListener('click',()=>set(false));b.addEventListener('click',()=>set(true));return{show,drop(){was=null;show()}}}
 /* a spot of the whole photo, as a spot of the cropped one: cropPoint851 turned round */
 function cropSpot914(w,h,c,[x,y]){if(!cropOn851(c))return[x,y];const o=cropPoint851(w,h,c,[0,0]),a=cropPoint851(w,h,c,[1,0]),b=cropPoint851(w,h,c,[0,1]),p=a[0]-o[0],q=b[0]-o[0],r=a[1]-o[1],s=b[1]-o[1],d=p*s-q*r,X=x-o[0],Y=y-o[1];return[(s*X-q*Y)/d,(p*Y-r*X)/d]}
 (()=>{
@@ -14212,6 +14284,7 @@ function cropSpot914(w,h,c,[x,y]){if(!cropOn851(c))return[x,y];const o=cropPoint
  const tool914=()=>$s('camera').hidden?'age':$s('tools').querySelector('button[aria-pressed=true]')?.dataset.t||'angle',hand851=cropHand851(shot,{get:()=>session,may:()=>!s_video851(),busy:()=>tool914()!=='crop',draw:()=>{if(session){session.ready=null;info(session)}},rest:()=>queue()}),hand914=photoHand914(shot,$s('stage'),{get:()=>session,may:()=>!s_video851()&&!session?.busy,tool:tool914,input:t=>$s(t==='age'?'ageR':t),spot:()=>{const s=session,F=s.full851||s.base;return cropSpot914(F.width,F.height,s.crop851,s.spot619||[.505,.55])},place:e=>{session.spot619=spot851(at619(e));held226=e.pointerId;queue(true)},look:on=>{const s=session;if(!s)return;if(on){if(raf)cancelAnimationFrame(raf);raf=0;cropTo851(s.base,shot,s.crop851)}else{cut851();queue()}},rest:()=>queue()});
  zoom851.addEventListener('input',()=>{if(!session)return;session.crop851.z=+zoom851.value/100;cut851()});turn851.addEventListener('input',()=>{if(!session)return;session.crop851.rot=+turn851.value;cut851()});for(const i of [zoom851,turn851])i.addEventListener('change',()=>queue());
  for(const b of ratio851)b.addEventListener('click',()=>{if(!session)return;session.crop851.ar=+b.dataset.r;cut851();queue()});
+ const flick915=flickPick915($s('kind'),$s('adjustPanel'),{get:()=>session,flash:inputs[1],grain:inputs[2],gold:more752[1],street:more752[2],draw:()=>queue()});
  function reveal159(show){
   desk.hidden=!show;shot.setAttribute('aria-expanded',String(show));
   shot.setAttribute('aria-label',(show?'Hide':'Show')+' editing controls')
@@ -14251,9 +14324,9 @@ function cropSpot914(w,h,c,[x,y]){if(!cropOn851(c))return[x,y];const o=cropPoint
     }finally{AGS=old;_ar=seq;v121AgeMap=field}
    }
   }
-  s.sharp174=+inputs[3].value/100;s.real188=$s('camera').hidden?0:+$s('real').value/100;s.dust826=+$s('dust').value/30;[s.wide752,s.gold752,s.street752]=more752.map(i=>$s('camera').hidden?0:+i.value/100);
+  s.sharp174=+inputs[3].value/100;s.real188=$s('camera').hidden?0:+$s('real').value/100;s.dust826=+$s('dust').value/30;[s.wide752,s.gold752,s.street752]=more752.map(i=>$s('camera').hidden?0:+i.value/100);s.flick915=!!s.flickOn915&&!s_video851()&&!$s('camera').hidden;if(s_video851()&&s.flickOn915)s.street752=0;
   const cut=!s_video851(),full=cut?(preview?s.full851||(s.full851=document.createElement('canvas')):document.createElement('canvas')):target;
-  try{camera159(s.aged||s.base,full,...dims(s,preview),+inputs[0].value,+inputs[1].value/100,+inputs[2].value/100,s);if(cut){tone851(full,...tones851.map(i=>+i.value));cropTo851(full,target,s.crop851)}}finally{if(cut&&!preview)freeC(full)}
+  try{camera159(s.aged||s.base,full,...dims(s,preview),+inputs[0].value,+inputs[1].value/100,+inputs[2].value/100,s);if(cut){tone851(full,...tones851.map(i=>+i.value));cropTo851(full,target,s.crop851)}}finally{if(cut&&!preview){freeC(full);s.flickG=null/* the big maps of a saved photo */}}
  }
  function stopPreview226(){
   if(raf)cancelAnimationFrame(raf);raf=0;
@@ -14282,7 +14355,7 @@ function cropSpot914(w,h,c,[x,y]){if(!cropOn851(c))return[x,y];const o=cropPoint
    }catch(_){msg.textContent='Preview unavailable. Close and reopen to try again.'}
   })
  }
- function reset(){session.spot619=null;session.crop851=cropNew851();tones851.forEach(i=>i.value='0');[...inputs,...more752].forEach(i=>i.value='0');inputs[3].value='62';$s('real').value='60';$s('dust').value='30';session.mono166=false;session.age=0;session.large=false;queue(true)}
+ function reset(){session.spot619=null;session.crop851=cropNew851();tones851.forEach(i=>i.value='0');[...inputs,...more752].forEach(i=>i.value='0');inputs[3].value='62';$s('real').value='60';$s('dust').value='30';session.mono166=false;session.age=0;session.large=false;session.flickOn915=false;flick915.drop();queue(true)}
  function open(lens){
   if(down||playOn||session)return;
   from159=document.activeElement;closeSheets();const guide=TRACE.on;
@@ -14312,7 +14385,7 @@ function cropSpot914(w,h,c,[x,y]){if(!cropOn851(c))return[x,y];const o=cropPoint
    }
    const relief164=v120Field&&v120Field.id===cur.id&&v120Material(cur)[0]>.2?v120Field:null;
    let wallSrc188=null;try{wallSrc188={w:bg.c.width,h:bg.c.height,data:bg.x.getImageData(0,0,bg.c.width,bg.c.height).data}}catch(_){}
-   session={crop851:cropNew851(),surf225:cur.id,wallSrc188,base,cur,panes165,relief164,flashRough221:v120Material(cur)[0],p:dpr,mask,inks:inkG.slice(),cols:colG.slice(),seed:((base.width*65537)^base.height^91827)>>>0,index:0};
+   session={crop851:cropNew851(),surf225:cur.id,wallSrc188,wall915:wallSrc188&&{w:Math.round(150*wallSrc188.w/wallSrc188.h),h:150,data:flickSheet915(wallSrc188,Math.round(150*wallSrc188.w/wallSrc188.h),150)}/* small: only how light falls on it */,base,cur,panes165,relief164,flashRough221:v120Material(cur)[0],p:dpr,mask,inks:inkG.slice(),cols:colG.slice(),seed:((base.width*65537)^base.height^91827)>>>0,index:0};
    panel.hidden=false;tab(lens);reset();$s('exit').focus()
   }catch(_){close();toast('Could not capture the wall')}
   finally{TRACE.on=guide;dirty=true}
@@ -14320,7 +14393,7 @@ function cropSpot914(w,h,c,[x,y]){if(!cropOn851(c))return[x,y];const o=cropPoint
  function close(){
   if(vid159){const v=vid159;v.keep=false;stopPlayback(false);recEnd159(v,false)}
   stopPreview226();held226=null;
-  hand851.drop();hand914.drop();if(session){if(session.full851)freeC(session.full851);freeC(session.base);if(session.aged)freeC(session.aged);if(session.d188&&session.d188.c)freeC(session.d188.c)}
+  hand851.drop();hand914.drop();if(session){session.flickG=null;if(session.full851)freeC(session.full851);freeC(session.base);if(session.aged)freeC(session.aged);if(session.d188&&session.d188.c)freeC(session.d188.c)}
   session=null;shot.width=shot.height=1;panel.hidden=true;dirty=true;
   const from=from159;from159=null;(from?.getClientRects().length?from:$('#moreBtn'))?.focus()
  }
