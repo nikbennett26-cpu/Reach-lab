@@ -1,0 +1,7 @@
+// 947: light paint from a squeezer thins on one side of the line, the same side all along, never in scattered scratches.
+import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';
+const s=fs.readFileSync(new URL('../src/js/15j-dye-concentration.js',import.meta.url),'utf8'),cut=(a,b)=>s.slice(s.indexOf(a),s.indexOf(b,s.indexOf(a)));
+const f=new Function(cut('function noise522(','// How thin the coat is.')+cut('function sideThin947(','function sideFilm947(')+';return sideThin947')();
+test('the thick side stays solid, the other is thin in clear stretches',()=>{let thick=0,thin=0,on=0,n=0;for(let sd=1;sd<40;sd++)for(let r=0;r<20;r+=.25){n++;thick=Math.max(thick,f(-.9,r,.3,.9,sd*7919));const t=f(.8,r,.3,.9,sd*7919);thin+=t;on+=t>.4}assert(thick<.2,thick);assert(on/n>.35&&on/n<.92,on/n)});
+test('no grain: it changes slowly along the line',()=>{let m=0;for(let sd=1;sd<20;sd++)for(let r=1;r<20;r+=.02)m=Math.max(m,Math.abs(f(.8,r,.3,.9,sd*131)-f(.8,r+.02,.3,.9,sd*131)));assert(m<.16,m)});
+test('recordings keep what they were made with',()=>{const r=fs.readFileSync(new URL('../src/js/33-replay-video.js',import.meta.url),'utf8'),b=fs.readFileSync(new URL('../src/js/33d-backup.js',import.meta.url),'utf8');assert(r.includes("sideFilm947:tool==='draw'")&&r.includes('pen._sideFilm947=s.sideFilm947===1?1:0'));assert(b.includes('o.sideFilm947='));assert(s.includes('(!playOn||pen._sideFilm947===1)'))});
