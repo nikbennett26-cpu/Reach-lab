@@ -1,0 +1,8 @@
+import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';
+const s=fs.readFileSync(new URL('../docs/pieces/index.html',import.meta.url),'utf8');
+const f=s.slice(s.indexOf('function part(a,b,c,d)'),s.indexOf('const patchOk='));
+const mk=(pool,view={s:1,x:0,y:0})=>new Function('pool','view',`let partR=null;const cl=(v,a,b)=>Math.min(b,Math.max(a,v)),cv={width:800,height:1600},innerWidth=400,PXCM=()=>10,surfGlow=pool,surfMap=1,surfSc=[0,0,1,1],doc={W:400,H:800},mat=()=>({pool});${f};return{part,patches,get r(){return partR}}`)(pool,view);
+test('patches from several causes join up, and reach past what changed',()=>{const t=mk(0);t.part(100,100,120,120);t.part(200,90,220,130);assert.deepEqual(t.r,[100,90,220,130]);const[[x,y,w,h]]=t.patches();assert.ok(x<=200-60&&x+w>=440+60);assert.ok(1600-y>=260&&1600-(y+h)<=180)});
+test('nothing changed, nothing drawn; off the screen counts as nothing',()=>{const t=mk(0);t.part(5,5,5,5);assert.equal(t.r,null);t.part(5000,100,5100,200);assert.equal(t.patches().length,0)});
+test('over a puddle the strip with the reflection is drawn too',()=>{const t=mk(.7);t.part(100,100,120,120);const p=t.patches();assert.equal(p.length,2);assert.equal(p[1][1],0);assert.ok(p[1][3]>=.3*1600-2)});
+test('it has a way back: a device that loses its screen, and never with anything else moving on the picture',()=>{assert.match(s,/preserveDrawingBuffer:true/);assert.match(s,/if\(!ok\)\{patchBad=true;lsSet\('pieces_patch','no'\)\}/);assert.match(s,/patchOk=\(\)=>!patchBad&&stroking\(\)&&!drawBad&&!fx\?\.on&&!rainScene/);assert.match(s,/now-fullAt<\.5/)});
