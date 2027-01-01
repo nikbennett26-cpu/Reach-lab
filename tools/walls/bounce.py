@@ -5,7 +5,7 @@ and a dark ground gives little. A grey floor comes out as nothing, as it should.
 import os,re,cv2,numpy as np
 P=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../docs/pieces/')
 WB={k:[float(v) for v in c.split(',')] for k,c in re.findall(r'(\w+):\[([\d.,]+)\]',open(P+'index.html').read().split('const WB={')[1].split('};')[0])}# the light itself: already in the paint, so it is taken out of the ground's colour. Red counts less: with all of it white went pink
-FOOT=dict(brick=.857,shops=.905,shutter=.748,gate=.81,panel=.775,beck=.775,tracks=.835,warehouse=.775,luton=.90,under=.78,midnight=.765,subway=.715,carpark=.765,water=.86,culvert=.83,hopper=.80,longsprinter=.925,longtrain=.90,metro=.88)
+FOOT=dict(brick=.857,shops=.905,shutter=.748,gate=.81,panel=.775,beck=.775,tracks=.835,warehouse=.775,luton=.90,under=.78,midnight=.765,subway=.715,carpark=.765,parking=.7215,water=.86,culvert=.83,hopper=.80,longsprinter=.925,longtrain=.90,metro=.88)
 HANG={'luton','hopper','longsprinter','longtrain','metro'}# these stand on wheels: no shadow of the join, the foot is given as minus
 for k,f in FOOT.items():
     a=cv2.imread(P+k+'.webp')[:,:,:3];a=cv2.resize(a,(600,int(600*a.shape[0]/a.shape[1])),interpolation=cv2.INTER_AREA)[...,::-1].astype(np.float32)/255;h=len(a)

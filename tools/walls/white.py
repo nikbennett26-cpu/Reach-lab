@@ -1,6 +1,6 @@
 import cv2,numpy as np,sys
 D='/home/claude/reach-lab/docs/pieces/'
-F={'brick':'brick','shops':'shops','shutter':'shutter','gate':'gate','beck':'beck','tracks':'tracks','warehouse':'warehouse','luton':'luton','under':'under','midnight':'midnight','motorway':'motorway','subway':'subway','carpark':'carpark','water':'water','culvert':'culvert','longtrain':'longtrain','longsprinter':'longsprinter','metro':'metro','hopper':'hopper','panel':'panel'}
+F={'brick':'brick','shops':'shops','shutter':'shutter','gate':'gate','beck':'beck','tracks':'tracks','warehouse':'warehouse','luton':'luton','under':'under','midnight':'midnight','motorway':'motorway','subway':'subway','carpark':'carpark','water':'water','culvert':'culvert','longtrain':'longtrain','longsprinter':'longsprinter','metro':'metro','hopper':'hopper','panel':'panel','parking':'parking'}
 for k,f in F.items():
     a=cv2.imread(D+f+'.webp',cv2.IMREAD_UNCHANGED)
     if a is None:print(k,'none');continue
