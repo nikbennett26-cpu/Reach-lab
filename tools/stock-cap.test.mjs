@@ -1,0 +1,10 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';
+const s=readFileSync(new URL('../docs/pieces/index.html',import.meta.url),'utf8');
+const src=s.slice(s.indexOf('function blob918('),s.indexOf('function dustAt('));
+const cl=(v,a,b)=>Math.min(b,Math.max(a,v)),mix=(a,b,t)=>a+(b-a)*t;
+const blob=new Function('cl','mix','cap','view','fScale',src+';return blob918')(cl,mix,()=>({blob:.85}),{s:1},()=>1/1100);
+const draw=speeds=>{const st={len:0},out=[];for(const v of speeds){const len=v/60;out.push(blob(st,10,len,1/60));st.len+=len}return out};
+test('the Universal is off the shelf and whoever had it gets the Pocket (918)',()=>{assert(!/^\{id:'stock'/m.test(s));assert(s.includes("OLDCAP={stock:'pocket'"));assert(s.includes('banana pro - pocket needle'))});
+test('only the stock cap makes dots',()=>assert.equal((s.match(/blob:\.\d+/g)||[]).length,1));
+test('a careful even line stays even, however slow',()=>{for(const v of[60,200,500]){const w=draw(Array(120).fill(v)).slice(60).map(a=>a[0]);assert(Math.max(...w)-Math.min(...w)<.2,v)}});
+test('a stop is about twice as wide, a rush is pale',()=>{const a=draw([...Array(60).fill(500),...Array(20).fill(40)]);assert(a[50][0]<10.3);assert(a.at(-1)[0]>17&&a.at(-1)[0]<20);const q=draw(Array(60).fill(1900)).at(-1);assert(q[1]<.5&&q[1]>.3)});

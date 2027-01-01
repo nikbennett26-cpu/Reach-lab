@@ -27,7 +27,7 @@ test('all spray-cap distance/pressure responses remain finite and steady deposit
  const caps=src.slice(src.indexOf('const CAPS=['),src.indexOf('/* rollers sit at the end of the shelf'));
  const brush=src.slice(src.indexOf('function brush('),src.indexOf('const cssLine='));
  const {CAPS,brush:b}=new Function('cl','mix','PXCM',caps+brush+';return {CAPS,brush}')((v,a,z)=>Math.min(z,Math.max(a,v)),(a,b,t)=>a+(b-a)*t,()=>6.4);
- const spray=CAPS.filter(c=>!c.roll);assert.equal(spray.length,13);assert(!spray.some(c=>c.id==='superfat'));
+ const spray=CAPS.filter(c=>!c.roll);assert.equal(spray.length,12);assert(!spray.some(c=>c.id==='superfat'));
  for(const c of spray)for(const press of [.15,.5,.85,1]){
   const near=b(c,3,press),far=b(c,40,press);assert(far.r>near.r,c.id);
   for(const dist of [3,6,12,20,30,40])for(const v of [40,120,400,1000,2500,5200,9000]){
