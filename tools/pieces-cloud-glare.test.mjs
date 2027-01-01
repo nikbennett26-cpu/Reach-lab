@@ -4,8 +4,8 @@ import {readFileSync} from 'node:fs';
 const s=readFileSync(new URL('../docs/pieces/index.html',import.meta.url),'utf8');
 test('the sun in a photo goes in with the cloud: Brooklyn by its measured map, Old shops by its own rule, no other wall',()=>{
  const m=s.match(/const sunT=(.*?),baked=(.*?);bind\(4,sunT\|\|surf\);/);
- const pick=(surf,light,cover)=>new Function('doc','sunlightCover','sunOutTex','const sunT='+m[1]+';return '+m[2])({surf,light},()=>cover,()=>({}));
- assert.equal(pick('brick',1,0),1);assert.equal(pick('brick',2,1),0);assert.equal(pick('shops',1,1),2);assert.equal(pick('shops',1,0),0);assert.equal(pick('shops',2,1),0);
+ const pick=(surf,light,cover,surfPx)=>new Function('doc','sunlightCover','sunOutTex','surfPx','const sunT='+m[1]+';return '+m[2])({surf,light},()=>cover,()=>({}),surfPx);
+ assert.equal(pick('brick',1,0),1);assert.equal(pick('brick',2,1),0);assert.equal(pick('shops',1,1),2);assert.equal(pick('shops',1,1,{neutral:true}),0);assert.equal(pick('shops',1,0),0);assert.equal(pick('shops',2,1),0);
  for(const surf of ['gate','panel','tracks','warehouse','parking','beck','shutter','hopper','longsprinter','under'])assert.equal(pick(surf,1,1),0,surf);
 });
 test('clouds pass over the Underpass too, and its streaks go in every picture of the wall (916)',()=>{
