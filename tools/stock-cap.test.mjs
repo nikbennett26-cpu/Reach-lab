@@ -5,7 +5,7 @@ const cl=(v,a,b)=>Math.min(b,Math.max(a,v)),mix=(a,b,t)=>a+(b-a)*t;
 const blob=new Function('cl','mix','cap','view','fScale',src+';return blob918')(cl,mix,()=>({blob:.7}),{s:1},()=>1/1100);
 const draw=speeds=>{const st={len:0},out=[];for(const v of speeds){const len=v/60;out.push(blob(st,10,len,1/60));st.len+=len}return out};
 test('the Universal is off the shelf and whoever had it gets the Stock (918, 919)',()=>{assert(!/^\{id:'stock'/m.test(s));assert(s.includes("OLDCAP={stock:'pocket'"));assert(s.includes('banana pro - pocket needle'))});
-test('only the stock cap makes dots',()=>assert.equal((s.match(/blob:\.\d+/g)||[]).length,1));
+test('only the stock cap and the Needle make dots',()=>assert.equal((s.match(/blob:\.\d+/g)||[]).length,2));
 test('a careful even line stays even, however slow',()=>{for(const v of[60,200,500]){const w=draw(Array(120).fill(v)).slice(60).map(a=>a[0]);assert(Math.max(...w)-Math.min(...w)<.2,v)}});
 test('a quick line that only slows at the end, and an outline, get no bulb (919)',()=>{const q=draw([...Array(40).fill(1100),800,500,250,120,60]);assert(Math.max(...q.map(a=>a[0]))<10.6);const o=draw([...Array(20).fill(30),...Array(80).fill(150),...Array(25).fill(40)]);assert(Math.max(...o.map(a=>a[0]))<11.9)});
 test('a hand that really rests leaves a dot, a rush is pale',()=>{const a=draw([...Array(60).fill(600),...Array(35).fill(20)]);assert(a[50][0]<10.3);assert(a.at(-1)[0]>15.5&&a.at(-1)[0]<17.5);const q=draw(Array(60).fill(1900)).at(-1);assert(q[1]<.5&&q[1]>.3)});
