@@ -1184,7 +1184,7 @@ function sunStep(dt){
  if(cloudOnly()&&!document.hidden&&$('gal').hidden&&$('shop').hidden&&layers.length&&surfPx){sunOutTex();sunWeatherStep(dt);return}
  if(doc?.light!==1||inkOff||!dynamicDay()||document.hidden||!$('gal').hidden||!$('shop').hidden||!layers.length||!surfPx)return;
  const prev=cl(doc.sun||0,0,1),t=doc.sun=Math.min(1,prev+Math.max(0,dt)/SUN_SECONDS);
- sunWeatherStep(dt);sunW+=dt;sunPreload+=dt;
+ sunWeatherStep(dt);shopCastStep();sunW+=dt;sunPreload+=dt;
  if(t>=.78&&sunPreload>15){sunPreload=0;if(!NIGHTS[doc.surf]&&!nightAsk[doc.surf])nightTex()}
  if(t>=1){doc.light=2;sunWeather=null;torch=null;lightUI();musicPause();dirtyView=true;touchSave();return}
  if(Math.floor(prev*SUN_SECONDS/300)!==Math.floor(t*SUN_SECONDS/300))touchSave();
@@ -1194,24 +1194,22 @@ function sunStep(dt){
    Each tier can cast only onto a shallower receiver. A single cached texture
    represents the sun angle and the cloud factor removes direct light in both passes. */
 let shopCast=null;
+/* from each spot towards the sun: is something in the way that stands out further than the light is high there? Worked out a few rows at a time (917): all at once it held the page up for half a second here, every seven seconds, also in the middle of a line */
+function shopCastRows(S,J,ms){
+ const{W,H,z,top}=S,{dx,dy,o}=J,L=Math.max(1,Math.hypot(dx,dy)),t0=performance.now();
+ while(J.y<H){const y=J.y++,R=y*W;for(let x=0;x<W;x++){const a=z[R+x],m=top-a;let hit=0;for(let n=1,N=Math.ceil(m*L);n<=N;n++){const e=n/L,X=Math.round(x-dx*e),Y=Math.round(y-dy*e);if(X<0||X>=W||Y<0||Y>=H)break;if(z[Y*W+X]-a>=e){hit=255;break}}o[R+x]=hit}if(ms&&!(y&3)&&performance.now()-t0>ms)return false}
+ /* a dot of softness along the edges */const b=new Uint8Array(W*H);for(let y=0;y<H;y++){const u=(y?y-1:0)*W,c=y*W,d=(y<H-1?y+1:y)*W;for(let x=0;x<W;x++){const l=x?x-1:0,q=x<W-1?x+1:x;b[c+x]=(4*o[c+x]+2*(o[c+l]+o[c+q]+o[u+x]+o[d+x])+o[u+l]+o[u+q]+o[d+l]+o[d+q])>>4}}
+ S.alpha=b;S.key=J.key;S.job=null;bind(12,S.tex);gl.texImage2D(gl.TEXTURE_2D,0,gl.ALPHA,W,H,0,gl.ALPHA,gl.UNSIGNED_BYTE,b);return true}
+function shopJob(S,key){const v=wallSunDir(key/1000,'shops');return{key,y:0,o:new Uint8Array(S.W*S.H),dx:-v[0]/v[2]*S.W/WALLS.shops.cw,dy:v[1]/v[2]*S.W/WALLS.shops.cw}}
+function shopCastStep(){const S=shopCast;if(!S||doc.surf!=='shops'||doc.light!==1)return;const key=Math.round((doc.sun||0)*1000);if(!S.job&&key!==S.key)S.job=shopJob(S,key);if(S.job&&shopCastRows(S,S.job,2.5))dirtyView=true}
 function shopShadow(t){
  if(doc.surf!=='shops'||!surfPx?.neutral||doc.light!==1){if(shopCast){gl.deleteTexture(shopCast.tex.t);shopCast=null}return null}
- const W=724,H=543,make=()=>{const c=document.createElement('canvas');c.width=W;c.height=H;return c};
  if(!shopCast){
-  const z=new Uint8Array(W*H);for(const [a,b,c,d,e] of WALLS.shops.deep){for(let y=Math.round(b/2);y<Math.min(H,Math.round(d/2));y++)z.fill(e,y*W+Math.round(a/2),y*W+Math.min(W,Math.round(c/2)))}
-  const masks=[...new Set(z)].sort((a,b)=>a-b).map(k=>{const c=make(),g=c.getContext('2d'),v=g.createImageData(W,H);for(let i=0;i<z.length;i++)if(z[i]===k)v.data[4*i+3]=255;g.putImageData(v,0,0);return[k,c]});
-  const master=make(),tmp=make(),tex={t:gl.createTexture()};shopCast={masks,master,tmp,tex,key:-1};
+  const W=724,H=543,z=new Uint8Array(W*H);for(const [a,b,c,d,e] of WALLS.shops.deep){for(let y=Math.round(b/2);y<Math.min(H,Math.round(d/2));y++)z.fill(e,y*W+Math.round(a/2),y*W+Math.min(W,Math.round(c/2)))}
+  const tex={t:gl.createTexture()};shopCast={W,H,z,top:z.reduce((a,b)=>Math.max(a,b),0),tex,key:-99,job:null,alpha:null};
   bind(12,tex);for(const [k,v] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);
  }
- const S=shopCast,key=Math.round(t*1000);if(key===S.key)return S.tex;
- const v=wallSunDir(key/1000,'shops'),dx=-v[0]/v[2]*W/WALLS.shops.cw,dy=v[1]/v[2]*W/WALLS.shops.cw,g=S.master.getContext('2d'),q=S.tmp.getContext('2d');
- g.clearRect(0,0,W,H);
- for(const [a,mask] of S.masks){
-   q.globalCompositeOperation='source-over';q.clearRect(0,0,W,H);
-   for(const [b,occluder] of S.masks){if(b<=a)continue;const d=b-a,N=Math.max(1,Math.ceil(Math.hypot(dx,dy)*d/2));for(let i=1;i<=N;i++){const e=d*i/N;q.drawImage(occluder,dx*e,dy*e)}}
-   q.globalCompositeOperation='destination-in';q.drawImage(mask,0,0);g.drawImage(S.tmp,0,0);
- }
- S.key=key;S.alpha=g.getImageData(0,0,W,H).data;bind(12,S.tex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,S.master);return S.tex;
+ const S=shopCast,key=Math.round(t*1000);if(Math.abs(key-S.key)>4)shopCastRows(S,shopJob(S,key),0);/* a jump (another piece, a new morning): at once */return S.tex;
 }
 const SHD=`uniform sampler2D ShopShadow;uniform float ShopCast;uniform vec3 Sn;uniform vec4 Wl;uniform float Dusk,SunCloud;float bx(vec2 p,float a,float b,float h){return smoothstep(-.045,.045,min(min(p.x-a,b-p.x),h-p.y));}
 float shd(vec2 w,vec4 Sc,vec2 Cm){if(Wl.w<.5)return 0.;float local=ShopCast>.5?texture(ShopShadow,Sc.xy+w*Sc.zw).a:0.;float y=Sc.y+w.y*Sc.w,m=Cm.y/Sc.w/100.,h=(Wl.y-y)*m,z=0.;if(y<Wl.x)return 0.;if(h<0.){z=-h*2.6;h=0.;}
@@ -2194,7 +2192,7 @@ function ratStep(dt){const A=RATS[doc.surf],k=doc.surf+doc.id;if(ratFor!==k){rat
  if(R.f!==R.n){R.n=R.f;const g=R.g,w=RAT.w,h=RAT.h;g.clearRect(0,0,w,h);/* its shadow on the floor, soft, darkest under the belly */const fy=RAT.foot-1.5;for(const[a,q,rx]of[[.34,.62,70],[.30,.62,42]]){g.save();g.translate(w*q,fy);g.scale(1,.085);const G=g.createRadialGradient(0,0,0,0,0,rx);G.addColorStop(0,`rgba(8,8,5,${a})`);G.addColorStop(1,'rgba(8,8,5,0)');g.fillStyle=G;g.beginPath();g.arc(0,0,rx,0,6.3);g.fill();g.restore()}g.drawImage(ratIm,R.f%RAT.cols*w,Math.floor(R.f/RAT.cols)*h,w,h,0,0,w,h)}
  const v=view,kx=doc.W/(surfSc[2]*surfPx.W)*v.s,X=q=>v.x+(q-surfSc[0]*surfPx.W)*kx,Y=q=>v.y+(q-surfSc[1]*surfPx.H)*kx,l=Math.max(X(A.x0),v.x),e=Math.min(X(A.x1),v.x+doc.W*v.s),z=s/k0*kx,top=Y(R.y)-RAT.foot*z,B=R.b.style;B.width=Math.max(0,e-l)+'px';B.height=RAT.h*z+'px';B.transform=`translate(${l}px,${top}px)`;const u=R.dir>0?X(A.x0+p)-l:X(A.x1-p)-l;R.c.style.transform=`translate(${u}px,0) scale(${z*R.dir},${z})`}
 /* the houses' shadow at one spot, the same sums as shd: a bird has no shadow of its own in there */
-function shadeAt(x,y){let local=0;if(doc.surf==='shops'&&surfPx?.neutral&&shopCast?.alpha){const a=Math.min(723,Math.max(0,Math.floor((surfSc[0]+x/doc.W*surfSc[2])*724))),b=Math.min(542,Math.max(0,Math.floor((surfSc[1]+y/doc.H*surfSc[3])*543)));local=shopCast.alpha[(b*724+a)*4+3]/255}const o=doc.light===1&&outNow();if(!o)return 0;const S=wallSunDir(doc.sun||0),H=doc.H/PXCM()/surfSc[3]/100,Y=surfSc[1]+y/doc.H*surfSc[3],ss=(a,b,v)=>{v=cl((v-a)/(b-a),0,1);return v*v*(3-2*v)};let h=(o[1]-Y)*H;if(Y<o[0]||h<0)return local;if(o[2])return ss(-.016,.016,h+S[1]/S[2]*.9-(o[1]-o[0])*H-.06);const t=9/S[2],p=(x/doc.W-.5)*doc.W/PXCM()/100+S[0]*t,q=h+S[1]*t,b=(a,c,e)=>ss(-.045,.045,Math.min(p-a,c-p,e-q));return Math.max(local,b(-40,-13.35,8.6),b(-6.7,-6,12.6),b(9.4,12.6,6.9),b(12.2,40,4.9),ss(-.045,.045,Math.min(4.8-Math.abs(p-1.4),11.5-Math.abs(p-1.4)*.667-q)))}
+function shadeAt(x,y){let local=0;if(doc.surf==='shops'&&surfPx?.neutral&&shopCast?.alpha){const a=Math.min(723,Math.max(0,Math.floor((surfSc[0]+x/doc.W*surfSc[2])*724))),b=Math.min(542,Math.max(0,Math.floor((surfSc[1]+y/doc.H*surfSc[3])*543)));local=shopCast.alpha[b*724+a]/255}const o=doc.light===1&&outNow();if(!o)return 0;const S=wallSunDir(doc.sun||0),H=doc.H/PXCM()/surfSc[3]/100,Y=surfSc[1]+y/doc.H*surfSc[3],ss=(a,b,v)=>{v=cl((v-a)/(b-a),0,1);return v*v*(3-2*v)};let h=(o[1]-Y)*H;if(Y<o[0]||h<0)return local;if(o[2])return ss(-.016,.016,h+S[1]/S[2]*.9-(o[1]-o[0])*H-.06);const t=9/S[2],p=(x/doc.W-.5)*doc.W/PXCM()/100+S[0]*t,q=h+S[1]*t,b=(a,c,e)=>ss(-.045,.045,Math.min(p-a,c-p,e-q));return Math.max(local,b(-40,-13.35,8.6),b(-6.7,-6,12.6),b(9.4,12.6,6.9),b(12.2,40,4.9),ss(-.045,.045,Math.min(4.8-Math.abs(p-1.4),11.5-Math.abs(p-1.4)*.667-q)))}
 /* one bird, built as it is and in centimetres (a pigeon; small birds are the same at two fifths): jointed wings, ten long feathers on each hand and ten along each arm, a fan of a tail. Its shadow is this body thrown on the wall along the light, so it leans and stretches as a real one does; drawn flat from above it was a cut-out (762).
    b: h which way it flies, bank how far it leans over; p: where in the beat, A: how hard it beats (0 a glide), shut: wings against the body, fan: the tail. K: how far a centimetre away from the wall moves the shadow to the side and down */
 const RAD=Math.PI/180;function birdShape(g,b,p,A,shut,fan,K){const[hx,hy,hz]=b.h,q=Math.hypot(hx,hz)||1,cb=Math.cos(b.bank),sb=Math.sin(b.bank),r0=[-hz/q,0,hx/q],u0=[-hx*hy/q,q,-hz*hy/q],R=r0.map((v,i)=>v*cb+u0[i]*sb),U=u0.map((v,i)=>v*cb-r0[i]*sb),
