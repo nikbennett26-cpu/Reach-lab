@@ -1,7 +1,7 @@
 // 926, 927: a fat cap held back leaves a ring where the hand stops, as wide as its line, and every ring tells what the hand did. The owner: "The rings didn't feel balanced on ours", then "Rings aren't always the same tho".
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';
 const h=fs.readFileSync(new URL('../docs/pieces/index.html',import.meta.url),'utf8');
-const src=h.slice(h.indexOf('const RD='),h.indexOf('function ordinaryEndRing('));
+const src=h.slice(h.indexOf('function tween928('),h.indexOf('function cornerRing('))+h.slice(h.indexOf('const RD='),h.indexOf('function ordinaryEndRing('));
 const cl=(v,a,b)=>Math.max(a,Math.min(b,v)),mix=(a,b,t)=>a+(b-a)*t;
 function K(cap={line:{},ring:1,rings:12},dist=14){const out=[],buf=new Float32Array(8);const puff=(x,y,a,r,as,g)=>out.push({x,y,a,r,as,g});
  const f=new Function('cl','mix','cap','S','puff','buf','bn','thinB','thinN','view','fScale','luck852','flow','sprayZoomDose','PXCM','doc','flush',src+';return{RD,ringLine,rest926,leave926,corner926,end926}')(cl,mix,()=>cap,{dist},puff,buf,1,{set(){}},0,{s:1},()=>.001,(s,n)=>{const v=Math.sin((s.sd||0)*(12.9+n*7.3)+n*4.1)*43758.5;return v-Math.floor(v)},()=>1,()=>1,()=>7,{},()=>{});
