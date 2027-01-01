@@ -29,7 +29,7 @@ test('daylight pool follows the actual lens and perspective from the picked phot
 });
 test('straight and adjusted pool positions are cached by the actual transformed coordinates',()=>{
  assert.match(ui,/\[u,v\]=flashSource159\(s,ow,oh,angle\),k=\[b===s\.base\?0:s\.index,f,u,v\]\.join\(\)/);
- assert.match(ui,/const \[w,h\]=dims\(s,preview\),angle=\+inputs\[0\]\.value;[^\n]*camera159\(flashed\(s,w,h,angle\),full,w,h,angle/);
+ assert.match(ui,/const \[w,h\]=dims\(s,preview\),angle=\+inputs\[0\]\.value;[^\n]*camera159\(s\.flick915\?s\.base:flashed\(s,w,h,angle\),full,w,h,angle/);
  assert.ok(generated.includes(pool.trim()));
 });
 test('only photo capture permits remaining wet shine in static lit render; the scene remains frozen',()=>{

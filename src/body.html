@@ -96,7 +96,7 @@ body:has(#studio159:not([hidden])) :is(#emptyCta,#gRing,#guide,#toast,#modeChip)
 #vidRow button:active i,#vidRow button.busy i{background:#2a2b2d;border-color:#fff}
 #vidRow .ico{width:24px;height:24px}
 #vidNote{font-size:14px;color:#bcbdbe;margin:10px 0 0}
-#studio159:has(#video159[aria-pressed=true]) :is(#size159,[data-t=crop],[data-t=bright],[data-t=contrast],[data-t=warm],#ratio159),#studio159:has(#video159[aria-pressed=true]) #adjustPanel159 label:is([data-with=crop],:has(#bright159),:has(#contrast159),:has(#warm159)){display:none!important}
+#studio159:has(#video159[aria-pressed=true]) :is(#size159,#kind159,[data-t=crop],[data-t=bright],[data-t=contrast],[data-t=warm],#ratio159),#studio159:has(#video159[aria-pressed=true]) #adjustPanel159 label:is([data-with=crop],:has(#bright159),:has(#contrast159),:has(#warm159)){display:none!important}
 #studio159 #save159{grid-area:save;justify-self:end;background:transparent;color:#fff;font-size:17px;padding:0 6px}
 #studio159 #reset159,#studio159 #size159{background:transparent;color:#bcbdbe}
 #tools159{display:flex;gap:6px;overflow-x:auto;padding:6px 2px 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
@@ -114,7 +114,11 @@ body:has(#studio159:not([hidden])) :is(#emptyCta,#gRing,#guide,#toast,#modeChip)
 .say914{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);max-width:calc(100% - 24px);padding:9px 15px;border-radius:12px;background:#101112e0;color:#f2f0ea;font:600 14px/1.25 Barlow,system-ui,sans-serif;text-align:center;white-space:pre-wrap;pointer-events:none;opacity:0;transition:opacity .2s}
 .say914.on{opacity:1}
 #adjustPanel159 label:not(.on){display:none}
-#ratio159{display:none;gap:4px;padding:2px 0 4px}
+#ratio159,#kind159{display:none;gap:4px;padding:2px 0 4px}
+#adjustPanel159:has([data-t=flash][aria-pressed=true]) #kind159{display:flex}
+#studio159 #kind159 button{flex:1;min-width:0;min-height:38px;padding:0 2px;font-size:14px}
+#adjustPanel159.flick915:has([data-t=flash][aria-pressed=true]) label:is(:has(#street159),:has(#grain159)){display:grid}
+#adjustPanel159.flick915 label:has(#dust159){display:none}
 #adjustPanel159:has([data-t=crop][aria-pressed=true]) #ratio159{display:flex}
 #studio159 #ratio159 button{flex:1;min-width:0;padding:0 2px;font-size:14px}
 #adjustPanel159 label:has(input:disabled){opacity:.45}
@@ -153,6 +157,7 @@ body:has(#studio159:not([hidden])) :is(#emptyCta,#gRing,#guide,#toast,#modeChip)
     <div id="adjustPanel159" role="group" aria-label="Fine adjustments">
      <label class="on">Perspective<input id="angle159" type="range" min="-30" max="30" value="0"><output id="degree159" aria-hidden="true"></output></label>
      <label>Wide angle<input id="wide159" type="range" min="0" max="100" value="0"><output id="widen159" aria-hidden="true">50 mm</output></label>
+     <div id="kind159" role="group" aria-label="Kind of flash"><button type="button" aria-pressed="true">Flash</button><button type="button" aria-pressed="false">Night flick</button></div>
      <label>Flash<input id="flash159" type="range" min="0" max="100" value="0"><output id="power159" aria-hidden="true"></output></label>
      <label data-with="flash">Dust<input id="dust159" type="range" min="0" max="100" value="30"><output id="dustn159" aria-hidden="true">30%</output></label>
      <label>Golden hour<input id="gold159" type="range" min="0" max="100" value="0"><output id="goldn159" aria-hidden="true">0%</output></label>
