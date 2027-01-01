@@ -3036,7 +3036,7 @@ function hiss(f){
 /* ---------- the sound of a place (835) ----------
    The owner, of sounds that belong to a surface: "Yes I think it might add to the immersion". Quiet, under the can. Files made by tools/sounds/subway.py; the train and the station air are out of two real recordings he picked (836). They are fetched after the wall is up, only for the wall on show, and let go with it. A phone gives no sound before the first touch, so it fades in from there; it stops with the page out of sight. Surroundings in More turns it off.
    room: goes round a stretch of `len` seconds. rest, up: how many seconds the air of the place lies nearly still and how many it is up (`hearAir`). amb: his recording of a platform, one of its two far trains now and then (`FARTRAIN`), nothing between. train: heard `lead` seconds before it is seen. bits: small things, one every 3 s of the file. hum: the tube (American mains: 120), which buzzes and ticks when it stutters. cars: tyres on a wet road, round `clen` seconds: `hearCars` makes every vehicle of the motorway out of it, where it is in the picture. park: `hearPark` and `hearCar`, a car with squealing tyres */
-const HEAR={midnight:{room:'midnight-room.mp3',len:35,vol:.16,roomCut:[3900,4900],rest:[12,27],up:[13,25],bits:'midnight-car.mp3',tv:'midnight-tv.mp3',singleCave:true},subway:{room:'snd-subway.mp3',len:16,vol:.11,rest:[14,38],up:[7,17],amb:'snd-subway-amb.mp3',avol:.15,train:'snd-subway-train.mp3',lead:4,tvol:.285,bits:'snd-subway-bits.mp3',bvol:.20,bell:1,hum:120},motorway:{room:'snd-motorway.mp3',len:24,vol:.12,rest:[9,24],up:[14,34],cars:'snd-motorway-car.mp3',clen:6,cvol:.64},carpark:{room:'snd-carpark.mp3',len:10,vol:.052,roomCut:[680,1220],quietStart:1,rest:[20,55],up:[6,15],bits:'snd-carpark-bits.mp3',bvol:.235,hum:100,park:1},
+const HEAR={midnight:{room:'midnight-room.mp3',len:35,vol:.16,roomCut:[3900,4900],rest:[12,27],up:[13,25],bits:'midnight-car.mp3',tv:'midnight-tv.mp3',singleCave:true},subway:{room:'snd-subway.mp3',len:16,vol:.11,rest:[14,38],up:[7,17],amb:'snd-subway-amb.mp3',avol:.15,train:'snd-subway-train.mp3',lead:4,tvol:.285,bits:'snd-subway-bits.mp3',bvol:.20,bell:1,hum:120},motorway:{room:'snd-motorway.mp3',len:24,vol:.12,rest:[9,24],up:[14,34],cars:'snd-motorway-car.mp3',clen:6,cvol:.64},carpark:{room:'snd-carpark.mp3',len:10,vol:.052,roomCut:[680,1220],quietStart:1,rest:[20,55],up:[6,15],bits:'snd-carpark-bits.mp3',bvol:.235,hum:100,park:1,parkCues:'park-vehicle-cues.mp3',parkAlarm:'v12-luton-car-alarm.mp3'},
  /* 841, out of the same recordings: other platforms, wet places underground, and walls with a road near by that is out of the picture */
  longtrain:{room:'snd-subway.mp3',len:16,vol:.10,rest:[14,38],up:[7,17],amb:'snd-subway-amb.mp3',avol:.15,bits:'snd-subway-bits.mp3',bvol:.20,bell:1},metro:{room:'snd-metro-mechanical.mp3',len:24,vol:.10,rest:[24,60],up:[10,25],mechanical:1},
  water:{room:'snd-carpark.mp3',len:10,vol:.056,roomCut:[650,1650],rest:[18,44],up:[8,18],bits:'snd-subway-bits.mp3',bvol:.18,drip:[6,16]},culvert:{room:'snd-carpark.mp3',len:10,vol:.020,roomCut:[360,740]/* enclosed air, not the car park hiss */,rest:[20,50],up:[6,14],singleCave:1},warehouse:{room:'snd-carpark.mp3',len:10,vol:.05,roomCut:[1150,2400],rest:[20,55],up:[6,15],bits:'snd-subway-bits.mp3',bvol:.24,drip:[6,16],leak:1},
@@ -3336,8 +3336,46 @@ function hearDrip(x=ambR(-.8,.8),v=ambR(.35,.9)){const H=hr,A=H&&HEAR[H.k];if(!A
 /* the car park (839), out of the owner's recording. The car whose headlights sweep the wall is heard first: it comes round behind you, and its tyres squeal as the lights turn in. Says when the lights may come (the sound's own clock), 0 without sound. Now and then only its engine */
 function hearSide(p){const n=ac.createStereoPanner?.();if(!n)return null;n.pan.value=p;n.connect(hr.g);return n}
 function hearCar(dir){const H=hr,A=H&&HEAR[H.k];if(!A?.park||!H.bits||ac.state!=='running')return 0;hearCut(.5);const p=hearSide(-dir*.55),loud=Math.random()<.7,lead=loud?4.7:2.1;p?.pan.setTargetAtTime(dir*.25,ac.currentTime+lead,1);H.tr=hearPlay(H.bits,A.bvol*(loud?1:.8),0,0,loud?9.5:5.1,p);if(H.tr){const tr=H.tr;tr.s.addEventListener("ended",()=>{if(H.tr===tr)H.tr=null;p?.disconnect()})}if(!loud&&H.tr)H.tr.g.gain.setTargetAtTime(0,ac.currentTime+3.7,.35);H.bell=Math.max(H.bell,now+ambR(22,40));return ac.currentTime+lead}
+/* Parking-deck one-shots. The two short horn and lock clips are real public-domain
+   recordings; their nearby concrete reflections are baked into the asset. The
+   existing alarm recording is filtered and given two reflections for this room. */
+function parkVehiclePlay(b,v,x,off,len,at=0,rate=1,cut=2300,room=false){
+ const H=hr;if(!H||H.k!=='carpark'||!b||ac.state!=='running')return null;
+ const p=hearSide(x),f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=cut;f.Q.value=.2;const target=p||H.g;f.connect(target);
+ const tails=[];if(room)for(const [time,gain]of[[.078,.19],[.166,.10]]){const d=ac.createDelay(.3),g=ac.createGain();d.delayTime.value=time;g.gain.value=gain;f.connect(d).connect(g).connect(target);tails.push(d,g)}
+ const n=hearPlay(b,v,at,off,len,f);const drop=()=>{try{f.disconnect();for(const x of tails)x.disconnect();p?.disconnect()}catch{}};
+ if(!n){drop();return null}
+ n.s.playbackRate.value=rate;n.s.addEventListener('ended',()=>setTimeout(drop,room?300:25));return n
+}
+function parkVehicleTick(H,A,busy){
+ if(!A.parkCues||!H.parkClips||H.k!=='carpark')return false;
+ H.parkHornAt??=now+ambR(27,48);H.parkAlarmAt??=now+ambR(105,180);
+ if(busy||wingRest()){H.parkResumeAt=now+1.5;return false}
+ if(now<(H.parkResumeAt||0)||fx?.come||fx?.car||fx?.bl||H.tr||parkAwayBusy())return false;
+ const alarm=H.parkClips.alarm&&now>=H.parkAlarmAt,horn=H.parkClips.cues&&now>=H.parkHornAt;
+ if(!alarm&&!horn)return false;
+ const pan=ambR(-.65,.65);
+ if(alarm){
+  const b=H.parkClips.alarm,rate=ambR(.88,.96),off=.12,len=Math.min(b.duration-off,ambR(7.4,9.2)),v=ambR(.09,.13),t=ac.currentTime;
+  H.parkAlarmAt=now+ambGap(195,380);H.parkHornAt=Math.max(H.parkHornAt,now+len/rate+ambR(12,24));
+  const n=parkVehiclePlay(b,0,pan,off,len,0,rate,ambR(1450,1900),true);
+  if(!n)return false;n.g.gain.setValueAtTime(0,t);n.g.gain.linearRampToValueAtTime(v,t+.35);n.g.gain.setValueAtTime(v,t+len/rate-.95);n.g.gain.linearRampToValueAtTime(0,t+len/rate);
+  H.awayUntil=t+len/rate+1.8;return true
+ }
+ const which=H.parkLastHorn===0?1:H.parkLastHorn===1?0:Math.random()<.5?0:1;H.parkLastHorn=which;
+ const off=which?2.7:1.2,len=which?1.0:.86,rate=ambR(.94,1.04);
+ H.parkHornAt=now+ambGap(55,115);
+ const n=parkVehiclePlay(H.parkClips.cues,ambR(.047,.070),pan,off,len,0,rate,ambR(1700,2350));if(!n)return false;
+ H.awayUntil=ac.currentTime+len/rate+1.1;return true
+}
+function parkLockChirps(H,x){
+ const b=H?.parkClips?.cues;if(!b||Math.random()>=.60)return;
+ const pan=cl(x/3,-.8,.8),v=ambR(.070,.095),rate=ambR(.98,1.04);
+ parkVehiclePlay(b,v,pan,0,.60,0,rate,3000);
+ parkVehiclePlay(b,v*.90,pan,0,.60,.68,rate,3000)
+}
 /* somebody locks a parked car: a thud with the first blink */
-const hearLock=x=>{if(hr?.bits&&HEAR[hr.k].park&&hr.k===doc.surf){const p=hearSide(cl(x/3,-.8,.8)),n=hearPlay(hr.bits,.13,0,18,1,p);if(n)n.s.addEventListener('ended',()=>p?.disconnect());else p?.disconnect()}};
+const hearLock=x=>{if(hr?.bits&&HEAR[hr.k].park&&hr.k===doc.surf){const p=hearSide(cl(x/3,-.8,.8)),n=hearPlay(hr.bits,.13,0,18,1,p);if(n)n.s.addEventListener('ended',()=>p?.disconnect());else p?.disconnect();parkLockChirps(hr,x)}};
 /* tyres on another level: well under everything near you, and duller */
 /* One distant car incident at a time: the tyre behind the ramp must have faded
    before another car's lights sweep the wall or a parked car is locked. */
@@ -3346,14 +3384,14 @@ function hearPark(H,A){if(now<H.bell||fx?.come||fx?.car||fx?.bl||H.tr||parkAwayB
 function hearStep(dt){const A=hearScene(),want=A&&S.room&&surfPx&&ac&&ac.state==='running'&&!document.hidden;if(hr&&(!want||hr.k!==doc.surf||hr.profile!==A))hearOff();if(!want)return;
  if(!hr){const g=ac.createGain();g.gain.value=0;g.connect(ac.destination);hr={k:doc.surf,profile:A,g,all:new Set,bit:now+ambGap(16,38),bell:now+ambGap(30,65),far:now+ambGap(30,70),step:0,last:lampS,v:-1};const H=hr;
   /* hum and buzz are made here: one saw, two narrow bands of it */if(A.hum){const o=ac.createOscillator(),b=ac.createBiquadFilter(),c=ac.createBiquadFilter();o.type='sawtooth';o.frequency.value=A.hum;b.type=c.type='bandpass';b.frequency.value=A.hum*4;b.Q.value=.9;c.frequency.value=2100;c.Q.value=.7;H.hum=ac.createGain();H.buzz=ac.createGain();H.hum.gain.value=.005;H.buzz.gain.value=0;const P=ac.createStereoPanner?.();o.connect(b).connect(H.hum);o.connect(c).connect(H.buzz);if(P){P.pan.value=-.5;H.hum.connect(P);H.buzz.connect(P);P.connect(g)}else{H.hum.connect(g);H.buzz.connect(g)}o.start();H.all.add(o)}
-  (async()=>{const b=await hearGet(A.room);if(hr!==H)return;{const s=ac.createBufferSource(),q=ac.createGain(),f=ac.createBiquadFilter();q.gain.value=0;f.type='lowpass';f.Q.value=.2;f.frequency.value=A.roomCut?A.roomCut[0]:4000;s.buffer=b;s.loop=true;s.loopStart=.2;s.loopEnd=.2+A.len;s.connect(f).connect(q);const duck=H.k==='tracks'?ac.createGain():null;if(duck){duck.gain.value=1;q.connect(duck).connect(g)}else q.connect(g);s.start(0,.2+Math.random()*A.len);H.all.add(s);/* Most rooms announce themselves; the parking deck opens in a natural quiet period instead. */H.air={g:q,f,duck,up:!!A.quietStart,at:now-(A.quietStart?.001:0),next:0,v:0,top:0}}if(hr!==H)return;if(A.cars){H.road=await hearGet(A.cars);return}if(A.bits)H.bits=await hearGet(A.bits);if(hr===H&&A.tv){H.tv=await hearGet(A.tv);H.tvAt=now+ambR(1,7)}if(hr===H&&A.train)H.train=await hearGet(A.train);if(hr===H&&A.amb){const m=await hearGet(A.amb);if(hr===H)H.amb=m}})().catch(()=>{})}
+  (async()=>{const b=await hearGet(A.room);if(hr!==H)return;{const s=ac.createBufferSource(),q=ac.createGain(),f=ac.createBiquadFilter();q.gain.value=0;f.type='lowpass';f.Q.value=.2;f.frequency.value=A.roomCut?A.roomCut[0]:4000;s.buffer=b;s.loop=true;s.loopStart=.2;s.loopEnd=.2+A.len;s.connect(f).connect(q);const duck=H.k==='tracks'?ac.createGain():null;if(duck){duck.gain.value=1;q.connect(duck).connect(g)}else q.connect(g);s.start(0,.2+Math.random()*A.len);H.all.add(s);/* Most rooms announce themselves; the parking deck opens in a natural quiet period instead. */H.air={g:q,f,duck,up:!!A.quietStart,at:now-(A.quietStart?.001:0),next:0,v:0,top:0}}if(hr!==H)return;if(A.cars){H.road=await hearGet(A.cars);return}if(A.bits)H.bits=await hearGet(A.bits);if(hr===H&&A.parkCues){H.parkClips={};hearGet(A.parkCues).then(b=>{if(hr===H)H.parkClips.cues=b}).catch(()=>{});hearGet(A.parkAlarm).then(b=>{if(hr===H)H.parkClips.alarm=b}).catch(()=>{})}if(hr===H&&A.tv){H.tv=await hearGet(A.tv);H.tvAt=now+ambR(1,7)}if(hr===H&&A.train)H.train=await hearGet(A.train);if(hr===H&&A.amb){const m=await hearGet(A.amb);if(hr===H)H.amb=m}})().catch(()=>{})}
  const H=hr,busy=stroking(),v=openP||!$('shop').hidden||!$('ex').hidden?.45:1;if(H.air&&H.wasNight!==doc.light){H.wasNight=doc.light;H.air.next=0;H.quietFrom=H.quietUntil=0;H.air.restCount=0}
  if(v!==H.v){H.v=v;H.g.gain.setTargetAtTime(v,ac.currentTime,H.t?.3:1.1);H.t=1}
   /* the tired tube */const park=A.park&&fx?.T;if(H.buzz&&(surfLamp||park)){const l=park?Math.min(...park):lampS;if(l!==H.last||H.bz){const bad=(park?fx.fit:fit1)?1:0;H.bz=bad;const t=ac.currentTime;H.hum.gain.setTargetAtTime(.0015+.0035*l,t,.02);H.buzz.gain.setTargetAtTime(bad*(.0035+.011*Math.min(l,1)*(.6+.4*Math.random())),t,.012);if(H.bits&&!park&&(l>.5)!==(H.last>.5))hearPlay(H.bits,A.bvol*(l>.5?1:.5),0,l>.5?12:15,.5);H.last=l}}
  hearAir(H,A);if(H.k==='tracks')trackHushTick(H,busy);if(H.tv&&now>H.tvAt&&!(H.quietFrom<=ac.currentTime&&ac.currentTime<H.quietUntil)){const l=Math.min(H.tv.duration,ambR(4,8)),p=hearSide(-.23);H.tvAt=now+l+ambGap(6,25);const a=hearPlay(H.tv,0,0,ambR(0,Math.max(0,H.tv.duration-l)),l,p);if(a){const t=ac.currentTime;a.g.gain.linearRampToValueAtTime(.12,t+.85);a.g.gain.setValueAtTime(.12,t+l-.8);a.g.gain.linearRampToValueAtTime(0,t+l);if(p)a.s.addEventListener('ended',()=>p.disconnect())}}if(A.place)remoteTick(H,A,busy);if(H.road)A.pass?hearPasses(H,A,busy):hearCars(H,A);
  if(busy&&!A.park)hearCut();
  if(A.singleCave||!H.bits)return;
- if(A.park){hearPark(H,A);return}
+ if(A.park){if(!parkVehicleTick(H,A,busy))hearPark(H,A);return}
  /* The platform relay, clank and chime are distant incidents too. On the parked platform, avoid stacking them over each other or the far train while the former sound is still ringing out. */
  if(A.place==='longtrain'&&(H.remote||H.pending||ac.currentTime<(H.pauseUntil||0))){H.bit=Math.max(H.bit,now+4);H.bell=Math.max(H.bell,now+4);return}
  hearFarTrain(H,A);

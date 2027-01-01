@@ -1,0 +1,6 @@
+Parking deck vehicle cue provenance
+Car Horn.wav — 15HPanska_Ruttner_Jan; CC0 1.0, via Wikimedia Commons
+https://commons.wikimedia.org/wiki/File:Car_Horn.wav
+Unlocking a car.ogg — hc; public-domain dedication, via Wikimedia Commons
+https://commons.wikimedia.org/wiki/File:Unlocking_a_car.ogg
+Edited: isolated individual horn and remote-lock sounds, downsampled, faded and applied short concrete-room reflections. No music. Existing v12-luton-car-alarm.mp3 remains the source for the distant alarm, with different location filtering and playback level.
