@@ -1,0 +1,10 @@
+import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';
+const s=fs.readFileSync(new URL('../docs/pieces/index.html',import.meta.url),'utf8');
+const src=s.slice(s.indexOf('const glassOff='),s.indexOf('const undo=()=>'));
+const mk=(surf,ls,act=0)=>new Function('surf','ls','a',`let doc={surf},layers=ls,act=a,n=0;const blank={has:t=>!t.p},L=()=>layers[act],inkOf=l=>({n:l.tex.p}),settle=()=>{},close=()=>{},gc=()=>{},hist=[],struct=()=>hist.push(1),newLayer=n=>({n,tex:{},op:1,vis:true,lock:false,clip:false,id:'new'+n});${src};return{go(w){doc.surf=w;newWallLayers()},get layers(){return layers},get act(){return act}}`)(surf,ls,act);
+const l=(n,p,o={})=>({n,id:n,tex:{p},op:1,vis:true,lock:false,clip:false,...o});
+test('a piece with nothing on it starts on another wall with clean layers',()=>{const t=mk('shutter',[l('Background',0,{lock:true}),l('Sketch',0),l('Fill',0),l('Outline',0),l('Fill',0),l('Window',0,{glass:true})]);t.go('under');assert.deepEqual(t.layers.map(x=>x.n),['Background','Sketch','Fill','Outline']);assert.equal(t.act,1);assert.equal(t.layers[0].lock,false)});
+test('paint is kept, an empty Window goes',()=>{const t=mk('shutter',[l('Sketch',1),l('Window',0,{glass:true})],1);t.go('under');assert.deepEqual(t.layers.map(x=>x.n),['Sketch']);assert.equal(t.act,0)});
+test('a painted Window is put away and comes back with the shop',()=>{const t=mk('shutter',[l('Sketch',1),l('Window',1,{glass:true})],1);t.go('under');assert.equal(t.layers[1].vis,false);assert.equal(t.act,0);t.go('beck');t.go('shutter');assert.equal(t.layers[1].vis,true)});
+test('a Window he hid himself stays hidden',()=>{const t=mk('shutter',[l('Sketch',1),l('Window',1,{glass:true,vis:false})]);t.go('under');t.go('beck');t.go('shutter');assert.equal(t.layers[1].vis,false)});
+test('button pictures are drawn a little larger than their place in the strip',()=>{assert.match(s,/calc\(2700%\*1\.03\)/);for(const i of[0,15,26]){const S=27*1.03,p=((i+.5)*1.03-.5)/(S-1),left=p*(S-1);assert.ok(left>i*1.03&&left+1<(i+1)*1.03)}});

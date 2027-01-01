@@ -18,4 +18,4 @@ test('every letter is filled by a hand of its own, and a thin spot is never a ho
  const T=[];let thin=0;for(let i=0;i<400;i++){const h=fill(M,D,W,H,2,29);T.push(h.t);assert(Math.abs(h.t)<.23);assert(h.k>.7&&h.k<1.2);for(const z of h.thin){thin++;assert(z.k<.5)}}
  assert(T.filter(t=>Math.abs(t)>.115).length>50);assert(T.some(t=>t<0)&&T.some(t=>t>0));assert(thin>140&&thin<300)});
 test('emulsion stays flat, and a layer keeps knowing it when it is saved (855)',()=>{
- assert.match(s,/l\.sat=s\.b\.roll\?-1:l\.sat===-1\?-1:1/);assert.match(s,/u\.Fn,on&&l\.sat===1\?1:0/);assert.match(s,/glass,sat\}\)=>\(\{id/)});
+ assert.match(s,/l\.sat=s\.b\.roll\?-1:l\.sat===-1\?-1:1/);assert.match(s,/u\.Fn,on&&l\.sat===1\?1:0/);assert.match(s,/glass,sat,away\}\)=>\(\{id/)});
