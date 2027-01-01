@@ -1166,8 +1166,10 @@ function normalDaylight(){if(doc.light===2)return;if(dynamicDay()){if(doc.light!
 const SUN_SECONDS=7200,DUSK_START=5/6;let sunW=0,sunPreload=0;
 const easeSun=x=>{x=cl(x,0,1);return x*x*(3-2*x)};
 function duskMix(){return !inkOff&&doc?.light===1&&dynamicDay()?easeSun(((doc.sun||0)-DUSK_START)/(1-DUSK_START)):0}
+/* the Underpass has its sun in the photo and no sun of its own, but clouds pass over there as well (916) */
+const cloudOnly=()=>!!doc&&!doc.light&&NOSUN.includes(doc.surf)&&!inkOff;
 let sunWeather=null;
-function sunlightCover(){return doc?.light===1&&doc.surf!=='gate'&&dynamicDay()&&S.scene!==false&&!calm.matches&&sunWeather?.key===doc.id+'|'+doc.surf?sunWeather.cover:0}
+function sunlightCover(){return doc&&(doc.light===1&&doc.surf!=='gate'&&dynamicDay()||cloudOnly())&&S.scene!==false&&!calm.matches&&sunWeather?.key===doc.id+'|'+doc.surf?sunWeather.cover:0}
 function sunWeatherStep(dt){
  const key=doc.id+'|'+doc.surf,active=doc.surf!=='gate'&&S.scene!==false&&!calm.matches;
  if(!active){if(sunWeather?.cover)dirtyView=true;sunWeather=null;return}
@@ -1179,6 +1181,7 @@ function sunWeatherStep(dt){
  if(C.t>=C.span){C.cover=C.last=0;C.span=C.t=0;C.wait=ambR(75,170);dirtyView=true}
 }
 function sunStep(dt){
+ if(cloudOnly()&&!document.hidden&&$('gal').hidden&&$('shop').hidden&&layers.length&&surfPx){sunOutTex();sunWeatherStep(dt);return}
  if(doc?.light!==1||inkOff||!dynamicDay()||document.hidden||!$('gal').hidden||!$('shop').hidden||!layers.length||!surfPx)return;
  const prev=cl(doc.sun||0,0,1),t=doc.sun=Math.min(1,prev+Math.max(0,dt)/SUN_SECONDS);
  sunWeatherStep(dt);sunW+=dt;sunPreload+=dt;
@@ -1233,25 +1236,12 @@ vec3 solarSample(vec2 p){
 }
 vec3 bakedSunGain(vec2 p,float cover){
  if(BakedSun<.5||cover<.001)return vec3(1.);
- if(BakedSun<1.5?(p.y>.765&&(p.y<.855||p.x>.29)):(p.y<.33||p.y>.88||p.x<.313||(p.x>.495&&p.x<.548)))return vec3(1.);
- vec3 a=solarSample(p);float y=dot(a,vec3(.299,.587,.114));float neutral=1.-smoothstep(.18,.34,max(a.r,max(a.g,a.b))-min(a.r,min(a.g,a.b)));
+ // Brooklyn: measured off the photo, colour by colour (tools/walls/sunmap.py)
+ if(BakedSun<1.5)return mix(vec3(1.),texture(SunPhoto,p).rgb*2.,cover);
+ if(p.y<.33||p.y>.88||p.x<.313||(p.x>.495&&p.x<.548))return vec3(1.);
+ vec3 a=solarSample(p);float y=dot(a,vec3(.299,.587,.114));
  vec3 g=vec3(1.);
- if(BakedSun<1.5){
-  // Brooklyn: the cream brick is one material, including the fire-escape
-  // lattice shadow. Dappled siding is separately measured against its shade.
-  float brick=max((zone(p,vec4(.565,.252,.966,.761),.014)*smoothstep(.565,.620,p.x)),zone(p,vec4(.145,.268,.385,.345),.024))*smoothstep(.24,.41,y)*neutral;
-  // The actual staircase supports, pipes and window apertures are not sunlight.
-  brick*=1.-max(zone(p,vec4(.600,.24,.628,.364),.006),zone(p,vec4(.913,.24,.940,.364),.006));
-  float siding=max(zone(p,vec4(.058,0.,.155,.257),.009),max(zone(p,vec4(.243,0.,.385,.257),.009),zone(p,vec4(.473,0.,.595,.257),.009)));siding=max(siding,zone(p,vec4(.060,.188,.594,.257),.009));
-  siding*=smoothstep(.38,.51,y)*neutral;
-  vec3 brickGain=clamp(vec3(.790,.766,.735)/max(a,vec3(.09)),vec3(.72),vec3(1.90));
-  vec3 sidingGain=clamp(vec3(.581,.565,.552)/max(a,vec3(.10)),vec3(.69),vec3(1.22));
-  g=mix(g,brickGain,brick*.97);g=mix(g,sidingGain,siding*.98);
-  float duct=zone(p,vec4(.004,.051,.124,.341),.009)*smoothstep(.59,.80,y)*neutral;g=mix(g,vec3(.82,.87,.93),duct*.86);
-  // A small patch of sunlight on the paving is not a bright pavement marking.
-  float paving=zone(p,vec4(0.,.855,.29,1.),.014)*smoothstep(.49,.67,y)*neutral;
-  g=mix(g,vec3(clamp(.50/max(y,.12),.72,1.)),paving*.73);
- }else{
+ {
   // Old Shops: shade cast from the shutter head and sharp direct glints
   // on its ribs. Maintain the recesses, painted hues and worn metal edges.
   float pink=zone(p,vec4(.313,.330,.495,.880),.009),blue=zone(p,vec4(.548,.330,.999,.880),.010);
@@ -1271,7 +1261,7 @@ vec3 day=vec3(0.),col=vec3(0.);if(sun>.5){if(Wl.w<.5)col=mix(vec3(.90,.95,1.06),
  /* A cloud covers the sun: the direct shadow goes away, the diffuse sky
     remains. Bright areas soften rather than a dark overlay hiding the piece. */
  col=mix(col,vec3(.87,.92,.98)*mix(1.,k,.28),SunCloud);
- col*=bakedSunGain(Sc.xy+w*Sc.zw,SunCloud);
+ /* and it can't fall where the houses' shadow lies, nor once the sun is going down (916) */col*=bakedSunGain(Sc.xy+w*Sc.zw,BakedSun<1.5?max(max(SunCloud,sh),smoothstep(0.,.5,Dusk)):SunCloud);
  float gold=sin(3.14159265*Dusk)*(1.-.8*SunCloud);
  day=col*mix(vec3(1.),mix(vec3(1.15,.91,.73),vec3(.81,.89,1.08),sh),gold);
  col=day;
@@ -1381,7 +1371,16 @@ function torchStep(dt){if(doc?.light!==2||!st||st.done||st.er||st.auto/* a fill 
 /* paint is a film, not a board: "Why does this paint cast a shadow?" (862). The torch's shadow used to grow with the distance from the middle of the screen, over a centimetre at the far end of a train, and it was there on walls with no torch at all. Now a hair's breadth at most, and none under street lamps */function ltShadow(l,i,M,px){if(l.ref||moved(i)||doc.light===2&&FLOOD.includes(doc.surf))return;const c=.06*PXCM(),dot=c*doc.W*px[0]>0?c/(px[0]*doc.W):0;if(dot<1.2)return;/* from far off it is thinner than a dot of the screen */let N;if(doc.light===1){const[a,b]=outNow()?sunDir(doc.sun||0):[-.76,.65],q=Math.hypot(a,b);N=[M[0],M[1],M[2]-a/q*c/doc.W*M[0],M[3]+b/q*c/doc.H*M[1]]}else{const[,x,y]=ltAt(),k=c/Math.max(48*PXCM(),Math.hypot(Math.max(x,1-x)*doc.W,Math.max(y,1-y)*doc.H));N=[M[0]*(1+k),M[1]*(1+k),M[2]-x*k*M[0],M[3]-y*k*M[1]]}ltS=.30*(doc.light===1?1-sunlightCover():1);if(ltS<.001)return;try{layerPass(l,i,N,px,0)}finally{ltS=0}}
 function ltShine(l,i,M,px){const live=st&&i===act&&stroking(),wet=shineAny&&l.id===shineL&&(!still||photoStill);if(l.ref||mat().curve||moved(i)||!live&&blank.has(l.tex)||!(shiny()||wet))return;const[k,x,y]=ltAt();gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);bind(0,live&&liveT?liveT:l.tex);bind(8,shineTex);
  use(ltGo().b,u=>{ltU(u,px);gl.uniform4f(u.M,...M);gl.uniform1i(u.L,0);gl.uniform1i(u.Wt,8);gl.uniform1f(u.WG,wet?WETG[doc.surf]??.75:0);gl.uniform1f(u.Mk,shiny()?1:0);gl.uniform1f(u.op,l.op);/* where the light is mirrored to your eye: the torch is by your head, the sun's is up to its own side of what you look at, and goes over with it */const sd=outNow()?sunDir(doc.sun||0):null,sx=sd?.5+.36*sd[0]:.40,sy=sd?.52-.36*sd[1]:.36,c=still?[sx,sy]:[((innerWidth*sx-view.x)/view.s)/doc.W,((innerHeight*sy-view.y)/view.s)/doc.H];const nightPoint=FLOOD.includes(doc.surf)?c:[x,y],blend=k===2?1:duskMix();gl.uniform3f(u.Hp,mix(c[0],nightPoint[0],blend),mix(c[1],nightPoint[1],blend),0);const moving=!still&&k===2,roadOn=moving&&road?.on&&road.tex,blue=moving&&blueFrame[1]>0&&hr?.blue?.k===doc.surf;gl.uniform4f(u.Rv,...(roadOn?road.v:[0,0,0,0]));gl.uniform3f(u.Blue,...(blue?blueFrame:[0,0,0]));bind(14,roadOn||(blue&&doc.surf==='luton'&&road?.tex)||surf);gl.uniform1i(u.Rd,14)});Q()}
-function ltShade(M,px){gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.DST_COLOR,gl.SRC_COLOR,gl.ZERO,gl.ONE);use(ltGo().a,u=>{ltU(u,px);const baked=doc.light===1&&sunlightCover()?(doc.surf==='brick'?1:doc.surf==='shops'&&!surfPx?.neutral?2:0):0;bind(4,surf);gl.uniform1i(u.SunPhoto,4);gl.uniform1f(u.BakedSun,baked);shutterDetailU(u);nightLifeU(u);gl.uniform1f(u.BeckTorch,doc.surf==='beck'&&(doc.light===2||duskMix()>0)?1:0);scanU(u,px,surfPx&&mat().scan,1);gl.uniform4f(u.M,...M);gl.uniform2f(u.px,...px);if(u.Do)gl.uniform4f(u.Do,DOOR.x0/DOOR.W,DOOR.y0/DOOR.H,DOOR.x1/DOOR.W,DOOR.y1/DOOR.H);gl.uniform1f(u.Dk,surfDoor?doorS:0);if(doc.light===2||duskMix()>0){if(u.D4)gl.uniform3f(u.D4,...door4());const N=nightOf(),t=nightTex();gl.uniform3f(u.Na,...N.a);gl.uniform4f(u.Nl,...N.l);gl.uniform3f(u.Nc,...N.c);gl.uniform4f(u.Nd,DOOR.two?DOOR.two/(DOOR.x1-DOOR.x0):0,DOOR.roll?1:0,surfDoor&&(!DOOR.one||DOOR.four)?1:0,outNow()?.[0]||0);gl.uniform4f(u.Nr,...(TUBES[doc.surf]||[0,1,0,0]));gl.uniform1f(u.Nk,t?DARK.includes(doc.surf)?FLOOD.includes(doc.surf)?3:2:1:0);bind(13,t||surf);gl.uniform1i(u.Nt,13);const l=t?.l&&surfMap;gl.uniform1f(u.Nn,l?1:0);bind(15,l?t.l:surf);gl.uniform1i(u.Lm,15)}else gl.uniform1f(u.Nn,0);{const live=!still&&doc.light===2,w=live&&road?.on&&road.tex,blue=live&&blueFrame[1]>0&&hr?.blue?.k===doc.surf;gl.uniform3f(u.Blue,...(blue?blueFrame:[0,0,0]));gl.uniform4f(u.Rv,...(w?road.v:[0,0,0,0]));bind(14,w||(blue&&doc.surf==='luton'&&road?.tex)||surf);gl.uniform1i(u.Rd,14)}});Q();gl.disable(gl.BLEND)}
+function ltShade(M,px){gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.DST_COLOR,gl.SRC_COLOR,gl.ZERO,gl.ONE);use(ltGo().a,u=>{ltU(u,px);const sunT=doc.light===1&&doc.surf==='brick'?sunOutTex():null,baked=sunT?1:doc.light===1&&sunlightCover()&&doc.surf==='shops'&&!surfPx?.neutral?2:0;bind(4,sunT||surf);gl.uniform1i(u.SunPhoto,4);gl.uniform1f(u.BakedSun,baked);shutterDetailU(u);nightLifeU(u);gl.uniform1f(u.BeckTorch,doc.surf==='beck'&&(doc.light===2||duskMix()>0)?1:0);scanU(u,px,surfPx&&mat().scan,1);gl.uniform4f(u.M,...M);gl.uniform2f(u.px,...px);if(u.Do)gl.uniform4f(u.Do,DOOR.x0/DOOR.W,DOOR.y0/DOOR.H,DOOR.x1/DOOR.W,DOOR.y1/DOOR.H);gl.uniform1f(u.Dk,surfDoor?doorS:0);if(doc.light===2||duskMix()>0){if(u.D4)gl.uniform3f(u.D4,...door4());const N=nightOf(),t=nightTex();gl.uniform3f(u.Na,...N.a);gl.uniform4f(u.Nl,...N.l);gl.uniform3f(u.Nc,...N.c);gl.uniform4f(u.Nd,DOOR.two?DOOR.two/(DOOR.x1-DOOR.x0):0,DOOR.roll?1:0,surfDoor&&(!DOOR.one||DOOR.four)?1:0,outNow()?.[0]||0);gl.uniform4f(u.Nr,...(TUBES[doc.surf]||[0,1,0,0]));gl.uniform1f(u.Nk,t?DARK.includes(doc.surf)?FLOOD.includes(doc.surf)?3:2:1:0);bind(13,t||surf);gl.uniform1i(u.Nt,13);const l=t?.l&&surfMap;gl.uniform1f(u.Nn,l?1:0);bind(15,l?t.l:surf);gl.uniform1i(u.Lm,15)}else gl.uniform1f(u.Nn,0);{const live=!still&&doc.light===2,w=live&&road?.on&&road.tex,blue=live&&blueFrame[1]>0&&hr?.blue?.k===doc.surf;gl.uniform3f(u.Blue,...(blue?blueFrame:[0,0,0]));gl.uniform4f(u.Rv,...(w?road.v:[0,0,0,0]));bind(14,w||(blue&&doc.surf==='luton'&&road?.tex)||surf);gl.uniform1i(u.Rd,14)}});Q();gl.disable(gl.BLEND)}
+/* ---------- the sun in the photo (916) ----------
+   "make them more dynamic so the sun streaks when cloud comes over": where the sun is part of the photo, sun-<id>.webp says how every spot looks with the sun gone in (128: no change; tools/walls/sunmap.py). Brooklyn uses it in its daylight above, the Underpass here. Laid over the finished picture, so wall, paint and road change together */
+const SUNOUT={brick:'sun-brick.webp',under:'sun-under.webp'};let sunO=null,sunOP=null;
+function sunOutTex(){const f=SUNOUT[doc.surf];if(!f)return null;if(sunO?.k!==doc.surf){if(sunO?.tex)gl.deleteTexture(sunO.tex.t);const R=sunO={k:doc.surf,tex:null,im:new Image};R.im.onload=()=>{if(sunO!==R)return;const t=gl.createTexture();gl.activeTexture(gl.TEXTURE7);gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,gl.RGBA,gl.UNSIGNED_BYTE,R.im);for(const[k,v]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);R.tex={t};dirtyView=true};R.im.src=f}return sunO.tex}
+function sunOutLay(M){if(!cloudOnly()||!surfPx)return;const c=sunlightCover(),t=c>.002?sunOutTex():null;if(!t)return;
+ try{sunOP??=prog(QV,`in vec2 w;uniform sampler2D S;uniform vec4 Sc;uniform float C;out vec4 o;void main(){vec3 g=texture(S,Sc.xy+w*Sc.zw).rgb*2.;/* and what light is left is the sky's: a little less, a little cooler */o=vec4(mix(vec3(1.),g*vec3(.90,.925,.955),C)*.5,1.);}`)}catch{sunOP=null;SUNOUT.under='';return}
+ gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.DST_COLOR,gl.SRC_COLOR,gl.ZERO,gl.ONE);use(sunOP,u=>{bind(4,t);gl.uniform1i(u.S,4);gl.uniform4f(u.Sc,...surfSc);gl.uniform4f(u.M,...M);gl.uniform1f(u.C,c)});Q();gl.disable(gl.BLEND)}
+/* the same map for the photo studio, as big as the photo */
+async function sunSheet(w,h){sunOutTex();const R=sunO;if(!SUNOUT[doc.surf]||!R||R.k!==doc.surf||!surfPx)return null;try{await R.im.decode()}catch{return null}const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d'),W=R.im.naturalWidth,H=R.im.naturalHeight;g.drawImage(R.im,surfSc[0]*W,surfSc[1]*H,surfSc[2]*W,surfSc[3]*H,0,0,w,h);const d=g.getImageData(0,0,w,h);c.width=c.height=0;return d}
 /* ---------- night (768) ----------
    With the torch on, the whole place turns to night: "I mean the location like it turns to night". Out of doors a dark sky with stars, moonlight on the wall, a few windows lit and here and there a street lamp out of the picture; underground and indoors the lamps are off. lamp: where in the wall's picture (it hangs above it), reach in two metres, strength */
 const LAMP=[.235,.135,.050],MOON=[.10,.13,.21],NIGHT={brick:[.93,-.06,.95],shutter:[.90,-.06,.95],shops:[.50,-.10,1],gate:[.05,.02,.85,.85],panel:[.33,-.10,1,.8],van:[1.03,-.05,1,.8],'van|t':[1.1,-.02,.8,.8],sprinter:[.60,-.15,.95,.55],longsprinter:[.52,-.40,1.3,.55],water:[-.05,.30,.75,1,MOON]};
@@ -2373,7 +2372,7 @@ function draw(){if(stroking()){flush();liveLay()}partR=null;drawAll();if(patchTe
 function drawAll(){target(null);if(cut){gl.enable(gl.SCISSOR_TEST);gl.scissor(...cut)}else{fullAt=now;patchN.full++}gl.clearColor(...edge,1);gl.clear(gl.COLOR_BUFFER_BIT);
  const w=innerWidth,h=innerHeight,sx=doc.W*view.s/w*2,sy=doc.H*view.s/h*2,M=[sx,-sy,view.x/w*2-1,1-view.y/h*2],dp=cv.width/w,px=[1/(doc.W*view.s*dp),1/(doc.H*view.s*dp)];
  gl.disable(gl.BLEND);bind(0,nightWall());bind(9,surfDoor||surfLamp||surf);use(P_WL,u=>{lampU(u,true);doorU(u);shutterDetailU(u);grainU(u,px);bind(5,surfMap||surf);gl.uniform1i(u.Mp,5);scanU(u,px,surfPx&&mat().scan,1);gl.uniform2f(u.Cm,doc.W/PXCM(),doc.H/PXCM());gl.uniform1f(u.Sk,surfPx?.010+.27*(mat().por||0):.014);gl.uniform1i(u.Dr,9);gl.uniform1i(u.W,0);gl.uniform4f(u.Sc,...surfSc);gl.uniform4f(u.M,...M);gl.uniform2f(u.px,...px)});Q();fxUnder(M);
- litLayers(M,px,l=>l.vis);if(warm&&!stroking()){const v=warm;warm=0;warmLay(v,M,px)}poolPass(M,px,cv.width,cv.height);airDraw(M);if(card)cardDraw(M);if(ltOn())ltShade(M,px);gl.disable(gl.BLEND);if(fx?.on)fxDraw(M);if(fx?.k==='rip'&&fx.on&&(fxOk.rip===false||fx.copyBad||fxP.rip===null)&&fx.d.some(d=>d.t>0))warehouseRipFallback(fx);else if(ripB)ripBaseOut();if(trainLight)trainLightDraw(M);rainDraw(M);cardUI()}
+ litLayers(M,px,l=>l.vis);if(warm&&!stroking()){const v=warm;warm=0;warmLay(v,M,px)}poolPass(M,px,cv.width,cv.height);airDraw(M);if(card)cardDraw(M);if(ltOn())ltShade(M,px);sunOutLay(M);gl.disable(gl.BLEND);if(fx?.on)fxDraw(M);if(fx?.k==='rip'&&fx.on&&(fxOk.rip===false||fx.copyBad||fxP.rip===null)&&fx.d.some(d=>d.t>0))warehouseRipFallback(fx);else if(ripB)ripBaseOut();if(trainLight)trainLightDraw(M);rainDraw(M);cardUI()}
 /* flat render to pixels, for pictures and thumbnails */
 /* Photos freeze the scene, but keep the actual remaining shine of the paint under the chosen light. */
 let still=false,photoStill=false;
@@ -2406,7 +2405,7 @@ function byHand(w,h,{wall=true,only=-1}){const wb=wall&&doc.light!==2&&WB[doc.su
  layers.forEach((l,n)=>{if(only<0?!l.vis:n!==only)return;const a=inkOf(l,w,h);if(!a.n)return;const op=only<0?l.op:1;for(let i=0,k=0;i<w*h;i++,k+=4){let z=a.d[k+3]/255;if(z<.004)continue;let s=1;if(q){const j=at[i];if(surfDoor&&!shut&&inDoorway((i%w+.5)/w*doc.W,(Math.floor(i/w)+.5)/h*doc.H))continue;s=q.d[j+1]/127.5;if(s<1)s=.18+.82*s;z*=q.d[j]/255}z*=op;const g=op*(q?q.d[at[i]]/255:1),b=1-z;d[k]=d[k]*b+a.d[k]*s*g*wb[0];d[k+1]=d[k+1]*b+a.d[k+1]*s*g*wb[1];d[k+2]=d[k+2]*b+a.d[k+2]*s*g*wb[2];d[k+3]=d[k+3]*b+z*255}});return d}
 let viaCv=false;
 function renderDraw(w,h,{wall=true,only=-1,lit=false,at=null,photo=false}){still=true;photoStill=photo;try{const M=at?[2*w/at[2],2*h/at[3],-1-2*at[0]/at[2],-1-2*at[1]/at[3]]:[2,2,-1,-1],px=[1/w,1/h];if(wall){gl.disable(gl.BLEND);bind(0,nightWall());bind(9,surfDoor||surfLamp||surf);use(P_WL,u=>{lampU(u,lit);doorU(u);shutterDetailU(u);grainU(u,px);bind(5,surfMap||surf);gl.uniform1i(u.Mp,5);scanU(u,px,surfPx&&mat().scan,1);gl.uniform2f(u.Cm,doc.W/PXCM(),doc.H/PXCM());gl.uniform1f(u.Sk,surfPx?.010+.27*(mat().por||0):.014);gl.uniform1i(u.Dr,9);gl.uniform1i(u.W,0);gl.uniform4f(u.Sc,...surfSc);gl.uniform4f(u.M,...M);gl.uniform2f(u.px,...px)});Q()}
- if(lit&&ltOn())litLayers(M,px,l=>l.vis);else layers.forEach((l,i)=>(only<0?l.vis:i===only)&&layerPass(only<0?l:{...l,clip:false},i,M,px,0,only>=0));if(wall&&only<0)poolPass(M,px,at?at[2]:w,at?at[3]:h);if(lit&&ltOn())ltShade(M,px);if(wall&&only<0)rainDraw(M)}finally{still=photoStill=false;gl.disable(gl.BLEND)}}
+ if(lit&&ltOn())litLayers(M,px,l=>l.vis);else layers.forEach((l,i)=>(only<0?l.vis:i===only)&&layerPass(only<0?l:{...l,clip:false},i,M,px,0,only>=0));if(wall&&only<0)poolPass(M,px,at?at[2]:w,at?at[3]:h);if(lit&&ltOn())ltShade(M,px);if(wall&&only<0){sunOutLay(M);rainDraw(M)}}finally{still=photoStill=false;gl.disable(gl.BLEND)}}
 const toCanvas=(im,c=document.createElement('canvas'))=>{c.width=im.width;c.height=im.height;c.getContext('2d').putImageData(im,0,0);return c};
 
 /* ---------- undo: only the painted rectangle is kept, on the GPU ---------- */
@@ -4183,6 +4182,8 @@ function sampleScene(w,h,side,q){
   return new ImageData(pixels,w,h);
  }finally{gl.disable(gl.BLEND);target(null);rm(src);rm(dst)}
 }
+/* where the paint you see is chrome or another metal: read off the layers, where each has its own exact colour. In the finished picture chrome and white are nearly the same grey (915) */
+function metalHere(w,h){const M=METAL.filter(c=>doc.used.includes(c)||doc.bag.includes(c)).map(c=>rgb(c).map(v=>v*255));if(!M.length)return null;const a=Math.max(2,w>>1),b=Math.max(2,h>>1),o=new Uint8ClampedArray(a*b);let any=false;for(const l of layers){if(!l.vis||l.ref||blank.has(l.tex)||glassOff(l))continue;const{d}=inkOf(l,a,b);for(let i=0,j=0;i<o.length;i++,j+=4){const q=d[j+3];if(q<110)continue;const k=255/q,x=d[j]*k,y=d[j+1]*k,z=d[j+2]*k;let m=0;for(const t of M)if(Math.abs(x-t[0])+Math.abs(y-t[1])+Math.abs(z-t[2])<24){m=255;any=true;break}o[i]=m}}return any?{w:a,h:b,data:o}:null}
 async function studio(){panel(null);settle();close();toast('Setting up the camera');await new Promise(r=>setTimeout(r,60));
  try{await(studioJs??=new Promise((y,n)=>{const s=document.createElement('script');s.src='studio.js';s.onload=y;s.onerror=()=>{studioJs=null;s.remove();n()};document.head.append(s)}));
   const half=captureSize(doc.W,doc.H),ls=layers.map(l=>l.vis);
@@ -4198,10 +4199,14 @@ async function studio(){panel(null);settle();close();toast('Setting up the camer
    return bin===2?integratePhoto(frame,q.wall===false):frame;
   };let wall,litWall=null;const on=ltOn();
   try{layers.forEach(l=>l.vis=false);wall=capture({wall:true});if(on)litWall=capture({wall:true,lit:true})}finally{layers.forEach((l,i)=>l.vis=ls[i])}
-  /* with Sun, Torch or Night on he sees the piece in that light here too (819), and the daylight picture comes along for the ageing and the flash */const day=toCanvas(capture({wall:true,photo:true})),base=on?toCanvas(capture({wall:true,lit:true,photo:true})):day,mask=capture({wall:false});dirtyView=true;await uvInto(base);
+  /* with Sun, Torch or Night on he sees the piece in that light here too (819), and the daylight picture comes along for the ageing and the flash */const day=toCanvas(capture({wall:true,photo:true})),base=on?toCanvas(capture({wall:true,lit:true,photo:true})):day,mask=capture({wall:false});dirtyView=true;await uvInto(base);/* at night there is no sun for the flash to bring back (916) */const sunS=await sunSheet(Math.min(w,1200),Math.round(Math.min(w,1200)*h/w)).catch(()=>null);if(sunS&&on&&doc.light===2){const g=day.getContext('2d'),c=toCanvas(sunS),D=g.getImageData(0,0,day.width,day.height),x=document.createElement('canvas');x.width=day.width;x.height=day.height;const X=x.getContext('2d');X.drawImage(c,0,0,x.width,x.height);const m=X.getImageData(0,0,x.width,x.height).data,d=D.data;for(let i=0;i<d.length;i+=4){d[i]=d[i]*m[i]/128;d[i+1]=d[i+1]*m[i+1]/128;d[i+2]=d[i+2]*m[i+2]/128}g.putImageData(D,0,0);x.width=c.width=0}const sunLeft=sunS?on&&doc.light===2?0:cloudOnly()?1-sunlightCover():1:0;
   /* where the weather can reach: all of the wall that takes paint, a light film on the rest, nothing inside open doors */
   let keep=null;if(surfPx){keep=new Uint8Array(w*h);const q=surfPx;for(let y=0,i=0;y<h;y++){const Y=Math.min(q.H-1,Math.floor((surfSc[1]+(y+.5)/h*surfSc[3])*q.H))*q.W;for(let x=0;x<w;x++,i++)keep[i]=46+Math.round(.82*q.d[(Y+Math.min(q.W-1,Math.floor((surfSc[0]+(x+.5)/w*surfSc[2])*q.W)))*4])}if(doorS>0)for(let y=0,i=0;y<h;y++)for(let x=0;x<w;x++,i++)if(inDoorway((x+.5)/w*doc.W,(y+.5)/h*doc.H))keep[i]=0}
-  HSStudio.open({unit:fine?.5:1,base,near:surfPx?thingsHere():[],far:surfPx&&FAR[doc.surf]?cl((FAR[doc.surf]-surfSc[1])/surfSc[3],0,1):0,night:on&&(doc.light!==1||duskMix()>.72)||doc.surf==='culvert'/* no daylight ever gets in there */,ribbed:doc.surf==='panel',dusty:DUSTAIR[doc.surf]||0,sign:await signHere(w,h),...(on?{day,litWall:{w,h,data:litWall.data}}:{}),wall:{w,h,data:wall.data},mask:mask.data,keep,weather:doc.surf||(doc.dark?'concrete':'wplastic'),surf:doc.surf?SHINE[doc.surf]||'concrete':doc.dark?'concrete':'wplastic',rough:cl(.30+mat().por,0,1),p:Math.min(w,h)/400,wild:wildHere()&&surfPx?{items:wildAll(),g0:0,W:doc.W/PXCM(),lu:HSWild.W[doc.surf].lu}:null});$('ex').hidden=true;$('toast').style.opacity=0
+  /* how the wall is shaped and which paint is metal, for the night flick (915) */let bump=null;if(surfPx){bump=new Uint8Array(w*h);const q=surfPx;for(let y=0,i=0;y<h;y++){const Y=Math.min(q.H-1,Math.floor((surfSc[1]+(y+.5)/h*surfSc[3])*q.H))*q.W;for(let x=0;x<w;x++,i++)bump[i]=q.d[(Y+Math.min(q.W-1,Math.floor((surfSc[0]+(x+.5)/w*surfSc[2])*q.W)))*4+1]}}
+  /* the same place at night, made only when Night flick asks for it: his own night picture lights it, without the torch. sun: the two clean walls, to find the sunbeams that are part of a day photo */
+  const nightfall=async()=>{const id=doc.surf,q=2/Math.max(2,Math.max(w,h)/760),a=Math.round(w*q/2)*2,b=Math.round(h*q/2)*2;if(!surfPx||!id)return null;if(NONIGHT.includes(id))return{base:null,own:true};for(let i=0;i<40&&DARK.includes(id)&&!nightTex()?.l;i++)await new Promise(r=>setTimeout(r,150));
+   const L0=doc.light,had=FLOOD.includes(id),vis=layers.map(l=>l.vis);if(!had)FLOOD.push(id);doc.light=2;try{if(!ltOn())return null;const base=toCanvas(render(a,b,{wall:true,lit:true}));let sun=sunS?{map:sunS,left:sunLeft}:null;if(id==='shops'||id==='under'/* only the open sky between the beams there */){layers.forEach(l=>l.vis=false);try{const n=render(a,b,{wall:true,lit:true});doc.light=0;const d=render(a,b,{wall:true});sun={...sun,w:a,h:b,night:n.data,day:d.data,top:id==='under'?cl((.215-surfSc[1])/surfSc[3],0,1):1}}finally{layers.forEach((l,i)=>l.vis=vis[i])}}return{base,sun}}finally{doc.light=L0;if(!had)FLOOD.pop();dirtyView=true}};
+  HSStudio.open({unit:fine?.5:1,nightfall,bump,metal:metalHere(w,h),base,near:surfPx?thingsHere():[],far:surfPx&&FAR[doc.surf]?cl((FAR[doc.surf]-surfSc[1])/surfSc[3],0,1):0,night:on&&(doc.light!==1||duskMix()>.72)||doc.surf==='culvert'/* no daylight ever gets in there */,ribbed:doc.surf==='panel',dusty:DUSTAIR[doc.surf]||0,sign:await signHere(w,h),...(on?{day,litWall:{w,h,data:litWall.data}}:{}),wall:{w,h,data:wall.data},mask:mask.data,keep,weather:doc.surf||(doc.dark?'concrete':'wplastic'),surf:doc.surf?SHINE[doc.surf]||'concrete':doc.dark?'concrete':'wplastic',rough:cl(.30+mat().por,0,1),p:Math.min(w,h)/400,wild:wildHere()&&surfPx?{items:wildAll(),g0:0,W:doc.W/PXCM(),lu:HSWild.W[doc.surf].lu}:null});$('ex').hidden=true;$('toast').style.opacity=0
  }catch{toast('The photo studio wouldn’t open. Try again.')}}
 $('bStudio').onclick=$('exP').onclick=studio;
 $('bSave').onclick=()=>{panel(null);shot()};$('exX').onclick=()=>$('ex').hidden=true;
