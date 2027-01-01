@@ -1,0 +1,4 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';
+const s=readFileSync(new URL('../docs/pieces/index.html',import.meta.url),'utf8');
+test('a middle grey in a train\'s glow picture is bare metal, white is glass, black painted steel (910)',()=>{const st=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t)};assert.ok(s.includes('lamp0=smoothstep(.55,.95,g.a);bare=smoothstep(.15,.38,g.a)*(1.-smoothstep(.52,.72,g.a))'));const glass=x=>st(.55,.95,x),bare=x=>st(.15,.38,x)*(1-st(.52,.72,x));assert.deepEqual([glass(0),bare(0),glass(1),bare(1)],[0,0,1,0]);assert.equal(glass(.45),0);assert.equal(bare(.45),1)});
+test('bare metal never holds white back much, and runs, rollers\' runs and chrome not at all',()=>{const l=s.match(/if\(bare>0\.\)\{[^}]*\}/)[0];for(const k of['(1.-mtl)','(1.-rL)','(1.-.75*ivory)','exp(-th*'])assert.ok(l.includes(k),k)});
