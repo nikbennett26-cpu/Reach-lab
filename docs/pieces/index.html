@@ -4190,6 +4190,35 @@ function sampleScene(w,h,side,q){
 }
 /* where the paint you see is chrome or another metal: read off the layers, where each has its own exact colour. In the finished picture chrome and white are nearly the same grey (915) */
 function metalHere(w,h){const M=METAL.filter(c=>doc.used.includes(c)||doc.bag.includes(c)).map(c=>rgb(c).map(v=>v*255));if(!M.length)return null;const a=Math.max(2,w>>1),b=Math.max(2,h>>1),o=new Uint8ClampedArray(a*b);let any=false;for(const l of layers){if(!l.vis||l.ref||blank.has(l.tex)||glassOff(l))continue;const{d}=inkOf(l,a,b);for(let i=0,j=0;i<o.length;i++,j+=4){const q=d[j+3];if(q<110)continue;const k=255/q,x=d[j]*k,y=d[j+1]*k,z=d[j+2]*k;let m=0;for(const t of M)if(Math.abs(x-t[0])+Math.abs(y-t[1])+Math.abs(z-t[2])<24){m=255;any=true;break}o[i]=m}}return any?{w:a,h:b,data:o}:null}
+/* PBR input for Photo Studio, sampled once on demand. Existing geometry is in physical cm:
+   image alpha is the measured facade step; surface-map alpha carries the finer relief.
+   Roughness & metallic are inferred from the app's material/paint reach and exposed-material
+   masks, not from the darkness of the photo (a dark pigment isn't a recess). */
+function photoPBR917(w,h){
+ const q=surfPx,t=mat(),id=doc.surf,sc=surfSc.slice(),k=q?Math.min(1,1800/Math.max(q.W*sc[2],q.H*sc[3])):1,W=q?Math.max(2,Math.round(q.W*sc[2]*k)):2,H=q?Math.max(2,Math.round(q.H*sc[3]*k)):2,data=new Uint8Array(W*H*4),world=[doc.W/PXCM(),doc.H/PXCM()];
+ const mix=(a,b,t)=>a+(b-a)*t,smooth=(a,b,x)=>{const t=cl((x-a)/(b-a),0,1);return t*t*(3-2*t)};let max=-32,min=32;const floorSource=({panel:.757,shops:.882,brick:.87,parking:.80,carpark:.80,warehouse:t.pool,beck:t.pool,midnight:t.pool,tracks:.962,under:.875,gate:.84,luton:.78})[id]??2,floorY=cl((floorSource-sc[1])/sc[3],0,2);const baseR=cl(.86-.89*(t.gloss||0)+.10*(t.por||0),.24,.94),rel=t.ridge>.5?1.25:t.joint>.4?.82:.38,ribs=id==='panel'?RIBS.panel:[];
+ const wet=shineD?.length===GW*GH*4&&shineAny?{w:GW,h:GH,data:Uint8Array.from({length:GW*GH},(_,i)=>Math.max(shineD[i*4],shineD[i*4+1]))}:null;
+ const rib=new Float32Array(W);if(ribs.length)for(let x=0;x<W;x++){const a=(sc[0]+(x+.5)/W*sc[2])*1448;for(const v of ribs)rib[x]=Math.max(rib[x],cl(1-Math.abs(v-a)/1.5,0,1))}
+ for(let y=0,i=0;y<H;y++){const v=sc[1]+(y+.5)/H*sc[3],Y=q?Math.min(q.H-1,Math.floor(v*q.H)):0,PY=q?Math.min(q.PH-1,Math.floor(v*q.PH)):0;
+  for(let x=0;x<W;x++,i+=4){const u=sc[0]+(x+.5)/W*sc[2];let z=0,rough=baseR,metal=0;
+   if(q){const X=Math.min(q.W-1,Math.floor(u*q.W)),PX=Math.min(q.PW-1,Math.floor(u*q.PW)),j=(Y*q.W+X)*4,p=(PY*q.PW+PX)*4;
+    const fine=q.d[j]>=90&&v<floorSource&&(id!=='panel'||v<.694)?(q.d[j+3]-128)/127*rel:0;z=((255-q.a[p+3])/10-(q.base||0))*(t.sunk?-1:1)+fine;
+    if(t.curve){const [a,b,theta]=t.curve,span=(b-a)/q.H*world[1]/sc[3],k=cl((b/q.H-v)/((b-a)/q.H),0,1)*Math.sin(theta);z-=span/Math.max(.01,Math.sin(theta))*(1-Math.sqrt(Math.max(0,1-k*k)));}
+    const a=q.g;if(a){const p=(Math.min(a.h-1,Math.floor(v*a.h))*a.w+Math.min(a.w-1,Math.floor(u*a.w)))*4;
+     if(t.glow>.2&&t.glow<.5){const raw=a.t[p]/255;rough=mix(rough,.91,raw);metal*=1-raw}
+     else if(t.glow>.5&&t.glow<1.5){const m=a.t[p+3]/255,b=smooth(.12,.37,m)*(1-smooth(.50,.73,m)),glass=smooth(.55,.95,m);metal=b*.85;rough=mix(mix(rough,.29,b),.17,glass)}
+    }
+    // Roadside planar panels, galvanized posts, rail and the narrow physical ribs.
+    if(id==='panel'&&v>.197&&v<.694){metal=mix(.52,.85,rib[x]);rough=mix(.39,.28,rib[x]);z+=.12*rib[x];}
+    else if(id==='panel'&&v>=.694&&v<.757){metal=.75;rough=.32;const r=(v-.694)/.063;z+=1.2*Math.sin(r*Math.PI*3)*Math.sin(r*Math.PI);}
+    if(t.glow>.2&&t.glow<.5&&q.g){const a=q.g,p=(Math.min(a.h-1,Math.floor(v*a.h))*a.w+Math.min(a.w-1,Math.floor(u*a.w)))*4;metal*=1-a.t[p]/255}
+    if(v>=floorSource){z=0;rough=.82;metal=0;}
+    if(t.pool&&v>t.pool&&q.g){const a=q.g,p=(Math.min(a.h-1,Math.floor(v*a.h))*a.w+Math.min(a.w-1,Math.floor(u*a.w)))*4;const water=a.t[p+3]/255;rough=mix(rough,.26,water)}
+   }
+   z=cl(z,-32,32);max=Math.max(max,z);min=Math.min(min,z);let n=Math.round((z+32)/64*65535);data[i]=n>>8;data[i+1]=n&255;data[i+2]=Math.round(cl(rough,.16,.96)*255);data[i+3]=Math.round(cl(metal,0,1)*255);
+  }
+ }return{w:W,h:H,data,world,min,max,wet,floorY};
+}
 async function studio(){panel(null);settle();close();toast('Setting up the camera');await new Promise(r=>setTimeout(r,60));
  try{await(studioJs??=new Promise((y,n)=>{const s=document.createElement('script');s.src='studio.js';s.onload=y;s.onerror=()=>{studioJs=null;s.remove();n()};document.head.append(s)}));
   const half=captureSize(doc.W,doc.H),ls=layers.map(l=>l.vis);
@@ -4212,7 +4241,7 @@ async function studio(){panel(null);settle();close();toast('Setting up the camer
   /* the same place at night, made only when Night flick asks for it: his own night picture lights it, without the torch. sun: the two clean walls, to find the sunbeams that are part of a day photo */
   const nightfall=async()=>{const id=doc.surf,q=2/Math.max(2,Math.max(w,h)/760),a=Math.round(w*q/2)*2,b=Math.round(h*q/2)*2;if(!surfPx||!id)return null;if(NONIGHT.includes(id))return{base:null,own:true};for(let i=0;i<40&&DARK.includes(id)&&!nightTex()?.l;i++)await new Promise(r=>setTimeout(r,150));
    const L0=doc.light,had=FLOOD.includes(id),vis=layers.map(l=>l.vis);if(!had)FLOOD.push(id);doc.light=2;try{if(!ltOn())return null;const base=toCanvas(render(a,b,{wall:true,lit:true}));let sun=sunS?{map:sunS,left:sunLeft}:null;if(id==='shops'||id==='under'/* only the open sky between the beams there */){layers.forEach(l=>l.vis=false);try{const n=render(a,b,{wall:true,lit:true});doc.light=0;const d=render(a,b,{wall:true});sun={...sun,w:a,h:b,night:n.data,day:d.data,top:id==='under'?cl((.215-surfSc[1])/surfSc[3],0,1):1}}finally{layers.forEach((l,i)=>l.vis=vis[i])}}return{base,sun}}finally{doc.light=L0;if(!had)FLOOD.pop();dirtyView=true}};
-  HSStudio.open({unit:fine?.5:1,nightfall,bump,metal:metalHere(w,h),base,near:surfPx?thingsHere():[],far:surfPx&&FAR[doc.surf]?cl((FAR[doc.surf]-surfSc[1])/surfSc[3],0,1):0,night:on&&(doc.light!==1||duskMix()>.72)||doc.surf==='culvert'/* no daylight ever gets in there */,ribbed:doc.surf==='panel',dusty:DUSTAIR[doc.surf]||0,sign:await signHere(w,h),...(on?{day,litWall:{w,h,data:litWall.data}}:{}),wall:{w,h,data:wall.data},mask:mask.data,keep,weather:doc.surf||(doc.dark?'concrete':'wplastic'),surf:doc.surf?SHINE[doc.surf]||'concrete':doc.dark?'concrete':'wplastic',rough:cl(.30+mat().por,0,1),p:Math.min(w,h)/400,wild:wildHere()&&surfPx?{items:wildAll(),g0:0,W:doc.W/PXCM(),lu:HSWild.W[doc.surf].lu}:null});$('ex').hidden=true;$('toast').style.opacity=0
+  HSStudio.open({unit:fine?.5:1,nightfall,bump,pbrSource:()=>photoPBR917(w,h),metal:metalHere(w,h),base,near:surfPx?thingsHere():[],far:surfPx&&FAR[doc.surf]?cl((FAR[doc.surf]-surfSc[1])/surfSc[3],0,1):0,night:on&&(doc.light!==1||duskMix()>.72)||doc.surf==='culvert'/* no daylight ever gets in there */,ribbed:doc.surf==='panel',dusty:DUSTAIR[doc.surf]||0,sign:await signHere(w,h),...(on?{day,litWall:{w,h,data:litWall.data}}:{}),wall:{w,h,data:wall.data},mask:mask.data,keep,weather:doc.surf||(doc.dark?'concrete':'wplastic'),surf:doc.surf?SHINE[doc.surf]||'concrete':doc.dark?'concrete':'wplastic',rough:cl(.30+mat().por,0,1),p:Math.min(w,h)/400,wild:wildHere()&&surfPx?{items:wildAll(),g0:0,W:doc.W/PXCM(),lu:HSWild.W[doc.surf].lu}:null});$('ex').hidden=true;$('toast').style.opacity=0
  }catch{toast('The photo studio wouldn’t open. Try again.')}}
 $('bStudio').onclick=$('exP').onclick=studio;
 $('bSave').onclick=()=>{panel(null);shot()};$('exX').onclick=()=>$('ex').hidden=true;
