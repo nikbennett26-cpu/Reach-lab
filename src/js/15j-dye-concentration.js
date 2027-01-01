@@ -262,13 +262,25 @@ function lightThin522(v,run,u,load,seed,calm=0){
  const t=S((v-front+(fibre-.5)*.55+soft)/(2*soft));
  return t*Math.max(.10,Math.min(1.15,.62+2.3*(fibre-.47)))
 }
+// ONE THIN SIDE (947). The owner sent yellow paint from a squeezer on glass (191958.jpg: look only). The paint lies thick and bright along
+// one side of the line, and the other side is a clean thin band you can see the wall through, olive over dark. It stays on the SAME side as
+// the nib travels, on a loop the inside; it comes and goes along a stroke, and starts, ends and corners are solid. Hardly any grain in it.
+// Ours had short dark scratches anywhere across the line. v: -1 the thick side, 1 the thin one.
+function sideThin947(v,run,u,load,seed){
+ const S=x=>{const k=Math.max(0,Math.min(1,x));return k*k*(3-2*k)};
+ const on=S((noise522(run*.17,41,seed)-.27+.10*(1-load))/.16);if(on<=0)return 0;
+ const edge=-.24+.20*load+.80*(noise522(run*.24,43,seed)-.5)+.07*(noise522(run*1.5,47,seed)-.5),soft=.035+.10*noise522(run*.4,53,seed);
+ const fibre=.7*noise522(u*9,run*.22,seed+5)+.3*noise522(u*23,run*.5,seed+6)-.5;
+ return S((v-edge+fibre*.16+soft)/(2*soft))*on*(.90+.42*fibre)
+}
+function sideFilm947(){return !!(pen&&pen.squeeze&&pen.tip!=='chisel'&&(!playOn||pen._sideFilm947===1))}
 function lightPaintDrain522(s,ink){
  if(demo||!stroke||!upright||solid530(pen)||milky636(s)||(playOn&&pen._lightDrain522!==1))return false;
- const calm=calm612(),film=calm?film614():1;/* on the iPad only some lines, and softer (see film614) */if(!film)return false;
+ const one=sideFilm947(),calm=calm612(),film=one?1:calm?film614():1;/* on the iPad only some lines, and softer (see film614) */if(!film)return false;
  const col=curCol();if(typeof col!=='string'||METAL[col.toLowerCase()])return false;
  const K=lightFilmK(ink,s),G=gDir(),width=2*R()*curScale,Q=stroke.pts||[],m=Q.length;
  if(K<.08||m<8||G.flat||Math.abs(G.y)<Math.abs(G.x)*1.6)return false;
- const load=drainLoad520(pen,s),size=clamp((width-4)/9)*(pen.metal||pen.tip==='roller'?.4:1),most=K*size*(.80-.16*load)*(1-clamp(DRY524*3))*film;
+ const load=drainLoad520(pen,s),size=clamp((width-4)/9)*(pen.metal||pen.tip==='roller'?.4:1),most=(one?Math.min(.74,K*1.25)*(Math.min(...hex(col))>150?.55:1)/* white is the strongest pigment: it never goes as thin */*Math.min(1,size*1.5)*(.94-.12*load):K*size*(.80-.16*load))*(1-clamp(DRY524*3))*film;
  if(most<.06)return false;
  // Worked out below full size: it has to be quick on a phone.
  const q=Math.min(1,(calm?1:1.5)/dpr),D=dpr*q,wd=width*D,X=Math.max(0,Math.floor(stroke.x0*dpr)-2),Y=Math.max(0,Math.floor(stroke.y0*dpr)-2),
@@ -286,7 +298,8 @@ function lightPaintDrain522(s,ink){
  const P=[Q[0],Q[1]];let total=0;const far=Math.max(1.2,width*.07);
  for(let i=2;i<m;i+=2){const d=Math.hypot(Q[i]-P[P.length-2],Q[i+1]-P[P.length-1]);if(d<far)continue;P.push(Q[i],Q[i+1]);total+=d}
  const k=P.length;if(k<4)return false;
- const lanes=Math.max(6,Math.ceil(wd*1.25/.7)),blade=pen.tip==='chisel',side=noise522(seed%97,1,seed)<.5?-1:1;let ang=null,run=0;
+ const lanes=Math.max(6,Math.ceil(wd*1.25/.7)),blade=pen.tip==='chisel';let side=noise522(seed%97,1,seed)<.5?-1:1;
+ if(one){let sum=0,abs=0;for(let i=2;i+3<k;i+=2){const t=Math.atan2((P[i]-P[i-2])*(P[i+3]-P[i+1])-(P[i+1]-P[i-1])*(P[i+2]-P[i]),(P[i]-P[i-2])*(P[i+2]-P[i])+(P[i+1]-P[i-1])*(P[i+3]-P[i+1]));if(Math.abs(t)<.7){sum+=t;abs+=Math.abs(t)}}if(Math.abs(sum)>1.1&&Math.abs(sum)>abs*.6)side=sum>0?1:-1}/* the inside of a loop */let ang=null,run=0;
  // A turn floods on both sides of the corner, so look ahead as well as back.
  const pool=new Float32Array(k);
  for(let i=2;i+3<k;i+=2)pool[i]=Math.min(1,Math.abs(Math.atan2((P[i]-P[i-2])*(P[i+3]-P[i+1])-(P[i+1]-P[i-1])*(P[i+2]-P[i]),(P[i]-P[i-2])*(P[i+2]-P[i])+(P[i+1]-P[i-1])*(P[i+3]-P[i+1])))/.9);
@@ -299,7 +312,7 @@ function lightPaintDrain522(s,ink){
   for(let z=0;z<steps;z++){
    const f=z/steps,a=from+(to-from)*f,nx=-Math.sin(a),ny=Math.cos(a),r=(run+L*f)/width,
     // The film hangs from the upper side; on an upright line it leans to one side.
-    dir=Math.max(-1,Math.min(1,ny*sg*2.2+side*(1-Math.min(1,Math.abs(ny)*2.2))*(.45+.55*noise522(r*.5,29,seed)))),
+    dir=one?side:Math.max(-1,Math.min(1,ny*sg*2.2+side*(1-Math.min(1,Math.abs(ny)*2.2))*(.45+.55*noise522(r*.5,29,seed)))),
     ends=Math.min(1,Math.max(0,Math.min(r-.25,(total-run-L*f)/width-.10)/.75)),fill=ends*(1-clamp((pool[i]*(1-f)+pool[i+2]*f-.12)*1.5));
    for(let j=0;j<lanes;j++){
     const u=j/(lanes-1)*2-1,ix=Math.floor((x0+dx*f+nx*u*reach)*D-X*q),iy=Math.floor((y0+dy*f+ny*u*reach)*D-Y*q);
@@ -307,7 +320,7 @@ function lightPaintDrain522(s,ink){
     // Two passes of one line make a full coat.
     if(A[o]>=0&&r-A[o]>1.3){T[o]=0;A[o]=r;continue}
     if(A[o]>=0&&T[o]===0&&r-A[o]<.05)continue;
-    A[o]=r;T[o]=fill>0?fill*lightThin522(u*dir,r,u,load,seed,calm):0
+    A[o]=r;T[o]=fill>0?fill*(one?sideThin947(u*dir,r,u,load,seed):lightThin522(u*dir,r,u,load,seed,calm)):0
    }
   }
   run+=L
