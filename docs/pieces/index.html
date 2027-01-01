@@ -61,13 +61,13 @@ svg.i{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.6;stro
 .t{width:62px;height:54px;display:grid;justify-items:center;align-content:center;gap:4px;border-radius:13px;flex:none;color:#b7b4ac;background:var(--tile);box-shadow:inset 0 0 0 1px #ffffff0d;transition:color .15s,background .15s,transform .1s}
 .t::after{content:attr(data-l);font:600 13px/1 var(--cond);text-transform:uppercase;letter-spacing:.03em}
 .t:active{transform:scale(.95)}.t:disabled{color:#b7b4ac59}
-.t.on{color:#fff;background:#3a3a3c;box-shadow:inset 0 0 0 1.5px #fff}
+.t.on{color:#fff;background:linear-gradient(rgba(255,255,255,.17),rgba(255,255,255,.09)),#1a1a1a;box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}.t.on svg{filter:drop-shadow(0 0 4px rgba(255,255,255,.85)) drop-shadow(0 0 9px rgba(255,255,255,.45))}
 .card{background:var(--bar);border-radius:19px;box-shadow:var(--lift)}
 
 /* the wall fills the screen and the tools float on it */
 #top{position:absolute;inset:0 0 auto;height:var(--top);padding:calc(10px + var(--st)) calc(12px + var(--sr)) 0 calc(12px + var(--sl));display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;z-index:1}
 #top>div{display:flex;padding:3px;pointer-events:auto;background:var(--glass);border-radius:16px}
-#top .t,#bar .t{background:none;box-shadow:none;color:#dcd9d1}#top .t{width:52px;height:46px}#top .t::after{content:none}#top .t.on,#bar .t.on{color:#fff;background:#ffffff24;box-shadow:inset 0 0 0 1.5px #fff}
+#top .t,#bar .t{background:none;box-shadow:none;color:#dcd9d1}#top .t{width:52px;height:46px}#top .t::after{content:none}
 
 /* how far the can is held; phones have press as well, a Pencil has its own */
 #rail{position:absolute;left:calc(12px + var(--sl));top:calc(50% - 170px);height:320px;width:58px;padding:14px 0 12px;background:var(--glass);border-radius:18px;display:grid;z-index:1}
@@ -84,7 +84,7 @@ svg.i{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.6;stro
 #lids{flex:0 1 auto;display:flex;align-items:center;gap:2px}
 #lidl{flex:0 1 auto;max-width:460px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior:contain;touch-action:pan-x;display:grid;grid-auto-flow:column;gap:4px;padding:6px 4px}
 #chip{flex:none;display:flex;align-items:center;gap:10px;height:60px;padding:0 14px 0 10px;border-radius:15px;transition:background .15s}#chip .cp{width:54px;flex:none;transform:translateY(-8px)}#chip span{font:600 16px/1 var(--cond);text-transform:uppercase;letter-spacing:.03em;white-space:nowrap}
-#chip:active{background:#ffffff14}#chip.on{background:#ffffff24;box-shadow:inset 0 0 0 1.5px #fff}
+#chip:active{background:#ffffff14}
 #lidl::-webkit-scrollbar{display:none}#dropsee{position:fixed;left:0;top:0;transform-origin:0 0;z-index:1;pointer-events:none;opacity:0;transition:opacity .12s;filter:blur(.7px)}#drop{position:fixed;left:0;top:0;width:60px;height:60px;z-index:60;pointer-events:none;filter:drop-shadow(0 6px 10px #000a)}
 #lidl button{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;transition:transform .15s}#lidl button:active{transform:scale(.9)}
 #lidl canvas{width:36px;height:36px}#lidl .on canvas{width:40px;height:40px}#lidl .on{box-shadow:inset 0 0 0 2px #fff}
@@ -305,11 +305,11 @@ input[type=range]::-moz-range-thumb{width:9px;height:26px;border:0;border-radius
 #vP{display:grid}
 #tools{grid-area:3/1/4/3;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;margin:0}
 #bar #tools .t,#jobs .t{width:auto;min-width:0;height:40px;display:flex;align-items:center;justify-content:center;gap:7px;border-radius:10px;background:#ffffff0a;box-shadow:inset 0 0 0 1px #ffffff0d;position:relative}
-#bar #tools .t.on{background:#ffffff24;box-shadow:inset 0 0 0 1.5px #fff}
+/* the tool in use lights up as on the tagging bar: a lighter button, white words, a glowing icon, no ring (909). Same numbers as src/styles.css: change both */#bar #tools .t{color:#9a978f}#bar #tools .t.on,#bar #chip.on{color:#fff;background:linear-gradient(rgba(255,255,255,.17),rgba(255,255,255,.09)),#1a1a1a;box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}#bar #tools .t.on svg{stroke-width:2.1;filter:drop-shadow(0 0 4px rgba(255,255,255,.85)) drop-shadow(0 0 9px rgba(255,255,255,.45))}
 #top .t::after{content:attr(data-l);font-size:11.5px}#bar #tools .t::after,#jobs .t::after{content:attr(data-l);font-size:13px;letter-spacing:.01em}
 #bar #tools .t svg,#jobs .t svg{width:19px;height:19px;flex:none}
 /* Surface, Studio and Pieces are for before and after painting: first thing in More (886) */#jobs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}#jobs .t{height:46px;border:1px solid rgba(255,255,255,.12);border-radius:13px;background:linear-gradient(#272728,#1f1f20);box-shadow:none;color:#f2f0ea}#jobs .t::after{font-size:15px;letter-spacing:.03em}
-#bLay svg{order:-1}#bLay::after{order:1}#bLay[data-layer]::before{content:attr(data-layer);order:0;align-self:flex-start;margin:5px -8px 0 -14px;z-index:1;font:600 10px Barlow,sans-serif;background:#d94b23;color:white;border-radius:8px;min-width:13px;padding:1px;text-align:center;line-height:1.15}
+
 #bar.fold{width:auto}#bar.fold #bbody{grid-template-columns:52px auto;grid-template-rows:52px;padding:4px 6px}#bar.fold #chip{grid-area:1/1;height:52px}
 #bar.fold #rail,#bar.fold #tools,#bar.fold #bAdd,#bar.fold #lidl button:not(.on){display:none}#bar.fold #lids{grid-area:1/2;align-self:center}
 #bar.fold #bside{position:static;width:auto;height:auto;grid-template-rows:none;grid-template-columns:38px 38px}#bar.fold{grid-template-columns:auto 76px}
@@ -320,7 +320,7 @@ body.barTop #toast{top:calc(var(--bh) + 24px + var(--st))}
  #bar{--w:372px;border-radius:14px}
  #bbody{padding:5px 5px 6px 6px;grid-template-columns:38px minmax(0,1fr);grid-template-rows:31px 29px 32px;gap:3px 7px}
  #bside{right:3px;top:3px;width:28px;height:64px}#lids,#rail{margin-right:28px!important}#bside button{position:relative}#bside button::after{content:'';position:absolute;inset:0 -12px 0 0}#dockGrip::after{top:-12px!important}#bside svg{width:17px;height:17px}
- #chip{height:63px;border-radius:9px}#chip .cp{width:37px;transform:translateY(-10px)}#bLay[data-layer]::before{margin:3px -7px 0 -12px;font-size:9px;min-width:11px}
+ #chip{height:63px;border-radius:9px}#chip .cp{width:37px;transform:translateY(-10px)}
  #lidl{gap:1px;padding:0}#lidl button{width:31px;height:31px}#lidl canvas{width:23px;height:23px}#lidl .on canvas{width:25px;height:25px}#lidl .on{box-shadow:inset 0 0 0 1.5px #f2f0ea}
  #bar #bAdd{width:32px;height:31px}#bar #bAdd svg{width:19px;height:19px}
  #rail{height:29px;gap:12px;padding:0 3px 0 1px}#rail .vs small{font-size:11.5px}#rail .vs output{font-size:12px}
@@ -335,8 +335,8 @@ body.barTop #toast{top:calc(var(--bh) + 24px + var(--st))}
  #bbody{padding:4px 7px 7px}#lids{margin:0}#bar #bCard{grid-area:auto;margin:0;justify-self:stretch}#tools{gap:3px}
  #bar.fold{grid-template-columns:auto 84px}#bar.fold #bside{border-left:1px solid #ffffff17;grid-template-columns:42px 42px}#bar.fold #bside button{height:100%}#bar.fold #bside button::after{content:none}
 }
-@media(max-width:385px){#bar #tools .t{gap:5px}#bar #tools .t svg{width:17px;height:17px}#bar #tools .t::after{font-size:12px}#bLay[data-layer]::before{margin:4px -8px 0 -12px}}
-@media(max-width:350px){#bar #tools .t{gap:3px}#bar #tools .t svg{width:14px;height:14px}#bar #tools .t::after{font-size:11.5px;letter-spacing:0}#bLay[data-layer]::before{margin:4px -8px 0 -10px}#rail .vs small{font-size:11px}#rail .vs output{font-size:12px}}
+@media(max-width:385px){#bar #tools .t{gap:5px}#bar #tools .t svg{width:17px;height:17px}#bar #tools .t::after{font-size:12px}}
+@media(max-width:350px){#bar #tools .t{gap:3px}#bar #tools .t svg{width:14px;height:14px}#bar #tools .t::after{font-size:11.5px;letter-spacing:0}#rail .vs small{font-size:11px}#rail .vs output{font-size:12px}}
 
 </style>
 </head>
@@ -3630,7 +3630,7 @@ function panel(id){if(id)shelf(false);for(const p of document.querySelectorAll('
 let shelfT;function shelf(v){clearTimeout(shelfT);const l=$('ledge');if(l.classList.contains('up')===v)return;l.classList.toggle('up',v);l.inert=!v;$('chip').classList.toggle('on',v);$('chip').ariaExpanded=v;if(v){ledgeAt();capSeen();clogUI()}}
 const tog=id=>panel(openP===id?null:id);
 const paint=()=>{canUI();document.documentElement.style.setProperty('--pc',lightOf(S.col));if(doc)lidUI()};
-const btns=()=>{const b=$('bLay'),l=L();if(l){b.dataset.layer=act+1;b.title='Active layer: '+l.n}};/* undo is a two-finger tap, redo three: no buttons, the owner's choice */
+const btns=()=>{const b=$('bLay'),l=L();if(l){b.title='Active layer: '+l.n}};/* undo is a two-finger tap, redo three: no buttons, the owner's choice */
 function ui(){barSet();paint();btns();for(const b of $('rack').children){const on=b.dataset.c===S.cap;b.classList.toggle('on',on);b.ariaPressed=on}{const f=!!S.fl&&!cap().roll;$('bFl').classList.toggle('on',f);$('bFl').ariaPressed=f}sliders();capSeen();capBG($('chip').firstElementChild,cap());$('chip').lastElementChild.textContent=cap().n;if(openP==='pLay')layerUI();if(openP==='pCap')capUI()}
 /* one can, rendered in Blender in white and in black: any colour is mixed exactly between the two */
 const CAN=['w','k'].map((_,i)=>{const m=new Image;m.src=document.getElementById('can'+i).textContent.trim();return m}),canC={};let canPx=null;
