@@ -21,7 +21,7 @@ test('normal rectangle history remains pixel-budgeted, and metadata mutations co
  const list=Array.from({length:6},()=>({tex:texture(1000,1000)}));assert.equal(trim(list,new Set(),3e6),3e6);assert.equal(list.length,3);
  assert(s.includes('trimHistory(redo,seen,HMAX)')&&s.includes('trimHistory(hist,seen,Math.max(0,HMAX-n))'));
  assert(s.includes('function changed(f){settle();close();f();gc();'));
- assert(s.includes('layers[act]={...L(),tex:o,dirty:true};gc();touchSave()'));
+ assert(s.includes('layers[i]={...l,tex:o,dirty:true}}gc();touchSave()'));
 });
 test('nearest structural undo and redo share one budget without counting the same texture twice',()=>{
  const active=texture(),oldA=texture(),oldB=texture(),oldC=texture(),older=texture(),seen=new Set([active]);
