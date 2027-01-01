@@ -1156,7 +1156,7 @@ const outNow=()=>doc.surf?OUT[wallKey(doc.surf)]||OUT[doc.surf]:null;
 const sunDir=t=>{const a=(-58+116*t)*Math.PI/180,e=(20+32*Math.sin(Math.PI*t)**.8-6*t)*Math.PI/180;return[Math.sin(a)*Math.cos(e),Math.sin(e),Math.cos(a)*Math.cos(e)]};
 /* Old Quarter begins in unobstructed sun. As the sun's angle progresses,
    the actual roof geometry moves across the wall from around midday. */
-const wallSunDir=(t,surf=doc.surf)=>sunDir(surf==='gate'?(t<.30?.33+.02*t/.30:.35+.65*(t-.30)/.70):t);
+const wallSunDir=(t,surf=doc.surf)=>sunDir(surf==='gate'||surf==='brick'/* the free wall is the first one people see: it starts in clear sun too (908) */?(t<.30?.33+.02*t/.30:.35+.65*(t-.30)/.70):t);
 /* Outdoor daylight is a single mode. A saved Natural outdoor piece migrates
    to daylight without altering its painting or its surface ID. Underground
    and scenes whose sunlight is baked into the photo retain their native light. */
