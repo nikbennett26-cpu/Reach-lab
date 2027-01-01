@@ -40,6 +40,6 @@ test('fixed night and manually selected night mute the existing beat, without ch
  const ctx={doc:{surf:'tracks',light:1},S:{music:true},musicVolume:()=>25,musicPage:true,document:{hidden:false},$:()=>({hidden:true,classList:{contains:()=>false}})};
  const f=new Function('env','with(env){'+cut('const musicNight=','function musicInit(')+';return{musicNight,musicAllowed}}')(ctx);
  assert.equal(f.musicAllowed(),true);ctx.doc.light=2;assert.equal(f.musicAllowed(),false);assert.equal(ctx.S.music,true);
- for(const surf of ['midnight','motorway','carpark']){ctx.doc={surf,light:0};assert.equal(f.musicAllowed(),false,surf)}
+ for(const surf of ['midnight','motorway','carpark','parking']){ctx.doc={surf,light:0};assert.equal(f.musicAllowed(),false,surf)}
  ctx.doc={surf:'gate',light:1};assert.equal(f.musicAllowed(),true);assert.match(s,/tracks:\{scan:\['plaster',1\],n:'Trackside'/);
 });

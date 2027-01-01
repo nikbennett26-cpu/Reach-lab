@@ -13,7 +13,7 @@ function setup(){
  const cap={hi:2.9,id:'skinny'},S={snd:true,room:false,dist:12,clog:true,col:'#111111'},doc={id:'tag1'};
  const ctx=vm.createContext({S,doc,ac,ng:new Node(),nf:new Node(),cl:(x,a,b)=>Math.min(b,Math.max(a,x)),mix:(a,b,p)=>a+(b-a)*p,cap:()=>cap,auto:null,st:null,stroking:()=>false,
  $:()=>({classList:{toggle(){}}}),document:{hidden:false,addEventListener(){}},addEventListener(){},setTimeout(){},performance:{now:()=>clock},canRoomSend:n=>room.push(n),canRoomOff:()=>roomOff++,tick1(){},hearGet:async()=>null});
- vm.runInContext(body+hand+';for(const k of Object.keys(canFxFiles))canFxBuf[k]={duration:k.startsWith("gesture")?.28:k==="shake"?.185:k==="colourShake"?.61:4,key:k};',ctx);
+ vm.runInContext(body+hand+';for(const k of Object.keys(canFxFiles))canFxBuf[k]={duration:k.startsWith("gesture")?.28:k==="shake"?.185:k==="colourShake"?.61:k.startsWith("colourShake")?1.26:4,key:k};',ctx);
  const run=s=>vm.runInContext(s,ctx),advance=(ms)=>{clock+=ms;ac.currentTime+=ms/1000},spray=(ms=0,p=1.2)=>{advance(ms);run('hiss('+p+')');return run('canJet')},stop=()=>run('hiss(0)');
  return {S,doc,cap,ac,run,spray,stop,advance,starts,room,roomOff:()=>roomOff}
 }
@@ -37,10 +37,27 @@ test('colour and cap sessions persist when revisited; idle and new piece vary re
  a.cap.roll=true;assert.equal(a.spray(50),null);
 });
 test('fuller toolbar colour shake is natural length, with no rapid overlap; manual sounds retain original clip and rate',()=>{
- const a=setup();a.advance(1000);a.run('colourShake()');const full=a.starts.at(-1);assert.equal(full.buffer.key,'colourShake');assert(full.playbackRate.value>=.97&&full.playbackRate.value<1.03);assert(full.buffer.duration/full.playbackRate.value>.59);
+ const a=setup();a.advance(1000);a.run('colourShake()');const full=a.starts.at(-1);assert(full.buffer.key.startsWith('colourShake'));assert(full.playbackRate.value>=.97&&full.playbackRate.value<1.03);assert(full.buffer.duration/full.playbackRate.value>.59);
  const n=a.starts.length;a.advance(100);a.run('colourShake()');a.run('canGesture(1.2)');assert.equal(a.starts.length,n);
- a.advance(600);full.onended();a.run('ball(.23)');const normal=a.starts.at(-1);assert.equal(normal.buffer.key,'shake');assert(normal.playbackRate.value>=.92&&normal.playbackRate.value<1.08);
+ a.advance(1500);full.onended();a.run('ball(.23)');const normal=a.starts.at(-1);assert.equal(normal.buffer.key,'shake');assert(normal.playbackRate.value>=.92&&normal.playbackRate.value<1.08);
  a.advance(300);a.run('canGesture(1.2)');const manual=a.starts.at(-1);assert(manual.buffer.key.startsWith('gesture'));assert(manual.playbackRate.value>=.94&&manual.playbackRate.value<1.06);
- a.advance(500);a.run('colourShake()');const q=a.starts.at(-1);assert.equal(q.buffer.key,'colourShake');a.S.snd=false;a.run('hiss(0)');assert(q.stops.length===1);
+ a.advance(500);a.run('colourShake()');const q=a.starts.at(-1);assert(q.buffer.key.startsWith('colourShake'));assert.notEqual(q.buffer.key,full.buffer.key);a.S.snd=false;a.run('hiss(0)');assert(q.stops.length===1);
  assert(src.includes('if(changed)colourShake();ui()'));assert(src.includes('ball(.23);canGestureUntil=now+205'));
+});
+
+test('bag shakes visit all five recordings exactly once before shuffling and never repeat',()=>{
+ const a=setup(),seen=[];
+ for(let i=0;i<20;i++){
+  a.advance(2000);a.run('colourShake()');const n=a.starts.at(-1);seen.push(n.buffer.key);
+  n.onended()
+ }
+ assert.equal(new Set(seen.slice(0,5)).size,5);
+ assert(seen.every((v,i)=>!i||v!==seen[i-1]));
+ assert(seen.every(k=>k.startsWith('colourShake')));
+});
+test('painting interrupts any active colour shake and prevents new ones until release',()=>{
+ const a=setup();a.advance(1000);a.run('colourShake()');const n=a.starts.at(-1);
+ a.advance(100);a.spray();assert.equal(n.stops.length,1);assert.equal(a.run('canColourShake'),null);
+ const count=a.starts.length;a.advance(2000);a.run('colourShake()');assert.equal(a.starts.length,count);
+ a.stop();a.advance(100);a.run('colourShake()');assert.equal(a.starts.length,count+1);
 });
