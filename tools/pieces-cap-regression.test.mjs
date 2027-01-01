@@ -25,7 +25,7 @@ test('Quick Fill also uses material pigment and keeps fat cap identity and true 
  assert.match(s,/if\(!rl&&surfMap&&col!==TAR\)\{st\.medium=pigmentFor/);
  assert.match(s,/const h=!inkOff&&surfMap&&st&&!st\.er&&st\.medium/);
  assert.match(s,/if\(!hit&&surfPx\)\{const bounds=new Uint8Array\(N\).fill\(1\)/);
- assert.match(s,/closedAt\(m,bounds,w,h,X0,Y0,\[0,1,2,4,7\]\)/);
+ assert.match(s,/shut\(m,bounds,X0,Y0,\[0,1,2,4,7\]\)/);
 });
 test('ordinary fat passes leave a ring at lift and a brief pause, not at a completed loop or a long stationary hold',()=>{
  const src=s.slice(s.indexOf('function ordinaryEndRing('),s.indexOf('function flare()'));

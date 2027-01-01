@@ -1,6 +1,6 @@
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';
 const s=fs.readFileSync(new URL('../docs/pieces/index.html',import.meta.url),'utf8'),cut=(a,b)=>s.slice(s.indexOf(a),s.indexOf(b,s.indexOf(a)));
-const F=new Function(cut('function boxMax(','const flip=')+cut('function gapsShut(','/* split the inside into letters')+cut('function closedAt(','/* dragging a lid')+';return{gapsShut,closedAt}')();
+const F=new Function(cut('function boxMax(','const flip=')+"const whole1=g=>{let r=g.next();while(!r.done)r=g.next();return r.value};"+cut('const gapsShut=','/* split the inside into letters')+cut('function closedAt(','/* dragging a lid')+';return{gapsShut,closedAt}')();
 const W=200,H=120,N=W*H,wall=new Uint8Array(N);for(let y=5;y<100;y++)for(let x=5;x<195;x++)wall[y*W+x]=1;
 const line=(m,x0,y0,x1,y1)=>{const n=Math.ceil(Math.hypot(x1-x0,y1-y0)*2);for(let i=0;i<=n;i++)for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)m[Math.round(y0+(y1-y0)*i/n+a)*W+Math.round(x0+(x1-x0)*i/n+b)]=1};
 const at=(o,x,y)=>o[y*W+x];
