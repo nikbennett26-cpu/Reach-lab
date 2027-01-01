@@ -1,0 +1,3 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';
+const s=readFileSync(new URL('../docs/pieces/index.html',import.meta.url),'utf8'),a=s.indexOf('let ltBad=null'),c=s.slice(a,s.indexOf(',ltAt=',a));
+test('a device that refuses the daylight still shows its wall (907)',()=>{let n=0;const mk=go=>new Function('doc','inkOff','ltGo',c+';return ltOn')({light:1},false,go);const ok=mk(()=>{n++;return{}}),no=mk(()=>{n++;throw Error('refused')});assert.ok(ok()&&ok());assert.equal(n,1);assert.ok(!no()&&!no());assert.equal(n,2,'asked once, not on every picture')});
