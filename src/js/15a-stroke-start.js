@@ -122,6 +122,7 @@ function stamp(x,y,spd,e){if(!demo)liveMark649(x,y,x,y,R()*Math.max(1,curScale||
  // Surface response is visual only. Flow deposit, squeeze and spacing are unchanged.
  const boundary206=!ink.etch&&!ink.solid&&!ink.chrome&&!ink.future&&!ink.fluid?material206Contact(s,x,y):null;
  if(boundary206&&pen.tip!=='chisel')curScale*=boundary206.scale;
+ if(soft132)try{curScale*=slatSwell958(x,y,pen.tip==='chisel'?chiselWT(curScale).w/2:R()*curScale,pen.tip==='chisel'?Math.max(.25,Math.abs(Math.cos(chiselContactAngle()))):1)}catch(_){}
  const coat140=(soft132&&!s.wet&&!s.glassZone&&pen.ink!=='oil'?
   1-.18*speck138(s,x,y)*(1-.5*clamp(f))-.055*clamp((buffPass[inkCell(x,y)]||0)*.33)*(1-.5*clamp(f)):1)*(boundary206?.coat??1);
  if(soft132&&pen.tip!=='chisel')curScale*=1+v132Spread(stroke,pen,lastPT==='pen'?pressSlow:pressNow,f);

@@ -231,6 +231,19 @@ function slatCut625(){
   for(let x=Math.floor(x0)-1;x<=x1+1;x++){const o=sm(clamp((.7*noise522(x/15,n*7.3,41)+.3*noise522(x/4,n*3.1,57)-.40)*3.2));if(o<.03){lay();continue}const y=Y(x)+.15;T.push([x,y-.62*o*(.4+noise522(x/2.7,n,61))]);B.push([x,y+.55*o*(.4+noise522(x/3.2,n,67))])}lay()});
  X.restore()
 }
+/* MARKER ON CORRUGATED METAL (958), picked by the owner from a real tag (192101: look only). A nib presses hardest on the belly of each slat: the line swells there, pokes out in a small flat point at the lower lip, and is thin in the joint. No two alike, and the two sides differ. Drawn WITH the line, dab by dab, so nothing changes shape at the lift. Real slats only: the van's shutter and the iPad's blue one. Recorded as slatSwell958 */
+function slatRows958(){const b=bands&&bands[0];if(!b)return null;const s=b.s;if(s.id!=='van'&&s.id!=='unit'||s.id==='van'&&!vanWall604())return null;const im=phFor(s.id),S=wallShape(s),h=S&&(S.hs||(S.h&&S.h.length>9?S.h.map(([y,a,c])=>[a,y,c,y]):null));if(!im||!h)return null;const q=photoRect(s.id,im,b.w,b.h),k=q.w/im.width;return{h,k,ox:b.x+q.x,oy:b.y+q.y}}
+const slatY958=(R,n,x)=>{const [p,q,r,s]=R.h[n];return R.oy+R.k*(q+(s-q)*((x-R.ox)/R.k-p)/(r-p))};
+/* how wide the nib lies at this spot, and the point at a lip it has just gone over */
+function slatSwell958(x,y,r,chis){
+ const T=stroke;if(!T||demo||waxStick637()||pen.metal||playOn&&pen._slatSwell958!==1)return 1;const R=T.rows958===undefined?T.rows958=slatRows958():T.rows958;if(!R)return 1;
+ let n=-1;for(let i=0;i+1<R.h.length;i++)if(y>=slatY958(R,i,x)&&y<slatY958(R,i+1,x)){n=i;break}
+ const L=T.at958;if(!L||Math.hypot(x-L.x,y-L.y)>1.5){T.at958={x,y,n};
+  if(L&&L.n!==n&&L.n>=0&&n>=0&&Math.abs(L.n-n)===1){const dl=Math.hypot(x-L.x,y-L.y),up=Math.abs(y-L.y)/dl;if(up>.55){const m=Math.min(L.n,n),v=slatY958(R,m+1,x),g=v-slatY958(R,m,x),X=stk.x;
+   X.save();X.globalAlpha=1;X.fillStyle=curCol();for(const q of[-1,1]){const e=noise522(m*3.7+q,x*.021+q*3,91);if(e<.3||(T.len||0)<r*1.3+g*.8)continue;/* some lips hardly catch */const w=Math.min(r/up,r*1.5)*(chis||1),am=clamp(Math.min(r*.42,g*.13),.5,4.5)*(.25+1.1*(e-.3)/.5),top=g*(.45+.3*noise522(m*4.1,q*5+9,101)),f=v-g*(.1+.1*noise522(m*2.3,q+5,97)),lean=(x-L.x)/(y-L.y||1)*top,ex=x+q*w;
+    X.beginPath();X.moveTo(x,f-top);X.lineTo(ex-lean-q*.3,f-top);X.quadraticCurveTo(ex+q*am*.62-lean*.5,f-top*.62,ex+q*am,f-g*.1);X.lineTo(ex+q*am*.9,f);X.lineTo(x,f+.3);X.closePath();X.fill();T.x0=Math.min(T.x0,ex+q*am-1);T.x1=Math.max(T.x1,ex+q*am+1)}X.restore()}}}
+ if(n<0)return 1;const a=slatY958(R,n,x),g=slatY958(R,n+1,x)-a,t=clamp((y-a)/g),b=Math.sin(Math.PI*Math.pow(t,1.35));return 1+(.20*noise522(n*5.3,x*.013,103)+.05)*clamp(g/(1.3*r),.45,1)*(b-.35)
+}
 /* a run that lands on the bar under the shutter, or on the trim under the side, spreads and sits there instead of ending in a clean cut */
 function vanPool625(d){
  if(!bands[0]||bands[0].s.id!=='van'||d.pool625||d.soft||d.wash||d.et||!(d.gy>.6)||!(d.vol>.04)||typeof d.col!=='string')return;d.pool625=1;
