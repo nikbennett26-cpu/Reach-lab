@@ -51,7 +51,7 @@ function drawLiveDrips(x){
    if(!d.gather229&&!d.dead&&(d.t0&&now<d.t0&&d.t0-now<260)&&!d.soft&&!d.wash&&!d.et&&d.tc){if(window.HSPhysicsV10&&!lmOwn(d.x|0,d.y|0,d.sid)&&!smAt(d.x|0,d.y|0))continue;const col=nightBead145(d,d.col);if(typeof col!=='string'||col[0]!=='#')continue;const p=clamp((now-d.tc)/Math.max(1,d.t0-d.tc)),r=Math.max(.8,(d.r||1)*(.45+.75*p)),[gx,gy]=runDir(d),cx=d.x+gx*r*.5*p,cy=d.y+gy*r*.5*p,pa=_grp(col,d.ink?Math.min(1,d.ink.opacity+.04):1,false);pa.moveTo(cx+r,cy);pa.ellipse(cx,cy,r,r*(1+.35*p),Math.atan2(gy,gx)-Math.PI/2,0,TAU);continue}
    if(!d.lvis||d.dead||d.soft||d.et||d.wash||d.vol<=0||!d.lre)continue;
    const col=nightBead145(d,d.lcol||d.col);if(typeof col!=='string'||col[0]!=='#')continue;
-   const vr=clamp(d.vol/(d.v0||1)),hd=d.thick?1.22:1.12,rb=Math.min(Math.max(1.05,(d.r||1)*1.45)/* never a balloon: a real end bead is at most about one and a half times the run */,Math.max(1.05,d.lre*(.95+.28*(1-vr))*hd*(d.ink&&!DYEINK[d.ty]?1.05:1)/* paint runs end in a fat rounded bulb */));d.lrb=rb;
+   const vr=clamp(d.vol/(d.v0||1)),hd=d.thick?1.22:1.12,rb=Math.min(Math.max(1.05,(d.r||1)*1.45)/* never a balloon: a real end bead is at most about one and a half times the run */,Math.max(1.05,d.lre*(.95+.28*(1-vr))*hd*(d.ink&&!DYEINK[d.ty]?1.05:1)/* paint runs end in a fat rounded bulb */));d.lrb=rb;if(d.f949){fatTip949(_grp(d.tc949||col,inkAlpha(d.ink,cur),false),d);continue}
    const [gx,gy]=runDir(d),an=Math.atan2(gy,gx),bx=d.lx+gx*rb*.34,by=d.ly+gy*rb*.34,nx=-gy,ny=gx;
    const pa=_grp(col,d.ink?Math.min(1,d.ink.opacity+.04):1,!!(d.ink&&d.ink.comp==='multiply'));
    const tw=Math.max(.45,Math.min(rb*.92,d.lre)),bx0=d.lx-gx*rb*2.4,by0=d.ly-gy*rb*2.4;
@@ -82,7 +82,7 @@ function drawLiveDrips(x){
   if(!d.lvis||d.dead||d.soft||d.et||d.wash||d.vol<=0||!d.lre)continue;
   const col=nightBead145(d,d.lcol||d.col);if(typeof col!=='string'||col[0]!=='#')continue;
   const vr=clamp(d.vol/(d.v0||1)),hd=d.thick?1.22:1.12;
-  const rb=Math.min(!d.wet&&!d.soft&&!d.et&&!d.wash&&!d.led&&d.ink&&!d.ink.chrome?Math.max(.38,d.lre*1.12):Infinity,window.HSPhysicsV6?Math.max(.65,d.lre*1.22):Infinity,Math.max(1.05,(d.r||1)*1.45)/* never a balloon: a real end bead is at most about one and a half times the run */,Math.max(1.05,d.lre*(.95+.28*(1-vr))*hd*(d.ink&&!DYEINK[d.ty]?1.05:1)/* paint runs end in a fat rounded bulb */));d.lrb=rb;
+  const rb=Math.min(!d.wet&&!d.soft&&!d.et&&!d.wash&&!d.led&&d.ink&&!d.ink.chrome?Math.max(.38,d.lre*1.12):Infinity,window.HSPhysicsV6?Math.max(.65,d.lre*1.22):Infinity,Math.max(1.05,(d.r||1)*1.45)/* never a balloon: a real end bead is at most about one and a half times the run */,Math.max(1.05,d.lre*(.95+.28*(1-vr))*hd*(d.ink&&!DYEINK[d.ty]?1.05:1)/* paint runs end in a fat rounded bulb */));d.lrb=rb;if(d.f949){const pa=new Path2D();fatTip949(pa,d);x.globalCompositeOperation='source-over';x.globalAlpha=inkAlpha(d.ink,cur);x.fillStyle=d.tc949||col;x.fill(pa);continue}
   const [gx,gy]=runDir(d),an=Math.atan2(gy,gx);
   const bx=d.lx+gx*rb*.34,by=d.ly+gy*rb*.34;
   const nx=-gy,ny=gx,lv=lum(hex(col));
