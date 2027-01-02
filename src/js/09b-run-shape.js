@@ -14,8 +14,6 @@ function runReach531(d){const V=Math.max(.5,(d.v0||.4)*VK);return MM*(DYEINK[d.t
 const FATINK949={oil:1,alcpaint:1};
 function fatRun949(ty){return !!(FATINK949[ty]&&pen&&!pen.metal&&pen.ink===ty&&(!playOn||pen._fatRun949===1))}
 function fatShare949(x,y){const a=hash623(Math.round(x/5)+17,Math.round(y/9)+5);return .42+.14*a}
-/* yellow, white and other light or strong colours run as solid paint: taking the look of the spot they leave made them olive below the see-through side of a line (947). Silver keeps its letter's look */
-function solidRun949(h){if(typeof h!=='string'||h[0]!=='#')return false;const [r,g,b]=hex(h);return Math.min(r,g,b)>225||Math.max(r,g,b)-Math.min(r,g,b)>90&&lum([r,g,b])>.45}
 function fatHalf949(d,t){const e=d.f949*(d.w||12);return e*(1+.20*Math.exp(-Math.max(0,t)/(e*.6+.5)))}
 /* its tip: flat and round, as wide as the run. No ball, rim or glint: on the photo they are plain paint. Over a painted line it has run into that paint, so nothing is drawn there */
 function fatTip949(pa,d){d.lrb=d.lre;if(lmAt(d.lx|0,d.ly|0))return;const [gx,gy]=runDir(d);halfTip949(pa,d.lx,d.ly,d.lre,gx,gy)}
