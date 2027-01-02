@@ -8,7 +8,21 @@ function runReach531(d){const V=Math.max(.5,(d.v0||.4)*VK);return MM*(DYEINK[d.t
 /* half-width in px at t px from where it left the line. THE OWNER'S REFERENCE PHOTOS set this, not the simulation (which came out half as
    wide again): against its line a dye run is about a fifth to a quarter as wide, a paint run up to a third; it flares only at the root and
    then keeps nearly the same width all the way down. */
-function runHalf531(d,t){const V=Math.max(1,(d.v0||.4)*VK),dye=DYEINK[d.ty],w=d.w||12,end=Math.min((dye?.62:.8)*Math.pow(V/12,.22)*MM/2*1.15,Math.max(.8,w*(dye?.10:.135))),L=runReach531(d),f=Math.min(1,t/L);
+/* THICK RUNS OF OIL AND PAINT (949). The owner, with a photo of a yellow squeezer tag on glass (191958: look only): "Match the drips for oil and
+   paint fluids". Measured there: a run is 30 to 42% of its line wide, short ones and long ones alike, leaves the line through a small round
+   fillet, keeps that width all the way down and ends blunt and round. They stand apart, and most are one to four line widths long. Dyes stay thin. */
+const FATINK949={oil:1,alcpaint:1};
+function fatRun949(ty){return !!(FATINK949[ty]&&pen&&!pen.metal&&pen.ink===ty&&(!playOn||pen._fatRun949===1))}
+function fatShare949(x,y){const a=hash623(Math.round(x/5)+17,Math.round(y/9)+5);return .42+.14*a}
+/* yellow, white and other light or strong colours run as solid paint: taking the look of the spot they leave made them olive below the see-through side of a line (947). Silver keeps its letter's look */
+function solidRun949(h){if(typeof h!=='string'||h[0]!=='#')return false;const [r,g,b]=hex(h);return Math.min(r,g,b)>225||Math.max(r,g,b)-Math.min(r,g,b)>90&&lum([r,g,b])>.45}
+function fatHalf949(d,t){const e=d.f949*(d.w||12);return e*(1+.20*Math.exp(-Math.max(0,t)/(e*.6+.5)))}
+/* its tip: flat and round, as wide as the run. No ball, rim or glint: on the photo they are plain paint. Over a painted line it has run into that paint, so nothing is drawn there */
+function fatTip949(pa,d){d.lrb=d.lre;if(lmAt(d.lx|0,d.ly|0))return;const [gx,gy]=runDir(d);halfTip949(pa,d.lx,d.ly,d.lre,gx,gy)}
+/* only the half below the end of the run: a whole round lay twice on it and showed as a lighter coin */
+function halfTip949(p,x,y,r,gx,gy){const a=Math.atan2(gy,gx)-Math.PI/2;p.moveTo(x+Math.cos(a)*r-gx*.4,y+Math.sin(a)*r-gy*.4);p.ellipse(x-gx*.4,y-gy*.4,r,r*1.1,a,0,Math.PI);p.closePath()}
+function fatEnd949(c,x,y,r,gx,gy){c.beginPath();halfTip949(c,x,y,r,gx,gy);c.fill()}
+function runHalf531(d,t){if(d.f949)return fatHalf949(d,t);const V=Math.max(1,(d.v0||.4)*VK),dye=DYEINK[d.ty],w=d.w||12,end=Math.min((dye?.62:.8)*Math.pow(V/12,.22)*MM/2*1.15,Math.max(.8,w*(dye?.10:.135))),L=runReach531(d),f=Math.min(1,t/L);
  return Math.max(.6,end*(d.wv623||1)*(1+.22*Math.pow(1-f,1.3)+.7*Math.exp(-t/(.035*L+3))))}
 /* WHERE THE DYE ENDS UP, against the letter it came from: it drains out of the top, runs down the middle, leaves a pale film at the
    sides and lower down, and what is left gathers in the tip. [share of the way down, dye down the middle] */
